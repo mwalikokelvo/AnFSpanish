@@ -189,6 +189,16 @@ ANF_GRAMMAR_LESSONS['Infinitives'] = [
     { q: 'Which is correct for “Before leaving”?', options: ['Antes de saliendo', 'Antes de salir', 'Antes de salgo', 'Antes de sales'], a: 1, why: 'After a preposition the verb is always in the infinitive.' },
     { q: 'Fill in: “Después de ___ , duermo”.', options: ['comer', 'como', 'comiendo', 'comes'], a: 0, why: 'Después de takes the infinitive: después de comer.' },
     { q: 'Which is correct for “I study in order to learn”?', options: ['Estudio para aprendiendo', 'Estudio para aprendo', 'Estudio para aprender', 'Estudio para aprendes'], a: 2, why: 'Para takes the infinitive: para aprender.' }
+  ] },
+  { id: 'infinitives-4', title: 'The infinitive as a noun', body: 'The infinitive can work as a noun — usually with el in front of it. El leer es un placer means “reading is a pleasure”, with leer as the subject of the sentence. The infinitive stays in its -ar / -er / -ir form and never takes a plural: el comer bien, el viajar en tren.', examples: [
+    { es: 'El leer es un placer.', en: 'Reading is a pleasure.' },
+    { es: 'El comer bien es importante.', en: 'Eating well is important.' },
+    { es: 'El estudiar cada día ayuda mucho.', en: 'Studying every day helps a lot.' },
+    { es: 'El viajar en tren es cómodo.', en: 'Travelling by train is comfortable.' }
+  ], quiz: [
+    { q: 'Which means “Reading is a pleasure”?', options: ['Leer es un placer', 'Leo es un placer', 'Leyendo es un placer', 'Lee es un placer'], a: 0, why: 'The infinitive leer works as the subject, like a noun.' },
+    { q: 'Fill in: “___ bien es importante” (eating well).', options: ['Comer', 'Como', 'Comiendo', 'Comes'], a: 0, why: 'El comer is the infinitive used as a noun.' },
+    { q: 'Which sentence uses the infinitive as a noun?', options: ['Quiero comer', 'El viajar en tren es cómodo', 'Voy a viajar', 'Viajo en tren'], a: 1, why: 'El viajar is the infinitive with el, acting as the subject.' }
   ] }
 ];
 
