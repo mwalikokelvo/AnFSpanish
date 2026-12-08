@@ -120,7 +120,7 @@ No build step, no dependencies. Static files only.
   letters with sound + examples + listen), Tricky Pairs (14 pairs),
   Diphthongs and Hiatuses, Syllables and Stress (real stress rules and
   examples), Useful Words and Phrases (days, months, common words), and
-  Extra Practice (several short explainers real, the rest stubs).
+  Extra Practice (all 12 items real: tongue-twisters, articles, regionalisms, rhymes).
 - **Word of the Day archive** (More menu): today plus the past 30 days,
   generated from the app's own dictionary data, each with a listen button.
 - **Games** (More menu): a playable crossword generated from the
@@ -446,8 +446,9 @@ no two specialists touched the same files at once.
   conditional). -eír verbs (reír, freír) are genuinely irregular and
   out of scope for the drill's regular rules.
 - Grammar lessons are real (304 lessons, all 67 topics, every topic at
-  its declared count) and all 48 Learn levels are open; most
-  pronunciation Extra Practice items are still stubs.
+  its declared count) and all 48 Learn levels are open; all 12
+  pronunciation Extra Practice items are filled in (tongue-twisters,
+  articles, question words, Mexican/Spain regionalisms, rhymes).
 - Real audio: both voices cover the 248 curated words, the top 2,000
   words (Mexico only) and all 32 stories. Other words use browser speech
   synthesis. The single file has no clips at all (synthesis only); full
