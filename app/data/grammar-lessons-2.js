@@ -111,6 +111,16 @@ ANF_GRAMMAR_LESSONS['Conjunctions and Contractions'] = [
     { q: 'Fill in: “María ___ Inés van a la escuela”.', options: ['y', 'e', 'o', 'u'], a: 1, why: 'Y becomes e before a word starting with i.' },
     { q: 'Fill in: “¿Siete ___ ocho?”', options: ['o', 'u', 'y', 'e'], a: 1, why: 'O becomes u before a word starting with o.' },
     { q: 'When does y change to e?', options: ['Before any noun', 'Before a word starting with i or hi', 'Before a verb', 'Never'], a: 1, why: 'Y becomes e only before i or hi, to avoid two i sounds together.' }
+  ] },
+  { id: 'conjunctions-5', title: 'Pero, sino, sino que: three ways to say but', body: 'Pero is the everyday “but”: es caro, pero es bueno — it is expensive, but it is good. Sino corrects after a negative: no es rojo, sino azul — it is not red, but blue. The first part says what something is not, and sino gives the truth instead. When the correction has its own verb, use sino que: no duermo, sino que trabajo — I am not sleeping, but working. Remember: sino follows a negative; pero does not need one.', examples: [
+    { es: 'Es caro, pero es bueno.', en: 'It is expensive, but it is good.' },
+    { es: 'No es rojo, sino azul.', en: 'It is not red, but blue.' },
+    { es: 'No hablo inglés, sino español.', en: 'I do not speak English, but Spanish.' },
+    { es: 'No duermo, sino que trabajo.', en: 'I am not sleeping, but working.' }
+  ], quiz: [
+    { q: 'What does “no es rojo, sino azul” mean?', options: ['it is red and blue', 'it is not red, but blue', 'it is red, but not blue', 'it is neither red nor blue'], a: 1, why: 'Sino corrects after a negative: not red, but blue.' },
+    { q: 'Fill in: “No duermo, ___ trabajo” (but working).', options: ['pero', 'sino', 'sino que', 'aunque'], a: 2, why: 'The correction has its own verb, so it takes sino que.' },
+    { q: 'When do you use “sino”?', options: ['after any sentence', 'after a negative, to correct it', 'to start a question', 'before a noun only'], a: 1, why: 'Sino follows a negative and gives the truth instead.' }
   ] }
 ];
 
@@ -155,6 +165,16 @@ ANF_GRAMMAR_LESSONS['Negation'] = [
     { q: 'What does “Yo tampoco” mean?', options: ['Me too', 'Me neither', 'I also', 'I never'], a: 1, why: 'Tampoco means neither or not either.' },
     { q: 'Which means “neither coffee nor tea”?', options: ['ni café ni té', 'no café no té', 'tampoco café tampoco té', 'nada café nada té'], a: 0, why: 'Ni… ni… means neither… nor….' },
     { q: 'Fill in: “Ella no viene, y yo ___”.', options: ['también', 'tampoco', 'nunca', 'nada'], a: 1, why: 'Tampoco agrees with the negative: neither am I.' }
+  ] },
+  { id: 'negation-5', title: 'Ningún or ninguno: the short form before nouns', body: 'Ningún and ninguno are the same word in two shapes. Before a masculine singular noun, use the short form ningún: no tengo ningún problema — I have no problem; no hay ningún tren hoy — there is no train today. Standing alone, use the full form ninguno: ¿tienes un libro? No, no tengo ninguno — no, I do not have any. Ningún only ever goes before a noun; anywhere else, it is ninguno.', examples: [
+    { es: 'No tengo ningún problema.', en: 'I have no problem.' },
+    { es: 'No hay ningún tren hoy.', en: 'There is no train today.' },
+    { es: '¿Tienes un libro? No, no tengo ninguno.', en: 'Do you have a book? No, I do not have any.' },
+    { es: 'Ningún amigo vino a la fiesta.', en: 'No friend came to the party.' }
+  ], quiz: [
+    { q: 'Which is correct before “problema”?', options: ['ninguno problema', 'ningún problema', 'ninguna problema', 'ningunos problema'], a: 1, why: 'Before a masculine singular noun it is ningún: ningún problema.' },
+    { q: 'Fill in: “No, no tengo ___” (any, standing alone).', options: ['ningún', 'ninguno', 'ninguna', 'nada'], a: 1, why: 'Standing alone it is the full form: ninguno.' },
+    { q: 'What does “ningún amigo vino” mean?', options: ['a friend came', 'no friend came', 'every friend came', 'my friend came'], a: 1, why: 'Ningún amigo vino: no friend came.' }
   ] }
 ];
 
@@ -296,6 +316,16 @@ ANF_GRAMMAR_LESSONS['Telling Time'] = [
     { q: 'How do you say “at three o’clock”?', options: ['a las tres', 'en las tres', 'de las tres', 'las tres'], a: 0, why: 'At a time uses a + the article: a las tres.' },
     { q: 'How do you ask “At what time is the party?”', options: ['¿Qué hora es la fiesta?', '¿A qué hora es la fiesta?', '¿Cuándo hora es la fiesta?', '¿Dónde hora es la fiesta?'], a: 1, why: '¿A qué hora? asks at what time.' },
     { q: 'Fill in: “Como ___ la una”.', options: ['en', 'de', 'a', 'con'], a: 2, why: 'At one o’clock is a la una.' }
+  ] },
+  { id: 'time-5', title: 'En punto, y cuarto, y media, menos cuarto', body: 'Four set phrases cover the exact times. En punto means on the dot: son las tres en punto — it is three o’clock exactly. Y cuarto is quarter past: es la una y cuarto — it is quarter past one. Y media is half past: son las dos y media — it is half past two. Menos cuarto is quarter to: son las cuatro menos cuarto — it is quarter to four. Note the singular for one o’clock: es la una, but son las dos, son las tres.', examples: [
+    { es: 'Son las tres en punto.', en: 'It is three o’clock exactly.' },
+    { es: 'Es la una y cuarto.', en: 'It is quarter past one.' },
+    { es: 'Son las dos y media.', en: 'It is half past two.' },
+    { es: 'Son las cuatro menos cuarto.', en: 'It is quarter to four.' }
+  ], quiz: [
+    { q: 'What does “son las tres en punto” mean?', options: ['it is about three', 'it is three o’clock exactly', 'it is three thirty', 'it is quarter to three'], a: 1, why: 'En punto means on the dot: exactly three.' },
+    { q: 'Fill in: “Son las cuatro ___” (quarter to).', options: ['y cuarto', 'y media', 'menos cuarto', 'en punto'], a: 2, why: 'Menos cuarto is quarter to: son las cuatro menos cuarto.' },
+    { q: 'Which is the singular form?', options: ['son las dos', 'es la una', 'son las tres', 'son las cuatro'], a: 1, why: 'One o’clock is singular: es la una.' }
   ] }
 ];
 
@@ -340,6 +370,16 @@ ANF_GRAMMAR_LESSONS['Adverbs'] = [
     { q: 'What is the adverb from “rápido”?', options: ['rápidmente', 'rápidamente', 'rápido mente', 'rápidos'], a: 1, why: 'Take the feminine form rápida and add -mente: rápidamente.' },
     { q: 'How do you make an adverb from an adjective?', options: ['Add -mente to the masculine form', 'Add -mente to the feminine form', 'Add -o', 'Add -s'], a: 1, why: 'Adverbs are built on the feminine form: rápida → rápidamente.' },
     { q: 'What does “lentamente” mean?', options: ['quickly', 'slowly', 'easily', 'well'], a: 1, why: 'Lentamente comes from lenta, slow.' }
+  ] },
+  { id: 'adverbs-5', title: 'Where the adverb goes', body: 'Most adverbs go after the verb: hablo bien, canta muy bien, trabajo mucho. Adverbs of degree like muy go before the adjective or adverb they strengthen: muy grande, muy bien. But time adverbs like nunca and siempre usually go before the verb: nunca voy al cine — I never go to the cinema; siempre estudio por la mañana — I always study in the morning. Put the adverb in its usual place and the sentence sounds natural.', examples: [
+    { es: 'Hablo español bien.', en: 'I speak Spanish well.' },
+    { es: 'Ella canta muy bien.', en: 'She sings very well.' },
+    { es: 'Nunca voy al cine.', en: 'I never go to the cinema.' },
+    { es: 'Siempre estudio por la mañana.', en: 'I always study in the morning.' }
+  ], quiz: [
+    { q: 'Where does “bien” go in “hablo español bien”?', options: ['before the verb', 'after the verb', 'at the start', 'it does not matter'], a: 1, why: 'Most adverbs go after the verb: hablo bien.' },
+    { q: 'Fill in: “___ voy al cine” (never).', options: ['Voy nunca', 'Nunca voy', 'Nunca no voy', 'Voy nunca no'], a: 1, why: 'Nunca usually goes before the verb: nunca voy.' },
+    { q: 'Where does “muy” go?', options: ['after the adjective', 'before the adjective it strengthens', 'at the end', 'before the verb'], a: 1, why: 'Muy goes before the adjective or adverb: muy grande, muy bien.' }
   ] }
 ];
 
@@ -384,6 +424,16 @@ ANF_GRAMMAR_LESSONS['False Cognates'] = [
     { q: 'What does “la librería” mean?', options: ['library', 'bookshop', 'book', 'librarian'], a: 1, why: 'La librería is a bookshop; the library is la biblioteca.' },
     { q: 'What does “intoxicación” usually mean?', options: ['intoxication (drunk)', 'food poisoning', 'infection', 'medicine'], a: 1, why: 'Intoxicación usually means food poisoning, not being drunk.' },
     { q: 'What is the best defence against false cognates?', options: ['Guess from English', 'Learn the common ones one by one', 'Avoid the words', 'Use the English word'], a: 1, why: 'False friends must be learned individually; guessing from English is what causes the mistake.' }
+  ] },
+  { id: 'false-cognates-5', title: 'Sensible, asistir, contestar, realizar', body: 'Four more everyday traps. Sensible means sensitive, not sensible: mi hermana es muy sensible — my sister is very sensitive. If you mean sensible, say sensato. Asistir means to attend, not to assist: asisto a clase cada día — I attend class every day. Contestar means to answer, not to contest: contesta la pregunta — answer the question. Realizar means to carry out or achieve, not to realize: quiero realizar mi sueño — I want to achieve my dream.', examples: [
+    { es: 'Mi hermana es muy sensible.', en: 'My sister is very sensitive.' },
+    { es: 'Asisto a clase cada día.', en: 'I attend class every day.' },
+    { es: 'Contesta la pregunta, por favor.', en: 'Answer the question, please.' },
+    { es: 'Quiero realizar mi sueño de viajar.', en: 'I want to achieve my dream of travelling.' }
+  ], quiz: [
+    { q: 'What does “mi hermana es muy sensible” mean?', options: ['my sister is very sensible', 'my sister is very sensitive', 'my sister is very sensational', 'my sister is very sensible and sensitive'], a: 1, why: 'Sensible means sensitive, not sensible.' },
+    { q: 'How do you say “I attend class every day”?', options: ['Ayudo a clase cada día', 'Asisto a clase cada día', 'Contesto a clase cada día', 'Realizo a clase cada día'], a: 1, why: 'Asistir means to attend: asisto a clase.' },
+    { q: 'What does “contesta la pregunta” mean?', options: ['contest the question', 'answer the question', 'ask the question', 'write the question'], a: 1, why: 'Contestar means to answer: contesta la pregunta.' }
   ] }
 ];
 

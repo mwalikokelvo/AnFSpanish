@@ -63,8 +63,9 @@ No build step, no dependencies. Static files only.
   packs, and the SM-2/streak/shadowing/gap-log data.
 - `app/data/freq-rank.json` — top 1,000 most frequent Spanish words with
   ranks, for the frequency deck (v6).
-- `app/data/grammar-lessons-1/2/3.js` — 312 real grammar lessons (304 after
-  the Dec 7 round 2 gap-fill + 8 added in content round 7, Dec 8, 2026;
+- `app/data/grammar-lessons-1/2/3.js` — 320 real grammar lessons (304 after
+  the Dec 7 round 2 gap-fill + 8 added in content round 7, Dec 8, 2026
+  + 8 added in content round 8, Dec 8, 2026;
   every topic exactly matches its declared `lessons:` count; zero topics
   short, zero topics intro-only), each with an
   explanation, examples, and a 3-question quiz.
