@@ -4878,6 +4878,402 @@
         "text": "«En casa riego mi planta cada día», dice Ana.",
         "file": "stories/gardencentre-14.mp3"
       }
+    ],
+    "fishmarket": [
+      {
+        "text": "El sábado, Ana va a la pescadería con su padre para comprar pescado fresco.",
+        "file": "stories/fishmarket-01.mp3"
+      },
+      {
+        "text": "La pescadería huele a mar y tiene hielo en los mostradores.",
+        "file": "stories/fishmarket-02.mp3"
+      },
+      {
+        "text": "«¿Qué pescado tienes hoy?», pregunta Ana.",
+        "file": "stories/fishmarket-03.mp3"
+      },
+      {
+        "text": "«Hoy tengo merluza, sardinas y gambas», dice el pescadero.",
+        "file": "stories/fishmarket-04.mp3"
+      },
+      {
+        "text": "Ana mira las sardinas y el pescadero pone el pescado en una bandeja.",
+        "file": "stories/fishmarket-05.mp3"
+      },
+      {
+        "text": "«Las sardinas son frescas», dice el pescadero.",
+        "file": "stories/fishmarket-06.mp3"
+      },
+      {
+        "text": "Ana compra un kilo de merluza y medio kilo de gambas.",
+        "file": "stories/fishmarket-07.mp3"
+      },
+      {
+        "text": "«¿Quieres que te limpie el pescado?», pregunta el pescadero.",
+        "file": "stories/fishmarket-08.mp3"
+      },
+      {
+        "text": "«Sí, por favor», dice Ana.",
+        "file": "stories/fishmarket-09.mp3"
+      },
+      {
+        "text": "El pescadero limpia la merluza y la pone en una bolsa.",
+        "file": "stories/fishmarket-10.mp3"
+      },
+      {
+        "text": "Ana paga diez euros en la caja.",
+        "file": "stories/fishmarket-11.mp3"
+      },
+      {
+        "text": "«Gracias y hasta mañana», dice el pescadero.",
+        "file": "stories/fishmarket-12.mp3"
+      },
+      {
+        "text": "En casa, Ana cocina el pescado con limón y patatas.",
+        "file": "stories/fishmarket-13.mp3"
+      }
+    ],
+    "deli": [
+      {
+        "text": "El lunes, Carlos va a la charcutería para comprar jamón y queso.",
+        "file": "stories/deli-01.mp3"
+      },
+      {
+        "text": "La charcutería vende embutidos, jamón, queso y aceitunas.",
+        "file": "stories/deli-02.mp3"
+      },
+      {
+        "text": "«¿Qué jamón me recomiendas?», pregunta Carlos.",
+        "file": "stories/deli-03.mp3"
+      },
+      {
+        "text": "«El jamón serrano es muy bueno», dice la dependienta.",
+        "file": "stories/deli-04.mp3"
+      },
+      {
+        "text": "Carlos pide doscientos gramos de jamón serrano.",
+        "file": "stories/deli-05.mp3"
+      },
+      {
+        "text": "La dependienta corta el jamón y lo pone en un paquete.",
+        "file": "stories/deli-06.mp3"
+      },
+      {
+        "text": "«¿Quieres algo más?», pregunta la dependienta.",
+        "file": "stories/deli-07.mp3"
+      },
+      {
+        "text": "«Sí, un poco de queso manchego», dice Carlos.",
+        "file": "stories/deli-08.mp3"
+      },
+      {
+        "text": "La dependienta pesa el queso y lo corta en lonchas.",
+        "file": "stories/deli-09.mp3"
+      },
+      {
+        "text": "Carlos paga en la caja y guarda todo en su bolsa.",
+        "file": "stories/deli-10.mp3"
+      },
+      {
+        "text": "«El jamón está riquísimo», dice Carlos en casa.",
+        "file": "stories/deli-11.mp3"
+      }
+    ],
+    "hardware": [
+      {
+        "text": "El martes, Luis va a la ferretería porque la puerta de su casa no cierra bien.",
+        "file": "stories/hardware-01.mp3"
+      },
+      {
+        "text": "La ferretería vende tornillos, clavos, herramientas y pintura.",
+        "file": "stories/hardware-02.mp3"
+      },
+      {
+        "text": "«Necesito un destornillador y una cerradura nueva», dice Luis.",
+        "file": "stories/hardware-03.mp3"
+      },
+      {
+        "text": "«Aquí tienes un destornillador muy bueno», dice el ferretero.",
+        "file": "stories/hardware-04.mp3"
+      },
+      {
+        "text": "Luis mira las cerraduras y elige una cerradura de metal.",
+        "file": "stories/hardware-05.mp3"
+      },
+      {
+        "text": "El ferretero abre la caja y pone la cerradura en una bolsa.",
+        "file": "stories/hardware-06.mp3"
+      },
+      {
+        "text": "«¿Necesitas tornillos también?», pregunta el ferretero.",
+        "file": "stories/hardware-07.mp3"
+      },
+      {
+        "text": "«Sí, una caja de tornillos pequeños», dice Luis.",
+        "file": "stories/hardware-08.mp3"
+      },
+      {
+        "text": "Luis paga en la caja y vuelve a casa con sus compras.",
+        "file": "stories/hardware-09.mp3"
+      },
+      {
+        "text": "En casa, Luis arregla la puerta con el destornillador nuevo.",
+        "file": "stories/hardware-10.mp3"
+      },
+      {
+        "text": "«Ahora la puerta cierra muy bien», dice Luis.",
+        "file": "stories/hardware-11.mp3"
+      }
+    ],
+    "watchshop": [
+      {
+        "text": "El miércoles, María va a la relojería porque su reloj no funciona.",
+        "file": "stories/watchshop-01.mp3"
+      },
+      {
+        "text": "La relojería vende relojes de pulsera, relojes de pared y pilas.",
+        "file": "stories/watchshop-02.mp3"
+      },
+      {
+        "text": "«Mi reloj se para cada día», dice María.",
+        "file": "stories/watchshop-03.mp3"
+      },
+      {
+        "text": "«El problema es la pila», dice el relojero.",
+        "file": "stories/watchshop-04.mp3"
+      },
+      {
+        "text": "El relojero abre el reloj y cambia la pila.",
+        "file": "stories/watchshop-05.mp3"
+      },
+      {
+        "text": "«Ahora tu reloj funciona muy bien», dice el relojero.",
+        "file": "stories/watchshop-06.mp3"
+      },
+      {
+        "text": "María mira un reloj de pared bonito.",
+        "file": "stories/watchshop-07.mp3"
+      },
+      {
+        "text": "«¿Cuánto cuesta este reloj?», pregunta María.",
+        "file": "stories/watchshop-08.mp3"
+      },
+      {
+        "text": "«Cincuenta euros», dice el relojero.",
+        "file": "stories/watchshop-09.mp3"
+      },
+      {
+        "text": "María paga cincuenta euros y sale de la tienda contenta.",
+        "file": "stories/watchshop-10.mp3"
+      },
+      {
+        "text": "En casa, María cuelga el reloj en la pared del salón.",
+        "file": "stories/watchshop-11.mp3"
+      },
+      {
+        "text": "«El reloj es muy bonito», dice María.",
+        "file": "stories/watchshop-12.mp3"
+      }
+    ],
+    "perfumery": [
+      {
+        "text": "El jueves, Ana va a la perfumería para comprar un regalo para su madre.",
+        "file": "stories/perfumery-01.mp3"
+      },
+      {
+        "text": "La perfumería huele a flores y vende perfumes, cremas y jabones.",
+        "file": "stories/perfumery-02.mp3"
+      },
+      {
+        "text": "«Busco un perfume suave», dice Ana.",
+        "file": "stories/perfumery-03.mp3"
+      },
+      {
+        "text": "«Este perfume huele a rosas», dice la dependienta.",
+        "file": "stories/perfumery-04.mp3"
+      },
+      {
+        "text": "Ana huele el perfume y sonríe.",
+        "file": "stories/perfumery-05.mp3"
+      },
+      {
+        "text": "«Me gusta mucho», dice Ana.",
+        "file": "stories/perfumery-06.mp3"
+      },
+      {
+        "text": "La dependienta pone el perfume en una caja bonita.",
+        "file": "stories/perfumery-07.mp3"
+      },
+      {
+        "text": "«¿Quieres una tarjeta?», pregunta la dependienta.",
+        "file": "stories/perfumery-08.mp3"
+      },
+      {
+        "text": "«Sí, una tarjeta de cumpleaños», dice Ana.",
+        "file": "stories/perfumery-09.mp3"
+      },
+      {
+        "text": "Ana paga en la caja y sale de la tienda con su regalo.",
+        "file": "stories/perfumery-10.mp3"
+      },
+      {
+        "text": "En casa, Ana envuelve el regalo con papel de colores.",
+        "file": "stories/perfumery-11.mp3"
+      },
+      {
+        "text": "«A mi madre le gusta este perfume», dice Ana.",
+        "file": "stories/perfumery-12.mp3"
+      }
+    ],
+    "furniture": [
+      {
+        "text": "El viernes, Carlos y su esposa van a la tienda de muebles para comprar una mesa nueva.",
+        "file": "stories/furniture-01.mp3"
+      },
+      {
+        "text": "La tienda vende mesas, sillas, camas y armarios de madera.",
+        "file": "stories/furniture-02.mp3"
+      },
+      {
+        "text": "«Buscamos una mesa grande para el comedor», dice Carlos.",
+        "file": "stories/furniture-03.mp3"
+      },
+      {
+        "text": "«Esta mesa es de roble y cuesta trescientos euros», dice el vendedor.",
+        "file": "stories/furniture-04.mp3"
+      },
+      {
+        "text": "Carlos mira la mesa y se sienta en una silla.",
+        "file": "stories/furniture-05.mp3"
+      },
+      {
+        "text": "«La silla es muy cómoda», dice su esposa.",
+        "file": "stories/furniture-06.mp3"
+      },
+      {
+        "text": "El vendedor pone un mantel sobre la mesa.",
+        "file": "stories/furniture-07.mp3"
+      },
+      {
+        "text": "«¿Quieren una entrega a domicilio?», pregunta el vendedor.",
+        "file": "stories/furniture-08.mp3"
+      },
+      {
+        "text": "«Sí, el sábado por la mañana», dice Carlos.",
+        "file": "stories/furniture-09.mp3"
+      },
+      {
+        "text": "Carlos paga la mitad en la tienda y el resto en casa.",
+        "file": "stories/furniture-10.mp3"
+      },
+      {
+        "text": "El sábado, la mesa llega a casa y Carlos la pone en el comedor.",
+        "file": "stories/furniture-11.mp3"
+      },
+      {
+        "text": "«La mesa es perfecta», dice su esposa.",
+        "file": "stories/furniture-12.mp3"
+      }
+    ],
+    "giftshop": [
+      {
+        "text": "El sábado, María va a la tienda de regalos para comprar un regalo para su amiga Lucía.",
+        "file": "stories/giftshop-01.mp3"
+      },
+      {
+        "text": "La tienda vende tazas, velas, tarjetas y juguetes.",
+        "file": "stories/giftshop-02.mp3"
+      },
+      {
+        "text": "«Busco un regalo para una amiga», dice María.",
+        "file": "stories/giftshop-03.mp3"
+      },
+      {
+        "text": "«Esta taza es muy bonita», dice la dependienta.",
+        "file": "stories/giftshop-04.mp3"
+      },
+      {
+        "text": "María mira las velas y elige una vela con olor a lavanda.",
+        "file": "stories/giftshop-05.mp3"
+      },
+      {
+        "text": "La dependienta envuelve la taza y la vela en papel de regalo.",
+        "file": "stories/giftshop-06.mp3"
+      },
+      {
+        "text": "«¿Quieres una bolsa?», pregunta la dependienta.",
+        "file": "stories/giftshop-07.mp3"
+      },
+      {
+        "text": "«Sí, por favor», dice María.",
+        "file": "stories/giftshop-08.mp3"
+      },
+      {
+        "text": "María paga en la caja y sale de la tienda contenta.",
+        "file": "stories/giftshop-09.mp3"
+      },
+      {
+        "text": "En casa, María escribe una tarjeta para Lucía.",
+        "file": "stories/giftshop-10.mp3"
+      },
+      {
+        "text": "«Feliz cumpleaños, Lucía», escribe María.",
+        "file": "stories/giftshop-11.mp3"
+      },
+      {
+        "text": "Lucía abre el regalo y sonríe.",
+        "file": "stories/giftshop-12.mp3"
+      },
+      {
+        "text": "«Muchas gracias, María», dice Lucía.",
+        "file": "stories/giftshop-13.mp3"
+      }
+    ],
+    "wineshop": [
+      {
+        "text": "El domingo, Pedro va a la bodega para comprar vino para la cena de Navidad.",
+        "file": "stories/wineshop-01.mp3"
+      },
+      {
+        "text": "La bodega vende vino tinto, vino blanco y cava.",
+        "file": "stories/wineshop-02.mp3"
+      },
+      {
+        "text": "«Busco un vino tinto bueno», dice Pedro.",
+        "file": "stories/wineshop-03.mp3"
+      },
+      {
+        "text": "«Este Rioja es muy bueno», dice el bodeguero.",
+        "file": "stories/wineshop-04.mp3"
+      },
+      {
+        "text": "Pedro mira las botellas y elige un Rioja de 2019.",
+        "file": "stories/wineshop-05.mp3"
+      },
+      {
+        "text": "El bodeguero pone la botella en una caja de madera.",
+        "file": "stories/wineshop-06.mp3"
+      },
+      {
+        "text": "«¿Quieres dos botellas?», pregunta el bodeguero.",
+        "file": "stories/wineshop-07.mp3"
+      },
+      {
+        "text": "«Sí, dos botellas, por favor», dice Pedro.",
+        "file": "stories/wineshop-08.mp3"
+      },
+      {
+        "text": "Pedro paga en la caja y guarda las botellas en el coche.",
+        "file": "stories/wineshop-09.mp3"
+      },
+      {
+        "text": "En casa, Pedro pone el vino en la mesa.",
+        "file": "stories/wineshop-10.mp3"
+      },
+      {
+        "text": "«El vino es perfecto para la cena», dice Pedro.",
+        "file": "stories/wineshop-11.mp3"
+      }
     ]
   },
   "words": {
