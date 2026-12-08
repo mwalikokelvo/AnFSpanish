@@ -1828,6 +1828,19 @@
       var cc = conjugate(q);
       var hasSubj = !!(cc && cc.present && cc.present[0] === ir.present[0]);
       if (hasSubj) irTables.push(['Present subjunctive', cc.subjunctive]);
+      /* Cycle 20: hacer/decir — conjugate()'s yo is wrong (haco/deco),
+         so the agreement check above never fires, but the irregular
+         table's yo form gives the right subjunctive stem (hago → hag-,
+         digo → dig-): both are -er/-ir verbs, so the subjunctive is
+         stem + -a endings (haga, diga). Scoped to these two verbs
+         only — the other irregulars whose yo disagrees (ser, estar,
+         ir, haber, saber, dar) do not form their subjunctive this
+         way (sea, esté, vaya…). */
+      if (!hasSubj && (norm(q) === 'hacer' || norm(q) === 'decir')) {
+        var subjStem = ir.present[0].slice(0, -1);
+        irTables.push(['Present subjunctive', ['a', 'as', 'a', 'amos', 'áis', 'an'].map(function (e) { return subjStem + e; })]);
+        hasSubj = true;
+      }
       irTables.forEach(function (t) {
         out.appendChild(el('h4', null, t[0]));
         var tbl = el('table', 'conj-table');
