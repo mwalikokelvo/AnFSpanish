@@ -2804,6 +2804,6 @@ ANF_GRAMMAR_LESSONS['Panamanian'] = [
   ], quiz: [
     { q: 'What does the Panama Canal join?', options: ['two rivers', 'two oceans', 'two seas and one lake', 'two countries'], a: 1, why: 'The Canal joins the Atlantic and the Pacific oceans.' },
     { q: 'Fill in: “Los barcos pasan por las ___.” (The ships pass through the locks.)', options: ['puertas', 'ventanas', 'esclusas', 'playas'], a: 2, why: 'Las esclusas are the locks that lift the ships.' },
-    { q: 'Which sentence is about the Canal?', options: ['Muchos barcos cruzan el mar.', 'Muchos barcos cruzan el Canal.', 'Muchos coches cruzan el Canal.', 'Muchos barcos cruzan el río.'], a: 1, why: 'Only the first has both barcos and el Canal; the others change the vehicle or the place.' }
+    { q: 'Which sentence is about the Canal?', options: ['Muchos barcos cruzan el mar.', 'Muchos barcos cruzan el Canal.', 'Muchos coches cruzan el Canal.', 'Muchos barcos cruzan el río.'], a: 1, why: 'Only “Muchos barcos cruzan el Canal” has both barcos and el Canal; the others change the vehicle or the place.' }
   ] }
 ];

@@ -184,7 +184,7 @@ ANF_GRAMMAR_LESSONS['Subject Pronouns'] = [
     { es: 'Ellos viven en Madrid.', en: 'They live in Madrid.' }
   ], quiz: [
     { q: 'Why can “Hablo español” drop the yo?', options: ['hablo is an infinitive', 'the -o ending already says yo', 'español is the subject', 'yo is never used'], a: 1, why: 'The -o ending marks the first person, so yo adds nothing.' },
-    { q: 'Which sentence has NO subject pronoun?', options: ['Yo hablo español todos los días.', 'Hablo español todos los días.', 'Hablo yo español todos los días.', 'Yo hablo español todos los días yo.'], a: 1, why: 'Only the first has no pronoun; the others say yo.' },
+    { q: 'Which sentence has NO subject pronoun?', options: ['Yo hablo español todos los días.', 'Hablo español todos los días.', 'Hablo yo español todos los días.', 'Yo hablo español todos los días yo.'], a: 1, why: 'Only “Hablo español todos los días” has no pronoun; the others say yo.' },
     { q: 'Which one-word verb means “we eat”?', options: ['Como', 'Comen', 'Comemos', 'Coméis'], a: 2, why: 'Comemos is the nosotros form; como is yo, comen is ellos, coméis is vosotros.' }
   ] }
 ];
