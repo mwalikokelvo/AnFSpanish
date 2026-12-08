@@ -1688,6 +1688,22 @@
     }
     return null;
   }
+  /* Content round 10: the irregular stems whose compounds share the
+     base preterite — prefix + base table (detener -> detuve,
+     componer -> compuse, convenir -> convine, bendecir -> bendije,
+     deshacer -> deshice, atraer -> atraje, desandar -> desanduve).
+     Satisfacer is the one exception: its preterite is satisfice,
+     not satisf- + hice, so it is excluded here and stays nulled for
+     the imperfect subjunctive below. */
+  var COMPOUND_IRREG_STEMS = ['tener', 'poner', 'venir', 'decir', 'hacer', 'traer', 'andar'];
+  function compoundIrregStem(v) {
+    if (v === 'satisfacer') return null;
+    for (var i = 0; i < COMPOUND_IRREG_STEMS.length; i++) {
+      var s = COMPOUND_IRREG_STEMS[i];
+      if (v.length > s.length && v.slice(-s.length) === s) return s;
+    }
+    return null;
+  }
   function conjugate(verb) {
     var v = norm(verb);
     var type = null, stem = '';
@@ -1728,6 +1744,17 @@
       if (v.slice(-5) === 'ducir') {
         return v.slice(0, -5) + 'duj' + ['e', 'iste', 'o', 'imos', 'isteis', 'eron'][i];
       }
+      /* Content round 10: andar / traer / caber carry their preterite
+         verbatim in IRREG_TENSES (anduve, traje, cupe — the regular
+         derivation would give andé, tray-, cab-), and the same lookup
+         corrects the 16 irregulars here too (tener -> tuve, not
+         tení; renderConjugation already served them from the table,
+         so nothing visible changes for them). Compounds take prefix
+         + base preterite via compoundIrregStem above. */
+      var irTPret = (typeof IRREG_TENSES !== 'undefined') ? IRREG_TENSES[v] : null;
+      if (irTPret && irTPret.preterite) return irTPret.preterite[i];
+      var compStem = compoundIrregStem(v);
+      if (compStem) return v.slice(0, -compStem.length) + IRREG_TENSES[compStem].preterite[i];
       /* Drill preterite overrides first (spelling: empecé, jugué;
          -ir 3rd person: pidió, durmió). Drill person index: 0 yo,
          1 tú, 2 él/ella, 3 nosotros, 4 ellos — vosotros (i = 4 here)
@@ -1759,9 +1786,13 @@
        nosotros and vosotros forms stress the stem vowel itself
        (habl-Á-ramos, habl-A-rais), so the stem's final vowel drops
        before those two endings: habla- -> habl- + áramos / arais,
-       comie- -> comi- + éramos / ierais. */
+       comie- -> comi- + éramos / ierais. The ending's vowel is the
+       stem's final vowel, not the verb class: an irregular -ar
+       preterite stem can end in e (anduvie- -> anduvi-É-ramos), so
+       keying off the class derived desanduviáramos before this fix
+       (content round 10). */
     var impSubjBase = preterite[5].slice(0, -3);
-    var impSubjEnds = type === 'ar' ? ['ra', 'ras', 'ra', 'áramos', 'arais', 'ran'] : ['ra', 'ras', 'ra', 'éramos', 'erais', 'ran'];
+    var impSubjEnds = impSubjBase.slice(-1) === 'a' ? ['ra', 'ras', 'ra', 'áramos', 'arais', 'ran'] : ['ra', 'ras', 'ra', 'éramos', 'erais', 'ran'];
     var impSubjunctive = impSubjEnds.map(function (e, i) {
       /* Nosotros and vosotros stress the stem vowel itself
          (habl-Á-ramos, habl-A-rais), so the stem's final vowel drops
@@ -1776,14 +1807,17 @@
     var irTImp = (typeof IRREG_TENSES !== 'undefined') ? IRREG_TENSES[v] : null;
     if (irTImp && irTImp.impSubjunctive) impSubjunctive = irTImp.impSubjunctive;
     else if (v.slice(-3) === 'eir') impSubjunctive = null; /* v is norm()ed, so -eír is -eir here */
-    /* andar / traer / caber and their compounds (-tener, -poner,
-       -venir, -decir, -hacer, -traer, -andar) have an irregular
-       preterite stem, so the derivation above would be wrong
-       (andara for anduviera, trayera for trajera, cabiera for
-       cupiera): null means "not shown", never a wrong form. The
-       16 IRREG_TENSES verbs are already handled above, so this
-       guard only fires for the bare verbs and their compounds. */
-    else if (v === 'andar' || v === 'traer' || v === 'caber' || /(tener|poner|venir|decir|hacer|traer|andar)$/.test(v)) impSubjunctive = null;
+    /* andar / traer / caber and their compounds used to be nulled
+       here (content round 9): their preterite stem was wrong, so the
+       derivation above gave andara, trayera, cabiera. Content round
+       10 corrected the preterite (verbatim tables for the bare verbs,
+       prefix + base table for the compounds), so the derivation is
+       now right and the guard lifts — except satisfacer, whose
+       preterite is satisfice, not satisf- + hice, so its stem is
+       still wrong and it stays nulled: null means "not shown", never
+       a wrong form. The 16 IRREG_TENSES verbs are already handled
+       above, so this guard only fires for satisfacer. */
+    else if (v === 'satisfacer') impSubjunctive = null;
     var imperative = E.imperative.map(function (e, i) {
       if (e === null) return '—';
       /* The usted / nosotros / ustedes forms come from the subjunctive
@@ -1833,7 +1867,10 @@
     salir: { preterite: ['salí', 'saliste', 'salió', 'salimos', 'salisteis', 'salieron'], imperfect: ['salía', 'salías', 'salía', 'salíamos', 'salíais', 'salían'], future: ['saldré', 'saldrás', 'saldrá', 'saldremos', 'saldréis', 'saldrán'], conditional: ['saldría', 'saldrías', 'saldría', 'saldríamos', 'saldríais', 'saldrían'], impSubjunctive: ['saliera', 'salieras', 'saliera', 'saliéramos', 'salierais', 'salieran'] },
     dar: { preterite: ['di', 'diste', 'dio', 'dimos', 'disteis', 'dieron'], imperfect: ['daba', 'dabas', 'daba', 'dábamos', 'dabais', 'daban'], future: ['daré', 'darás', 'dará', 'daremos', 'daréis', 'darán'], conditional: ['daría', 'darías', 'daría', 'daríamos', 'daríais', 'darían'], impSubjunctive: ['diera', 'dieras', 'diera', 'diéramos', 'dierais', 'dieran'] },
     ver: { preterite: ['vi', 'viste', 'vio', 'vimos', 'visteis', 'vieron'], imperfect: ['veía', 'veías', 'veía', 'veíamos', 'veíais', 'veían'], future: ['veré', 'verás', 'verá', 'veremos', 'veréis', 'verán'], conditional: ['vería', 'verías', 'vería', 'veríamos', 'veríais', 'verían'], impSubjunctive: ['viera', 'vieras', 'viera', 'viéramos', 'vierais', 'vieran'] },
-    conocer: { preterite: ['conocí', 'conociste', 'conoció', 'conocimos', 'conocisteis', 'conocieron'], imperfect: ['conocía', 'conocías', 'conocía', 'conocíamos', 'conocíais', 'conocían'], future: ['conoceré', 'conocerás', 'conocerá', 'conoceremos', 'conoceréis', 'conocerán'], conditional: ['conocería', 'conocerías', 'conocería', 'conoceríamos', 'conoceríais', 'conocerían'], impSubjunctive: ['conociera', 'conocieras', 'conociera', 'conociéramos', 'conocierais', 'conocieran'] }
+    conocer: { preterite: ['conocí', 'conociste', 'conoció', 'conocimos', 'conocisteis', 'conocieron'], imperfect: ['conocía', 'conocías', 'conocía', 'conocíamos', 'conocíais', 'conocían'], future: ['conoceré', 'conocerás', 'conocerá', 'conoceremos', 'conoceréis', 'conocerán'], conditional: ['conocería', 'conocerías', 'conocería', 'conoceríamos', 'conoceríais', 'conocerían'], impSubjunctive: ['conociera', 'conocieras', 'conociera', 'conociéramos', 'conocierais', 'conocieran'] },
+    andar: { preterite: ['anduve', 'anduviste', 'anduvo', 'anduvimos', 'anduvisteis', 'anduvieron'], imperfect: ['andaba', 'andabas', 'andaba', 'andábamos', 'andabais', 'andaban'], future: ['andaré', 'andarás', 'andará', 'andaremos', 'andaréis', 'andarán'], conditional: ['andaría', 'andarías', 'andaría', 'andaríamos', 'andaríais', 'andarían'], impSubjunctive: ['anduviera', 'anduvieras', 'anduviera', 'anduviéramos', 'anduvierais', 'anduvieran'] },
+    traer: { preterite: ['traje', 'trajiste', 'trajo', 'trajimos', 'trajisteis', 'trajeron'], imperfect: ['traía', 'traías', 'traía', 'traíamos', 'traíais', 'traían'], future: ['traeré', 'traerás', 'traerá', 'traeremos', 'traeréis', 'traerán'], conditional: ['traería', 'traerías', 'traería', 'traeríamos', 'traeríais', 'traerían'], impSubjunctive: ['trajera', 'trajeras', 'trajera', 'trajéramos', 'trajerais', 'trajeran'] },
+    caber: { preterite: ['cupe', 'cupiste', 'cupo', 'cupimos', 'cupisteis', 'cupieron'], imperfect: ['cabía', 'cabías', 'cabía', 'cabíamos', 'cabíais', 'cabían'], future: ['cabré', 'cabrás', 'cabrá', 'cabremos', 'cabréis', 'cabrán'], conditional: ['cabría', 'cabrías', 'cabría', 'cabríamos', 'cabríais', 'cabrían'], impSubjunctive: ['cupiera', 'cupieras', 'cupiera', 'cupiéramos', 'cupierais', 'cupieran'] }
   };
   var IRREG_TENSES = (typeof ANF_IRREGULAR_TENSES !== 'undefined') ? ANF_IRREGULAR_TENSES : IRREG_TENSES_FALLBACK;
   function renderConjugation() {
@@ -2398,20 +2435,34 @@
          (reír, freír) are genuinely irregular in the preterite and are
          excluded: null means "skipped", never drilled wrong. */
       if (norm(verb).slice(-3) === 'eir') return null;
-      /* Same guard as conjugate(): andar / traer / caber and their
-         compounds have an irregular preterite stem, so the
-         derivation below would be wrong — null means "skipped",
-         never drilled wrong. No drill verb is affected. */
-      if (v === 'andar' || v === 'traer' || v === 'caber' || /(tener|poner|venir|decir|hacer|traer|andar)$/.test(v)) return null;
+      /* Same guard as conjugate(): only satisfacer still has a wrong
+         preterite stem (satisfhice for satisfice), so only it stays
+         nulled — null means "skipped", never drilled wrong. The bare
+         andar / traer / caber come from their IRREG_TENSES tables
+         above; compounds derive from the corrected preterite (the
+         preterite branch below), so their -ra forms are right. No
+         drill verb is affected. */
+      if (v === 'satisfacer') return null;
       var p3 = drillForm(verb, 4, 'preterite');
       if (!p3) return null;
       var baseI = p3.slice(0, -3);
-      var endI = (type === 'ar' ? ['ra', 'ras', 'ra', 'áramos', 'arais', 'ran'] : ['ra', 'ras', 'ra', 'éramos', 'erais', 'ran'])[idx];
+      /* Same stem-vowel rule as conjugate(): the nosotros/vosotros
+         ending's vowel is the stem's final vowel (anduvie- ->
+         anduvi-É-ramos), not the verb class — content round 10. */
+      var endI = (baseI.slice(-1) === 'a' ? ['ra', 'ras', 'ra', 'áramos', 'arais', 'ran'] : ['ra', 'ras', 'ra', 'éramos', 'erais', 'ran'])[idx];
       return (idx === 3 || idx === 4 ? baseI.slice(0, -1) : baseI) + endI;
     }
     if (tense === 'preterite') {
       var over = DRILL_PRET_OVERRIDES[verb + '|' + pi];
       if (over) return over;
+      /* Content round 10: compounds of the irregular stems take
+         prefix + base preterite (detener -> detuve), matching the
+         rule in conjugate(); satisfacer is excluded in
+         compoundIrregStem (satisfice, not satisfhice). The bare
+         andar / traer / caber are served by the IRREG_TENSES lookup
+         above, so they never reach here. */
+      var cs = compoundIrregStem(v);
+      if (cs) return v.slice(0, -cs.length) + IRREG_TENSES[cs].preterite[idx];
       return stem + preteriteEndings(type, stem, v)[idx];
     }
     return stem + ENDINGS[type][tense][idx];

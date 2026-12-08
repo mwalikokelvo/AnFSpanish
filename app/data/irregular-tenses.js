@@ -1,6 +1,11 @@
 /* AnF Spanish — irregular verbs, new tenses.
    Preterite, imperfect, simple future, conditional and imperfect
-   subjunctive (-ra forms only) of the 16 most common irregular verbs. The present-tense forms live in
+   subjunctive (-ra forms only) of the 16 most common irregular verbs,
+   plus andar, traer and caber (content round 10): their preterite
+   stems (anduv-, traj-, cup-) are irregular, so the regular
+   derivation gets them wrong (andé, tray-, cab-), and their compounds
+   share the base preterite (detener -> detuve, atraer -> atraje).
+   The present-tense forms live in
    data/v3-content.js (ANF_V3.IRREGULAR) — this file only adds the four
    new tenses. Conditional uses the future stem: tendr-, podr-, sabr-,
    habr-, har-, querr-, pondr-, saldr-, vendr-, dir-, etc.
@@ -119,5 +124,26 @@ var ANF_IRREGULAR_TENSES = {
     future: ['conoceré', 'conocerás', 'conocerá', 'conoceremos', 'conoceréis', 'conocerán'],
     conditional: ['conocería', 'conocerías', 'conocería', 'conoceríamos', 'conoceríais', 'conocerían'],
     impSubjunctive: ['conociera', 'conocieras', 'conociera', 'conociéramos', 'conocierais', 'conocieran']
+  },
+  andar: {
+    preterite: ['anduve', 'anduviste', 'anduvo', 'anduvimos', 'anduvisteis', 'anduvieron'],
+    imperfect: ['andaba', 'andabas', 'andaba', 'andábamos', 'andabais', 'andaban'],
+    future: ['andaré', 'andarás', 'andará', 'andaremos', 'andaréis', 'andarán'],
+    conditional: ['andaría', 'andarías', 'andaría', 'andaríamos', 'andaríais', 'andarían'],
+    impSubjunctive: ['anduviera', 'anduvieras', 'anduviera', 'anduviéramos', 'anduvierais', 'anduvieran']
+  },
+  traer: {
+    preterite: ['traje', 'trajiste', 'trajo', 'trajimos', 'trajisteis', 'trajeron'],
+    imperfect: ['traía', 'traías', 'traía', 'traíamos', 'traíais', 'traían'],
+    future: ['traeré', 'traerás', 'traerá', 'traeremos', 'traeréis', 'traerán'],
+    conditional: ['traería', 'traerías', 'traería', 'traeríamos', 'traeríais', 'traerían'],
+    impSubjunctive: ['trajera', 'trajeras', 'trajera', 'trajéramos', 'trajerais', 'trajeran']
+  },
+  caber: {
+    preterite: ['cupe', 'cupiste', 'cupo', 'cupimos', 'cupisteis', 'cupieron'],
+    imperfect: ['cabía', 'cabías', 'cabía', 'cabíamos', 'cabíais', 'cabían'],
+    future: ['cabré', 'cabrás', 'cabrá', 'cabremos', 'cabréis', 'cabrán'],
+    conditional: ['cabría', 'cabrías', 'cabría', 'cabríamos', 'cabríais', 'cabrían'],
+    impSubjunctive: ['cupiera', 'cupieras', 'cupiera', 'cupiéramos', 'cupierais', 'cupieran']
   }
 };
