@@ -1405,7 +1405,7 @@ var ANF_V3 = {
         { es: 'Carlos y su mujer vuelven a casa con las bolsas.', en: 'Carlos and his wife go home with the bags.' }
       ],
       cloze: [
-        { s: 'Carlos ___ un carro y entra en la tienda.', a: 'coge', note: 'Coger is a -ger verb: cojo, coges, coge — the g sounds like j before a and o.', tense: 'present' },
+        { s: 'Carlos ___ un carro y entra en la tienda.', a: 'coge', note: 'Coger is a -ger verb: g sounds like /x/ (like j) before e and i — coge, coges; before a and o it is spelled j to keep that sound — cojo.', tense: 'present' },
         { s: 'Carlos ___ el pan y pone dos barras en el carro.', a: 'busca', note: 'Regular -ar verb: busca is the él form.', tense: 'present' },
         { s: 'En la sección de fruta, Carlos ___ unas manzanas y unas naranjas.', a: 'elige', note: 'Elegir is stem-changing: e changes to i (elige).', tense: 'present' },
         { s: 'En la caja, Carlos ___ con tarjeta.', a: 'paga', note: 'Regular -ar verb: paga is the él form.', tense: 'present' }
@@ -1414,7 +1414,7 @@ var ANF_V3 = {
         es: { inf: 'ser', tense: 'present', person: 'él/ella', note: 'Ser is for what something is — here, what day it is.' },
         van: { inf: 'ir', tense: 'present', person: 'ellos/ellas', note: 'Ir is irregular: voy, vas, va, vamos, van.' },
         esta: { inf: 'estar', tense: 'present', person: 'él/ella', note: 'Estar is for places — the supermarket is in the centre.' },
-        coge: { inf: 'coger', tense: 'present', person: 'él/ella', note: 'Coger is a -ger verb: the g sounds like j — cojo, coges, coge.' },
+        coge: { inf: 'coger', tense: 'present', person: 'él/ella', note: 'Coger is a -ger verb: g sounds like /x/ before e and i (coge, coges); spelled j before a and o (cojo).' },
         entra: { inf: 'entrar', tense: 'present', person: 'él/ella', note: 'Regular -ar verb: entra is the él form.' },
         pregunta: { inf: 'preguntar', tense: 'present', person: 'él/ella', note: 'Regular -ar verb: pregunta is the él form.' },
         necesitamos: { inf: 'necesitar', tense: 'present', person: 'nosotros', note: 'Regular -ar verb: necesitamos is the nosotros form.' },
@@ -1529,7 +1529,7 @@ var ANF_V3 = {
         dice: { inf: 'decir', tense: 'present', person: 'él/ella', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
         recoge: { inf: 'recoger', tense: 'present', person: 'él/ella', note: 'Regular -er verb: recoge is the ella form.' },
         vuelve: { inf: 'volver', tense: 'present', person: 'él/ella', note: 'Volver is stem-changing: o changes to ue (vuelve).' },
-        repetimos: { inf: 'repetir', tense: 'present', person: 'nosotros', note: 'Regular -ir verb: repetimos is the nosotros form.' }
+        repetimos: { inf: 'repetir', tense: 'present', person: 'nosotros', note: 'Stem-changing e→i -ir verb (repito, repite): nosotros keeps the stem, so repetimos looks regular.' }
       }
     },
     {
