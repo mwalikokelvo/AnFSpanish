@@ -404,6 +404,22 @@
     var c = $('points-chip');
     if (!c) { ensureChips(); return; }
     c.textContent = '★ ' + pointsGet().total;
+    renderLevelChip();
+  }
+  /* Level chip — "Lv 3 · Conversador". Lives in the same topbar chip row
+     as the points chip; created here (never in index.html). */
+  function renderLevelChip() {
+    var c = $('level-chip');
+    if (!c) {
+      var pc = $('points-chip');
+      if (!pc || !pc.parentNode) return;
+      c = el('span', 'topchip');
+      c.id = 'level-chip';
+      c.setAttribute('aria-label', 'Level');
+      pc.parentNode.insertBefore(c, pc);
+    }
+    var lv = levelFor(pointsGet().total);
+    c.textContent = 'Lv ' + lv.level + ' · ' + lv.title;
   }
   function renderStreakChip(s) {
     var c = $('streak-chip');
@@ -431,15 +447,44 @@
     var c = $('points-chip');
     if (c) c.textContent = '★ ' + pointsGet().total;
     renderStreakChip();
+    renderLevelChip();
   }
+  /* Every points award is now visible: the weekly tally moves, a "+N"
+     float pops by the chip, and any level-up / new badge is announced
+     once on the progress card. */
   function awardPoints(n) {
     var p = pointsGet();
     p.total += n;
     p.today += n;
     p.date = todayKey();
     storeSet('anf-spanish-points', p);
+    var w = weekGet();
+    w.points += n;
+    w.days[todayKey()] = (w.days[todayKey()] || 0) + n;
+    storeSet('anf-spanish-week', w);
     renderPointsChip();
+    showPointsFloat(n);
+    refreshProgress(true);
     return p;
+  }
+  /* "+10" that pops by the points chip and drifts up, then removes itself.
+     Inline styles only — no stylesheet change. Skipped under
+     prefers-reduced-motion. */
+  function showPointsFloat(n) {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var chip = $('points-chip');
+    if (!chip) return;
+    var f = el('span', 'points-float', '+' + n);
+    f.setAttribute('aria-hidden', 'true');
+    f.style.cssText = 'position:fixed;z-index:60;pointer-events:none;font-weight:700;font-size:13px;color:var(--good, #34C759);transition:transform 1.1s ease-out,opacity 1.1s ease-out;opacity:1;';
+    var r = chip.getBoundingClientRect();
+    f.style.left = Math.max(4, r.left + r.width / 2 - 12) + 'px';
+    f.style.top = (r.bottom + 2) + 'px';
+    document.body.appendChild(f);
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { f.style.transform = 'translateY(-18px)'; f.style.opacity = '0'; });
+    });
+    setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 1200);
   }
 
   /* ----- celebrations: confetti + win banner ----- */
@@ -494,9 +539,28 @@
       var entry = state.byEs[norm(w)];
       if (!entry) continue;
       var opts = [entry.en];
+      /* Distractors from the beginner/common pool first, so the wrong
+         answers are plausible words (round 1 drew from all 101k entries
+         and produced absurd options like "creodont" — the right answer
+         was the only normal-looking word). Fall back to the full list
+         only if the common pool is short. */
+      var distPool = (state.wordlists.beginner || []).map(function (bw) {
+        var be = state.byEs[norm(bw)];
+        return be ? be.en : null;
+      }).filter(function (g) { return g && g !== entry.en; });
+      var guard = 0;
+      while (opts.length < 4 && guard++ < 200) {
+        var d;
+        if (distPool.length) d = distPool[Math.floor(rnd() * distPool.length)];
+        else {
+          var de = state.entries[Math.floor(rnd() * state.entries.length)];
+          d = de ? de.en : null;
+        }
+        if (d && opts.indexOf(d) === -1) opts.push(d);
+      }
       while (opts.length < 4) {
-        var d = state.entries[Math.floor(rnd() * state.entries.length)];
-        if (d && opts.indexOf(d.en) === -1 && d.en !== entry.en) opts.push(d.en);
+        var d2 = state.entries[Math.floor(rnd() * state.entries.length)];
+        if (d2 && opts.indexOf(d2.en) === -1 && d2.en !== entry.en) opts.push(d2.en);
       }
       opts.sort(function () { return rnd() - 0.5; });
       qs.push({ es: w, en: entry.en, opts: opts });
@@ -519,7 +583,14 @@
     card.appendChild(head);
     var saved = challengeGet();
     if (saved.date === todayKey() && saved.done) {
-      card.appendChild(el('p', null, 'Done — you scored ' + saved.score + ' / 5 today. Come back tomorrow for a fresh challenge.'));
+      var doneLine = 'Done — you scored ' + saved.score + ' / 5 today.';
+      var lvDone = levelsGet();
+      if (lvDone.bestChallenge) doneLine += ' Best: ' + lvDone.bestChallenge + ' / 5.';
+      if (saved.score === 5) doneLine += ' Perfect score!';
+      var sDone = streaksGet();
+      if (sDone.attend > 1) doneLine += ' Day ' + sDone.attend + ' of your streak — keep it going.';
+      doneLine += ' Tomorrow brings 5 fresh words — same challenge, new words.';
+      card.appendChild(el('p', null, doneLine));
       return;
     }
     var qs = challengeQuestions();
@@ -557,12 +628,28 @@
             if (ch.i >= qs.length) {
               storeSet('anf-spanish-challenge', { date: todayKey(), done: true, score: ch.score });
               awardPoints(20);
+              /* Best-score memory (never invented: only a score actually
+                 earned today, or a previous best already stored). */
+              var lvC = levelsGet();
+              if (ch.score > (lvC.bestChallenge || 0)) {
+                lvC.bestChallenge = ch.score;
+                lvC.bestChallengeDate = todayKey();
+                storeSet('anf-spanish-levels', lvC);
+              }
+              awardBadge('first-challenge');
+              if (ch.score === 5) awardBadge('perfect-challenge');
               card.innerHTML = '';
               card.appendChild(head);
               card.appendChild(el('p', 'challenge-progress gloss', '5/5'));
-              card.appendChild(el('p', null, 'Challenge complete — you scored ' + ch.score + ' / 5.'));
+              var doneMsg = 'Challenge complete — you scored ' + ch.score + ' / 5.';
+              if (ch.score === 5) doneMsg += ' Perfect!';
+              else if (ch.score >= 4) doneMsg += ' Nearly perfect!';
+              card.appendChild(el('p', null, doneMsg));
               showWinBanner(card, 'Daily challenge complete — ' + ch.score + ' / 5!');
-              celebrate(card);
+              /* Confetti is earned, not automatic: a 2/5 finish gets the
+                 banner and the points, but the full celebration is for a
+                 strong result (4+). Round 1 celebrated every finish. */
+              if (ch.score >= 4) celebrate(card);
             } else {
               renderQ();
             }
@@ -597,6 +684,235 @@
     ring.style.setProperty('--p', Math.round(n / 3 * 100));
     ring.setAttribute('aria-label', n + ' of 3 today steps done');
     ring.textContent = n + '/3';
+  }
+
+  /* ---------- Round 2 fun: levels, badges, weekly goal, progress card
+     Stores: anf-spanish-levels {badges: {id: date}, bestChallenge,
+     bestChallengeDate, level, seen}, anf-spanish-week {week (Monday),
+     points, days: {date: points}}, anf-spanish-lookups {words: {norm: true}},
+     anf-spanish-stories {opened: {id: date}}.
+     Every badge is earned from data the app already tracks (or from a real
+     action recorded here — a lookup that resolved, a story actually opened).
+     Nothing is ever granted for progress the user has not earned. ---------- */
+
+  var POINT_LEVELS = [
+    { at: 0, title: 'Principiante' },
+    { at: 100, title: 'Explorador' },
+    { at: 250, title: 'Conversador' },
+    { at: 500, title: 'Narrador' },
+    { at: 1000, title: 'Fluido' },
+    { at: 2000, title: 'Maestro' },
+    { at: 4000, title: 'Leyenda' }
+  ];
+  var WEEK_GOAL = 150; /* points per week — reachable in ~2 active days */
+  function levelFor(total) {
+    var cur = POINT_LEVELS[0], next = null;
+    for (var i = 0; i < POINT_LEVELS.length; i++) {
+      if (total >= POINT_LEVELS[i].at) cur = POINT_LEVELS[i];
+      else { next = POINT_LEVELS[i]; break; }
+    }
+    var idx = POINT_LEVELS.indexOf(cur);
+    return {
+      level: idx + 1, title: cur.title, at: cur.at,
+      nextAt: next ? next.at : null, nextTitle: next ? next.title : null,
+      into: total - cur.at, span: next ? next.at - cur.at : 0
+    };
+  }
+  function levelsGet() {
+    var v = storeGet('anf-spanish-levels', null);
+    if (!v || typeof v !== 'object') v = {};
+    if (!v.badges) v.badges = {};
+    if (typeof v.bestChallenge !== 'number') v.bestChallenge = 0;
+    if (typeof v.level !== 'number') v.level = 1;
+    return v;
+  }
+  /* Monday of the current week, as a date key — the weekly goal resets
+     every Monday by construction. */
+  function mondayKey() {
+    var d = new Date();
+    d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function weekGet() {
+    var w = storeGet('anf-spanish-week', { week: '', points: 0, days: {} });
+    if (!w || w.week !== mondayKey()) w = { week: mondayKey(), points: 0, days: {} };
+    if (!w.days) w.days = {};
+    if (typeof w.points !== 'number') w.points = 0;
+    return w;
+  }
+  /* Unique words actually looked up (a lookup that resolved, Spanish or
+     English side). Only the normalized query is kept — no history. */
+  function recordLookup(q) {
+    var l = storeGet('anf-spanish-lookups', { words: {} });
+    if (!l.words) l.words = {};
+    var k = norm(q || '');
+    if (!k || l.words[k]) return;
+    l.words[k] = true;
+    storeSet('anf-spanish-lookups', l);
+    refreshProgress(true); /* a new word can complete the 100-word badge */
+  }
+  function lookupCount() {
+    var l = storeGet('anf-spanish-lookups', { words: {} });
+    return Object.keys((l && l.words) || {}).length;
+  }
+  /* Stories opened. There is no "story finished" event in the app, so the
+     badge is honestly "first story opened", not "finished". */
+  function recordStoryOpen(id) {
+    var s = storeGet('anf-spanish-stories', { opened: {} });
+    if (!s.opened) s.opened = {};
+    if (s.opened[id]) return;
+    s.opened[id] = todayKey();
+    storeSet('anf-spanish-stories', s);
+    refreshProgress(true); /* a first story can complete the story badge */
+  }
+  function storiesOpenedCount() {
+    var s = storeGet('anf-spanish-stories', { opened: {} });
+    return Object.keys((s && s.opened) || {}).length;
+  }
+
+  /* Badges. `test` badges are derived from stores the app already keeps;
+     event badges (first-challenge, perfect-challenge, drill-master,
+     crossword-star) are recorded at the moment they happen via awardBadge()
+     so they are never back-filled from stale state. */
+  var BADGES = [
+    { id: 'first-challenge', label: 'First challenge', event: true },
+    { id: 'perfect-challenge', label: 'Perfect challenge (5/5)', event: true },
+    { id: 'drill-master', label: 'Drill master (80%+)', event: true },
+    { id: 'crossword-star', label: 'Crossword complete', event: true },
+    { id: 'streak-7', label: '7-day streak', test: function () { return streaksGet().attend >= 7; } },
+    { id: 'retrieval-7', label: '7-day retrieval streak', test: function () { return streaksGet().retrieval >= 7; } },
+    { id: 'lookups-100', label: '100 words looked up', test: function () { return lookupCount() >= 100; } },
+    { id: 'story-first', label: 'First story opened', test: function () { return storiesOpenedCount() >= 1; } },
+    { id: 'today-hero', label: 'Today complete (3/3 steps)', test: function () { var d = todayDone(); return !!(d[1] && d[2] && d[3]); } }
+  ];
+  /* Derived badges only: returns the ones newly earned this call. Event
+     badges never pass through here. */
+  function checkBadges() {
+    var lv = levelsGet();
+    var newly = [];
+    BADGES.forEach(function (b) {
+      if (b.event || lv.badges[b.id] || !b.test) return;
+      var earned = false;
+      try { earned = !!b.test(); } catch (e) { earned = false; }
+      if (earned) { lv.badges[b.id] = todayKey(); newly.push(b); }
+    });
+    if (newly.length) storeSet('anf-spanish-levels', lv);
+    return newly;
+  }
+  /* Record an event badge. Announcement happens through refreshProgress so
+     a level-up and several badges earned at once share one banner. */
+  function awardBadge(id) {
+    var lv = levelsGet();
+    if (lv.badges[id]) return;
+    lv.badges[id] = todayKey();
+    storeSet('anf-spanish-levels', lv);
+    refreshProgress(true);
+  }
+
+  /* The progress card: level + bar to the next level, badges, weekly goal.
+     Created in Explore right after the daily challenge card. Re-rendered
+     on every points award, so the bars move as the user plays. */
+  function renderProgress() {
+    var card = $('progress-card');
+    if (!card) {
+      card = el('div', 'card');
+      card.id = 'progress-card';
+      var anchor = $('daily-challenge') || $('today-card');
+      if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(card, anchor.nextSibling);
+      else { var main = document.querySelector('main') || document.body; main.appendChild(card); }
+    }
+    /* A win banner lives on this card (level-up / badge). The card is
+       re-rendered on every points award, so keep the latest banner text
+       across the rebuild instead of wiping the celebration the next
+       award arrives. */
+    var keepBanner = null;
+    var oldBanner = card.querySelector('.win-banner');
+    if (oldBanner) keepBanner = oldBanner.textContent.replace(/^✓\s*/, '');
+    card.innerHTML = '';
+    var p = pointsGet();
+    var lv = levelFor(p.total);
+    card.appendChild(el('p', 'kicker', 'Your progress'));
+    card.appendChild(el('h3', null, 'Level ' + lv.level + ' · ' + lv.title));
+    var ptsLine = p.total + ' points';
+    if (lv.nextAt !== null) ptsLine += ' — ' + (lv.nextAt - p.total) + ' more to Level ' + (lv.level + 1) + ' · ' + lv.nextTitle;
+    else ptsLine += ' — top level reached!';
+    card.appendChild(el('p', 'gloss', ptsLine));
+    var bar = el('div', 'progress');
+    var fill = el('div', 'progress-fill');
+    fill.style.width = (lv.nextAt === null ? 100 : Math.min(100, Math.round(lv.into / lv.span * 100))) + '%';
+    bar.appendChild(fill);
+    card.appendChild(bar);
+    /* Badges: earned ones show a check, locked ones are dimmed text —
+       never colour alone, and never a badge the user has not earned. */
+    var earned = levelsGet().badges;
+    card.appendChild(el('p', 'gloss', 'Badges — ' + Object.keys(earned).length + ' of ' + BADGES.length));
+    var row = el('div', 'badge-row');
+    row.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px;';
+    BADGES.forEach(function (b) {
+      var has = !!earned[b.id];
+      var chip = el('span', 'badge-chip', (has ? '✓ ' : '') + b.label);
+      chip.style.cssText = 'background:var(--fill, #E9E9EE);color:var(--ink, #000);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;' + (has ? '' : 'opacity:.45;');
+      chip.setAttribute('aria-label', b.label + (has ? ' — earned' : ' — not yet earned'));
+      row.appendChild(chip);
+    });
+    card.appendChild(row);
+    /* Weekly goal: points this week against 150, plus days active. */
+    var w = weekGet();
+    var daysActive = Object.keys(w.days).length;
+    card.appendChild(el('p', 'gloss', 'This week — ' + w.points + ' / ' + WEEK_GOAL + ' points · ' + daysActive + ' day' + (daysActive === 1 ? '' : 's') + ' active'));
+    var wbar = el('div', 'progress');
+    var wfill = el('div', 'progress-fill');
+    wfill.style.width = Math.min(100, Math.round(w.points / WEEK_GOAL * 100)) + '%';
+    wbar.appendChild(wfill);
+    card.appendChild(wbar);
+    card.appendChild(el('p', 'gloss', w.points >= WEEK_GOAL
+      ? 'Weekly goal reached — nice week!'
+      : (WEEK_GOAL - w.points) + ' more points to reach this week’s goal.'));
+    if (keepBanner) showWinBanner(card, keepBanner);
+  }
+  /* Re-render the progress card and, when announce is true, celebrate
+     anything newly earned (level-up and/or badges). Notes are coalesced
+     through a 30ms flush so one user action that earns several things
+     (e.g. a drill finish that also levels up) gets one banner and one
+     confetti burst, not one per event. First run syncs the stored level
+     silently so progress earned before round 2 is recognised, not
+     re-celebrated. */
+  var pendingProgressNotes = [];
+  var progressFlushScheduled = false;
+  function queueProgressNote(note) {
+    if (pendingProgressNotes.indexOf(note) === -1) pendingProgressNotes.push(note);
+  }
+  function flushProgressNotes() {
+    progressFlushScheduled = false;
+    if (!pendingProgressNotes.length) return;
+    var notes = pendingProgressNotes.slice();
+    pendingProgressNotes = [];
+    var card = $('progress-card');
+    if (card) {
+      showWinBanner(card, notes.join(' '));
+      celebrate(card);
+    }
+  }
+  function refreshProgress(announce) {
+    renderProgress();
+    var lv = levelsGet();
+    var cur = levelFor(pointsGet().total).level;
+    if (!lv.seen) {
+      lv.level = cur;
+      lv.seen = true;
+      storeSet('anf-spanish-levels', lv);
+    } else if (cur > (lv.level || 1)) {
+      lv.level = cur;
+      storeSet('anf-spanish-levels', lv);
+      queueProgressNote('Level up — Level ' + cur + ' · ' + levelFor(pointsGet().total).title + '!');
+    }
+    var newly = checkBadges();
+    newly.forEach(function (b) { queueProgressNote('Badge earned — ' + b.label + '!'); });
+    if (!announce || !pendingProgressNotes.length) return;
+    if (!progressFlushScheduled) {
+      progressFlushScheduled = true;
+      setTimeout(flushProgressNotes, 30);
+    }
   }
 
   /* ---------- data ---------- */
@@ -948,6 +1264,7 @@
         showEnglishResults(q, enList); return;
       }
       showResult(found.entry, 'es-en', found.formOf);
+      recordLookup(q);
       (found.also || []).forEach(function (alt) {
         var p = el('p', 'muted small', '“' + q + '” is also a form of ');
         var b = el('button', 'linklike', alt.entry.es);
@@ -960,7 +1277,7 @@
       return;
     }
     var en = lookupEnglish(q);
-    if (en.length) { showEnglishResults(q, en); return; }
+    if (en.length) { showEnglishResults(q, en); recordLookup(q); return; }
     showNotFound(q);
   }
 
@@ -990,6 +1307,10 @@
     var w = wordOfTheDay();
     $('wotd-word').textContent = w.es;
     $('wotd-gloss').textContent = w.en;
+    var ex = examplesFor(w.es)[0];
+    var exEs = $('r2-wotd-example'), exEn = $('r2-wotd-example-en');
+    if (exEs) exEs.textContent = ex ? '“' + ex.es + '”' : '';
+    if (exEn) exEn.textContent = ex ? ex.en : '';
     $('wotd-date').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
     $('wotd-listen').onclick = function () { speak(w.es, 'es-ES'); };
   }
@@ -1576,7 +1897,7 @@
       var lessons = levelLessons(n);
       var open = !!lessons;
       var allDone = open && lessons.every(function (l) { return done[l.id]; });
-      var row = el('div', 'level' + (open ? ' open' : ' locked'));
+      var row = el('div', 'level' + (open ? ' open' : ' locked') + (allDone ? ' done' : ''));
       row.appendChild(el('span', 'num', allDone ? '✓' : String(n)));
       row.appendChild(el('span', 'lname', name));
       var stat = open
@@ -1810,6 +2131,10 @@
       if (st && st.qs.length && st.score / st.qs.length >= 0.8) {
         showWinBanner(box, 'Drill complete — ' + st.score + ' / ' + st.qs.length + '!');
         celebrate(box);
+        /* Finish bonus, once per drill — the per-answer +10s are the
+           grind, this is the win. Guarded so a re-render never pays twice. */
+        if (!st.bonusAwarded) { st.bonusAwarded = true; awardPoints(10); }
+        awardBadge('drill-master');
       }
       var again = el('button', 'btn primary', 'Drill again');
       again.type = 'button';
@@ -2048,9 +2373,28 @@
   }
 
   /* ---------- v2: word of the day archive ---------- */
+  /* R2: the Word of the Day should be a word worth learning — one with a real
+     example sentence, drawn from the beginner pool. A uniform pick across all
+     101k entries used to surface words like "inmunohistoquímica" with no
+     example at all, which also left the hero example empty. */
+  var WOTD_POOL = null;
+  function wotdPool() {
+    if (WOTD_POOL) return WOTD_POOL;
+    var pool = state.wordlists.beginner.filter(function (w) {
+      var e = state.byEs[norm(w)];
+      return e && examplesFor(w.es).length > 0;
+    });
+    if (!pool.length) {
+      pool = state.entries.filter(function (e) { return examplesFor(e.es).length > 0; }).map(function (e) { return e.es; });
+    }
+    WOTD_POOL = pool.length ? pool : state.wordlists.beginner.slice();
+    return WOTD_POOL;
+  }
   function wordOfTheDayFor(dateKey) {
     var rnd = mulberry32(daySeed(dateKey));
-    return state.entries[Math.floor(rnd() * state.entries.length)];
+    var pool = wotdPool();
+    var es = pool[Math.floor(rnd() * pool.length)];
+    return state.byEs[norm(es)] || state.entries[Math.floor(rnd() * state.entries.length)];
   }
   function renderWotdArchive() {
     var w = wordOfTheDay();
@@ -2349,6 +2693,8 @@
       XW.celebrated = true;
       showWinBanner($('crossword-wrap'), 'Crossword complete — every word correct!');
       celebrate($('crossword-wrap'));
+      awardPoints(10); /* completion bonus, on top of the +5 per word */
+      awardBadge('crossword-star');
     }
   }
   function xwReveal() {
@@ -2478,6 +2824,7 @@
     V3.STORIES.forEach(function (s) { if (s.id === id) st = s; });
     if (!st) return;
     currentStory = st;
+    recordStoryOpen(id);
     $('story-list').hidden = true;
     var reader = $('story-reader');
     reader.hidden = false;
@@ -2636,6 +2983,10 @@
       var c = reviewCounts();
       if (!c.total) {
         body.appendChild(el('p', null, 'Nothing to review yet. Read a story and tap a word to save it, or mark words learned in Vocabulary — they will appear here.'));
+        var go = el('button', 'btn primary', 'Read a story');
+        go.type = 'button';
+        go.addEventListener('click', function () { showView('stories'); });
+        body.appendChild(go);
       } else {
         body.appendChild(el('p', null, c.due + ' due now' + (c.fresh ? ' · ' + c.fresh + ' new words waiting' : '') + '.'));
         var start = el('button', 'btn primary', 'Start review');
@@ -3020,6 +3371,7 @@
         todayWinShownFor = todayKey();
         showWinBanner($('today-card'), 'Today complete — all 3 steps done!');
         celebrate($('today-card'));
+        awardBadge('today-hero');
       }
     } else {
       var oldBanner = $('today-card').querySelector('.win-banner');
@@ -4034,6 +4386,7 @@
     renderSelfTalk();
     renderToday();
     renderDailyChallenge();
+    refreshProgress(true);
     $('vocab-count').textContent = state.wordlists.beginner.length + ' words';
   }
 

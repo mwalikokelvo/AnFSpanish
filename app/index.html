@@ -31,7 +31,7 @@
 
 <main id="main">
   <!-- ============ EXPLORE ============ -->
-  <section id="view-explore" class="view active">
+  <section id="view-explore" class="view active r2-sec-explore">
     <div class="explore-greeting">
       <h2 class="large-title">Hola</h2>
       <p class="greeting-sub">Your Spanish, one word at a time.</p>
@@ -45,10 +45,35 @@
     </div>
 
     <div id="result" class="result" hidden></div>
-    <div id="result-empty" class="card muted">
-      <p>Type a word above — Spanish or English — and tap <strong>Translate</strong>.</p>
-      <p>Try <button class="linklike" data-try="hola">hola</button>, <button class="linklike" data-try="gracias">gracias</button>, <button class="linklike" data-try="house">house</button> or <button class="linklike" data-try="hablar">hablar</button>.</p>
+    <div id="result-empty" class="card r2-empty">
+      <span class="r2-empty-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg></span>
+      <h3>Look up any word</h3>
+      <p class="muted">Type a word above — Spanish or English — and tap <strong>Translate</strong>. Conjugated forms work too: try <em>hablo</em> or <em>fuimos</em>.</p>
+      <p class="r2-empty-tries">Try <button class="linklike" data-try="hola">hola</button>, <button class="linklike" data-try="gracias">gracias</button>, <button class="linklike" data-try="house">house</button> or <button class="linklike" data-try="hablar">hablar</button>.</p>
     </div>
+
+    <!-- R2 hero: Word of the Day is the destination. #r2-wotd-example* are
+         filled by JS at merge (see report) — they hide while empty. -->
+    <section class="card wotd r2-hero" aria-label="Word of the day">
+      <div class="r2-hero-top">
+        <div>
+          <p class="kicker">Word of the day</p>
+          <p id="wotd-date" class="muted small r2-hero-date"></p>
+        </div>
+        <span class="r2-hero-motif" aria-hidden="true"><svg viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><circle cx="48" cy="38" r="15"/><path d="M48 12v7M48 57v7M22 38h7M67 38h7M30 20l5 5M61 51l5 5M66 20l-5 5M35 51l-5 5"/><path d="M28 76c6-5 13-5 20 0s14 5 20 0"/></svg></span>
+      </div>
+      <h2 id="wotd-word">…</h2>
+      <p id="wotd-gloss" class="gloss">…</p>
+      <blockquote class="r2-hero-example">
+        <p id="r2-wotd-example" class="r2-hero-example-es"></p>
+        <p id="r2-wotd-example-en" class="muted small"></p>
+      </blockquote>
+      <div class="r2-hero-actions">
+        <button id="wotd-listen" class="btn primary" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9 9 0 0 1 0 14"/></svg> Listen</button>
+        <button class="btn" type="button" data-goto="wotd">Past words</button>
+      </div>
+      <p class="muted small r2-hero-note">A new word every day — the archive holds the past 30 days.</p>
+    </section>
 
     <div class="card today" id="today-card">
       <div class="today-head">
@@ -59,7 +84,7 @@
         <div id="today-ring" role="img" aria-label="Today's progress"><span>0/3</span></div>
       </div>
       <p id="today-iplus" class="muted small">…</p>
-      <p id="today-streaks" class="gloss small">…</p>
+      <p id="today-streaks" class="r2-today-streaks small">…</p>
       <div id="today-steps"></div>
       <p class="muted small">Minutes 1–3 read &amp; listen · 4–6 shadow &amp; recall · 7–10 write in Spanish. Every step counts — there is no failing here, only Not Yet.</p>
     </div>
@@ -73,21 +98,11 @@
       <div class="challenge-opts"></div>
     </section>
 
-    <div class="card-row">
-      <div class="card wotd">
-        <p class="kicker">Word of the day</p>
-        <h2 id="wotd-word">…</h2>
-        <p id="wotd-gloss" class="gloss">…</p>
-        <p id="wotd-date" class="muted small"></p>
-        <button id="wotd-listen" class="btn small" type="button">Listen</button>
-        <button class="btn small" type="button" data-goto="wotd">Past words</button>
-      </div>
-      <div class="card">
-        <p class="kicker">Random word</p>
-        <p>Roll the dice and learn a new word now.</p>
-        <button id="random-word" class="btn" type="button">Get a word</button>
-        <p id="random-out" class="gloss"></p>
-      </div>
+    <div class="card r2-random">
+      <p class="kicker">Random word</p>
+      <p>Roll the dice and learn a new word now.</p>
+      <button id="random-word" class="btn" type="button">Get a word</button>
+      <p id="random-out" class="gloss"></p>
     </div>
 
     <h2 class="section-label">Top picks</h2>
@@ -106,8 +121,14 @@
   </section>
 
   <!-- ============ STORIES ============ -->
-  <section id="view-stories" class="view">
-    <h2 class="section-title">Stories</h2>
+  <section id="view-stories" class="view r2-sec-stories">
+    <div class="r2-sec-head">
+      <span class="r2-sec-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-1-1-2.5-1.5-4.5-1.5C5 4.5 3 5 2 6v13c1-1 3-1.5 5.5-1.5 2 0 3.5.5 4.5 1.5 1-1 2.5-1.5 4.5-1.5C19 17.5 21 18 22 19V6c-1-1-3-1.5-5.5-1.5C14.5 4.5 13 5 12 6z"/><path d="M12 6v13"/></svg></span>
+      <div>
+        <p class="r2-sec-kicker">Read · 24 stories</p>
+        <h2 class="section-title">Stories</h2>
+      </div>
+    </div>
     <p class="muted">Short stories in everyday Spanish. Tap any word to take it apart — its root, its tense, and one pattern note — without leaving the page.</p>
     <div id="story-list"></div>
     <div id="story-reader" class="card" hidden>
@@ -126,8 +147,14 @@
   </section>
 
   <!-- ============ REVIEW ============ -->
-  <section id="view-review" class="view">
-    <h2 class="section-title">Review</h2>
+  <section id="view-review" class="view r2-sec-review">
+    <div class="r2-sec-head">
+      <span class="r2-sec-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></span>
+      <div>
+        <p class="r2-sec-kicker">Spaced repetition</p>
+        <h2 class="section-title">Review</h2>
+      </div>
+    </div>
     <p class="muted">Spaced repetition, the way your memory actually works. Words come back just before you would forget them. There are no wrong answers — only <strong>New</strong>, <strong>Not Yet</strong> and <strong>Solid</strong>.</p>
     <div class="card">
       <p class="kicker">Your words</p>
@@ -147,8 +174,14 @@
   </section>
 
   <!-- ============ SELF-TALK ============ -->
-  <section id="view-selftalk" class="view">
-    <h2 class="section-title">Self-Talk Studio</h2>
+  <section id="view-selftalk" class="view r2-sec-selftalk">
+    <div class="r2-sec-head">
+      <span class="r2-sec-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span>
+      <div>
+        <p class="r2-sec-kicker">Speak out loud · A little every day</p>
+        <h2 class="section-title">Self-Talk Studio</h2>
+      </div>
+    </div>
     <p class="muted">Talk to yourself in Spanish — a little every day, and your inner voice starts to switch languages. There are no wrong answers here, only sentences that are Not Yet fluent.</p>
     <div class="card">
       <p class="kicker" id="selftalk-when">Today’s prompt</p>
@@ -193,8 +226,14 @@
   </section>
 
   <!-- ============ LEARN ============ -->
-  <section id="view-learn" class="view">
-    <h2 class="section-title">Learn</h2>
+  <section id="view-learn" class="view r2-sec-learn">
+    <div class="r2-sec-head">
+      <span class="r2-sec-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 9.5 12 4 2 9.5l10 5.5 10-5.5z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9.5V15"/></svg></span>
+      <div>
+        <p class="r2-sec-kicker">48 levels · Short lessons</p>
+        <h2 class="section-title">Learn</h2>
+      </div>
+    </div>
     <p class="muted">A path of 48 levels. Short lessons, written for this app. Your progress is saved on this device only.</p>
     <div id="levels" class="roadmap"></div>
     <div class="card" id="level1-card">
@@ -206,8 +245,14 @@
   </section>
 
   <!-- ============ VOCABULARY ============ -->
-  <section id="view-vocab" class="view">
-    <h2 class="section-title">Vocabulary</h2>
+  <section id="view-vocab" class="view r2-sec-vocab">
+    <div class="r2-sec-head">
+      <span class="r2-sec-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="9" y1="6" x2="21" y2="6"/><line x1="9" y1="12" x2="21" y2="12"/><line x1="9" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"/></svg></span>
+      <div>
+        <p class="r2-sec-kicker">Beginner · Intermediate · Advanced</p>
+        <h2 class="section-title">Vocabulary</h2>
+      </div>
+    </div>
     <div class="tabs" role="tablist">
       <button class="tab active" data-list="beginner" type="button">Beginner</button>
       <button class="tab" data-list="intermediate" type="button">Intermediate</button>
@@ -227,8 +272,14 @@
   </section>
 
   <!-- ============ GRAMMAR ============ -->
-  <section id="view-grammar" class="view">
-    <h2 class="section-title">Grammar</h2>
+  <section id="view-grammar" class="view r2-sec-grammar">
+    <div class="r2-sec-head">
+      <span class="r2-sec-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></span>
+      <div>
+        <p class="r2-sec-kicker">67 topics · Conjugator</p>
+        <h2 class="section-title">Grammar</h2>
+      </div>
+    </div>
     <div class="card">
       <h3>Verb conjugator</h3>
       <p class="muted small">Regular -ar, -er and -ir verbs, plus the present tense of the 16 most common irregular verbs.</p>
@@ -242,8 +293,14 @@
   </section>
 
   <!-- ============ MORE ============ -->
-  <section id="view-more" class="view">
-    <h2 class="section-title">More</h2>
+  <section id="view-more" class="view r2-sec-more">
+    <div class="r2-sec-head">
+      <span class="r2-sec-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="5.5" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1" fill="currentColor" stroke="none"/></svg></span>
+      <div>
+        <p class="r2-sec-kicker">Practice · Games · Tools</p>
+        <h2 class="section-title">More</h2>
+      </div>
+    </div>
     <div class="card menu">
       <button class="menu-item" type="button" data-goto="speak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span class="menu-text"><strong>Speak — scripts &amp; role-play</strong><br><span class="muted small">Survival dialogues and conversation simulations</span></span><span class="chev" aria-hidden="true">›</span></button>
       <button class="menu-item" type="button" data-goto="shadow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg><span class="menu-text"><strong>Shadowing</strong><br><span class="muted small">Speak along with the stories, line by line</span></span><span class="chev" aria-hidden="true">›</span></button>
@@ -272,7 +329,7 @@
   </section>
 
   <!-- ============ CONJUGATION DRILL ============ -->
-  <section id="view-drill" class="view">
+  <section id="view-drill" class="view r2-sec-grammar r2-sec-sub">
     <button class="btn small back" type="button" data-goto="more">← More</button>
     <h2 class="section-title">Conjugation Drill</h2>
     <div id="drill-setup" class="card">
@@ -319,7 +376,7 @@
   </section>
 
   <!-- ============ PRONUNCIATION ============ -->
-  <section id="view-pronun" class="view">
+  <section id="view-pronun" class="view r2-sec-selftalk r2-sec-sub">
     <button class="btn small back" type="button" data-goto="more">← More</button>
     <h2 class="section-title">Perfect Your Spanish Pronunciation</h2>
     <div id="pronun-home"></div>
@@ -327,7 +384,7 @@
   </section>
 
   <!-- ============ WORD OF THE DAY ============ -->
-  <section id="view-wotd" class="view">
+  <section id="view-wotd" class="view r2-sec-explore r2-sec-sub">
     <button class="btn small back" type="button" data-goto="more">← More</button>
     <h2 class="section-title">Word of the Day</h2>
     <div class="card wotd">
@@ -343,7 +400,7 @@
   </section>
 
   <!-- ============ GAMES ============ -->
-  <section id="view-games" class="view">
+  <section id="view-games" class="view r2-sec-learn r2-sec-sub">
     <button class="btn small back" type="button" data-goto="more">← More</button>
     <h2 class="section-title">Games</h2>
     <div class="card">
@@ -368,7 +425,7 @@
   </section>
 
   <!-- ============ SPEAK: scripts & role-play ============ -->
-  <section id="view-speak" class="view">
+  <section id="view-speak" class="view r2-sec-selftalk r2-sec-sub">
     <button class="btn small back" type="button" data-goto="more">← More</button>
     <h2 class="section-title">Speak from day one</h2>
     <p class="muted">Real conversations, not word lists. Learn the script, say your lines out loud, then play the scene with the app as your partner.</p>
@@ -380,7 +437,7 @@
   </section>
 
   <!-- ============ SHADOWING ============ -->
-  <section id="view-shadow" class="view">
+  <section id="view-shadow" class="view r2-sec-review r2-sec-sub">
     <button class="btn small back" type="button" data-goto="more">← More</button>
     <h2 class="section-title">Shadowing</h2>
     <p class="muted">Listen to a line and speak along with it, half a second behind, copying the rhythm and stress — like an echo. 10–20 minutes a day. Pick a clip, listen once, then shadow it five times. Record yourself and compare.</p>
@@ -397,7 +454,7 @@
   </section>
 
   <!-- ============ THINKING LESSONS ============ -->
-  <section id="view-think" class="view">
+  <section id="view-think" class="view r2-sec-learn r2-sec-sub">
     <button class="btn small back" type="button" data-goto="more">← More</button>
     <h2 class="section-title">Thinking lessons</h2>
     <p class="muted">The Language Transfer way: hear a prompt, pause, build the answer in your head and say it aloud — then check. No memorising, no writing, no tables. Getting it wrong is fine, as long as you can work out why.</p>
@@ -406,7 +463,7 @@
   </section>
 
   <!-- ============ FREQUENCY DECK ============ -->
-  <section id="view-freq" class="view">
+  <section id="view-freq" class="view r2-sec-vocab r2-sec-sub">
     <button class="btn small back" type="button" data-goto="more">← More</button>
     <h2 class="section-title">Frequency deck</h2>
     <p class="muted">The top 1,000 Spanish words, in order of how often they are actually used — each one inside a real sentence. The first 100 cover about half of everyday speech. Learn them in sentences, not as a list.</p>
@@ -415,7 +472,7 @@
   </section>
 
   <!-- ============ STREET SPANISH ============ -->
-  <section id="view-street" class="view">
+  <section id="view-street" class="view r2-sec-stories r2-sec-sub">
     <button class="btn small back" type="button" data-goto="more">← More</button>
     <h2 class="section-title">Street Spanish</h2>
     <p class="muted">How natives actually talk — the fillers, the shortened words, the slang. Learn one region as your home base (Mexico here) and recognise the rest. The swearing pack is recognition only.</p>
