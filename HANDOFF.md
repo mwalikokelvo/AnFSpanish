@@ -1,5 +1,29 @@
 # HANDOFF — AnF Spanish content rounds
 
+## Content round 12 (Dec 8, 2026) — branch kevo/content-round-12, PR #13
+
+Three additions, one commit each (do not merge here — the coordinator merges):
+
+1. **Conjugator: compound-aware present/subjunctive/future/conditional/imperative for hacer/traer compounds** (ba9b489)
+   - `conjugate()` and `drillForm()` now derive deshacer/rehacer and atraer/contraer/distraer/extraer/retraer/sustraer from the base verb's irregular tables (prefix + hago/haga/har- / traigo/traiga) instead of the regular derivation (deshazco, deshazca, deshaceré; atrao, atraa). Preterite and imperfect subjunctive were already right via the round-10 compound preterite rule (deshice/deshiciera, atraje/atrajera) and are asserted, not changed. The imperative follows from the fixed subjunctive (usted/nosotros/ustedes: deshaga/deshagamos/deshagan, atraiga/atraigamos/atraigan) and the tú form of hacer compounds is the irregular haz (deshaz, rehaz); traer compounds keep the regular tú form (atrae). The imperative half was found by Playwright, not the node harness: after the first fix the imperative table still served deshazca/atraa, so the fix was folded into this commit (rebased, same 3-commit shape).
+   - Also fixes the stale user-visible copy: `app/index.html:291` "the present tense of the 16 most common irregular verbs" → 19, plus the matching comment in `renderConjugation` and two README lines (the parenthetical verb list now names all 19). Other "16" comments (the original IRREG_TENSES set) were left alone.
+   - Verified: `node verify-round12.js .` 156 checks, 0 failures (8 verbs × conjugate + drill, incl. imperative); round-9 `verify-impsubj.js .` still 241/0, 34 drill frames; round-10 `verify-round10.js .` still 332/0; round-11 `verify-round11.js .` still 178/0. Before/after dump over 45 verbs shows only the 48 intended cells changed (present/subjunctive/future/conditional/imperative of the 8 compounds; no other verb moved).
+2. **Stories 121–128 with Piper audio both voices; SW cache v11 → v12** (721c9d1)
+   - New scenes: firestation, hospital, lawyer, carrental, ferry, spa, bar, taxoffice. 4 key sentences, 4 cloze, 13–17 verb notes each, unaccented keys (enseña keeps ñ because `norm()` preserves ñ — caught by story-check, fixed before committing).
+   - Piper audio both voices: 96 sentences per voice, 0 failures; manifests merged (128 stories, 1,564 clips per voice, JSON + JS mirrors byte-identical); kicker 120 → 128; README counts (Spain 2,060 clips, Mexico 6,031).
+   - Verified: `node tools/story-check.js` ALL PASS on 128; ffprobe duration > 0 on all 192 new clips (ES min 1.95s).
+3. **Grammar: one new lesson in each of the 8 next-thinnest topics (344 → 352)** (d908e88)
+   - The 5 remaining 4-lesson topics, all Regional: spain-5, argentine-5, caribbean-5, colombian-5, panamanian-5. Then the 3 next-thinnest by count: the 5-lesson topics first in GRAMMAR array order (Articles, Subject Pronouns, Alphabet and Syllables — 50 topics sit at 5, these three are earliest in the array, the tiebreak rounds 10–11 used). Declared counts 4 → 5 / 5 → 6; 352 declared = 352 actual, 0 mismatches, 0 duplicate IDs/titles.
+   - Quiz correct answers were spread across positions (a: 1/2/3, not all 0); the reorder script briefly touched 3 old questions with matching stems and was reverted — the diff touches only the 8 new lessons.
+   - Verified: `node dict-check-c32.js` 89 content words, 0 missing (25 via regular-form lemma). One real gap found and fixed in the content: the bare letter 'h' is not in the dictionary, so 'La h no se pronuncia' became 'La hache no se pronuncia' (example + quiz quote kept as 'La h no se pronuncia').
+
+Playwright verification (`verify-c32.js`, cycle dir, not shipped): 153/153 pass — conjugator tables for deshacer/atraer/contraer/distraer/extraer (deshago/deshaga/desharé/desharía, atraigo/atraiga/atraeré/atraería; no deshazco/deshazca/deshaceré, no atrao/atraa), traer/satisfacer regression, the "19 irregular verbs" copy visible (and no "16" left), drill impSubjunctive-only run renders, all 8 stories open (4 key sentences each), new mp3s 200 both voices (32/32) + decode in both voices, all 8 lessons render with all 24 quiz questions clicked through (each exactly one correct option), SW v12, zero console/page errors, zero failed requests (served from `app/`). Single-file build regenerates (5,929 KB) and loads: kicker 128, impSubjunctive checkbox present, deshacer/atraer tables correct, spain-5 renders — 8/8, the only 404 in the server log being the known pre-existing favicon 404 (`icons/icon-192.png`, 3 hits across 3 runs) when served from the repo root.
+
+Known limits / follow-ups for the next round:
+- Participle of hacer/traer compounds is still derived wrong in `conjugate()` (deshacido for deshecho; atraido for atraído, missing the accent) and the same wrong participle feeds the drill 'perfect' tense via `drillParticiple()`. Bare hacer/traer are fine (served from the IRREGULAR table). Needs a compound-aware participle (prefix + hecho/traído) in `conjugate()` and `drillParticiple()`.
+- Satisfacer's imperfect subjunctive is still nulled (by design — its -ra forms derive from the preterite stem; only lift the null if every derived -ra form is verified correct).
+- Next-thinnest grammar topics are now the 47 remaining 5-lesson topics; in GRAMMAR array order the next 8 are Present Progressive, Direct Object Pronouns, Indirect Object Pronouns, Asking Questions, Conjunctions and Contractions, Negation, Infinitives, Cardinal Numbers (Articles, Subject Pronouns, Alphabet and Syllables just went 5 → 6).
+
 ## Content round 11 (Dec 8, 2026) — branch kevo/content-round-11, PR #12
 
 Three additions, one commit each (do not merge here — the coordinator merges):
