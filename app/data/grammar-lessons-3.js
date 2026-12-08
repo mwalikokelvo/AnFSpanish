@@ -1927,6 +1927,16 @@ ANF_GRAMMAR_LESSONS['Conditional Perfect'] = [
     { q: 'What does “Habría sido difícil” mean?', options: ['It will be difficult', 'It must have been difficult', 'It is difficult now', 'It was easy'], a: 1, why: 'Habría sido guesses about the past: it must have been difficult.' },
     { q: '“¿Cuánto habría costado?” is…', options: ['a fact', 'a guess about a past price', 'a future price', 'a command'], a: 1, why: 'Habría costado wonders what the price was.' },
     { q: 'Which tense guesses about the past with “would have”?', options: ['conditional', 'conditional perfect', 'future perfect', 'preterite'], a: 1, why: 'The conditional perfect (habría + participle) speculates about the past.' }
+  ] },
+  { id: 'conditional-perfect-5', title: 'Irregular participles: habría hecho, dicho, puesto', body: 'The conditional perfect uses the same irregular participles as every other perfect tense: habría hecho (I would have done), habría dicho (I would have said), habría puesto (I would have put), habría visto (I would have seen), habría escrito (I would have written). The participle never changes with the person — habría, habrías, habría, habríamos, habrían all take the same one. The trap is inventing a regular participle: hacido, decido and ponido are all wrong.', examples: [
+    { es: 'Habría hecho la tarea si hubiera tenido tiempo.', en: 'I would have done the homework if I had had time.' },
+    { es: 'Habría dicho la verdad.', en: 'I would have told the truth.' },
+    { es: 'Habría puesto la mesa.', en: 'I would have set the table.' },
+    { es: 'Habría visto la película.', en: 'I would have seen the film.' }
+  ], quiz: [
+    { q: 'What is the conditional perfect of “hacer” for yo? (I would have done it.)', options: ['Habría hecho', 'Habría hacido', 'Habría hacer', 'Había hecho'], a: 0, why: 'Hacer has the irregular participle hecho: habría hecho.' },
+    { q: 'Fill in: “Habría ___ la verdad.” (I would have told the truth.)', options: ['decido', 'dicho', 'decir', 'dijiste'], a: 1, why: 'Decir has the irregular participle dicho: habría dicho.' },
+    { q: 'Which sentence means “I would have set the table”?', options: ['Habría puesto la mesa.', 'Había puesto la mesa.', 'Habré puesto la mesa.', 'He puesto la mesa.'], a: 0, why: 'Only habría puesto is “would have set”; the others are had / will have / have set.' }
   ] }
 ];
 
@@ -2149,6 +2159,16 @@ ANF_GRAMMAR_LESSONS['Present Perfect Subjunctive'] = [
     { q: 'Why “busco a alguien que haya viajado”?', options: ['The person is known', 'The person is unknown — maybe nobody', 'It is in the past', 'Haya is the indicative'], a: 1, why: 'An unknown person takes the subjunctive: haya viajado.' },
     { q: '“Conozco a alguien que ha viajado” uses the indicative because…', options: ['the person is known', 'conocer is irregular', 'it is a wish', 'it is the future'], a: 0, why: 'A known person takes the indicative: ha viajado.' },
     { q: '“No hay nadie que haya visto el error” — haya is subjunctive because…', options: ['nadie means nobody exists', 'the error is big', 'ver is irregular', 'it is a command'], a: 0, why: 'Nadie que… describes someone unknown or nonexistent.' }
+  ] },
+  { id: 'pres-perf-subj-5', title: 'He venido vs. haya venido: known or doubted', body: 'The present perfect splits the same way as the present: a known fact takes the indicative, a doubted or wished-for one takes the subjunctive. Sé que has venido (I know you have come) states a fact. Dudo que hayas venido (I doubt you have come) doubts it. Creo que ha terminado takes the indicative; no creo que haya terminado takes the subjunctive. Same participle, different mood — the mood shows whether you are sure.', examples: [
+    { es: 'Sé que has venido.', en: 'I know you have come.' },
+    { es: 'Dudo que hayas venido.', en: 'I doubt you have come.' },
+    { es: 'Creo que ha terminado.', en: 'I think he has finished.' },
+    { es: 'No creo que haya terminado.', en: 'I do not think he has finished.' }
+  ], quiz: [
+    { q: '“Sé que has venido” uses the indicative because…', options: ['the coming is a known fact', 'the coming is doubted', 'it is a wish', 'it is in the future'], a: 0, why: 'Sé que states a fact, so the perfect stays indicative: has venido.' },
+    { q: 'How do you say “I doubt he has finished”?', options: ['Dudo que ha terminado.', 'Dudo que haya terminado.', 'Dudo que terminará.', 'Dudo que termina.'], a: 1, why: 'Doubt + finished action takes haya + participle.' },
+    { q: 'Which sentence is correct? (She has arrived — I know it.)', options: ['Sé que ha llegado.', 'Sé que haya llegado.', 'Dudo que ha llegado.', 'Creo que haya llegado.'], a: 0, why: 'A known fact takes the indicative: sé que ha llegado. Sé que and creo que never take haya; dudo que never takes ha.' }
   ] }
 ];
 
@@ -2245,6 +2265,16 @@ ANF_GRAMMAR_LESSONS['Past Perfect Subjunctive'] = [
     { q: 'What does “Ojalá hubiera estudiado más” mean?', options: ['I will study more', 'I wish I had studied more', 'I studied a lot', 'I am studying now'], a: 1, why: 'Ojalá + past perfect subjunctive regrets the past.' },
     { q: 'Which tense follows “ojalá” for a past wish?', options: ['present subjunctive', 'past perfect subjunctive', 'indicative', 'infinitive'], a: 1, why: 'Past wishes need the past perfect subjunctive: hubiera + participle.' },
     { q: '“Ojalá hubieras venido” is…', options: ['a plan', 'a regret that you didn’t come', 'a fact', 'a command'], a: 1, why: 'It wishes the past were different: you didn’t come, and I regret it.' }
+  ] },
+  { id: 'past-perf-subj-5', title: 'Past triggers: quería que hubieras venido', body: 'The subjunctive moves back in time with its trigger. A present trigger takes the present perfect subjunctive: quiero que hayas venido (I want you to have come). A past trigger takes the past perfect subjunctive: quería que hubieras venido (I wanted you to have come). The rule is the same as for the simple subjunctive — quería que vinieras, not quería que vengas — only the action is finished, so hubiera replaces haya.', examples: [
+    { es: 'Quiero que hayas venido.', en: 'I want you to have come.' },
+    { es: 'Quería que hubieras venido.', en: 'I wanted you to have come.' },
+    { es: 'Es raro que haya llovido.', en: 'It is strange that it has rained.' },
+    { es: 'Era raro que hubiera llovido.', en: 'It was strange that it had rained.' }
+  ], quiz: [
+    { q: '“Quería que hubieras venido” — the main verb is past, so the subjunctive is…', options: ['present subjunctive', 'past perfect subjunctive', 'present perfect', 'conditional'], a: 1, why: 'A past trigger moves the perfect subjunctive back: hubiera + participle.' },
+    { q: 'Fill in: “Quiero que ___ venido.” (I want you to have come.)', options: ['hayas', 'hubieras', 'has', 'habrías'], a: 0, why: 'Quiero is a present trigger, so the present perfect subjunctive fits: hayas venido.' },
+    { q: 'Which pair matches? (past trigger goes with past perfect subjunctive)', options: ['Quería que hayas venido.', 'Quería que hubieras venido.', 'Quiero que hubieras venido.', 'Quería que has venido.'], a: 1, why: 'Quería (past) needs hubieras; quiero (present) needs hayas; has venido is indicative, never after querer.' }
   ] }
 ];
 
@@ -2288,6 +2318,16 @@ ANF_GRAMMAR_LESSONS['Imperfect Progressive'] = [
     { q: 'Which sentence sets a background action with mientras?', options: ['Mientras estaba estudiando, llegó mi amigo', 'Estudié y llegó mi amigo', 'Estudio mientras llega mi amigo', 'Mientras estudio, llegó mi amigo'], a: 0, why: 'Mientras + estaba estudiando is the background action in progress.' },
     { q: 'Fill in: “Mientras ___ cenando, llamó Ana” (we were having dinner).', options: ['estábamos', 'estuvimos', 'estamos', 'estaremos'], a: 0, why: 'The background action takes the imperfect: estábamos cenando.' },
     { q: 'In “mientras estaba durmiendo, sonó el teléfono”, which action interrupts?', options: ['estaba durmiendo', 'sonó el teléfono', 'mientras', 'durmiendo'], a: 1, why: 'Sonó el teléfono is the preterite event that interrupts the background action.' }
+  ] },
+  { id: 'imp-progressive-5', title: 'Irregular gerunds in the progressive: leyendo, durmiendo, pidiendo', body: 'The gerund keeps its own irregularities inside the progressive. Leer becomes leyendo (I was reading), dormir becomes durmiendo (I was sleeping), pedir becomes pidiendo (I was asking), decir becomes diciendo (I was saying), venir becomes viniendo, seguir becomes siguiendo. The auxiliary stays regular — estaba, estabas, estaba — and the gerund never changes with the person.', examples: [
+    { es: 'Estaba leyendo cuando llamaron a la puerta.', en: 'I was reading when they knocked on the door.' },
+    { es: 'Estaba durmiendo en casa.', en: 'I was sleeping at home.' },
+    { es: 'Estaba pidiendo la cuenta.', en: 'I was asking for the bill.' },
+    { es: 'Estaba diciendo la verdad.', en: 'I was telling the truth.' }
+  ], quiz: [
+    { q: 'What is the gerund of “leer”?', options: ['leyendo', 'leendo', 'leído', 'leyó'], a: 0, why: 'Leer has the irregular gerund leyendo (leído is the participle, leyó the preterite).' },
+    { q: 'Fill in: “Estaba ___ en casa.” (I was sleeping at home.)', options: ['durmiendo', 'dormiendo', 'dormido', 'duermo'], a: 0, why: 'Dormir has the irregular gerund durmiendo.' },
+    { q: 'Which sentence is correct?', options: ['Estaba pidiendo la cuenta.', 'Estaba pediendo la cuenta.', 'Estaba pedido la cuenta.', 'Estaba pedir la cuenta.'], a: 0, why: 'Pedir has the irregular gerund pidiendo.' }
   ] }
 ];
 
@@ -2331,6 +2371,16 @@ ANF_GRAMMAR_LESSONS['Preterite Progressive'] = [
     { q: 'What is the preterite progressive for “I was waiting”?', options: ['Estaba esperando', 'Estuve esperando', 'Estoy esperando', 'Estaré esperando'], a: 1, why: 'Estuve is the preterite of estar: estuve esperando.' },
     { q: 'Fill in: “___ leyendo todo el día” (he was reading).', options: ['Estuvo', 'Estaba', 'Está', 'Estará'], a: 0, why: 'Estuvo leyendo is the finished stretch in the past.' },
     { q: 'Which is the nosotros form?', options: ['estuvimos trabajando', 'estábamos trabajando', 'estamos trabajando', 'estaremos trabajando'], a: 0, why: 'Estuvimos is the preterite nosotros of estar.' }
+  ] },
+  { id: 'pret-progressive-5', title: 'In a story: estuvo + gerund sets up the next event', body: 'In a story, estuvo + gerund sets up the next event: the characters are in the middle of something, and then something happens. Estuvimos esperando en la puerta cuando llegó el taxi (we were waiting at the door when the taxi arrived). Estuvo mirando el mapa y no vio el semáforo (he was looking at the map and did not see the traffic light). The progressive holds the scene; the preterite moves it on.', examples: [
+    { es: 'Estuvimos esperando en la puerta cuando llegó el taxi.', en: 'We were waiting at the door when the taxi arrived.' },
+    { es: 'Estuvo mirando el mapa y no vio el semáforo.', en: 'He was looking at the map and did not see the traffic light.' },
+    { es: 'Estuvieron hablando hasta las tres.', en: 'They were talking until three.' },
+    { es: 'Estuve buscando las llaves cuando sonó el teléfono.', en: 'I was looking for the keys when the phone rang.' }
+  ], quiz: [
+    { q: '“Estuvimos esperando en la puerta cuando llegó el taxi” — the waiting…', options: ['was the background, then the taxi arrived', 'happens every day', 'will happen tomorrow', 'never happened'], a: 0, why: 'Estuvimos esperando holds the scene; llegó el taxi moves it on.' },
+    { q: 'Which sentence sets up the next event with estuvo + gerund?', options: ['Estuvo mirando el mapa y no vio el semáforo.', 'Mira el mapa todos los días.', 'Está mirando el mapa ahora.', 'Mirará el mapa mañana.'], a: 0, why: 'Only the first has estuvo + gerund followed by the next event (no vio el semáforo).' },
+    { q: 'What is the preterite progressive for “they were talking” (a finished stretch)?', options: ['Estaban hablando', 'Estuvieron hablando', 'Están hablando', 'Estarán hablando'], a: 1, why: 'A finished stretch takes the preterite: estuvieron hablando.' }
   ] }
 ];
 
@@ -2374,6 +2424,16 @@ ANF_GRAMMAR_LESSONS['Future Progressive'] = [
     { q: 'What does “¿estarás trabajando a las diez?” ask?', options: ['did you work at ten?', 'will you be working at ten?', 'do you work at ten?', 'would you work at ten?'], a: 1, why: 'Estarás trabajando is the future progressive: will you be working.' },
     { q: 'Which sounds softer when asking about plans?', options: ['¿Trabajarás mañana?', '¿Estarás trabajando mañana?', '¿Trabajaste mañana?', '¿Trabajas mañana?'], a: 1, why: 'The future progressive asks what will be under way, so it sounds gentler.' },
     { q: 'Fill in: “¿Estarás ___ mañana?” (will you be working).', options: ['trabajando', 'en casa', 'trabajar', 'trabajado'], a: 0, why: 'Estarás trabajando is the future progressive: estar + gerund.' }
+  ] },
+  { id: 'fut-progressive-5', title: 'On the timetable: a las ocho estaré saliendo', body: 'The future progressive is the tense of the timetable: what will be under way at a set time. Mañana a las ocho estaré saliendo de casa (tomorrow at eight I will be leaving home). A las diez estaré trabajando en la oficina. The simple future states the fact — saldré a las ocho (I will leave at eight) — while the progressive puts you inside the moment, already on your way.', examples: [
+    { es: 'Mañana a las ocho estaré saliendo de casa.', en: 'Tomorrow at eight I will be leaving home.' },
+    { es: 'A las diez estaré trabajando en la oficina.', en: 'At ten I will be working in the office.' },
+    { es: 'El tren estará llegando a las tres.', en: 'The train will be arriving at three.' },
+    { es: '¿Estarás estudiando esta noche?', en: 'Will you be studying tonight?' }
+  ], quiz: [
+    { q: '“Mañana a las ocho estaré saliendo de casa” means…', options: ['at eight tomorrow I will be leaving home', 'I leave home at eight every day', 'I left home at eight', 'I am leaving home now'], a: 0, why: 'Estaré saliendo is the future progressive at a set time.' },
+    { q: 'Fill in: “A las diez ___ trabajando en la oficina.” (I will be working.)', options: ['estaré', 'estaba', 'estuve', 'estoy'], a: 0, why: 'The future moment needs estaré + gerund.' },
+    { q: 'Which sentence uses the future progressive at a fixed time?', options: ['Trabajo mañana.', 'A las diez estaré trabajando.', 'Trabajaba a las diez.', 'Trabajé a las diez.'], a: 1, why: 'Only “a las diez estaré trabajando” is the future progressive at a fixed time.' }
   ] }
 ];
 
@@ -2417,6 +2477,16 @@ ANF_GRAMMAR_LESSONS['Conditional Progressive'] = [
     { q: 'What does “si tuviera dinero, estaría viajando” mean?', options: ['if I have money, I travel', 'if I had money, I would be travelling', 'if I had money, I travelled', 'if I have money, I will travel'], a: 1, why: 'Si + imperfect subjunctive takes the conditional progressive for the daydream.' },
     { q: 'Fill in: “Si viviera en Madrid, ___ hablando español cada día”.', options: ['estaría', 'estaba', 'estoy', 'estuve'], a: 0, why: 'Estaría hablando is the conditional progressive in the daydream.' },
     { q: 'Which pair goes together in a daydream sentence?', options: ['si tengo + estaré', 'si tuviera + estaría', 'si tuve + estaba', 'si tendré + estaría'], a: 1, why: 'Si + imperfect subjunctive (tuviera) pairs with the conditional (estaría).' }
+  ] },
+  { id: 'cond-progressive-5', title: 'Reported plans: dijo que estaría trabajando', body: 'In reported speech, a future plan moves back a step: “estaré trabajando” becomes estaría trabajando. Me dijo que estaría estudiando toda la tarde (he told me he would be studying all afternoon). Dijo que estaría en casa a las seis. The reporting verb is in the past (dijo, me dijo), so the future progressive backshifts to the conditional progressive — the same shift as “trabajaré” becoming “trabajaría”.', examples: [
+    { es: 'Me dijo que estaría estudiando toda la tarde.', en: 'He told me he would be studying all afternoon.' },
+    { es: 'Dijo que estaría en casa a las seis.', en: 'He said he would be at home at six.' },
+    { es: 'Me dijo que estaría viajando en julio.', en: 'He told me he would be travelling in July.' },
+    { es: 'Dijeron que estarían esperando en la estación.', en: 'They said they would be waiting at the station.' }
+  ], quiz: [
+    { q: '“Me dijo que estaría estudiando toda la tarde” means…', options: ['he told me he would be studying all afternoon', 'he told me he is studying now', 'he told me he studied yesterday', 'he tells me to study'], a: 0, why: 'Dijo (past) backshifts the future progressive to estaría estudiando.' },
+    { q: '“Estaré trabajando” in reported speech (he said…) becomes…', options: ['estaría trabajando', 'estaba trabajando', 'estoy trabajando', 'estaré trabajando'], a: 0, why: 'The future progressive backshifts to the conditional progressive after a past reporting verb.' },
+    { q: 'Which sentence reports a future plan from the past?', options: ['Me dijo que estaría viajando en julio.', 'Me dice que estará viajando en julio.', 'Me dijo que está viajando en julio.', 'Me dice que estaba viajando en julio.'], a: 0, why: 'Only “me dijo que estaría viajando” has a past reporting verb with the backshifted conditional progressive.' }
   ] }
 ];
 
@@ -2460,6 +2530,16 @@ ANF_GRAMMAR_LESSONS['Mexican'] = [
     { q: 'What does “¿mande?” mean?', options: ['go away', 'pardon? (polite)', 'come here', 'goodbye'], a: 1, why: '¿Mande? is the polite way to say you did not hear.' },
     { q: 'What does “platicar” mean in Mexico?', options: ['to pay', 'to chat', 'to drive', 'to eat'], a: 1, why: 'Platicar is the Mexican word for chatting.' },
     { q: 'How does the “x” in “México” sound?', options: ['like ks', 'like h (j)', 'like s', 'silent'], a: 1, why: 'The x in México sounds like an English h.' }
+  ] },
+  { id: 'mexican-5', title: 'Food words: tacos, tortas, elotes, quesadillas', body: 'Mexican food has its own vocabulary. Un taco is a filled tortilla; tacos al pastor are the classic, with pork, pineapple and onion. Una torta is not a cake in Mexico — it is a sandwich on a crusty roll. El elote is corn on the cob, often with chile and lime. Una quesadilla is a folded tortilla with melted cheese. Order them by name and you will be understood everywhere in Mexico.', examples: [
+    { es: 'Quiero unos tacos al pastor, por favor.', en: 'I would like some tacos al pastor, please.' },
+    { es: 'Una torta de jamón, por favor.', en: 'A ham sandwich, please. (A torta.)' },
+    { es: 'El elote con chile está muy rico.', en: 'The corn on the cob with chile is very tasty.' },
+    { es: 'Una quesadilla de queso, por favor.', en: 'A cheese quesadilla, please.' }
+  ], quiz: [
+    { q: 'What is a “torta” in Mexico?', options: ['a cake', 'a sandwich on a roll', 'a soup', 'a salad'], a: 1, why: 'In Mexico a torta is a sandwich; in Spain torta means cake.' },
+    { q: 'Fill in: “Quiero unos tacos ___ pastor.”', options: ['al', 'de la', 'con la', 'en el'], a: 0, why: 'The dish is tacos al pastor — a fixed phrase.' },
+    { q: 'Which is a Mexican food word?', options: ['quesadilla', 'ordenador', 'zumo', 'piso'], a: 0, why: 'Quesadilla is Mexican food; ordenador, zumo and piso are Spain words (see the Spain topic).' }
   ] }
 ];
 
