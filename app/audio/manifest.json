@@ -1958,6 +1958,410 @@
         "text": "En el pueblo, toman un café y vuelven a casa en autobús.",
         "file": "stories/hiking-13.mp3"
       }
+    ],
+    "florist": [
+      {
+        "text": "Es viernes por la mañana y Ana quiere comprar flores para su madre.",
+        "file": "stories/florist-01.mp3"
+      },
+      {
+        "text": "Entra en la floristería de la esquina.",
+        "file": "stories/florist-02.mp3"
+      },
+      {
+        "text": "La tienda huele a flores frescas.",
+        "file": "stories/florist-03.mp3"
+      },
+      {
+        "text": "«Buenos días, ¿qué flores tiene hoy?», pregunta Ana.",
+        "file": "stories/florist-04.mp3"
+      },
+      {
+        "text": "La florista sonríe y señala las rosas rojas.",
+        "file": "stories/florist-05.mp3"
+      },
+      {
+        "text": "«Las rosas son bonitas, pero las margaritas duran más», dice la florista.",
+        "file": "stories/florist-06.mp3"
+      },
+      {
+        "text": "Ana mira las margaritas blancas y amarillas.",
+        "file": "stories/florist-07.mp3"
+      },
+      {
+        "text": "Compra un ramo grande con margaritas y claveles.",
+        "file": "stories/florist-08.mp3"
+      },
+      {
+        "text": "La florista envuelve el ramo en papel de colores.",
+        "file": "stories/florist-09.mp3"
+      },
+      {
+        "text": "Ana paga con tarjeta y da las gracias.",
+        "file": "stories/florist-10.mp3"
+      },
+      {
+        "text": "En casa, pone las flores en un jarrón con agua.",
+        "file": "stories/florist-11.mp3"
+      },
+      {
+        "text": "Su madre sonríe cuando ve el ramo.",
+        "file": "stories/florist-12.mp3"
+      },
+      {
+        "text": "«¡Qué flores tan bonitas!», dice su madre contenta.",
+        "file": "stories/florist-13.mp3"
+      }
+    ],
+    "taxi": [
+      {
+        "text": "Carlos tiene un vuelo a las seis de la mañana.",
+        "file": "stories/taxi-01.mp3"
+      },
+      {
+        "text": "Llama a un taxi a las cuatro.",
+        "file": "stories/taxi-02.mp3"
+      },
+      {
+        "text": "El taxi llega en diez minutos.",
+        "file": "stories/taxi-03.mp3"
+      },
+      {
+        "text": "«Buenos días, ¿vamos al aeropuerto?», pregunta el conductor.",
+        "file": "stories/taxi-04.mp3"
+      },
+      {
+        "text": "«Sí, por favor, y tengo prisa», dice Carlos.",
+        "file": "stories/taxi-05.mp3"
+      },
+      {
+        "text": "El conductor pone las maletas en el maletero.",
+        "file": "stories/taxi-06.mp3"
+      },
+      {
+        "text": "El taxi sale y cruza la ciudad dormida.",
+        "file": "stories/taxi-07.mp3"
+      },
+      {
+        "text": "Carlos mira por la ventana y ve las calles vacías.",
+        "file": "stories/taxi-08.mp3"
+      },
+      {
+        "text": "«El tráfico está tranquilo a esta hora», dice el conductor.",
+        "file": "stories/taxi-09.mp3"
+      },
+      {
+        "text": "En veinte minutos llegan al aeropuerto.",
+        "file": "stories/taxi-10.mp3"
+      },
+      {
+        "text": "Carlos paga y baja del taxi con sus maletas.",
+        "file": "stories/taxi-11.mp3"
+      },
+      {
+        "text": "«¡Buen viaje!», dice el conductor con una sonrisa.",
+        "file": "stories/taxi-12.mp3"
+      }
+    ],
+    "bakery": [
+      {
+        "text": "Todos los días, la panadería abre a las siete de la mañana.",
+        "file": "stories/bakery-01.mp3"
+      },
+      {
+        "text": "El panadero enciende el horno antes del amanecer.",
+        "file": "stories/bakery-02.mp3"
+      },
+      {
+        "text": "El olor a pan caliente llena toda la calle.",
+        "file": "stories/bakery-03.mp3"
+      },
+      {
+        "text": "Lucía entra y saluda al panadero.",
+        "file": "stories/bakery-04.mp3"
+      },
+      {
+        "text": "«Buenos días, quiero una barra de pan y dos croissants», dice Lucía.",
+        "file": "stories/bakery-05.mp3"
+      },
+      {
+        "text": "El panadero mete el pan en una bolsa de papel.",
+        "file": "stories/bakery-06.mp3"
+      },
+      {
+        "text": "«El pan de hoy está muy bueno», dice con orgullo.",
+        "file": "stories/bakery-07.mp3"
+      },
+      {
+        "text": "Lucía paga y sale con la bolsa caliente entre las manos.",
+        "file": "stories/bakery-08.mp3"
+      },
+      {
+        "text": "En casa, corta el pan y prepara el desayuno.",
+        "file": "stories/bakery-09.mp3"
+      },
+      {
+        "text": "Sus hijos comen pan con mermelada y beben leche.",
+        "file": "stories/bakery-10.mp3"
+      },
+      {
+        "text": "«Mamá, el pan está delicioso», dice el pequeño.",
+        "file": "stories/bakery-11.mp3"
+      },
+      {
+        "text": "Lucía sonríe y sirve un café.",
+        "file": "stories/bakery-12.mp3"
+      }
+    ],
+    "farm": [
+      {
+        "text": "El domingo, Pedro visita la granja de su tío.",
+        "file": "stories/farm-01.mp3"
+      },
+      {
+        "text": "El gallo canta antes de que salga el sol.",
+        "file": "stories/farm-02.mp3"
+      },
+      {
+        "text": "Pedro ayuda a su tío a dar de comer a las gallinas.",
+        "file": "stories/farm-03.mp3"
+      },
+      {
+        "text": "Las vacas comen hierba en el campo verde.",
+        "file": "stories/farm-04.mp3"
+      },
+      {
+        "text": "«Mira, las ovejas están en el prado», dice su tío.",
+        "file": "stories/farm-05.mp3"
+      },
+      {
+        "text": "Pedro recoge huevos frescos del gallinero.",
+        "file": "stories/farm-06.mp3"
+      },
+      {
+        "text": "Después, montan en el tractor hasta el huerto.",
+        "file": "stories/farm-07.mp3"
+      },
+      {
+        "text": "Pedro riega las tomateras y recoge tres tomates rojos.",
+        "file": "stories/farm-08.mp3"
+      },
+      {
+        "text": "Su tía prepara una ensalada con los tomates.",
+        "file": "stories/farm-09.mp3"
+      },
+      {
+        "text": "Todos comen juntos en el patio de la granja.",
+        "file": "stories/farm-10.mp3"
+      },
+      {
+        "text": "«La vida en el campo es tranquila», dice Pedro.",
+        "file": "stories/farm-11.mp3"
+      },
+      {
+        "text": "Por la tarde, Pedro vuelve a casa cansado pero feliz.",
+        "file": "stories/farm-12.mp3"
+      }
+    ],
+    "fishing": [
+      {
+        "text": "A las cinco de la mañana, Luis y su abuelo van al lago a pescar.",
+        "file": "stories/fishing-01.mp3"
+      },
+      {
+        "text": "Llevan cañas, cebo y una cesta con comida.",
+        "file": "stories/fishing-02.mp3"
+      },
+      {
+        "text": "El lago está en calma y el cielo empieza a clarear.",
+        "file": "stories/fishing-03.mp3"
+      },
+      {
+        "text": "«El mejor momento para pescar es el amanecer», dice el abuelo.",
+        "file": "stories/fishing-04.mp3"
+      },
+      {
+        "text": "Luis lanza el anzuelo lejos y espera en silencio.",
+        "file": "stories/fishing-05.mp3"
+      },
+      {
+        "text": "De repente, la caña se dobla y el hilo se tensa.",
+        "file": "stories/fishing-06.mp3"
+      },
+      {
+        "text": "«¡Tienes un pez!», grita el abuelo.",
+        "file": "stories/fishing-07.mp3"
+      },
+      {
+        "text": "Luis recoge el hilo despacio y saca una trucha grande.",
+        "file": "stories/fishing-08.mp3"
+      },
+      {
+        "text": "El abuelo sonríe y guarda el pez en la cesta.",
+        "file": "stories/fishing-09.mp3"
+      },
+      {
+        "text": "Comen bocadillos y beben agua mientras el sol sube.",
+        "file": "stories/fishing-10.mp3"
+      },
+      {
+        "text": "«Hoy pescamos mucho», dice Luis orgulloso.",
+        "file": "stories/fishing-11.mp3"
+      },
+      {
+        "text": "Al mediodía, vuelven a casa con tres truchas para la cena.",
+        "file": "stories/fishing-12.mp3"
+      }
+    ],
+    "camping": [
+      {
+        "text": "El sábado, Marta y sus amigos acampan en el bosque.",
+        "file": "stories/camping-01.mp3"
+      },
+      {
+        "text": "Montan dos tiendas junto al río.",
+        "file": "stories/camping-02.mp3"
+      },
+      {
+        "text": "Recogen leña seca para hacer una hoguera.",
+        "file": "stories/camping-03.mp3"
+      },
+      {
+        "text": "Cuando cae la noche, encienden el fuego y se sientan alrededor.",
+        "file": "stories/camping-04.mp3"
+      },
+      {
+        "text": "«¿Quién trae las salchichas?», pregunta Marta.",
+        "file": "stories/camping-05.mp3"
+      },
+      {
+        "text": "Diego saca salchichas y pan de su mochila.",
+        "file": "stories/camping-06.mp3"
+      },
+      {
+        "text": "Asan la cena en el fuego y cuentan historias.",
+        "file": "stories/camping-07.mp3"
+      },
+      {
+        "text": "Las estrellas salen una a una en el cielo oscuro.",
+        "file": "stories/camping-08.mp3"
+      },
+      {
+        "text": "«¡Qué silencio hay aquí!», dice Marta.",
+        "file": "stories/camping-09.mp3"
+      },
+      {
+        "text": "Todos escuchan los grillos y el río.",
+        "file": "stories/camping-10.mp3"
+      },
+      {
+        "text": "Por la mañana, desayunan y recogen el campamento.",
+        "file": "stories/camping-11.mp3"
+      },
+      {
+        "text": "«La próxima vez traemos una guitarra», dice Diego.",
+        "file": "stories/camping-12.mp3"
+      }
+    ],
+    "plumber": [
+      {
+        "text": "El lunes por la mañana, Laura encuentra agua en el suelo de la cocina.",
+        "file": "stories/plumber-01.mp3"
+      },
+      {
+        "text": "«¡Hay una fuga debajo del fregadero!», dice preocupada.",
+        "file": "stories/plumber-02.mp3"
+      },
+      {
+        "text": "Llama a un fontanero y explica el problema.",
+        "file": "stories/plumber-03.mp3"
+      },
+      {
+        "text": "El fontanero llega a las once con su caja de herramientas.",
+        "file": "stories/plumber-04.mp3"
+      },
+      {
+        "text": "Mira debajo del fregadero y encuentra un tubo roto.",
+        "file": "stories/plumber-05.mp3"
+      },
+      {
+        "text": "«El tubo está viejo, hay que cambiarlo», dice el fontanero.",
+        "file": "stories/plumber-06.mp3"
+      },
+      {
+        "text": "Corta el agua, quita el tubo roto y pone uno nuevo.",
+        "file": "stories/plumber-07.mp3"
+      },
+      {
+        "text": "Aprieta las tuercas y abre el grifo despacio.",
+        "file": "stories/plumber-08.mp3"
+      },
+      {
+        "text": "«Ya no sale agua», dice Laura aliviada.",
+        "file": "stories/plumber-09.mp3"
+      },
+      {
+        "text": "El fontanero recoge sus herramientas y escribe la factura.",
+        "file": "stories/plumber-10.mp3"
+      },
+      {
+        "text": "Laura paga y le da las gracias.",
+        "file": "stories/plumber-11.mp3"
+      },
+      {
+        "text": "«Si vuelve a pasar, llámame», dice el fontanero.",
+        "file": "stories/plumber-12.mp3"
+      }
+    ],
+    "skiing": [
+      {
+        "text": "En enero, Elena viaja a los Pirineos para esquiar.",
+        "file": "stories/skiing-01.mp3"
+      },
+      {
+        "text": "La nieve cubre las montañas y el aire es frío y limpio.",
+        "file": "stories/skiing-02.mp3"
+      },
+      {
+        "text": "Elena alquila unos esquís y compra el forfait en la estación.",
+        "file": "stories/skiing-03.mp3"
+      },
+      {
+        "text": "Sube en el telesilla hasta la pista más alta.",
+        "file": "stories/skiing-04.mp3"
+      },
+      {
+        "text": "«La vista desde aquí es increíble», dice Elena.",
+        "file": "stories/skiing-05.mp3"
+      },
+      {
+        "text": "Baja despacio por la pista azul, con cuidado.",
+        "file": "stories/skiing-06.mp3"
+      },
+      {
+        "text": "A mediodía, come en el refugio y bebe un chocolate caliente.",
+        "file": "stories/skiing-07.mp3"
+      },
+      {
+        "text": "Por la tarde, nieva un poco y el viento sopla fuerte.",
+        "file": "stories/skiing-08.mp3"
+      },
+      {
+        "text": "Elena se cae dos veces, pero se levanta y sigue.",
+        "file": "stories/skiing-09.mp3"
+      },
+      {
+        "text": "«Esquiar es difícil, pero me encanta», dice riendo.",
+        "file": "stories/skiing-10.mp3"
+      },
+      {
+        "text": "Cuando cae la noche, vuelve al hotel cansada y contenta.",
+        "file": "stories/skiing-11.mp3"
+      },
+      {
+        "text": "Mañana volverá a esquiar, esta vez por la pista roja.",
+        "file": "stories/skiing-12.mp3"
+      }
     ]
   },
   "words": {

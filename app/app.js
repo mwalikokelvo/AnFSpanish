@@ -1609,13 +1609,15 @@
   }
   /* Spelling adjustments where the stem meets an ending. The stem-final
      letter stands for one sound, and the spelling has to keep it:
-     - before -e / -é, g → gu and z → c, but only when the g is a /g/
-       sound (-gar verbs: jugar → juegue, colgar → cuelgue; the g of
-       -gir verbs is /x/ and stays g: corregir → corrige);
+     - before -e / -é, g → gu (-gar verbs: pagar → pague, pagué;
+       jugar → juegue; the g of -gir verbs is /x/ and stays g:
+       corregir → corrige), z → c (-zar verbs: empezar → empiece,
+       empecé) and c → qu (-car verbs: tocar → toque, toqué;
+       buscar → busque, busqué);
      - before -a / -o, -guir drops its silent u (seguir → sigo, siga)
        and -gir writes its /x/ as j (corregir → corrijo, corrija).
-     Only used on the stem-change path — regular -gar / -zar verbs keep
-     their old subjunctive for now (separate fix). */
+     Used on the stem-change path and on the regular path (subjunctive,
+     preterite yo, imperative) — the regular -gar / -zar / -car fix. */
   function adjStem(stem, ending, verb) {
     if (!ending) return stem;
     var first = ending.charAt(0);
@@ -1625,6 +1627,7 @@
     if (first === 'e') {
       if (stem.slice(-1) === 'g' && verb.slice(-3) === 'gar') return stem + 'u';
       if (stem.slice(-1) === 'z') return stem.slice(0, -1) + 'c';
+      if (stem.slice(-1) === 'c' && verb.slice(-3) === 'car') return stem.slice(0, -1) + 'qu';
     }
     if (first === 'a' || first === 'o') {
       if (verb.slice(-4) === 'guir' && stem.slice(-2) === 'gu') return stem.slice(0, -1);
@@ -1685,21 +1688,28 @@
       if (sc && type === 'ir' && (i === 2 || i === 5)) {
         return scRaised + preteriteEndings(type, scRaised, v)[i];
       }
-      return stem + e;
+      /* Regular path, and stem-changers outside the -ir 3rd person:
+         the spelling rule applies to the yo -é ending too
+         (pagar → pagué, buscar → busqué, tocar → toqué; -er / -ir
+         yo ends in -í, so adjStem leaves those alone). */
+      return adjStem(stem, e, v) + e;
     });
     var gerund = (v === 'poder') ? 'pudiendo' /* the one -er verb whose gerund raises o → u; the UI shows the same form from ANF_V3.IRREGULAR */
       : (sc && type === 'ir') ? scRaised + 'iendo' : gerundForm(type, stem, v);
     var subjunctive = E.subjunctive.map(function (e, i) {
-      if (!sc) return stem + e;
+      if (!sc) return adjStem(stem, e, v) + e;
       var base = (i === 3 || i === 4) ? (type === 'ir' ? scRaised : stem) : scChanged;
       return adjStem(base, e, v) + e;
     });
     var imperative = E.imperative.map(function (e, i) {
       if (e === null) return '—';
-      if (!sc) return stem + e;
+      /* The usted / nosotros / ustedes forms come from the subjunctive
+         (same spelling rule: pague, paguemos, paguen), and vosotros
+         takes the same endings for -er / -ir verbs. */
+      if (!sc) return adjStem(stem, e, v) + e;
       if (i === 1) return present[2];
       if (i === 2 || i === 3 || i === 5) return subjunctive[i];
-      return stem + e; /* vosotros: regular even for stem-changers */
+      return adjStem(stem, e, v) + e; /* vosotros: regular even for stem-changers */
     });
     return {
       verb: v, type: type, stem: stem,
@@ -2107,7 +2117,7 @@
     despedir: { type: 'ir', changed: 'despid' }
   };
   var DRILL_PRONOUNS = ['yo', 'tú', 'él / ella / usted', 'nosotros', 'ellos / ellas / ustedes'];
-  var DRILL_TENSES = { present: 'present tense', preterite: 'preterite', imperfect: 'imperfect', future: 'future', conditional: 'conditional', perfect: 'present perfect' };
+  var DRILL_TENSES = { present: 'present tense', preterite: 'preterite', imperfect: 'imperfect', future: 'future', conditional: 'conditional', perfect: 'present perfect', subjunctive: 'present subjunctive' };
   /* v6: preterite forms the regular endings do NOT produce, for verbs in
      the drill. -ir stem-changers change only in the 3rd person preterite
      (pedir → pidió/pidieron, dormir → durmió/durmieron,
@@ -2188,6 +2198,22 @@
     var stem = v.slice(0, -2);
     if (tense === 'future') return v + ['é', 'ás', 'á', 'emos', 'éis', 'án'][idx];
     if (tense === 'conditional') return v + ['ía', 'ías', 'ía', 'íamos', 'íais', 'ían'][idx];
+    if (tense === 'subjunctive') {
+      /* Present subjunctive, from the conjugator's rules: the changed
+         stem except nosotros (plain stem for -ar/-er, raised stem for
+         -ir: pidamos, durmamos), spelling via adjStem (jugar -> juegue,
+         empezar -> empiece, buscar would be busque). Irregular verbs
+         never reach here — the IRREG_TENSES check above returns null
+         for them, so they are skipped, never drilled wrong. */
+      var scS = STEM_CHANGE[v];
+      var baseS = stem;
+      if (scS) {
+        if (pi === 3) baseS = (type === 'ir') ? raisedStem(scS.changed) : stem;
+        else baseS = scS.changed;
+      }
+      var endS = ENDINGS[type].subjunctive[idx];
+      return adjStem(baseS, endS, v) + endS;
+    }
     if (tense === 'preterite') {
       var over = DRILL_PRET_OVERRIDES[verb + '|' + pi];
       if (over) return over;
@@ -2196,34 +2222,34 @@
     return stem + ENDINGS[type][tense][idx];
   }
   var DRILL_VERBS = [
-    { v: 'hablar', cat: 'ar', frames: [{ p: 0, s: 'Yo ___ (hablar) español con mi familia.' }, { p: 3, s: 'Nosotros ___ (hablar) de fútbol después de clase.' }, { p: 1, s: '¿___ (hablar) español conmigo si tuvieras tiempo?', t: ['conditional'] }, { p: 0, s: 'Yo ya ___ (hablar) con el profesor hoy.', t: ['perfect'] }] },
-    { v: 'trabajar', cat: 'ar', frames: [{ p: 2, s: 'Mi padre ___ (trabajar) en un hospital.' }, { p: 1, s: '¿Dónde ___ (trabajar) tú?' }, { p: 2, s: 'Ella ___ (trabajar) menos si pudiera.', t: ['conditional'] }, { p: 1, s: '¿___ (trabajar) tú esta semana?', t: ['perfect'] }] },
-    { v: 'estudiar', cat: 'ar', frames: [{ p: 2, s: 'Elena ___ (estudiar) medicina en Madrid.' }, { p: 3, s: 'Nosotros ___ (estudiar) español todos los días.' }, { p: 0, s: 'Yo ___ (estudiar) medicina si tuviera dinero.', t: ['conditional'] }, { p: 3, s: 'Nosotros ___ (estudiar) mucho esta semana.', t: ['perfect'] }] },
-    { v: 'mirar', cat: 'ar', frames: [{ p: 0, s: 'Yo ___ (mirar) la televisión por la noche.' }, { p: 4, s: 'Ellos ___ (mirar) el partido en el bar.' }, { p: 4, s: 'Ellos ___ (mirar) la película si tuvieran tiempo.', t: ['conditional'] }, { p: 2, s: 'Ella ya ___ (mirar) el documental.', t: ['perfect'] }] },
-    { v: 'escuchar', cat: 'ar', frames: [{ p: 1, s: 'Tú ___ (escuchar) música en el coche.' }, { p: 3, s: 'Nosotros ___ (escuchar) al profesor.' }, { p: 1, s: '¿___ (escuchar) tú este disco si te lo prestara?', t: ['conditional'] }, { p: 3, s: 'Nosotros ___ (escuchar) el podcast hoy.', t: ['perfect'] }] },
-    { v: 'comprar', cat: 'ar', frames: [{ p: 2, s: 'María ___ (comprar) pan en el mercado.' }, { p: 4, s: 'Ellos ___ (comprar) los billetes en línea.' }, { p: 2, s: 'María ___ (comprar) una casa si tuviera dinero.', t: ['conditional'] }, { p: 4, s: 'Ellos ya ___ (comprar) los billetes.', t: ['perfect'] }] },
-    { v: 'cocinar', cat: 'ar', frames: [{ p: 2, s: 'Mi abuela ___ (cocinar) paella los domingos.' }, { p: 0, s: 'Yo ___ (cocinar) arroz con pollo.' }, { p: 0, s: 'Yo ___ (cocinar) paella si tuviera azafrán.', t: ['conditional'] }, { p: 2, s: 'Mi abuela ya ___ (cocinar) la cena.', t: ['perfect'] }] },
-    { v: 'bailar', cat: 'ar', frames: [{ p: 3, s: 'Nosotros ___ (bailar) salsa en la fiesta.' }, { p: 2, s: 'Ella ___ (bailar) muy bien.' }, { p: 3, s: 'Nosotros ___ (bailar) toda la noche si no estuviéramos cansados.', t: ['conditional'] }, { p: 2, s: 'Ella ___ (bailar) mucho esta semana.', t: ['perfect'] }] },
-    { v: 'cantar', cat: 'ar', frames: [{ p: 4, s: 'Los niños ___ (cantar) en el coro.' }, { p: 0, s: 'Yo ___ (cantar) en la ducha.' }, { p: 0, s: 'Yo ___ (cantar) en el coro si supiera cantar.', t: ['conditional'] }, { p: 4, s: 'Los niños ___ (cantar) tres canciones hoy.', t: ['perfect'] }] },
-    { v: 'caminar', cat: 'ar', frames: [{ p: 4, s: 'Ellos ___ (caminar) al parque cada mañana.' }, { p: 1, s: 'Tú ___ (caminar) demasiado rápido.' }, { p: 1, s: '¿___ (caminar) tú hasta el centro si hiciera buen tiempo?', t: ['conditional'] }, { p: 4, s: 'Ellos ___ (caminar) mucho hoy.', t: ['perfect'] }] },
-    { v: 'comer', cat: 'er', frames: [{ p: 3, s: 'Nosotros ___ (comer) en casa a las dos.' }, { p: 2, s: 'Ella ___ (comer) una ensalada.' }, { p: 3, s: 'Nosotros ___ (comer) fuera si no lloviera.', t: ['conditional'] }, { p: 2, s: 'Ella ya ___ (comer) hoy.', t: ['perfect'] }] },
-    { v: 'beber', cat: 'er', frames: [{ p: 0, s: 'Yo ___ (beber) agua después de correr.' }, { p: 4, s: '¿Qué ___ (beber) ustedes en la fiesta?' }, { p: 0, s: 'Yo ___ (beber) un café si me lo ofrecieras.', t: ['conditional'] }, { p: 4, s: '¿Qué ___ (beber) ustedes hoy?', t: ['perfect'] }] },
-    { v: 'leer', cat: 'er', frames: [{ p: 1, s: 'Tú ___ (leer) el periódico cada mañana.' }, { p: 4, s: 'Ellos ___ (leer) un libro interesante.' }, { p: 1, s: '¿___ (leer) tú este libro si te lo prestara?', t: ['conditional'] }, { p: 4, s: 'Ellos ___ (leer) el periódico hoy.', t: ['perfect'] }] },
-    { v: 'aprender', cat: 'er', frames: [{ p: 3, s: 'Nosotros ___ (aprender) español este año.' }, { p: 2, s: 'Ella ___ (aprender) a cocinar.' }, { p: 2, s: 'Ella ___ (aprender) francés si viviera en París.', t: ['conditional'] }, { p: 3, s: 'Nosotros ___ (aprender) mucho esta semana.', t: ['perfect'] }] },
-    { v: 'vender', cat: 'er', frames: [{ p: 2, s: 'La tienda ___ (vender) libros usados.' }, { p: 4, s: 'Ellos ___ (vender) su coche.' }, { p: 2, s: 'La tienda ___ (vender) más si bajara los precios.', t: ['conditional'] }, { p: 4, s: 'Ellos ___ (vender) su coche esta semana.', t: ['perfect'] }] },
-    { v: 'vivir', cat: 'ir', frames: [{ p: 0, s: 'Yo ___ (vivir) en California.' }, { p: 4, s: 'Ellos ___ (vivir) cerca de la playa.' }, { p: 0, s: 'Yo ___ (vivir) en México si pudiera.', t: ['conditional'] }, { p: 4, s: 'Ellos ___ (vivir) en Madrid tres años.', t: ['perfect'] }] },
-    { v: 'escribir', cat: 'ir', frames: [{ p: 2, s: 'Ella ___ (escribir) una carta a su amiga.' }, { p: 3, s: 'Nosotros ___ (escribir) en español.' }, { p: 2, s: 'Ella ___ (escribir) una novela si tuviera tiempo.', t: ['conditional'] }, { p: 3, s: 'Nosotros ___ (escribir) tres cartas hoy.', t: ['perfect'] }] },
-    { v: 'abrir', cat: 'ir', frames: [{ p: 2, s: 'El profesor ___ (abrir) la puerta.' }, { p: 0, s: 'Yo ___ (abrir) la ventana por la mañana.' }, { p: 2, s: 'El profesor ___ (abrir) la ventana si hiciera calor.', t: ['conditional'] }, { p: 0, s: 'Yo ya ___ (abrir) la ventana hoy.', t: ['perfect'] }] },
-    { v: 'pensar', cat: 'stem', frames: [{ p: 0, s: 'Yo ___ (pensar) en ti.' }, { p: 1, s: '¿Qué ___ (pensar) tú de la película?' }, { p: 0, s: 'Yo ___ (pensar) en ti si estuvieras lejos.', t: ['conditional'] }, { p: 1, s: '¿___ (pensar) tú en eso hoy?', t: ['perfect'] }] },
+    { v: 'hablar', cat: 'ar', frames: [{ p: 0, s: 'Yo ___ (hablar) español con mi familia.' }, { p: 3, s: 'Nosotros ___ (hablar) de fútbol después de clase.' }, { p: 1, s: '¿___ (hablar) español conmigo si tuvieras tiempo?', t: ['conditional'] }, { p: 0, s: 'Yo ya ___ (hablar) con el profesor hoy.', t: ['perfect'] }, { p: 1, s: 'Quiero que tú ___ (hablar) más despacio.', t: ['subjunctive'] } ] },
+    { v: 'trabajar', cat: 'ar', frames: [{ p: 2, s: 'Mi padre ___ (trabajar) en un hospital.' }, { p: 1, s: '¿Dónde ___ (trabajar) tú?' }, { p: 2, s: 'Ella ___ (trabajar) menos si pudiera.', t: ['conditional'] }, { p: 1, s: '¿___ (trabajar) tú esta semana?', t: ['perfect'] }, { p: 2, s: 'Espero que ella ___ (trabajar) menos esta semana.', t: ['subjunctive'] } ] },
+    { v: 'estudiar', cat: 'ar', frames: [{ p: 2, s: 'Elena ___ (estudiar) medicina en Madrid.' }, { p: 3, s: 'Nosotros ___ (estudiar) español todos los días.' }, { p: 0, s: 'Yo ___ (estudiar) medicina si tuviera dinero.', t: ['conditional'] }, { p: 3, s: 'Nosotros ___ (estudiar) mucho esta semana.', t: ['perfect'] }, { p: 0, s: 'Ojalá yo ___ (estudiar) más este año.', t: ['subjunctive'] } ] },
+    { v: 'mirar', cat: 'ar', frames: [{ p: 0, s: 'Yo ___ (mirar) la televisión por la noche.' }, { p: 4, s: 'Ellos ___ (mirar) el partido en el bar.' }, { p: 4, s: 'Ellos ___ (mirar) la película si tuvieran tiempo.', t: ['conditional'] }, { p: 2, s: 'Ella ya ___ (mirar) el documental.', t: ['perfect'] }, { p: 4, s: 'Es importante que ellos ___ (mirar) el mapa antes de salir.', t: ['subjunctive'] } ] },
+    { v: 'escuchar', cat: 'ar', frames: [{ p: 1, s: 'Tú ___ (escuchar) música en el coche.' }, { p: 3, s: 'Nosotros ___ (escuchar) al profesor.' }, { p: 1, s: '¿___ (escuchar) tú este disco si te lo prestara?', t: ['conditional'] }, { p: 3, s: 'Nosotros ___ (escuchar) el podcast hoy.', t: ['perfect'] }, { p: 3, s: 'El profesor quiere que nosotros ___ (escuchar) con atención.', t: ['subjunctive'] } ] },
+    { v: 'comprar', cat: 'ar', frames: [{ p: 2, s: 'María ___ (comprar) pan en el mercado.' }, { p: 4, s: 'Ellos ___ (comprar) los billetes en línea.' }, { p: 2, s: 'María ___ (comprar) una casa si tuviera dinero.', t: ['conditional'] }, { p: 4, s: 'Ellos ya ___ (comprar) los billetes.', t: ['perfect'] }, { p: 2, s: 'No creo que María ___ (comprar) la casa este año.', t: ['subjunctive'] } ] },
+    { v: 'cocinar', cat: 'ar', frames: [{ p: 2, s: 'Mi abuela ___ (cocinar) paella los domingos.' }, { p: 0, s: 'Yo ___ (cocinar) arroz con pollo.' }, { p: 0, s: 'Yo ___ (cocinar) paella si tuviera azafrán.', t: ['conditional'] }, { p: 2, s: 'Mi abuela ya ___ (cocinar) la cena.', t: ['perfect'] }, { p: 0, s: 'Mi madre quiere que yo ___ (cocinar) la cena hoy.', t: ['subjunctive'] } ] },
+    { v: 'bailar', cat: 'ar', frames: [{ p: 3, s: 'Nosotros ___ (bailar) salsa en la fiesta.' }, { p: 2, s: 'Ella ___ (bailar) muy bien.' }, { p: 3, s: 'Nosotros ___ (bailar) toda la noche si no estuviéramos cansados.', t: ['conditional'] }, { p: 2, s: 'Ella ___ (bailar) mucho esta semana.', t: ['perfect'] }, { p: 3, s: 'Ojalá nosotros ___ (bailar) en la fiesta de mañana.', t: ['subjunctive'] } ] },
+    { v: 'cantar', cat: 'ar', frames: [{ p: 4, s: 'Los niños ___ (cantar) en el coro.' }, { p: 0, s: 'Yo ___ (cantar) en la ducha.' }, { p: 0, s: 'Yo ___ (cantar) en el coro si supiera cantar.', t: ['conditional'] }, { p: 4, s: 'Los niños ___ (cantar) tres canciones hoy.', t: ['perfect'] }, { p: 4, s: 'Espero que los niños ___ (cantar) en el coro el domingo.', t: ['subjunctive'] } ] },
+    { v: 'caminar', cat: 'ar', frames: [{ p: 4, s: 'Ellos ___ (caminar) al parque cada mañana.' }, { p: 1, s: 'Tú ___ (caminar) demasiado rápido.' }, { p: 1, s: '¿___ (caminar) tú hasta el centro si hiciera buen tiempo?', t: ['conditional'] }, { p: 4, s: 'Ellos ___ (caminar) mucho hoy.', t: ['perfect'] }, { p: 1, s: 'Te pido que tú ___ (caminar) más despacio.', t: ['subjunctive'] } ] },
+    { v: 'comer', cat: 'er', frames: [{ p: 3, s: 'Nosotros ___ (comer) en casa a las dos.' }, { p: 2, s: 'Ella ___ (comer) una ensalada.' }, { p: 3, s: 'Nosotros ___ (comer) fuera si no lloviera.', t: ['conditional'] }, { p: 2, s: 'Ella ya ___ (comer) hoy.', t: ['perfect'] }, { p: 2, s: 'Es importante que ella ___ (comer) más verduras.', t: ['subjunctive'] } ] },
+    { v: 'beber', cat: 'er', frames: [{ p: 0, s: 'Yo ___ (beber) agua después de correr.' }, { p: 4, s: '¿Qué ___ (beber) ustedes en la fiesta?' }, { p: 0, s: 'Yo ___ (beber) un café si me lo ofrecieras.', t: ['conditional'] }, { p: 4, s: '¿Qué ___ (beber) ustedes hoy?', t: ['perfect'] }, { p: 0, s: 'El médico quiere que yo ___ (beber) más agua.', t: ['subjunctive'] } ] },
+    { v: 'leer', cat: 'er', frames: [{ p: 1, s: 'Tú ___ (leer) el periódico cada mañana.' }, { p: 4, s: 'Ellos ___ (leer) un libro interesante.' }, { p: 1, s: '¿___ (leer) tú este libro si te lo prestara?', t: ['conditional'] }, { p: 4, s: 'Ellos ___ (leer) el periódico hoy.', t: ['perfect'] }, { p: 4, s: 'Espero que ellos ___ (leer) el libro antes del viernes.', t: ['subjunctive'] } ] },
+    { v: 'aprender', cat: 'er', frames: [{ p: 3, s: 'Nosotros ___ (aprender) español este año.' }, { p: 2, s: 'Ella ___ (aprender) a cocinar.' }, { p: 2, s: 'Ella ___ (aprender) francés si viviera en París.', t: ['conditional'] }, { p: 3, s: 'Nosotros ___ (aprender) mucho esta semana.', t: ['perfect'] }, { p: 3, s: 'Ojalá nosotros ___ (aprender) español más rápido.', t: ['subjunctive'] } ] },
+    { v: 'vender', cat: 'er', frames: [{ p: 2, s: 'La tienda ___ (vender) libros usados.' }, { p: 4, s: 'Ellos ___ (vender) su coche.' }, { p: 2, s: 'La tienda ___ (vender) más si bajara los precios.', t: ['conditional'] }, { p: 4, s: 'Ellos ___ (vender) su coche esta semana.', t: ['perfect'] }, { p: 2, s: 'No creo que la tienda ___ (vender) el coche esta semana.', t: ['subjunctive'] } ] },
+    { v: 'vivir', cat: 'ir', frames: [{ p: 0, s: 'Yo ___ (vivir) en California.' }, { p: 4, s: 'Ellos ___ (vivir) cerca de la playa.' }, { p: 0, s: 'Yo ___ (vivir) en México si pudiera.', t: ['conditional'] }, { p: 4, s: 'Ellos ___ (vivir) en Madrid tres años.', t: ['perfect'] }, { p: 0, s: 'Ojalá yo ___ (vivir) cerca de la playa.', t: ['subjunctive'] } ] },
+    { v: 'escribir', cat: 'ir', frames: [{ p: 2, s: 'Ella ___ (escribir) una carta a su amiga.' }, { p: 3, s: 'Nosotros ___ (escribir) en español.' }, { p: 2, s: 'Ella ___ (escribir) una novela si tuviera tiempo.', t: ['conditional'] }, { p: 3, s: 'Nosotros ___ (escribir) tres cartas hoy.', t: ['perfect'] }, { p: 2, s: 'El profesor quiere que ella ___ (escribir) la carta hoy.', t: ['subjunctive'] } ] },
+    { v: 'abrir', cat: 'ir', frames: [{ p: 2, s: 'El profesor ___ (abrir) la puerta.' }, { p: 0, s: 'Yo ___ (abrir) la ventana por la mañana.' }, { p: 2, s: 'El profesor ___ (abrir) la ventana si hiciera calor.', t: ['conditional'] }, { p: 0, s: 'Yo ya ___ (abrir) la ventana hoy.', t: ['perfect'] }, { p: 0, s: 'Me pide que yo ___ (abrir) la ventana por la mañana.', t: ['subjunctive'] } ] },
+    { v: 'pensar', cat: 'stem', frames: [{ p: 0, s: 'Yo ___ (pensar) en ti.' }, { p: 1, s: '¿Qué ___ (pensar) tú de la película?' }, { p: 0, s: 'Yo ___ (pensar) en ti si estuvieras lejos.', t: ['conditional'] }, { p: 1, s: '¿___ (pensar) tú en eso hoy?', t: ['perfect'] }, { p: 0, s: 'Mi madre quiere que yo ___ (pensar) en mi futuro.', t: ['subjunctive'] } ] },
     { v: 'querer', cat: 'stem', frames: [{ p: 2, s: 'Ella ___ (querer) un café.' }, { p: 3, s: 'Nosotros ___ (querer) viajar a México.' }, { p: 2, s: 'Ella ___ (querer) un café si no fuera tan tarde.', t: ['conditional'] }, { p: 3, s: 'Nosotros ___ (querer) viajar este año.', t: ['perfect'] }] },
-    { v: 'preferir', cat: 'stem', frames: [{ p: 0, s: 'Yo ___ (preferir) el té al café.' }, { p: 4, s: 'Ellos ___ (preferir) quedarse en casa.' }, { p: 0, s: 'Yo ___ (preferir) el té si no hubiera café.', t: ['conditional'] }, { p: 4, s: 'Ellos ___ (preferir) quedarse en casa hoy.', t: ['perfect'] }] },
-    { v: 'cerrar', cat: 'stem', frames: [{ p: 2, s: 'La tienda ___ (cerrar) a las nueve.' }, { p: 0, s: 'Yo ___ (cerrar) la puerta con llave.' }, { p: 2, s: 'La tienda ___ (cerrar) antes si no hubiera clientes.', t: ['conditional'] }, { p: 0, s: 'Yo ya ___ (cerrar) la puerta hoy.', t: ['perfect'] }] },
-    { v: 'empezar', cat: 'stem', frames: [{ p: 2, s: 'La clase ___ (empezar) a las ocho.' }, { p: 3, s: 'Nosotros ___ (empezar) el proyecto hoy.' }, { p: 3, s: 'Nosotros ___ (empezar) antes si pudiéramos.', t: ['conditional'] }, { p: 2, s: 'La clase ya ___ (empezar).', t: ['perfect'] }] },
-    { v: 'entender', cat: 'stem', frames: [{ p: 1, s: 'Tú ___ (entender) muy bien.' }, { p: 4, s: 'Ellos no ___ (entender) la pregunta.' }, { p: 1, s: '¿___ (entender) tú mejor si hablara más despacio?', t: ['conditional'] }, { p: 4, s: 'Ellos no ___ (entender) la pregunta hoy.', t: ['perfect'] }] },
+    { v: 'preferir', cat: 'stem', frames: [{ p: 0, s: 'Yo ___ (preferir) el té al café.' }, { p: 4, s: 'Ellos ___ (preferir) quedarse en casa.' }, { p: 0, s: 'Yo ___ (preferir) el té si no hubiera café.', t: ['conditional'] }, { p: 4, s: 'Ellos ___ (preferir) quedarse en casa hoy.', t: ['perfect'] }, { p: 4, s: 'Espero que ellos ___ (preferir) quedarse en casa.', t: ['subjunctive'] } ] },
+    { v: 'cerrar', cat: 'stem', frames: [{ p: 2, s: 'La tienda ___ (cerrar) a las nueve.' }, { p: 0, s: 'Yo ___ (cerrar) la puerta con llave.' }, { p: 2, s: 'La tienda ___ (cerrar) antes si no hubiera clientes.', t: ['conditional'] }, { p: 0, s: 'Yo ya ___ (cerrar) la puerta hoy.', t: ['perfect'] }, { p: 2, s: 'Es importante que la tienda ___ (cerrar) a tiempo.', t: ['subjunctive'] } ] },
+    { v: 'empezar', cat: 'stem', frames: [{ p: 2, s: 'La clase ___ (empezar) a las ocho.' }, { p: 3, s: 'Nosotros ___ (empezar) el proyecto hoy.' }, { p: 3, s: 'Nosotros ___ (empezar) antes si pudiéramos.', t: ['conditional'] }, { p: 2, s: 'La clase ya ___ (empezar).', t: ['perfect'] }, { p: 3, s: 'Ojalá nosotros ___ (empezar) el proyecto hoy.', t: ['subjunctive'] } ] },
+    { v: 'entender', cat: 'stem', frames: [{ p: 1, s: 'Tú ___ (entender) muy bien.' }, { p: 4, s: 'Ellos no ___ (entender) la pregunta.' }, { p: 1, s: '¿___ (entender) tú mejor si hablara más despacio?', t: ['conditional'] }, { p: 4, s: 'Ellos no ___ (entender) la pregunta hoy.', t: ['perfect'] }, { p: 1, s: 'Espero que tú ___ (entender) la pregunta.', t: ['subjunctive'] } ] },
     { v: 'poder', cat: 'stem', frames: [{ p: 0, s: 'Yo no ___ (poder) ir mañana.', t: ['present', 'imperfect', 'future'] }, { p: 1, s: '¿___ (poder) ayudarme, por favor?' }, { p: 0, s: 'Yo ___ (poder) ir mañana si no trabajara.', t: ['conditional'] }, { p: 1, s: '¿___ (poder) tú terminar hoy?', t: ['perfect'] }] },
-    { v: 'dormir', cat: 'stem', frames: [{ p: 2, s: 'El bebé ___ (dormir) toda la noche.' }, { p: 3, s: 'Nosotros ___ (dormir) ocho horas.' }, { p: 2, s: 'El bebé ___ (dormir) mejor si no hubiera ruido.', t: ['conditional'] }, { p: 3, s: 'Nosotros ___ (dormir) poco esta semana.', t: ['perfect'] }] },
-    { v: 'pedir', cat: 'stem', frames: [{ p: 2, s: 'Ella ___ (pedir) una ensalada.' }, { p: 3, s: 'Nosotros ___ (pedir) la cuenta.' }, { p: 2, s: 'Ella ___ (pedir) la cuenta si no tuviera prisa.', t: ['conditional'] }, { p: 3, s: 'Nosotros ya ___ (pedir) la cuenta.', t: ['perfect'] }] },
-    { v: 'jugar', cat: 'stem', frames: [{ p: 4, s: 'Los niños ___ (jugar) en el parque.' }, { p: 0, s: 'Yo ___ (jugar) al fútbol los sábados.' }, { p: 4, s: 'Los niños ___ (jugar) fuera si no lloviera.', t: ['conditional'] }, { p: 0, s: 'Yo ___ (jugar) al fútbol esta semana.', t: ['perfect'] }] },
+    { v: 'dormir', cat: 'stem', frames: [{ p: 2, s: 'El bebé ___ (dormir) toda la noche.' }, { p: 3, s: 'Nosotros ___ (dormir) ocho horas.' }, { p: 2, s: 'El bebé ___ (dormir) mejor si no hubiera ruido.', t: ['conditional'] }, { p: 3, s: 'Nosotros ___ (dormir) poco esta semana.', t: ['perfect'] }, { p: 2, s: 'Ojalá el bebé ___ (dormir) toda la noche.', t: ['subjunctive'] } ] },
+    { v: 'pedir', cat: 'stem', frames: [{ p: 2, s: 'Ella ___ (pedir) una ensalada.' }, { p: 3, s: 'Nosotros ___ (pedir) la cuenta.' }, { p: 2, s: 'Ella ___ (pedir) la cuenta si no tuviera prisa.', t: ['conditional'] }, { p: 3, s: 'Nosotros ya ___ (pedir) la cuenta.', t: ['perfect'] }, { p: 3, s: 'Espero que nosotros ___ (pedir) la cuenta pronto.', t: ['subjunctive'] } ] },
+    { v: 'jugar', cat: 'stem', frames: [{ p: 4, s: 'Los niños ___ (jugar) en el parque.' }, { p: 0, s: 'Yo ___ (jugar) al fútbol los sábados.' }, { p: 4, s: 'Los niños ___ (jugar) fuera si no lloviera.', t: ['conditional'] }, { p: 0, s: 'Yo ___ (jugar) al fútbol esta semana.', t: ['perfect'] }, { p: 0, s: 'Mi madre quiere que yo ___ (jugar) menos y estudie más.', t: ['subjunctive'] } ] },
     { v: 'ser', cat: 'irreg', frames: [{ p: 0, s: 'Yo ___ (ser) de Kenia.', t: ['present', 'imperfect', 'future'] }, { p: 4, s: 'Ellos ___ (ser) estudiantes.' }, { p: 0, s: 'Yo ___ (ser) feliz si viviera en México.', t: ['conditional'] }, { p: 2, s: 'Ella ___ (ser) profesora durante diez años.', t: ['perfect'] }] },
     { v: 'estar', cat: 'irreg', frames: [{ p: 0, s: 'Yo ___ (estar) cansado hoy.' }, { p: 2, s: '¿Dónde ___ (estar) las llaves?' }, { p: 0, s: 'Yo ___ (estar) contento si vinieras.', t: ['conditional'] }, { p: 0, s: 'Yo ___ (estar) enfermo esta semana.', t: ['perfect'] }] },
     { v: 'ir', cat: 'irreg', frames: [{ p: 3, s: 'Nosotros ___ (ir) a la playa mañana.', t: ['present', 'future'] }, { p: 2, s: 'Ella ___ (ir) al mercado.' }, { p: 3, s: 'Nosotros ___ (ir) a la playa si hiciera sol.', t: ['conditional'] }, { p: 3, s: 'Nosotros ___ (ir) a Madrid dos veces este año.', t: ['perfect'] }] },
@@ -2256,12 +2282,12 @@
              the sentence would contradict it — "mañana" with a past
              tense, or haber as a preterite auxiliary. A frame with no t
              list applies to the original four tenses only (present,
-             preterite, imperfect, future): conditional and present
-             perfect need a frame written for them, so a sentence like
-             "Nosotros vamos a la playa mañana" never drills "iríamos".
-             A verb with no table for the tense is skipped, never
-             drilled wrong. */
-          if (!f.t && (t === 'conditional' || t === 'perfect')) return;
+             preterite, imperfect, future): conditional, present
+             perfect and present subjunctive need a frame written for
+             them, so a sentence like "Nosotros vamos a la playa mañana"
+             never drills "iríamos" or "vayamos". A verb with no table
+             for the tense is skipped, never drilled wrong. */
+          if (!f.t && (t === 'conditional' || t === 'perfect' || t === 'subjunctive')) return;
           if (f.t && f.t.indexOf(t) === -1) return;
           if (drillForm(vb.v, f.p, t) === null) return;
           pool.push({ verb: vb.v, p: f.p, s: f.s, tense: t });

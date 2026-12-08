@@ -44,9 +44,9 @@ No build step, no dependencies. Static files only.
 - `data/curated-core.json` — original core vocabulary list (248 words).
 - `data/example-sentences.json` — one original example sentence (Spanish +
   English) per curated word (v3).
-- `app/data/v3-content.js` — v3 content data: 40 original micro-stories (6
+- `app/data/v3-content.js` — v3 content data: 48 original micro-stories (6
   v3 + 10 added Dec 7, 2026 + 8 added in round 2 + 8 added in round 3 + 8
-  added Dec 8, 2026) with tap-to-deconstruct verb annotations and
+  added in content round 1 + 8 added in content round 2, Dec 8, 2026) with tap-to-deconstruct verb annotations and
   cloze items, 12 self-talk prompts with model sentences, and
   present-tense tables for the 16 most common irregular verbs.
   Preterite/imperfect/future tables for those 16 verbs live in
@@ -65,14 +65,14 @@ No build step, no dependencies. Static files only.
   intro-only), each with an
   explanation, examples, and a 3-question quiz.
 - `app/data/audio-manifest.js` — index of the Spain-voice audio clips
-  (248 words + 40 stories) so `speak()` can play a clip when one exists.
+  (248 words + 48 stories) so `speak()` can play a clip when one exists.
   `app/data/audio-manifest-mx.js` / `audio-manifest-mx-ext.js` are the
   Mexico-voice mirrors (core + top-2,000 extension).
 - `app/audio/` — real neural TTS clips (Piper 1.9.0, offline, no key).
-  Spain voice `es_ES-davefx-medium`: 864 clips (496 word clips + 368
-  story clips), ~20 MB. Mexico voice `es_MX-ald-medium` in `app/audio/mx/`:
-  4,835 clips — 564 core (same content as Spain) + 3,971 covering the
-  top 2,000 words + 368 story clips, ~91 MB. A Mexico/Spain switch in the header picks the
+  Spain voice `es_ES-davefx-medium`: 1,062 clips (496 word clips + 566
+  story clips), ~30 MB. Mexico voice `es_MX-ald-medium` in `app/audio/mx/`:
+  5,033 clips — 564 core (same content as Spain) + 3,971 covering the
+  top 2,000 words + 566 story clips, ~103 MB. A Mexico/Spain switch in the header picks the
   voice (Mexico default, persisted in localStorage); `speak()` plays a
   clip from the selected voice first, then falls back to browser speech
   synthesis. Clips are NOT inlined into the single file — the single file
@@ -441,8 +441,8 @@ no two specialists touched the same files at once.
 
 - The single-file version covers the 12,000 most frequent words; rarer
   words (*sobremesa*, *madrugar*, *apellidar*) are in the full dictionary only.
-- The drill covers present, preterite, imperfect, future, conditional and
-  present perfect; the conjugator covers regular verbs fully and five
+- The drill covers present, preterite, imperfect, future, conditional,
+  present perfect and present subjunctive; the conjugator covers regular verbs fully and five
   tenses of the 16 irregular verbs (present, preterite, imperfect, future,
   conditional). -eír verbs (reír, freír) are genuinely irregular and
   out of scope for the drill's regular rules.
@@ -451,7 +451,7 @@ no two specialists touched the same files at once.
   pronunciation Extra Practice items are filled in (tongue-twisters,
   articles, question words, Mexican/Spain regionalisms, rhymes).
 - Real audio: both voices cover the 248 curated words, the top 2,000
-  words (Mexico only) and all 40 stories. Other words use browser speech
+  words (Mexico only) and all 48 stories. Other words use browser speech
   synthesis. The single file has no clips at all (synthesis only); full
   12,000-word audio would be ~355 MB and was not generated.
 - The speaking check's live microphone grading was not verified in headless
