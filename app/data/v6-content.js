@@ -1,0 +1,563 @@
+/* AnF Spanish — v6 content data. All original, written for this app.
+   RECALL: Pimsleur-style prompted-recall items (English prompt -> say the
+   Spanish aloud BEFORE the model appears). SCRIPTS: survival dialogues.
+   THINKING: Language Transfer-style pause-and-answer lessons. ROLEPLAY:
+   branching conversation simulations. STREET: street-Spanish packs in the
+   research's ranked order — fillers first, swearing recognition-only. */
+var ANF_V6 = {
+
+  RECALL: [
+    { en: "Hello, how are you?", es: "Hola, ¿cómo estás?", t: "greetings" },
+    { en: "Good morning.", es: "Buenos días.", t: "greetings" },
+    { en: "My name is Carlos.", es: "Me llamo Carlos.", t: "greetings" },
+    { en: "Nice to meet you.", es: "Mucho gusto.", t: "greetings" },
+    { en: "See you tomorrow.", es: "Hasta mañana.", t: "greetings" },
+    { en: "Thank you very much.", es: "Muchas gracias.", t: "greetings" },
+    { en: "You are welcome.", es: "De nada.", t: "greetings" },
+    { en: "Excuse me.", es: "Disculpe.", t: "greetings" },
+    { en: "I do not understand.", es: "No lo entiendo.", t: "essentials" },
+    { en: "Can you repeat that, please?", es: "¿Puedes repetirlo, por favor?", t: "essentials" },
+    { en: "I would like a coffee, please.", es: "Quisiera un café, por favor.", t: "food" },
+    { en: "A glass of water, please.", es: "Un vaso de agua, por favor.", t: "food" },
+    { en: "The bill, please.", es: "La cuenta, por favor.", t: "food" },
+    { en: "This is delicious.", es: "Esto está delicioso.", t: "food" },
+    { en: "I am vegetarian.", es: "Soy vegetariano.", t: "food" },
+    { en: "How much does it cost?", es: "¿Cuánto cuesta?", t: "food" },
+    { en: "One kilo of tomatoes, please.", es: "Un kilo de tomates, por favor.", t: "food" },
+    { en: "I would like to order.", es: "Quisiera pedir.", t: "food" },
+    { en: "Where is the station?", es: "¿Dónde está la estación?", t: "directions" },
+    { en: "To the right.", es: "A la derecha.", t: "directions" },
+    { en: "To the left.", es: "A la izquierda.", t: "directions" },
+    { en: "Straight ahead.", es: "Todo recto.", t: "directions" },
+    { en: "Is it far from here?", es: "¿Está lejos de aquí?", t: "directions" },
+    { en: "How do I get to the market?", es: "¿Cómo llego al mercado?", t: "directions" },
+    { en: "I am lost.", es: "Estoy perdido.", t: "directions" },
+    { en: "I am learning Spanish.", es: "Estoy aprendiendo español.", t: "essentials" },
+    { en: "Speak more slowly, please.", es: "Hable más despacio, por favor.", t: "essentials" },
+    { en: "How do you say this?", es: "¿Cómo se dice esto?", t: "essentials" },
+    { en: "I need help.", es: "Necesito ayuda.", t: "essentials" },
+    { en: "What time is it?", es: "¿Qué hora es?", t: "essentials" },
+    { en: "Where is the bathroom?", es: "¿Dónde está el baño?", t: "essentials" },
+    { en: "I do not speak Spanish very well.", es: "No hablo muy bien español.", t: "essentials" },
+    { en: "Can you help me?", es: "¿Me puedes ayudar?", t: "essentials" },
+    { en: "I want to go home.", es: "Quiero ir a casa.", t: "verbs" },
+    { en: "I have two brothers.", es: "Tengo dos hermanos.", t: "verbs" },
+    { en: "I am from Kenya.", es: "Soy de Kenia.", t: "verbs" },
+    { en: "I am tired.", es: "Estoy cansado.", t: "verbs" },
+    { en: "I like music.", es: "Me gusta la música.", t: "verbs" },
+    { en: "I can speak a little Spanish.", es: "Puedo hablar un poco de español.", t: "verbs" },
+    { en: "I am going to travel tomorrow.", es: "Voy a viajar mañana.", t: "verbs" },
+    { en: "Yesterday I went to the market.", es: "Ayer fui al mercado.", t: "verbs" },
+    { en: "I was at home all day.", es: "Estuve en casa todo el día.", t: "verbs" },
+    { en: "What are you doing today?", es: "¿Qué haces hoy?", t: "small talk" },
+    { en: "I work in a school.", es: "Trabajo en una escuela.", t: "small talk" },
+    { en: "It is very hot today.", es: "Hace mucho calor hoy.", t: "small talk" },
+    { en: "I like this city a lot.", es: "Me gusta mucho esta ciudad.", t: "small talk" },
+    { en: "What did you do yesterday?", es: "¿Qué hiciste ayer?", t: "small talk" },
+    { en: "See you later.", es: "Hasta luego.", t: "small talk" },
+    { en: "Have a good day!", es: "¡Que tengas un buen día!", t: "small talk" },
+    { en: "I am happy to be here.", es: "Estoy contento de estar aquí.", t: "small talk" },
+    { en: "I have a reservation.", es: "Tengo una reserva.", t: "travel" },
+    { en: "A single room, please.", es: "Una habitación individual, por favor.", t: "travel" },
+    { en: "How much is the ticket?", es: "¿Cuánto cuesta el billete?", t: "travel" },
+    { en: "I would like to check in.", es: "Quisiera registrarme, por favor.", t: "travel" },
+    { en: "The train leaves at nine.", es: "El tren sale a las nueve.", t: "travel" },
+    { en: "Can I pay by card?", es: "¿Puedo pagar con tarjeta?", t: "travel" },
+    { en: "Where is platform two?", es: "¿Dónde está el andén dos?", t: "travel" },
+    { en: "I need a taxi.", es: "Necesito un taxi.", t: "travel" },
+    { en: "Please take me to the airport.", es: "Lléveme al aeropuerto, por favor.", t: "travel" },
+    { en: "I am here on holiday.", es: "Estoy aquí de vacaciones.", t: "travel" }
+  ],
+
+  SCRIPTS: [
+    {
+      id: "meet", title: "Meeting someone new", place: "Anywhere", level: "Beginner",
+      intro: "The first minute of any conversation. Learn this one cold and you can start talking to anyone.",
+      turns: [
+        { w: "u", es: "Hola, ¿cómo estás?", en: "Hello, how are you?" },
+        { w: "p", es: "Muy bien, gracias. ¿Y tú?", en: "Very well, thank you. And you?" },
+        { w: "u", es: "Me llamo Carlos. ¿Cómo te llamas?", en: "My name is Carlos. What is your name?" },
+        { w: "p", es: "Me llamo Ana. Mucho gusto.", en: "My name is Ana. Nice to meet you." },
+        { w: "u", es: "Mucho gusto. ¿De dónde eres?", en: "Nice to meet you. Where are you from?" },
+        { w: "p", es: "Soy de México. ¿Y tú?", en: "I am from Mexico. And you?" },
+        { w: "u", es: "Soy de Kenia. Estoy aprendiendo español.", en: "I am from Kenya. I am learning Spanish." },
+        { w: "p", es: "¡Qué bien! Hablas muy bien.", en: "How great! You speak very well." }
+      ]
+    },
+    {
+      id: "cafe", title: "Ordering coffee", place: "Café", level: "Beginner",
+      intro: "The single most useful script there is. Coffee, water, the bill — the whole exchange in eight lines.",
+      turns: [
+        { w: "p", es: "Buenos días, ¿qué quieres tomar?", en: "Good morning, what would you like to have?" },
+        { w: "u", es: "Quisiera un café, por favor.", en: "I would like a coffee, please." },
+        { w: "p", es: "¿Solo o con leche?", en: "Black or with milk?" },
+        { w: "u", es: "Con leche, por favor. Y un vaso de agua.", en: "With milk, please. And a glass of water." },
+        { w: "p", es: "Muy bien. ¿Algo más?", en: "Very well. Anything else?" },
+        { w: "u", es: "No, eso es todo. ¿Cuánto es?", en: "No, that is all. How much is it?" },
+        { w: "p", es: "Son tres euros.", en: "That is three euros." },
+        { w: "u", es: "Aquí tiene. Muchas gracias.", en: "Here you are. Thank you very much." }
+      ]
+    },
+    {
+      id: "restaurant", title: "At the restaurant", place: "Restaurant", level: "Beginner",
+      intro: "Order, ask for what you need, and pay — with the polite phrases that make it smooth.",
+      turns: [
+        { w: "p", es: "Buenas noches. ¿Mesa para cuántos?", en: "Good evening. A table for how many?" },
+        { w: "u", es: "Mesa para dos, por favor.", en: "A table for two, please." },
+        { w: "p", es: "Por aquí. Aquí tienen la carta.", en: "This way. Here is the menu." },
+        { w: "u", es: "Gracias. Quisiera la sopa y el pollo, por favor.", en: "Thank you. I would like the soup and the chicken, please." },
+        { w: "p", es: "¿Y para beber?", en: "And to drink?" },
+        { w: "u", es: "Una botella de agua, por favor.", en: "A bottle of water, please." },
+        { w: "p", es: "Muy bien. Enseguida se lo traigo.", en: "Very well. I will bring it right away." },
+        { w: "u", es: "La cuenta, por favor.", en: "The bill, please." }
+      ]
+    },
+    {
+      id: "directions", title: "Asking the way", place: "Street", level: "Beginner",
+      intro: "Lost is a normal state for a learner. This script gets you found again.",
+      turns: [
+        { w: "u", es: "Disculpe, ¿dónde está la estación?", en: "Excuse me, where is the station?" },
+        { w: "p", es: "Sigue todo recto y gira a la derecha.", en: "Go straight ahead and turn right." },
+        { w: "u", es: "¿Está lejos de aquí?", en: "Is it far from here?" },
+        { w: "p", es: "No, está a cinco minutos a pie.", en: "No, it is five minutes on foot." },
+        { w: "u", es: "¿Puedes hablar más despacio, por favor?", en: "Can you speak more slowly, please?" },
+        { w: "p", es: "Claro. Todo recto. Luego, a la derecha.", en: "Of course. Straight ahead. Then, to the right." },
+        { w: "u", es: "¿A la derecha después del semáforo?", en: "To the right after the traffic light?" },
+        { w: "p", es: "Exacto. No tiene pérdida.", en: "Exactly. You cannot miss it." }
+      ]
+    },
+    {
+      id: "market", title: "At the market", place: "Market", level: "Beginner",
+      intro: "Buy food the way locals do — quantities, prices, and a little small talk.",
+      turns: [
+        { w: "p", es: "Buenos días, ¿qué quieres hoy?", en: "Good morning, what do you want today?" },
+        { w: "u", es: "Quiero dos kilos de tomates y un kilo de naranjas.", en: "I want two kilos of tomatoes and a kilo of oranges." },
+        { w: "p", es: "¿Algo más?", en: "Anything else?" },
+        { w: "u", es: "Sí, un poco de pan también.", en: "Yes, a little bread too." },
+        { w: "p", es: "Son ocho euros en total.", en: "That is eight euros in total." },
+        { w: "u", es: "¿Puedo pagar con tarjeta?", en: "Can I pay by card?" },
+        { w: "p", es: "Sí, claro.", en: "Yes, of course." },
+        { w: "u", es: "Muchas gracias. Hasta luego.", en: "Thank you very much. See you later." }
+      ]
+    },
+    {
+      id: "hotel", title: "Checking into a hotel", place: "Hotel", level: "Intermediate",
+      intro: "Reservations, rooms, and the key — the whole check-in in eight lines.",
+      turns: [
+        { w: "p", es: "Buenas tardes. ¿Tiene una reserva?", en: "Good afternoon. Do you have a reservation?" },
+        { w: "u", es: "Sí, tengo una reserva a nombre de Carlos.", en: "Yes, I have a reservation under the name Carlos." },
+        { w: "p", es: "Un momento, por favor. Sí, aquí está. Tres noches.", en: "One moment, please. Yes, here it is. Three nights." },
+        { w: "u", es: "¿A qué hora es el desayuno?", en: "At what time is breakfast?" },
+        { w: "p", es: "De siete a diez de la mañana.", en: "From seven to ten in the morning." },
+        { w: "u", es: "Perfecto. ¿Dónde está mi habitación?", en: "Perfect. Where is my room?" },
+        { w: "p", es: "En la segunda planta. Aquí tiene la llave.", en: "On the second floor. Here is the key." },
+        { w: "u", es: "Muchas gracias.", en: "Thank you very much." }
+      ]
+    },
+    {
+      id: "stuck", title: "When you get stuck", place: "Anywhere", level: "Beginner",
+      intro: "The most important script of all: the phrases that rescue a conversation when you do not understand.",
+      turns: [
+        { w: "p", es: "Entonces, mañana a las ocho, ¿de acuerdo?", en: "So, tomorrow at eight, agreed?" },
+        { w: "u", es: "No lo entiendo. ¿Puedes repetirlo, por favor?", en: "I do not understand. Can you repeat that, please?" },
+        { w: "p", es: "Claro. Mañana. A las ocho.", en: "Of course. Tomorrow. At eight." },
+        { w: "u", es: "¿Cómo se dice «meeting» en español?", en: "How do you say «meeting» in Spanish?" },
+        { w: "p", es: "Se dice «reunión».", en: "You say «reunión»." },
+        { w: "u", es: "¿Puedes hablar más despacio, por favor?", en: "Can you speak more slowly, please?" },
+        { w: "p", es: "Sí, sin problema.", en: "Yes, no problem." },
+        { w: "u", es: "Gracias por tu paciencia.", en: "Thank you for your patience." }
+      ]
+    }
+  ],
+
+  THINKING: [
+    {
+      id: "th1", title: "Present tense and the big irregulars",
+      intro: "Build sentences from words you already know. No memorising tables — work each one out, say it aloud, then check.",
+      steps: [
+        { x: "Most -ar verbs are simple: take off the -ar and add -o for «I». Hablar becomes hablo. Try it with a verb you know: comprar.", p: "I buy bread. (Use comprar.)", m: "Compro pan.", w: "Compro — the -o ending says «I» all by itself. Spanish usually drops the yo." },
+        { x: "The same idea works for -er and -ir verbs: comer becomes como, vivir becomes vivo. The -o ending is the same.", p: "I eat fruit. (Use comer.)", m: "Como fruta.", w: "Como — same -o ending, different verb family. The pattern holds." },
+        { x: "A few verbs add -go in the «I» form. Tener becomes tengo, poner becomes pongo, hacer becomes hago, decir becomes digo. You just have to meet these four.", p: "I have two brothers. (Use tener.)", m: "Tengo dos hermanos.", w: "Tengo — the -go ending is the irregular part. The rest of the verb is regular." },
+        { x: "Some verbs change their stem vowel: e becomes ie, o becomes ue. Querer becomes quiero, poder becomes puedo, volver becomes vuelvo. It happens in every person except nosotros.", p: "I want coffee. (Use querer.)", m: "Quiero café.", w: "Quiero — the e in quer- opens up to ie. Say it slowly: qui-e-ro." },
+        { x: "The three verbs you will use most are all irregular: ser (soy), estar (estoy), ir (voy). They have to be learned as they are — but you already know them from the stories.", p: "I am at home and I am going to the market. (Use estar and ir.)", m: "Estoy en casa y voy al mercado.", w: "Estoy for where you are, voy for where you are going. Two verbs, two jobs." }
+      ]
+    },
+    {
+      id: "th2", title: "Ser vs estar — two verbs for «to be»",
+      intro: "English has one «to be». Spanish has two, and the choice tells the listener what kind of thing you mean.",
+      steps: [
+        { x: "Ser is for what something IS — its identity, its nature. Soy Carlos. La casa es grande. El café es de Colombia.", p: "Say: I am Carlos. (Use ser.)", m: "Soy Carlos.", w: "Soy — identity does not change from moment to moment, so it takes ser." },
+        { x: "Estar is for how something is right now, and where it is. Estoy cansado. La tienda está cerrada. Estoy en casa.", p: "Say: I am tired. (Use estar.)", m: "Estoy cansado.", w: "Estoy — tired is a state right now, not who you are. Estar carries states and places." },
+        { x: "The same adjective changes meaning with the verb. Ser aburrido means a boring person. Estar aburrido means bored right now.", p: "Say: The soup is cold. (The soup right now.)", m: "La sopa está fría.", w: "Está — the soup is cold at this moment. If it were always cold soup, it would be es fría." },
+        { x: "Where things are is always estar: Estoy en Madrid. El libro está en la mesa. But where someone is FROM is ser: Soy de Kenia.", p: "Say: I am from Kenya, and I am in Madrid now.", m: "Soy de Kenia y estoy en Madrid ahora.", w: "Soy de — origin is identity. Estoy en — location is a state. One sentence, both verbs." },
+        { x: "A quick test: can it change in an hour? If yes, estar. Is it permanent? Ser. Now build one of each.", p: "Say: She is a teacher, and she is happy today.", m: "Ella es profesora y hoy está contenta.", w: "Es profesora — her job, her identity. Está contenta — her mood today." }
+      ]
+    },
+    {
+      id: "th3", title: "Gustar — the backwards verb",
+      intro: "Gustar works the other way round from English. Once you see the flip, it is easy — and you will use it every day.",
+      steps: [
+        { x: "In English you say «I like coffee» — you are the subject. In Spanish the coffee is the subject: Me gusta el café. Literally: «The coffee pleases me.»", p: "Say: I like music.", m: "Me gusta la música.", w: "Me gusta — «music pleases me». The thing you like is the subject, so the verb agrees with it." },
+        { x: "When the thing is plural, the verb changes: Me gustan los libros. «The books please me.» The verb follows the thing, not you.", p: "Say: I like books.", m: "Me gustan los libros.", w: "Gustan — plural, because libros is plural. Your feelings do not change the verb; the thing does." },
+        { x: "With another verb, use the infinitive: Me gusta leer. Me gusta cocinar. The infinitive never changes, so this is the easiest form of all.", p: "Say: I like to read.", m: "Me gusta leer.", w: "Gusta stays singular because leer is one activity. Infinitive after gusta is always safe." },
+        { x: "Change the person by changing the little word in front: te gusta (you like), le gusta (he/she likes), nos gusta (we like), les gusta (they like). The verb stays the same.", p: "Say: She likes the cinema.", m: "Le gusta el cine.", w: "Le gusta — «the cinema pleases her». Le points at her; gusta still agrees with el cine." },
+        { x: "Me encanta is the stronger version: «I love it.» Me encanta el café. Me encantan las playas. Same backwards logic, more feeling.", p: "Say: I love this city.", m: "Me encanta esta ciudad.", w: "Me encanta — the same backwards pattern, one notch stronger than gusta." }
+      ]
+    },
+    {
+      id: "th4", title: "Ir a + infinitive — the near future",
+      intro: "You do not need the future tense to talk about tomorrow. Ir a plus a verb does the whole job — and it is the most common way natives do it.",
+      steps: [
+        { x: "Voy a viajar. «I am going to travel.» Take ir in the present (voy, vas, va, vamos, van), add a, add any verb in the infinitive. That is the near future.", p: "Say: I am going to buy bread.", m: "Voy a comprar pan.", w: "Voy a comprar — voy carries the person, comprar carries the meaning. Two parts, one future." },
+        { x: "Change the person and the plan stays the same: Vas a estudiar. Va a llover. Vamos a comer. Van a venir. Only ir changes.", p: "Say: We are going to eat at home.", m: "Vamos a comer en casa.", w: "Vamos a comer — vamos is the nosotros form of ir. The infinitive comer never changes." },
+        { x: "Questions work the same way: ¿Qué vas a hacer mañana? «What are you going to do tomorrow?» Just put the question word in front.", p: "Ask: What are you going to do tomorrow?", m: "¿Qué vas a hacer mañana?", w: "¿Qué vas a hacer? — the question word comes first, the rest is the same pattern." },
+        { x: "Ir a is also how you say you are going somewhere: Voy al mercado. Voy a casa. Without a verb after a, it means going to a place.", p: "Say: I am going to the market.", m: "Voy al mercado.", w: "Voy al mercado — al is a + el. No verb after it, so it is a place, not a plan." },
+        { x: "Put it together: a plan and a place. Voy a comprar pan en el mercado. One sentence, future and place together.", p: "Say: Tomorrow I am going to visit my friend.", m: "Mañana voy a visitar a mi amigo.", w: "Mañana voy a visitar — the time word comes first, then the same ir a pattern." }
+      ]
+    },
+    {
+      id: "th5", title: "Preterite vs imperfect — two pasts",
+      intro: "Spanish has two past tenses because stories need two kinds of past: what happened, and what things were like while it happened.",
+      steps: [
+        { x: "The preterite is for finished actions: what happened, once, and it is over. Ayer compré pan. Llegué a las ocho. The story moves forward.", p: "Say: Yesterday I bought bread.", m: "Ayer compré pan.", w: "Compré — preterite, one finished action. The -é ending on an -ar verb says «I did it, it is done»." },
+        { x: "The imperfect is for background: what was happening, what things were like, what you used to do. Hacía frío. Era de noche. Vivía en Madrid.", p: "Say: It was cold and it was night.", m: "Hacía frío y era de noche.", w: "Hacía, era — imperfect paints the scene. Nothing finishes here; it just sets the stage." },
+        { x: "Put them together the way stories do: Mientras esperaba, llegó el tren. «While I was waiting, the train arrived.» Imperfect for the waiting, preterite for the arrival.", p: "Say: While I was reading, my friend called.", m: "Mientras leía, llamó mi amigo.", w: "Leía — background, ongoing. Llamó — the event that interrupts it. That is the whole trick." },
+        { x: "Habits in the past take the imperfect: Cuando era niño, jugaba en el jardín. «When I was a child, I played in the garden.» Repeated, not once.", p: "Say: When I was a child, I lived in a small village.", m: "Cuando era niño, vivía en un pueblo pequeño.", w: "Era, vivía — both imperfect, because this happened again and again, not once." },
+        { x: "Some verbs are irregular in the preterite and you will meet them constantly: fui (I went/was), fue, dije (I said), tuvo (he had), hizo (he did/made). Learn them inside sentences.", p: "Say: Yesterday I went to the market and I said hello.", m: "Ayer fui al mercado y dije hola.", w: "Fui, dije — irregular preterites, but you already know them from the stories. Use them, do not memorise a table." }
+      ]
+    },
+    {
+      id: "th6", title: "Asking questions",
+      intro: "Questions in Spanish are mostly statements with a rising voice. Add a question word and you can ask anything.",
+      steps: [
+        { x: "The simplest question is a statement with your voice going up at the end: ¿Hablas español? Just say «Hablas español» and lift the end. No word order change needed.", p: "Ask: Do you speak Spanish?", m: "¿Hablas español?", w: "¿Hablas español? — same words as the statement, rising voice at the end. That is the whole grammar." },
+        { x: "Question words: ¿Qué? (what), ¿Quién? (who), ¿Dónde? (where), ¿Cuándo? (when), ¿Por qué? (why), ¿Cómo? (how). They always carry an accent.", p: "Ask: Where is the station?", m: "¿Dónde está la estación?", w: "¿Dónde — the accent is part of the word. Dónde asks for a place, and está follows it." },
+        { x: "¿Por qué? asks why, and the answer starts with porque — one word, no accent. ¿Por qué llegas tarde? Porque hay mucho tráfico.", p: "Ask: Why are you late?", m: "¿Por qué llegas tarde?", w: "¿Por qué — two words with an accent. The answer, porque, is one word without it." },
+        { x: "¿Cuánto? asks how much, and it changes with the noun: ¿Cuánto cuesta? ¿Cuántos libros? ¿Cuánta agua? Match it to the thing.", p: "Ask: How many books do you have?", m: "¿Cuántos libros tienes?", w: "Cuántos — masculine plural, because libros is masculine plural. The question word agrees with the noun." },
+        { x: "Questions with verbs you know: ¿Quieres café? ¿Puedes ayudarme? ¿Vas a venir? Start with the verb and your voice does the rest.", p: "Ask: Do you want to go to the cinema?", m: "¿Quieres ir al cine?", w: "¿Quieres ir al cine? — quieres carries the question. No «do» word exists in Spanish; the verb does the job." }
+      ]
+    }
+  ],
+
+  ROLEPLAY: [
+    {
+      id: "rp-cafe", title: "At the café", place: "Café", level: "Beginner",
+      goal: "Order a drink and pay, without freezing.",
+      start: "c1",
+      nodes: {
+        c1: { sp: "t", es: "Hola, ¿qué quieres tomar?", en: "Hello, what would you like to have?", ch: [
+          { t: "Quiero un café, por favor.", en: "I want a coffee, please.", n: "c2" },
+          { t: "Un té, por favor.", en: "A tea, please.", n: "c2b" },
+          { t: "No lo entiendo. ¿Puedes repetirlo?", en: "I do not understand. Can you repeat it?", n: "c-repair" } ] },
+        c2: { sp: "t", es: "Claro. ¿Con leche o solo?", en: "Of course. With milk or black?", ch: [
+          { t: "Con leche, por favor.", en: "With milk, please.", n: "c3" },
+          { t: "Solo, por favor.", en: "Black, please.", n: "c3" } ] },
+        c2b: { sp: "t", es: "Claro. ¿Con azúcar?", en: "Of course. With sugar?", ch: [
+          { t: "Sí, un poco de azúcar.", en: "Yes, a little sugar.", n: "c3" },
+          { t: "No, sin azúcar, gracias.", en: "No, without sugar, thank you.", n: "c3" } ] },
+        c3: { sp: "t", es: "Muy bien. ¿Algo más?", en: "Very well. Anything else?", ch: [
+          { t: "No, eso es todo. ¿Cuánto es?", en: "No, that is all. How much is it?", n: "c4" },
+          { t: "Sí, una tostada también, por favor.", en: "Yes, a toast too, please.", n: "c4b" } ] },
+        c4: { sp: "t", es: "Son tres euros.", en: "That is three euros.", ch: [
+          { t: "Aquí tiene. Muchas gracias.", en: "Here you are. Thank you very much.", n: "c-end" },
+          { t: "¿Puedo pagar con tarjeta?", en: "Can I pay by card?", n: "c5" } ] },
+        c4b: { sp: "t", es: "Perfecto. Son cinco euros en total.", en: "Perfect. That is five euros in total.", ch: [
+          { t: "Aquí tiene. Muchas gracias.", en: "Here you are. Thank you very much.", n: "c-end" } ] },
+        c5: { sp: "t", es: "Sí, claro.", en: "Yes, of course.", ch: [
+          { t: "Gracias. Hasta luego.", en: "Thank you. See you later.", n: "c-end" } ] },
+        "c-repair": { sp: "t", es: "¿Perdón? No te he entendido.", en: "Sorry? I did not understand you.", repair: true, ch: [
+          { t: "Quiero un café, por favor.", en: "I want a coffee, please.", n: "c2" },
+          { t: "Un té, por favor.", en: "A tea, please.", n: "c2b" } ] },
+        "c-end": { sp: "t", es: "¡Gracias a ti! Que tengas un buen día.", en: "Thank you! Have a good day.", end: true, ch: [] }
+      }
+    },
+    {
+      id: "rp-market", title: "At the market", place: "Market", level: "Beginner",
+      goal: "Buy fruit and vegetables and pay.",
+      start: "m1",
+      nodes: {
+        m1: { sp: "t", es: "Buenos días, ¿qué quieres hoy?", en: "Good morning, what do you want today?", ch: [
+          { t: "Quiero dos kilos de tomates.", en: "I want two kilos of tomatoes.", n: "m2" },
+          { t: "Quiero un kilo de naranjas, por favor.", en: "I want a kilo of oranges, please.", n: "m2" },
+          { t: "No lo entiendo. ¿Puedes hablar más despacio?", en: "I do not understand. Can you speak more slowly?", n: "m-repair" } ] },
+        m2: { sp: "t", es: "¿Algo más?", en: "Anything else?", ch: [
+          { t: "Sí, un poco de pan también.", en: "Yes, a little bread too.", n: "m3" },
+          { t: "No, eso es todo.", en: "No, that is all.", n: "m3" } ] },
+        m3: { sp: "t", es: "Son ocho euros en total.", en: "That is eight euros in total.", ch: [
+          { t: "¿Puedo pagar con tarjeta?", en: "Can I pay by card?", n: "m4" },
+          { t: "Aquí tiene. Muchas gracias.", en: "Here you are. Thank you very much.", n: "m-end" } ] },
+        m4: { sp: "t", es: "Sí, claro.", en: "Yes, of course.", ch: [
+          { t: "Muchas gracias. Hasta luego.", en: "Thank you very much. See you later.", n: "m-end" } ] },
+        "m-repair": { sp: "t", es: "¿Perdón? No te he entendido.", en: "Sorry? I did not understand you.", repair: true, ch: [
+          { t: "Quiero dos kilos de tomates.", en: "I want two kilos of tomatoes.", n: "m2" },
+          { t: "Quiero un kilo de naranjas, por favor.", en: "I want a kilo of oranges, please.", n: "m2" } ] },
+        "m-end": { sp: "t", es: "¡Gracias a ti! Hasta la próxima.", en: "Thank you! Until next time.", end: true, ch: [] }
+      }
+    },
+    {
+      id: "rp-directions", title: "Asking the way", place: "Street", level: "Beginner",
+      goal: "Find the station, even when you do not catch everything.",
+      start: "d1",
+      nodes: {
+        d1: { sp: "t", es: "Disculpe, ¿busca algo?", en: "Excuse me, are you looking for something?", ch: [
+          { t: "Sí, ¿dónde está la estación?", en: "Yes, where is the station?", n: "d2" },
+          { t: "Estoy perdido. ¿Dónde estoy?", en: "I am lost. Where am I?", n: "d2b" } ] },
+        d2: { sp: "t", es: "Sigue todo recto y gira a la derecha.", en: "Go straight ahead and turn right.", ch: [
+          { t: "¿Está lejos de aquí?", en: "Is it far from here?", n: "d3" },
+          { t: "¿Puedes repetirlo, por favor?", en: "Can you repeat that, please?", n: "d-repair" } ] },
+        d2b: { sp: "t", es: "Estás en la calle Mayor, junto al mercado.", en: "You are on Calle Mayor, next to the market.", ch: [
+          { t: "¿Dónde está la estación?", en: "Where is the station?", n: "d2" } ] },
+        d3: { sp: "t", es: "No, está a cinco minutos a pie.", en: "No, it is five minutes on foot.", ch: [
+          { t: "Muchas gracias. Hasta luego.", en: "Thank you very much. See you later.", n: "d-end" },
+          { t: "¿A la derecha después del semáforo?", en: "To the right after the traffic light?", n: "d4" } ] },
+        d4: { sp: "t", es: "Exacto. No tiene pérdida.", en: "Exactly. You cannot miss it.", ch: [
+          { t: "Perfecto, muchas gracias.", en: "Perfect, thank you very much.", n: "d-end" } ] },
+        "d-repair": { sp: "t", es: "¿Perdón? No te he entendido.", en: "Sorry? I did not understand you.", repair: true, ch: [
+          { t: "¿Está lejos de aquí?", en: "Is it far from here?", n: "d3" },
+          { t: "¿Puedes hablar más despacio, por favor?", en: "Can you speak more slowly, please?", n: "d3" } ] },
+        "d-end": { sp: "t", es: "¡De nada! Buen viaje.", en: "You are welcome! Have a good trip.", end: true, ch: [] }
+      }
+    },
+    {
+      id: "rp-hotel", title: "Checking into a hotel", place: "Hotel", level: "Intermediate",
+      goal: "Check in, ask about breakfast, and find your room.",
+      start: "h1",
+      nodes: {
+        h1: { sp: "t", es: "Buenas tardes. ¿Tiene una reserva?", en: "Good afternoon. Do you have a reservation?", ch: [
+          { t: "Sí, tengo una reserva a nombre de Carlos.", en: "Yes, I have a reservation under the name Carlos.", n: "h2" },
+          { t: "No, quisiera una habitación, por favor.", en: "No, I would like a room, please.", n: "h2b" } ] },
+        h2: { sp: "t", es: "Sí, aquí está. Tres noches. ¿Me da su pasaporte, por favor?", en: "Yes, here it is. Three nights. Your passport, please?", ch: [
+          { t: "Aquí tiene.", en: "Here you are.", n: "h3" },
+          { t: "¿Por qué necesita mi pasaporte?", en: "Why do you need my passport?", n: "h3b" } ] },
+        h2b: { sp: "t", es: "¿Para cuántas noches?", en: "For how many nights?", ch: [
+          { t: "Para tres noches, por favor.", en: "For three nights, please.", n: "h3" } ] },
+        h3: { sp: "t", es: "Gracias. Su habitación está en la segunda planta.", en: "Thank you. Your room is on the second floor.", ch: [
+          { t: "¿A qué hora es el desayuno?", en: "At what time is breakfast?", n: "h4" },
+          { t: "Perfecto, muchas gracias.", en: "Perfect, thank you very much.", n: "h-end" } ] },
+        h3b: { sp: "t", es: "Es la ley. Solo un momento.", en: "It is the law. Just a moment.", ch: [
+          { t: "De acuerdo. Aquí tiene.", en: "All right. Here you are.", n: "h3" } ] },
+        h4: { sp: "t", es: "De siete a diez de la mañana.", en: "From seven to ten in the morning.", ch: [
+          { t: "Gracias. ¿Dónde está el ascensor?", en: "Thank you. Where is the lift?", n: "h5" },
+          { t: "Muchas gracias.", en: "Thank you very much.", n: "h-end" } ] },
+        h5: { sp: "t", es: "Al final del pasillo, a la derecha.", en: "At the end of the corridor, to the right.", ch: [
+          { t: "Perfecto, muchas gracias.", en: "Perfect, thank you very much.", n: "h-end" } ] },
+        "h-end": { sp: "t", es: "¡Que tenga una buena estancia!", en: "Have a good stay!", end: true, ch: [] }
+      }
+    }
+  ],
+
+  STREET: [
+    {
+      id: "fillers", title: "Fillers — the little words that buy you time",
+      intro: "Fillers (muletillas, «little crutches») are what make Spanish sound relaxed and natural. They buy you thinking time without switching back to English «um». Pick two or three and use them at the start of sentences.",
+      items: [
+        { es: "este…", en: "um… (thinking time)", note: "Mexico and Latin America. «Quería, este… preguntarte algo.»" },
+        { es: "eh…", en: "uh…", note: "Everywhere. «Eh… no sé.»" },
+        { es: "pues… / pues sí", en: "well… / stalling, reluctant agreement", note: "«Pues… no estoy seguro.»" },
+        { es: "bueno…", en: "well / okay, changing the topic", note: "«Bueno, ¿empezamos?»" },
+        { es: "o sea…", en: "I mean / in other words", note: "Clarifies: «Es caro, o sea, muy caro.» Do not overuse it — it can sound teenage." },
+        { es: "a ver…", en: "let's see…", note: "«A ver… creo que es por aquí.»" },
+        { es: "es que…", en: "the thing is… (softens an excuse)", note: "«Es que mañana trabajo.»" },
+        { es: "la verdad…", en: "honestly / to be honest", note: "«La verdad, no me gustó.»" },
+        { es: "mira / oye", en: "look / hey, listen", note: "Gets attention: «Mira, la verdad es que no puedo.»" },
+        { es: "¿sabes? / ¿no?", en: "you know? / right?", note: "Checks the listener is with you: «Es difícil, ¿sabes?»" },
+        { es: "entonces…", en: "so…", note: "«Entonces, ¿qué hacemos?»" },
+        { es: "digamos…", en: "let's say… (softens)", note: "«Llegamos, digamos, a las ocho.»" },
+        { es: "¿cómo se dice…?", en: "how do you say…?", note: "An honest stall that natives respect. «Es un… ¿cómo se dice?… un destornillador.»" },
+        { es: "vale (Spain) / sale (Mexico) / dale (Argentina)", en: "OK / all right", note: "Agreement words are regional. Learn the one for your region." },
+        { es: "¡claro! / ¿en serio? / ¡qué bueno!", en: "of course! / really? / how nice!", note: "Listening reactions — they show you are following along." }
+      ],
+      quiz: [
+        { q: "You need thinking time mid-sentence in Mexico. Which filler fits best?", o: ["este…", "vale", "¿mande?", "¡Aguas!"], a: 0, w: "Este… is the classic Mexican thinking-time filler." },
+        { q: "What does «o sea» do in a sentence?", o: ["It asks a question", "It clarifies — «I mean»", "It says goodbye", "It means «very»"], a: 1, w: "O sea introduces a clarification: «Es caro, o sea, muy caro.»" },
+        { q: "Your friend says something surprising. Which reaction fits?", o: ["Es que…", "¿En serio?", "Digamos…", "Tipo…"], a: 1, w: "¿En serio? means «Really?» — the natural reaction to surprising news." },
+        { q: "You want to soften a refusal. Which filler helps?", o: ["¡Claro!", "Es que…", "Vale", "¿Sabes?"], a: 1, w: "Es que… softens an excuse: «Es que mañana trabajo.»" },
+        { q: "In Spain, which word means «OK»?", o: ["Sale", "Dale", "Vale", "Ándale"], a: 2, w: "Vale is Spain's «OK». Sale is Mexico, dale is Argentina." }
+      ]
+    },
+    {
+      id: "greetings", title: "Greetings and small talk as spoken",
+      intro: "Hola works everywhere, but natives greet with a whole set of short phrases — and the reply is usually one line, not a life story.",
+      items: [
+        { es: "Hola, ¿qué tal?", en: "Hi, how's it going?", note: "Everywhere. ¿Qué tal? is the most widely understood informal greeting." },
+        { es: "¿Qué pasa?", en: "What's up?", note: "Spain, friends." },
+        { es: "¿Qué onda?", en: "What's up?", note: "Mexico and Central America." },
+        { es: "¿Qué hubo?", en: "What's up?", note: "Colombia and Venezuela." },
+        { es: "¿Cómo andás?", en: "How are you going?", note: "Argentina and Uruguay — note the vos form andás." },
+        { es: "Buenas", en: "Hi (short for buenos días / tardes / noches)", note: "Casual, any time of day." },
+        { es: "Todo bien.", en: "Everything's good.", note: "The standard one-line reply to ¿Qué tal?" },
+        { es: "Aquí, tirando.", en: "Getting by.", note: "Spain — a relaxed, honest reply." },
+        { es: "Ponme un café. / Dame un café.", en: "Give me a coffee.", note: "Ordering in a bar: direct, not rude. Textbook «por favor» everywhere marks you as foreign." },
+        { es: "¿Qué me cuentas? / ¿Qué hay?", en: "What's new? / What's up?", note: "General informal small talk." }
+      ],
+      quiz: [
+        { q: "You meet a friend in Mexico City. What do you say?", o: ["¿Qué onda?", "¿Qué pasa?", "¿Cómo andás?", "¿Dígame?"], a: 0, w: "¿Qué onda? is Mexico's «What's up?» ¿Qué pasa? is Spain, ¿Cómo andás? is Argentina." },
+        { q: "Someone asks «¿Qué tal?» — what is a natural one-line reply?", o: ["Muy bien, gracias, ¿y tú? ¿Qué tal tu familia?", "Todo bien.", "Buenos días, señor.", "Adiós."], a: 1, w: "Todo bien. — small talk expects one line, not a life story." },
+        { q: "In a Spanish bar, how do locals order a coffee?", o: ["Quisiera un café, por favor, si no es molestia.", "Ponme un café.", "¿Me puede dar un café, por favor?", "Un café, gracias."], a: 1, w: "Ponme un café. — direct is normal in a bar, not rude." },
+        { q: "Which greeting uses the vos form?", o: ["¿Qué hubo?", "¿Cómo andás?", "¿Qué onda?", "¿Qué pasa?"], a: 1, w: "¿Cómo andás? — andás is the vos form, Argentina and Uruguay." },
+        { q: "What does «Buenas» mean?", o: ["Goodbye", "Good night only", "Hi — short for buenos días/tardes/noches", "Good luck"], a: 2, w: "Buenas is the all-day shortcut for the three buenos greetings." }
+      ]
+    },
+    {
+      id: "reductions", title: "Listening decoding — what you actually hear",
+      intro: "This is why learners understand written Spanish but not spoken Spanish. Spanish does not get faster — it gets shorter, at predictable points. Train your ear on these and fast speech opens up.",
+      items: [
+        { es: "pa' (para)", en: "for / to", note: "«Pa' la casa. ¿Pa' qué?»" },
+        { es: "na' (nada)", en: "nothing", note: "«Pa' na'» — for «para nada»." },
+        { es: "to' (todo)", en: "all / everything", note: "«To' el mundo» — «todo el mundo»." },
+        { es: "cansao (cansado)", en: "tired", note: "-ado becomes -ao: pescao, cerrao, comío, pagao." },
+        { es: "pos (pues)", en: "well…", note: "The filler pues shortens to pos in fast speech." },
+        { es: "ta (está)", en: "is (it is done)", note: "«Ya ta.» — the first syllable of está disappears." },
+        { es: "vamoavé (vamos a ver)", en: "let's see", note: "Four words as one — the -s and final -r drop." },
+        { es: "quesesto (¿Qué es esto?)", en: "What is this?", note: "Word boundaries vanish in fast speech." },
+        { es: "lah casah (las casas)", en: "the houses", note: "Final -s becomes an h sound or drops — Caribbean, Andalusia, Chile." },
+        { es: "miamigo (mi amigo)", en: "my friend", note: "Sinalefa: vowels fuse across word boundaries. Spanish links words like a song." },
+        { es: "comé (comer)", en: "to eat", note: "Final -r drops in informal Caribbean speech." }
+      ],
+      quiz: [
+        { q: "You hear «pa' la casa». What was actually said?", o: ["Para la casa", "Paga la casa", "Por la casa", "En la casa"], a: 0, w: "Pa' is para with the -ra dropped." },
+        { q: "«Estoy cansao» — what is the full written form?", o: ["Estoy cansado", "Estoy casado", "Estoy cansando", "Estoy canto"], a: 0, w: "Cansao is cansado with the -d- dropped — the -ado → -ao pattern." },
+        { q: "Why do learners miss words in fast Spanish?", o: ["Natives speak much faster", "Words get shorter and link together", "The grammar changes", "The vocabulary is different"], a: 1, w: "Spanish does not get faster — it gets shorter: sounds drop and words fuse (sinalefa)." },
+        { q: "In the Caribbean, what happens to a final -s?", o: ["It becomes a «th» sound", "It becomes an h sound or drops", "It becomes «sh»", "It stays the same"], a: 1, w: "Lah casah — final -s aspirates to h or disappears." },
+        { q: "You hear «vamoavé». What is it?", o: ["Vamos a ver", "Vamos a comer", "Vámonos", "Vamos a verlo"], a: 0, w: "Vamoavé is «vamos a ver» with the -s and final -r dropped." }
+      ]
+    },
+    {
+      id: "register", title: "Register — tú, usted, vos",
+      intro: "One decision before almost every sentence: how formal are we? Getting this right signals respect and belonging. Getting it wrong is socially costly.",
+      items: [
+        { es: "tú — ¿cómo estás?", en: "you (friends, family, peers)", note: "Dominant in Spain and Mexico. People your age use tú almost immediately in Spain." },
+        { es: "usted — ¿cómo está?", en: "you (strangers, elders, officials)", note: "The safest default when unsure — it rarely offends, while a wrong tú can feel too familiar." },
+        { es: "vos — ¿cómo andás?", en: "you (Argentina, Uruguay, Paraguay)", note: "Vos replaces tú entirely there. Tenés, sos, podés, querés — learn to recognise it first." },
+        { es: "vosotros — ¿vosotros venís?", en: "you all (friends, Spain only)", note: "Spain separates vosotros (friends) from ustedes (formal). Latin America uses ustedes for everyone." },
+        { es: "¿Nos tuteamos? / Puedes tutearme.", en: "Shall we use tú? / You can use tú with me.", note: "Switching is an invitation — follow the other person's lead." },
+        { es: "Disculpe, ¿me puede ayudar?", en: "Excuse me, can you help me? (formal)", note: "Formal: disculpe + usted verb. Informal: Perdona, ¿me ayudas?" },
+        { es: "usted in Colombia", en: "usted even with family", note: "In parts of Colombia and Costa Rica, usted is used even with family and partners (ustedeo)." },
+        { es: "vos — vení acá / escuchá", en: "come here / listen (vos commands)", note: "Vos commands stress the last syllable: escuchá, vení, decime." }
+      ],
+      quiz: [
+        { q: "You meet a doctor for the first time. Which pronoun is safest?", o: ["tú", "vos", "usted", "vosotros"], a: 2, w: "Usted — strangers, elders and officials. It rarely offends." },
+        { q: "In Argentina, what replaces «tú tienes»?", o: ["Tú tenés", "Vos tenés", "Usted tiene", "Vosotros tenéis"], a: 1, w: "Vos tenés — voseo changes the verb: tenés, sos, podés." },
+        { q: "Where is «vosotros» used?", o: ["Everywhere in Latin America", "Spain only", "Argentina only", "Nowhere — it is old-fashioned"], a: 1, w: "Vosotros is Spain-only. Latin America uses ustedes for everyone." },
+        { q: "A friend suddenly starts using «usted» with you. What does it signal?", o: ["Respect", "Coldness or irony", "Nothing at all", "That they forgot your name"], a: 1, w: "A friend switching to usted sounds cold or ironic — follow their lead." },
+        { q: "How do you politely ask to switch to «tú»?", o: ["¿Nos tuteamos?", "Háblame de usted.", "Usa vos.", "¿Cómo estás?"], a: 0, w: "¿Nos tuteamos? — «Shall we use tú?» It is an invitation, not a demand." }
+      ]
+    },
+    {
+      id: "mexico", title: "Mexico — street Spanish, home base",
+      intro: "Mexico is the clearest Spanish for many learners — most consonants are pronounced — and its slang is everywhere in music, TV and the US. Learn this set first; other regions are for recognition.",
+      items: [
+        { es: "¿Qué onda, güey?", en: "What's up, dude?", note: "Güey (wey) = dude, buddy — friends only." },
+        { es: "La neta", en: "Honestly / the truth", note: "«La neta, no sé.» — «Honestly, I don't know.»" },
+        { es: "¡Aguas!", en: "Watch out!", note: "Literally «waters!» — from people shouting before throwing dirty water into the street." },
+        { es: "¿Mande?", en: "What? / Pardon? (polite)", note: "The polite Mexican «what?» — softer than «¿qué?»" },
+        { es: "Órale / ándale", en: "Come on / OK / wow", note: "All-purpose: agreement, surprise, hurry up." },
+        { es: "¡No manches!", en: "No way! / No kidding!", note: "The soft version. No mames is the same idea but vulgar — not for mixed company." },
+        { es: "chido / qué padre", en: "cool / awesome", note: "«¡Qué chido!» — Mexico's «cool»." },
+        { es: "la chamba", en: "work / the job", note: "«Tengo chamba.» — «I have work.»" },
+        { es: "Ahorita voy.", en: "I'm coming (right now / in a moment / later)", note: "Famously ambiguous — ahorita can mean now, soon, or much later. Context decides." },
+        { es: "¿Bueno?", en: "Hello? (on the phone)", note: "Mexico answers the phone with «¿Bueno?» — Spain says «¿Dígame?»" }
+      ],
+      quiz: [
+        { q: "What does «La neta» mean?", o: ["The net / the internet", "Honestly / the truth", "The night", "No way"], a: 1, w: "La neta — «Honestly, the truth.» «La neta, no sé.»" },
+        { q: "Someone shouts «¡Aguas!» — what should you do?", o: ["Drink some water", "Watch out", "Come here", "Be quiet"], a: 1, w: "¡Aguas! means «Watch out!» — it once warned of water thrown from above." },
+        { q: "Which word means «cool» in Mexico?", o: ["Guay", "Chido", "Copado", "Bacano"], a: 1, w: "Chido is Mexico's «cool». Guay is Spain, copado Argentina, bacano Colombia." },
+        { q: "A Mexican friend says «¿Mande?» — what are they doing?", o: ["Saying goodbye", "Politely asking «what?»", "Giving an order", "Saying «come on»"], a: 1, w: "¿Mande? is the polite Mexican way to say «what?»" },
+        { q: "What does «la chamba» mean?", o: ["The party", "Work / the job", "The house", "The car"], a: 1, w: "La chamba — work. «Tengo chamba.»" }
+      ]
+    },
+    {
+      id: "street-verbs", title: "Street verbs and shortened words",
+      intro: "Everyday verbs natives actually use — plus the shortened words that make speech sound casual, not textbook.",
+      items: [
+        { es: "currar / el curro", en: "to work / the job (Spain)", note: "«Estoy currando.» — «I'm working.»" },
+        { es: "pillar", en: "to catch / to get (Spain)", note: "«No pillo nada.» — «I don't get anything.»" },
+        { es: "molar", en: "to be cool / to like (Spain)", note: "«Esta canción mola mucho.» — «This song is really great.»" },
+        { es: "flipar", en: "to be amazed / to freak out (Spain)", note: "«¡Estoy flipando!» — «I can't believe it!»" },
+        { es: "chambear", en: "to work (Mexico)", note: "From la chamba: «Estoy chambeando.»" },
+        { es: "janguear", en: "to hang out (Caribbean)", note: "From English «hang out»: «Vamos a janguear esta noche.»" },
+        { es: "bici", en: "bike (short for bicicleta)", note: "Shortened words are everyday, not slang: bici, profe, tele, cole." },
+        { es: "profe", en: "teacher (short for profesor)", note: "«El profe de español.»" },
+        { es: "tele / cole", en: "TV / school (televisión, colegio)", note: "«Veo la tele.» «Voy al cole.»" },
+        { es: "ponerse las pilas", en: "to get your act together", note: "Literally «put in the batteries»: «¡Ponte las pilas!»" }
+      ],
+      quiz: [
+        { q: "In Spain, «Estoy currando» means…", o: ["I'm running", "I'm working", "I'm cooking", "I'm studying"], a: 1, w: "Currar is Spain's everyday verb for working." },
+        { q: "«No pillo nada» means…", o: ["I don't catch anything / I don't get it", "I don't have a ball", "I don't want anything", "I don't see the pillar"], a: 0, w: "Pillar = to catch or grasp — «No pillo nada» is «I don't get anything.»" },
+        { q: "«Vamos a janguear» comes from…", o: ["A Spanish verb for dancing", "English «hang out»", "A type of food", "A card game"], a: 1, w: "Janguear is the Caribbean borrowing of «hang out»." },
+        { q: "What is «la tele» short for?", o: ["El teléfono", "La televisión", "El telegrama", "La telepatía"], a: 1, w: "Tele is short for televisión — an everyday shortening, not slang." },
+        { q: "«¡Ponte las pilas!» means…", o: ["Charge your phone", "Get your act together", "Put on your shoes", "Turn on the lights"], a: 1, w: "Ponerse las pilas — literally «put in the batteries», means get moving." }
+      ]
+    },
+    {
+      id: "swearing", title: "Swearing — recognition only",
+      intro: "These words are here so you UNDERSTAND films, songs and friends — not so you can use them. The rule is: mirror, never lead. Never introduce swearing, never use it at work, with elders, or with children. In Spain many of these are casual among friends; the same word can be far stronger in another country.",
+      recognitionOnly: true,
+      items: [
+        { es: "¡Joder!", en: "Damn! / Fuck! (frustration or surprise)", note: "Spain. «¡Joder, se me ha hecho tarde!» — «Damn, I'm late!» Medium strength." },
+        { es: "¡Mierda!", en: "Shit!", note: "Something goes wrong: «Mierda, se me ha olvidado.»" },
+        { es: "¡Coño! / cojones", en: "Damn! (emphasis, surprise)", note: "Very frequent in Spain and much weaker there than the literal meaning suggests." },
+        { es: "Gilipollas / gili", en: "Idiot / jerk (Spain)", note: "Mild insult in Spain." },
+        { es: "Cabrón / cabrona", en: "Bastard / bitch — or «clever bastard» by tone", note: "Medium. Tone decides whether it is an insult or admiration." },
+        { es: "Puta / hijo de puta", en: "Whore / son of a bitch", note: "High — an insult. «¡Me cago en tu puta madre!» is one of the strongest insults in Spain." },
+        { es: "Me cago en…", en: "I shit on… (frustration)", note: "«Me cago en la leche» — frustration. High vulgarity." },
+        { es: "Chingar / chingón", en: "To fuck (Mexico) / awesome (chingón)", note: "Mexico-centred. «¡Chingados!» — vulgar. «Chingón» can mean awesome." },
+        { es: "No mames", en: "No way! (strong disbelief, Mexico)", note: "Vulgar. The soft version is «No manches»." },
+        { es: "Pinche ___", en: "Fucking ___ (intensifier before a noun, Mexico)", note: "«Pinche tráfico» — «fucking traffic». Vulgar." }
+      ],
+      quiz: [
+        { q: "You hear «¡Joder, se me ha hecho tarde!» — what is the speaker feeling?", o: ["Joy", "Frustration at being late", "Hunger", "Sleepiness"], a: 1, w: "¡Joder! here is frustration: «Damn, I'm late!»" },
+        { q: "What is the rule for using these words as a learner?", o: ["Use them often to sound native", "Mirror, never lead — recognise, do not introduce", "Use them with elders to show respect", "Use them at work"], a: 1, w: "Mirror, never lead. Recognition only — never introduce them, never use them at work or with elders." },
+        { q: "«No mames» vs «No manches» — what is the difference?", o: ["They mean different things", "No mames is vulgar, no manches is the soft version", "One is Spain, one is Mexico", "One is a question"], a: 1, w: "Same idea — strong disbelief. No mames is vulgar; no manches is safe." },
+        { q: "In Spain, «¡Coño!» is used…", o: ["Only as a grave insult", "Very frequently, much weaker than its literal meaning", "Never — it is unknown in Spain", "Only by children"], a: 1, w: "In Spain coño is an everyday exclamation, far weaker than its literal meaning." },
+        { q: "«Chingón» in Mexico can mean…", o: ["Only something vulgar", "Awesome / badass", "Tired", "Expensive"], a: 1, w: "Chingón can mean awesome — tone and context decide." }
+      ]
+    },
+    {
+      id: "false-friends", title: "False friends and danger words",
+      intro: "A small list with a high embarrassment-avoidance value. These words look familiar — and mean something else, sometimes something rude.",
+      items: [
+        { es: "coger", en: "to grab / take (Spain) — vulgar sexual term in most of Latin America", note: "In Spain: «Voy a coger el autobús.» In Latin America, say «tomar» or «agarrar» instead." },
+        { es: "mono / mona", en: "cute (Spain) — monkey (Latin America)", note: "«¡Qué mono!» in Spain means «How cute!» In Latin America it means monkey." },
+        { es: "concha", en: "shell (Spain) — vulgar in Argentina and Chile", note: "In Argentina, say «caracola» for a shell." },
+        { es: "bicho", en: "bug (Spain) — vulgar in parts of the Caribbean", note: "In the Caribbean, do not use bicho for «bug»." },
+        { es: "pedo", en: "drunk / problem in Mexico — fart in Argentina", note: "«No hay pedo» in Mexico means «no worries». In Argentina, pedo is a fart." },
+        { es: "tinto", en: "black coffee (Colombia) — red wine (Spain)", note: "«¿Nos tomamos un tinto?» in Colombia means coffee, not wine." },
+        { es: "embarazada", en: "pregnant — NOT embarrassed", note: "«Estoy embarazada» means «I am pregnant». Embarrassed is «avergonzado»." },
+        { es: "éxito", en: "success — NOT exit", note: "«Tener éxito» means «to succeed». Exit is «salida»." },
+        { es: "actual", en: "current — NOT actual", note: "«El presidente actual» is the current president. Actual is «real» or «de verdad»." },
+        { es: "asistir", en: "to attend — NOT to assist", note: "«Asistir a clase» means «to attend class». To assist is «ayudar»." }
+      ],
+      quiz: [
+        { q: "In Mexico, you want to say «I will take the bus». Which verb is safe?", o: ["Coger", "Tomar", "Pillar", "Agarrar el bus"], a: 1, w: "Coger is vulgar in most of Latin America. Tomar is safe everywhere." },
+        { q: "A Colombian friend asks «¿Nos tomamos un tinto?» — what are they offering?", o: ["Red wine", "Black coffee", "Tea", "A cold drink"], a: 1, w: "In Colombia, tinto is black coffee. In Spain it would be red wine." },
+        { q: "«Estoy embarazada» means…", o: ["I am embarrassed", "I am pregnant", "I am busy", "I am tired"], a: 1, w: "Embarazada means pregnant — the classic false friend." },
+        { q: "In Argentina, why should you not say «concha» for a shell?", o: ["It means «car»", "It is vulgar there", "It means «house»", "Nobody understands it"], a: 1, w: "Concha is vulgar in Argentina and Chile. Say caracola." },
+        { q: "«Tener éxito» means…", o: ["To find an exit", "To succeed", "To be excited", "To escape"], a: 1, w: "Éxito is success, not exit. Exit is salida." }
+      ]
+    },
+    {
+      id: "intensifiers", title: "Intensifiers and exclamations — colour",
+      intro: "Once the core is automatic, these add colour. Use them once you can already say the plain version — they are the seasoning, not the meal.",
+      items: [
+        { es: "¡Qué guay! / ¡Qué chido! / ¡Qué chévere!", en: "How cool!", note: "Same idea, three regions: guay (Spain), chido (Mexico), chévere (Caribbean/Colombia)." },
+        { es: "¡Qué fuerte!", en: "How intense! / No way!", note: "Spain — for surprising or shocking news." },
+        { es: "re-bueno / re-lindo / re-caro", en: "really good / really pretty / really expensive", note: "Argentina: re- before an adjective means «really». «Está re-bueno.»" },
+        { es: "un montón", en: "a lot / tons", note: "«Tengo un montón de trabajo.» — «I have tons of work.»" },
+        { es: "¡No manches!", en: "No way! / No kidding! (Mexico)", note: "The soft, safe version of disbelief." },
+        { es: "¡Aguas!", en: "Watch out! (Mexico)", note: "Shouted as a warning — see the Mexico pack." },
+        { es: "¡Órale!", en: "Wow! / Come on! / OK! (Mexico)", note: "All-purpose exclamation: surprise, agreement, hurry." },
+        { es: "¡Qué padre!", en: "How cool! (Mexico)", note: "Padre means «father» — but «qué padre» means «how cool»." },
+        { es: "¡Qué copado!", en: "How great! (Argentina)", note: "Copado — Argentina's «cool»." },
+        { es: "¡Qué bacano!", en: "How great! (Colombia)", note: "Bacano — Colombia's «cool»." }
+      ],
+      quiz: [
+        { q: "Which exclamation is from Argentina?", o: ["¡Qué chido!", "¡Qué copado!", "¡Qué guay!", "¡Qué chévere!"], a: 1, w: "Copado is Argentina's «cool». Chido is Mexico, guay is Spain, chévere is Caribbean/Colombia." },
+        { q: "What does «re-bueno» mean?", o: ["Good again", "Really good", "Not good", "Goodbye"], a: 1, w: "Re- is Argentina's intensifier: re-bueno is «really good»." },
+        { q: "«Tengo un montón de trabajo» means…", o: ["I have a mountain of work", "I have tons of work", "I have no work", "I have a small job"], a: 1, w: "Un montón means «a lot / tons»." },
+        { q: "«¡Qué padre!» in Mexico means…", o: ["What a father!", "How cool!", "How sad!", "How expensive!"], a: 1, w: "Qué padre is Mexico's «how cool!» — padre here has nothing to do with fathers." },
+        { q: "Which of these is the safe, soft way to say «No way!» in Mexico?", o: ["No mames", "No manches", "Chingados", "Pinche"], a: 1, w: "No manches is the soft version. No mames is vulgar." }
+      ]
+    }
+  ]
+};
