@@ -1616,8 +1616,19 @@
        buscar → busque, busqué);
      - before -a / -o, -guir drops its silent u (seguir → sigo, siga)
        and -gir writes its /x/ as j (corregir → corrijo, corrija).
-     Used on the stem-change path and on the regular path (subjunctive,
-     preterite yo, imperative) — the regular -gar / -zar / -car fix. */
+     - before -a / -o, -cer writes its /s/ as z and -ger writes its /x/
+       as j (coger → cojo, coja; proteger → protejo, proteja) — cycle 10.
+       Most -cer verbs insert the z before the c (conocer → conozco,
+       conozca; nacer → nazco; parecer → parezco); the small -zo family
+       — vencer, convencer, ejercer, torcer, cocer, mecer and their
+       compounds — replaces the c with z instead (venzo, venza;
+       ejerzo, ejerza). The preterite yo is untouched by this: its
+       ending starts with -í, so no rule here fires (vencí, cogí).
+       Hacer is excluded: it is genuinely irregular (hago, haga),
+       not a -zco verb.
+     Used on the stem-change path and on the regular path (present,
+     subjunctive, preterite yo, imperative) — the regular -gar / -zar
+     / -car fix. */
   function adjStem(stem, ending, verb) {
     if (!ending) return stem;
     var first = ending.charAt(0);
@@ -1632,6 +1643,17 @@
     if (first === 'a' || first === 'o') {
       if (verb.slice(-4) === 'guir' && stem.slice(-2) === 'gu') return stem.slice(0, -1);
       if (verb.slice(-3) === 'gir' && stem.slice(-1) === 'g') return stem.slice(0, -1) + 'j';
+      if (verb !== 'hacer' && verb.slice(-3) === 'cer' && stem.slice(-1) === 'c') {
+        /* -zo family (suffix match, so compounds are covered: convencer,
+           retorcer, escocer): replace the c with z. Every other -cer
+           verb inserts z before the c: conozco, nazco, parezco. */
+        var zo = ['vencer', 'ejercer', 'torcer', 'cocer', 'mecer'];
+        for (var zi = 0; zi < zo.length; zi++) {
+          if (verb.slice(-zo[zi].length) === zo[zi]) return stem.slice(0, -1) + 'z';
+        }
+        return stem.slice(0, -1) + 'zc';
+      }
+      if (verb.slice(-3) === 'ger' && stem.slice(-1) === 'g') return stem.slice(0, -1) + 'j';
     }
     return stem;
   }
@@ -1673,7 +1695,12 @@
     var scLabel = sc ? stemChangeLabel(stem, scChanged) : null;
     var present = E.present.map(function (e, i) {
       var base = (sc && i !== 3 && i !== 4) ? scChanged : stem;
-      return sc ? adjStem(base, e, v) + e : base + e;
+      /* The regular path applies adjStem too (cycle 10): without it the
+         -cer / -ger rule above never fires in the present (venco, cogo),
+         and neither do the existing -gir / -guir ones (dirigo for
+         dirigir, conseguo for conseguir). -gar / -zar / -car are
+         unaffected before o/a — their rules only fire before e. */
+      return adjStem(base, e, v) + e;
     });
     var pretEnds = preteriteEndings(type, stem, v);
     var preterite = pretEnds.map(function (e, i) {
@@ -2114,7 +2141,25 @@
     recordar: { type: 'ar', changed: 'recuerd' }, regar: { type: 'ar', changed: 'rieg' },
     despertar: { type: 'ar', changed: 'despiert' }, acostar: { type: 'ar', changed: 'acuest' },
     asentir: { type: 'ir', changed: 'asient' }, corregir: { type: 'ir', changed: 'corrig' },
-    despedir: { type: 'ir', changed: 'despid' }
+    despedir: { type: 'ir', changed: 'despid' },
+    /* Added for the conjugator (cycle 10): comenzar / volcar / trocar
+       were missing here, so the conjugator showed comenzo / volco /
+       troco and subjunctive comence. The preterite yo was already right
+       (comencé via the z → c rule in adjStem, volqué / troqué via
+       c → qu) and stays right: -ar stem-changers are regular in the
+       preterite. */
+    comenzar: { type: 'ar', changed: 'comienz' }, volcar: { type: 'ar', changed: 'vuelc' },
+    trocar: { type: 'ar', changed: 'truec' },
+    /* Added for the conjugator (cycle 10): the other e → i -guir verbs.
+       The present path now applies adjStem, which drops the silent u
+       before o/a — without these entries conseguir came out as consego
+       instead of consigo. The changed stem keeps its u (consigu, like
+       seguir → sigu): adjStem drops it only before a/o, and it stays
+       before e/i (consigues) and in the preterite (consiguió).
+       (Distinguir and extinguir are regular -guir verbs and need no
+       entry.) */
+    conseguir: { type: 'ir', changed: 'consigu' }, perseguir: { type: 'ir', changed: 'persigu' },
+    proseguir: { type: 'ir', changed: 'prosigu' }
   };
   var DRILL_PRONOUNS = ['yo', 'tú', 'él / ella / usted', 'nosotros', 'ellos / ellas / ustedes'];
   var DRILL_TENSES = { present: 'present tense', preterite: 'preterite', imperfect: 'imperfect', future: 'future', conditional: 'conditional', perfect: 'present perfect', subjunctive: 'present subjunctive' };
