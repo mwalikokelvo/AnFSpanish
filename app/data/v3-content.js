@@ -1,7 +1,7 @@
 /* AnF Spanish — v3 content data. All original, written for this app.
    STORIES: micro-stories with tap-to-deconstruct verb annotations.
    SELF_TALK_PROMPTS: morning/evening prompts with a pre-written model sentence.
-   IRREGULAR: present-tense forms of the 16 most common irregular verbs
+   IRREGULAR: present-tense forms of the 19 most common irregular verbs
    (6 persons: yo, tú, él/ella/Ud., nosotros, vosotros, ellos/ellas/Uds.)
    plus gerund, past participle and a 1-line pattern note; traer and
    caber joined in content round 11 (their present/subjunctive are

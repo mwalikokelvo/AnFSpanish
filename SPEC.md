@@ -343,9 +343,10 @@ implements the non-AI features in plain JavaScript; the AI features
   20% new, from the user's saved/learned words.
 
 ### Data upgrades
-- Conjugator: present tense of the 16 most common irregular verbs (ser,
+- Conjugator: present tense of the 19 most common irregular verbs (ser,
   estar, ir, haber, tener, saber, poder, querer, hacer, decir, venir,
-  poner, salir, dar, ver, conocer) with gerund, participle and a pattern
+  poner, salir, dar, ver, conocer, traer, caber, satisfacer) with gerund,
+  participle and a pattern
   note. Other tenses for irregulars remain native-only.
 - Example sentences: one original sentence per curated word (248),
   shown on dictionary lookup, plus a story sentence when the word appears

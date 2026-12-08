@@ -1867,6 +1867,16 @@
       if (i === 2 || i === 3 || i === 5) return subjunctive[i];
       return adjStem(stem, e, v) + e; /* vosotros: regular even for stem-changers */
     });
+    /* Content round 13: hacer/traer compounds take prefix + base
+       participle (deshecho, atraído) — the regular derivation gives
+       deshacido / atraido (no accent). The base participle comes from
+       ANF_V3.IRREGULAR (hecho/traído), the same source the bare verbs
+       are served from in the UI. Only these two bases: other compounds
+       keep the regular derivation. */
+    var participle = stem + E.participle;
+    if ((compBase === 'hacer' || compBase === 'traer') && typeof ANF_V3 !== 'undefined' && ANF_V3.IRREGULAR[compBase] && ANF_V3.IRREGULAR[compBase].participle) {
+      participle = v.slice(0, -compBase.length) + ANF_V3.IRREGULAR[compBase].participle;
+    }
     return {
       verb: v, type: type, stem: stem,
       stemChange: scLabel,
@@ -1879,7 +1889,7 @@
       impSubjunctive: impSubjunctive,
       imperative: imperative,
       gerund: gerund,
-      participle: stem + E.participle
+      participle: participle
     };
   }
   /* v6: preterite / imperfect / future / conditional forms of the 16
@@ -2416,6 +2426,14 @@
     if (DRILL_PARTICIPLES[verb]) return DRILL_PARTICIPLES[verb];
     if (typeof ANF_V3 !== 'undefined' && ANF_V3.IRREGULAR[verb]) return ANF_V3.IRREGULAR[verb].participle;
     var v = norm(verb);
+    /* Content round 13: hacer/traer compounds take prefix + base
+       participle (deshecho, atraído) — the derivation below gives
+       deshacido, and atraído only by accident of the vowel-accent
+       rule. Same source as the bare verbs (ANF_V3.IRREGULAR). */
+    var cs = compoundIrregStem(v);
+    if ((cs === 'hacer' || cs === 'traer') && typeof ANF_V3 !== 'undefined' && ANF_V3.IRREGULAR[cs] && ANF_V3.IRREGULAR[cs].participle) {
+      return v.slice(0, -cs.length) + ANF_V3.IRREGULAR[cs].participle;
+    }
     var type = v.slice(-2) === 'ar' ? 'ar' : (v.slice(-2) === 'er' ? 'er' : 'ir');
     var stem = v.slice(0, -2);
     /* -er / -ir verbs whose stem ends in a vowel carry the accent on the
