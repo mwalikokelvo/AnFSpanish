@@ -20,7 +20,8 @@ var ANF_V3 = {
       cloze: [
         { s: 'María ___ pan en el mercado.', a: 'compra', note: 'Present tense: ella compra — regular -ar verbs end in -a for él/ella.', tense: 'present' },
         { s: 'María y su madre ___ a casa contentas.', a: 'vuelven', note: 'Vuelven is the ellos form of volver; the o changes to ue in the stem.', tense: 'present' },
-        { s: 'La vendedora ___: «Buenos días».', a: 'dice', note: 'Decir is irregular: digo, dices, dice — the e changes to i.', tense: 'present' }
+        { s: 'La vendedora ___: «Buenos días».', a: 'dice', note: 'Decir is irregular: digo, dices, dice — the e changes to i.', tense: 'present' },
+        { s: 'María ___ con dinero y dice: «Muchas gracias».', a: 'paga', note: 'Pagar is regular: paga is the ella form.', tense: 'present' }
       ],
       verbs: {
         es: { inf: 'ser', tense: 'present', person: 'él/ella', note: 'Ser is for what something is — here, what day it is.' },
@@ -45,14 +46,15 @@ var ANF_V3 = {
       en: 'It is seven in the evening. Carlos is at home and calls his friend Pedro on the phone. “Hello, Pedro, how are you?” says Carlos. “Very well, thank you. And you?” answers Pedro. Carlos asks: “What are you doing tomorrow afternoon?” Pedro says: “Tomorrow I work in the morning, but in the afternoon I am free.” Carlos smiles: “Perfect. Do you want to go to the cinema with me? There is a new film.” Pedro answers: “Yes, I like the cinema a lot. At what time?” “At six, at the cinema in the centre,” says Carlos. “Agreed. We will see each other tomorrow,” says Pedro. Carlos hangs up the phone and is very happy.',
       sentences: [
         { es: 'Carlos está en casa y llama a su amigo Pedro por teléfono.', en: 'Carlos is at home and calls his friend Pedro on the phone.' },
-        { es: 'Mañana trabajo por la mañana, pero por la tarde estoy libre.', en: 'Tomorrow I work in the morning, but in the afternoon I am free.' },
+        { es: '«Mañana trabajo por la mañana, pero por la tarde estoy libre».', en: 'Tomorrow I work in the morning, but in the afternoon I am free.' },
         { es: '¿Quieres ir al cine conmigo?', en: 'Do you want to go to the cinema with me?' },
-        { es: 'Nos vemos mañana.', en: 'We will see each other tomorrow.' }
+        { es: '«De acuerdo. Nos vemos mañana», dice Pedro.', en: '“Agreed. We will see each other tomorrow,” says Pedro.' }
       ],
       cloze: [
         { s: 'Carlos ___ a su amigo Pedro por teléfono.', a: 'llama', note: 'Present tense: él llama — regular -ar verb.', tense: 'present' },
         { s: 'Mañana yo ___ por la mañana.', a: 'trabajo', note: 'Trabajo is the yo form; Pedro is talking about himself.', tense: 'present' },
-        { s: 'Nos ___ mañana.', a: 'vemos', note: 'Nos vemos — “we see each other”: ver with the reflexive pronoun nos.', tense: 'present' }
+        { s: 'Nos ___ mañana.', a: 'vemos', note: 'Nos vemos — “we see each other”: ver with the reflexive pronoun nos.', tense: 'present' },
+        { s: 'Carlos ___ el teléfono y está muy contento.', a: 'cuelga', note: 'Colgar is stem-changing: o changes to ue (cuelga).', tense: 'present' }
       ],
       verbs: {
         son: { inf: 'ser', tense: 'present', person: 'ellos/ellas', note: 'Ser is for time: son las siete.' },
@@ -79,14 +81,14 @@ var ANF_V3 = {
       sentences: [
         { es: 'Anoche, Lucía y su hermano fueron a un restaurante nuevo en el centro.', en: 'Last night, Lucía and her brother went to a new restaurant in the centre.' },
         { es: 'Mientras esperaban, hablaron de su trabajo y de sus planes para el verano.', en: 'While they waited, they talked about their work and their plans for the summer.' },
-        { es: 'La comida estaba deliciosa.', en: 'The food was delicious.' },
+        { es: '«La comida estaba deliciosa», dijo Lucía al salir.', en: '“The food was delicious,” said Lucía as they left.' },
         { es: 'Volvieron a casa en autobús, cansados pero contentos.', en: 'They returned home by bus, tired but happy.' }
       ],
       cloze: [
         { s: 'Anoche, Lucía y su hermano ___ a un restaurante nuevo.', a: 'fueron', note: 'Fueron is the preterite of ir — a finished action last night.', tense: 'preterite' },
         { s: 'Mientras esperaban, ___ de su trabajo.', a: 'hablaron', note: 'Hablaron moves the story forward; esperaban paints the background — preterite vs. imperfect.', tense: 'preterite' },
         { s: 'La comida ___ deliciosa.', a: 'estaba', note: 'Estaba describes a state in the past, so it takes the imperfect, not the preterite.', tense: 'imperfect' },
-        { s: 'En julio, Lucía ___ a México.', a: 'viajará', note: 'Future tense: take the infinitive viajar and add -á for ella.', tense: 'future' }
+        { s: 'Lucía ___ una copa de vino tinto.', a: 'pidió', note: 'Pedir is stem-changing: e changes to i (pidió) in the preterite.', tense: 'preterite' }
       ],
       verbs: {
         fueron: { inf: 'ir', tense: 'preterite', person: 'ellos/ellas', note: 'Ir is irregular in the preterite: fui, fuiste, fue, fuimos, fueron.' },
@@ -115,15 +117,15 @@ var ANF_V3 = {
       en: 'On Monday, Marta moved to a new apartment in the city. The apartment has two bedrooms, a big kitchen and a living room with a lot of light. “I love the light in this house,” Marta says to her friend. Her friend answers: “It is perfect for you. When are you going to buy the furniture?” “I am going to buy a table and four chairs this week,” says Marta. “I also need a new bed and a mirror for the bathroom.” In the afternoon, the two friends go shopping. They look at many shops and compare the prices. Marta buys a pretty lamp for the living room. “Tomorrow I am going to put the lamp next to the window,” says Marta. Her friend smiles: “Your apartment is going to be the prettiest on the street.”',
       sentences: [
         { es: 'El apartamento tiene dos dormitorios, una cocina grande y un salón con mucha luz.', en: 'The apartment has two bedrooms, a big kitchen and a living room with a lot of light.' },
-        { es: 'Voy a comprar una mesa y cuatro sillas esta semana.', en: 'I am going to buy a table and four chairs this week.' },
+        { es: '«Voy a comprar una mesa y cuatro sillas esta semana», dice Marta.', en: '"I am going to buy a table and four chairs this week," says Marta.' },
         { es: 'Miran muchas tiendas y comparan los precios.', en: 'They look at many shops and compare the prices.' },
-        { es: 'Tu apartamento va a ser el más bonito de la calle.', en: 'Your apartment is going to be the prettiest on the street.' }
+        { es: '«Tu apartamento va a ser el más bonito de la calle».', en: '"Your apartment is going to be the prettiest on the street."' }
       ],
       cloze: [
         { s: 'El lunes, Marta se ___ a un apartamento nuevo.', a: 'mudó', note: 'Mudó is the preterite — a finished move on Monday.', tense: 'preterite' },
         { s: 'El apartamento ___ dos dormitorios.', a: 'tiene', note: 'Tener is irregular: tengo, tienes, tiene.', tense: 'present' },
         { s: 'Las dos amigas ___ muchas tiendas.', a: 'miran', note: 'Present: ellas miran — regular -ar verb.', tense: 'present' },
-        { s: 'Marta ___ los muebles la semana que viene.', a: 'comprará', note: 'Future: take the infinitive comprar and add -á for ella.', tense: 'future' }
+        { s: 'Marta ___ una lámpara bonita para el salón.', a: 'compra', note: 'Regular -ar verb: compra is the ella form.', tense: 'present' }
       ],
       verbs: {
         mudo: { inf: 'mudarse', tense: 'preterite', person: 'él/ella', note: 'Mudarse is reflexive: se mudó — she moved (house).' },
@@ -148,8 +150,8 @@ var ANF_V3 = {
       sentences: [
         { es: 'El tren salió a las nueve y el viaje duró tres horas.', en: 'The train left at nine and the journey lasted three hours.' },
         { es: 'Los campos eran verdes y el cielo estaba despejado.', en: 'The fields were green and the sky was clear.' },
-        { es: 'Espero que hayas tenido un buen viaje.', en: 'I hope you have had a good journey.' },
-        { es: 'La próxima vez me quedaré toda la semana.', en: 'Next time I will stay the whole week.' }
+        { es: '«Espero que hayas tenido un buen viaje».', en: 'I hope you have had a good journey.' },
+        { es: 'Yo también lo espero: la próxima vez me quedaré toda la semana.', en: 'I hope so too: next time I will stay the whole week.' }
       ],
       cloze: [
         { s: 'Había ___ el billete por internet.', a: 'comprado', note: 'Past perfect: había + past participle — what had happened before the trip.', tense: 'past perfect' },
@@ -184,9 +186,9 @@ var ANF_V3 = {
       es: 'Cuando yo era niño, pasaba los veranos en la casa de mi abuela, en un pueblo pequeño. La casa era vieja pero acogedora, con un jardín lleno de flores y un árbol grande en el centro. Cada mañana, mi abuela preparaba el desayuno y yo la ayudaba a poner la mesa. Después, salíamos al jardín y regábamos las plantas juntos. Por la tarde, ella me contaba historias de cuando era joven. «Si estudiaras más, tendrías un futuro brillante», me decía siempre. Yo no entendía entonces lo que quería decirme, pero ahora lo entiendo perfectamente. Su casa ya no existe, pero su voz sigue en mi memoria. Cada vez que huelo el pan recién hecho, vuelvo a esa cocina y a esos veranos.',
       en: 'When I was a child, I spent the summers at my grandmother’s house, in a small village. The house was old but welcoming, with a garden full of flowers and a big tree in the middle. Every morning, my grandmother prepared breakfast and I helped her set the table. Afterwards, we went out to the garden and watered the plants together. In the afternoon, she told me stories from when she was young. “If you studied more, you would have a brilliant future,” she always said to me. I did not understand then what she meant, but now I understand it perfectly. Her house no longer exists, but her voice is still in my memory. Every time I smell freshly baked bread, I go back to that kitchen and those summers.',
       sentences: [
-        { es: 'Cuando yo era niño, pasaba los veranos en la casa de mi abuela.', en: 'When I was a child, I spent the summers at my grandmother’s house.' },
+        { es: 'Cuando yo era niño, pasaba los veranos en la casa de mi abuela, en un pueblo pequeño.', en: 'When I was a child, I spent the summers at my grandmother’s house, in a small village.' },
         { es: 'Cada mañana, mi abuela preparaba el desayuno y yo la ayudaba a poner la mesa.', en: 'Every morning, my grandmother prepared breakfast and I helped her set the table.' },
-        { es: 'Si estudiaras más, tendrías un futuro brillante.', en: 'If you studied more, you would have a brilliant future.' },
+        { es: '«Si estudiaras más, tendrías un futuro brillante», me decía siempre.', en: '"If you studied more, you would have a brilliant future," she always said to me.' },
         { es: 'Cada vez que huelo el pan recién hecho, vuelvo a esa cocina y a esos veranos.', en: 'Every time I smell freshly baked bread, I go back to that kitchen and those summers.' }
       ],
       cloze: [
@@ -812,7 +814,7 @@ var ANF_V3 = {
         hablan: { inf: 'hablar', tense: 'present', person: 'ellos/ellas', note: 'Regular -ar verb: hablan is the ellos form.' },
         casa: { inf: 'casarse', tense: 'present', person: 'él/ella', note: 'Casarse is reflexive: se casa — she is getting married.' },
         asiente: { inf: 'asentir', tense: 'present', person: 'él/ella', note: 'Asentir is stem-changing: e changes to ie (asiente).' },
-        ensena: { inf: 'enseñar', tense: 'present', person: 'él/ella', note: 'Regular -ar verb: enseña is the él/ella form.' },
+        'enseña': { inf: 'enseñar', tense: 'present', person: 'él/ella', note: 'Regular -ar verb: enseña is the él/ella form.' },
         seca: { inf: 'secar', tense: 'present', person: 'él/ella', note: 'Regular -ar verb: seca is the él/ella form.' },
         peina: { inf: 'peinar', tense: 'present', person: 'él/ella', note: 'Regular -ar verb: peina is the él/ella form.' },
         mira: { inf: 'mirar', tense: 'present', person: 'él/ella', note: 'Regular -ar verb: mira is the él/ella form.' },
@@ -997,11 +999,11 @@ var ANF_V3 = {
         dice: { inf: 'decir', tense: 'present', person: 'él/ella', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
         vuelvo: { inf: 'volver', tense: 'present', person: 'yo', note: 'Volver is stem-changing: o changes to ue (vuelvo).' },
         sonrie: { inf: 'sonreír', tense: 'present', person: 'él/ella', note: 'Sonreír is stem-changing: e changes to í (sonríe).' },
-        senala: { inf: 'señalar', tense: 'present', person: 'él/ella', note: 'Regular -ar verb: señala is the él/ella form.' },
+        'señala': { inf: 'señalar', tense: 'present', person: 'él/ella', note: 'Regular -ar verb: señala is the él/ella form.' },
         ven: { inf: 'ver', tense: 'present', person: 'ellos/ellas', note: 'Ver is irregular only in the yo form: veo, ves, ve, vemos, ven.' },
         compra: { inf: 'comprar', tense: 'present', person: 'él/ella', note: 'Regular -ar verb: compra is the él/ella form.' },
         quiero: { inf: 'querer', tense: 'present', person: 'yo', note: 'Querer is stem-changing: e changes to ie (quiero), except in nosotros.' },
-        ensenarle: { inf: 'enseñar', tense: 'infinitive', person: '—', note: 'Enseñar is the infinitive after quiero — quiero enseñarle, “I want to show her”.' },
+        'enseñarle': { inf: 'enseñar', tense: 'infinitive', person: '—', note: 'Enseñar is the infinitive after quiero — quiero enseñarle, “I want to show her”.' },
         asiente: { inf: 'asentir', tense: 'present', person: 'él/ella', note: 'Asentir is stem-changing: e changes to ie (asiente).' },
         encanta: { inf: 'encantar', tense: 'present', person: 'él/ella', note: 'Encantar works like gustar: le encanta — it delights her.' }
       }
@@ -1790,7 +1792,7 @@ var ANF_V3 = {
         { es: 'Al mediodía, vuelven a casa con tres truchas para la cena.', en: 'At midday, they go home with three trout for dinner.' }
       ],
       cloze: [
-        { s: 'El lago ___ en calma y el cielo empieza a clarear.', a: 'esta', note: 'Estar is for states and places: está is the él form.', tense: 'present' },
+        { s: 'El lago ___ en calma y el cielo empieza a clarear.', a: 'está', note: 'Estar is for states and places: está is the él form.', tense: 'present' },
         { s: 'Luis ___ el anzuelo lejos y espera en silencio.', a: 'lanza', note: 'Lanzar is a regular -zar verb: the yo preterite is lancé, the subjunctive lance.', tense: 'present' },
         { s: 'Luis ___ el hilo despacio y saca una trucha grande.', a: 'recoge', note: 'Recoger is a -ger verb: the yo form is recojo.', tense: 'present' },
         { s: 'Comen bocadillos y ___ agua mientras el sol sube.', a: 'beben', note: 'Regular -er verb: beben is the ellos form.', tense: 'present' }
@@ -2763,6 +2765,308 @@ var ANF_V3 = {
         elige: { inf: 'elegir', tense: 'present', person: 'él', note: 'Elegir is stem-changing: e changes to i (elige).' },
         da: { inf: 'dar', tense: 'present', person: 'él', note: 'Dar is irregular: doy, das, da.' },
         disfrazo: { inf: 'disfrazarse', tense: 'present', person: 'yo', note: 'Disfrazarse is reflexive: me disfrazo is the yo form.' }
+      }
+    },
+// Stories 73-80 for cycle 19 (fragment to splice into app/data/v3-content.js
+// after the 'carnival' story). 8 new original micro-stories, same data shape
+// as stories 65-72: 4 key sentences + 4 cloze + verb notes each.
+// Topics (none already covered): office, book club, car wash, aquarium,
+// optician, graduation, kayaking, flea market.
+    {
+      id: 'office', title: 'Un día en la oficina', level: 'Beginner', place: 'Office',
+      es: 'El lunes por la mañana, Ana llega a la oficina a las nueve. Su jefe le da los buenos días y le entrega una lista de tareas. Ana enciende el ordenador y lee sus correos. «Hoy tenemos una reunión a las once», dice su jefe. Ana prepara un informe y revisa los números dos veces. A las once, todos se sientan en la sala de reuniones. Ana presenta el informe y sus compañeros hacen preguntas. «Buen trabajo, Ana», dice su jefe al final. Después de la reunión, Ana come un bocadillo en la cafetería con su amiga Laura. Por la tarde, Ana llama a un cliente y escribe un correo importante. A las seis, apaga el ordenador y se va a casa. «Mañana termino el informe», dice Ana antes de salir.',
+      en: 'On Monday morning, Ana arrives at the office at nine. Her boss says good morning to her and gives her a list of tasks. Ana turns on the computer and reads her emails. “Today we have a meeting at eleven,” says her boss. Ana prepares a report and checks the numbers twice. At eleven, everyone sits down in the meeting room. Ana presents the report and her colleagues ask questions. “Good work, Ana,” says her boss at the end. After the meeting, Ana eats a sandwich in the cafeteria with her friend Laura. In the afternoon, Ana calls a client and writes an important email. At six, she turns off the computer and goes home. “Tomorrow I finish the report,” says Ana before leaving.',
+      sentences: [
+        { es: 'El lunes por la mañana, Ana llega a la oficina a las nueve.', en: 'On Monday morning, Ana arrives at the office at nine.' },
+        { es: 'Ana enciende el ordenador y lee sus correos.', en: 'Ana turns on the computer and reads her emails.' },
+        { es: 'A las once, todos se sientan en la sala de reuniones.', en: 'At eleven, everyone sits down in the meeting room.' },
+        { es: 'Por la tarde, Ana llama a un cliente y escribe un correo importante.', en: 'In the afternoon, Ana calls a client and writes an important email.' }
+      ],
+      cloze: [
+        { s: 'Su jefe le ___ los buenos días.', a: 'da', note: 'Dar is irregular: doy, das, da.', tense: 'present' },
+        { s: 'Ana ___ un informe y revisa los números.', a: 'prepara', note: 'Preparar is regular: prepara is the ella form.', tense: 'present' },
+        { s: 'Después de la reunión, Ana ___ un bocadillo en la cafetería.', a: 'come', note: 'Comer is regular: come is the ella form.', tense: 'present' },
+        { s: 'A las seis, ___ el ordenador y se va a casa.', a: 'apaga', note: 'Apagar is regular: apaga is the ella form.', tense: 'present' }
+      ],
+      verbs: {
+        llega: { inf: 'llegar', tense: 'present', person: 'ella', note: 'Regular -ar verb: llega is the ella form.' },
+        da: { inf: 'dar', tense: 'present', person: 'él', note: 'Dar is irregular: doy, das, da.' },
+        entrega: { inf: 'entregar', tense: 'present', person: 'él', note: 'Regular -ar verb: entrega is the él form.' },
+        enciende: { inf: 'encender', tense: 'present', person: 'ella', note: 'Encender is stem-changing: e changes to ie (enciende).' },
+        lee: { inf: 'leer', tense: 'present', person: 'ella', note: 'Regular -er verb: lee is the ella form.' },
+        tenemos: { inf: 'tener', tense: 'present', person: 'nosotros', note: 'Tener is irregular: tengo, tienes, tiene — tenemos is the nosotros form.' },
+        prepara: { inf: 'preparar', tense: 'present', person: 'ella', note: 'Regular -ar verb: prepara is the ella form.' },
+        revisa: { inf: 'revisar', tense: 'present', person: 'ella', note: 'Regular -ar verb: revisa is the ella form.' },
+        sientan: { inf: 'sentar', tense: 'present', person: 'ellos', note: 'Sentar is stem-changing: e changes to ie (sientan) — se sientan is the reflexive form.' },
+        presenta: { inf: 'presentar', tense: 'present', person: 'ella', note: 'Regular -ar verb: presenta is the ella form.' },
+        hacen: { inf: 'hacer', tense: 'present', person: 'ellos', note: 'Hacer is irregular: hago, haces, hace.' },
+        dice: { inf: 'decir', tense: 'present', person: 'él', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
+        come: { inf: 'comer', tense: 'present', person: 'ella', note: 'Regular -er verb: come is the ella form.' },
+        llama: { inf: 'llamar', tense: 'present', person: 'ella', note: 'Regular -ar verb: llama is the ella form.' },
+        escribe: { inf: 'escribir', tense: 'present', person: 'ella', note: 'Regular -ir verb: escribe is the ella form.' },
+        apaga: { inf: 'apagar', tense: 'present', person: 'ella', note: 'Regular -ar verb: apaga is the ella form.' },
+        termino: { inf: 'terminar', tense: 'present', person: 'yo', note: 'Regular -ar verb: termino is the yo form.' },
+        va: { inf: 'ir', tense: 'present', person: 'ella', note: 'Ir is irregular: voy, vas, va — se va is the reflexive form.' }
+      }
+    },
+    {
+      id: 'bookclub', title: 'El club de lectura', level: 'Intermediate', place: 'Café',
+      es: 'El primer jueves de cada mes, el club de lectura se reúne en un café del centro. Hoy hablan de una novela de misterio que todos han leído. Marta llega con el libro bajo el brazo y se sienta junto a la ventana. «¿Quién quiere empezar?», pregunta el moderador. Carlos levanta la mano y dice que el final le sorprendió mucho. «Yo no esperaba ese final», dice Carlos. Lucía no está de acuerdo: «A mí me pareció predecible desde el capítulo tres». Todos ríen y piden otro café. Después, hablan de sus personajes favoritos y de la próxima lectura. «La próxima vez leemos una novela histórica», propone Marta. El moderador apunta la idea en su cuaderno y sonríe. «Perfecto, nos vemos el mes que viene», dice antes de despedirse.',
+      en: 'On the first Thursday of each month, the book club meets in a café in the centre. Today they talk about a mystery novel that everyone has read. Marta arrives with the book under her arm and sits down by the window. “Who wants to start?” asks the moderator. Carlos raises his hand and says the ending surprised him a lot. “I did not expect that ending,” says Carlos. Lucía disagrees: “I found it predictable from chapter three.” Everyone laughs and orders another coffee. Then they talk about their favourite characters and the next book. “Next time we read a historical novel,” suggests Marta. The moderator writes the idea in his notebook and smiles. “Perfect, see you next month,” he says before saying goodbye.',
+      sentences: [
+        { es: 'El primer jueves de cada mes, el club de lectura se reúne en un café del centro.', en: 'On the first Thursday of each month, the book club meets in a café in the centre.' },
+        { es: 'Hoy hablan de una novela de misterio que todos han leído.', en: 'Today they talk about a mystery novel that everyone has read.' },
+        { es: 'Carlos levanta la mano y dice que el final le sorprendió mucho.', en: 'Carlos raises his hand and says the ending surprised him a lot.' },
+        { es: 'Después, hablan de sus personajes favoritos y de la próxima lectura.', en: 'Then they talk about their favourite characters and the next book.' }
+      ],
+      cloze: [
+        { s: 'Marta llega con el libro bajo el brazo y se ___ junto a la ventana.', a: 'sienta', note: 'Sentar is stem-changing: e changes to ie (sienta) — se sienta is the reflexive form.', tense: 'present' },
+        { s: '«Yo no ___ ese final», dice Carlos.', a: 'esperaba', note: 'Esperar in the imperfect: esperaba — what he did not expect.', tense: 'imperfect' },
+        { s: 'Todos ___ y piden otro café.', a: 'ríen', note: 'Reír is stem-changing: e changes to i (ríen).', tense: 'present' },
+        { s: '«La próxima vez ___ una novela histórica», propone Marta.', a: 'leemos', note: 'Leer is regular: leemos is the nosotros form.', tense: 'present' }
+      ],
+      verbs: {
+        reune: { inf: 'reunirse', tense: 'present', person: 'él', note: 'Reunirse is reflexive: se reúne — the club meets.' },
+        hablan: { inf: 'hablar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: hablan is the ellos form.' },
+        llega: { inf: 'llegar', tense: 'present', person: 'ella', note: 'Regular -ar verb: llega is the ella form.' },
+        sienta: { inf: 'sentar', tense: 'present', person: 'ella', note: 'Sentar is stem-changing: e changes to ie (sienta) — se sienta is the reflexive form.' },
+        quiere: { inf: 'querer', tense: 'present', person: 'él', note: 'Querer is stem-changing: e changes to ie (quiere).' },
+        pregunta: { inf: 'preguntar', tense: 'present', person: 'él', note: 'Regular -ar verb: pregunta is the él form.' },
+        levanta: { inf: 'levantar', tense: 'present', person: 'él', note: 'Regular -ar verb: levanta is the él form.' },
+        dice: { inf: 'decir', tense: 'present', person: 'él', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
+        sorprendio: { inf: 'sorprender', tense: 'preterite', person: 'él', note: 'Sorprender is regular: sorprendió is the preterite él form.' },
+        esperaba: { inf: 'esperar', tense: 'imperfect', person: 'yo', note: 'Imperfect: esperaba — what he did not expect.' },
+        esta: { inf: 'estar', tense: 'present', person: 'ella', note: 'Estar is irregular: estoy, estás, está.' },
+        parecio: { inf: 'parecer', tense: 'preterite', person: 'él', note: 'Parecer is regular in the preterite: pareció — me pareció means it seemed to me.' },
+        rien: { inf: 'reír', tense: 'present', person: 'ellos', note: 'Reír is stem-changing: e changes to i (ríen).' },
+        piden: { inf: 'pedir', tense: 'present', person: 'ellos', note: 'Pedir is stem-changing: e changes to i (piden).' },
+        propone: { inf: 'proponer', tense: 'present', person: 'ella', note: 'Proponer is a go verb like poner: propongo, propones, propone.' },
+        apunta: { inf: 'apuntar', tense: 'present', person: 'él', note: 'Regular -ar verb: apunta is the él form.' },
+        sonrie: { inf: 'sonreír', tense: 'present', person: 'él', note: 'Sonreír is stem-changing: e changes to í (sonríe).' },
+        vemos: { inf: 'ver', tense: 'present', person: 'nosotros', note: 'Ver: nos vemos means we see each other.' },
+        viene: { inf: 'venir', tense: 'present', person: 'él', note: 'Venir is irregular: vengo, vienes, viene.' }
+      }
+    },
+    {
+      id: 'carwash', title: 'El lavado del coche', level: 'Beginner', place: 'Home',
+      es: 'El sábado por la mañana, la familia lava el coche en el jardín. El padre trae un cubo de agua y una esponja. La madre pone jabón en el cubo y mezcla el agua. Los niños mojan el coche con la manguera. «¡El agua está fría!», grita el pequeño. El padre frota el techo y las puertas con la esponja. La madre limpia las ventanas y los espejos. Después, enjuagan el coche con agua limpia. «¡Qué limpio está!», dice la madre con una sonrisa. Secan el coche con toallas viejas. Los niños ayudan a guardar el cubo y la manguera. «El coche parece nuevo», dice el padre. Por la tarde, la familia sale a dar un paseo en el coche limpio.',
+      en: 'On Saturday morning, the family washes the car in the garden. The father brings a bucket of water and a sponge. The mother puts soap in the bucket and mixes the water. The children wet the car with the hose. “The water is cold!” shouts the little one. The father rubs the roof and the doors with the sponge. The mother cleans the windows and the mirrors. Then they rinse the car with clean water. “How clean it is!” says the mother with a smile. They dry the car with old towels. The children help to put away the bucket and the hose. “The car looks new,” says the father. In the afternoon, the family goes for a drive in the clean car.',
+      sentences: [
+        { es: 'El sábado por la mañana, la familia lava el coche en el jardín.', en: 'On Saturday morning, the family washes the car in the garden.' },
+        { es: 'Los niños mojan el coche con la manguera.', en: 'The children wet the car with the hose.' },
+        { es: 'La madre limpia las ventanas y los espejos.', en: 'The mother cleans the windows and the mirrors.' },
+        { es: 'Por la tarde, la familia sale a dar un paseo en el coche limpio.', en: 'In the afternoon, the family goes for a drive in the clean car.' }
+      ],
+      cloze: [
+        { s: 'El padre ___ un cubo de agua y una esponja.', a: 'trae', note: 'Traer is irregular in the yo form: traigo, traes, trae.', tense: 'present' },
+        { s: 'La madre ___ jabón en el cubo y mezcla el agua.', a: 'pone', note: 'Poner is irregular in the yo form: pongo, pones, pone.', tense: 'present' },
+        { s: 'Después, ___ el coche con agua limpia.', a: 'enjuagan', note: 'Enjuagar is regular: enjuagan is the ellos form.', tense: 'present' },
+        { s: '«El coche ___ nuevo», dice el padre.', a: 'parece', note: 'Parecer is a -cer verb: parezco, pareces, parece.', tense: 'present' }
+      ],
+      verbs: {
+        lava: { inf: 'lavar', tense: 'present', person: 'ella', note: 'Regular -ar verb: lava is the ella form.' },
+        trae: { inf: 'traer', tense: 'present', person: 'él', note: 'Traer is irregular in the yo form: traigo, traes, trae.' },
+        pone: { inf: 'poner', tense: 'present', person: 'ella', note: 'Poner is irregular in the yo form: pongo, pones, pone.' },
+        mezcla: { inf: 'mezclar', tense: 'present', person: 'ella', note: 'Regular -ar verb: mezcla is the ella form.' },
+        mojan: { inf: 'mojar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: mojan is the ellos form.' },
+        esta: { inf: 'estar', tense: 'present', person: 'ella', note: 'Estar is irregular: estoy, estás, está.' },
+        grita: { inf: 'gritar', tense: 'present', person: 'él', note: 'Regular -ar verb: grita is the él form.' },
+        frota: { inf: 'frotar', tense: 'present', person: 'él', note: 'Regular -ar verb: frota is the él form.' },
+        limpia: { inf: 'limpiar', tense: 'present', person: 'ella', note: 'Regular -ar verb: limpia is the ella form.' },
+        enjuagan: { inf: 'enjuagar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: enjuagan is the ellos form.' },
+        dice: { inf: 'decir', tense: 'present', person: 'ella', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
+        secan: { inf: 'secar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: secan is the ellos form.' },
+        ayudan: { inf: 'ayudar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: ayudan is the ellos form.' },
+        guardar: { inf: 'guardar', tense: 'infinitive', person: '—', note: 'Guardar is the infinitive after ayudar a: ayudan a guardar.' },
+        parece: { inf: 'parecer', tense: 'present', person: 'él', note: 'Parecer is a -cer verb: parezco, pareces, parece.' },
+        sale: { inf: 'salir', tense: 'present', person: 'ella', note: 'Salir is a yo-go verb: salgo, sales, sale.' },
+        dar: { inf: 'dar', tense: 'infinitive', person: '—', note: 'Dar is the infinitive after salir a: salir a dar un paseo.' }
+      }
+    },
+    {
+      id: 'aquarium', title: 'Una visita al acuario', level: 'Beginner', place: 'Aquarium',
+      es: 'El domingo, Ana y su hermano Luis visitan el acuario de la ciudad. En la entrada, compran las entradas y un folleto con el mapa. Primero, miran los peces de colores en el tanque grande. «¡Mira qué grande es ese pez!», dice Luis. Después, ven a las tortugas marinas. Las tortugas nadan despacio y comen lechuga. Ana señala un tiburón pequeño detrás de una roca. «¿Los tiburones comen personas?», pregunta Ana. «No, estos tiburones comen peces pequeños», dice su padre. En la zona de los pingüinos, los pingüinos saltan al agua y nadan rápido. A las doce, comen helado en un banco junto a la salida. «Mañana volvemos con mamá», dice Luis antes de salir.',
+      en: 'On Sunday, Ana and her brother Luis visit the city aquarium. At the entrance, they buy the tickets and a leaflet with the map. First, they look at the colourful fish in the big tank. “Look how big that fish is!” says Luis. Then they see the sea turtles. The turtles swim slowly and eat lettuce. Ana points at a small shark behind a rock. “Do sharks eat people?” asks Ana. “No, these sharks eat small fish,” says her father. In the penguin area, the penguins jump into the water and swim fast. At twelve, they eat ice cream on a bench near the exit. “Tomorrow we come back with Mum,” says Luis before leaving.',
+      sentences: [
+        { es: 'El domingo, Ana y su hermano Luis visitan el acuario de la ciudad.', en: 'On Sunday, Ana and her brother Luis visit the city aquarium.' },
+        { es: 'Primero, miran los peces de colores en el tanque grande.', en: 'First, they look at the colourful fish in the big tank.' },
+        { es: 'Las tortugas nadan despacio y comen lechuga.', en: 'The turtles swim slowly and eat lettuce.' },
+        { es: 'En la zona de los pingüinos, los pingüinos saltan al agua y nadan rápido.', en: 'In the penguin area, the penguins jump into the water and swim fast.' }
+      ],
+      cloze: [
+        { s: 'En la entrada, ___ las entradas y un folleto.', a: 'compran', note: 'Comprar is regular: compran is the ellos form.', tense: 'present' },
+        { s: 'Ana ___ un tiburón pequeño detrás de una roca.', a: 'señala', note: 'Señalar is regular: señala is the ella form.', tense: 'present' },
+        { s: '«¿Los tiburones ___ personas?», pregunta Ana.', a: 'comen', note: 'Comer is regular: comen is the ellos form.', tense: 'present' },
+        { s: '«Mañana ___ con mamá», dice Luis antes de salir.', a: 'volvemos', note: 'Volver is stem-changing: o changes to ue (volvemos).', tense: 'present' }
+      ],
+      verbs: {
+        visitan: { inf: 'visitar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: visitan is the ellos form.' },
+        compran: { inf: 'comprar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: compran is the ellos form.' },
+        miran: { inf: 'mirar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: miran is the ellos form.' },
+        dice: { inf: 'decir', tense: 'present', person: 'él', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
+        ven: { inf: 'ver', tense: 'present', person: 'ellos', note: 'Regular -er verb: ven is the ellos form.' },
+        nadan: { inf: 'nadar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: nadan is the ellos form.' },
+        comen: { inf: 'comer', tense: 'present', person: 'ellos', note: 'Regular -er verb: comen is the ellos form.' },
+        'señala': { inf: 'señalar', tense: 'present', person: 'ella', note: 'Regular -ar verb: señala is the ella form.' },
+        pregunta: { inf: 'preguntar', tense: 'present', person: 'ella', note: 'Regular -ar verb: pregunta is the ella form.' },
+        saltan: { inf: 'saltar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: saltan is the ellos form.' },
+        volvemos: { inf: 'volver', tense: 'present', person: 'nosotros', note: 'Volver is stem-changing: o changes to ue (volvemos).' },
+        es: { inf: 'ser', tense: 'present', person: 'él', note: 'Ser: es is the él form — qué grande es ese pez.' },
+        salir: { inf: 'salir', tense: 'infinitive', person: '—', note: 'Salir is the infinitive after antes de: antes de salir.' }
+      }
+    },
+    {
+      id: 'optician', title: 'En la óptica', level: 'Intermediate', place: 'Optician',
+      es: 'El martes, Marta va a la óptica porque no ve bien de lejos. La óptica le hace una prueba de la vista. «Lee las letras de la pared, por favor», dice la óptica. Marta lee la primera línea sin problema. La segunda línea es más difícil y Marta entrecierra los ojos. «Necesitas gafas para ver de lejos», dice la óptica. Marta prueba varias monturas y elige unas gafas negras. «Estas te quedan muy bien», dice la óptica con una sonrisa. Marta paga las gafas y la óptica las ajusta a su cara. «Ven dentro de una semana si te duelen los ojos», dice la óptica. Marta se pone las gafas nuevas y mira la calle. «¡Ahora veo todo claro!», dice Marta contenta. Sale de la óptica y camina a casa con sus gafas nuevas.',
+      en: 'On Tuesday, Marta goes to the optician because she cannot see well from far away. The optician gives her an eye test. “Read the letters on the wall, please,” says the optician. Marta reads the first line without a problem. The second line is harder and Marta narrows her eyes. “You need glasses to see from far away,” says the optician. Marta tries several frames and chooses black glasses. “These suit you very well,” says the optician with a smile. Marta pays for the glasses and the optician adjusts them to her face. “Come back in a week if your eyes hurt,” says the optician. Marta puts on her new glasses and looks at the street. “Now I see everything clearly!” says Marta happily. She leaves the optician and walks home with her new glasses.',
+      sentences: [
+        { es: 'El martes, Marta va a la óptica porque no ve bien de lejos.', en: 'On Tuesday, Marta goes to the optician because she cannot see well from far away.' },
+        { es: 'Marta lee la primera línea sin problema.', en: 'Marta reads the first line without a problem.' },
+        { es: 'Marta prueba varias monturas y elige unas gafas negras.', en: 'Marta tries several frames and chooses black glasses.' },
+        { es: 'Marta se pone las gafas nuevas y mira la calle.', en: 'Marta puts on her new glasses and looks at the street.' }
+      ],
+      cloze: [
+        { s: 'La óptica le ___ una prueba de la vista.', a: 'hace', note: 'Hacer is irregular: hago, haces, hace.', tense: 'present' },
+        { s: 'Marta ___ la primera línea sin problema.', a: 'lee', note: 'Leer is regular: lee is the ella form.', tense: 'present' },
+        { s: '«Necesitas gafas para ___ de lejos», dice la óptica.', a: 'ver', note: 'Ver is the infinitive after para: para ver.', tense: 'present' },
+        { s: '«Estas te ___ muy bien», dice la óptica con una sonrisa.', a: 'quedan', note: 'Quedar means to suit here: te quedan muy bien.', tense: 'present' }
+      ],
+      verbs: {
+        va: { inf: 'ir', tense: 'present', person: 'ella', note: 'Ir is irregular: voy, vas, va.' },
+        ve: { inf: 'ver', tense: 'present', person: 'ella', note: 'Regular -er verb: ve is the ella form.' },
+        hace: { inf: 'hacer', tense: 'present', person: 'ella', note: 'Hacer is irregular: hago, haces, hace.' },
+        lee: { inf: 'leer', tense: 'present', person: 'ella', note: 'Regular -er verb: lee is the ella form.' },
+        entrecierra: { inf: 'entrecerrar', tense: 'present', person: 'ella', note: 'Entrecerrar is stem-changing: e changes to ie (entrecierra).' },
+        necesitas: { inf: 'necesitar', tense: 'present', person: 'tú', note: 'Regular -ar verb: necesitas is the tú form.' },
+        prueba: { inf: 'probar', tense: 'present', person: 'ella', note: 'Probar is stem-changing: o changes to ue (prueba).' },
+        elige: { inf: 'elegir', tense: 'present', person: 'ella', note: 'Elegir is stem-changing: e changes to i (elige).' },
+        quedan: { inf: 'quedar', tense: 'present', person: 'ellos', note: 'Quedar here means to suit: te quedan muy bien.' },
+        dice: { inf: 'decir', tense: 'present', person: 'ella', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
+        paga: { inf: 'pagar', tense: 'present', person: 'ella', note: 'Regular -ar verb: paga is the ella form.' },
+        ajusta: { inf: 'ajustar', tense: 'present', person: 'ella', note: 'Regular -ar verb: ajusta is the ella form.' },
+        ven: { inf: 'venir', tense: 'present', person: 'tú', note: 'Ven is the command form of venir here — come back!' },
+        duelen: { inf: 'doler', tense: 'present', person: 'ellos', note: 'Doler is stem-changing: o changes to ue (duelen).' },
+        pone: { inf: 'poner', tense: 'present', person: 'ella', note: 'Poner is irregular in the yo form: pongo, pones, pone.' },
+        mira: { inf: 'mirar', tense: 'present', person: 'ella', note: 'Regular -ar verb: mira is the ella form.' },
+        veo: { inf: 'ver', tense: 'present', person: 'yo', note: 'Regular -er verb: veo is the yo form.' },
+        sale: { inf: 'salir', tense: 'present', person: 'ella', note: 'Salir is a yo-go verb: salgo, sales, sale.' },
+        camina: { inf: 'caminar', tense: 'present', person: 'ella', note: 'Regular -ar verb: camina is the ella form.' }
+      }
+    },
+    {
+      id: 'graduation', title: 'El día de la graduación', level: 'Intermediate', place: 'University',
+      es: 'El viernes, Lucía se gradúa de la universidad. Por la mañana, se pone la toga y el birrete negro. Su familia llega temprano y busca sus asientos en el salón de actos. «¡Qué nervios!», dice Lucía a su madre. El rector abre la ceremonia y da la bienvenida a todos. Uno por uno, los estudiantes suben al escenario y reciben su diploma. Cuando llaman su nombre, Lucía sube las escaleras despacio. «Lucía García, graduada en historia», dice el rector. Lucía recibe el diploma y saluda al público con una sonrisa. Sus padres aplauden y su hermano le hace una foto. Después, todos celebran con un pastel en el jardín. «Hoy empieza una nueva etapa», dice Lucía. Por la noche, Lucía guarda la toga y mira su diploma. «Mañana busco trabajo», dice Lucía antes de dormir.',
+      en: 'On Friday, Lucía graduates from university. In the morning, she puts on the black gown and cap. Her family arrives early and looks for their seats in the assembly hall. “How nervous I am!” says Lucía to her mother. The rector opens the ceremony and welcomes everyone. One by one, the students go up on stage and receive their diploma. When they call her name, Lucía walks up the stairs slowly. “Lucía García, graduate in history,” says the rector. Lucía receives her diploma and greets the audience with a smile. Her parents applaud and her brother takes a photo of her. Then everyone celebrates with a cake in the garden. “Today a new chapter begins,” says Lucía. At night, Lucía puts away the gown and looks at her diploma. “Tomorrow I look for work,” says Lucía before going to sleep.',
+      sentences: [
+        { es: 'El viernes, Lucía se gradúa de la universidad.', en: 'On Friday, Lucía graduates from university.' },
+        { es: 'Uno por uno, los estudiantes suben al escenario y reciben su diploma.', en: 'One by one, the students go up on stage and receive their diploma.' },
+        { es: 'Lucía recibe el diploma y saluda al público con una sonrisa.', en: 'Lucía receives her diploma and greets the audience with a smile.' },
+        { es: 'Después, todos celebran con un pastel en el jardín.', en: 'Then everyone celebrates with a cake in the garden.' }
+      ],
+      cloze: [
+        { s: 'Su familia llega temprano y ___ sus asientos.', a: 'busca', note: 'Buscar is regular: busca is the ella form.', tense: 'present' },
+        { s: 'Cuando ___ su nombre, Lucía sube las escaleras.', a: 'llaman', note: 'Llamar is regular: llaman is the ellos form.', tense: 'present' },
+        { s: 'Sus padres ___ y su hermano le hace una foto.', a: 'aplauden', note: 'Aplaudir is regular: aplauden is the ellos form.', tense: 'present' },
+        { s: '«Mañana ___ trabajo», dice Lucía antes de dormir.', a: 'busco', note: 'Buscar is regular: busco is the yo form.', tense: 'present' }
+      ],
+      verbs: {
+        gradua: { inf: 'graduarse', tense: 'present', person: 'ella', note: 'Graduarse is reflexive: se gradúa — she graduates.' },
+        pone: { inf: 'poner', tense: 'present', person: 'ella', note: 'Poner is irregular in the yo form: pongo, pones, pone.' },
+        llega: { inf: 'llegar', tense: 'present', person: 'ella', note: 'Regular -ar verb: llega is the ella form.' },
+        busca: { inf: 'buscar', tense: 'present', person: 'ella', note: 'Regular -ar verb: busca is the ella form.' },
+        abre: { inf: 'abrir', tense: 'present', person: 'él', note: 'Regular -ir verb: abre is the él form.' },
+        da: { inf: 'dar', tense: 'present', person: 'él', note: 'Dar is irregular: doy, das, da.' },
+        suben: { inf: 'subir', tense: 'present', person: 'ellos', note: 'Regular -ir verb: suben is the ellos form.' },
+        reciben: { inf: 'recibir', tense: 'present', person: 'ellos', note: 'Regular -ir verb: reciben is the ellos form.' },
+        llaman: { inf: 'llamar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: llaman is the ellos form.' },
+        sube: { inf: 'subir', tense: 'present', person: 'ella', note: 'Regular -ir verb: sube is the ella form.' },
+        recibe: { inf: 'recibir', tense: 'present', person: 'ella', note: 'Regular -ir verb: recibe is the ella form.' },
+        saluda: { inf: 'saludar', tense: 'present', person: 'ella', note: 'Regular -ar verb: saluda is the ella form.' },
+        aplauden: { inf: 'aplaudir', tense: 'present', person: 'ellos', note: 'Regular -ar verb: aplauden is the ellos form.' },
+        hace: { inf: 'hacer', tense: 'present', person: 'él', note: 'Hacer is irregular: hago, haces, hace.' },
+        celebran: { inf: 'celebrar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: celebran is the ellos form.' },
+        empieza: { inf: 'empezar', tense: 'present', person: 'él', note: 'Empezar is stem-changing: e changes to ie (empieza).' },
+        guarda: { inf: 'guardar', tense: 'present', person: 'ella', note: 'Regular -ar verb: guarda is the ella form.' },
+        mira: { inf: 'mirar', tense: 'present', person: 'ella', note: 'Regular -ar verb: mira is the ella form.' },
+        busco: { inf: 'buscar', tense: 'present', person: 'yo', note: 'Regular -ar verb: busco is the yo form.' },
+        dice: { inf: 'decir', tense: 'present', person: 'ella', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
+        dormir: { inf: 'dormir', tense: 'infinitive', person: '—', note: 'Dormir is the infinitive after antes de: antes de dormir.' }
+      }
+    },
+    {
+      id: 'kayak', title: 'Una mañana en kayak', level: 'Intermediate', place: 'River',
+      es: 'El sábado por la mañana, Carlos y su amiga Ana van al río en kayak. Alquilan dos kayaks y dos chalecos salvavidas. El monitor les explica las reglas de seguridad. «Remad despacio y no os acerquéis a las rocas», dice el monitor. Carlos se sube al kayak y agarra el remo con las dos manos. Al principio, el kayak gira y Carlos ríe. Ana rema despacio y sigue la corriente del río. «¡El agua está tranquila hoy!», grita Ana. Pasan bajo un puente de piedra y ven patos en la orilla. A mediodía, paran en una playa pequeña y comen bocadillos. «Este río es muy bonito», dice Carlos. Después de comer, vuelven al kayak y reman río abajo. Al final, devuelven los kayaks y el monitor les da las gracias. «Mañana volvemos otra vez», dice Ana.',
+      en: 'On Saturday morning, Carlos and his friend Ana go to the river by kayak. They hire two kayaks and two life jackets. The instructor explains the safety rules to them. “Paddle slowly and do not go near the rocks,” says the instructor. Carlos gets into the kayak and grabs the paddle with both hands. At first, the kayak turns and Carlos laughs. Ana paddles slowly and follows the river current. “The water is calm today!” shouts Ana. They pass under a stone bridge and see ducks on the bank. At midday, they stop on a small beach and eat sandwiches. “This river is very beautiful,” says Carlos. After eating, they go back to the kayak and paddle downstream. At the end, they return the kayaks and the instructor thanks them. “Tomorrow we come back again,” says Ana.',
+      sentences: [
+        { es: 'El sábado por la mañana, Carlos y su amiga Ana van al río en kayak.', en: 'On Saturday morning, Carlos and his friend Ana go to the river by kayak.' },
+        { es: 'Ana rema despacio y sigue la corriente del río.', en: 'Ana paddles slowly and follows the river current.' },
+        { es: 'Pasan bajo un puente de piedra y ven patos en la orilla.', en: 'They pass under a stone bridge and see ducks on the bank.' },
+        { es: 'Después de comer, vuelven al kayak y reman río abajo.', en: 'After eating, they go back to the kayak and paddle downstream.' }
+      ],
+      cloze: [
+        { s: 'El monitor les ___ las reglas de seguridad.', a: 'explica', note: 'Explicar is regular: explica is the él form.', tense: 'present' },
+        { s: 'Carlos se sube al kayak y ___ el remo con las dos manos.', a: 'agarra', note: 'Agarrar is regular: agarra is the él form.', tense: 'present' },
+        { s: 'A mediodía, ___ en una playa pequeña y comen bocadillos.', a: 'paran', note: 'Parar is regular: paran is the ellos form.', tense: 'present' },
+        { s: '«Mañana ___ otra vez», dice Ana.', a: 'volvemos', note: 'Volver is stem-changing: o changes to ue (volvemos).', tense: 'present' }
+      ],
+      verbs: {
+        van: { inf: 'ir', tense: 'present', person: 'ellos', note: 'Ir is irregular: voy, vas, va.' },
+        alquilan: { inf: 'alquilar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: alquilan is the ellos form.' },
+        explica: { inf: 'explicar', tense: 'present', person: 'él', note: 'Regular -ar verb: explica is the él form.' },
+        remad: { inf: 'remar', tense: 'present', person: 'vosotros', note: 'Remad is the vosotros command form of remar.' },
+        acerqueis: { inf: 'acercarse', tense: 'subjunctive', person: 'vosotros', note: 'After no, the vosotros command uses the subjunctive: no os acerquéis.' },
+        sube: { inf: 'subir', tense: 'present', person: 'él', note: 'Regular -ir verb: sube is the él form — se sube is the reflexive form.' },
+        agarra: { inf: 'agarrar', tense: 'present', person: 'él', note: 'Regular -ar verb: agarra is the él form.' },
+        gira: { inf: 'girar', tense: 'present', person: 'él', note: 'Regular -ar verb: gira is the él form.' },
+        rie: { inf: 'reír', tense: 'present', person: 'él', note: 'Reír is stem-changing: e changes to i (ríe).' },
+        rema: { inf: 'remar', tense: 'present', person: 'ella', note: 'Regular -ar verb: rema is the ella form.' },
+        sigue: { inf: 'seguir', tense: 'present', person: 'ella', note: 'Seguir is stem-changing: e changes to i (sigue).' },
+        grita: { inf: 'gritar', tense: 'present', person: 'ella', note: 'Regular -ar verb: grita is the ella form.' },
+        pasan: { inf: 'pasar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: pasan is the ellos form.' },
+        ven: { inf: 'ver', tense: 'present', person: 'ellos', note: 'Regular -er verb: ven is the ellos form.' },
+        paran: { inf: 'parar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: paran is the ellos form.' },
+        comen: { inf: 'comer', tense: 'present', person: 'ellos', note: 'Regular -er verb: comen is the ellos form.' },
+        dice: { inf: 'decir', tense: 'present', person: 'él', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
+        vuelven: { inf: 'volver', tense: 'present', person: 'ellos', note: 'Volver is stem-changing: o changes to ue (vuelven).' },
+        reman: { inf: 'remar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: reman is the ellos form.' },
+        devuelven: { inf: 'devolver', tense: 'present', person: 'ellos', note: 'Devolver is stem-changing: o changes to ue (devuelven).' },
+        da: { inf: 'dar', tense: 'present', person: 'él', note: 'Dar is irregular: doy, das, da.' },
+        volvemos: { inf: 'volver', tense: 'present', person: 'nosotros', note: 'Volver is stem-changing: o changes to ue (volvemos).' },
+        esta: { inf: 'estar', tense: 'present', person: 'ella', note: 'Estar is irregular: estoy, estás, está.' }
+      }
+    },
+    {
+      id: 'flea', title: 'El mercadillo del domingo', level: 'Beginner', place: 'Flea market',
+      es: 'El domingo por la mañana, Marta va al mercadillo del barrio. Hay puestos de ropa, libros y juguetes viejos. Marta mira una lámpara antigua en un puesto. «¿Cuánto cuesta esta lámpara?», pregunta Marta. «Diez euros», dice el vendedor. «¿Me la deja por ocho?», pregunta Marta. El vendedor sonríe y dice: «De acuerdo, ocho euros». Marta paga ocho euros y guarda la lámpara en su bolsa. Después, compra un libro viejo de cocina por dos euros. «Este libro es un tesoro», dice Marta. En otro puesto, Marta encuentra una taza azul muy bonita. «Me la llevo», dice Marta contenta. A las doce, Marta vuelve a casa con sus tesoros. «El mercadillo es el mejor lugar para encontrar cosas especiales», dice Marta.',
+      en: 'On Sunday morning, Marta goes to the neighbourhood flea market. There are stalls with clothes, books and old toys. Marta looks at an old lamp at a stall. “How much is this lamp?” asks Marta. “Ten euros,” says the seller. “Will you let me have it for eight?” asks Marta. The seller smiles and says: “Agreed, eight euros.” Marta pays eight euros and puts the lamp in her bag. Then she buys an old cookery book for two euros. “This book is a treasure,” says Marta. At another stall, Marta finds a very pretty blue cup. “I will take it,” says Marta happily. At twelve, Marta goes home with her treasures. “The flea market is the best place to find special things,” says Marta.',
+      sentences: [
+        { es: 'El domingo por la mañana, Marta va al mercadillo del barrio.', en: 'On Sunday morning, Marta goes to the neighbourhood flea market.' },
+        { es: 'Marta mira una lámpara antigua en un puesto.', en: 'Marta looks at an old lamp at a stall.' },
+        { es: 'Marta paga ocho euros y guarda la lámpara en su bolsa.', en: 'Marta pays eight euros and puts the lamp in her bag.' },
+        { es: 'A las doce, Marta vuelve a casa con sus tesoros.', en: 'At twelve, Marta goes home with her treasures.' }
+      ],
+      cloze: [
+        { s: '«¿Cuánto ___ esta lámpara?», pregunta Marta.', a: 'cuesta', note: 'Costar is stem-changing: o changes to ue (cuesta).', tense: 'present' },
+        { s: 'El vendedor ___ y dice: «De acuerdo, ocho euros».', a: 'sonríe', note: 'Sonreír is stem-changing: e changes to í (sonríe).', tense: 'present' },
+        { s: 'Después, ___ un libro viejo de cocina por dos euros.', a: 'compra', note: 'Comprar is regular: compra is the ella form.', tense: 'present' },
+        { s: 'En otro puesto, Marta ___ una taza azul muy bonita.', a: 'encuentra', note: 'Encontrar is stem-changing: o changes to ue (encuentra).', tense: 'present' }
+      ],
+      verbs: {
+        va: { inf: 'ir', tense: 'present', person: 'ella', note: 'Ir is irregular: voy, vas, va.' },
+        hay: { inf: 'haber', tense: 'present', person: 'impersonal', note: 'Hay means “there is / there are” — it never changes for number.' },
+        mira: { inf: 'mirar', tense: 'present', person: 'ella', note: 'Regular -ar verb: mira is the ella form.' },
+        cuesta: { inf: 'costar', tense: 'present', person: 'ella', note: 'Costar is stem-changing: o changes to ue (cuesta).' },
+        pregunta: { inf: 'preguntar', tense: 'present', person: 'ella', note: 'Regular -ar verb: pregunta is the ella form.' },
+        dice: { inf: 'decir', tense: 'present', person: 'él', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
+        deja: { inf: 'dejar', tense: 'present', person: 'él', note: 'Regular -ar verb: deja is the él form.' },
+        sonrie: { inf: 'sonreír', tense: 'present', person: 'él', note: 'Sonreír is stem-changing: e changes to í (sonríe).' },
+        paga: { inf: 'pagar', tense: 'present', person: 'ella', note: 'Regular -ar verb: paga is the ella form.' },
+        guarda: { inf: 'guardar', tense: 'present', person: 'ella', note: 'Regular -ar verb: guarda is the ella form.' },
+        compra: { inf: 'comprar', tense: 'present', person: 'ella', note: 'Regular -ar verb: compra is the ella form.' },
+        es: { inf: 'ser', tense: 'present', person: 'él', note: 'Ser: es is the él form.' },
+        encuentra: { inf: 'encontrar', tense: 'present', person: 'ella', note: 'Encontrar is stem-changing: o changes to ue (encuentra).' },
+        llevo: { inf: 'llevar', tense: 'present', person: 'yo', note: 'Regular -ar verb: llevo is the yo form — me la llevo means I take it.' },
+        vuelve: { inf: 'volver', tense: 'present', person: 'ella', note: 'Volver is stem-changing: o changes to ue (vuelve).' }
       }
     }
   ],

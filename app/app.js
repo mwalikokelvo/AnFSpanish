@@ -1819,6 +1819,15 @@
         irTables.push(['Preterite', irT.preterite], ['Imperfect', irT.imperfect], ['Future', irT.future]);
         if (irT.conditional) irTables.push(['Conditional', irT.conditional]);
       }
+      /* Cycle 19: the subjunctive comes from conjugate() when its yo
+         form agrees with the irregular table's yo form. The subjunctive
+         is built from that stem, so agreement means the stem is right
+         (conocer → conozca, poder → pueda, querer → quiera). When they
+         disagree (hacer → haco vs hago, decir → deco vs digo) the
+         conjugator's subjunctive would be wrong, so it stays hidden. */
+      var cc = conjugate(q);
+      var hasSubj = !!(cc && cc.present && cc.present[0] === ir.present[0]);
+      if (hasSubj) irTables.push(['Present subjunctive', cc.subjunctive]);
       irTables.forEach(function (t) {
         out.appendChild(el('h4', null, t[0]));
         var tbl = el('table', 'conj-table');
@@ -1830,7 +1839,7 @@
         });
         out.appendChild(tbl);
       });
-      out.appendChild(el('p', 'muted small', 'Subjunctive forms for this verb are not in the app yet.'));
+      if (!hasSubj) out.appendChild(el('p', 'muted small', 'Subjunctive forms for this verb are not in the app yet.'));
       return;
     }
     var c = conjugate(q);
