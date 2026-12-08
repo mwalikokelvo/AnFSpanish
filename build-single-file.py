@@ -43,10 +43,7 @@ def main():
     print(f"embedding {data_path.name} ({len(data)/1024:.0f} KB)")
     print(f"embedding v6-content.js ({len(v6)/1024:.0f} KB) + freq-rank.json ({len(freq)/1024:.0f} KB)")
 
-    old_fetch = """    return fetch(DATA_URL).then(function (r) {
-      if (!r.ok) throw new Error('dictionary failed to load');
-      return r.json();
-    }).then(function (d) {"""
+    old_fetch = """    return loadDictionaryShards().then(function (d) {"""
     new_fetch = """    return Promise.resolve(window.__CLARO_DICT__).then(function (d) {"""
     assert old_fetch in js, "fetch block not found in app.js — update the patch"
     js = js.replace(old_fetch, new_fetch)

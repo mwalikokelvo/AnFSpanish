@@ -4,7 +4,18 @@
 (function () {
   'use strict';
 
-  var DATA_URL = 'data/dictionary.json';
+  /* Dictionary data, split into shards (data/dict-*.json): the combined
+     dictionary.json is ~27 MB, too large to push through the GitHub API in
+     one request, so the app fetches the shards in parallel and merges them.
+     The single-file build replaces loadDictionaryShards() with the embedded
+     dictionary — see build-single-file.py. */
+  var DATA_SHARDS = [
+    'data/dict-meta.json',
+    'data/dict-entries-1.json', 'data/dict-entries-2.json', 'data/dict-entries-3.json',
+    'data/dict-reverse-1.json', 'data/dict-reverse-2.json',
+    'data/dict-examples.json',
+    'data/dict-inflected-1.json', 'data/dict-inflected-2.json'
+  ];
   var state = { entries: [], entryNorms: [], byEs: {}, reverse: {}, wordlists: {}, examples: {}, inflected: {}, loaded: false };
 
   /* ---------- helpers ---------- */
@@ -375,11 +386,32 @@
   }
 
   /* ---------- data ---------- */
+  function mergeInto(dst, src) {
+    Object.keys(src).forEach(function (k) { dst[k] = src[k]; });
+  }
+
+  function loadDictionaryShards() {
+    return Promise.all(DATA_SHARDS.map(function (u) {
+      return fetch(u).then(function (r) {
+        if (!r.ok) throw new Error('dictionary shard failed to load: ' + u);
+        return r.json();
+      });
+    })).then(function (parts) {
+      var d = { entries: [], reverse: {}, examples: {}, inflected: {}, meta: {}, wordlists: {} };
+      parts.forEach(function (p) {
+        if (p.entries) d.entries = d.entries.concat(p.entries);
+        if (p.reverse) mergeInto(d.reverse, p.reverse);
+        if (p.examples) mergeInto(d.examples, p.examples);
+        if (p.inflected) mergeInto(d.inflected, p.inflected);
+        if (p.meta) d.meta = p.meta;
+        if (p.wordlists) d.wordlists = p.wordlists;
+      });
+      return d;
+    });
+  }
+
   function loadData() {
-    return fetch(DATA_URL).then(function (r) {
-      if (!r.ok) throw new Error('dictionary failed to load');
-      return r.json();
-    }).then(function (d) {
+    return loadDictionaryShards().then(function (d) {
       state.entries = d.entries;
       state.reverse = d.reverse;
       state.wordlists = d.wordlists;

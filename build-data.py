@@ -13,6 +13,9 @@ Sources (precedence: curated core > Wiktionary > FreeDict):
 
 Outputs:
   - app/data/dictionary.json          — FULL dictionary (multi-file app).
+  - app/data/dict-*.json              — same dictionary split into shards
+    (meta, entries x3, reverse x2, examples, inflected x2), each under
+    ~4 MB so it can be pushed through the GitHub API; the app loads these.
   - app/data/dictionary-subset.json   — frequency-ranked subset (~12,000
     headwords) for the single-file build, so anf-spanish.html stays small
     enough to load fast on a phone.
@@ -437,6 +440,7 @@ def main():
     out_full.write_text(json.dumps(full, ensure_ascii=False, separators=(",", ":")),
                         encoding="utf-8")
     print(f"FULL dictionary.json: {out_full.stat().st_size/1024:.0f} KB", flush=True)
+    write_shards(full)
 
     # ---- single-file subset: top N by frequency + must-include words ----
     print("building subset...", flush=True)
@@ -495,6 +499,47 @@ def main():
           f"{out_sub.stat().st_size/1024:.0f} KB", flush=True)
     print(f"subset examples: {len(sub_examples)} words, "
           f"subset inflected: {sum(len(v.split(',')) for v in sub_inflected.values())} forms, subset reverse: {len(sub_reverse)}")
+
+
+def _split_list(items, n):
+    """Split a list into n near-equal chunks by count."""
+    k, m = divmod(len(items), n)
+    return [items[i * k + min(i, m):(i + 1) * k + min(i + 1, m)] for i in range(n)]
+
+
+def _split_dict(d, n):
+    """Split a dict into n near-equal chunks by sorted key."""
+    keys = sorted(d)
+    k, m = divmod(len(keys), n)
+    out = []
+    for i in range(n):
+        part = keys[i * k + min(i, m):(i + 1) * k + min(i + 1, m)]
+        out.append({key: d[key] for key in part})
+    return out
+
+
+def write_shards(full):
+    """Write the full dictionary as shards (app/data/dict-*.json).
+
+    The combined dictionary.json is ~27 MB, too large to push through the
+    GitHub API in a single request, so the multi-file app loads these shards
+    instead (see app.js loadDictionaryShards). Each shard stays under ~4 MB.
+    The combined file is still written, for local use.
+    """
+    def dump(name, obj):
+        path = OUT_DIR / name
+        path.write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":")),
+                        encoding="utf-8")
+        print(f"SHARD {name}: {path.stat().st_size / 1024:.0f} KB", flush=True)
+
+    dump("dict-meta.json", {"meta": full["meta"], "wordlists": full["wordlists"]})
+    for i, part in enumerate(_split_list(full["entries"], 3), 1):
+        dump(f"dict-entries-{i}.json", {"entries": part})
+    for i, part in enumerate(_split_dict(full["reverse"], 2), 1):
+        dump(f"dict-reverse-{i}.json", {"reverse": part})
+    dump("dict-examples.json", {"examples": full["examples"]})
+    for i, part in enumerate(_split_dict(full["inflected"], 2), 1):
+        dump(f"dict-inflected-{i}.json", {"inflected": part})
 
 
 if __name__ == "__main__":
