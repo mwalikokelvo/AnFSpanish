@@ -156,6 +156,16 @@ ANF_GRAMMAR_LESSONS['Subject Pronouns'] = [
     { q: 'Where is “vosotros” used?', options: ['everywhere in Latin America', 'mainly in Spain', 'only in writing', 'only in Mexico'], a: 1, why: 'Vosotros is the informal plural you used in Spain.' },
     { q: 'In most of Latin America, “you all” is:', options: ['vosotros', 'tú', 'ustedes', 'ellos'], a: 2, why: 'Ustedes serves as you all in Latin America, formal or informal.' },
     { q: 'Which verb form does “ustedes” take?', options: ['the nosotros form', 'the tú form', 'the ellos/ellas form', 'the yo form'], a: 2, why: 'Ustedes uses third-person plural verb forms, like ellos.' }
+  ] },
+  { id: 'subject-pronouns-5', title: 'The pronoun for emphasis and contrast', body: 'Spanish drops the subject pronoun most of the time, because the verb ending already says who is acting — hablo means “I speak” on its own. So when the pronoun does appear, it means something: emphasis or contrast. Yo hablo español, pero él habla inglés puts the two speakers side by side. ¿Vienes tú o voy yo? asks which of us. Ella sí viene, yo no draws the line between her and me. Use the pronoun when you compare, correct, or insist — and leave it out the rest of the time.', examples: [
+    { es: 'Yo hablo español, pero él habla inglés.', en: 'I speak Spanish, but he speaks English.' },
+    { es: '¿Vienes tú o voy yo?', en: 'Are you coming, or am I going?' },
+    { es: 'Ella sí viene, yo no.', en: 'She is coming, I am not.' },
+    { es: 'Nosotros estudiamos, ellos juegan.', en: 'We study, they play.' }
+  ], quiz: [
+    { q: 'What does the pronoun “yo” add in “Yo hablo español, pero él habla inglés”?', options: ['nothing, it is always needed', 'emphasis and contrast with él', 'it changes the tense', 'it makes it formal'], a: 1, why: 'The pronoun appears to contrast yo with él.' },
+    { q: 'Fill in: “¿Vienes ___ o voy yo?” (you, for contrast).', options: ['tú', 'yo', 'él', 'usted'], a: 0, why: 'Tú marks the contrast: you or me.' },
+    { q: 'Which sentence uses the pronoun for emphasis?', options: ['Hablo español', 'Yo hablo español, pero él habla inglés', 'Hablas español', 'Habla español'], a: 1, why: 'Yo and él are there to contrast the two speakers.' }
   ] }
 ];
 
@@ -325,6 +335,16 @@ ANF_GRAMMAR_LESSONS['Present Progressive'] = [
     { q: 'Which sentence describes something happening right now?', options: ['Como todos los días', 'Estoy comiendo ahora', 'Comí ayer', 'Voy a comer'], a: 1, why: 'Estoy comiendo describes an action in progress at this moment.' },
     { q: 'Which is the best translation of “I speak Spanish every day”?', options: ['Estoy hablando español', 'Hablo español todos los días', 'Estoy hablar español', 'Hablando español'], a: 1, why: 'A routine uses the simple present: hablo español todos los días.' },
     { q: 'Why is the progressive used less in Spanish than in English?', options: ['it does not exist', 'Spanish prefers the simple present for most actions', 'it is only for the past', 'it is rude'], a: 1, why: 'Spanish reserves the progressive for actions truly in progress right now.' }
+  ] },
+  { id: 'present-progressive-5', title: 'Progressive with seguir, llevar, and ir', body: 'Estar + gerund is not the only progressive. Seguir + gerund means “keep doing”: sigo estudiando — I keep studying. Llevar + time + gerund means “have been doing for…”: llevo dos horas esperando — I have been waiting for the train for two hours. Ir + gerund means “gradually”: voy aprendiendo poco a poco — I am learning little by little. The gerund stays the same; only the helper verb changes the meaning.', examples: [
+    { es: 'Sigo estudiando español cada día.', en: 'I keep studying Spanish every day.' },
+    { es: 'Llevo dos horas esperando el tren.', en: 'I have been waiting for the train for two hours.' },
+    { es: 'Voy aprendiendo poco a poco.', en: 'I am learning little by little.' },
+    { es: 'Siguen trabajando en el jardín.', en: 'They keep working in the garden.' }
+  ], quiz: [
+    { q: 'What does “sigo estudiando” mean?', options: ['I studied', 'I keep studying', 'I will study', 'I studied yesterday'], a: 1, why: 'Seguir + gerund means keep doing.' },
+    { q: 'Fill in: “Llevo dos horas ___ el tren” (waiting).', options: ['espero', 'esperar', 'esperando', 'esperado'], a: 2, why: 'Llevar + time takes the gerund: esperando.' },
+    { q: 'Which helper verb means “gradually” with the gerund?', options: ['estar', 'seguir', 'llevar', 'ir'], a: 3, why: 'Ir + gerund is gradual: voy aprendiendo poco a poco.' }
   ] }
 ];
 
@@ -474,5 +494,15 @@ ANF_GRAMMAR_LESSONS['Asking Questions'] = [
     { q: 'How do you turn “tienes el teléfono” into a question?', options: ['add “no” at the start', 'raise your voice and add question marks', 'change the verb ending', 'add “por qué”'], a: 1, why: 'Intonation and question marks turn a statement into a yes/no question.' },
     { q: 'What does “¿verdad?” at the end of a sentence mean?', options: ['really?', 'right?', 'why?', 'when?'], a: 1, why: '¿Verdad? asks for confirmation: right?' },
     { q: 'Which is a correct yes/no question?', options: ['¿Vienes al restaurante?', '¿Por qué vienes?', '¿Dónde vienes?', '¿Cuándo vienes?'], a: 0, why: '¿Vienes al restaurante? can be answered yes or no.' }
+  ] },
+  { id: 'asking-questions-5', title: 'Cuál or qué: choosing the right word', body: 'Cuál and qué both translate as “what” or “which”, but they do different jobs. Use cuál when you choose from a set: ¿cuál es tu color favorito? — which one is your favourite? Use qué before a noun: ¿qué libro quieres leer? — which book do you want to read? And use qué before ser to ask what something is: ¿qué es una paella? — what is a paella? If you can point at the options, use cuál; if you name the thing, use qué.', examples: [
+    { es: '¿Cuál es tu color favorito?', en: 'What is your favourite colour?' },
+    { es: '¿Qué libro quieres leer?', en: 'Which book do you want to read?' },
+    { es: '¿Qué es una paella?', en: 'What is a paella?' },
+    { es: '¿Cuál de los dos prefieres?', en: 'Which of the two do you prefer?' }
+  ], quiz: [
+    { q: 'Which asks “What is your favourite colour?”?', options: ['¿Qué es tu color favorito?', '¿Cuál es tu color favorito?', '¿Cuándo es tu color favorito?', '¿Dónde es tu color favorito?'], a: 1, why: 'Cuál chooses from a set: cuál es tu color favorito.' },
+    { q: 'Fill in: “¿___ libro quieres leer?” (which book).', options: ['Cuál', 'Qué', 'Quién', 'Cuánto'], a: 1, why: 'Qué goes before the noun: qué libro.' },
+    { q: 'How do you ask what something is?', options: ['¿Cuál es una paella?', '¿Qué es una paella?', '¿Quién es una paella?', '¿Cuándo es una paella?'], a: 1, why: 'Qué before ser asks for a definition: qué es una paella.' }
   ] }
 ];

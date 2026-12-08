@@ -1825,17 +1825,27 @@
          (conocer → conozca, poder → pueda, querer → quiera). When they
          disagree (hacer → haco vs hago, decir → deco vs digo) the
          conjugator's subjunctive would be wrong, so it stays hidden. */
+      /* Cycle 23: the irregular table carries the subjunctive verbatim
+         for ser, estar, ir, haber, saber, dar, tener, ver — their
+         subjunctive is not built from the yo stem (sea, esté, vaya…),
+         so the conjugate() agreement check below never fires for them.
+         The table wins when present; the paths below still cover the
+         other irregulars (conocer, poder, querer, …) and hacer/decir. */
+      var hasSubj = !!(ir.subjunctive && ir.subjunctive.length === 6);
+      if (hasSubj) irTables.push(['Present subjunctive', ir.subjunctive]);
       var cc = conjugate(q);
-      var hasSubj = !!(cc && cc.present && cc.present[0] === ir.present[0]);
-      if (hasSubj) irTables.push(['Present subjunctive', cc.subjunctive]);
+      if (!hasSubj) {
+        hasSubj = !!(cc && cc.present && cc.present[0] === ir.present[0]);
+        if (hasSubj) irTables.push(['Present subjunctive', cc.subjunctive]);
+      }
       /* Cycle 20: hacer/decir — conjugate()'s yo is wrong (haco/deco),
          so the agreement check above never fires, but the irregular
          table's yo form gives the right subjunctive stem (hago → hag-,
          digo → dig-): both are -er/-ir verbs, so the subjunctive is
          stem + -a endings (haga, diga). Scoped to these two verbs
          only — the other irregulars whose yo disagrees (ser, estar,
-         ir, haber, saber, dar) do not form their subjunctive this
-         way (sea, esté, vaya…). */
+         ir, haber, saber, dar, tener, ver) carry their subjunctive
+         in the table itself since cycle 23 (sea, esté, vaya…). */
       if (!hasSubj && (norm(q) === 'hacer' || norm(q) === 'decir')) {
         var subjStem = ir.present[0].slice(0, -1);
         irTables.push(['Present subjunctive', ['a', 'as', 'a', 'amos', 'áis', 'an'].map(function (e) { return subjStem + e; })]);
@@ -1881,21 +1891,21 @@
     { group: 'Beginner', topics: [
       { n: 'Articles', lessons: 5, intro: 'El, la, los, las — and un, una, unos, unas. The little word before a noun has to match it in gender and number: el libro, la casa, los libros, las casas.' },
       { n: 'Nouns', lessons: 6, intro: 'Every Spanish noun is masculine or feminine. Most nouns ending in -o are masculine (el libro) and most ending in -a are feminine (la casa). The article has to match: el / un for masculine, la / una for feminine.', note: 'Plurals add -s after a vowel (casa → casas) and -es after a consonant (papel → papeles). Nouns ending in -z change to -c: lápiz → lápices.' },
-      { n: 'Subject Pronouns', lessons: 4, intro: 'Yo, tú, él, ella, usted, nosotros, vosotros, ellos. Spanish often drops the pronoun, because the verb ending already says who is acting: hablo means “I speak” on its own.' },
+      { n: 'Subject Pronouns', lessons: 5, intro: 'Yo, tú, él, ella, usted, nosotros, vosotros, ellos. Spanish often drops the pronoun, because the verb ending already says who is acting: hablo means “I speak” on its own.' },
       { n: 'Alphabet and Syllables', lessons: 5, intro: '27 letters, five clear vowel sounds, and syllables that break cleanly between consonants. Spanish is spelled almost exactly as it sounds — learn the letters and you can read almost anything.' },
       { n: 'Present', lessons: 7, intro: 'The present tense covers what happens now and what happens regularly. Regular verbs follow patterns by ending; the most common verbs break them.', note: 'Drop the -ar / -er / -ir ending and add: for -ar verbs, -o, -as, -a, -amos, -áis, -an (hablo, hablas, habla…). For -er, -o, -es, -e, -emos, -éis, -en. For -ir, -o, -es, -e, -imos, -ís, -en. Try the conjugator above with any regular verb.' },
-      { n: 'Present Progressive', lessons: 4, intro: 'Estar + the gerund (-ando / -iendo): what is happening right now. Estoy hablando — I am speaking. Están comiendo — they are eating.' },
+      { n: 'Present Progressive', lessons: 5, intro: 'Estar + the gerund (-ando / -iendo): what is happening right now. Estoy hablando — I am speaking. Están comiendo — they are eating.' },
       { n: 'Direct Object Pronouns', lessons: 5, intro: 'Me, te, lo, la, nos, os, los, las — the words that stand in for the thing receiving the action. Lo veo (I see it), la compro (I buy it). They usually go before the verb.' },
       { n: 'Indirect Object Pronouns', lessons: 5, intro: 'Me, te, le, nos, os, les — the words for the person something is done for or given to. Le escribo (I write to him), me das (you give me).' },
-      { n: 'Asking Questions', lessons: 4, intro: 'Qué, dónde, cuándo, cómo, por qué, quién, cuánto. Question words carry accents, and a statement turns into a question by raising the voice — or by swapping the order: ¿Vienes tú?' },
+      { n: 'Asking Questions', lessons: 5, intro: 'Qué, dónde, cuándo, cómo, por qué, quién, cuánto. Question words carry accents, and a statement turns into a question by raising the voice — or by swapping the order: ¿Vienes tú?' },
       { n: 'Ser vs. Estar', lessons: 6, intro: 'Both mean “to be”. Ser is for what something is: identity, origin, traits, time. Estar is for how or where something is: states, feelings, locations.', note: 'Ser: Soy de Kenia (I am from Kenya), Es lunes (It is Monday). Estar: Estoy cansado (I am tired), Estoy en casa (I am at home).' },
-      { n: 'Conjunctions and Contractions', lessons: 4, intro: 'Y (and), o (or), pero (but), porque (because), aunque (although). Plus the only two contractions in Spanish: al (a + el) and del (de + el).' },
-      { n: 'Negation', lessons: 4, intro: 'No, nunca, nadie, nada, ningún, tampoco. Spanish often uses two negatives in one sentence — and that is correct: No veo a nadie (I don’t see anybody).' },
+      { n: 'Conjunctions and Contractions', lessons: 5, intro: 'Y (and), o (or), pero (but), porque (because), aunque (although). Plus the only two contractions in Spanish: al (a + el) and del (de + el).' },
+      { n: 'Negation', lessons: 5, intro: 'No, nunca, nadie, nada, ningún, tampoco. Spanish often uses two negatives in one sentence — and that is correct: No veo a nadie (I don’t see anybody).' },
       { n: 'Infinitives', lessons: 4, intro: 'The -ar, -er, -ir form is the dictionary form of the verb. It follows other verbs (quiero comer) and prepositions (antes de salir).' },
       { n: 'Cardinal Numbers', lessons: 5, intro: 'Uno, dos, tres… all the way to the thousands. Watch the few that change: uno becomes un before a masculine noun, and the hundreds agree in gender — doscientos libros, doscientas casas.' },
-      { n: 'Telling Time', lessons: 4, intro: '¿Qué hora es? Son las tres. Es la una. The clock runs on ser, with y for minutes past and menos for minutes to: Son las tres y diez, son las cuatro menos cinco.' },
-      { n: 'Adverbs', lessons: 4, intro: 'Words that say how, when or where: muy, bien, mal, hoy, ayer, siempre, nunca. Many adverbs are made from adjectives by adding -mente: rápido → rápidamente.' },
-      { n: 'False Cognates', lessons: 4, intro: 'Embarazada does not mean embarrassed — it means pregnant. Éxito is success, not exit. The look-alikes that trip up English speakers, and how to remember them.' },
+      { n: 'Telling Time', lessons: 5, intro: '¿Qué hora es? Son las tres. Es la una. The clock runs on ser, with y for minutes past and menos for minutes to: Son las tres y diez, son las cuatro menos cinco.' },
+      { n: 'Adverbs', lessons: 5, intro: 'Words that say how, when or where: muy, bien, mal, hoy, ayer, siempre, nunca. Many adverbs are made from adjectives by adding -mente: rápido → rápidamente.' },
+      { n: 'False Cognates', lessons: 5, intro: 'Embarazada does not mean embarrassed — it means pregnant. Éxito is success, not exit. The look-alikes that trip up English speakers, and how to remember them.' },
       { n: 'Verbal Periphrasis', lessons: 4, intro: 'Two-verb phrases: ir a + infinitive for the near future (voy a comer), acabar de + infinitive for “just did” (acabo de comer), and seguir + gerund for “keep doing” (sigo estudiando).' }
     ]},
     { group: 'Intermediate', topics: [

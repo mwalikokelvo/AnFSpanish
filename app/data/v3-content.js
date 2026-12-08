@@ -3341,6 +3341,272 @@ var ANF_V3 = {
         empiezo: { inf: 'empezar', tense: 'present', person: 'yo', note: 'Empezar is stem-changing: e changes to ie (empiezo).' },
         escribe: { inf: 'escribir', tense: 'present', person: 'él', note: 'Regular -ir verb: escribe is the él form.' }
       }
+    },
+    {
+      id: 'butcher', title: 'En la carnicería', level: 'Beginner', place: 'Butcher',
+      es: 'El sábado por la mañana, Marta va a la carnicería del barrio. La carnicería vende carne fresca, pollo y jamón. Marta necesita medio kilo de carne para el almuerzo. «¿Tienes carne de cerdo?», pregunta Marta. «Sí, tenemos carne fresca de hoy», dice el carnicero. Marta elige un kilo de pollo y medio kilo de jamón. «El pollo es muy fresco», dice el carnicero. El carnicero corta la carne y la pone en una bolsa. «¿Necesitas algo más?», pregunta el carnicero. «Sí, dos salchichas para mi hijo», dice Marta. Marta paga cinco euros en la caja. «Aquí tienes tu cambio», dice el carnicero. Marta guarda todo en su cesta. «En casa preparo pollo con patatas», dice Marta.',
+      en: 'On Saturday morning, Marta goes to the butcher’s shop in the neighbourhood. The butcher’s sells fresh meat, chicken and ham. Marta needs half a kilo of meat for lunch. “Do you have pork?” asks Marta. “Yes, we have fresh meat from today,” says the butcher. Marta chooses a kilo of chicken and half a kilo of ham. “The chicken is very fresh,” says the butcher. The butcher cuts the meat and puts it in a bag. “Do you need anything else?” asks the butcher. “Yes, two sausages for my son,” says Marta. Marta pays five euros at the till. “Here is your change,” says the butcher. Marta puts everything in her basket. “At home I cook chicken with potatoes,” says Marta.',
+      sentences: [
+        { es: 'El sábado por la mañana, Marta va a la carnicería del barrio.', en: 'On Saturday morning, Marta goes to the butcher’s shop in the neighbourhood.' },
+        { es: 'Marta elige un kilo de pollo y medio kilo de jamón.', en: 'Marta chooses a kilo of chicken and half a kilo of ham.' },
+        { es: 'El carnicero corta la carne y la pone en una bolsa.', en: 'The butcher cuts the meat and puts it in a bag.' },
+        { es: 'Marta paga cinco euros en la caja.', en: 'Marta pays five euros at the till.' }
+      ],
+      cloze: [
+        { s: 'La carnicería ___ carne fresca, pollo y jamón.', a: 'vende', note: 'Vender is regular: vende is the él form.', tense: 'present' },
+        { s: 'Marta ___ medio kilo de carne para el almuerzo.', a: 'necesita', note: 'Necesitar is regular: necesita is the ella form.', tense: 'present' },
+        { s: 'Marta ___ un kilo de pollo y medio kilo de jamón.', a: 'elige', note: 'Elegir is stem-changing: e changes to i (elige).', tense: 'present' },
+        { s: 'El carnicero ___ la carne y la pone en una bolsa.', a: 'corta', note: 'Cortar is regular: corta is the él form.', tense: 'present' }
+      ],
+      verbs: {
+        va: { inf: 'ir', tense: 'present', person: 'él', note: 'Ir is irregular: voy, vas, va.' },
+        vende: { inf: 'vender', tense: 'present', person: 'ella', note: 'Regular -er verb: vende is the ella form.' },
+        necesita: { inf: 'necesitar', tense: 'present', person: 'ella', note: 'Regular -ar verb: necesita is the ella form.' },
+        tienes: { inf: 'tener', tense: 'present', person: 'tú', note: 'Tener is irregular: tengo, tienes, tiene.' },
+        tenemos: { inf: 'tener', tense: 'present', person: 'nosotros', note: 'Tener is irregular: tengo, tienes, tiene, tenemos.' },
+        dice: { inf: 'decir', tense: 'present', person: 'él', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
+        elige: { inf: 'elegir', tense: 'present', person: 'ella', note: 'Elegir is stem-changing: e changes to i (elige).' },
+        es: { inf: 'ser', tense: 'present', person: 'él', note: 'Ser: es is the él form.' },
+        corta: { inf: 'cortar', tense: 'present', person: 'él', note: 'Regular -ar verb: corta is the él form.' },
+        pone: { inf: 'poner', tense: 'present', person: 'él', note: 'Poner is a yo-go verb: pongo, pones, pone.' },
+        necesitas: { inf: 'necesitar', tense: 'present', person: 'tú', note: 'Regular -ar verb: necesitas is the tú form.' },
+        paga: { inf: 'pagar', tense: 'present', person: 'ella', note: 'Regular -ar verb: paga is the ella form.' },
+        guarda: { inf: 'guardar', tense: 'present', person: 'ella', note: 'Regular -ar verb: guarda is the ella form.' },
+        preparo: { inf: 'preparar', tense: 'present', person: 'yo', note: 'Regular -ar verb: preparo is the yo form.' }
+      }
+    },
+    {
+      id: 'jeweller', title: 'En la joyería', level: 'Beginner', place: 'Jeweller',
+      es: 'El lunes, Ana va a la joyería del centro para comprar un regalo. La joyería vende anillos, collares y pendientes de oro y plata. Ana busca un anillo para su madre. «¿Tienes anillos de plata?», pregunta Ana. «Sí, tenemos anillos de muchos precios», dice la joyera. Ana mira un anillo de plata con una piedra azul. «El anillo es muy bonito», dice Ana. La joyera pone el anillo en una caja pequeña. «¿Necesitas algo más?», pregunta la joyera. «Sí, un collar para mi hermana», dice Ana. Ana paga cuarenta euros en la caja. «Aquí tienes tu cambio», dice la joyera. Ana guarda todo en su bolso. «A mi madre le gusta mucho el anillo», dice Ana.',
+      en: 'On Monday, Ana goes to the jeweller’s in the centre to buy a present. The jeweller’s sells rings, necklaces and earrings in gold and silver. Ana is looking for a ring for her mother. “Do you have silver rings?” asks Ana. “Yes, we have rings at many prices,” says the jeweller. Ana looks at a silver ring with a blue stone. “The ring is very pretty,” says Ana. The jeweller puts the ring in a small box. “Do you need anything else?” asks the jeweller. “Yes, a necklace for my sister,” says Ana. Ana pays forty euros at the till. “Here is your change,” says the jeweller. Ana puts everything in her handbag. “My mother likes the ring very much,” says Ana.',
+      sentences: [
+        { es: 'El lunes, Ana va a la joyería del centro para comprar un regalo.', en: 'On Monday, Ana goes to the jeweller’s in the centre to buy a present.' },
+        { es: 'Ana busca un anillo para su madre.', en: 'Ana is looking for a ring for her mother.' },
+        { es: 'Ana mira un anillo de plata con una piedra azul.', en: 'Ana looks at a silver ring with a blue stone.' },
+        { es: 'Ana paga cuarenta euros en la caja.', en: 'Ana pays forty euros at the till.' }
+      ],
+      cloze: [
+        { s: 'La joyería ___ anillos, collares y pendientes de oro y plata.', a: 'vende', note: 'Vender is regular: vende is the él form.', tense: 'present' },
+        { s: 'Ana ___ un anillo para su madre.', a: 'busca', note: 'Buscar is regular: busca is the ella form.', tense: 'present' },
+        { s: '«El anillo ___ muy bonito», dice Ana.', a: 'es', note: 'Ser: es is the él form.', tense: 'present' },
+        { s: 'La joyera ___ el anillo en una caja pequeña.', a: 'pone', note: 'Poner is a yo-go verb: pongo, pones, pone.', tense: 'present' }
+      ],
+      verbs: {
+        va: { inf: 'ir', tense: 'present', person: 'él', note: 'Ir is irregular: voy, vas, va.' },
+        vende: { inf: 'vender', tense: 'present', person: 'ella', note: 'Regular -er verb: vende is the ella form.' },
+        busca: { inf: 'buscar', tense: 'present', person: 'ella', note: 'Regular -ar verb: busca is the ella form.' },
+        tienes: { inf: 'tener', tense: 'present', person: 'tú', note: 'Tener is irregular: tengo, tienes, tiene.' },
+        tenemos: { inf: 'tener', tense: 'present', person: 'nosotros', note: 'Tener is irregular: tengo, tienes, tiene, tenemos.' },
+        dice: { inf: 'decir', tense: 'present', person: 'ella', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
+        mira: { inf: 'mirar', tense: 'present', person: 'ella', note: 'Regular -ar verb: mira is the ella form.' },
+        es: { inf: 'ser', tense: 'present', person: 'él', note: 'Ser: es is the él form.' },
+        pone: { inf: 'poner', tense: 'present', person: 'ella', note: 'Poner is a yo-go verb: pongo, pones, pone.' },
+        necesitas: { inf: 'necesitar', tense: 'present', person: 'tú', note: 'Regular -ar verb: necesitas is the tú form.' },
+        paga: { inf: 'pagar', tense: 'present', person: 'ella', note: 'Regular -ar verb: paga is the ella form.' },
+        guarda: { inf: 'guardar', tense: 'present', person: 'ella', note: 'Regular -ar verb: guarda is the ella form.' },
+        gusta: { inf: 'gustar', tense: 'present', person: 'él', note: 'Gustar is special: the thing is the subject — le gusta el anillo, “the ring pleases her”.' }
+      }
+    },
+    {
+      id: 'musicshop', title: 'En la tienda de música', level: 'Beginner', place: 'Music shop',
+      es: 'El martes, Luis va a la tienda de música con su amigo Diego. La tienda vende guitarras, pianos y discos de muchos grupos. Luis quiere una guitarra nueva para su clase. «¿Tienes guitarras baratas?», pregunta Luis. «Sí, tenemos guitarras de muchos precios», dice el vendedor. Luis toca una guitarra roja y escucha su sonido. «La guitarra suena muy bien», dice Luis. El vendedor pone la guitarra en una caja grande. «¿Necesitas algo más?», pregunta el vendedor. «Sí, un libro de canciones», dice Luis. Luis paga sesenta euros en la caja. «Aquí tienes tu cambio», dice el vendedor. Luis guarda todo en su mochila. «Mañana toco la guitarra en mi clase», dice Luis.',
+      en: 'On Tuesday, Luis goes to the music shop with his friend Diego. The shop sells guitars, pianos and records by many bands. Luis wants a new guitar for his class. “Do you have cheap guitars?” asks Luis. “Yes, we have guitars at many prices,” says the seller. Luis plays a red guitar and listens to its sound. “The guitar sounds very good,” says Luis. The seller puts the guitar in a big box. “Do you need anything else?” asks the seller. “Yes, a song book,” says Luis. Luis pays sixty euros at the till. “Here is your change,” says the seller. Luis puts everything in his backpack. “Tomorrow I play the guitar in my class,” says Luis.',
+      sentences: [
+        { es: 'El martes, Luis va a la tienda de música con su amigo Diego.', en: 'On Tuesday, Luis goes to the music shop with his friend Diego.' },
+        { es: 'Luis toca una guitarra roja y escucha su sonido.', en: 'Luis plays a red guitar and listens to its sound.' },
+        { es: 'El vendedor pone la guitarra en una caja grande.', en: 'The seller puts the guitar in a big box.' },
+        { es: 'Luis paga sesenta euros en la caja.', en: 'Luis pays sixty euros at the till.' }
+      ],
+      cloze: [
+        { s: 'La tienda ___ guitarras, pianos y discos de muchos grupos.', a: 'vende', note: 'Vender is regular: vende is the él form.', tense: 'present' },
+        { s: 'Luis ___ una guitarra nueva para su clase.', a: 'quiere', note: 'Querer is stem-changing: e changes to ie (quiere).', tense: 'present' },
+        { s: 'Luis ___ una guitarra roja y escucha su sonido.', a: 'toca', note: 'Tocar is regular: toca is the él form.', tense: 'present' },
+        { s: '«La guitarra ___ muy bien», dice Luis.', a: 'suena', note: 'Sonar is stem-changing: o changes to ue (suena).', tense: 'present' }
+      ],
+      verbs: {
+        va: { inf: 'ir', tense: 'present', person: 'él', note: 'Ir is irregular: voy, vas, va.' },
+        vende: { inf: 'vender', tense: 'present', person: 'ella', note: 'Regular -er verb: vende is the ella form.' },
+        quiere: { inf: 'querer', tense: 'present', person: 'él', note: 'Querer is stem-changing: e changes to ie (quiere).' },
+        tienes: { inf: 'tener', tense: 'present', person: 'tú', note: 'Tener is irregular: tengo, tienes, tiene.' },
+        tenemos: { inf: 'tener', tense: 'present', person: 'nosotros', note: 'Tener is irregular: tengo, tienes, tiene, tenemos.' },
+        dice: { inf: 'decir', tense: 'present', person: 'él', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
+        toca: { inf: 'tocar', tense: 'present', person: 'él', note: 'Regular -ar verb: toca is the él form.' },
+        escucha: { inf: 'escuchar', tense: 'present', person: 'él', note: 'Regular -ar verb: escucha is the él form.' },
+        suena: { inf: 'sonar', tense: 'present', person: 'ella', note: 'Sonar is stem-changing: o changes to ue (suena).' },
+        pone: { inf: 'poner', tense: 'present', person: 'él', note: 'Poner is a yo-go verb: pongo, pones, pone.' },
+        necesitas: { inf: 'necesitar', tense: 'present', person: 'tú', note: 'Regular -ar verb: necesitas is the tú form.' },
+        paga: { inf: 'pagar', tense: 'present', person: 'él', note: 'Regular -ar verb: paga is the él form.' },
+        guarda: { inf: 'guardar', tense: 'present', person: 'él', note: 'Regular -ar verb: guarda is the él form.' },
+        toco: { inf: 'tocar', tense: 'present', person: 'yo', note: 'Regular -ar verb: toco is the yo form.' }
+      }
+    },
+    {
+      id: 'bikeshop', title: 'En la tienda de bicicletas', level: 'Beginner', place: 'Bike shop',
+      es: 'El miércoles, Carlos va a la tienda de bicicletas porque necesita una bici nueva. La tienda vende bicicletas de montaña, de carretera y para niños. Carlos busca una bicicleta roja de montaña. «¿Tienes bicicletas rojas?», pregunta Carlos. «Sí, tenemos bicicletas de muchos colores», dice la vendedora. Carlos mira una bicicleta roja y prueba los frenos. «La bicicleta es muy cómoda», dice Carlos. La vendedora pone la bicicleta en una caja grande. «¿Necesitas algo más?», pregunta la vendedora. «Sí, un casco y unas luces», dice Carlos. Carlos paga doscientos euros en la caja. «Aquí tienes tu cambio», dice la vendedora. Carlos guarda todo en su coche. «Mañana monto en bici por el parque», dice Carlos.',
+      en: 'On Wednesday, Carlos goes to the bike shop because he needs a new bike. The shop sells mountain bikes, road bikes and bikes for children. Carlos is looking for a red mountain bike. “Do you have red bikes?” asks Carlos. “Yes, we have bikes in many colours,” says the seller. Carlos looks at a red bike and tries the brakes. “The bike is very comfortable,” says Carlos. The seller puts the bike in a big box. “Do you need anything else?” asks the seller. “Yes, a helmet and some lights,” says Carlos. Carlos pays two hundred euros at the till. “Here is your change,” says the seller. Carlos puts everything in his car. “Tomorrow I ride my bike in the park,” says Carlos.',
+      sentences: [
+        { es: 'El miércoles, Carlos va a la tienda de bicicletas porque necesita una bici nueva.', en: 'On Wednesday, Carlos goes to the bike shop because he needs a new bike.' },
+        { es: 'Carlos busca una bicicleta roja de montaña.', en: 'Carlos is looking for a red mountain bike.' },
+        { es: 'Carlos mira una bicicleta roja y prueba los frenos.', en: 'Carlos looks at a red bike and tries the brakes.' },
+        { es: 'Carlos paga doscientos euros en la caja.', en: 'Carlos pays two hundred euros at the till.' }
+      ],
+      cloze: [
+        { s: 'La tienda ___ bicicletas de montaña, de carretera y para niños.', a: 'vende', note: 'Vender is regular: vende is the él form.', tense: 'present' },
+        { s: 'Carlos ___ una bicicleta roja de montaña.', a: 'busca', note: 'Buscar is regular: busca is the él form.', tense: 'present' },
+        { s: '«La bicicleta ___ muy cómoda», dice Carlos.', a: 'es', note: 'Ser: es is the él form.', tense: 'present' },
+        { s: '«Mañana ___ en bici por el parque», dice Carlos.', a: 'monto', note: 'Montar is regular: monto is the yo form.', tense: 'present' }
+      ],
+      verbs: {
+        va: { inf: 'ir', tense: 'present', person: 'él', note: 'Ir is irregular: voy, vas, va.' },
+        vende: { inf: 'vender', tense: 'present', person: 'ella', note: 'Regular -er verb: vende is the ella form.' },
+        necesita: { inf: 'necesitar', tense: 'present', person: 'él', note: 'Regular -ar verb: necesita is the él form.' },
+        tienes: { inf: 'tener', tense: 'present', person: 'tú', note: 'Tener is irregular: tengo, tienes, tiene.' },
+        tenemos: { inf: 'tener', tense: 'present', person: 'nosotros', note: 'Tener is irregular: tengo, tienes, tiene, tenemos.' },
+        dice: { inf: 'decir', tense: 'present', person: 'ella', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
+        busca: { inf: 'buscar', tense: 'present', person: 'él', note: 'Regular -ar verb: busca is the él form.' },
+        mira: { inf: 'mirar', tense: 'present', person: 'él', note: 'Regular -ar verb: mira is the él form.' },
+        prueba: { inf: 'probar', tense: 'present', person: 'él', note: 'Probar is stem-changing: o changes to ue (prueba).' },
+        es: { inf: 'ser', tense: 'present', person: 'él', note: 'Ser: es is the él form.' },
+        pone: { inf: 'poner', tense: 'present', person: 'ella', note: 'Poner is a yo-go verb: pongo, pones, pone.' },
+        necesitas: { inf: 'necesitar', tense: 'present', person: 'tú', note: 'Regular -ar verb: necesitas is the tú form.' },
+        paga: { inf: 'pagar', tense: 'present', person: 'él', note: 'Regular -ar verb: paga is the él form.' },
+        guarda: { inf: 'guardar', tense: 'present', person: 'él', note: 'Regular -ar verb: guarda is the él form.' },
+        monto: { inf: 'montar', tense: 'present', person: 'yo', note: 'Regular -ar verb: monto is the yo form.' }
+      }
+    },
+    {
+      id: 'sportshop', title: 'En la tienda de deportes', level: 'Beginner', place: 'Sports shop',
+      es: 'El jueves, Diego va a la tienda de deportes con su hermano. La tienda vende zapatillas, balones y camisetas de muchos equipos. Diego necesita unas zapatillas nuevas para correr. «¿Tienes zapatillas de mi número?», pregunta Diego. «Sí, tenemos zapatillas de muchos números», dice el vendedor. Diego se prueba unas zapatillas azules y corre por la tienda. «Las zapatillas son muy cómodas», dice Diego. El vendedor pone las zapatillas en una caja. «¿Necesitas algo más?», pregunta el vendedor. «Sí, un balón de fútbol», dice Diego. Diego paga cincuenta euros en la caja. «Aquí tienes tu cambio», dice el vendedor. Diego guarda todo en su mochila. «Mañana corro en el parque con mis zapatillas nuevas», dice Diego.',
+      en: 'On Thursday, Diego goes to the sports shop with his brother. The shop sells trainers, balls and shirts from many teams. Diego needs new trainers for running. “Do you have trainers in my size?” asks Diego. “Yes, we have trainers in many sizes,” says the seller. Diego tries on some blue trainers and runs around the shop. “The trainers are very comfortable,” says Diego. The seller puts the trainers in a box. “Do you need anything else?” asks the seller. “Yes, a football,” says Diego. Diego pays fifty euros at the till. “Here is your change,” says the seller. Diego puts everything in his backpack. “Tomorrow I run in the park with my new trainers,” says Diego.',
+      sentences: [
+        { es: 'El jueves, Diego va a la tienda de deportes con su hermano.', en: 'On Thursday, Diego goes to the sports shop with his brother.' },
+        { es: 'Diego se prueba unas zapatillas azules y corre por la tienda.', en: 'Diego tries on some blue trainers and runs around the shop.' },
+        { es: 'El vendedor pone las zapatillas en una caja.', en: 'The seller puts the trainers in a box.' },
+        { es: 'Diego paga cincuenta euros en la caja.', en: 'Diego pays fifty euros at the till.' }
+      ],
+      cloze: [
+        { s: 'La tienda ___ zapatillas, balones y camisetas de muchos equipos.', a: 'vende', note: 'Vender is regular: vende is the él form.', tense: 'present' },
+        { s: 'Diego ___ unas zapatillas nuevas para correr.', a: 'necesita', note: 'Necesitar is regular: necesita is the él form.', tense: 'present' },
+        { s: 'Diego se ___ unas zapatillas azules y corre por la tienda.', a: 'prueba', note: 'Probar is stem-changing: o changes to ue (prueba); se prueba is trying something on.', tense: 'present' },
+        { s: '«Las zapatillas ___ muy cómodas», dice Diego.', a: 'son', note: 'Ser: son is the ellos form.', tense: 'present' }
+      ],
+      verbs: {
+        va: { inf: 'ir', tense: 'present', person: 'él', note: 'Ir is irregular: voy, vas, va.' },
+        vende: { inf: 'vender', tense: 'present', person: 'ella', note: 'Regular -er verb: vende is the ella form.' },
+        necesita: { inf: 'necesitar', tense: 'present', person: 'él', note: 'Regular -ar verb: necesita is the él form.' },
+        tienes: { inf: 'tener', tense: 'present', person: 'tú', note: 'Tener is irregular: tengo, tienes, tiene.' },
+        tenemos: { inf: 'tener', tense: 'present', person: 'nosotros', note: 'Tener is irregular: tengo, tienes, tiene, tenemos.' },
+        dice: { inf: 'decir', tense: 'present', person: 'él', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
+        prueba: { inf: 'probar', tense: 'present', person: 'él', note: 'Probar is stem-changing: o changes to ue (prueba); se prueba is trying something on.' },
+        corre: { inf: 'correr', tense: 'present', person: 'él', note: 'Regular -er verb: corre is the él form.' },
+        son: { inf: 'ser', tense: 'present', person: 'ellos', note: 'Ser: son is the ellos form.' },
+        pone: { inf: 'poner', tense: 'present', person: 'él', note: 'Poner is a yo-go verb: pongo, pones, pone.' },
+        necesitas: { inf: 'necesitar', tense: 'present', person: 'tú', note: 'Regular -ar verb: necesitas is the tú form.' },
+        paga: { inf: 'pagar', tense: 'present', person: 'él', note: 'Regular -ar verb: paga is the él form.' },
+        guarda: { inf: 'guardar', tense: 'present', person: 'él', note: 'Regular -ar verb: guarda is the él form.' },
+        corro: { inf: 'correr', tense: 'present', person: 'yo', note: 'Regular -er verb: corro is the yo form.' }
+      }
+    },
+    {
+      id: 'cheeseshop', title: 'En la quesería', level: 'Beginner', place: 'Cheese shop',
+      es: 'El viernes por la mañana, Marta va a la quesería del mercado. La quesería vende quesos de cabra, de oveja y de vaca. Marta quiere un queso de cabra para la cena. «¿Tienes queso de cabra?», pregunta Marta. «Sí, tenemos quesos frescos de hoy», dice la vendedora. Marta prueba un queso de oveja y le gusta mucho. «El queso es muy sabroso», dice Marta. La vendedora corta el queso y lo pone en una bolsa. «¿Necesitas algo más?», pregunta la vendedora. «Sí, un queso de vaca para mi madre», dice Marta. Marta paga ocho euros en la caja. «Aquí tienes tu cambio», dice la vendedora. Marta guarda todo en su cesta. «En casa preparo una ensalada con queso», dice Marta.',
+      en: 'On Friday morning, Marta goes to the cheese shop in the market. The cheese shop sells goat’s cheese, sheep’s cheese and cow’s cheese. Marta wants a goat’s cheese for dinner. “Do you have goat’s cheese?” asks Marta. “Yes, we have fresh cheeses from today,” says the seller. Marta tastes a sheep’s cheese and likes it very much. “The cheese is very tasty,” says Marta. The seller cuts the cheese and puts it in a bag. “Do you need anything else?” asks the seller. “Yes, a cow’s cheese for my mother,” says Marta. Marta pays eight euros at the till. “Here is your change,” says the seller. Marta puts everything in her basket. “At home I make a salad with cheese,” says Marta.',
+      sentences: [
+        { es: 'El viernes por la mañana, Marta va a la quesería del mercado.', en: 'On Friday morning, Marta goes to the cheese shop in the market.' },
+        { es: 'Marta prueba un queso de oveja y le gusta mucho.', en: 'Marta tastes a sheep’s cheese and likes it very much.' },
+        { es: 'La vendedora corta el queso y lo pone en una bolsa.', en: 'The seller cuts the cheese and puts it in a bag.' },
+        { es: 'Marta paga ocho euros en la caja.', en: 'Marta pays eight euros at the till.' }
+      ],
+      cloze: [
+        { s: 'La quesería ___ quesos de cabra, de oveja y de vaca.', a: 'vende', note: 'Vender is regular: vende is the él form.', tense: 'present' },
+        { s: 'Marta ___ un queso de cabra para la cena.', a: 'quiere', note: 'Querer is stem-changing: e changes to ie (quiere).', tense: 'present' },
+        { s: 'Marta ___ un queso de oveja y le gusta mucho.', a: 'prueba', note: 'Probar is stem-changing: o changes to ue (prueba).', tense: 'present' },
+        { s: 'La vendedora ___ el queso y lo pone en una bolsa.', a: 'corta', note: 'Cortar is regular: corta is the él form.', tense: 'present' }
+      ],
+      verbs: {
+        va: { inf: 'ir', tense: 'present', person: 'él', note: 'Ir is irregular: voy, vas, va.' },
+        vende: { inf: 'vender', tense: 'present', person: 'ella', note: 'Regular -er verb: vende is the ella form.' },
+        quiere: { inf: 'querer', tense: 'present', person: 'ella', note: 'Querer is stem-changing: e changes to ie (quiere).' },
+        tienes: { inf: 'tener', tense: 'present', person: 'tú', note: 'Tener is irregular: tengo, tienes, tiene.' },
+        tenemos: { inf: 'tener', tense: 'present', person: 'nosotros', note: 'Tener is irregular: tengo, tienes, tiene, tenemos.' },
+        dice: { inf: 'decir', tense: 'present', person: 'ella', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
+        prueba: { inf: 'probar', tense: 'present', person: 'ella', note: 'Probar is stem-changing: o changes to ue (prueba).' },
+        gusta: { inf: 'gustar', tense: 'present', person: 'él', note: 'Gustar is special: the thing is the subject — le gusta el queso, “the cheese pleases her”.' },
+        es: { inf: 'ser', tense: 'present', person: 'él', note: 'Ser: es is the él form.' },
+        corta: { inf: 'cortar', tense: 'present', person: 'ella', note: 'Regular -ar verb: corta is the ella form.' },
+        pone: { inf: 'poner', tense: 'present', person: 'ella', note: 'Poner is a yo-go verb: pongo, pones, pone.' },
+        necesitas: { inf: 'necesitar', tense: 'present', person: 'tú', note: 'Regular -ar verb: necesitas is the tú form.' },
+        paga: { inf: 'pagar', tense: 'present', person: 'ella', note: 'Regular -ar verb: paga is the ella form.' },
+        guarda: { inf: 'guardar', tense: 'present', person: 'ella', note: 'Regular -ar verb: guarda is the ella form.' },
+        preparo: { inf: 'preparar', tense: 'present', person: 'yo', note: 'Regular -ar verb: preparo is the yo form.' }
+      }
+    },
+    {
+      id: 'barber', title: 'En la barbería', level: 'Beginner', place: 'Barber',
+      es: 'El sábado, Carlos va a la barbería del barrio para cortarse el pelo. La barbería tiene dos sillas y un espejo grande. Carlos espera su turno y lee una revista. «¿Te corto el pelo hoy?», pregunta el barbero. «Sí, corto por los lados y un poco por arriba», dice Carlos. El barbero corta el pelo de Carlos con tijeras. «¿Quieres barba también?», pregunta el barbero. «Sí, la barba corta, por favor», dice Carlos. El barbero afeita la barba de Carlos con cuidado. «El corte te queda muy bien», dice el barbero. Carlos mira su pelo en el espejo. «Me gusta mucho», dice Carlos. Carlos paga diez euros en la caja. «Aquí tienes tu cambio», dice el barbero. «Vuelvo en tres semanas», dice Carlos.',
+      en: 'On Saturday, Carlos goes to the barber’s in the neighbourhood for a haircut. The barber’s has two chairs and a big mirror. Carlos waits for his turn and reads a magazine. “Shall I cut your hair today?” asks the barber. “Yes, short on the sides and a little on top,” says Carlos. The barber cuts Carlos’s hair with scissors. “Do you want a beard too?” asks the barber. “Yes, a short beard, please,” says Carlos. The barber shaves Carlos’s beard carefully. “The cut suits you very well,” says the barber. Carlos looks at his hair in the mirror. “I like it very much,” says Carlos. Carlos pays ten euros at the till. “Here is your change,” says the barber. “I’ll be back in three weeks,” says Carlos.',
+      sentences: [
+        { es: 'El sábado, Carlos va a la barbería del barrio para cortarse el pelo.', en: 'On Saturday, Carlos goes to the barber’s in the neighbourhood for a haircut.' },
+        { es: 'El barbero corta el pelo de Carlos con tijeras.', en: 'The barber cuts Carlos’s hair with scissors.' },
+        { es: 'El barbero afeita la barba de Carlos con cuidado.', en: 'The barber shaves Carlos’s beard carefully.' },
+        { es: 'Carlos paga diez euros en la caja.', en: 'Carlos pays ten euros at the till.' }
+      ],
+      cloze: [
+        { s: 'La barbería ___ dos sillas y un espejo grande.', a: 'tiene', note: 'Tener is irregular: tengo, tienes, tiene.', tense: 'present' },
+        { s: 'Carlos ___ su turno y lee una revista.', a: 'espera', note: 'Esperar is regular: espera is the él form.', tense: 'present' },
+        { s: '«¿Te ___ el pelo hoy?», pregunta el barbero.', a: 'corto', note: 'Cortar is regular: corto is the yo form.', tense: 'present' },
+        { s: '«Me ___ mucho», dice Carlos.', a: 'gusta', note: 'Gustar is special: the thing is the subject — me gusta, “it pleases me”.', tense: 'present' }
+      ],
+      verbs: {
+        va: { inf: 'ir', tense: 'present', person: 'él', note: 'Ir is irregular: voy, vas, va.' },
+        tiene: { inf: 'tener', tense: 'present', person: 'ella', note: 'Tener is irregular: tengo, tienes, tiene.' },
+        espera: { inf: 'esperar', tense: 'present', person: 'él', note: 'Regular -ar verb: espera is the él form.' },
+        lee: { inf: 'leer', tense: 'present', person: 'él', note: 'Leer is regular -er: lee is the él form.' },
+        corto: { inf: 'cortar', tense: 'present', person: 'yo', note: 'Regular -ar verb: corto is the yo form.' },
+        dice: { inf: 'decir', tense: 'present', person: 'él', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
+        corta: { inf: 'cortar', tense: 'present', person: 'él', note: 'Regular -ar verb: corta is the él form.' },
+        quieres: { inf: 'querer', tense: 'present', person: 'tú', note: 'Querer is stem-changing: e changes to ie (quieres).' },
+        afeita: { inf: 'afeitar', tense: 'present', person: 'él', note: 'Regular -ar verb: afeita is the él form.' },
+        queda: { inf: 'quedar', tense: 'present', person: 'él', note: 'Quedar is regular: queda is the él form — te queda bien, “it suits you”.' },
+        mira: { inf: 'mirar', tense: 'present', person: 'él', note: 'Regular -ar verb: mira is the él form.' },
+        gusta: { inf: 'gustar', tense: 'present', person: 'él', note: 'Gustar is special: the thing is the subject — me gusta, “it pleases me”.' },
+        paga: { inf: 'pagar', tense: 'present', person: 'él', note: 'Regular -ar verb: paga is the él form.' },
+        tienes: { inf: 'tener', tense: 'present', person: 'tú', note: 'Tener is irregular: tengo, tienes, tiene.' },
+        vuelvo: { inf: 'volver', tense: 'present', person: 'yo', note: 'Volver is stem-changing: o changes to ue (vuelvo).' }
+      }
+    },
+    {
+      id: 'gardencentre', title: 'En el vivero', level: 'Beginner', place: 'Garden centre',
+      es: 'El domingo, Ana va al vivero con su madre para comprar plantas. El vivero vende flores, árboles y macetas de muchos colores. Ana busca una planta para su balcón. «¿Tienes plantas con flores?», pregunta Ana. «Sí, tenemos plantas de muchos colores», dice el jardinero. Ana mira una planta con flores rosas y huele las flores. «Las flores huelen muy bien», dice Ana. El jardinero pone la planta en una maceta grande. «¿Necesitas algo más?», pregunta el jardinero. «Sí, una regadera y tierra», dice Ana. Ana paga quince euros en la caja. «Aquí tienes tu cambio», dice el jardinero. Ana guarda todo en el coche. «En casa riego mi planta cada día», dice Ana.',
+      en: 'On Sunday, Ana goes to the garden centre with her mother to buy plants. The garden centre sells flowers, trees and pots in many colours. Ana is looking for a plant for her balcony. “Do you have plants with flowers?” asks Ana. “Yes, we have plants in many colours,” says the gardener. Ana looks at a plant with pink flowers and smells the flowers. “The flowers smell very good,” says Ana. The gardener puts the plant in a big pot. “Do you need anything else?” asks the gardener. “Yes, a watering can and some soil,” says Ana. Ana pays fifteen euros at the till. “Here is your change,” says the gardener. Ana puts everything in the car. “At home I water my plant every day,” says Ana.',
+      sentences: [
+        { es: 'El domingo, Ana va al vivero con su madre para comprar plantas.', en: 'On Sunday, Ana goes to the garden centre with her mother to buy plants.' },
+        { es: 'Ana mira una planta con flores rosas y huele las flores.', en: 'Ana looks at a plant with pink flowers and smells the flowers.' },
+        { es: 'El jardinero pone la planta en una maceta grande.', en: 'The gardener puts the plant in a big pot.' },
+        { es: 'Ana paga quince euros en la caja.', en: 'Ana pays fifteen euros at the till.' }
+      ],
+      cloze: [
+        { s: 'El vivero ___ flores, árboles y macetas de muchos colores.', a: 'vende', note: 'Vender is regular: vende is the él form.', tense: 'present' },
+        { s: 'Ana ___ una planta para su balcón.', a: 'busca', note: 'Buscar is regular: busca is the ella form.', tense: 'present' },
+        { s: '«Las flores ___ muy bien», dice Ana.', a: 'huelen', note: 'Oler is stem-changing: o changes to ue (huelen).', tense: 'present' },
+        { s: '«En casa ___ mi planta cada día», dice Ana.', a: 'riego', note: 'Regar is stem-changing: e changes to ie (riego).', tense: 'present' }
+      ],
+      verbs: {
+        va: { inf: 'ir', tense: 'present', person: 'él', note: 'Ir is irregular: voy, vas, va.' },
+        vende: { inf: 'vender', tense: 'present', person: 'ella', note: 'Regular -er verb: vende is the ella form.' },
+        busca: { inf: 'buscar', tense: 'present', person: 'ella', note: 'Regular -ar verb: busca is the ella form.' },
+        tienes: { inf: 'tener', tense: 'present', person: 'tú', note: 'Tener is irregular: tengo, tienes, tiene.' },
+        tenemos: { inf: 'tener', tense: 'present', person: 'nosotros', note: 'Tener is irregular: tengo, tienes, tiene, tenemos.' },
+        dice: { inf: 'decir', tense: 'present', person: 'él', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
+        mira: { inf: 'mirar', tense: 'present', person: 'ella', note: 'Regular -ar verb: mira is the ella form.' },
+        huele: { inf: 'oler', tense: 'present', person: 'ella', note: 'Oler is stem-changing: o changes to ue (huele).' },
+        huelen: { inf: 'oler', tense: 'present', person: 'ellas', note: 'Oler is stem-changing: o changes to ue (huelen).' },
+        pone: { inf: 'poner', tense: 'present', person: 'él', note: 'Poner is a yo-go verb: pongo, pones, pone.' },
+        necesitas: { inf: 'necesitar', tense: 'present', person: 'tú', note: 'Regular -ar verb: necesitas is the tú form.' },
+        paga: { inf: 'pagar', tense: 'present', person: 'ella', note: 'Regular -ar verb: paga is the ella form.' },
+        guarda: { inf: 'guardar', tense: 'present', person: 'ella', note: 'Regular -ar verb: guarda is the ella form.' },
+        riego: { inf: 'regar', tense: 'present', person: 'yo', note: 'Regar is stem-changing: e changes to ie (riego).' }
+      }
     }
   ],
 
@@ -3361,12 +3627,12 @@ var ANF_V3 = {
 
   /* Present tense, 6 persons: yo, tú, él/ella/Ud., nosotros, vosotros, ellos/ellas/Uds. */
   IRREGULAR: {
-    ser: { present: ['soy', 'eres', 'es', 'somos', 'sois', 'son'], gerund: 'siendo', participle: 'sido', note: 'Totally irregular — the six forms just have to be memorized.' },
-    estar: { present: ['estoy', 'estás', 'está', 'estamos', 'estáis', 'están'], gerund: 'estando', participle: 'estado', note: 'Irregular in the first person and with accents on the stem: estoy, estás, está.' },
-    ir: { present: ['voy', 'vas', 'va', 'vamos', 'vais', 'van'], gerund: 'yendo', participle: 'ido', note: 'Totally irregular — it shares its preterite with ser, but the present is its own.' },
-    haber: { present: ['he', 'has', 'ha', 'hemos', 'habéis', 'han'], gerund: 'habiendo', participle: 'habido', note: 'Mostly a helper verb: he comido — “I have eaten”. On its own, hay means “there is”.' },
-    tener: { present: ['tengo', 'tienes', 'tiene', 'tenemos', 'tenéis', 'tienen'], gerund: 'teniendo', participle: 'tenido', note: 'A yo-go verb: the yo form adds -go — tengo. The e changes to ie in the stem.' },
-    saber: { present: ['sé', 'sabes', 'sabe', 'sabemos', 'sabéis', 'saben'], gerund: 'sabiendo', participle: 'sabido', note: 'The yo form carries an accent to tell it apart from the pronoun se: sé.' },
+    ser: { present: ['soy', 'eres', 'es', 'somos', 'sois', 'son'], subjunctive: ['sea', 'seas', 'sea', 'seamos', 'seáis', 'sean'], gerund: 'siendo', participle: 'sido', note: 'Totally irregular — the six forms just have to be memorized.' },
+    estar: { present: ['estoy', 'estás', 'está', 'estamos', 'estáis', 'están'], subjunctive: ['esté', 'estés', 'esté', 'estemos', 'estéis', 'estén'], gerund: 'estando', participle: 'estado', note: 'Irregular in the first person and with accents on the stem: estoy, estás, está.' },
+    ir: { present: ['voy', 'vas', 'va', 'vamos', 'vais', 'van'], subjunctive: ['vaya', 'vayas', 'vaya', 'vayamos', 'vayáis', 'vayan'], gerund: 'yendo', participle: 'ido', note: 'Totally irregular — it shares its preterite with ser, but the present is its own.' },
+    haber: { present: ['he', 'has', 'ha', 'hemos', 'habéis', 'han'], subjunctive: ['haya', 'hayas', 'haya', 'hayamos', 'hayáis', 'hayan'], gerund: 'habiendo', participle: 'habido', note: 'Mostly a helper verb: he comido — “I have eaten”. On its own, hay means “there is”.' },
+    tener: { present: ['tengo', 'tienes', 'tiene', 'tenemos', 'tenéis', 'tienen'], subjunctive: ['tenga', 'tengas', 'tenga', 'tengamos', 'tengáis', 'tengan'], gerund: 'teniendo', participle: 'tenido', note: 'A yo-go verb: the yo form adds -go — tengo. The e changes to ie in the stem.' },
+    saber: { present: ['sé', 'sabes', 'sabe', 'sabemos', 'sabéis', 'saben'], subjunctive: ['sepa', 'sepas', 'sepa', 'sepamos', 'sepáis', 'sepan'], gerund: 'sabiendo', participle: 'sabido', note: 'The yo form carries an accent to tell it apart from the pronoun se: sé.' },
     poder: { present: ['puedo', 'puedes', 'puede', 'podemos', 'podéis', 'pueden'], gerund: 'pudiendo', participle: 'podido', note: 'Stem-changing o → ue in the present, except in nosotros and vosotros.' },
     querer: { present: ['quiero', 'quieres', 'quiere', 'queremos', 'queréis', 'quieren'], gerund: 'queriendo', participle: 'querido', note: 'Stem-changing e → ie in the present, except in nosotros and vosotros.' },
     hacer: { present: ['hago', 'haces', 'hace', 'hacemos', 'hacéis', 'hacen'], gerund: 'haciendo', participle: 'hecho', note: 'A yo-go verb: hago. The participle is irregular too: hecho.' },
@@ -3374,8 +3640,8 @@ var ANF_V3 = {
     venir: { present: ['vengo', 'vienes', 'viene', 'venimos', 'venís', 'vienen'], gerund: 'viniendo', participle: 'venido', note: 'E → ie stem change plus a yo-go form: vengo.' },
     poner: { present: ['pongo', 'pones', 'pone', 'ponemos', 'ponéis', 'ponen'], gerund: 'poniendo', participle: 'puesto', note: 'A yo-go verb: pongo. The participle is irregular: puesto.' },
     salir: { present: ['salgo', 'sales', 'sale', 'salimos', 'salís', 'salen'], gerund: 'saliendo', participle: 'salido', note: 'A yo-go verb: salgo.' },
-    dar: { present: ['doy', 'das', 'da', 'damos', 'dais', 'dan'], gerund: 'dando', participle: 'dado', note: 'Irregular only in the yo form: doy.' },
-    ver: { present: ['veo', 'ves', 've', 'vemos', 'veis', 'ven'], gerund: 'viendo', participle: 'visto', note: 'Irregular only in the yo form: veo. The participle is visto.' },
+    dar: { present: ['doy', 'das', 'da', 'damos', 'dais', 'dan'], subjunctive: ['dé', 'des', 'dé', 'demos', 'deis', 'den'], gerund: 'dando', participle: 'dado', note: 'Irregular only in the yo form: doy.' },
+    ver: { present: ['veo', 'ves', 've', 'vemos', 'veis', 'ven'], subjunctive: ['vea', 'veas', 'vea', 'veamos', 'veáis', 'vean'], gerund: 'viendo', participle: 'visto', note: 'Irregular only in the yo form: veo. The participle is visto.' },
     conocer: { present: ['conozco', 'conoces', 'conoce', 'conocemos', 'conocéis', 'conocen'], gerund: 'conociendo', participle: 'conocido', note: 'A yo-go verb: conozco.' }
   }
 };
