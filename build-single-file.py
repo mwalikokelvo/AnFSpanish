@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""Build anf-spanish.html: the whole app inlined into one HTML file.
+
+Inlines app/style.css, app/app.js, app/data/v3-content.js,
+app/data/grammar-lessons-*.js, app/data/v6-content.js and
+app/data/learn-levels.js into app/index.html,
+and embeds app/data/dictionary-subset.json (the frequency-ranked ~12,000-word
+subset, ñ-fixed) as window.__CLARO_DICT__ (replacing the fetch in loadData)
+and app/data/freq-rank.json as window.__FREQ_RANK__. The multi-file app loads
+the full app/data/dictionary.json (~102,000 words) instead. The audio
+manifests are NOT inlined: the single file has no audio clips, so it uses
+the speech-synthesis fallback — the Mexico ext manifest alone is 3,971
+entries and would only produce failed clip requests. The voice switch still
+works in the single file: it picks the synthesis language hint (es-MX vs
+es-ES) and never shows a dead play button; Listen buttons speak via the
+browser's speech synthesis. The full audio lives in the multi-file app
+(app/audio/ for Spain, app/audio/mx/ for Mexico). Output is a single
+self-contained file that runs offline except for the optional MyMemory
+online fallback.
+"""
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+APP = ROOT / "app"
+
+
+def main():
+    html = (APP / "index.html").read_text(encoding="utf-8")
+    css = (APP / "style.css").read_text(encoding="utf-8")
+    js = (APP / "app.js").read_text(encoding="utf-8")
+    v3 = (APP / "data" / "v3-content.js").read_text(encoding="utf-8")
+    gl1 = (APP / "data" / "grammar-lessons-1.js").read_text(encoding="utf-8")
+    gl2 = (APP / "data" / "grammar-lessons-2.js").read_text(encoding="utf-8")
+    gl3 = (APP / "data" / "grammar-lessons-3.js").read_text(encoding="utf-8")
+    v6 = (APP / "data" / "v6-content.js").read_text(encoding="utf-8")
+    learn = (APP / "data" / "learn-levels.js").read_text(encoding="utf-8")
+    irreg = (APP / "data" / "irregular-tenses.js").read_text(encoding="utf-8")
+    freq = (APP / "data" / "freq-rank.json").read_text(encoding="utf-8")
+    subset = APP / "data" / "dictionary-subset.json"
+    data_path = subset if subset.exists() else APP / "data" / "dictionary.json"
+    data = data_path.read_text(encoding="utf-8")
+    print(f"embedding {data_path.name} ({len(data)/1024:.0f} KB)")
+    print(f"embedding v6-content.js ({len(v6)/1024:.0f} KB) + freq-rank.json ({len(freq)/1024:.0f} KB)")
+
+    old_fetch = """    return fetch(DATA_URL).then(function (r) {
+      if (!r.ok) throw new Error('dictionary failed to load');
+      return r.json();
+    }).then(function (d) {"""
+    new_fetch = """    return Promise.resolve(window.__CLARO_DICT__).then(function (d) {"""
+    assert old_fetch in js, "fetch block not found in app.js — update the patch"
+    js = js.replace(old_fetch, new_fetch)
+
+    data_escaped = data.replace("<", "\\u003c")
+    html = html.replace(
+        '<link rel="stylesheet" href="style.css">',
+        "<style>\n" + css + "\n</style>",
+    )
+    html = html.replace(
+        '<script src="data/v3-content.js"></script>',
+        "<script>\n" + v3 + "\n</script>",
+    )
+    html = html.replace(
+        '<script src="data/grammar-lessons-1.js"></script>',
+        "<script>\n" + gl1 + "\n</script>",
+    )
+    html = html.replace(
+        '<script src="data/grammar-lessons-2.js"></script>',
+        "<script>\n" + gl2 + "\n</script>",
+    )
+    html = html.replace(
+        '<script src="data/grammar-lessons-3.js"></script>',
+        "<script>\n" + gl3 + "\n</script>",
+    )
+    html = html.replace(
+        '<script src="data/v6-content.js"></script>',
+        "<script>\n" + v6 + "\n</script>",
+    )
+    html = html.replace(
+        '<script src="data/learn-levels.js"></script>',
+        "<script>\n" + learn + "\n</script>",
+    )
+    html = html.replace(
+        '<script src="data/irregular-tenses.js"></script>',
+        "<script>\n" + irreg + "\n</script>",
+    )
+    # No audio in the single file: drop all three manifest tags so the
+    # manifest globals stay undefined and speak() falls back to speech
+    # synthesis with the voice switch's language hint (es-MX / es-ES).
+    # The MX ext manifest (3,971 entries) is never inlined.
+    html = html.replace('<script src="data/audio-manifest.js"></script>\n', '')
+    html = html.replace('<script src="data/audio-manifest-mx.js"></script>\n', '')
+    html = html.replace('<script src="data/audio-manifest-mx-ext.js"></script>\n', '')
+    freq_escaped = freq.replace("<", "\\u003c")
+    html = html.replace(
+        '<script src="app.js"></script>',
+        "<script>\nwindow.__CLARO_DICT__ = "
+        + data_escaped
+        + ";\nwindow.__FREQ_RANK__ = "
+        + freq_escaped
+        + ";\n</script>\n<script>\n"
+        + js
+        + "\n</script>",
+    )
+    out = ROOT / "anf-spanish.html"
+    out.write_text(html, encoding="utf-8")
+    print(f"built {out} ({out.stat().st_size/1024:.0f} KB)")
+
+
+if __name__ == "__main__":
+    main()
