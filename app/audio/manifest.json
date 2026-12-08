@@ -2738,6 +2738,382 @@
         "text": "«Mañana repito, seguro», dice Marta a su amiga.",
         "file": "stories/yoga-11.mp3"
       }
+    ],
+    "swimming": [
+      {
+        "text": "El sábado por la mañana, Luis va a la piscina municipal.",
+        "file": "stories/swimming-01.mp3"
+      },
+      {
+        "text": "La piscina abre a las nueve y Luis llega puntual.",
+        "file": "stories/swimming-02.mp3"
+      },
+      {
+        "text": "Se cambia en el vestuario y se pone el bañador azul.",
+        "file": "stories/swimming-03.mp3"
+      },
+      {
+        "text": "El agua está fría al principio, pero Luis se acostumbra rápido.",
+        "file": "stories/swimming-04.mp3"
+      },
+      {
+        "text": "Nada diez largos sin parar y descansa en el borde.",
+        "file": "stories/swimming-05.mp3"
+      },
+      {
+        "text": "«Muy bien, Luis, sigue así», dice el socorrista.",
+        "file": "stories/swimming-06.mp3"
+      },
+      {
+        "text": "Luis sonríe y nada otros cinco largos despacio.",
+        "file": "stories/swimming-07.mp3"
+      },
+      {
+        "text": "Después, practica la respiración y flota de espaldas.",
+        "file": "stories/swimming-08.mp3"
+      },
+      {
+        "text": "A las once, sale del agua y se ducha con agua caliente.",
+        "file": "stories/swimming-09.mp3"
+      },
+      {
+        "text": "«Mañana vuelvo a nadar», dice Luis a su amigo.",
+        "file": "stories/swimming-10.mp3"
+      },
+      {
+        "text": "En casa, come una ensalada y descansa toda la tarde.",
+        "file": "stories/swimming-11.mp3"
+      }
+    ],
+    "photography": [
+      {
+        "text": "El lunes por la tarde, Ana empieza un curso de fotografía.",
+        "file": "stories/photography-01.mp3"
+      },
+      {
+        "text": "El profesor, Pablo, explica cómo funciona una cámara.",
+        "file": "stories/photography-02.mp3"
+      },
+      {
+        "text": "«La luz es lo más importante», dice Pablo.",
+        "file": "stories/photography-03.mp3"
+      },
+      {
+        "text": "Ana aprende a ajustar la apertura y la velocidad.",
+        "file": "stories/photography-04.mp3"
+      },
+      {
+        "text": "En la primera práctica, fotografía el jardín del estudio.",
+        "file": "stories/photography-05.mp3"
+      },
+      {
+        "text": "«Busca un ángulo diferente», le dice Pablo.",
+        "file": "stories/photography-06.mp3"
+      },
+      {
+        "text": "Ana se agacha y fotografía una flor desde abajo.",
+        "file": "stories/photography-07.mp3"
+      },
+      {
+        "text": "Después, miran las fotos en la pantalla del ordenador.",
+        "file": "stories/photography-08.mp3"
+      },
+      {
+        "text": "«Esta foto tiene una luz preciosa», dice Pablo con una sonrisa.",
+        "file": "stories/photography-09.mp3"
+      },
+      {
+        "text": "Ana guarda sus fotos favoritas en una carpeta.",
+        "file": "stories/photography-10.mp3"
+      },
+      {
+        "text": "«La próxima semana fotografiamos la calle», dice Pablo.",
+        "file": "stories/photography-11.mp3"
+      },
+      {
+        "text": "Ana sale del estudio contenta y con ideas nuevas.",
+        "file": "stories/photography-12.mp3"
+      }
+    ],
+    "driving": [
+      {
+        "text": "El martes por la mañana, Jorge tiene su primera clase de conducir.",
+        "file": "stories/driving-01.mp3"
+      },
+      {
+        "text": "El instructor, Mario, le explica los pedales y el volante.",
+        "file": "stories/driving-02.mp3"
+      },
+      {
+        "text": "Jorge se sienta en el asiento del conductor y se pone el cinturón.",
+        "file": "stories/driving-03.mp3"
+      },
+      {
+        "text": "«Arranca el coche despacio», dice Mario.",
+        "file": "stories/driving-04.mp3"
+      },
+      {
+        "text": "Jorge gira la llave y el motor suena suave.",
+        "file": "stories/driving-05.mp3"
+      },
+      {
+        "text": "Conduce por una calle tranquila y practica los giros.",
+        "file": "stories/driving-06.mp3"
+      },
+      {
+        "text": "En un semáforo, el coche se para y Jorge espera paciente.",
+        "file": "stories/driving-07.mp3"
+      },
+      {
+        "text": "«Mira por el espejo antes de girar», le dice Mario.",
+        "file": "stories/driving-08.mp3"
+      },
+      {
+        "text": "Jorge aparca entre dos coches y apaga el motor.",
+        "file": "stories/driving-09.mp3"
+      },
+      {
+        "text": "«Lo has hecho muy bien para ser la primera vez», dice Mario.",
+        "file": "stories/driving-10.mp3"
+      },
+      {
+        "text": "Jorge baja del coche con una sonrisa.",
+        "file": "stories/driving-11.mp3"
+      },
+      {
+        "text": "«La próxima semana conduzco solo por el barrio», dice Jorge.",
+        "file": "stories/driving-12.mp3"
+      }
+    ],
+    "babysitting": [
+      {
+        "text": "El viernes por la tarde, Sara cuida a los hijos de su vecina.",
+        "file": "stories/babysitting-01.mp3"
+      },
+      {
+        "text": "Los niños, Leo y Mia, juegan en el salón con sus juguetes.",
+        "file": "stories/babysitting-02.mp3"
+      },
+      {
+        "text": "Sara les lee un cuento de dragones y princesas.",
+        "file": "stories/babysitting-03.mp3"
+      },
+      {
+        "text": "«¡Otra vez, otra vez!», gritan los niños.",
+        "file": "stories/babysitting-04.mp3"
+      },
+      {
+        "text": "Después, preparan galletas juntos en la cocina.",
+        "file": "stories/babysitting-05.mp3"
+      },
+      {
+        "text": "Leo mezcla la harina y Mia añade el chocolate.",
+        "file": "stories/babysitting-06.mp3"
+      },
+      {
+        "text": "Sara mete las galletas en el horno y pone la mesa.",
+        "file": "stories/babysitting-07.mp3"
+      },
+      {
+        "text": "Comen las galletas con leche y cuentan chistes.",
+        "file": "stories/babysitting-08.mp3"
+      },
+      {
+        "text": "A las seis, los niños se lavan las manos y se cepillan los dientes.",
+        "file": "stories/babysitting-09.mp3"
+      },
+      {
+        "text": "«Gracias por cuidarnos, Sara», dice Mia.",
+        "file": "stories/babysitting-10.mp3"
+      },
+      {
+        "text": "Sara se despide con un abrazo y vuelve a casa contenta.",
+        "file": "stories/babysitting-11.mp3"
+      }
+    ],
+    "sailing": [
+      {
+        "text": "El domingo por la mañana, Elena alquila un velero en el puerto.",
+        "file": "stories/sailing-01.mp3"
+      },
+      {
+        "text": "El viento sopla suave y el mar está tranquilo.",
+        "file": "stories/sailing-02.mp3"
+      },
+      {
+        "text": "Elena iza la vela mayor y el barco empieza a moverse.",
+        "file": "stories/sailing-03.mp3"
+      },
+      {
+        "text": "«Sujeta el timón con firmeza», le dice el instructor.",
+        "file": "stories/sailing-04.mp3"
+      },
+      {
+        "text": "El velero navega hacia la bahía y Elena siente la brisa en la cara.",
+        "file": "stories/sailing-05.mp3"
+      },
+      {
+        "text": "A lo lejos, ve un faro blanco y varias gaviotas.",
+        "file": "stories/sailing-06.mp3"
+      },
+      {
+        "text": "Cuando el viento cambia, Elena gira la vela y el barco acelera.",
+        "file": "stories/sailing-07.mp3"
+      },
+      {
+        "text": "«¡Qué rápido vamos ahora!», grita Elena.",
+        "file": "stories/sailing-08.mp3"
+      },
+      {
+        "text": "Al mediodía, echa el ancla cerca de la playa y come un bocadillo.",
+        "file": "stories/sailing-09.mp3"
+      },
+      {
+        "text": "Por la tarde, el viento baja y Elena vuelve al puerto despacio.",
+        "file": "stories/sailing-10.mp3"
+      },
+      {
+        "text": "«Ha sido un día perfecto», dice Elena al instructor.",
+        "file": "stories/sailing-11.mp3"
+      }
+    ],
+    "dance": [
+      {
+        "text": "El miércoles por la tarde, Carlos va a su primera clase de baile.",
+        "file": "stories/dance-01.mp3"
+      },
+      {
+        "text": "La profesora, Lucía, pone música alegre y sonríe a los alumnos.",
+        "file": "stories/dance-02.mp3"
+      },
+      {
+        "text": "«Primero, el paso básico», dice Lucía.",
+        "file": "stories/dance-03.mp3"
+      },
+      {
+        "text": "Carlos sigue el ritmo y mueve los pies con cuidado.",
+        "file": "stories/dance-04.mp3"
+      },
+      {
+        "text": "Después, bailan en parejas y cambian de compañero.",
+        "file": "stories/dance-05.mp3"
+      },
+      {
+        "text": "Carlos baila con Ana y se ríe mucho.",
+        "file": "stories/dance-06.mp3"
+      },
+      {
+        "text": "«No te preocupes por los errores», dice Lucía.",
+        "file": "stories/dance-07.mp3"
+      },
+      {
+        "text": "Al final, todos bailan una canción entera sin parar.",
+        "file": "stories/dance-08.mp3"
+      },
+      {
+        "text": "Carlos aplaude con los demás y da las gracias a Lucía.",
+        "file": "stories/dance-09.mp3"
+      },
+      {
+        "text": "«La semana que viene repito», dice Carlos.",
+        "file": "stories/dance-10.mp3"
+      },
+      {
+        "text": "Sale del estudio cansado pero muy contento.",
+        "file": "stories/dance-11.mp3"
+      }
+    ],
+    "chess": [
+      {
+        "text": "El sábado por la tarde, Marta juega al ajedrez con su abuelo.",
+        "file": "stories/chess-01.mp3"
+      },
+      {
+        "text": "El abuelo mueve el peón dos casillas y sonríe.",
+        "file": "stories/chess-02.mp3"
+      },
+      {
+        "text": "Marta piensa un momento y mueve su caballo.",
+        "file": "stories/chess-03.mp3"
+      },
+      {
+        "text": "«Buen movimiento», dice el abuelo.",
+        "file": "stories/chess-04.mp3"
+      },
+      {
+        "text": "Marta ataca con la torre y el abuelo defiende con el rey.",
+        "file": "stories/chess-05.mp3"
+      },
+      {
+        "text": "Después de una hora, Marta pierde su reina.",
+        "file": "stories/chess-06.mp3"
+      },
+      {
+        "text": "«No te rindas, sigue pensando», dice el abuelo.",
+        "file": "stories/chess-07.mp3"
+      },
+      {
+        "text": "Marta estudia el tablero y encuentra un jaque mate.",
+        "file": "stories/chess-08.mp3"
+      },
+      {
+        "text": "«¡Jaque mate!», grita Marta con alegría.",
+        "file": "stories/chess-09.mp3"
+      },
+      {
+        "text": "El abuelo se ríe y le da la mano.",
+        "file": "stories/chess-10.mp3"
+      },
+      {
+        "text": "«Has jugado muy bien, nieta», dice el abuelo.",
+        "file": "stories/chess-11.mp3"
+      }
+    ],
+    "tailor": [
+      {
+        "text": "El jueves por la mañana, Pedro lleva su traje a la sastrería.",
+        "file": "stories/tailor-01.mp3"
+      },
+      {
+        "text": "El sastre, don Emilio, mide el traje con una cinta métrica.",
+        "file": "stories/tailor-02.mp3"
+      },
+      {
+        "text": "«Las mangas están un poco largas», dice don Emilio.",
+        "file": "stories/tailor-03.mp3"
+      },
+      {
+        "text": "Pedro se prueba el traje delante del espejo.",
+        "file": "stories/tailor-04.mp3"
+      },
+      {
+        "text": "El sastre marca el dobladillo con alfileres y toma notas.",
+        "file": "stories/tailor-05.mp3"
+      },
+      {
+        "text": "«Estará listo el viernes por la tarde», dice don Emilio.",
+        "file": "stories/tailor-06.mp3"
+      },
+      {
+        "text": "Pedro paga la mitad y guarda el recibo en la cartera.",
+        "file": "stories/tailor-07.mp3"
+      },
+      {
+        "text": "El viernes, Pedro vuelve a la sastrería a recoger el traje.",
+        "file": "stories/tailor-08.mp3"
+      },
+      {
+        "text": "Se lo prueba otra vez y le queda perfecto.",
+        "file": "stories/tailor-09.mp3"
+      },
+      {
+        "text": "«Muchas gracias, don Emilio», dice Pedro.",
+        "file": "stories/tailor-10.mp3"
+      },
+      {
+        "text": "Sale de la tienda contento y con el traje en una funda.",
+        "file": "stories/tailor-11.mp3"
+      }
     ]
   },
   "words": {

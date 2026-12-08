@@ -65,14 +65,14 @@ No build step, no dependencies. Static files only.
   intro-only), each with an
   explanation, examples, and a 3-question quiz.
 - `app/data/audio-manifest.js` — index of the Spain-voice audio clips
-  (248 words + 56 stories) so `speak()` can play a clip when one exists.
+  (248 words + 64 stories) so `speak()` can play a clip when one exists.
   `app/data/audio-manifest-mx.js` / `audio-manifest-mx-ext.js` are the
   Mexico-voice mirrors (core + top-2,000 extension).
 - `app/audio/` — real neural TTS clips (Piper 1.9.0, offline, no key).
-  Spain voice `es_ES-davefx-medium`: 1,152 clips (496 word clips + 656
-  story clips), ~30 MB. Mexico voice `es_MX-ald-medium` in `app/audio/mx/`:
-  5,123 clips — 496 core (same content as Spain) + 3,971 covering the
-  top 2,000 words + 656 story clips, ~103 MB. A Mexico/Spain switch in the header picks the
+  Spain voice `es_ES-davefx-medium`: 1,242 clips (496 word clips + 746
+  story clips), ~37 MB. Mexico voice `es_MX-ald-medium` in `app/audio/mx/`:
+  5,213 clips — 496 core (same content as Spain) + 3,971 covering the
+  top 2,000 words + 746 story clips, ~112 MB. A Mexico/Spain switch in the header picks the
   voice (Mexico default, persisted in localStorage); `speak()` plays a
   clip from the selected voice first, then falls back to browser speech
   synthesis. Clips are NOT inlined into the single file — the single file
@@ -451,7 +451,7 @@ no two specialists touched the same files at once.
   pronunciation Extra Practice items are filled in (tongue-twisters,
   articles, question words, Mexican/Spain regionalisms, rhymes).
 - Real audio: both voices cover the 248 curated words, the top 2,000
-  words (Mexico only) and all 56 stories. Other words use browser speech
+  words (Mexico only) and all 64 stories. Other words use browser speech
   synthesis. The single file has no clips at all (synthesis only); full
   12,000-word audio would be ~355 MB and was not generated.
 - The speaking check's live microphone grading was not verified in headless
