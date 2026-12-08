@@ -1618,6 +1618,9 @@
        and -gir writes its /x/ as j (corregir → corrijo, corrija).
      - before -a / -o, -cer writes its /s/ as z and -ger writes its /x/
        as j (coger → cojo, coja; proteger → protejo, proteja) — cycle 10.
+       -cir verbs insert the z too (conducir → conduzco, conduzca) —
+       cycle 16, except the decir family, which is genuinely
+       irregular (digo).
        Most -cer verbs insert the z before the c (conocer → conozco,
        conozca; nacer → nazco; parecer → parezco); the small -zo family
        — vencer, convencer, ejercer, torcer, cocer, mecer and their
@@ -1652,6 +1655,18 @@
           if (verb.slice(-zo[zi].length) === zo[zi]) return stem.slice(0, -1) + 'z';
         }
         return stem.slice(0, -1) + 'zc';
+      }
+      /* -cir verbs take z before -a / -o, like most -cer verbs
+         (conducir → conduzco, conduzca; traducir, producir,
+         reducir the same). Consonant + c replaces the c with z
+         (fruncir → frunzo, esparcir → esparzo), like the -zo rule
+         for -cer verbs above; vowel + c inserts z (conducir →
+         conduzco, lucir → luzco). Decir and its compounds
+         (bendecir, maldecir, predecir) are excluded: genuinely
+         irregular (digo, diga), UI-routed like hacer. */
+      if (verb.slice(-5) !== 'decir' && verb.slice(-3) === 'cir' && stem.slice(-1) === 'c') {
+        if (/[aeiouáéíóú]/.test(stem.slice(-2, -1))) return stem.slice(0, -1) + 'zc';
+        return stem.slice(0, -1) + 'z';
       }
       if (verb.slice(-3) === 'ger' && stem.slice(-1) === 'g') return stem.slice(0, -1) + 'j';
     }
@@ -1704,6 +1719,15 @@
     });
     var pretEnds = preteriteEndings(type, stem, v);
     var preterite = pretEnds.map(function (e, i) {
+      /* -ducir verbs take the j-stem preterite (conduje, condujo,
+         traduje, produje — the same pattern as decir → dije). The
+         whole table is irregular, so per-person overrides alone
+         would leave vosotros wrong (the override map has no
+         vosotros person); the DRILL_PRET_OVERRIDES entries below
+         exist so drillForm agrees for the five drill persons. */
+      if (v.slice(-5) === 'ducir') {
+        return v.slice(0, -5) + 'duj' + ['e', 'iste', 'o', 'imos', 'isteis', 'eron'][i];
+      }
       /* Drill preterite overrides first (spelling: empecé, jugué;
          -ir 3rd person: pidió, durmió). Drill person index: 0 yo,
          1 tú, 2 él/ella, 3 nosotros, 4 ellos — vosotros (i = 4 here)
@@ -2168,7 +2192,14 @@
        (Distinguir and extinguir are regular -guir verbs and need no
        entry.) */
     conseguir: { type: 'ir', changed: 'consigu' }, perseguir: { type: 'ir', changed: 'persigu' },
-    proseguir: { type: 'ir', changed: 'prosigu' }
+    proseguir: { type: 'ir', changed: 'prosigu' },
+    /* Added for the conjugator (cycle 16): torcer / cocer are o → ue
+       stem-changers (tuerzo, cuezo). The -zo spelling rule in adjStem
+       already turned their stems into torz- / coz- (torzo, cozo);
+       with the changed stems it now gives tuerzo / cuezo, and the
+       preterite stays regular (-er verbs do not raise: torció,
+       coció). */
+    torcer: { type: 'er', changed: 'tuerc' }, cocer: { type: 'er', changed: 'cuec' }
   };
   var DRILL_PRONOUNS = ['yo', 'tú', 'él / ella / usted', 'nosotros', 'ellos / ellas / ustedes'];
   var DRILL_TENSES = { present: 'present tense', preterite: 'preterite', imperfect: 'imperfect', future: 'future', conditional: 'conditional', perfect: 'present perfect', subjunctive: 'present subjunctive' };
@@ -2199,7 +2230,16 @@
     'elegir|2': 'eligió', 'elegir|4': 'eligieron',
     'regir|2': 'rigió', 'regir|4': 'rigieron',
     'colegir|2': 'coligió', 'colegir|4': 'coligieron',
-    'colgar|0': 'colgué', 'regar|0': 'regué'
+    'colgar|0': 'colgué', 'regar|0': 'regué',
+    /* Added for the conjugator (cycle 16): the -ducir preterite for
+       drillForm, matching the j-stem rule in conjugate() (conduje,
+       condujo; traduje; produje). */
+    'conducir|0': 'conduje', 'conducir|1': 'condujiste', 'conducir|2': 'condujo',
+    'conducir|3': 'condujimos', 'conducir|4': 'condujeron',
+    'traducir|0': 'traduje', 'traducir|1': 'tradujiste', 'traducir|2': 'tradujo',
+    'traducir|3': 'tradujimos', 'traducir|4': 'tradujeron',
+    'producir|0': 'produje', 'producir|1': 'produjiste', 'producir|2': 'produjo',
+    'producir|3': 'produjimos', 'producir|4': 'produjeron'
   };
   /* drillForm(verb, pi, tense) — the conjugated form for one drill
      question. pi is 0 yo, 1 tú, 2 él/ella/Ud., 3 nosotros,

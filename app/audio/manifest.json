@@ -3114,6 +3114,394 @@
         "text": "Sale de la tienda contento y con el traje en una funda.",
         "file": "stories/tailor-11.mp3"
       }
+    ],
+    "zoo": [
+      {
+        "text": "El domingo por la mañana, Ana y su hermano Luis van al zoo con su padre.",
+        "file": "stories/zoo-01.mp3"
+      },
+      {
+        "text": "En la entrada, compran las entradas y un mapa del zoo.",
+        "file": "stories/zoo-02.mp3"
+      },
+      {
+        "text": "Primero, visitan a los leones.",
+        "file": "stories/zoo-03.mp3"
+      },
+      {
+        "text": "«Los leones duermen todo el día», dice Luis.",
+        "file": "stories/zoo-04.mp3"
+      },
+      {
+        "text": "Después, ven a los monos.",
+        "file": "stories/zoo-05.mp3"
+      },
+      {
+        "text": "Los monos saltan de rama en rama y comen plátanos.",
+        "file": "stories/zoo-06.mp3"
+      },
+      {
+        "text": "Ana les hace una foto con su cámara.",
+        "file": "stories/zoo-07.mp3"
+      },
+      {
+        "text": "En la zona de los elefantes, un elefante bebe agua con la trompa.",
+        "file": "stories/zoo-08.mp3"
+      },
+      {
+        "text": "«¡Qué grande es!», dice Ana.",
+        "file": "stories/zoo-09.mp3"
+      },
+      {
+        "text": "A las doce, comen bocadillos en un banco cerca del lago.",
+        "file": "stories/zoo-10.mp3"
+      },
+      {
+        "text": "Por la tarde, ven a las jirafas y a los pingüinos.",
+        "file": "stories/zoo-11.mp3"
+      },
+      {
+        "text": "«Mañana volvemos con mamá», dice Luis antes de salir.",
+        "file": "stories/zoo-12.mp3"
+      }
+    ],
+    "barbecue": [
+      {
+        "text": "El sábado por la tarde, la familia García hace una barbacoa en el jardín.",
+        "file": "stories/barbecue-01.mp3"
+      },
+      {
+        "text": "El padre enciende el carbón y prepara la parrilla.",
+        "file": "stories/barbecue-02.mp3"
+      },
+      {
+        "text": "La madre pone la mesa con platos, vasos y servilletas.",
+        "file": "stories/barbecue-03.mp3"
+      },
+      {
+        "text": "«La carne está casi lista», dice el padre.",
+        "file": "stories/barbecue-04.mp3"
+      },
+      {
+        "text": "Los niños juegan con la pelota mientras esperan.",
+        "file": "stories/barbecue-05.mp3"
+      },
+      {
+        "text": "La abuela trae una ensalada de patatas y pan fresco.",
+        "file": "stories/barbecue-06.mp3"
+      },
+      {
+        "text": "«¿Quién quiere una hamburguesa?», pregunta el padre.",
+        "file": "stories/barbecue-07.mp3"
+      },
+      {
+        "text": "Todos levantan la mano y ríen.",
+        "file": "stories/barbecue-08.mp3"
+      },
+      {
+        "text": "Después de comer, toman helado de chocolate.",
+        "file": "stories/barbecue-09.mp3"
+      },
+      {
+        "text": "El perro duerme bajo el árbol con la barriga llena.",
+        "file": "stories/barbecue-10.mp3"
+      },
+      {
+        "text": "Al final, recogen la mesa y guardan las sillas.",
+        "file": "stories/barbecue-11.mp3"
+      },
+      {
+        "text": "«Mañana repetimos», dice la madre con una sonrisa.",
+        "file": "stories/barbecue-12.mp3"
+      }
+    ],
+    "postman": [
+      {
+        "text": "Todos los días a las nueve, el cartero llega a la calle Mayor.",
+        "file": "stories/postman-01.mp3"
+      },
+      {
+        "text": "Lleva una bolsa grande llena de cartas y paquetes.",
+        "file": "stories/postman-02.mp3"
+      },
+      {
+        "text": "Primero, deja una carta en el buzón de la casa número diez.",
+        "file": "stories/postman-03.mp3"
+      },
+      {
+        "text": "La vecina abre la puerta y le da las gracias.",
+        "file": "stories/postman-04.mp3"
+      },
+      {
+        "text": "«Tienes un paquete grande hoy», dice el cartero.",
+        "file": "stories/postman-05.mp3"
+      },
+      {
+        "text": "El cartero sonríe y sigue su camino.",
+        "file": "stories/postman-06.mp3"
+      },
+      {
+        "text": "En la casa número doce, un perro ladra detrás de la puerta.",
+        "file": "stories/postman-07.mp3"
+      },
+      {
+        "text": "El cartero deja el paquete en el portal y toca el timbre.",
+        "file": "stories/postman-08.mp3"
+      },
+      {
+        "text": "A las once, termina su ruta y vuelve a la oficina.",
+        "file": "stories/postman-09.mp3"
+      },
+      {
+        "text": "Allí, ordena las cartas para mañana.",
+        "file": "stories/postman-10.mp3"
+      },
+      {
+        "text": "«Mañana hay más trabajo», dice el cartero a su compañero.",
+        "file": "stories/postman-11.mp3"
+      }
+    ],
+    "moving": [
+      {
+        "text": "El sábado, Marta y su familia hacen una mudanza.",
+        "file": "stories/moving-01.mp3"
+      },
+      {
+        "text": "Por la mañana, guardan los libros en cajas de cartón.",
+        "file": "stories/moving-02.mp3"
+      },
+      {
+        "text": "El padre desmonta la mesa y la cama con cuidado.",
+        "file": "stories/moving-03.mp3"
+      },
+      {
+        "text": "Marta envuelve los platos en papel de periódico.",
+        "file": "stories/moving-04.mp3"
+      },
+      {
+        "text": "«Esta caja pesa mucho», dice Marta a su hermano.",
+        "file": "stories/moving-05.mp3"
+      },
+      {
+        "text": "A las doce, llega el camión de la mudanza.",
+        "file": "stories/moving-06.mp3"
+      },
+      {
+        "text": "Dos trabajadores suben las cajas y los muebles al camión.",
+        "file": "stories/moving-07.mp3"
+      },
+      {
+        "text": "La familia cierra la puerta de la casa vieja por última vez.",
+        "file": "stories/moving-08.mp3"
+      },
+      {
+        "text": "En la casa nueva, descargan todo y abren las cajas.",
+        "file": "stories/moving-09.mp3"
+      },
+      {
+        "text": "Marta pone su cama junto a la ventana.",
+        "file": "stories/moving-10.mp3"
+      },
+      {
+        "text": "«Estará todo en su sitio antes de cenar», dice su madre.",
+        "file": "stories/moving-11.mp3"
+      },
+      {
+        "text": "Por la noche, duermen en su casa nueva por primera vez.",
+        "file": "stories/moving-12.mp3"
+      }
+    ],
+    "exam": [
+      {
+        "text": "El lunes a las ocho, Lucía tiene un examen de historia.",
+        "file": "stories/exam-01.mp3"
+      },
+      {
+        "text": "Estudia toda la semana y repasa sus apuntes cada noche.",
+        "file": "stories/exam-02.mp3"
+      },
+      {
+        "text": "Por la mañana, desayuna una tostada y bebe un café.",
+        "file": "stories/exam-03.mp3"
+      },
+      {
+        "text": "En la universidad, busca su aula y se sienta en la primera fila.",
+        "file": "stories/exam-04.mp3"
+      },
+      {
+        "text": "El profesor reparte los exámenes y dice: «Tenéis una hora».",
+        "file": "stories/exam-05.mp3"
+      },
+      {
+        "text": "Lucía lee las preguntas con calma y escribe sus respuestas.",
+        "file": "stories/exam-06.mp3"
+      },
+      {
+        "text": "Una pregunta es difícil y piensa mucho antes de contestar.",
+        "file": "stories/exam-07.mp3"
+      },
+      {
+        "text": "Cuando termina, revisa todo dos veces.",
+        "file": "stories/exam-08.mp3"
+      },
+      {
+        "text": "«Ya está», dice Lucía y entrega el examen.",
+        "file": "stories/exam-09.mp3"
+      },
+      {
+        "text": "Al salir, sus amigos le preguntan: «¿Qué tal?».",
+        "file": "stories/exam-10.mp3"
+      },
+      {
+        "text": "«Creo que bien», responde Lucía con una sonrisa.",
+        "file": "stories/exam-11.mp3"
+      }
+    ],
+    "interview": [
+      {
+        "text": "El miércoles, Carlos tiene una entrevista de trabajo en una empresa de Madrid.",
+        "file": "stories/interview-01.mp3"
+      },
+      {
+        "text": "Se levanta temprano y se pone su mejor traje.",
+        "file": "stories/interview-02.mp3"
+      },
+      {
+        "text": "Antes de salir, repasa su currículum y prepara sus preguntas.",
+        "file": "stories/interview-03.mp3"
+      },
+      {
+        "text": "Llega a la oficina diez minutos antes de la hora.",
+        "file": "stories/interview-04.mp3"
+      },
+      {
+        "text": "La recepcionista le ofrece un café y le dice que espere.",
+        "file": "stories/interview-05.mp3"
+      },
+      {
+        "text": "«Buenos días, señor López», dice la directora.",
+        "file": "stories/interview-06.mp3"
+      },
+      {
+        "text": "Carlos le da la mano y se sienta en una silla.",
+        "file": "stories/interview-07.mp3"
+      },
+      {
+        "text": "La directora le pregunta por su experiencia y sus estudios.",
+        "file": "stories/interview-08.mp3"
+      },
+      {
+        "text": "Carlos habla de su trabajo anterior con calma y seguridad.",
+        "file": "stories/interview-09.mp3"
+      },
+      {
+        "text": "«¿Por qué quieres trabajar con nosotros?», pregunta la directora.",
+        "file": "stories/interview-10.mp3"
+      },
+      {
+        "text": "«Porque me gusta vuestro proyecto», responde Carlos.",
+        "file": "stories/interview-11.mp3"
+      },
+      {
+        "text": "Al final, la directora sonríe: «Te llamamos la próxima semana».",
+        "file": "stories/interview-12.mp3"
+      }
+    ],
+    "running": [
+      {
+        "text": "El domingo por la mañana, Marta sale a correr al parque.",
+        "file": "stories/running-01.mp3"
+      },
+      {
+        "text": "Se pone las zapatillas y una camiseta cómoda.",
+        "file": "stories/running-02.mp3"
+      },
+      {
+        "text": "Corre por el camino de tierra junto al lago.",
+        "file": "stories/running-03.mp3"
+      },
+      {
+        "text": "Después de diez minutos, respira hondo y sigue corriendo.",
+        "file": "stories/running-04.mp3"
+      },
+      {
+        "text": "Un perro corre a su lado y mueve la cola.",
+        "file": "stories/running-05.mp3"
+      },
+      {
+        "text": "«¡Vamos, Marta!», grita su amigo desde un banco.",
+        "file": "stories/running-06.mp3"
+      },
+      {
+        "text": "Marta sonríe y corre más rápido.",
+        "file": "stories/running-07.mp3"
+      },
+      {
+        "text": "Al final del camino, para y bebe agua de su botella.",
+        "file": "stories/running-08.mp3"
+      },
+      {
+        "text": "«He corrido cinco kilómetros», dice Marta contenta.",
+        "file": "stories/running-09.mp3"
+      },
+      {
+        "text": "Se estira un poco y camina despacio hacia casa.",
+        "file": "stories/running-10.mp3"
+      },
+      {
+        "text": "«Mañana corro otra vez», dice Marta antes de ducharse.",
+        "file": "stories/running-11.mp3"
+      }
+    ],
+    "carnival": [
+      {
+        "text": "En febrero, el pueblo celebra el carnaval con música y colores.",
+        "file": "stories/carnival-01.mp3"
+      },
+      {
+        "text": "Por la mañana, los niños se disfrazan de piratas y princesas.",
+        "file": "stories/carnival-02.mp3"
+      },
+      {
+        "text": "La banda toca en la plaza y la gente baila.",
+        "file": "stories/carnival-03.mp3"
+      },
+      {
+        "text": "Marta se pone un vestido rojo y una máscara dorada.",
+        "file": "stories/carnival-04.mp3"
+      },
+      {
+        "text": "«¡Qué bonito es tu disfraz!», dice su amiga.",
+        "file": "stories/carnival-05.mp3"
+      },
+      {
+        "text": "A las doce, empieza el desfile por la calle principal.",
+        "file": "stories/carnival-06.mp3"
+      },
+      {
+        "text": "Los gigantes caminan despacio y los niños les tiran confeti.",
+        "file": "stories/carnival-07.mp3"
+      },
+      {
+        "text": "Después, todos comen churros con chocolate en la plaza.",
+        "file": "stories/carnival-08.mp3"
+      },
+      {
+        "text": "Por la tarde, hay un concurso de disfraces en el ayuntamiento.",
+        "file": "stories/carnival-09.mp3"
+      },
+      {
+        "text": "El jurado elige el mejor disfraz y da un premio.",
+        "file": "stories/carnival-10.mp3"
+      },
+      {
+        "text": "«El año que viene me disfrazo de león», dice Marta.",
+        "file": "stories/carnival-11.mp3"
+      },
+      {
+        "text": "Por la noche, el pueblo baila hasta las tantas con la banda.",
+        "file": "stories/carnival-12.mp3"
+      }
     ]
   },
   "words": {
