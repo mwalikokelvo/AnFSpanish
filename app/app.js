@@ -2142,6 +2142,15 @@
     despertar: { type: 'ar', changed: 'despiert' }, acostar: { type: 'ar', changed: 'acuest' },
     asentir: { type: 'ir', changed: 'asient' }, corregir: { type: 'ir', changed: 'corrig' },
     despedir: { type: 'ir', changed: 'despid' },
+    /* Added for the conjugator (cycle 13, PR #4 reviewer follow-up):
+       the other e → i -gir verbs. Without these the head gave elejo /
+       rejo / colejo (present yo), eleja (subjunctive), elegió
+       (preterite 3rd) and elegiendo (gerund). The changed stem keeps
+       its g (elig, like corregir → corrig): adjStem turns it into j
+       before o/a (elijo, elija, elijamos) and it stays g before e/i
+       (eliges) and in the preterite (eligió). */
+    elegir: { type: 'ir', changed: 'elig' }, regir: { type: 'ir', changed: 'rig' },
+    colegir: { type: 'ir', changed: 'colig' },
     /* Added for the conjugator (cycle 10): comenzar / volcar / trocar
        were missing here, so the conjugator showed comenzo / volco /
        troco and subjunctive comence. The preterite yo was already right
@@ -2185,6 +2194,11 @@
     'asentir|2': 'asintió', 'asentir|4': 'asintieron',
     'corregir|2': 'corrigió', 'corregir|4': 'corrigieron',
     'despedir|2': 'despidió', 'despedir|4': 'despidieron',
+    /* Added for the conjugator (cycle 13): the same -ir 3rd-person
+       rule for elegir / regir / colegir (eligió, rigió, coligió). */
+    'elegir|2': 'eligió', 'elegir|4': 'eligieron',
+    'regir|2': 'rigió', 'regir|4': 'rigieron',
+    'colegir|2': 'coligió', 'colegir|4': 'coligieron',
     'colgar|0': 'colgué', 'regar|0': 'regué'
   };
   /* drillForm(verb, pi, tense) — the conjugated form for one drill
@@ -2230,7 +2244,12 @@
       var type0 = sc ? sc.type : (v0.slice(-2) === 'ar' ? 'ar' : (v0.slice(-2) === 'er' ? 'er' : 'ir'));
       var stem0 = v0.slice(0, -2);
       if (sc && pi !== 3) stem0 = sc.changed;
-      return stem0 + ENDINGS[type0].present[idx];
+      /* The present path applies adjStem too (cycle 13, PR #4 reviewer
+         follow-up): without it the drill answered venco / cogo /
+         conoco / protego / dirigo / ejerco / consiguo while the
+         conjugator now says venzo / cojo / conozco / protejo / dirijo /
+         ejerzo / consigo. Same pattern as the conjugator's present. */
+      return adjStem(stem0, ENDINGS[type0].present[idx], v0) + ENDINGS[type0].present[idx];
     }
     var it = IRREG_TENSES[verb];
     if (it) {
