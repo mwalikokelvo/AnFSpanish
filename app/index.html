@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>AnF Spanish — Spanish–English Dictionary</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+ <div class="topbar-inner">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">C</span>
+    <div>
+      <h1>AnF Spanish</h1>
+      <p class="tagline">Spanish–English dictionary &amp; translator. No ads, no paywall.</p>
+    </div>
+  </div>
+  <div class="voice-switch" role="group" aria-label="Voice">
+    <span class="voice-label">Voice · <span id="voice-current">Mexico</span></span>
+    <button id="voice-mx" class="voice-btn active" type="button">Mexico</button>
+    <button id="voice-es" class="voice-btn" type="button">Spain</button>
+  </div>
+ </div>
+</header>
+
+<main id="main">
+  <!-- ============ EXPLORE ============ -->
+  <section id="view-explore" class="view active">
+    <div class="card today" id="today-card">
+      <p class="kicker">Today · 10-minute loop</p>
+      <h3 id="today-story-title">…</h3>
+      <p id="today-iplus" class="muted small">…</p>
+      <p id="today-streaks" class="gloss small">…</p>
+      <div id="today-steps"></div>
+      <p class="muted small">Minutes 1–3 read &amp; listen · 4–6 shadow &amp; recall · 7–10 write in Spanish. Every step counts — there is no failing here, only Not Yet.</p>
+    </div>
+
+    <div class="search-wrap">
+      <input id="search-input" type="search" placeholder="Search Spanish or English…" autocomplete="off"
+        aria-label="Search Spanish or English">
+      <button id="search-go" class="btn primary" type="button">Translate</button>
+      <div id="suggestions" class="suggestions" hidden></div>
+    </div>
+
+    <div id="result" class="result" hidden></div>
+    <div id="result-empty" class="card muted">
+      <p>Type a word above — Spanish or English — and tap <strong>Translate</strong>.</p>
+      <p>Try <button class="linklike" data-try="hola">hola</button>, <button class="linklike" data-try="gracias">gracias</button>, <button class="linklike" data-try="house">house</button> or <button class="linklike" data-try="hablar">hablar</button>.</p>
+    </div>
+
+    <div class="card-row">
+      <div class="card wotd">
+        <p class="kicker">Word of the day</p>
+        <h2 id="wotd-word">…</h2>
+        <p id="wotd-gloss" class="gloss">…</p>
+        <p id="wotd-date" class="muted small"></p>
+        <button id="wotd-listen" class="btn small" type="button">Listen</button>
+        <button class="btn small" type="button" data-goto="wotd">Past words</button>
+      </div>
+      <div class="card">
+        <p class="kicker">Random word</p>
+        <p>Roll the dice and learn a new word now.</p>
+        <button id="random-word" class="btn" type="button">Get a word</button>
+        <p id="random-out" class="gloss"></p>
+      </div>
+    </div>
+
+    <h2 class="section-title">Top picks</h2>
+    <div class="card-row">
+      <div class="card pick">
+        <p class="kicker">Puzzle of the day</p>
+        <h3>Translate to solve</h3>
+        <p>Five quick questions, fresh every day.</p>
+        <button class="btn" type="button" data-goto="puzzle">Play today’s puzzle</button>
+      </div>
+      <div class="card pick">
+        <p class="kicker">Games</p>
+        <h3>Crossword</h3>
+        <p>A small crossword built from the dictionary, fresh every day.</p>
+        <button class="btn" type="button" data-goto="games">Play the crossword</button>
+      </div>
+      <div class="card pick">
+        <p class="kicker">Speak</p>
+        <h3>Survival scripts</h3>
+        <p>Real conversations, line by line — café, market, directions.</p>
+        <button class="btn" type="button" data-goto="speak">Open the scripts</button>
+      </div>
+      <div class="card pick">
+        <p class="kicker">Vocabulary</p>
+        <h3>Beginner</h3>
+        <p id="vocab-count">… words</p>
+        <button class="btn" type="button" data-goto="vocab">Open the list</button>
+      </div>
+    </div>
+
+    <div id="puzzle" class="card" hidden>
+      <p class="kicker">Puzzle of the day</p>
+      <h3>Translate to solve</h3>
+      <div id="puzzle-body"></div>
+    </div>
+  </section>
+
+  <!-- ============ STORIES ============ -->
+  <section id="view-stories" class="view">
+    <h2 class="section-title">Stories</h2>
+    <p class="muted">Short stories in everyday Spanish. Tap any word to take it apart — its root, its tense, and one pattern note — without leaving the page.</p>
+    <div id="story-list"></div>
+    <div id="story-reader" class="card" hidden>
+      <button class="btn small back" type="button" id="story-back">← All stories</button>
+      <p class="kicker" id="story-level"></p>
+      <h3 id="story-title"></h3>
+      <p id="story-en" class="muted" hidden></p>
+      <p id="story-text" class="story-text"></p>
+      <div class="drill-field">
+        <button id="story-listen" class="btn small" type="button">Listen to the story</button>
+        <button id="story-translate" class="btn small" type="button">Show English</button>
+      </div>
+      <h4>Key sentences — shadow these out loud</h4>
+      <div id="story-sentences"></div>
+    </div>
+  </section>
+
+  <!-- ============ REVIEW ============ -->
+  <section id="view-review" class="view">
+    <h2 class="section-title">Review</h2>
+    <p class="muted">Spaced repetition, the way your memory actually works. Words come back just before you would forget them. There are no wrong answers — only <strong>New</strong>, <strong>Not Yet</strong> and <strong>Solid</strong>.</p>
+    <div class="card">
+      <p class="kicker">Your words</p>
+      <p id="review-stats" class="gloss">…</p>
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-review-mode="cards" type="button">Flashcards</button>
+        <button class="tab" data-review-mode="recall" type="button">Recall drill</button>
+        <button class="tab" data-review-mode="cloze" type="button">Cloze recall</button>
+        <button class="tab" data-review-mode="chain" type="button">Chain</button>
+      </div>
+      <div id="review-body"></div>
+    </div>
+    <div class="card">
+      <h3>Memory hooks</h3>
+      <p class="muted small">A vivid, even silly picture makes a word stick. Example: <em>el pato</em> (duck) — picture a duck wearing a giant <strong>pot</strong> on its head. Tap any word in a story or in your vocabulary list to write your own hook for it.</p>
+    </div>
+  </section>
+
+  <!-- ============ SELF-TALK ============ -->
+  <section id="view-selftalk" class="view">
+    <h2 class="section-title">Self-Talk Studio</h2>
+    <p class="muted">Talk to yourself in Spanish — a little every day, and your inner voice starts to switch languages. There are no wrong answers here, only sentences that are Not Yet fluent.</p>
+    <div class="card">
+      <p class="kicker" id="selftalk-when">Today’s prompt</p>
+      <h3 id="selftalk-prompt">…</h3>
+      <p id="selftalk-prompt-en" class="muted small">…</p>
+      <p class="muted small">A native speaker might say:</p>
+      <p id="selftalk-model" class="gloss">…</p>
+      <button id="selftalk-listen" class="btn small" type="button">Listen to the model</button>
+      <button id="selftalk-next" class="btn small" type="button">Another prompt</button>
+    </div>
+    <div class="card">
+      <h3>Your answer</h3>
+      <textarea id="selftalk-input" rows="3" placeholder="Write your answer in Spanish…" aria-label="Your answer in Spanish"></textarea>
+      <div class="drill-field">
+        <button id="selftalk-mic" class="btn" type="button">Speak instead</button>
+        <button id="selftalk-save" class="btn primary" type="button">Save my entry</button>
+      </div>
+      <p id="selftalk-mic-note" class="muted small"></p>
+      <p id="selftalk-saved-note" class="gloss" hidden>Saved — well done.</p>
+    </div>
+    <div class="card">
+      <h3>Record yourself — 60 seconds</h3>
+      <p class="muted small">Talk for up to a minute about the prompt above, then listen back once for <em>one</em> thing to fix. Recordings stay on this device and are never uploaded.</p>
+      <div class="drill-field">
+        <button id="selftalk-rec" class="btn primary" type="button">Start recording</button>
+        <span id="selftalk-rec-clock" class="timer">1:00</span>
+      </div>
+      <audio id="selftalk-rec-play" controls hidden></audio>
+      <p id="selftalk-rec-note" class="muted small"></p>
+    </div>
+    <div class="card">
+      <h3>Gap log — 3 things I could not say</h3>
+      <p class="muted small">After every conversation, note what you wanted to say and could not. Those are tomorrow's words — add them to Review and they become your most personal deck.</p>
+      <div id="gap-log"></div>
+      <button id="gap-save" class="btn primary" type="button">Save my gap log</button>
+      <p id="gap-note" class="muted small"></p>
+    </div>
+    <div class="card">
+      <h3>Your entries</h3>
+      <div id="selftalk-entries"></div>
+    </div>
+  </section>
+
+  <!-- ============ LEARN ============ -->
+  <section id="view-learn" class="view">
+    <h2 class="section-title">Learn</h2>
+    <p class="muted">A path of 48 levels. Short lessons, written for this app. Your progress is saved on this device only.</p>
+    <div id="levels" class="roadmap"></div>
+    <div class="card" id="level1-card">
+      <p class="kicker"><span id="level-card-kicker">Level 1</span> · <span id="lesson-progress-label">0/3 lessons</span></p>
+      <h3 id="level-card-title">Introduce Yourself</h3>
+      <div class="progress"><div id="lesson-progress-bar" class="progress-fill" style="width:0%"></div></div>
+      <div id="lessons"></div>
+    </div>
+  </section>
+
+  <!-- ============ VOCABULARY ============ -->
+  <section id="view-vocab" class="view">
+    <h2 class="section-title">Vocabulary</h2>
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-list="beginner" type="button">Beginner</button>
+      <button class="tab" data-list="intermediate" type="button">Intermediate</button>
+      <button class="tab" data-list="advanced" type="button">Advanced</button>
+    </div>
+    <p class="muted small"><span id="vocab-learned">0</span> learned in this list · tap a word to see it · tap ✓ to mark it learned.</p>
+    <div class="vocab-tools">
+      <input id="vocab-filter" type="search" placeholder="Filter this list…" aria-label="Filter this list">
+      <button id="vocab-quiz" class="btn" type="button">Quiz me (10)</button>
+    </div>
+    <div id="vocab-quiz-box" class="card" hidden></div>
+    <ul id="vocab-list" class="word-list"></ul>
+
+    <h2 class="section-title">Themed lists</h2>
+    <p class="muted small">Words grouped by topic, taken from the dictionary. Each list has its own quiz.</p>
+    <div id="themed-lists"></div>
+  </section>
+
+  <!-- ============ GRAMMAR ============ -->
+  <section id="view-grammar" class="view">
+    <h2 class="section-title">Grammar</h2>
+    <div class="card">
+      <h3>Verb conjugator</h3>
+      <p class="muted small">Regular -ar, -er and -ir verbs, plus the present tense of the 16 most common irregular verbs.</p>
+      <div class="conj-row">
+        <input id="conj-input" type="text" placeholder="e.g. hablar, comer, vivir" aria-label="Verb to conjugate">
+        <button id="conj-go" class="btn primary" type="button">Conjugate</button>
+      </div>
+      <div id="conj-out"></div>
+    </div>
+    <div id="grammar-groups"></div>
+  </section>
+
+  <!-- ============ MORE ============ -->
+  <section id="view-more" class="view">
+    <h2 class="section-title">More</h2>
+    <div class="card menu">
+      <button class="menu-item" type="button" data-goto="speak"><span><strong>Speak — scripts &amp; role-play</strong><br><span class="muted small">Survival dialogues and conversation simulations</span></span><span aria-hidden="true">›</span></button>
+      <button class="menu-item" type="button" data-goto="shadow"><span><strong>Shadowing</strong><br><span class="muted small">Speak along with the stories, line by line</span></span><span aria-hidden="true">›</span></button>
+      <button class="menu-item" type="button" data-goto="think"><span><strong>Thinking lessons</strong><br><span class="muted small">Pause, work it out aloud, then check — no memorising</span></span><span aria-hidden="true">›</span></button>
+      <button class="menu-item" type="button" data-goto="freq"><span><strong>Frequency deck</strong><br><span class="muted small">The top 1,000 words, in sentences, in order</span></span><span aria-hidden="true">›</span></button>
+      <button class="menu-item" type="button" data-goto="street"><span><strong>Street Spanish</strong><br><span class="muted small">Fillers, greetings, reductions, slang — Mexico first</span></span><span aria-hidden="true">›</span></button>
+      <button class="menu-item" type="button" data-goto="drill"><span><strong>Conjugation Drill</strong><br><span class="muted small">Present, preterite, imperfect &amp; future — fill in the blank</span></span><span aria-hidden="true">›</span></button>
+      <button class="menu-item" type="button" data-goto="pronun"><span><strong>Pronunciation</strong><br><span class="muted small">Letter sounds, tricky pairs, stress and rhythm</span></span><span aria-hidden="true">›</span></button>
+      <button class="menu-item" type="button" data-goto="wotd"><span><strong>Word of the Day</strong><br><span class="muted small">Today’s word and the archive</span></span><span aria-hidden="true">›</span></button>
+      <button class="menu-item" type="button" data-goto="games"><span><strong>Games</strong><br><span class="muted small">Crossword and the daily puzzle</span></span><span aria-hidden="true">›</span></button>
+    </div>
+    <div class="card">
+      <h3>About AnF Spanish</h3>
+      <p>A small, ad-free Spanish–English dictionary and translator. It works offline for dictionary words, using data stored on this device. No account, no tracking, no ads, no premium tier. Search any Spanish word — including conjugated forms like <em>hablo</em> or <em>fuimos</em> — and it finds the base word.</p>
+    </div>
+    <div class="card">
+      <h3>Where the words come from</h3>
+      <p>Dictionary data: <strong>Wiktionary (Spanish)</strong>, via Kaikki.org machine-readable extracts — English definitions and parts of speech, licensed <strong>CC BY-SA 4.0</strong> (Wiktionary contributors) — kaikki.org. Example sentences come from <strong>Tatoeba</strong> Spanish–English pairs, licensed <strong>CC BY 2.0 FR</strong> — tatoeba.org. <strong>FreeDict Spanish–English</strong> (spa-eng, GPL-2+) fills gaps where Wiktionary has no entry. A short curated core list of common words was written for this app and takes precedence where it overlaps. The full dictionary covers about 102,000 Spanish headwords; the single-file version carries the 12,000 most frequent words plus the core list, drill verbs, and story words.</p>
+      <p>Online translation for words outside the dictionary uses the free <strong>MyMemory</strong> API (no key, rate-limited) and is clearly labelled when it appears.</p>
+      <p>Listen buttons play real recorded audio where a clip exists for that word or sentence, and fall back to your browser’s built-in speech otherwise.</p>
+    </div>
+    <div class="card">
+      <h3>What’s missing (so far)</h3>
+      <p>Full irregular verb tables for tenses beyond the present, voice and camera search, and example sentences for the rarest words. The single-file version covers the 12,000 most frequent words — the full dictionary (about 102,000 words) lives in the multi-file version of the app.</p>
+    </div>
+  </section>
+
+  <!-- ============ CONJUGATION DRILL ============ -->
+  <section id="view-drill" class="view">
+    <button class="btn small back" type="button" data-goto="more">← More</button>
+    <h2 class="section-title">Conjugation Drill</h2>
+    <div id="drill-setup" class="card">
+      <p class="kicker">Preferences</p>
+      <div class="drill-field">
+        <p class="drill-label">Tenses</p>
+        <label class="check"><input type="checkbox" class="drill-tense" value="present" checked> Present</label>
+        <label class="check"><input type="checkbox" class="drill-tense" value="preterite"> Preterite</label>
+        <label class="check"><input type="checkbox" class="drill-tense" value="imperfect"> Imperfect</label>
+        <label class="check"><input type="checkbox" class="drill-tense" value="future"> Future</label>
+      </div>
+      <div class="drill-field">
+        <p class="drill-label">Categories</p>
+        <label class="check"><input type="checkbox" class="drill-cat" value="ar" checked> Regular AR</label>
+        <label class="check"><input type="checkbox" class="drill-cat" value="er" checked> Regular ER</label>
+        <label class="check"><input type="checkbox" class="drill-cat" value="ir" checked> Regular IR</label>
+        <label class="check"><input type="checkbox" class="drill-cat" value="stem" checked> Stem-changing</label>
+        <label class="check"><input type="checkbox" class="drill-cat" value="irreg" checked> Irregular</label>
+      </div>
+      <div class="drill-field">
+        <p class="drill-label">Pronouns</p>
+        <label class="check"><input type="checkbox" class="drill-pro" value="0" checked> yo</label>
+        <label class="check"><input type="checkbox" class="drill-pro" value="1" checked> tú</label>
+        <label class="check"><input type="checkbox" class="drill-pro" value="2" checked> él / ella / usted</label>
+        <label class="check"><input type="checkbox" class="drill-pro" value="3" checked> nosotros</label>
+        <label class="check"><input type="checkbox" class="drill-pro" value="4" checked> ellos / ellas / ustedes</label>
+      </div>
+      <div class="drill-field">
+        <p class="drill-label">Verbs</p>
+        <label class="check"><input type="checkbox" checked disabled> Most common verbs</label>
+      </div>
+      <div class="drill-field">
+        <p class="drill-label">Length</p>
+        <select id="drill-length" aria-label="Number of questions">
+          <option value="5">5 questions</option>
+          <option value="10" selected>10 questions</option>
+          <option value="15">15 questions</option>
+          <option value="20">20 questions</option>
+        </select>
+      </div>
+      <button id="drill-start" class="btn primary" type="button">Start Drill</button>
+    </div>
+    <div id="drill-run" class="card" hidden></div>
+  </section>
+
+  <!-- ============ PRONUNCIATION ============ -->
+  <section id="view-pronun" class="view">
+    <button class="btn small back" type="button" data-goto="more">← More</button>
+    <h2 class="section-title">Perfect Your Spanish Pronunciation</h2>
+    <div id="pronun-home"></div>
+    <div id="pronun-detail" hidden></div>
+  </section>
+
+  <!-- ============ WORD OF THE DAY ============ -->
+  <section id="view-wotd" class="view">
+    <button class="btn small back" type="button" data-goto="more">← More</button>
+    <h2 class="section-title">Word of the Day</h2>
+    <div class="card wotd">
+      <p class="kicker">Today</p>
+      <h2 id="wotd2-word">…</h2>
+      <p id="wotd2-gloss" class="gloss">…</p>
+      <p id="wotd2-date" class="muted small"></p>
+      <button id="wotd2-listen" class="btn small" type="button">Listen</button>
+    </div>
+    <h3 class="section-title">Archive</h3>
+    <p class="muted small">Past words, picked from the same dictionary — one per day.</p>
+    <ul id="wotd-archive" class="word-list"></ul>
+  </section>
+
+  <!-- ============ GAMES ============ -->
+  <section id="view-games" class="view">
+    <button class="btn small back" type="button" data-goto="more">← More</button>
+    <h2 class="section-title">Games</h2>
+    <div class="card">
+      <p class="kicker">Crossword · Puzzle of the day</p>
+      <h3>Crossword</h3>
+      <p class="muted small">Tap a square, type the letters. Clues are the English meanings. A fresh grid every day.</p>
+      <div id="crossword-wrap"></div>
+      <div id="crossword-clues"></div>
+      <div class="drill-field">
+        <button id="crossword-check" class="btn primary" type="button">Check answers</button>
+        <button id="crossword-reveal" class="btn" type="button">Reveal</button>
+        <button id="crossword-new" class="btn" type="button">New grid</button>
+      </div>
+      <p id="crossword-score" class="gloss"></p>
+    </div>
+    <div class="card">
+      <p class="kicker">Puzzle of the day</p>
+      <h3>Translate to solve</h3>
+      <p>Five multiple-choice questions, fresh every day.</p>
+      <button class="btn" type="button" data-goto="puzzle">Play today’s puzzle</button>
+    </div>
+  </section>
+
+  <!-- ============ SPEAK: scripts & role-play ============ -->
+  <section id="view-speak" class="view">
+    <button class="btn small back" type="button" data-goto="more">← More</button>
+    <h2 class="section-title">Speak from day one</h2>
+    <p class="muted">Real conversations, not word lists. Learn the script, say your lines out loud, then play the scene with the app as your partner.</p>
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-speak-mode="scripts" type="button">Survival scripts</button>
+      <button class="tab" data-speak-mode="roleplay" type="button">Role-play</button>
+    </div>
+    <div id="speak-body"></div>
+  </section>
+
+  <!-- ============ SHADOWING ============ -->
+  <section id="view-shadow" class="view">
+    <button class="btn small back" type="button" data-goto="more">← More</button>
+    <h2 class="section-title">Shadowing</h2>
+    <p class="muted">Listen to a line and speak along with it, half a second behind, copying the rhythm and stress — like an echo. 10–20 minutes a day. Pick a clip, listen once, then shadow it five times. Record yourself and compare.</p>
+    <div class="card">
+      <p class="kicker">Speed</p>
+      <div class="drill-field">
+        <label class="check"><input type="radio" name="shadow-speed" value="0.75"> 0.75× slow</label>
+        <label class="check"><input type="radio" name="shadow-speed" value="1" checked> 1× normal</label>
+      </div>
+      <label class="check"><input type="checkbox" id="shadow-loop"> Loop this clip</label>
+    </div>
+    <div id="shadow-list"></div>
+    <div id="shadow-player" class="card" hidden></div>
+  </section>
+
+  <!-- ============ THINKING LESSONS ============ -->
+  <section id="view-think" class="view">
+    <button class="btn small back" type="button" data-goto="more">← More</button>
+    <h2 class="section-title">Thinking lessons</h2>
+    <p class="muted">The Language Transfer way: hear a prompt, pause, build the answer in your head and say it aloud — then check. No memorising, no writing, no tables. Getting it wrong is fine, as long as you can work out why.</p>
+    <div id="think-list"></div>
+    <div id="think-lesson" class="card" hidden></div>
+  </section>
+
+  <!-- ============ FREQUENCY DECK ============ -->
+  <section id="view-freq" class="view">
+    <button class="btn small back" type="button" data-goto="more">← More</button>
+    <h2 class="section-title">Frequency deck</h2>
+    <p class="muted">The top 1,000 Spanish words, in order of how often they are actually used — each one inside a real sentence. The first 100 cover about half of everyday speech. Learn them in sentences, not as a list.</p>
+    <p class="muted small"><span id="freq-progress">…</span></p>
+    <div id="freq-body"></div>
+  </section>
+
+  <!-- ============ STREET SPANISH ============ -->
+  <section id="view-street" class="view">
+    <button class="btn small back" type="button" data-goto="more">← More</button>
+    <h2 class="section-title">Street Spanish</h2>
+    <p class="muted">How natives actually talk — the fillers, the shortened words, the slang. Learn one region as your home base (Mexico here) and recognise the rest. The swearing pack is recognition only.</p>
+    <div id="street-list"></div>
+    <div id="street-detail" class="card" hidden></div>
+  </section>
+</main>
+
+<nav class="bottomnav" aria-label="Sections">
+  <button class="navbtn active" data-view="explore" type="button"><span>Explore</span></button>
+  <button class="navbtn" data-view="stories" type="button"><span>Stories</span></button>
+  <button class="navbtn" data-view="review" type="button"><span>Review</span></button>
+  <button class="navbtn" data-view="selftalk" type="button" aria-label="Self-Talk"><span>Talk</span></button>
+  <button class="navbtn" data-view="learn" type="button"><span>Learn</span></button>
+  <button class="navbtn" data-view="vocab" type="button"><span>Words</span></button>
+  <button class="navbtn" data-view="grammar" type="button"><span>Grammar</span></button>
+  <button class="navbtn" data-view="more" type="button"><span>More</span></button>
+</nav>
+
+<div id="sheet" class="sheet" hidden>
+  <div class="sheet-inner">
+    <button id="sheet-close" class="btn small" type="button">Close ✕</button>
+    <div id="sheet-body"></div>
+  </div>
+</div>
+
+<script src="data/v3-content.js"></script>
+<script src="data/irregular-tenses.js"></script>
+<script src="data/grammar-lessons-1.js"></script>
+<script src="data/grammar-lessons-2.js"></script>
+<script src="data/grammar-lessons-3.js"></script>
+<script src="data/audio-manifest.js"></script>
+<script src="data/audio-manifest-mx.js"></script>
+<script src="data/audio-manifest-mx-ext.js"></script>
+<script src="data/v6-content.js"></script>
+<script src="data/learn-levels.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

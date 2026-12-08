@@ -1,0 +1,3844 @@
+/* AnF Spanish — Spanish–English dictionary app. Original code.
+   Dictionary data: FreeDict spa-eng (GPL-2+) + curated core list.
+   No ads, no tracking, no account. */
+(function () {
+  'use strict';
+
+  var DATA_URL = 'data/dictionary.json';
+  var state = { entries: [], entryNorms: [], byEs: {}, reverse: {}, wordlists: {}, examples: {}, inflected: {}, loaded: false };
+
+  /* ---------- helpers ---------- */
+  /* norm() strips accents for search tolerance, but it must NOT strip ñ:
+     ñ is a different letter from n in Spanish — una (a/one) is not uña
+     (fingernail), and año (year) is not ano. The ñ is protected with a
+     placeholder before NFD decomposition and restored after. */
+  function norm(s) {
+    return (s || '').toLowerCase()
+      .replace(/ñ/g, '\uE000')
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/\uE000/g, 'ñ').replace(/\s+/g, ' ').trim();
+  }
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = text;
+    return n;
+  }
+  function daySeed(str) {
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function todayKey() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  /* ---------- v5/v6: real audio + voice switch (Mexico / Spain) ---------- */
+  /* Manifests come from data/audio-manifest*.js (multi-file app only).
+     The single-file build drops those scripts, so every manifest is null
+     there and every listen button falls back to speech synthesis, with the
+     switch only choosing the synthesis language hint (es-MX vs es-ES).
+     Default voice is Mexico: the app's street content uses Mexico as its
+     home base. Choice persists in localStorage as 'anf-spanish-voice'. */
+  var AUDIO_ES = (typeof ANF_AUDIO_MANIFEST !== 'undefined') ? ANF_AUDIO_MANIFEST : null;
+  var AUDIO_MX = (typeof ANF_AUDIO_MANIFEST_MX !== 'undefined') ? ANF_AUDIO_MANIFEST_MX : null;
+  var AUDIO_MX_EXT = (typeof ANF_AUDIO_MANIFEST_MX_EXT !== 'undefined') ? ANF_AUDIO_MANIFEST_MX_EXT : null;
+  function currentVoice() {
+    try { var v = localStorage.getItem('anf-spanish-voice'); if (v === 'es' || v === 'mx') return v; } catch (e) {}
+    return 'mx';
+  }
+  function voiceLang() { return currentVoice() === 'mx' ? 'es-MX' : 'es-ES'; }
+  function voiceName() { return currentVoice() === 'mx' ? 'Mexico' : 'Spain'; }
+  function audioBase() { return currentVoice() === 'mx' ? 'audio/mx/' : 'audio/'; }
+  /* Manifests in lookup order for the selected voice. Mexico: core first
+     (stories + 248 words), then the ext manifest (top 2,000 words). */
+  function audioManifests() {
+    if (currentVoice() === 'mx') return [AUDIO_MX, AUDIO_MX_EXT].filter(Boolean);
+    return [AUDIO_ES].filter(Boolean);
+  }
+  function setVoice(v) {
+    if (v !== 'es' && v !== 'mx') return;
+    try { localStorage.setItem('anf-spanish-voice', v); } catch (e) {}
+    stopAudio();
+    syncVoiceSwitch();
+  }
+  function syncVoiceSwitch() {
+    var v = currentVoice();
+    ['mx', 'es'].forEach(function (k) {
+      var b = $('voice-' + k);
+      if (b) b.classList.toggle('active', k === v);
+    });
+    var label = $('voice-current');
+    if (label) label.textContent = voiceName();
+  }
+  function initVoiceSwitch() {
+    var mx = $('voice-mx'), es = $('voice-es');
+    if (mx) mx.addEventListener('click', function () { setVoice('mx'); });
+    if (es) es.addEventListener('click', function () { setVoice('es'); });
+    syncVoiceSwitch();
+  }
+  var currentAudio = null;
+  function stopAudio() {
+    try { if (currentAudio) { currentAudio.pause(); currentAudio = null; } } catch (e) {}
+    try { speechSynthesis.cancel(); } catch (e) {}
+  }
+  function audioFileFor(text) {
+    var manifests = audioManifests();
+    if (!manifests.length) return null;
+    var t = (text || '').trim();
+    var m, i, keys, k, ids, j, list;
+    for (m = 0; m < manifests.length; m++) {
+      if (manifests[m].words) {
+        if (manifests[m].words[t]) return manifests[m].words[t].wordFile;
+        keys = Object.keys(manifests[m].words);
+        for (k = 0; k < keys.length; k++) {
+          if (manifests[m].words[keys[k]].sentenceText === t) return manifests[m].words[keys[k]].sentenceFile;
+        }
+      }
+    }
+    for (m = 0; m < manifests.length; m++) {
+      if (manifests[m].stories) {
+        ids = Object.keys(manifests[m].stories);
+        for (i = 0; i < ids.length; i++) {
+          list = manifests[m].stories[ids[i]];
+          for (j = 0; j < list.length; j++) {
+            if (list[j].text === t) return list[j].file;
+          }
+        }
+      }
+    }
+    return null;
+  }
+  function playStory(st) {
+    var manifests = audioManifests();
+    var list = null, m;
+    for (m = 0; m < manifests.length; m++) {
+      if (manifests[m].stories && manifests[m].stories[st.id]) { list = manifests[m].stories[st.id]; break; }
+    }
+    if (!list) { speak(st.es, voiceLang()); return; }
+    stopAudio();
+    var i = 0, base = audioBase();
+    (function next() {
+      if (i >= list.length) { currentAudio = null; return; }
+      var file = list[i].file;
+      i++;
+      try {
+        currentAudio = new Audio(base + file);
+        currentAudio.addEventListener('ended', next);
+        currentAudio.play().catch(function () { speak(st.es, voiceLang()); });
+      } catch (e) { speak(st.es, voiceLang()); }
+    })();
+  }
+
+  /* Merged speak: real recorded audio first for Spanish, speech synthesis
+     otherwise. rate is honoured for both (clip playbackRate / synth rate).
+     onEnd fires when the audio finishes (or at once if speech is
+     unavailable), so speakSeq can chain lines. */
+  function speak(text, lang, rate, onEnd) {
+    stopAudio();
+    /* Any Spanish request uses the selected voice: its clips first, then
+       synthesis with that voice's language hint (es-MX / es-ES). A
+       non-Spanish lang passes through untouched. */
+    var effLang = (!lang || lang.slice(0, 2) === 'es') ? voiceLang() : lang;
+    if (effLang.slice(0, 2) === 'es' && audioManifests().length) {
+      var f = audioFileFor(text);
+      if (f) {
+        try {
+          currentAudio = new Audio(audioBase() + f);
+          if (rate) currentAudio.playbackRate = rate;
+          var fellBack = false;
+          var fallback = function () { if (fellBack) return; fellBack = true; speakSynth(text, effLang, rate, onEnd); };
+          currentAudio.addEventListener('ended', function () { if (onEnd) onEnd(); });
+          currentAudio.addEventListener('error', fallback);
+          currentAudio.play().catch(fallback);
+          return;
+        } catch (e) { /* fall through to synthesis */ }
+      }
+    }
+    speakSynth(text, effLang, rate, onEnd);
+  }
+  function speakSynth(text, lang, rate, onEnd) {
+    if (!('speechSynthesis' in window)) { if (onEnd) onEnd(); return; }
+    try {
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = lang;
+      u.rate = rate || 1;
+      var vs = speechSynthesis.getVoices();
+      var i, picked = null;
+      /* Prefer an exact locale match (es-MX voice for Mexico), then any
+         Spanish voice, so the switch still changes the sound even where
+         no recorded clip exists (including the single-file build). */
+      for (i = 0; i < vs.length; i++) {
+        if (vs[i].lang && vs[i].lang.toLowerCase() === lang.toLowerCase()) { picked = vs[i]; break; }
+      }
+      if (!picked) for (i = 0; i < vs.length; i++) {
+        if (vs[i].lang && vs[i].lang.toLowerCase().indexOf(lang.slice(0, 2)) === 0) { picked = vs[i]; break; }
+      }
+      if (picked) u.voice = picked;
+      u.onend = function () { if (onEnd) onEnd(); };
+      u.onerror = function () { if (onEnd) onEnd(); };
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+    } catch (e) { if (onEnd) onEnd(); }
+  }
+  /* Speak a list of lines in order, calling onLine(i) as each starts and
+     onDone() at the end. A watchdog advances the line even if the browser
+     never fires onend (headless / no voices), so players never hang. */
+  function speakSeq(lines, lang, rate, onLine, onDone) {
+    if (!lines.length) { if (onDone) onDone(); return; }
+    var i = 0, done = false;
+    try { speechSynthesis.cancel(); } catch (e) { /* ignore */ }
+    function next() {
+      if (done) return;
+      if (i >= lines.length) { done = true; if (onDone) onDone(); return; }
+      if (onLine) onLine(i);
+      var line = lines[i];
+      var advanced = false;
+      function advance() { if (advanced) return; advanced = true; clearTimeout(watchdog); i++; next(); }
+      var watchdog = setTimeout(advance, Math.max(5000, line.split(/\s+/).length * 700 / (rate || 1)));
+      speak(line, lang, rate, advance);
+    }
+    next();
+  }
+
+  /* ---------- speaking check (Web Speech API, on-device only) ---------- */
+  /* "Say it and see if it heard you." No server, no key, nothing uploaded
+     and nothing recorded off-device — the browser's built-in recognition.
+     Grading is loose: case- and accent-insensitive (norm() already strips
+     accents but keeps ñ), three states — correct, close (one word off or
+     ≥80% of the expected words heard), or not matching. One hard rule:
+     ñ is a different letter from n, so a word that differs only by ñ ↔ n
+     (año heard as ano) is always wrong, never "close", no matter how many
+     other words match. The heard text is always shown back. Where the
+     browser has no SpeechRecognition the button is replaced with a short
+     note — never an error, never a dead button. Every call is
+     feature-detected and guarded (onerror/onend, microphone-denied,
+     start() throwing). */
+  function speechRecogCtor() {
+    return window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  }
+  function gradeSpoken(heard, expected) {
+    var clean = function (s) {
+      return norm(s || '').replace(/[¿?¡!.,;:«»""''()]/g, ' ').replace(/\s+/g, ' ').trim();
+    };
+    var h = clean(heard).split(' ').filter(Boolean);
+    var e = clean(expected).split(' ').filter(Boolean);
+    if (!h.length || !e.length) return 'no';
+    if (h.join(' ') === e.join(' ')) return 'correct';
+    /* ñ is a different letter from n (año is a year, ano is not): if any
+       word differs from its counterpart only by ñ ↔ n, the answer is
+       wrong — never "close" — regardless of the word-match score. This
+       runs before the loose scoring below, and norm() keeps ñ intact
+       (placeholder through NFD), so the comparison sees the difference. */
+    if (enyeMismatch(h, e)) return 'no';
+    var common = 0;
+    e.forEach(function (w) { if (h.indexOf(w) !== -1) common++; });
+    if (common >= e.length - 1 || common / e.length >= 0.8) return 'close';
+    return 'no';
+  }
+  /* True when some word in one list is the ñ ↔ n twin of a word in the
+     other list — e.g. expected "año" heard as "ano", or expected "una"
+     heard as "uña". Both directions count: the heard word may carry the
+     ñ and the expected word the plain n. */
+  function enyeMismatch(h, e) {
+    var i, w, plain;
+    for (i = 0; i < e.length; i++) {
+      w = e[i];
+      plain = w.replace(/ñ/g, 'n');
+      if (plain !== w && h.indexOf(plain) !== -1) return true;
+    }
+    for (i = 0; i < h.length; i++) {
+      w = h[i];
+      plain = w.replace(/ñ/g, 'n');
+      if (plain !== w && e.indexOf(plain) !== -1) return true;
+    }
+    return false;
+  }
+  /* Builds the check UI for one expected Spanish line (or an array of
+     acceptable lines — role-play replies). opts:
+       label — button text (default 'Check my speaking')
+       quiet — when true, the check shows no verdict of its own; the
+         caller reports the outcome through onResult instead
+       onResult(heard, grade) — called with the best-heard alternative
+     Returns a div. If recognition is unavailable the div holds only a
+     muted note. */
+  function makeSpeakingCheck(expected, opts) {
+    opts = opts || {};
+    var expectedList = Array.isArray(expected) ? expected : [expected];
+    var box = el('div', 'speak-check');
+    var SR = speechRecogCtor();
+    if (!SR) {
+      box.appendChild(el('p', 'muted small', 'Speaking check needs a browser with speech recognition (Chrome or Edge) — this browser does not offer it, so say the line aloud and check it yourself.'));
+      return box;
+    }
+    var result = el('p', 'gloss speak-check-result', '');
+    var btn = el('button', 'btn small', opts.label || 'Check my speaking');
+    btn.type = 'button';
+    btn.addEventListener('click', function () {
+      var rec;
+      try {
+        rec = new SR();
+        rec.lang = voiceLang();
+        rec.interimResults = false;
+        rec.maxAlternatives = 3;
+      } catch (e) {
+        result.textContent = 'Speech recognition could not start here — type your answer instead.';
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = 'Listening… speak now';
+      result.textContent = '';
+      var finished = false;
+      function finish(heard, grade) {
+        if (finished) return;
+        finished = true;
+        btn.disabled = false;
+        btn.textContent = opts.label || 'Check my speaking';
+        if (!opts.quiet) {
+          if (grade === 'correct') {
+            result.textContent = '✓ Correct — heard: “' + heard + '”';
+            result.className = 'gloss speak-check-result correct';
+          } else if (grade === 'close') {
+            result.textContent = 'Close — heard: “' + heard + '”. One word off — try again.';
+            result.className = 'gloss speak-check-result close';
+          } else {
+            result.textContent = 'Not quite — heard: “' + heard + '”. Try again.';
+            result.className = 'gloss speak-check-result wrong';
+          }
+        }
+        if (opts.onResult) opts.onResult(heard, grade);
+      }
+      rec.onresult = function (ev) {
+        var best = '', bestGrade = 'no';
+        try {
+          var alts = ev.results[0];
+          for (var a = 0; a < alts.length; a++) {
+            for (var e2 = 0; e2 < expectedList.length; e2++) {
+              var g = gradeSpoken(alts[a].transcript, expectedList[e2]);
+              if (g === 'correct') { best = alts[a].transcript; bestGrade = 'correct'; break; }
+              if (g === 'close' && bestGrade !== 'close') { best = alts[a].transcript; bestGrade = 'close'; }
+              if (!best) { best = alts[a].transcript; bestGrade = g; }
+            }
+            if (bestGrade === 'correct') break;
+          }
+        } catch (e) { best = ''; bestGrade = 'no'; }
+        finish(best, bestGrade);
+      };
+      rec.onerror = function (ev) {
+        var err = ev && ev.error;
+        if (err === 'not-allowed' || err === 'service-not-allowed') {
+          result.textContent = 'Microphone access was denied — allow the microphone in your browser settings and try again.';
+        } else if (err === 'no-speech') {
+          result.textContent = 'Nothing heard — speak a little louder and try again.';
+        } else {
+          result.textContent = 'Speech recognition did not work here — type your answer instead.';
+        }
+        result.className = 'gloss speak-check-result';
+        btn.disabled = false;
+        btn.textContent = opts.label || 'Check my speaking';
+        finished = true;
+      };
+      rec.onend = function () {
+        if (!finished) {
+          finished = true;
+          btn.disabled = false;
+          btn.textContent = opts.label || 'Check my speaking';
+          if (!result.textContent) result.textContent = 'Nothing heard — try again.';
+        }
+      };
+      try { rec.start(); } catch (e) {
+        result.textContent = 'Speech recognition could not start here — type your answer instead.';
+        btn.disabled = false;
+        btn.textContent = opts.label || 'Check my speaking';
+        finished = true;
+      }
+    });
+    box.appendChild(btn);
+    box.appendChild(result);
+    return box;
+  }
+  function storeGet(key, fallback) {
+    try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+    catch (e) { return fallback; }
+  }
+  function storeSet(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { /* ignore */ }
+  }
+
+  /* ---------- data ---------- */
+  function loadData() {
+    return fetch(DATA_URL).then(function (r) {
+      if (!r.ok) throw new Error('dictionary failed to load');
+      return r.json();
+    }).then(function (d) {
+      state.entries = d.entries;
+      state.reverse = d.reverse;
+      state.wordlists = d.wordlists;
+      state.examples = d.examples || {};
+      // v4: inflected forms arrive grouped by lemma ("hablar": "hablo,hablas…");
+      // expand to a form -> lemma map for lookup.
+      state.inflected = {};
+      Object.keys(d.inflected || {}).forEach(function (lemma) {
+        d.inflected[lemma].split(',').forEach(function (f) { state.inflected[f] = lemma; });
+      });
+      state.entries.forEach(function (e) { state.byEs[norm(e.es)] = e; });
+      state.entryNorms = state.entries.map(function (e) { return norm(e.es); });
+      state.loaded = true;
+      initAfterLoad();
+      /* v6: frequency deck loads alongside the dictionary — multi-file mode
+         only. The single-file build embeds it as window.__FREQ_RANK__, so
+         do not fetch (it would 404 against the single file's location). */
+      if (typeof window.__FREQ_RANK__ === 'undefined') {
+        fetch('data/freq-rank.json').then(function (r) { return r.json(); }).then(function (d) {
+          FREQ = freqNormalize(d);
+          if ($('view-freq').classList.contains('active')) renderFreq();
+        }).catch(function () { /* deck unavailable — the view explains itself */ });
+      }
+    }).catch(function (err) {
+      $('result-empty').innerHTML = '<p>Could not load the dictionary data. Check the connection and reload.</p>';
+      console.error(err);
+    });
+  }
+
+  /* ---------- search ---------- */
+  function lookupSpanish(q) { return state.byEs[norm(q)] || null; }
+
+  /* v4: rule-based lemmatization for regular forms, so "hablo" finds
+     "hablar" and "casas" finds "casa" without storing every form.
+     Irregular forms come from state.inflected (Wiktionary tables). */
+  var VERB_ENDINGS = {
+    ar: { present: ['o', 'as', 'a', 'amos', 'ais', 'an'], preterite: ['e', 'aste', 'o', 'amos', 'asteis', 'aron'], imperfect: ['aba', 'abas', 'aba', 'abamos', 'abais', 'aban'], subjunctive: ['e', 'es', 'e', 'emos', 'eis', 'en'], imperative: ['a', 'e', 'emos', 'ad', 'en'], gerund: 'ando', participle: 'ado' },
+    er: { present: ['o', 'es', 'e', 'emos', 'eis', 'en'], preterite: ['i', 'iste', 'io', 'imos', 'isteis', 'ieron'], imperfect: ['ia', 'ias', 'ia', 'iamos', 'iais', 'ian'], subjunctive: ['a', 'as', 'a', 'amos', 'ais', 'an'], imperative: ['e', 'a', 'amos', 'ed', 'an'], gerund: 'iendo', participle: 'ido' },
+    ir: { present: ['o', 'es', 'e', 'imos', 'is', 'en'], preterite: ['i', 'iste', 'io', 'imos', 'isteis', 'ieron'], imperfect: ['ia', 'ias', 'ia', 'iamos', 'iais', 'ian'], subjunctive: ['a', 'as', 'a', 'amos', 'ais', 'an'], imperative: ['e', 'a', 'amos', 'id', 'an'], gerund: 'iendo', participle: 'ido' }
+  };
+  function lemmatizeForm(q, force) {
+    var nq = norm(q);
+    if (!nq) return null;
+    if (!force && state.byEs[nq]) return null;
+    var lemma = state.inflected[nq];
+    if (lemma) { var e0 = state.byEs[norm(lemma)]; if (e0) return { entry: e0, formOf: lemma }; }
+    function tryLemma(l) { var e = state.byEs[norm(l)]; return e ? { entry: e, formOf: l } : null; }
+    var found = null;
+    ['ar', 'er', 'ir'].forEach(function (t) {
+      if (found) return;
+      var E = VERB_ENDINGS[t];
+      ['present', 'preterite', 'imperfect', 'subjunctive', 'imperative'].forEach(function (tense) {
+        if (found) return;
+        E[tense].forEach(function (suf) {
+          if (found) return;
+          if (nq.length > suf.length + 1 && nq.slice(-suf.length) === suf) {
+            found = tryLemma(nq.slice(0, -suf.length) + t);
+          }
+        });
+      });
+      if (found) return;
+      // Future / conditional are built on the full infinitive.
+      ['e', 'as', 'a', 'emos', 'eis', 'an', 'ia', 'ias', 'ia', 'iamos', 'iais', 'ian'].forEach(function (suf) {
+        if (found) return;
+        if (nq.length > suf.length + 2 && nq.slice(-suf.length) === suf) {
+          var stem = nq.slice(0, -suf.length);
+          if (stem.slice(-2) === t) found = tryLemma(stem);
+        }
+      });
+      if (found) return;
+      // Gerund / participle (incl. feminine/plural participle).
+      [E.gerund, E.participle, E.participle + 'a', E.participle + 'os', E.participle + 'as'].forEach(function (suf) {
+        if (found) return;
+        if (nq.length > suf.length + 1 && nq.slice(-suf.length) === suf) {
+          found = tryLemma(nq.slice(0, -suf.length) + t);
+        }
+      });
+    });
+    if (found) return found;
+    // Plurals and gender variants.
+    var plurals = pluralLemmas(nq);
+    return plurals.length ? plurals[0] : null;
+  }
+  /* All plural/gender-variant lemmas for a form (a form can be both a
+     verb form and a plural: "casas" is the plural of "casa" and the
+     tú-form of "casar"). Returns every candidate, deduped by lemma. */
+  function pluralLemmas(nq) {
+    function tryLemma(l) { var e = state.byEs[norm(l)]; return e ? { entry: e, formOf: l } : null; }
+    var out = [], seen = {};
+    function add(c) { if (c && !seen[c.formOf]) { seen[c.formOf] = true; out.push(c); } }
+    if (nq.slice(-2) === 'es') { add(tryLemma(nq.slice(0, -2))); add(tryLemma(nq.slice(0, -2) + 'z')); }
+    if (nq.slice(-1) === 's') add(tryLemma(nq.slice(0, -1)));
+    if (nq.slice(-1) === 'a') add(tryLemma(nq.slice(0, -1) + 'o'));
+    if (nq.slice(-2) === 'as') add(tryLemma(nq.slice(0, -2) + 'os'));
+    return out;
+  }
+  /* Every lemma a form can belong to, most likely intent first: a lemma
+     from the curated core (the 248 most common words) outranks the rest,
+     so "casas" resolves to "casa" (curated) over "casar", while "hablas"
+     still resolves to "hablar" (curated) over "habla". */
+  function lemmatizeAll(q, force) {
+    var first = lemmatizeForm(q, force);
+    if (!first) return [];
+    var out = [first], seen = {};
+    seen[first.formOf] = true;
+    pluralLemmas(norm(q)).forEach(function (c) {
+      if (!seen[c.formOf]) { seen[c.formOf] = true; out.push(c); }
+    });
+    out.sort(function (a, b) {
+      var ac = a.entry.src === 'curated' ? 0 : 1, bc = b.entry.src === 'curated' ? 0 : 1;
+      return ac - bc;
+    });
+    return out;
+  }
+  function lookupWithForm(q) {
+    var e = lookupSpanish(q);
+    if (e) {
+      // A proper-noun entry ("Casas" the surname) must not shadow the
+      // inflected form ("casas", plural of "casa"). Use the full candidate
+      // list, not just the first lemmatized form, so the curated lemma
+      // ("casa") still outranks the verb ("casar") and shows in "also".
+      if (e.pos === 'name') {
+        var all = lemmatizeAll(q, true);
+        if (all.length) { var top = all[0]; return { entry: top.entry, formOf: top.formOf, also: all.slice(1) }; }
+      }
+      return { entry: e, formOf: null };
+    }
+    var all = lemmatizeAll(q);
+    if (!all.length) return null;
+    var top = all[0];
+    return { entry: top.entry, formOf: top.formOf, also: all.slice(1) };
+  }
+  function lookupEnglish(q) {
+    var list = state.reverse[norm(q)];
+    return list ? list.slice() : [];
+  }
+  function suggestionsFor(q) {
+    var nq = norm(q), out = [];
+    if (!nq) return out;
+    for (var i = 0; i < state.entries.length && out.length < 5; i++) {
+      if (state.entryNorms[i].indexOf(nq) === 0) out.push({ w: state.entries[i].es, dir: 'ES → EN' });
+    }
+    var keys = Object.keys(state.reverse);
+    for (var j = 0; j < keys.length && out.length < 10; j++) {
+      if (keys[j].indexOf(nq) === 0) out.push({ w: keys[j], dir: 'EN → ES' });
+    }
+    return out;
+  }
+  function relatedWords(entry) {
+    var stem = norm(entry.es).slice(0, 3), out = [];
+    for (var i = 0; i < state.entries.length && out.length < 6; i++) {
+      var e = state.entries[i];
+      if (e.es !== entry.es && state.entryNorms[i].indexOf(stem) === 0) out.push(e);
+    }
+    return out;
+  }
+
+  /* v3: example sentences for a word — the curated example first, then
+     Tatoeba sentences; then one sentence from a story that uses the word. */
+  function examplesFor(word) {
+    var out = [];
+    var ex = state.examples[norm(word)];
+    if (Array.isArray(ex)) {
+      ex.forEach(function (p) {
+        out.push({ es: p[0], en: p[1], src: p[2] === 'curated' ? 'example' : 'tatoeba' });
+      });
+    } else if (ex) {
+      out.push({ es: ex.es, en: ex.en, src: 'example' });
+    }
+    if (typeof ANF_V3 !== 'undefined' && out.length < 3) {
+      for (var i = 0; i < ANF_V3.STORIES.length && out.length < 3; i++) {
+        var st = ANF_V3.STORIES[i];
+        for (var j = 0; j < st.sentences.length; j++) {
+          if (norm(st.sentences[j].es).indexOf(norm(word)) !== -1) {
+            out.push({ es: st.sentences[j].es, en: st.sentences[j].en, src: 'story' });
+            break;
+          }
+        }
+      }
+    }
+    return out;
+  }
+
+  function showResult(entry, direction, formOf) {
+    var box = $('result');
+    box.innerHTML = '';
+    box.hidden = false;
+    $('result-empty').hidden = true;
+    var h = el('h2', null, entry.es);
+    box.appendChild(h);
+    box.appendChild(el('p', 'pos', direction === 'en-es' ? 'English → Spanish' : 'Spanish → English'));
+    if (entry.pos) box.appendChild(el('p', 'pos', entry.pos));
+    if (formOf) {
+      var f = el('p', 'muted small', '“' + $('search-input').value.trim() + '” is a form of ' + formOf + '.');
+      box.appendChild(f);
+    }
+    box.appendChild(el('p', 'translation', entry.en));
+    var listen = el('button', 'btn small', 'Listen');
+    listen.type = 'button';
+    listen.addEventListener('click', function () { speak(entry.es, 'es-ES'); });
+    box.appendChild(listen);
+    var saveBtn = el('button', 'btn small', 'Save to Review');
+    saveBtn.type = 'button';
+    saveBtn.addEventListener('click', function () {
+      fsrsAdd(entry.es, entry.en);
+      saveBtn.textContent = 'Saved to Review ✓';
+      saveBtn.disabled = true;
+    });
+    box.appendChild(saveBtn);
+    var exs = examplesFor(entry.es);
+    if (exs.length) {
+      var exBox = el('div', 'examples');
+      exBox.appendChild(el('p', 'muted small', 'Examples:'));
+      var hasTatoeba = false;
+      exs.forEach(function (ex) {
+        if (ex.src === 'tatoeba') hasTatoeba = true;
+        var row = el('div', 'example-row');
+        row.appendChild(el('p', null, ex.es));
+        row.appendChild(el('p', 'muted small', ex.en));
+        var l2 = el('button', 'btn small', 'Listen');
+        l2.type = 'button';
+        l2.addEventListener('click', function () { speak(ex.es, 'es-ES'); });
+        row.appendChild(l2);
+        exBox.appendChild(row);
+      });
+      if (hasTatoeba) exBox.appendChild(el('p', 'muted small', 'Sentences: Tatoeba (CC BY 2.0 FR) — tatoeba.org'));
+      box.appendChild(exBox);
+    }
+    var srcText = { curated: 'Core vocabulary (written for this app)', wiktionary: 'Wiktionary (CC BY-SA 4.0) — wiktionary.org', freedict: 'FreeDict Spanish–English (GPL-2+)' };
+    box.appendChild(el('p', 'src', srcText[entry.src] || 'Wiktionary (CC BY-SA 4.0)'));
+    var rel = relatedWords(entry);
+    if (rel.length) {
+      var r = el('div', 'related');
+      r.appendChild(el('p', 'muted small', 'Related:'));
+      rel.forEach(function (e) {
+        var b = el('button', 'chip', e.es);
+        b.type = 'button';
+        b.addEventListener('click', function () { doSearch(e.es); });
+        r.appendChild(b);
+      });
+      box.appendChild(r);
+    }
+  }
+
+  function showEnglishResults(word, spanishList) {
+    var box = $('result');
+    box.innerHTML = '';
+    box.hidden = false;
+    $('result-empty').hidden = true;
+    box.appendChild(el('h2', null, word));
+    box.appendChild(el('p', 'pos', 'English → Spanish'));
+    spanishList.slice(0, 8).forEach(function (es) {
+      var e = state.byEs[norm(es)];
+      var p = el('p', 'translation', es + (e ? ' — ' + e.en : ''));
+      box.appendChild(p);
+    });
+    var listen = el('button', 'btn small', 'Listen');
+    listen.type = 'button';
+    listen.addEventListener('click', function () { speak(spanishList[0], 'es-ES'); });
+    box.appendChild(listen);
+    box.appendChild(el('p', 'src', 'Wiktionary (CC BY-SA 4.0) · FreeDict (GPL-2+) · core vocabulary'));
+  }
+
+  function showNotFound(q) {
+    var box = $('result');
+    box.innerHTML = '';
+    box.hidden = false;
+    $('result-empty').hidden = true;
+    box.appendChild(el('h2', null, q));
+    box.appendChild(el('p', null, 'Not in the offline dictionary (' + state.entries.length.toLocaleString() + ' words).'));
+    var b = el('button', 'btn', 'Try online translation');
+    b.type = 'button';
+    b.addEventListener('click', function () { onlineTranslate(q, b); });
+    box.appendChild(b);
+    box.appendChild(el('p', 'src', 'Online translation uses the free MyMemory API and needs internet.'));
+  }
+
+  function onlineTranslate(q, btn) {
+    btn.disabled = true;
+    btn.textContent = 'Translating…';
+    var dir = /[áéíóúñ¿¡]/.test(q) || lookupSpanish(q) ? 'es|en' : 'en|es';
+    fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(q) + '&langpair=' + dir)
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var t = j && j.responseData && j.responseData.translatedText;
+        var box = $('result');
+        if (t && norm(t) !== norm(q)) {
+          var p = el('p', 'translation', t);
+          box.appendChild(p);
+          box.appendChild(el('div', 'notice', 'Online translation (MyMemory, free tier) — not from the offline dictionary.'));
+        } else {
+          box.appendChild(el('div', 'notice', 'No online translation found for that.'));
+        }
+        btn.remove();
+      })
+      .catch(function () {
+        btn.disabled = false;
+        btn.textContent = 'Try online translation';
+        var box = $('result');
+        box.appendChild(el('div', 'notice', 'Could not reach the translation service — check your connection.'));
+      });
+  }
+
+  function doSearch(q) {
+    q = (q || '').trim();
+    if (!q) return;
+    $('search-input').value = q;
+    hideSuggestions();
+    var found = lookupWithForm(q);
+    if (found) {
+      // Loanwords ("house" = house music) shadow English lookups: if the
+      // Spanish hit's gloss just restates the query and the English side
+      // has a different, better answer, show the English results instead.
+      // Cognates ("normal") are protected: their English list starts with
+      // the query itself, so the Spanish entry stands.
+      var enList = lookupEnglish(q);
+      if (enList.length && found.entry.src !== 'curated' && norm(q).length >= 3
+          && norm(enList[0]) !== norm(q)
+          && norm(found.entry.en).indexOf(norm(q)) === 0) {
+        showEnglishResults(q, enList); return;
+      }
+      showResult(found.entry, 'es-en', found.formOf);
+      (found.also || []).forEach(function (alt) {
+        var p = el('p', 'muted small', '“' + q + '” is also a form of ');
+        var b = el('button', 'linklike', alt.entry.es);
+        b.type = 'button';
+        b.addEventListener('click', function () { doSearch(alt.entry.es); });
+        p.appendChild(b);
+        p.appendChild(document.createTextNode(' — ' + alt.entry.en.split(';')[0]));
+        $('result').appendChild(p);
+      });
+      return;
+    }
+    var en = lookupEnglish(q);
+    if (en.length) { showEnglishResults(q, en); return; }
+    showNotFound(q);
+  }
+
+  function showSuggestions() {
+    var q = $('search-input').value.trim();
+    var box = $('suggestions');
+    var list = suggestionsFor(q);
+    box.innerHTML = '';
+    if (!list.length) { box.hidden = true; return; }
+    list.forEach(function (s) {
+      var b = el('button', null, s.w);
+      b.type = 'button';
+      var d = el('span', 'dir', s.dir);
+      b.appendChild(d);
+      b.addEventListener('click', function () { doSearch(s.w); });
+      box.appendChild(b);
+    });
+    box.hidden = false;
+  }
+  function hideSuggestions() { $('suggestions').hidden = true; }
+
+  /* ---------- word of the day / random ---------- */
+  function wordOfTheDay() {
+    return wordOfTheDayFor(todayKey());
+  }
+  function renderWotd() {
+    var w = wordOfTheDay();
+    $('wotd-word').textContent = w.es;
+    $('wotd-gloss').textContent = w.en;
+    $('wotd-date').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    $('wotd-listen').onclick = function () { speak(w.es, 'es-ES'); };
+  }
+  function randomWord() {
+    var w = state.entries[Math.floor(Math.random() * state.entries.length)];
+    $('random-out').textContent = w.es + ' — ' + w.en;
+  }
+
+  /* ---------- puzzle of the day ---------- */
+  function renderPuzzle() {
+    var rnd = mulberry32(daySeed('puzzle-' + todayKey()));
+    var pool = state.wordlists.beginner.slice();
+    var qs = [], used = {};
+    while (qs.length < 5 && pool.length) {
+      var w = pool[Math.floor(rnd() * pool.length)];
+      if (used[norm(w)]) continue;
+      used[norm(w)] = true;
+      qs.push(w);
+    }
+    var body = $('puzzle-body');
+    body.innerHTML = '';
+    var score = 0, answered = 0;
+    qs.forEach(function (esWord, qi) {
+      var entry = state.byEs[norm(esWord)];
+      if (!entry) return;
+      var opts = [entry.en];
+      while (opts.length < 4) {
+        var d = state.entries[Math.floor(rnd() * state.entries.length)];
+        if (opts.indexOf(d.en) === -1 && d.en !== entry.en) opts.push(d.en);
+      }
+      opts.sort(function () { return rnd() - 0.5; });
+      var q = el('div', 'quiz-q');
+      q.appendChild(el('p', null, (qi + 1) + '. What does “' + esWord + '” mean?'));
+      var grid = el('div', 'quiz-opts');
+      opts.forEach(function (opt) {
+        var b = el('button', null, opt);
+        b.type = 'button';
+        b.addEventListener('click', function () {
+          if (b.disabled) return;
+          var correct = opt === entry.en;
+          if (correct) { b.classList.add('correct'); score++; }
+          else { b.classList.add('wrong'); }
+          Array.prototype.forEach.call(grid.children, function (c) {
+            c.disabled = true;
+            if (c.textContent === entry.en) c.classList.add('correct');
+          });
+          answered++;
+          if (answered === qs.length) {
+            var done = el('p', null, 'Done — you got ' + score + ' out of ' + qs.length + '.');
+            body.appendChild(done);
+          }
+        });
+        grid.appendChild(b);
+      });
+      q.appendChild(grid);
+      body.appendChild(q);
+    });
+  }
+
+  /* ---------- lessons ---------- */
+  var LESSONS = [
+    { id: 'l1', title: '1. Say hello', body: 'Greetings open every conversation.',
+      phrases: [['Hola', 'Hello'], ['Buenos días', 'Good morning'], ['¿Cómo estás?', 'How are you?'], ['Muy bien, gracias', 'Very well, thank you'], ['Mucho gusto', 'Nice to meet you']],
+      quiz: [['How do you say “Hello”?', 'Hola', ['Adiós', 'Gracias', 'Por favor']], ['“Mucho gusto” means…', 'Nice to meet you', ['Good morning', 'Thank you', 'Goodbye']]] },
+    { id: 'l2', title: '2. My name is…', body: 'Introduce yourself and ask about the other person.',
+      phrases: [['Me llamo…', 'My name is…'], ['¿Cómo te llamas?', 'What is your name?'], ['Soy de Kenia', 'I am from Kenya'], ['¿De dónde eres?', 'Where are you from?'], ['Vivo en…', 'I live in…']],
+      quiz: [['How do you ask “What is your name?”', '¿Cómo te llamas?', ['¿De dónde eres?', '¿Cómo estás?', '¿Qué tal?']], ['“Soy de Kenia” means…', 'I am from Kenya', ['I live in Kenya', 'I like Kenya', 'I am Kenyan food']]] },
+    { id: 'l3', title: '3. Please and thank you', body: 'Small words that carry a conversation.',
+      phrases: [['Por favor', 'Please'], ['Gracias', 'Thank you'], ['De nada', 'You’re welcome'], ['Lo siento', 'I’m sorry'], ['Perdón', 'Excuse me']],
+      quiz: [['How do you say “Thank you”?', 'Gracias', ['Perdón', 'Hola', 'Adiós']], ['“De nada” means…', 'You’re welcome', ['Please', 'I’m sorry', 'Goodbye']]] }
+  ];
+  /* Levels 2–48 live in ANF_LEARN_LEVELS (data/learn-levels.js): 3
+     mini-lessons each, same shape as the Level 1 LESSONS, same progress
+     store ('anf-spanish-lessons'), ids l<n>-<1..3>. renderLevelLessons(n)
+     renders any level into the level card; renderLessons() re-renders the
+     currently open one. */
+  var currentLevel = 1;
+  function levelLessons(n) {
+    if (n === 1) return LESSONS;
+    var lvl = (typeof ANF_LEARN_LEVELS !== 'undefined') ? ANF_LEARN_LEVELS[n] : null;
+    return lvl ? lvl.lessons : null;
+  }
+  function renderLevelLessons(n) {
+    var lessons = levelLessons(n);
+    if (!lessons) return;
+    currentLevel = n;
+    var done = storeGet('anf-spanish-lessons', {});
+    var wrap = $('lessons');
+    wrap.innerHTML = '';
+    var count = lessons.filter(function (l) { return done[l.id]; }).length;
+    $('lesson-progress-label').textContent = count + '/' + lessons.length + ' lessons';
+    $('lesson-progress-bar').style.width = (count / lessons.length * 100) + '%';
+    $('level-card-kicker').textContent = 'Level ' + n;
+    $('level-card-title').textContent = LEVELS[n - 1];
+    if (n > 1) {
+      var lvl = ANF_LEARN_LEVELS[n];
+      wrap.appendChild(el('p', 'gloss', 'Speaking drill — say this aloud from memory before moving on: ' + lvl.practice));
+    }
+    lessons.forEach(function (lesson) {
+      var box = el('div', 'lesson');
+      var h = el('h4', null, lesson.title + (done[lesson.id] ? ' ✓' : ''));
+      if (done[lesson.id]) h.classList.add('done');
+      box.appendChild(h);
+      box.appendChild(el('p', 'muted small', lesson.body));
+      lesson.phrases.forEach(function (p) {
+        box.appendChild(el('p', null, p[0] + ' — ' + p[1]));
+      });
+      var quizBox = el('div');
+      lesson.quiz.forEach(function (q, qi) {
+        var qd = el('div', 'quiz-q');
+        qd.appendChild(el('p', null, 'Q' + (qi + 1) + ': ' + q[0]));
+        var grid = el('div', 'quiz-opts');
+        var opts = [q[1]].concat(q[2]).sort(function () { return Math.random() - 0.5; });
+        opts.forEach(function (opt) {
+          var b = el('button', null, opt);
+          b.type = 'button';
+          b.addEventListener('click', function () {
+            if (b.disabled) return;
+            if (opt === q[1]) b.classList.add('correct'); else b.classList.add('wrong');
+            Array.prototype.forEach.call(grid.children, function (c) {
+              c.disabled = true;
+              if (c.textContent === q[1]) c.classList.add('correct');
+            });
+          });
+          grid.appendChild(b);
+        });
+        qd.appendChild(grid);
+        quizBox.appendChild(qd);
+      });
+      box.appendChild(quizBox);
+      var mark = el('button', 'btn small', done[lesson.id] ? 'Completed ✓' : 'Mark lesson complete');
+      mark.type = 'button';
+      mark.disabled = !!done[lesson.id];
+      mark.addEventListener('click', function () {
+        done[lesson.id] = true;
+        storeSet('anf-spanish-lessons', done);
+        renderLessons();
+      });
+      box.appendChild(mark);
+      wrap.appendChild(box);
+    });
+  }
+  function renderLessons() { renderLevelLessons(currentLevel); }
+
+  /* ---------- vocabulary ---------- */
+  var vocabState = { list: 'beginner', filter: '' };
+  function learnedSet() { return storeGet('anf-spanish-learned', {}); }
+  function renderVocab() {
+    var list = state.wordlists[vocabState.list] || [];
+    var learned = learnedSet();
+    var f = norm(vocabState.filter);
+    var ul = $('vocab-list');
+    ul.innerHTML = '';
+    var shown = 0, learnedCount = 0;
+    list.forEach(function (es) {
+      var e = state.byEs[norm(es)];
+      if (!e) return;
+      if (learned[norm(es)]) learnedCount++;
+      if (f && norm(es).indexOf(f) === -1 && norm(e.en).indexOf(f) === -1) return;
+      shown++;
+      if (shown > 200) return;
+      var li = el('li', learned[norm(es)] ? 'learned' : '');
+      var left = el('span');
+      left.style.cursor = 'pointer';
+      left.addEventListener('click', function () { openSheet(es); });
+      left.appendChild(el('span', 'w', es));
+      left.appendChild(document.createTextNode(' — '));
+      left.appendChild(el('span', 't', e.en));
+      li.appendChild(left);
+      var m = el('button', 'mark' + (learned[norm(es)] ? ' done' : ''), learned[norm(es)] ? '✓' : '○');
+      m.type = 'button';
+      m.setAttribute('aria-label', 'Mark learned: ' + es);
+      m.addEventListener('click', function () {
+        var s = learnedSet();
+        if (s[norm(es)]) delete s[norm(es)]; else s[norm(es)] = true;
+        storeSet('anf-spanish-learned', s);
+        renderVocab();
+      });
+      li.appendChild(m);
+      ul.appendChild(li);
+    });
+    $('vocab-learned').textContent = learnedCount;
+    if (shown > 200) {
+      var more = el('p', 'muted small', 'Showing the first 200 matches — use the filter to narrow it down.');
+      ul.parentNode.appendChild(more);
+    }
+  }
+  function renderVocabQuiz(wordList) {
+    var list = (wordList || state.wordlists[vocabState.list] || []).slice();
+    var box = $('vocab-quiz-box');
+    box.innerHTML = '';
+    box.hidden = false;
+    var score = 0, answered = 0, total = 0;
+    for (var qi = 0; qi < 10 && list.length; qi++) {
+      var es = list.splice(Math.floor(Math.random() * list.length), 1)[0];
+      var entry = state.byEs[norm(es)];
+      if (!entry) continue;
+      total++;
+      var opts = [entry.en];
+      while (opts.length < 4) {
+        var d = state.entries[Math.floor(Math.random() * state.entries.length)];
+        if (opts.indexOf(d.en) === -1 && d.en !== entry.en) opts.push(d.en);
+      }
+      opts.sort(function () { return Math.random() - 0.5; });
+      (function (entry, opts) {
+        var q = el('div', 'quiz-q');
+        q.appendChild(el('p', null, 'What does “' + entry.es + '” mean?'));
+        var grid = el('div', 'quiz-opts');
+        opts.forEach(function (opt) {
+          var b = el('button', null, opt);
+          b.type = 'button';
+          b.addEventListener('click', function () {
+            if (b.disabled) return;
+            if (opt === entry.en) { b.classList.add('correct'); score++; } else { b.classList.add('wrong'); }
+            Array.prototype.forEach.call(grid.children, function (c) {
+              c.disabled = true;
+              if (c.textContent === entry.en) c.classList.add('correct');
+            });
+            answered++;
+            if (answered === total) {
+              box.appendChild(el('p', null, 'Score: ' + score + ' / ' + total));
+            }
+          });
+          grid.appendChild(b);
+        });
+        q.appendChild(grid);
+        box.appendChild(q);
+      })(entry, opts);
+    }
+  }
+
+  /* ---------- conjugator ---------- */
+  var PRONOUNS = ['yo', 'tú', 'él/ella/Ud.', 'nosotros', 'vosotros', 'ellos/ellas/Uds.'];
+  var ENDINGS = {
+    ar: {
+      present: ['o', 'as', 'a', 'amos', 'áis', 'an'],
+      preterite: ['é', 'aste', 'ó', 'amos', 'asteis', 'aron'],
+      imperfect: ['aba', 'abas', 'aba', 'ábamos', 'abais', 'aban'],
+      subjunctive: ['e', 'es', 'e', 'emos', 'éis', 'en'],
+      imperative: [null, 'a', 'e', 'emos', 'ad', 'en'],
+      gerund: 'ando', participle: 'ado'
+    },
+    er: {
+      present: ['o', 'es', 'e', 'emos', 'éis', 'en'],
+      preterite: ['í', 'iste', 'ió', 'imos', 'isteis', 'ieron'],
+      imperfect: ['ía', 'ías', 'ía', 'íamos', 'íais', 'ían'],
+      subjunctive: ['a', 'as', 'a', 'amos', 'áis', 'an'],
+      imperative: [null, 'e', 'a', 'amos', 'ed', 'an'],
+      gerund: 'iendo', participle: 'ido'
+    },
+    ir: {
+      present: ['o', 'es', 'e', 'imos', 'ís', 'en'],
+      preterite: ['í', 'iste', 'ió', 'imos', 'isteis', 'ieron'],
+      imperfect: ['ía', 'ías', 'ía', 'íamos', 'íais', 'ían'],
+      subjunctive: ['a', 'as', 'a', 'amos', 'áis', 'an'],
+      imperative: [null, 'e', 'a', 'amos', 'id', 'an'],
+      gerund: 'iendo', participle: 'ido'
+    }
+  };
+  /* Preterite / gerund endings for -er / -ir verbs whose stem ends in a
+     vowel: the í carries the accent (leíste, leímos — the í is a separate
+     syllable from the stem vowel) and the 3rd person -ió → -yó,
+     -ieron → -yeron, gerund -iendo → -yendo (leer → leyó, leyeron,
+     leyendo; creer → creyó; oír → oyó; construir → construyó).
+     Verbs in -eír (reír, freír) change the stem itself instead and are
+     irregular — not covered here. */
+  function preteriteEndings(type, stem, verb) {
+    if ((type === 'er' || type === 'ir') && /[aeiouáéíóú]$/.test(stem) && verb.slice(-3) !== 'eír') {
+      return ['í', 'íste', 'yó', 'ímos', 'ísteis', 'yeron'];
+    }
+    return ENDINGS[type].preterite;
+  }
+  function gerundForm(type, stem, verb) {
+    if ((type === 'er' || type === 'ir') && /[aeiouáéíóú]$/.test(stem) && verb.slice(-3) !== 'eír') return stem + 'yendo';
+    return stem + ENDINGS[type].gerund;
+  }
+  function conjugate(verb) {
+    var v = norm(verb);
+    var type = null, stem = '';
+    if (v.length > 2 && v.slice(-2) === 'ar') { type = 'ar'; stem = v.slice(0, -2); }
+    else if (v.length > 2 && v.slice(-2) === 'er') { type = 'er'; stem = v.slice(0, -2); }
+    else if (v.length > 2 && v.slice(-2) === 'ir') { type = 'ir'; stem = v.slice(0, -2); }
+    else return null;
+    var E = ENDINGS[type];
+    function table(endings, base) {
+      return endings.map(function (e, i) { return e === null ? '—' : (base || stem) + e; });
+    }
+    var futureBase = v, condBase = v;
+    return {
+      verb: v, type: type, stem: stem,
+      present: table(E.present),
+      preterite: table(preteriteEndings(type, stem, v)),
+      imperfect: table(E.imperfect),
+      future: table(['é', 'ás', 'á', 'emos', 'éis', 'án'], futureBase),
+      conditional: table(['ía', 'ías', 'ía', 'íamos', 'íais', 'ían'], condBase),
+      subjunctive: table(E.subjunctive),
+      imperative: table(E.imperative),
+      gerund: gerundForm(type, stem, v),
+      participle: stem + E.participle
+    };
+  }
+  /* v6: preterite / imperfect / future forms of the 16 irregular verbs,
+     from data/irregular-tenses.js (ANF_IRREGULAR_TENSES) when it loaded.
+     The fallback below mirrors that file exactly, so the drill and the
+     conjugator still work if the data file is missing (e.g. a single-file
+     build made before the build script learned to inline it) — the data
+     file always wins when present. */
+  var IRREG_TENSES_FALLBACK = {
+    ser: { preterite: ['fui', 'fuiste', 'fue', 'fuimos', 'fuisteis', 'fueron'], imperfect: ['era', 'eras', 'era', 'éramos', 'erais', 'eran'], future: ['seré', 'serás', 'será', 'seremos', 'seréis', 'serán'] },
+    estar: { preterite: ['estuve', 'estuviste', 'estuvo', 'estuvimos', 'estuvisteis', 'estuvieron'], imperfect: ['estaba', 'estabas', 'estaba', 'estábamos', 'estabais', 'estaban'], future: ['estaré', 'estarás', 'estará', 'estaremos', 'estaréis', 'estarán'] },
+    ir: { preterite: ['fui', 'fuiste', 'fue', 'fuimos', 'fuisteis', 'fueron'], imperfect: ['iba', 'ibas', 'iba', 'íbamos', 'ibais', 'iban'], future: ['iré', 'irás', 'irá', 'iremos', 'iréis', 'irán'] },
+    haber: { preterite: ['hube', 'hubiste', 'hubo', 'hubimos', 'hubisteis', 'hubieron'], imperfect: ['había', 'habías', 'había', 'habíamos', 'habíais', 'habían'], future: ['habré', 'habrás', 'habrá', 'habremos', 'habréis', 'habrán'] },
+    tener: { preterite: ['tuve', 'tuviste', 'tuvo', 'tuvimos', 'tuvisteis', 'tuvieron'], imperfect: ['tenía', 'tenías', 'tenía', 'teníamos', 'teníais', 'tenían'], future: ['tendré', 'tendrás', 'tendrá', 'tendremos', 'tendréis', 'tendrán'] },
+    saber: { preterite: ['supe', 'supiste', 'supo', 'supimos', 'supisteis', 'supieron'], imperfect: ['sabía', 'sabías', 'sabía', 'sabíamos', 'sabíais', 'sabían'], future: ['sabré', 'sabrás', 'sabrá', 'sabremos', 'sabréis', 'sabrán'] },
+    poder: { preterite: ['pude', 'pudiste', 'pudo', 'pudimos', 'pudisteis', 'pudieron'], imperfect: ['podía', 'podías', 'podía', 'podíamos', 'podíais', 'podían'], future: ['podré', 'podrás', 'podrá', 'podremos', 'podréis', 'podrán'] },
+    querer: { preterite: ['quise', 'quisiste', 'quiso', 'quisimos', 'quisisteis', 'quisieron'], imperfect: ['quería', 'querías', 'quería', 'queríamos', 'queríais', 'querían'], future: ['querré', 'querrás', 'querrá', 'querremos', 'querréis', 'querrán'] },
+    hacer: { preterite: ['hice', 'hiciste', 'hizo', 'hicimos', 'hicisteis', 'hicieron'], imperfect: ['hacía', 'hacías', 'hacía', 'hacíamos', 'hacíais', 'hacían'], future: ['haré', 'harás', 'hará', 'haremos', 'haréis', 'harán'] },
+    decir: { preterite: ['dije', 'dijiste', 'dijo', 'dijimos', 'dijisteis', 'dijeron'], imperfect: ['decía', 'decías', 'decía', 'decíamos', 'decíais', 'decían'], future: ['diré', 'dirás', 'dirá', 'diremos', 'diréis', 'dirán'] },
+    venir: { preterite: ['vine', 'viniste', 'vino', 'vinimos', 'vinisteis', 'vinieron'], imperfect: ['venía', 'venías', 'venía', 'veníamos', 'veníais', 'venían'], future: ['vendré', 'vendrás', 'vendrá', 'vendremos', 'vendréis', 'vendrán'] },
+    poner: { preterite: ['puse', 'pusiste', 'puso', 'pusimos', 'pusisteis', 'pusieron'], imperfect: ['ponía', 'ponías', 'ponía', 'poníamos', 'poníais', 'ponían'], future: ['pondré', 'pondrás', 'pondrá', 'pondremos', 'pondréis', 'pondrán'] },
+    salir: { preterite: ['salí', 'saliste', 'salió', 'salimos', 'salisteis', 'salieron'], imperfect: ['salía', 'salías', 'salía', 'salíamos', 'salíais', 'salían'], future: ['saldré', 'saldrás', 'saldrá', 'saldremos', 'saldréis', 'saldrán'] },
+    dar: { preterite: ['di', 'diste', 'dio', 'dimos', 'disteis', 'dieron'], imperfect: ['daba', 'dabas', 'daba', 'dábamos', 'dabais', 'daban'], future: ['daré', 'darás', 'dará', 'daremos', 'daréis', 'darán'] },
+    ver: { preterite: ['vi', 'viste', 'vio', 'vimos', 'visteis', 'vieron'], imperfect: ['veía', 'veías', 'veía', 'veíamos', 'veíais', 'veían'], future: ['veré', 'verás', 'verá', 'veremos', 'veréis', 'verán'] },
+    conocer: { preterite: ['conocí', 'conociste', 'conoció', 'conocimos', 'conocisteis', 'conocieron'], imperfect: ['conocía', 'conocías', 'conocía', 'conocíamos', 'conocíais', 'conocían'], future: ['conoceré', 'conocerás', 'conocerá', 'conoceremos', 'conoceréis', 'conocerán'] }
+  };
+  var IRREG_TENSES = (typeof ANF_IRREGULAR_TENSES !== 'undefined') ? ANF_IRREGULAR_TENSES : IRREG_TENSES_FALLBACK;
+  function renderConjugation() {
+    var q = $('conj-input').value.trim();
+    var out = $('conj-out');
+    out.innerHTML = '';
+    if (!q) return;
+    /* v3: the 16 most common irregular verbs — present tense + gerund/participle.
+       v6: preterite, imperfect and future tables come from IRREG_TENSES. */
+    var ir = (typeof ANF_V3 !== 'undefined') ? ANF_V3.IRREGULAR[norm(q)] : null;
+    if (ir) {
+      out.appendChild(el('p', null, 'Irregular verb · gerund: ' + ir.gerund + ' · past participle: ' + ir.participle));
+      out.appendChild(el('p', null, ir.note));
+      var irTables = [['Present', ir.present]];
+      var irT = IRREG_TENSES[norm(q)];
+      if (irT) {
+        irTables.push(['Preterite', irT.preterite], ['Imperfect', irT.imperfect], ['Future', irT.future]);
+      }
+      irTables.forEach(function (t) {
+        out.appendChild(el('h4', null, t[0]));
+        var tbl = el('table', 'conj-table');
+        t[1].forEach(function (form, i) {
+          var tr = el('tr');
+          tr.appendChild(el('td', null, PRONOUNS[i]));
+          tr.appendChild(el('td', null, form));
+          tbl.appendChild(tr);
+        });
+        out.appendChild(tbl);
+      });
+      out.appendChild(el('p', 'muted small', 'Conditional and subjunctive forms for this verb are not in the app yet.'));
+      return;
+    }
+    var c = conjugate(q);
+    if (!c) {
+      out.appendChild(el('div', 'notice', '“' + q + '” doesn’t look like a regular -ar, -er or -ir verb. Try hablar, comer or vivir — or an irregular like tener, ser or ir.'));
+      return;
+    }
+    out.appendChild(el('p', null, 'Regular -' + c.type + ' verb · gerund: ' + c.gerund + ' · past participle: ' + c.participle));
+    var tables = [['Present', c.present], ['Preterite', c.preterite], ['Imperfect', c.imperfect], ['Future', c.future], ['Conditional', c.conditional], ['Present subjunctive', c.subjunctive], ['Imperative (affirmative)', c.imperative]];
+    tables.forEach(function (t) {
+      var h = el('h4', null, t[0]);
+      out.appendChild(h);
+      var tbl = el('table', 'conj-table');
+      t[1].forEach(function (form, i) {
+        var tr = el('tr');
+        tr.appendChild(el('td', null, PRONOUNS[i]));
+        tr.appendChild(el('td', null, form));
+        tbl.appendChild(tr);
+      });
+      out.appendChild(tbl);
+    });
+  }
+
+  /* ---------- v2: grammar curriculum ---------- */
+  var GRAMMAR = [
+    { group: 'Beginner', topics: [
+      { n: 'Articles', lessons: 5, intro: 'El, la, los, las — and un, una, unos, unas. The little word before a noun has to match it in gender and number: el libro, la casa, los libros, las casas.' },
+      { n: 'Nouns', lessons: 6, intro: 'Every Spanish noun is masculine or feminine. Most nouns ending in -o are masculine (el libro) and most ending in -a are feminine (la casa). The article has to match: el / un for masculine, la / una for feminine.', note: 'Plurals add -s after a vowel (casa → casas) and -es after a consonant (papel → papeles). Nouns ending in -z change to -c: lápiz → lápices.' },
+      { n: 'Subject Pronouns', lessons: 4, intro: 'Yo, tú, él, ella, usted, nosotros, vosotros, ellos. Spanish often drops the pronoun, because the verb ending already says who is acting: hablo means “I speak” on its own.' },
+      { n: 'Alphabet and Syllables', lessons: 5, intro: '27 letters, five clear vowel sounds, and syllables that break cleanly between consonants. Spanish is spelled almost exactly as it sounds — learn the letters and you can read almost anything.' },
+      { n: 'Present', lessons: 7, intro: 'The present tense covers what happens now and what happens regularly. Regular verbs follow patterns by ending; the most common verbs break them.', note: 'Drop the -ar / -er / -ir ending and add: for -ar verbs, -o, -as, -a, -amos, -áis, -an (hablo, hablas, habla…). For -er, -o, -es, -e, -emos, -éis, -en. For -ir, -o, -es, -e, -imos, -ís, -en. Try the conjugator above with any regular verb.' },
+      { n: 'Present Progressive', lessons: 4, intro: 'Estar + the gerund (-ando / -iendo): what is happening right now. Estoy hablando — I am speaking. Están comiendo — they are eating.' },
+      { n: 'Direct Object Pronouns', lessons: 5, intro: 'Me, te, lo, la, nos, os, los, las — the words that stand in for the thing receiving the action. Lo veo (I see it), la compro (I buy it). They usually go before the verb.' },
+      { n: 'Indirect Object Pronouns', lessons: 5, intro: 'Me, te, le, nos, os, les — the words for the person something is done for or given to. Le escribo (I write to him), me das (you give me).' },
+      { n: 'Asking Questions', lessons: 4, intro: 'Qué, dónde, cuándo, cómo, por qué, quién, cuánto. Question words carry accents, and a statement turns into a question by raising the voice — or by swapping the order: ¿Vienes tú?' },
+      { n: 'Ser vs. Estar', lessons: 6, intro: 'Both mean “to be”. Ser is for what something is: identity, origin, traits, time. Estar is for how or where something is: states, feelings, locations.', note: 'Ser: Soy de Kenia (I am from Kenya), Es lunes (It is Monday). Estar: Estoy cansado (I am tired), Estoy en casa (I am at home).' },
+      { n: 'Conjunctions and Contractions', lessons: 4, intro: 'Y (and), o (or), pero (but), porque (because), aunque (although). Plus the only two contractions in Spanish: al (a + el) and del (de + el).' },
+      { n: 'Negation', lessons: 4, intro: 'No, nunca, nadie, nada, ningún, tampoco. Spanish often uses two negatives in one sentence — and that is correct: No veo a nadie (I don’t see anybody).' },
+      { n: 'Infinitives', lessons: 3, intro: 'The -ar, -er, -ir form is the dictionary form of the verb. It follows other verbs (quiero comer) and prepositions (antes de salir).' },
+      { n: 'Cardinal Numbers', lessons: 5, intro: 'Uno, dos, tres… all the way to the thousands. Watch the few that change: uno becomes un before a masculine noun, and the hundreds agree in gender — doscientos libros, doscientas casas.' },
+      { n: 'Telling Time', lessons: 4, intro: '¿Qué hora es? Son las tres. Es la una. The clock runs on ser, with y for minutes past and menos for minutes to: Son las tres y diez, son las cuatro menos cinco.' },
+      { n: 'Adverbs', lessons: 4, intro: 'Words that say how, when or where: muy, bien, mal, hoy, ayer, siempre, nunca. Many adverbs are made from adjectives by adding -mente: rápido → rápidamente.' },
+      { n: 'False Cognates', lessons: 4, intro: 'Embarazada does not mean embarrassed — it means pregnant. Éxito is success, not exit. The look-alikes that trip up English speakers, and how to remember them.' },
+      { n: 'Verbal Periphrasis', lessons: 4, intro: 'Two-verb phrases: ir a + infinitive for the near future (voy a comer), acabar de + infinitive for “just did” (acabo de comer), and seguir + gerund for “keep doing” (sigo estudiando).' }
+    ]},
+    { group: 'Intermediate', topics: [
+      { n: 'Gender: Nouns and Pronouns', lessons: 5, intro: 'Beyond -o and -a: nouns ending in -dad, -tad, -ción and -sión are usually feminine; -ma nouns like el problema are masculine. Pronouns have to match too: este libro, esta casa.' },
+      { n: 'Gender: Adjectives', lessons: 4, intro: 'Adjectives agree with the noun in gender and number: un libro interesante, una casa interesante, dos libros interesantes. Most change -o to -a; some, like interesante, only change in number.' },
+      { n: 'Simple and Informal Future', lessons: 5, intro: 'Two ways to talk about tomorrow: ir a + infinitive (voy a viajar — I’m going to travel) for plans, and the future tense itself (viajaré — I will travel).' },
+      { n: 'Conditional', lessons: 5, intro: 'The “would” tense: viajaría, comería, viviría. For wishes, polite requests, and what would happen if…' },
+      { n: 'Comparatives and Superlatives', lessons: 5, intro: 'Más… que (more… than), menos… que (less… than), tan… como (as… as), and the superlative el más… de (the most… of). Plus the irregulars: mejor, peor, mayor, menor.' },
+      { n: 'Imperfect', lessons: 6, intro: 'The past of habits and backgrounds: what used to happen, what was going on. Cuando era niño, jugaba en el parque.' },
+      { n: 'Preterite', lessons: 7, intro: 'The past of finished actions: what happened, once, and done. Ayer comí paella. Fuimos a Madrid.' },
+      { n: 'More Ser vs. Estar', lessons: 5, intro: 'The hard cases: estar for temporary states, but ser for the location of events (La fiesta es en mi casa); and how the adjective changes meaning with the verb — ser aburrido (to be boring) vs. estar aburrido (to be bored).' },
+      { n: 'Possessive Adjectives and Pronouns', lessons: 5, intro: 'Mi, tu, su, nuestro, vuestro — and the long forms mío, tuyo, suyo. Short forms go before the noun (mi casa); long forms go after, or stand alone (la casa es mía).' },
+      { n: 'Demonstrative Adjectives & Pronouns', lessons: 4, intro: 'Este, ese, aquel — this, that, that over there. Distance matters: este libro (here), ese libro (there), aquel libro (way over there).' },
+      { n: 'Prepositions', lessons: 6, intro: 'A, de, en, con, por, para, sin, sobre, entre — small words, big differences. En is “in” or “on”; a marks direction, and the personal a before people.' },
+      { n: 'Ordinal Numbers', lessons: 4, intro: 'Primero, segundo, tercero… tenth is décimo. Primero and tercero drop the -o before a masculine singular noun: el primer día.' },
+      { n: 'Por vs. Para', lessons: 6, intro: 'The classic pair. Por: through, by, because of, in exchange. Para: for, in order to, destination, deadline. Por la mañana, para mañana.' },
+      { n: 'Preterite vs. Imperfect', lessons: 6, intro: 'Two pasts, one story: the preterite moves the plot forward (llegó, salió), the imperfect paints the background (hacía sol, eran las tres).' },
+      { n: 'Prepositional Pronouns', lessons: 4, intro: 'After prepositions, the pronouns change: para mí, sin ti, con él — except conmigo and contigo, which fuse with con.' },
+      { n: 'Commands', lessons: 6, intro: 'Telling someone what to do: the affirmative tú command is the él form (habla, come, escribe); negatives use the subjunctive (no hables). Formal commands use usted forms.' },
+      { n: 'Reflexive Verbs and Pronouns', lessons: 5, intro: 'Me, te, se, nos, os, se — actions done to oneself: me levanto (I get up), se lava (he washes himself). The pronoun goes before the conjugated verb, or attached to the infinitive.' },
+      { n: 'Reciprocal Pronouns', lessons: 3, intro: 'Nos, os, se — when two people do something to each other: nos queremos (we love each other), se abrazan (they hug each other).' },
+      { n: 'Direct and Indirect Object Pronouns', lessons: 6, intro: 'Both together: me lo, te la, se lo. When le/les meets lo/la, le becomes se: se lo doy (I give it to him). Word order: indirect first, then direct.' },
+      { n: 'Tener Expressions', lessons: 4, intro: 'Tener + noun does the work of “to be” + adjective: tener hambre (to be hungry), tener frío (to be cold), tener sueño (to be sleepy), tener prisa (to be in a hurry).' },
+      { n: 'Saber vs. Conocer', lessons: 4, intro: 'Both mean “to know”. Saber is for facts and skills (sé nadar — I know how to swim); conocer is for people and places (conozco Madrid).' },
+      { n: 'Verbs Like Gustar', lessons: 5, intro: 'Me gusta, me encanta, me duele: verbs where the thing is the subject and the person is the indirect object. Me gusta el café — literally, “the coffee pleases me”.' },
+      { n: 'Tricky Verbs', lessons: 5, intro: 'Llevar vs. traer, pedir vs. preguntar, quedar vs. quedarse, echar — the verbs whose English twin is not what you think.' },
+      { n: 'Time Expressions with Hacer', lessons: 4, intro: 'Hace + time: Hace dos años que vivo aquí (I’ve lived here for two years). Hace sol, hace frío — weather runs on hacer too.' }
+    ]},
+    { group: 'Advanced', topics: [
+      { n: 'Past Perfect', lessons: 4, intro: 'Había + past participle: what had happened before something else. Ya había comido cuando llegaste.' },
+      { n: 'Present Participles', lessons: 3, intro: 'The -ando / -iendo form: the gerund. Used with estar for progressives, and on its own for “by doing”: hablando, comiendo, viviendo.' },
+      { n: 'Past Participles', lessons: 3, intro: 'The -ado / -ido form: hablado, comido, vivido — plus the irregulars: hecho, visto, escrito, dicho, puesto, roto, vuelto.' },
+      { n: 'Present Perfect', lessons: 5, intro: 'He, has, ha, hemos, han + past participle: what has happened. He comido — I have eaten. Still connected to now.' },
+      { n: 'Future Perfect', lessons: 4, intro: 'Habré + past participle: what will have happened. Para mañana ya habré terminado.' },
+      { n: 'Impersonal Se and Passive Se', lessons: 5, intro: 'Se dice, se vende, se habla español: the se that makes a sentence general, with no one in particular doing it.' },
+      { n: 'Passive Voice', lessons: 4, intro: 'Ser + past participle: La casa fue construida en 1990. Used less than in English — Spanish prefers se.' },
+      { n: 'Relative Pronouns', lessons: 4, intro: 'Que, quien, el que, lo que, cuyo: the words that link a clause to a noun. El libro que leo, la mujer a quien vi.' },
+      { n: 'Conditional Perfect', lessons: 4, intro: 'Habría + past participle: what would have happened. Habría venido si hubiera podido.' },
+      { n: 'Subjunctive', lessons: 6, intro: 'The mood of wishes, doubts and feelings: quiero que vengas, dudo que sea verdad. It lives in subordinate clauses.' },
+      { n: 'More Subjunctive', lessons: 5, intro: 'Subjunctive after expressions of emotion, doubt, denial and the unknown: es raro que, no creo que, ojalá que.' },
+      { n: 'Subjunctive vs. Indicative', lessons: 6, intro: 'Same sentence, different mood, different meaning: busco un libro que tiene… (I know it exists) vs. busco un libro que tenga… (maybe it doesn’t).' },
+      { n: 'Present Perfect Subjunctive', lessons: 4, intro: 'Haya + past participle: the perfect subjunctive for what may have happened. Espero que hayas dormido bien.' },
+      { n: 'Imperfect Subjunctive', lessons: 5, intro: 'The past subjunctive: -ra / -se forms built on the preterite stem. Si tuviera dinero, viajaría.' },
+      { n: 'Past Perfect Subjunctive', lessons: 4, intro: 'Hubiera + past participle: the deepest “if only”. Si hubiera sabido, habría venido.' },
+      { n: 'Imperfect Progressive', lessons: 3, intro: 'Estaba + gerund: what was happening. Estaba leyendo cuando llamaste.' },
+      { n: 'Preterite Progressive', lessons: 3, intro: 'Estuvo + gerund: what was happening, finished. Estuvo hablando una hora.' },
+      { n: 'Future Progressive', lessons: 3, intro: 'Estará + gerund: what will be happening. A esta hora mañana estaré volando.' },
+      { n: 'Conditional Progressive', lessons: 3, intro: 'Estaría + gerund: what would be happening. Estaría durmiendo si no fuera por el ruido.' }
+    ]},
+    { group: 'Regional Spanish', topics: [
+      { n: 'Mexican', lessons: 4, intro: 'Órale, güey, ¿qué onda? Common words and sounds of Mexico — including the clear “s” and the friendly diminutives.' },
+      { n: 'Spain', lessons: 4, intro: 'The “th” sound for z and c before e/i, vosotros, and words like vale, tío and ordenador.' },
+      { n: 'Argentine', lessons: 4, intro: 'Vos instead of tú, the “sh” sound for ll and y, and the unmistakable che.' },
+      { n: 'Caribbean', lessons: 4, intro: 'Dropped final -s, a fast rhythm, and words like chévere from Cuba, Puerto Rico and the Dominican Republic.' },
+      { n: 'Colombian', lessons: 4, intro: 'Clear consonants, usted even with friends, and the famous ¿qué más?' },
+      { n: 'Panamanian', lessons: 4, intro: 'Chombo, fren, ¿qué xopá? The sounds and words of Panama.' }
+    ]}
+  ];
+  var GLESS = (typeof ANF_GRAMMAR_LESSONS !== 'undefined') ? ANF_GRAMMAR_LESSONS : {};
+  function grammarDone() { return storeGet('anf-spanish-grammar', {}); }
+  function renderGrammar() {
+    var wrap = $('grammar-groups');
+    wrap.innerHTML = '';
+    var done = grammarDone();
+    GRAMMAR.forEach(function (g) {
+      var grp = el('div', 'topic-group');
+      grp.appendChild(el('h3', null, g.group));
+      g.topics.forEach(function (t) {
+        var lessons = GLESS[t.n] || [];
+        var doneCount = lessons.filter(function (l) { return done[l.id]; }).length;
+        var card = el('div', 'topic');
+        card.appendChild(el('h4', null, t.n));
+        card.appendChild(el('p', 'tcount', lessons.length ? doneCount + '/' + lessons.length + ' lessons' : '0/' + t.lessons + ' lessons'));
+        var body = el('div', 'tbody');
+        body.hidden = true;
+        body.appendChild(el('p', null, t.intro));
+        if (t.note) body.appendChild(el('p', null, t.note));
+        if (lessons.length) {
+          var list = el('div', 'lesson-list');
+          lessons.forEach(function (ls) {
+            var row = el('button', 'lesson-row' + (done[ls.id] ? ' done' : ''), ls.title + (done[ls.id] ? ' ✓' : ''));
+            row.type = 'button';
+            row.addEventListener('click', function (ev) {
+              ev.stopPropagation();
+              openGrammarLesson(body, ls);
+            });
+            list.appendChild(row);
+          });
+          body.appendChild(list);
+          body.appendChild(el('div', 'lesson-detail'));
+        } else {
+          body.appendChild(el('p', 'muted small', t.lessons + ' lessons in this topic · 0 complete · full lessons coming soon.'));
+        }
+        card.appendChild(body);
+        card.addEventListener('click', function () { body.hidden = !body.hidden; });
+        grp.appendChild(card);
+      });
+      wrap.appendChild(grp);
+    });
+  }
+  function openGrammarLesson(body, ls) {
+    var done = grammarDone();
+    var detail = body.querySelector('.lesson-detail');
+    if (!detail) return;
+    detail.innerHTML = '';
+    detail.appendChild(el('h4', null, ls.title));
+    detail.appendChild(el('p', null, ls.body));
+    ls.examples.forEach(function (ex) {
+      var row = el('div', 'listen-row');
+      row.appendChild(el('span', 'w', ex.es));
+      row.appendChild(el('span', 't', '— ' + ex.en));
+      var lb = el('button', 'btn small', 'Listen');
+      lb.type = 'button';
+      lb.addEventListener('click', function (ev) { ev.stopPropagation(); speak(ex.es, 'es-ES'); });
+      row.appendChild(lb);
+      detail.appendChild(row);
+    });
+    ls.quiz.forEach(function (q, qi) {
+      var qd = el('div', 'quiz-q');
+      qd.appendChild(el('p', null, 'Q' + (qi + 1) + ': ' + q.q));
+      var grid = el('div', 'quiz-opts');
+      var why = el('p', 'muted small');
+      q.options.forEach(function (opt, oi) {
+        var b = el('button', null, opt);
+        b.type = 'button';
+        b.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          if (b.disabled) return;
+          if (oi === q.a) b.classList.add('correct'); else b.classList.add('wrong');
+          Array.prototype.forEach.call(grid.children, function (c) {
+            c.disabled = true;
+            if (c.textContent === q.options[q.a]) c.classList.add('correct');
+          });
+          why.textContent = q.why;
+        });
+        grid.appendChild(b);
+      });
+      qd.appendChild(grid);
+      qd.appendChild(why);
+      detail.appendChild(qd);
+    });
+    var mark = el('button', 'btn small', done[ls.id] ? 'Completed ✓' : 'Mark lesson complete');
+    mark.type = 'button';
+    mark.disabled = !!done[ls.id];
+    mark.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      var d = grammarDone();
+      d[ls.id] = true;
+      storeSet('anf-spanish-grammar', d);
+      renderGrammar();
+    });
+    detail.appendChild(mark);
+    var back = el('button', 'btn small', '← Back to lessons');
+    back.type = 'button';
+    back.addEventListener('click', function (ev) { ev.stopPropagation(); detail.innerHTML = ''; });
+    detail.appendChild(back);
+    detail.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  /* ---------- v2: learn roadmap ---------- */
+  var LEVELS = [
+    'Introduce Yourself', 'Introduce Your Friends', 'Describe Your Home',
+    'Talk About Dates', 'Talk About Travel', 'Plan a Trip', 'Book a Trip',
+    'Catch a Train', 'Ask for Clarification', 'Greet People', 'Plan a Party',
+    'Get Dressed', 'Get Ready', 'Celebrate a Birthday', 'Talk About Skills',
+    'Tell Time', 'Talk About the Weather', 'Tidy Up', 'Go Shopping',
+    'Go to the Market', 'Order at a Restaurant', 'Have a Barbecue',
+    'Make Small Talk', 'Talk About Future Plans', 'Talk About School',
+    'Do a Job Interview', 'Find an Apartment', 'Talk on the Phone',
+    'Describe Your Symptoms', 'Get Tickets', 'Check In', 'Get Help',
+    'Get What You Need', 'Ask for Directions', 'Visit the Doctor',
+    'Rent a Car', 'Go to the Bank', 'Send a Package', 'Talk About Your Family',
+    'Plan a Weekend', 'Describe Your Job', 'Make a Reservation',
+    'Go to the Beach', 'Talk About Hobbies', 'Talk About the Past',
+    'Celebrate a Holiday', 'Review Everything', 'Say Goodbye'
+  ];
+  function renderRoadmap() {
+    var done = storeGet('anf-spanish-lessons', {});
+    var wrap = $('levels');
+    wrap.innerHTML = '';
+    LEVELS.forEach(function (name, i) {
+      var n = i + 1;
+      var lessons = levelLessons(n);
+      var open = !!lessons;
+      var allDone = open && lessons.every(function (l) { return done[l.id]; });
+      var row = el('div', 'level' + (open ? ' open' : ' locked'));
+      row.appendChild(el('span', 'num', allDone ? '✓' : String(n)));
+      row.appendChild(el('span', 'lname', name));
+      var stat = open
+        ? (lessons.filter(function (l) { return done[l.id]; }).length + '/' + lessons.length + ' lessons')
+        : '🔒 Coming soon';
+      row.appendChild(el('span', 'lstat', stat));
+      if (open) {
+        row.addEventListener('click', function () {
+          renderLevelLessons(n);
+          var card = $('level1-card');
+          card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      }
+      wrap.appendChild(row);
+    });
+  }
+
+  /* ---------- v2: themed vocabulary lists ---------- */
+  var THEMED_LISTS = [
+    { id: 'body', title: 'Parts of the Body', hook: 'Memory hook model: el ojo (eye) — picture a huge eye shouting “¡OJO!” — “look out!”', words: ['cabeza', 'cara', 'ojo', 'oreja', 'nariz', 'boca', 'lengua', 'cuello', 'hombro', 'brazo', 'mano', 'dedo', 'pecho', 'espalda', 'pierna', 'rodilla', 'labio', 'frente', 'ceja', 'muñeca', 'codo', 'tobillo', 'corazón', 'cerebro', 'piel', 'hueso', 'músculo', 'estómago', 'garganta', 'pie', 'pelo', 'diente', 'uña', 'pestaña', 'barbilla', 'cabello'] },
+    { id: 'adjectives', title: 'Descriptive Adjectives', hook: 'Memory hook model: grande (big) — picture a grand palace, so big it is grand-e.', words: ['grande', 'pequeño', 'alto', 'bajo', 'bueno', 'malo', 'bonito', 'feo', 'nuevo', 'viejo', 'joven', 'rápido', 'lento', 'fuerte', 'débil', 'feliz', 'triste', 'fácil', 'difícil', 'importante', 'interesante', 'aburrido', 'rico', 'pobre', 'caliente', 'frío', 'dulce', 'amargo', 'largo', 'corto', 'ancho', 'estrecho', 'limpio', 'sucio', 'claro', 'oscuro', 'seguro', 'peligroso', 'tranquilo', 'nervioso'] },
+    { id: 'food', title: 'Food and Drink', hook: 'Memory hook model: el pan (bread) — picture a loaf of bread baking in a pan.', words: ['pan', 'arroz', 'pollo', 'carne', 'huevo', 'leche', 'queso', 'agua', 'café', 'té', 'cerveza', 'vino', 'fruta', 'manzana', 'naranja', 'plátano', 'tomate', 'patata', 'cebolla', 'azúcar', 'mantequilla', 'ensalada', 'sopa', 'postre', 'chocolate', 'desayuno', 'almuerzo', 'cena', 'pescado', 'ajo', 'sal', 'helado'] }
+  ];
+  function renderThemedLists() {
+    var wrap = $('themed-lists');
+    wrap.innerHTML = '';
+    THEMED_LISTS.forEach(function (list) {
+      var present = list.words.filter(function (w) { return state.byEs[norm(w)]; });
+      var card = el('div', 'card');
+      card.appendChild(el('p', 'kicker', 'Themed list'));
+      card.appendChild(el('h3', null, list.title));
+      card.appendChild(el('p', 'muted small', present.length + ' words'));
+      if (list.hook) card.appendChild(el('p', 'muted small', list.hook));
+      var rows = el('ul', 'word-list');
+      rows.hidden = true;
+      present.forEach(function (es) {
+        var e = state.byEs[norm(es)];
+        var li = el('li');
+        li.style.cursor = 'pointer';
+        li.addEventListener('click', function () { openSheet(es); });
+        var left = el('span');
+        left.appendChild(el('span', 'w', es));
+        left.appendChild(document.createTextNode(' — '));
+        left.appendChild(el('span', 't', e.en));
+        li.appendChild(left);
+        var listen = el('button', 'listen', 'Listen');
+        listen.type = 'button';
+        listen.addEventListener('click', function (ev) { ev.stopPropagation(); speak(es, 'es-ES'); });
+        li.appendChild(listen);
+        rows.appendChild(li);
+      });
+      card.appendChild(rows);
+      var toggle = el('button', 'btn small', 'Show words');
+      toggle.type = 'button';
+      toggle.addEventListener('click', function () {
+        rows.hidden = !rows.hidden;
+        toggle.textContent = rows.hidden ? 'Show words' : 'Hide words';
+      });
+      card.appendChild(toggle);
+      var quiz = el('button', 'btn small', 'Quiz (10)');
+      quiz.type = 'button';
+      quiz.addEventListener('click', function () {
+        renderVocabQuiz(present);
+        $('vocab-quiz-box').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      card.appendChild(quiz);
+      wrap.appendChild(card);
+    });
+  }
+
+  /* ---------- v2: conjugation drill ---------- */
+  /* v3: irregular present forms — 6 persons, from ANF_V3.IRREGULAR when the
+     v3 content file loaded, else the small built-in fallback. */
+  var IRREG_PRESENT = (typeof ANF_V3 !== 'undefined')
+    ? (function () {
+        var out = {};
+        Object.keys(ANF_V3.IRREGULAR).forEach(function (v) { out[v] = ANF_V3.IRREGULAR[v].present; });
+        return out;
+      })()
+    : {
+        ser: ['soy', 'eres', 'es', 'somos', 'sois', 'son'],
+        estar: ['estoy', 'estás', 'está', 'estamos', 'estáis', 'están'],
+        ir: ['voy', 'vas', 'va', 'vamos', 'vais', 'van'],
+        haber: ['he', 'has', 'ha', 'hemos', 'habéis', 'han'],
+        saber: ['sé', 'sabes', 'sabe', 'sabemos', 'sabéis', 'saben'],
+        tener: ['tengo', 'tienes', 'tiene', 'tenemos', 'tenéis', 'tienen']
+      };
+  var STEM_CHANGE = {
+    pensar: { type: 'ar', changed: 'piens' }, querer: { type: 'er', changed: 'quier' },
+    preferir: { type: 'ir', changed: 'prefier' }, cerrar: { type: 'ar', changed: 'cierr' },
+    empezar: { type: 'ar', changed: 'empiez' }, entender: { type: 'er', changed: 'entiend' },
+    poder: { type: 'er', changed: 'pued' }, dormir: { type: 'ir', changed: 'duerm' },
+    pedir: { type: 'ir', changed: 'pid' }, jugar: { type: 'ar', changed: 'jueg' }
+  };
+  var DRILL_PRONOUNS = ['yo', 'tú', 'él / ella / usted', 'nosotros', 'ellos / ellas / ustedes'];
+  var DRILL_TENSES = { present: 'present tense', preterite: 'preterite', imperfect: 'imperfect', future: 'future' };
+  /* v6: preterite forms the regular endings do NOT produce, for verbs in
+     the drill. -ir stem-changers change only in the 3rd person preterite
+     (pedir → pidió/pidieron, dormir → durmió/durmieron,
+     preferir → prefirió/prefirieron); -ar/-er stem-changers are regular
+     in the preterite. Spelling changes: empezar → empecé, jugar → jugué
+     (yo only). (Leer needs none: the vowel-stem preterite endings in
+     preteriteEndings() already give leyó/leyeron.) Key is verb +
+     pronoun index (0 yo, 1 tú, 2 él/ella/Ud., 3 nosotros,
+     4 ellos/Uds.). */
+  var DRILL_PRET_OVERRIDES = {
+    'empezar|0': 'empecé', 'jugar|0': 'jugué',
+    'pedir|2': 'pidió', 'pedir|4': 'pidieron',
+    'dormir|2': 'durmió', 'dormir|4': 'durmieron',
+    'preferir|2': 'prefirió', 'preferir|4': 'prefirieron'
+  };
+  /* drillForm(verb, pi, tense) — the conjugated form for one drill
+     question. pi is 0 yo, 1 tú, 2 él/ella/Ud., 3 nosotros,
+     4 ellos/ellas/Uds. (vosotros is not drilled). tense defaults to
+     'present'. Returns null when the verb has no table for the tense
+     (only if the irregular-tenses data failed to load) — callers skip
+     such questions rather than showing a wrong answer. */
+  function drillForm(verb, pi, tense) {
+    tense = tense || 'present';
+    var idx = pi === 4 ? 5 : pi;
+    if (tense === 'present') {
+      if (IRREG_PRESENT[verb]) return IRREG_PRESENT[verb][idx];
+      var v0 = norm(verb);
+      var sc = STEM_CHANGE[v0];
+      var type0 = sc ? sc.type : (v0.slice(-2) === 'ar' ? 'ar' : (v0.slice(-2) === 'er' ? 'er' : 'ir'));
+      var stem0 = v0.slice(0, -2);
+      if (sc && pi !== 3) stem0 = sc.changed;
+      return stem0 + ENDINGS[type0].present[idx];
+    }
+    var it = IRREG_TENSES[verb];
+    if (it) {
+      var tbl = it[tense];
+      if (!tbl) return null;
+      return tbl[idx];
+    }
+    var v = norm(verb);
+    var type = v.slice(-2) === 'ar' ? 'ar' : (v.slice(-2) === 'er' ? 'er' : 'ir');
+    var stem = v.slice(0, -2);
+    if (tense === 'future') return v + ['é', 'ás', 'á', 'emos', 'éis', 'án'][idx];
+    if (tense === 'preterite') {
+      var over = DRILL_PRET_OVERRIDES[verb + '|' + pi];
+      if (over) return over;
+      return stem + preteriteEndings(type, stem, v)[idx];
+    }
+    return stem + ENDINGS[type][tense][idx];
+  }
+  var DRILL_VERBS = [
+    { v: 'hablar', cat: 'ar', frames: [{ p: 0, s: 'Yo ___ (hablar) español con mi familia.' }, { p: 3, s: 'Nosotros ___ (hablar) de fútbol después de clase.' }] },
+    { v: 'trabajar', cat: 'ar', frames: [{ p: 2, s: 'Mi padre ___ (trabajar) en un hospital.' }, { p: 1, s: '¿Dónde ___ (trabajar) tú?' }] },
+    { v: 'estudiar', cat: 'ar', frames: [{ p: 2, s: 'Elena ___ (estudiar) medicina en Madrid.' }, { p: 3, s: 'Nosotros ___ (estudiar) español todos los días.' }] },
+    { v: 'mirar', cat: 'ar', frames: [{ p: 0, s: 'Yo ___ (mirar) la televisión por la noche.' }, { p: 4, s: 'Ellos ___ (mirar) el partido en el bar.' }] },
+    { v: 'escuchar', cat: 'ar', frames: [{ p: 1, s: 'Tú ___ (escuchar) música en el coche.' }, { p: 3, s: 'Nosotros ___ (escuchar) al profesor.' }] },
+    { v: 'comprar', cat: 'ar', frames: [{ p: 2, s: 'María ___ (comprar) pan en el mercado.' }, { p: 4, s: 'Ellos ___ (comprar) los billetes en línea.' }] },
+    { v: 'cocinar', cat: 'ar', frames: [{ p: 2, s: 'Mi abuela ___ (cocinar) paella los domingos.' }, { p: 0, s: 'Yo ___ (cocinar) arroz con pollo.' }] },
+    { v: 'bailar', cat: 'ar', frames: [{ p: 3, s: 'Nosotros ___ (bailar) salsa en la fiesta.' }, { p: 2, s: 'Ella ___ (bailar) muy bien.' }] },
+    { v: 'cantar', cat: 'ar', frames: [{ p: 4, s: 'Los niños ___ (cantar) en el coro.' }, { p: 0, s: 'Yo ___ (cantar) en la ducha.' }] },
+    { v: 'caminar', cat: 'ar', frames: [{ p: 4, s: 'Ellos ___ (caminar) al parque cada mañana.' }, { p: 1, s: 'Tú ___ (caminar) demasiado rápido.' }] },
+    { v: 'comer', cat: 'er', frames: [{ p: 3, s: 'Nosotros ___ (comer) en casa a las dos.' }, { p: 2, s: 'Ella ___ (comer) una ensalada.' }] },
+    { v: 'beber', cat: 'er', frames: [{ p: 0, s: 'Yo ___ (beber) agua después de correr.' }, { p: 4, s: '¿Qué ___ (beber) ustedes en la fiesta?' }] },
+    { v: 'leer', cat: 'er', frames: [{ p: 1, s: 'Tú ___ (leer) el periódico cada mañana.' }, { p: 4, s: 'Ellos ___ (leer) un libro interesante.' }] },
+    { v: 'aprender', cat: 'er', frames: [{ p: 3, s: 'Nosotros ___ (aprender) español este año.' }, { p: 2, s: 'Ella ___ (aprender) a cocinar.' }] },
+    { v: 'vender', cat: 'er', frames: [{ p: 2, s: 'La tienda ___ (vender) libros usados.' }, { p: 4, s: 'Ellos ___ (vender) su coche.' }] },
+    { v: 'vivir', cat: 'ir', frames: [{ p: 0, s: 'Yo ___ (vivir) en California.' }, { p: 4, s: 'Ellos ___ (vivir) cerca de la playa.' }] },
+    { v: 'escribir', cat: 'ir', frames: [{ p: 2, s: 'Ella ___ (escribir) una carta a su amiga.' }, { p: 3, s: 'Nosotros ___ (escribir) en español.' }] },
+    { v: 'abrir', cat: 'ir', frames: [{ p: 2, s: 'El profesor ___ (abrir) la puerta.' }, { p: 0, s: 'Yo ___ (abrir) la ventana por la mañana.' }] },
+    { v: 'pensar', cat: 'stem', frames: [{ p: 0, s: 'Yo ___ (pensar) en ti.' }, { p: 1, s: '¿Qué ___ (pensar) tú de la película?' }] },
+    { v: 'querer', cat: 'stem', frames: [{ p: 2, s: 'Ella ___ (querer) un café.' }, { p: 3, s: 'Nosotros ___ (querer) viajar a México.' }] },
+    { v: 'preferir', cat: 'stem', frames: [{ p: 0, s: 'Yo ___ (preferir) el té al café.' }, { p: 4, s: 'Ellos ___ (preferir) quedarse en casa.' }] },
+    { v: 'cerrar', cat: 'stem', frames: [{ p: 2, s: 'La tienda ___ (cerrar) a las nueve.' }, { p: 0, s: 'Yo ___ (cerrar) la puerta con llave.' }] },
+    { v: 'empezar', cat: 'stem', frames: [{ p: 2, s: 'La clase ___ (empezar) a las ocho.' }, { p: 3, s: 'Nosotros ___ (empezar) el proyecto hoy.' }] },
+    { v: 'entender', cat: 'stem', frames: [{ p: 1, s: 'Tú ___ (entender) muy bien.' }, { p: 4, s: 'Ellos no ___ (entender) la pregunta.' }] },
+    { v: 'poder', cat: 'stem', frames: [{ p: 0, s: 'Yo no ___ (poder) ir mañana.', t: ['present', 'imperfect', 'future'] }, { p: 1, s: '¿___ (poder) ayudarme, por favor?' }] },
+    { v: 'dormir', cat: 'stem', frames: [{ p: 2, s: 'El bebé ___ (dormir) toda la noche.' }, { p: 3, s: 'Nosotros ___ (dormir) ocho horas.' }] },
+    { v: 'pedir', cat: 'stem', frames: [{ p: 2, s: 'Ella ___ (pedir) una ensalada.' }, { p: 3, s: 'Nosotros ___ (pedir) la cuenta.' }] },
+    { v: 'jugar', cat: 'stem', frames: [{ p: 4, s: 'Los niños ___ (jugar) en el parque.' }, { p: 0, s: 'Yo ___ (jugar) al fútbol los sábados.' }] },
+    { v: 'ser', cat: 'irreg', frames: [{ p: 0, s: 'Yo ___ (ser) de Kenia.', t: ['present', 'imperfect', 'future'] }, { p: 4, s: 'Ellos ___ (ser) estudiantes.' }] },
+    { v: 'estar', cat: 'irreg', frames: [{ p: 0, s: 'Yo ___ (estar) cansado hoy.' }, { p: 2, s: '¿Dónde ___ (estar) las llaves?' }] },
+    { v: 'ir', cat: 'irreg', frames: [{ p: 3, s: 'Nosotros ___ (ir) a la playa mañana.', t: ['present', 'future'] }, { p: 2, s: 'Ella ___ (ir) al mercado.' }] },
+    { v: 'haber', cat: 'irreg', frames: [{ p: 0, s: 'Yo ya ___ (haber) terminado.', t: ['present', 'imperfect', 'future'] }, { p: 4, s: 'Ellos ___ (haber) visto la película.', t: ['present', 'imperfect', 'future'] }] },
+    { v: 'saber', cat: 'irreg', frames: [{ p: 2, s: 'Adriana ___ (saber) cómo cocinar paella.' }, { p: 0, s: 'Yo no ___ (saber) la respuesta.' }] },
+    { v: 'tener', cat: 'irreg', frames: [{ p: 2, s: 'Ella ___ (tener) dos hermanos.' }, { p: 3, s: 'Nosotros ___ (tener) una casa grande.' }] }
+  ];
+  var drillState = null;
+  function startDrill() {
+    var cats = [];
+    document.querySelectorAll('.drill-cat:checked').forEach(function (c) { cats.push(c.value); });
+    var pros = [];
+    document.querySelectorAll('.drill-pro:checked').forEach(function (c) { pros.push(parseInt(c.value, 10)); });
+    var tenses = [];
+    document.querySelectorAll('.drill-tense:checked').forEach(function (c) { tenses.push(c.value); });
+    var n = parseInt($('drill-length').value, 10) || 10;
+    if (!cats.length || !pros.length || !tenses.length) {
+      $('drill-run').hidden = false;
+      $('drill-run').innerHTML = '';
+      $('drill-run').appendChild(el('p', null, 'Choose at least one category, one pronoun and one tense first.'));
+      return;
+    }
+    var pool = [];
+    DRILL_VERBS.forEach(function (vb) {
+      if (cats.indexOf(vb.cat) === -1) return;
+      vb.frames.forEach(function (f) {
+        if (pros.indexOf(f.p) === -1) return;
+        tenses.forEach(function (t) {
+          /* Frames may opt out of a tense (t: ['present', 'future']) when
+             the sentence would contradict it — "mañana" with a past
+             tense, or haber as a preterite auxiliary. A verb with no
+             table for the tense is skipped, never drilled wrong. */
+          if (f.t && f.t.indexOf(t) === -1) return;
+          if (drillForm(vb.v, f.p, t) === null) return;
+          pool.push({ verb: vb.v, p: f.p, s: f.s, tense: t });
+        });
+      });
+    });
+    var qs = [];
+    while (qs.length < n && pool.length) {
+      var shuffled = pool.slice().sort(function () { return Math.random() - 0.5; });
+      while (shuffled.length && qs.length < n) qs.push(shuffled.pop());
+    }
+    drillState = { qs: qs, i: 0, score: 0 };
+    $('drill-setup').hidden = true;
+    $('drill-run').hidden = false;
+    renderDrillQuestion();
+  }
+  function renderDrillQuestion() {
+    var box = $('drill-run');
+    box.innerHTML = '';
+    var st = drillState;
+    if (!st || st.i >= st.qs.length) {
+      box.appendChild(el('h3', null, 'Drill complete!'));
+      box.appendChild(el('p', 'gloss', 'Score: ' + st.score + ' / ' + st.qs.length));
+      var again = el('button', 'btn primary', 'Drill again');
+      again.type = 'button';
+      again.addEventListener('click', startDrill);
+      box.appendChild(again);
+      var back = el('button', 'btn', 'Change settings');
+      back.type = 'button';
+      back.addEventListener('click', function () {
+        $('drill-run').hidden = true;
+        $('drill-setup').hidden = false;
+      });
+      box.appendChild(back);
+      return;
+    }
+    var q = st.qs[st.i];
+    box.appendChild(el('p', 'kicker', 'Question ' + (st.i + 1) + ' of ' + st.qs.length + ' · Score ' + st.score));
+    box.appendChild(el('p', 'drill-hint', 'Fill in the blank — ' + (DRILL_TENSES[q.tense] || 'present tense') + ', ' + DRILL_PRONOUNS[q.p] + '.'));
+    var parts = q.s.split('___');
+    var p = el('p', 'drill-q');
+    p.appendChild(document.createTextNode(parts[0]));
+    var input = document.createElement('input');
+    input.type = 'text';
+    input.name = 'cloze-answer';
+    input.setAttribute('aria-label', 'Your answer');
+    input.setAttribute('autocomplete', 'off');
+    p.appendChild(input);
+    p.appendChild(document.createTextNode(parts[1] || ''));
+    box.appendChild(p);
+    var feedback = el('p', null, '');
+    box.appendChild(feedback);
+    var check = el('button', 'btn primary', 'Check');
+    check.type = 'button';
+    check.addEventListener('click', function () {
+      var correct = drillForm(q.verb, q.p, q.tense);
+      var ok = norm(input.value) === norm(correct);
+      input.disabled = true;
+      check.disabled = true;
+      if (ok) {
+        input.classList.add('correct');
+        feedback.textContent = 'Correct! ' + DRILL_PRONOUNS[q.p] + ' ' + correct + '.';
+        st.score++;
+      } else {
+        input.classList.add('wrong');
+        feedback.textContent = 'Not quite — the answer is “' + correct + '”.';
+      }
+      var next = el('button', 'btn', st.i + 1 >= st.qs.length ? 'See score' : 'Next');
+      next.type = 'button';
+      next.addEventListener('click', function () { st.i++; renderDrillQuestion(); });
+      box.appendChild(next);
+      next.focus();
+    });
+    box.appendChild(check);
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') check.click(); });
+    input.focus();
+  }
+
+  /* ---------- v2: pronunciation ---------- */
+  var PRONUN_LETTERS = [
+    { l: 'A', sound: '“Ah”, like the a in “father”.', ex: [['casa', 'house'], ['mapa', 'map']] },
+    { l: 'B', sound: 'Soft “b”, lips together — the same sound as V in Spanish.', ex: [['boca', 'mouth'], ['libro', 'book']] },
+    { l: 'C', sound: 'Before a, o, u: “k” (casa). Before e, i: “s” in Latin America, “th” in Spain (cena).', ex: [['casa', 'house'], ['cena', 'dinner']] },
+    { l: 'D', sound: '“D”, softer between vowels — almost like the “th” in “this”.', ex: [['dedo', 'finger'], ['nada', 'nothing']] },
+    { l: 'E', sound: '“Eh”, like the e in “bed”.', ex: [['mesa', 'table'], ['leche', 'milk']] },
+    { l: 'F', sound: '“F”, as in English.', ex: [['familia', 'family'], ['foto', 'photo']] },
+    { l: 'G', sound: 'Before a, o, u: hard “g” (gato). Before e, i: a throaty “h” (gente).', ex: [['gato', 'cat'], ['gente', 'people']] },
+    { l: 'H', sound: 'Silent — never pronounced.', ex: [['hola', 'hello'], ['hombre', 'man']] },
+    { l: 'I', sound: '“Ee”, like the ee in “see”.', ex: [['sí', 'yes'], ['libro', 'book']] },
+    { l: 'J', sound: 'A throaty “h”, from the back of the throat.', ex: [['jardín', 'garden'], ['ojo', 'eye']] },
+    { l: 'K', sound: '“K” — only in words borrowed from other languages.', ex: [['kilo', 'kilo'], ['kiosco', 'kiosk']] },
+    { l: 'L', sound: '“L”, as in English.', ex: [['luna', 'moon'], ['lápiz', 'pencil']] },
+    { l: 'M', sound: '“M”, as in English.', ex: [['mesa', 'table'], ['mano', 'hand']] },
+    { l: 'N', sound: '“N”, as in English.', ex: [['noche', 'night'], ['nada', 'nothing']] },
+    { l: 'Ñ', sound: '“Ny”, like the ny in “canyon”.', ex: [['niño', 'boy'], ['mañana', 'tomorrow']] },
+    { l: 'O', sound: '“Oh”, short and clear.', ex: [['ojo', 'eye'], ['libro', 'book']] },
+    { l: 'P', sound: '“P”, as in English.', ex: [['padre', 'father'], ['pan', 'bread']] },
+    { l: 'Q', sound: '“K” — always written with u: que, qui.', ex: [['queso', 'cheese'], ['querer', 'to want']] },
+    { l: 'R', sound: 'A single tap of the tongue — like the “tt” in “butter”.', ex: [['pero', 'but'], ['cara', 'face']] },
+    { l: 'Rr', sound: 'A rolled r — several quick taps.', ex: [['perro', 'dog'], ['carro', 'car']] },
+    { l: 'S', sound: '“S”, as in English.', ex: [['sol', 'sun'], ['casa', 'house']] },
+    { l: 'T', sound: '“T”, as in English.', ex: [['taza', 'cup'], ['todo', 'all']] },
+    { l: 'U', sound: '“Oo”, like the oo in “moon”.', ex: [['luna', 'moon'], ['uno', 'one']] },
+    { l: 'V', sound: 'Sounds like B in Spanish — the two letters share one sound.', ex: [['vaca', 'cow'], ['vino', 'wine']] },
+    { l: 'W', sound: '“W”, only in borrowed words.', ex: [['web', 'web'], ['wifi', 'wifi']] },
+    { l: 'X', sound: 'Usually “ks” (examen); in some words, like México, an “h”.', ex: [['examen', 'exam'], ['México', 'Mexico']] },
+    { l: 'Y', sound: '“Y” like “yes” at the start of a word; “ee” at the end.', ex: [['yo', 'I'], ['hoy', 'today']] },
+    { l: 'Z', sound: '“S” in Latin America, “th” in Spain.', ex: [['zapato', 'shoe'], ['zumo', 'juice']] }
+  ];
+  var PRONUN_PAIRS = [
+    { n: 'B – V', intro: 'In Spanish, B and V make exactly the same sound — a soft “b”. Spelling is the only difference, and it has to be memorized.', ex: [['vaca', 'cow'], ['baca', 'roof rack'], ['vino', 'wine'], ['bueno', 'good']] },
+    { n: 'C – S', intro: 'Before e and i, C sounds like S in Latin America — so siento (I feel) and ciento (one hundred) sound the same.', ex: [['ciento', 'one hundred'], ['siento', 'I feel'], ['cena', 'dinner'], ['sena', 'sign']] },
+    { n: 'C – Z', intro: 'In Latin America, Z sounds like S too. In Spain, Z and C before e/i sound like “th”.', ex: [['caza', 'hunt'], ['casa', 'house'], ['zapato', 'shoe'], ['zumo', 'juice']] },
+    { n: 'Ch – C', intro: 'Ch is its own sound — “ch” as in “cheese”. C before a, o, u is “k”.', ex: [['chico', 'boy'], ['mucho', 'much'], ['casa', 'house'], ['coco', 'coconut']] },
+    { n: 'D – T', intro: 'D is soft, T is crisp. Between vowels, D nearly disappears.', ex: [['tía', 'aunt'], ['día', 'day'], ['toma', 'take'], ['doma', 'taming']] },
+    { n: 'G – J', intro: 'G before e and i sounds just like J — a throaty “h”.', ex: [['gente', 'people'], ['jefe', 'boss'], ['gitano', 'gypsy'], ['jirafa', 'giraffe']] },
+    { n: 'G(u)e / G(u)i', intro: 'The u in gue and gui is silent — guerra has a hard g. The two dots (ü) bring the u back: pingüino.', ex: [['guerra', 'war'], ['guitarra', 'guitar'], ['pingüino', 'penguin'], ['vergüenza', 'shame']] },
+    { n: 'H – Ch', intro: 'H is silent; Ch is a strong “ch”.', ex: [['hola', 'hello'], ['hombre', 'man'], ['chico', 'boy'], ['mucho', 'much']] },
+    { n: 'L – Ll', intro: 'L is a plain “l”. Ll sounds like “y” in most of Latin America — and like “sh” in Argentina.', ex: [['luna', 'moon'], ['lápiz', 'pencil'], ['lluvia', 'rain'], ['llave', 'key']] },
+    { n: 'N – Ñ', intro: 'N is “n”; Ñ is “ny”. The difference changes the word completely — año (year) is not ano.', ex: [['cuna', 'cradle'], ['cuña', 'wedge'], ['mono', 'monkey'], ['moño', 'bun']] },
+    { n: 'Q – C', intro: 'Qu always sounds like “k”, and it is always written with u.', ex: [['queso', 'cheese'], ['querer', 'to want'], ['casa', 'house'], ['kilo', 'kilo']] },
+    { n: 'R – Rr', intro: 'One r is a tap; two r’s are a roll. Pero (but) and perro (dog) are different words.', ex: [['pero', 'but'], ['perro', 'dog'], ['cara', 'face'], ['carro', 'car']] },
+    { n: 'U – Ü', intro: 'Normally the u in gue/gui is silent. With two dots (ü) it is pronounced.', ex: [['guerra', 'war'], ['pingüino', 'penguin'], ['vergüenza', 'shame'], ['antigüedad', 'antiquity']] },
+    { n: 'Z – S', intro: 'In Latin America, Z and S sound the same: vez (time, occasion) and ves (you see). In Spain, Z is “th”.', ex: [['vez', 'time'], ['ves', 'you see'], ['zapato', 'shoe'], ['sol', 'sun']] }
+  ];
+  var PRONUN_SECTIONS = [
+    { id: 'sounds', title: 'Common Sounds', intro: 'The sound of every letter, A to Z — with examples you can listen to.' },
+    { id: 'diphthongs', title: 'Diphthongs and Hiatuses', intro: 'Two vowels together: in one syllable (a diphthong) or in two (a hiatus).' },
+    { id: 'stress', title: 'Syllables and Stress', intro: 'Where the stress falls, and how to count syllables.' },
+    { id: 'pairs', title: 'Tricky Pairs', intro: 'The letter pairs that sound alike — or almost alike.' },
+    { id: 'useful', title: 'Useful Words and Phrases', intro: 'Days, months and everyday words, with listen buttons.' },
+    { id: 'extra', title: 'Extra Practice', intro: 'Small challenges for the sounds that need a second look.' }
+  ];
+  function listenBtn(word) {
+    var b = el('button', 'btn small', 'Listen: ' + word);
+    b.type = 'button';
+    b.addEventListener('click', function () { speak(word, 'es-ES'); });
+    return b;
+  }
+  function exRows(box, examples) {
+    examples.forEach(function (pair) {
+      var row = el('div', 'listen-row');
+      row.appendChild(el('span', 'w', pair[0]));
+      row.appendChild(el('span', 't', '— ' + pair[1]));
+      row.appendChild(listenBtn(pair[0]));
+      box.appendChild(row);
+    });
+  }
+  function renderPronun() {
+    var home = $('pronun-home');
+    home.innerHTML = '';
+    $('pronun-detail').hidden = true;
+    home.hidden = false;
+    PRONUN_SECTIONS.forEach(function (s) {
+      var card = el('div', 'card pronun-card');
+      card.appendChild(el('h4', null, s.title));
+      card.appendChild(el('p', 'muted small', s.intro));
+      card.addEventListener('click', function () { showPronunSection(s.id); });
+      home.appendChild(card);
+    });
+  }
+  function pronunBack(label, fn) {
+    var b = el('button', 'btn small back', '← ' + label);
+    b.type = 'button';
+    b.addEventListener('click', fn);
+    return b;
+  }
+  function showPronunSection(id) {
+    var home = $('pronun-home');
+    var detail = $('pronun-detail');
+    home.hidden = true;
+    detail.hidden = false;
+    detail.innerHTML = '';
+    detail.appendChild(pronunBack('Pronunciation', renderPronun));
+    if (id === 'sounds') {
+      detail.appendChild(el('h3', null, 'Common Sounds'));
+      detail.appendChild(el('p', 'muted small', 'Tap a letter to hear how it sounds.'));
+      var grid = el('div', 'letter-grid');
+      PRONUN_LETTERS.forEach(function (L) {
+        var b = el('button', null, L.l);
+        b.type = 'button';
+        b.addEventListener('click', function () { showLetter(L); });
+        grid.appendChild(b);
+      });
+      detail.appendChild(grid);
+    } else if (id === 'diphthongs') {
+      detail.appendChild(el('h3', null, 'Diphthongs and Hiatuses'));
+      detail.appendChild(el('p', null, 'A diphthong is two vowels in one syllable — one strong vowel (a, e, o) and one weak vowel (i, u). A hiatus is two vowels in separate syllables — often a weak vowel with an accent, or two strong vowels together.'));
+      detail.appendChild(el('h4', null, 'Diphthongs'));
+      exRows(detail, [['aire', 'air'], ['reina', 'queen'], ['hoy', 'today'], ['aula', 'classroom'], ['Europa', 'Europe'], ['piano', 'piano'], ['tierra', 'land'], ['radio', 'radio'], ['ciudad', 'city'], ['agua', 'water'], ['bueno', 'good'], ['cuido', 'I take care'], ['cuota', 'fee']]);
+      detail.appendChild(el('h4', null, 'Hiatuses'));
+      exRows(detail, [['país', 'country'], ['baúl', 'trunk'], ['raíz', 'root'], ['maíz', 'corn'], ['oído', 'heard'], ['leído', 'read'], ['héroe', 'hero'], ['poeta', 'poet']]);
+    } else if (id === 'stress') {
+      detail.appendChild(el('h3', null, 'Syllables and Stress'));
+      detail.appendChild(el('p', null, 'Where the stress falls: words ending in a vowel, n or s stress the second-to-last syllable (casa, hablan, examen). Words ending in other consonants stress the last syllable (papel, comer, ciudad). A written accent marks the exceptions (teléfono, lápiz, café).'));
+      detail.appendChild(el('h4', null, 'Agudas — stress on the last syllable'));
+      exRows(detail, [['camión', 'truck'], ['café', 'coffee']]);
+      detail.appendChild(el('h4', null, 'Llanas — stress on the second-to-last syllable'));
+      exRows(detail, [['casa', 'house'], ['árbol', 'tree']]);
+      detail.appendChild(el('h4', null, 'Esdrújulas — stress on the third-to-last syllable, always accented'));
+      exRows(detail, [['teléfono', 'phone'], ['médico', 'doctor'], ['sábado', 'Saturday']]);
+      detail.appendChild(el('h4', null, 'Sobreesdrújulas — stress even earlier'));
+      exRows(detail, [['dímelo', 'tell me'], ['cómpramelo', 'buy it for me']]);
+      detail.appendChild(el('h4', null, 'Counting syllables'));
+      exRows(detail, [['sol', 'sun — 1 syllable'], ['casa', 'house — 2'], ['ventana', 'window — 3'], ['teléfono', 'phone — 4'], ['universidad', 'university — 5']]);
+      detail.appendChild(el('p', 'muted small', 'Tricky consonants: see Tricky Pairs — the same sounds, in pairs.'));
+    } else if (id === 'pairs') {
+      detail.appendChild(el('h3', null, 'Tricky Pairs'));
+      PRONUN_PAIRS.forEach(function (pr) {
+        var card = el('div', 'card');
+        card.appendChild(el('h4', null, pr.n));
+        card.appendChild(el('p', null, pr.intro));
+        exRows(card, pr.ex);
+        detail.appendChild(card);
+      });
+    } else if (id === 'useful') {
+      detail.appendChild(el('h3', null, 'Useful Words and Phrases'));
+      detail.appendChild(el('h4', null, 'Days of the week'));
+      exRows(detail, [['lunes', 'Monday'], ['martes', 'Tuesday'], ['miércoles', 'Wednesday'], ['jueves', 'Thursday'], ['viernes', 'Friday'], ['sábado', 'Saturday'], ['domingo', 'Sunday']]);
+      detail.appendChild(el('h4', null, 'Months'));
+      exRows(detail, [['enero', 'January'], ['febrero', 'February'], ['marzo', 'March'], ['abril', 'April'], ['mayo', 'May'], ['junio', 'June'], ['julio', 'July'], ['agosto', 'August'], ['septiembre', 'September'], ['octubre', 'October'], ['noviembre', 'November'], ['diciembre', 'December']]);
+      detail.appendChild(el('h4', null, 'Common words'));
+      exRows(detail, [['hola', 'hello'], ['gracias', 'thank you'], ['por favor', 'please'], ['buenos días', 'good morning'], ['hasta luego', 'see you later']]);
+    } else if (id === 'extra') {
+      detail.appendChild(el('h3', null, 'Extra Practice'));
+      var items = [
+        { n: 'Alliteration', intro: 'Tongue-twisters that drill one sound at a time.', stub: true },
+        { n: 'Articles and Vowels', intro: 'El agua, la mano, el día — when the article and the noun don’t seem to match.', stub: true },
+        { n: 'Augmentatives', intro: '-ón, -ona and -azo make things bigger: casa → casona, gol → golazo.', stub: false, ex: [['casona', 'big house'], ['golazo', 'great goal'], ['perrazo', 'big dog']] },
+        { n: 'Diminutives', intro: '-ito, -ita make things small or dear: casa → casita, perro → perrito.', stub: false, ex: [['casita', 'little house'], ['perrito', 'little dog'], ['abuelita', 'granny']] },
+        { n: 'Hay / Ahí / Ay', intro: 'Hay = there is / there are. Ahí = there (place). Ay = ouch! Three words, one sound.', stub: false, ex: [['hay', 'there is'], ['ahí', 'there'], ['ay', 'ouch']] },
+        { n: 'Numbers', intro: 'One to twenty, out loud.', stub: false, ex: [['uno', '1'], ['dos', '2'], ['tres', '3'], ['cuatro', '4'], ['cinco', '5'], ['seis', '6'], ['siete', '7'], ['ocho', '8'], ['nueve', '9'], ['diez', '10'], ['once', '11'], ['doce', '12'], ['trece', '13'], ['catorce', '14'], ['quince', '15'], ['dieciséis', '16'], ['diecisiete', '17'], ['dieciocho', '18'], ['diecinueve', '19'], ['veinte', '20']] },
+        { n: 'Por Qué / Porque / Porqué', intro: '¿Por qué? = why? (two words, a question). Porque = because (one word, the answer). Porqué = the reason (a noun: el porqué).', stub: false, ex: [['por qué', 'why?'], ['porque', 'because'], ['porqué', 'the reason']] },
+        { n: 'Questions, Exclamations and Statements', intro: '¿Cómo? ¡Qué bien! The marks that frame a sentence — Spanish opens them as well as closing them.', stub: true },
+        { n: 'Regionalisms: Mexico', intro: 'Words you’ll hear in Mexico — see Regional Spanish in Grammar for the overview.', stub: true },
+        { n: 'Regionalisms: Spain', intro: 'Words you’ll hear in Spain — see Regional Spanish in Grammar for the overview.', stub: true },
+        { n: 'Words That Rhyme 1', intro: 'Pairs that rhyme, to train the ear.', stub: true },
+        { n: 'Words That Rhyme 2', intro: 'More rhyming pairs, a little harder.', stub: true }
+      ];
+      items.forEach(function (it) {
+        var card = el('div', 'card');
+        card.appendChild(el('h4', null, it.n));
+        card.appendChild(el('p', null, it.intro));
+        if (it.stub) card.appendChild(el('p', 'muted small', 'Practice lessons coming soon.'));
+        else exRows(card, it.ex);
+        detail.appendChild(card);
+      });
+    }
+  }
+  function showLetter(L) {
+    var detail = $('pronun-detail');
+    detail.innerHTML = '';
+    detail.appendChild(pronunBack('Common Sounds', function () { showPronunSection('sounds'); }));
+    detail.appendChild(el('h3', null, 'The letter ' + L.l));
+    detail.appendChild(el('p', null, L.sound));
+    exRows(detail, L.ex);
+  }
+
+  /* ---------- v2: word of the day archive ---------- */
+  function wordOfTheDayFor(dateKey) {
+    var rnd = mulberry32(daySeed(dateKey));
+    return state.entries[Math.floor(rnd() * state.entries.length)];
+  }
+  function renderWotdArchive() {
+    var w = wordOfTheDay();
+    $('wotd2-word').textContent = w.es;
+    $('wotd2-gloss').textContent = w.en;
+    $('wotd2-date').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    $('wotd2-listen').onclick = function () { speak(w.es, 'es-ES'); };
+    var ul = $('wotd-archive');
+    ul.innerHTML = '';
+    for (var d = 1; d <= 30; d++) {
+      var dt = new Date();
+      dt.setDate(dt.getDate() - d);
+      var key = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+      var e = wordOfTheDayFor(key);
+      var li = el('li', 'wotd-archive-row');
+      var left = el('span');
+      left.appendChild(el('span', 't', dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ' · '));
+      left.appendChild(el('span', 'w', e.es));
+      left.appendChild(document.createTextNode(' — '));
+      left.appendChild(el('span', 't', e.en));
+      li.appendChild(left);
+      (function (word) {
+        var listen = el('button', 'listen', 'Listen');
+        listen.type = 'button';
+        listen.addEventListener('click', function () { speak(word, 'es-ES'); });
+        li.appendChild(listen);
+      })(e.es);
+      ul.appendChild(li);
+    }
+  }
+
+  /* ---------- v2: crossword ---------- */
+  var XW = { N: 13, data: null, inputs: {}, sel: -1 };
+  function xwWords() {
+    var out = [];
+    state.wordlists.beginner.forEach(function (es) {
+      var n = norm(es);
+      if (/^[a-z]+$/.test(n) && n.length >= 4 && n.length <= 8) {
+        var e = state.byEs[n];
+        if (e) out.push({ es: n, en: e.en });
+      }
+    });
+    return out;
+  }
+  function buildCrossword(seedStr) {
+    var rnd = mulberry32(daySeed(seedStr));
+    var words = xwWords();
+    var N = XW.N;
+    for (var attempt = 0; attempt < 6; attempt++) {
+      var grid = [];
+      for (var r = 0; r < N; r++) grid.push(new Array(N).fill(null));
+      var placed = [];
+      var used = {};
+      function canPlace(word, row, col, dir) {
+        var dr = dir === 'D' ? 1 : 0, dc = dir === 'A' ? 1 : 0;
+        var endR = row + dr * (word.length - 1), endC = col + dc * (word.length - 1);
+        if (endR >= N || endC >= N) return false;
+        var bR = row - dr, bC = col - dc, aR = endR + dr, aC = endC + dc;
+        if (bR >= 0 && bC >= 0 && grid[bR][bC]) return false;
+        if (aR < N && aC < N && grid[aR][aC]) return false;
+        var crosses = 0;
+        for (var k = 0; k < word.length; k++) {
+          var rr = row + dr * k, cc = col + dc * k;
+          var cell = grid[rr][cc];
+          if (cell) {
+            if (cell !== word[k]) return false;
+            crosses++;
+          } else {
+            var p1r = rr + dc, p1c = cc + dr, p2r = rr - dc, p2c = cc - dr;
+            if (p1r < N && p1c < N && grid[p1r][p1c]) return false;
+            if (p2r >= 0 && p2c >= 0 && grid[p2r][p2c]) return false;
+          }
+        }
+        if (placed.length > 0 && crosses === 0) return false;
+        return true;
+      }
+      function doPlace(w, row, col, dir) {
+        var dr = dir === 'D' ? 1 : 0, dc = dir === 'A' ? 1 : 0;
+        for (var k = 0; k < w.es.length; k++) grid[row + dr * k][col + dc * k] = w.es[k];
+        placed.push({ word: w.es, en: w.en, row: row, col: col, dir: dir });
+        used[w.es] = true;
+      }
+      words.sort(function () { return rnd() - 0.5; });
+      var first = words[0];
+      doPlace(first, Math.floor(N / 2), Math.floor((N - first.es.length) / 2), 'A');
+      for (var wi = 1; wi < words.length && placed.length < 8; wi++) {
+        var w = words[wi];
+        if (used[w.es]) continue;
+        var options = [];
+        placed.forEach(function (p) {
+          for (var k = 0; k < w.es.length; k++) {
+            for (var j = 0; j < p.word.length; j++) {
+              if (w.es[k] !== p.word[j]) continue;
+              var nr, nc, ndir;
+              if (p.dir === 'A') { ndir = 'D'; nr = p.row - k; nc = p.col + j; }
+              else { ndir = 'A'; nr = p.row + j; nc = p.col - k; }
+              if (nr < 0 || nc < 0) continue;
+              options.push({ row: nr, col: nc, dir: ndir });
+            }
+          }
+        });
+        options.sort(function () { return rnd() - 0.5; });
+        for (var oi = 0; oi < options.length; oi++) {
+          if (canPlace(w.es, options[oi].row, options[oi].col, options[oi].dir)) {
+            doPlace(w, options[oi].row, options[oi].col, options[oi].dir);
+            break;
+          }
+        }
+      }
+      if (placed.length >= 5) return { grid: grid, placed: placed, N: N };
+    }
+    return null;
+  }
+  function xwNumbering(data) {
+    var nums = {}, n = 0;
+    var starts = {};
+    data.placed.forEach(function (p) { starts[p.row + ',' + p.col + ':' + p.dir] = true; });
+    for (var r = 0; r < data.N; r++) {
+      for (var c = 0; c < data.N; c++) {
+        if (!data.grid[r][c]) continue;
+        if (starts[r + ',' + c + ':A'] || starts[r + ',' + c + ':D']) nums[r + ',' + c] = ++n;
+      }
+    }
+    data.placed.forEach(function (p) { p.num = nums[p.row + ',' + p.col]; });
+    return nums;
+  }
+  function xwCellsOf(p) {
+    var out = [];
+    for (var k = 0; k < p.word.length; k++) {
+      out.push((p.dir === 'D' ? p.row + k : p.row) + ',' + (p.dir === 'A' ? p.col + k : p.col));
+    }
+    return out;
+  }
+  function renderCrossword(seedStr) {
+    var data = buildCrossword(seedStr);
+    var wrap = $('crossword-wrap');
+    var clues = $('crossword-clues');
+    wrap.innerHTML = '';
+    clues.innerHTML = '';
+    $('crossword-score').textContent = '';
+    XW.inputs = {};
+    XW.sel = -1;
+    if (!data) {
+      wrap.appendChild(el('p', null, 'Could not build a crossword today — try the daily puzzle instead.'));
+      return;
+    }
+    XW.data = data;
+    var nums = xwNumbering(data);
+    var tbl = el('table', 'xw-table');
+    for (var r = 0; r < data.N; r++) {
+      var tr = el('tr');
+      for (var c = 0; c < data.N; c++) {
+        var td = el('td');
+        if (!data.grid[r][c]) {
+          td.className = 'block';
+        } else {
+          var key = r + ',' + c;
+          if (nums[key]) {
+            var num = el('span', 'xw-num', String(nums[key]));
+            td.appendChild(num);
+          }
+          var input = document.createElement('input');
+          input.type = 'text';
+          input.name = 'xw-' + key;
+          input.maxLength = 1;
+          input.setAttribute('aria-label', 'Crossword letter row ' + (r + 1) + ' column ' + (c + 1));
+          (function (key, input) {
+            input.addEventListener('focus', function () { xwSelectCell(key); });
+            input.addEventListener('click', function () { xwSelectCell(key, true); });
+            input.addEventListener('input', function () {
+              input.value = input.value.replace(/[^a-zA-Z]/g, '').toUpperCase();
+              if (input.value) xwAdvance(key, 1);
+            });
+            input.addEventListener('keydown', function (e) {
+              if (e.key === 'Backspace' && !input.value) { e.preventDefault(); xwAdvance(key, -1, true); }
+              else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                xwArrow(key, e.key);
+              }
+            });
+          })(key, input);
+          XW.inputs[key] = input;
+          td.appendChild(input);
+        }
+        tr.appendChild(td);
+      }
+      tbl.appendChild(tr);
+    }
+    wrap.appendChild(tbl);
+    ['A', 'D'].forEach(function (dir) {
+      var list = data.placed.filter(function (p) { return p.dir === dir; });
+      if (!list.length) return;
+      clues.appendChild(el('h4', null, dir === 'A' ? 'Across' : 'Down'));
+      var ul = el('ul', 'clue-list');
+      list.forEach(function (p) {
+        var li = el('li');
+        li.appendChild(el('span', 'cnum', String(p.num) + '.'));
+        li.appendChild(document.createTextNode(p.en));
+        li.addEventListener('click', function () { xwSelectPlacement(data.placed.indexOf(p)); });
+        li.setAttribute('data-xw', data.placed.indexOf(p));
+        ul.appendChild(li);
+      });
+      clues.appendChild(ul);
+    });
+  }
+  function xwSelectPlacement(idx) {
+    XW.sel = idx;
+    var data = XW.data;
+    if (!data) return;
+    document.querySelectorAll('.xw-table td').forEach(function (td) { td.classList.remove('sel'); });
+    document.querySelectorAll('.clue-list li').forEach(function (li) { li.classList.remove('sel'); });
+    var p = data.placed[idx];
+    xwCellsOf(p).forEach(function (key) {
+      var input = XW.inputs[key];
+      if (input && input.parentNode) input.parentNode.classList.add('sel');
+    });
+    var li = document.querySelector('.clue-list li[data-xw="' + idx + '"]');
+    if (li) li.classList.add('sel');
+  }
+  function xwSelectCell(key, toggle) {
+    var data = XW.data;
+    if (!data) return;
+    var parts = key.split(',');
+    var r = parseInt(parts[0], 10), c = parseInt(parts[1], 10);
+    var matches = [];
+    data.placed.forEach(function (p, i) {
+      if (xwCellsOf(p).indexOf(key) !== -1) matches.push(i);
+    });
+    if (!matches.length) return;
+    var cur = XW.sel;
+    if (toggle && matches.length > 1 && matches.indexOf(cur) !== -1) {
+      xwSelectPlacement(matches[(matches.indexOf(cur) + 1) % matches.length]);
+    } else if (matches.indexOf(cur) === -1) {
+      xwSelectPlacement(matches[0]);
+    }
+    if (XW.sel === -1) xwSelectPlacement(matches[0]);
+  }
+  function xwAdvance(key, dir, clearFirst) {
+    var data = XW.data;
+    if (!data || XW.sel < 0) return;
+    var p = data.placed[XW.sel];
+    var cells = xwCellsOf(p);
+    var i = cells.indexOf(key);
+    if (i === -1) return;
+    var next = i + dir;
+    if (next < 0) next = 0;
+    if (next >= cells.length) next = cells.length - 1;
+    var input = XW.inputs[cells[next]];
+    if (!input) return;
+    if (clearFirst && dir < 0) input.value = '';
+    input.focus();
+    if (input.setSelectionRange) { try { input.setSelectionRange(1, 1); } catch (e) { /* ignore */ } }
+  }
+  function xwArrow(key, arrow) {
+    var data = XW.data;
+    if (!data || XW.sel < 0) return;
+    var p = data.placed[XW.sel];
+    var step = (arrow === 'ArrowRight' || arrow === 'ArrowDown') ? 1 : -1;
+    if ((p.dir === 'A' && (arrow === 'ArrowUp' || arrow === 'ArrowDown')) ||
+        (p.dir === 'D' && (arrow === 'ArrowLeft' || arrow === 'ArrowRight'))) {
+      xwSelectCell(key, true);
+      return;
+    }
+    xwAdvance(key, step);
+  }
+  function xwCheck() {
+    var data = XW.data;
+    if (!data) return;
+    var correctWords = 0;
+    data.placed.forEach(function (p) {
+      var cells = xwCellsOf(p);
+      var ok = true;
+      cells.forEach(function (key, k) {
+        var input = XW.inputs[key];
+        var val = input.value.trim().toLowerCase();
+        var want = p.word[k];
+        if (val === want) {
+          input.parentNode.classList.add('ok');
+          input.parentNode.classList.remove('bad');
+        } else {
+          input.parentNode.classList.add('bad');
+          input.parentNode.classList.remove('ok');
+          ok = false;
+        }
+      });
+      if (ok) correctWords++;
+    });
+    $('crossword-score').textContent = correctWords + ' of ' + data.placed.length + ' words correct.';
+  }
+  function xwReveal() {
+    var data = XW.data;
+    if (!data) return;
+    data.placed.forEach(function (p) {
+      xwCellsOf(p).forEach(function (key, k) {
+        XW.inputs[key].value = p.word[k].toUpperCase();
+        XW.inputs[key].parentNode.classList.remove('bad');
+      });
+    });
+    $('crossword-score').textContent = 'Revealed — ' + data.placed.length + ' words.';
+  }
+
+  /* ---------- v3: stories, FSRS review, cloze, self-talk, hooks, Today ---------- */
+  var V3 = (typeof ANF_V3 !== 'undefined') ? ANF_V3 : { STORIES: [], SELF_TALK_PROMPTS: [], IRREGULAR: {} };
+
+  /* ----- word sheet (tap-to-deconstruct) ----- */
+  function hooksGet() { return storeGet('anf-spanish-hooks', {}); }
+  function openSheet(word, story) {
+    var w = (word || '').trim();
+    if (!w) return;
+    var key = norm(w);
+    var entry = lookupSpanish(w) || lookupSpanish(key);
+    var ann = (story && story.verbs) ? story.verbs[key] : null;
+    var body = $('sheet-body');
+    body.innerHTML = '';
+    body.appendChild(el('h2', null, w));
+    if (ann) {
+      body.appendChild(el('p', 'gloss', 'Root: ' + ann.inf + ' · ' + ann.tense + ', ' + ann.person));
+      body.appendChild(el('p', null, ann.note));
+    } else if (entry) {
+      body.appendChild(el('p', 'gloss', entry.en));
+    }
+    if (!ann && !entry) {
+      body.appendChild(el('p', null, 'Not in the offline dictionary — try the online translation from Explore.'));
+    }
+    if (!ann && entry && /^(ar|er|ir)$/.test(norm(entry.es).slice(-2)) && entry.es.length > 2) {
+      body.appendChild(el('p', 'muted small', 'This is the dictionary form (infinitive) of the verb.'));
+    }
+    var exs = examplesFor(w);
+    if (exs.length) {
+      exs.forEach(function (ex) {
+        body.appendChild(el('p', null, ex.es));
+        body.appendChild(el('p', 'muted small', ex.en));
+      });
+    }
+    var listen = el('button', 'btn small', 'Listen');
+    listen.type = 'button';
+    listen.addEventListener('click', function () { speak(w, 'es-ES'); });
+    body.appendChild(listen);
+    /* memory hook */
+    var hooks = hooksGet();
+    body.appendChild(el('p', 'muted small', 'Your memory hook — a vivid picture that makes this word stick:'));
+    var hookInput = document.createElement('input');
+    hookInput.type = 'text';
+    hookInput.name = 'memory-hook';
+    hookInput.value = hooks[key] || '';
+    hookInput.placeholder = 'e.g. el pato → a duck wearing a pot';
+    hookInput.setAttribute('aria-label', 'Your memory hook for ' + w);
+    body.appendChild(hookInput);
+    var saveHook = el('button', 'btn small', 'Save hook');
+    saveHook.type = 'button';
+    saveHook.addEventListener('click', function () {
+      var h = hooksGet();
+      if (hookInput.value.trim()) h[key] = hookInput.value.trim(); else delete h[key];
+      storeSet('anf-spanish-hooks', h);
+      saveHook.textContent = 'Hook saved ✓';
+    });
+    body.appendChild(saveHook);
+    /* save to review */
+    var save = el('button', 'btn primary', 'Save to Review');
+    save.type = 'button';
+    save.addEventListener('click', function () {
+      fsrsAdd(w, entry ? entry.en : '');
+      save.textContent = 'Saved — it will show up in Review ✓';
+      save.disabled = true;
+    });
+    body.appendChild(save);
+    $('sheet').hidden = false;
+  }
+
+  /* ----- stories ----- */
+  var currentStory = null;
+  function storyKnownPct(story) {
+    var learned = learnedSet();
+    var fsrs = fsrsGet();
+    var toks = {};
+    norm(story.es).replace(/[^a-záéíóúüñ ]/g, ' ').split(/\s+/).forEach(function (t) {
+      if (t.length > 2) toks[t] = true;
+    });
+    var keys = Object.keys(toks), known = 0;
+    keys.forEach(function (k) { if (learned[k] || fsrs[k]) known++; });
+    return keys.length ? Math.round(known / keys.length * 100) : 0;
+  }
+  function renderStories() {
+    var wrap = $('story-list');
+    wrap.hidden = false;
+    $('story-reader').hidden = true;
+    wrap.innerHTML = '';
+    V3.STORIES.forEach(function (st) {
+      var card = el('div', 'card story-card');
+      card.appendChild(el('p', 'kicker', st.level + ' · ' + st.place));
+      card.appendChild(el('h3', null, st.title));
+      card.appendChild(el('p', 'muted small', st.sentences.length + ' key sentences · tap words to take them apart · ' + storyKnownPct(st) + '% of its words you already know'));
+      card.addEventListener('click', function () { openStory(st.id); });
+      wrap.appendChild(card);
+    });
+  }
+  function tokenizeStory(text, story) {
+    var frag = document.createDocumentFragment();
+    text.split(/(\s+)/).forEach(function (tok) {
+      if (/^\s+$/.test(tok) || !tok) { frag.appendChild(document.createTextNode(tok)); return; }
+      var m = tok.match(/^([^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]*)([A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)([^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]*)$/);
+      if (!m) { frag.appendChild(document.createTextNode(tok)); return; }
+      if (m[1]) frag.appendChild(document.createTextNode(m[1]));
+      var b = el('button', 'story-word', m[2]);
+      b.type = 'button';
+      b.addEventListener('click', function () { openSheet(m[2], story); });
+      frag.appendChild(b);
+      if (m[3]) frag.appendChild(document.createTextNode(m[3]));
+    });
+    return frag;
+  }
+  function openStory(id) {
+    var st = null;
+    V3.STORIES.forEach(function (s) { if (s.id === id) st = s; });
+    if (!st) return;
+    currentStory = st;
+    $('story-list').hidden = true;
+    var reader = $('story-reader');
+    reader.hidden = false;
+    $('story-level').textContent = st.level + ' · ' + st.place;
+    $('story-title').textContent = st.title;
+    var enP = $('story-en');
+    enP.textContent = st.en;
+    enP.hidden = true;
+    $('story-translate').textContent = 'Show English';
+    var textP = $('story-text');
+    textP.innerHTML = '';
+    textP.appendChild(tokenizeStory(st.es, st));
+    $('story-listen').onclick = function () { playStory(st); };
+    var sents = $('story-sentences');
+    sents.innerHTML = '';
+    st.sentences.forEach(function (s) {
+      var row = el('div', 'listen-row');
+      row.appendChild(el('span', 'w', s.es));
+      row.appendChild(el('span', 't', '— ' + s.en));
+      var lb = el('button', 'btn small', 'Listen');
+      lb.type = 'button';
+      lb.addEventListener('click', function () { speak(s.es, 'es-ES'); });
+      row.appendChild(lb);
+      sents.appendChild(row);
+    });
+    reader.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  /* ----- FSRS (simplified) -----
+     A simplified form of the published FSRS scheduler (Jarrett Ye et al.).
+     Retrievability R(t, S) = (1 + t / (9·S))^-1 is the published formula;
+     the next interval targets 90% retrievability: I = 9·S·(1/0.9 − 1) ≈ S.
+     Difficulty and stability updates below are a small approximation of the
+     published FSRS-5 update rules, not the fitted parameters — good enough
+     for a personal deck, and honest about it. States are New → Not Yet → Solid. */
+  function fsrsGet() { return storeGet('anf-spanish-fsrs', {}); }
+  function fsrsAdd(wordEs, wordEn) {
+    var key = norm(wordEs);
+    var all = fsrsGet();
+    if (all[key]) return all[key];
+    all[key] = { lemma: wordEs, en: wordEn || '', state: 'new', stability: 0, difficulty: 5, due: Date.now(), reps: 0, lapses: 0, added: Date.now() };
+    storeSet('anf-spanish-fsrs', all);
+    return all[key];
+  }
+  function fsrsRetrievability(elapsedDays, stability) {
+    if (stability <= 0) return 1;
+    return 1 / (1 + elapsedDays / (9 * stability));
+  }
+  function fsrsApply(node, grade, now) {
+    /* grade: 1 Again, 2 Hard, 3 Good, 4 Easy. Returns the new node. */
+    var S = node.stability, D = node.difficulty;
+    if (node.reps === 0) {
+      S = [0.4, 1.2, 3.2, 15.0][grade - 1];
+      D = 5 + (grade === 1 ? 1.5 : grade === 2 ? 0.5 : grade === 3 ? 0 : -0.5);
+    } else {
+      var elapsed = Math.max(0, (now - (node.lastReviewed || node.due)) / 86400000);
+      var R = fsrsRetrievability(elapsed, S);
+      if (grade === 1) {
+        S = Math.max(0.1, S * 0.25);
+        D = Math.min(10, D + 0.8);
+        node.lapses++;
+      } else {
+        var growth = grade === 2 ? 1.35 : grade === 3 ? 2.2 : 3.1;
+        S = Math.max(0.1, S * growth * (0.75 + 0.5 * R));
+        D = Math.max(1, Math.min(10, D + (grade === 2 ? 0.3 : grade === 3 ? -0.1 : -0.4)));
+      }
+    }
+    node.stability = S;
+    node.difficulty = D;
+    node.reps++;
+    node.lastReviewed = now;
+    node.lastGrade = grade;
+    if (grade === 1) {
+      node.state = 'learning';
+      node.due = now + 10 * 60000; /* learning step: back in 10 minutes */
+    } else {
+      node.state = S >= 3 ? 'review' : 'learning';
+      var intervalDays = 9 * S * (1 / 0.9 - 1); /* ≈ S days at 90% target */
+      node.due = now + Math.max(1, intervalDays) * 86400000;
+    }
+    return node;
+  }
+  function fsrsIntervalLabel(node, grade) {
+    var copy = JSON.parse(JSON.stringify(node));
+    fsrsApply(copy, grade, Date.now());
+    var mins = Math.round((copy.due - Date.now()) / 60000);
+    if (mins < 60) return mins + ' min';
+    var days = (copy.due - Date.now()) / 86400000;
+    if (days < 1) return Math.round(mins / 60) + ' h';
+    return Math.round(days) + 'd';
+  }
+  function fsrsMastery(node) {
+    if (node.reps === 0) return 'New';
+    if (node.state === 'review' && node.stability >= 3) return 'Solid';
+    return 'Not Yet';
+  }
+  function fsrsSeedFromLearned() {
+    var all = fsrsGet();
+    var changed = false;
+    var learned = learnedSet();
+    Object.keys(learned).forEach(function (k) {
+      if (!all[k]) {
+        var e = state.byEs[k];
+        all[k] = { lemma: e ? e.es : k, en: e ? e.en : '', state: 'new', stability: 0, difficulty: 5, due: Date.now(), reps: 0, lapses: 0, added: Date.now() };
+        changed = true;
+      }
+    });
+    if (changed) storeSet('anf-spanish-fsrs', all);
+  }
+
+  /* ----- review UI ----- */
+  var reviewMode = 'cards';
+  var reviewSession = null;
+  function reviewCounts() {
+    var all = fsrsGet();
+    var now = Date.now(), due = 0, fresh = 0, solid = 0, total = 0;
+    Object.keys(all).forEach(function (k) {
+      total++;
+      var n = all[k];
+      if (n.due <= now) due++;
+      if (n.reps === 0) fresh++;
+      if (fsrsMastery(n) === 'Solid') solid++;
+    });
+    return { due: due, fresh: fresh, solid: solid, total: total };
+  }
+  function renderReview() {
+    fsrsSeedFromLearned();
+    var c = reviewCounts();
+    $('review-stats').textContent = c.total + ' words in review · ' + c.due + ' due now · ' + c.solid + ' Solid';
+    document.querySelectorAll('[data-review-mode]').forEach(function (t) {
+      t.classList.toggle('active', t.getAttribute('data-review-mode') === reviewMode);
+    });
+    var body = $('review-body');
+    body.innerHTML = '';
+    if (reviewMode === 'cards') renderReviewCards(body);
+    else if (reviewMode === 'recall') renderRecall(body);
+    else if (reviewMode === 'cloze') renderCloze(body);
+    else renderChain(body);
+  }
+  function buildCardQueue() {
+    var all = fsrsGet();
+    var now = Date.now();
+    var due = [], fresh = [];
+    Object.keys(all).forEach(function (k) {
+      var n = all[k];
+      if (n.due <= now) due.push(k);
+      else if (n.reps === 0) fresh.push(k);
+    });
+    due.sort(function (a, b) { return all[a].due - all[b].due; });
+    var queue = due.slice(0, 20);
+    fresh.slice(0, 5).forEach(function (k) { if (queue.indexOf(k) === -1) queue.push(k); });
+    return queue;
+  }
+  function renderReviewCards(body) {
+    if (!reviewSession) {
+      var c = reviewCounts();
+      if (!c.total) {
+        body.appendChild(el('p', null, 'Nothing to review yet. Read a story and tap a word to save it, or mark words learned in Vocabulary — they will appear here.'));
+      } else {
+        body.appendChild(el('p', null, c.due + ' due now' + (c.fresh ? ' · ' + c.fresh + ' new words waiting' : '') + '.'));
+        var start = el('button', 'btn primary', 'Start review');
+        start.type = 'button';
+        start.addEventListener('click', function () {
+          reviewSession = { queue: buildCardQueue(), i: 0, done: 0 };
+          renderReview();
+        });
+        body.appendChild(start);
+      }
+      return;
+    }
+    var all = fsrsGet();
+    if (reviewSession.i >= reviewSession.queue.length) {
+      recordRetrieval();
+      body.appendChild(el('h3', null, 'Session complete'));
+      body.appendChild(el('p', 'gloss', 'You reviewed ' + reviewSession.done + ' word' + (reviewSession.done === 1 ? '' : 's') + '. The ones marked Again come back in 10 minutes; the rest come back when your memory needs them.'));
+      var again = el('button', 'btn primary', 'Review again');
+      again.type = 'button';
+      again.addEventListener('click', function () { reviewSession = null; renderReview(); });
+      body.appendChild(again);
+      return;
+    }
+    var key = reviewSession.queue[reviewSession.i];
+    var node = all[key];
+    if (!node) { reviewSession.i++; renderReview(); return; }
+    body.appendChild(el('p', 'kicker', 'Card ' + (reviewSession.i + 1) + ' of ' + reviewSession.queue.length + ' · ' + fsrsMastery(node)));
+    body.appendChild(el('h3', null, node.lemma));
+    var show = el('button', 'btn', 'Show answer');
+    show.type = 'button';
+    body.appendChild(show);
+    var ans = el('div');
+    ans.hidden = true;
+    body.appendChild(ans);
+    show.addEventListener('click', function () {
+      show.hidden = true;
+      ans.hidden = false;
+      ans.appendChild(el('p', 'gloss', node.en || '(no translation saved)'));
+      var exs = examplesFor(node.lemma);
+      if (exs.length) {
+        ans.appendChild(el('p', null, exs[0].es));
+        ans.appendChild(el('p', 'muted small', exs[0].en));
+      }
+      var hooks = hooksGet();
+      if (hooks[key]) ans.appendChild(el('p', 'muted small', 'Your hook: ' + hooks[key]));
+      var grades = [[1, 'Again'], [2, 'Hard'], [3, 'Good'], [4, 'Easy']];
+      var grid = el('div', 'quiz-opts');
+      grades.forEach(function (g) {
+        var b = el('button', null, g[1] + ' · ' + fsrsIntervalLabel(node, g[0]));
+        b.type = 'button';
+        b.addEventListener('click', function () {
+          var all2 = fsrsGet();
+          fsrsApply(all2[key], g[0], Date.now());
+          storeSet('anf-spanish-fsrs', all2);
+          reviewSession.done++;
+          reviewSession.i++;
+          renderReview();
+        });
+        grid.appendChild(b);
+      });
+      ans.appendChild(grid);
+      ans.appendChild(el('p', 'muted small', 'Again means “not yet” — it comes back in 10 minutes, no penalty.'));
+    });
+  }
+
+  /* ----- cloze recall ----- */
+  function exampleClozePool() {
+    var pool = [];
+    var keys = Object.keys(state.examples || {});
+    if (!keys.length) return pool;
+    // Rotate the starting point daily so different words surface; cap the
+    // pool so building a session stays fast with a large dictionary.
+    var start = daySeed('cloze-' + todayKey()) % keys.length;
+    for (var n = 0; n < keys.length && pool.length < 300; n++) {
+      var key = keys[(start + n) % keys.length];
+      var list = state.examples[key];
+      if (!Array.isArray(list)) list = list ? [list] : [];
+      var pair = list[0];
+      if (!pair) continue;
+      var ex = Array.isArray(pair) ? { es: pair[0], en: pair[1] } : pair;
+      var normSent = norm(ex.es);
+      var idx = normSent.search(new RegExp('(^|[^a-záéíóúüñ])' + key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^a-záéíóúüñ]|$)'));
+      if (idx === -1) continue;
+      var startAt = idx + (normSent[idx] === ' ' || /[^a-záéíóúüñ]/.test(normSent[idx]) ? 1 : 0);
+      var wordLen = key.length;
+      var before = ex.es.slice(0, startAt);
+      var answer = ex.es.slice(startAt, startAt + wordLen);
+      var after = ex.es.slice(startAt + wordLen);
+      if (!answer) continue;
+      pool.push({ s: before + '___' + after, a: answer, note: 'From the example sentence for "' + key + '" (' + ex.en + ').', tense: 'example', src: 'example' });
+    }
+    return pool;
+  }
+  function buildClozeSession() {
+    var byTense = {};
+    V3.STORIES.forEach(function (st) {
+      st.cloze.forEach(function (c) {
+        (byTense[c.tense] = byTense[c.tense] || []).push(c);
+      });
+    });
+    function pick(tense) {
+      var list = byTense[tense];
+      if (!list || !list.length) return null;
+      return list[Math.floor(Math.random() * list.length)];
+    }
+    var items = [];
+    ['present', 'preterite', 'imperfect', 'future'].forEach(function (t) {
+      var it = pick(t);
+      if (it) items.push(it);
+    });
+    var exPool = exampleClozePool();
+    while (items.length < 5 && exPool.length) {
+      items.push(exPool.splice(Math.floor(Math.random() * exPool.length), 1)[0]);
+    }
+    items.sort(function () { return Math.random() - 0.5; });
+    return { items: items.slice(0, 5), i: 0, done: 0 };
+  }
+  var clozeSession = null;
+  function renderCloze(body) {
+    if (!clozeSession) {
+      body.appendChild(el('p', null, 'Five sentences, five missing words — mixed tenses, no hints until you answer. Type the word from memory.'));
+      var start = el('button', 'btn primary', 'Start cloze recall');
+      start.type = 'button';
+      start.addEventListener('click', function () { clozeSession = buildClozeSession(); renderReview(); });
+      body.appendChild(start);
+      return;
+    }
+    if (clozeSession.i >= clozeSession.items.length) {
+      recordRetrieval();
+      body.appendChild(el('h3', null, 'Recall complete'));
+      body.appendChild(el('p', 'gloss', 'You finished ' + clozeSession.done + ' recalls — present, past and future mixed together, the way real Spanish mixes them.'));
+      var again = el('button', 'btn primary', 'Another round');
+      again.type = 'button';
+      again.addEventListener('click', function () { clozeSession = null; renderReview(); });
+      body.appendChild(again);
+      return;
+    }
+    var item = clozeSession.items[clozeSession.i];
+    body.appendChild(el('p', 'kicker', 'Recall ' + (clozeSession.i + 1) + ' of ' + clozeSession.items.length + ' · ' + item.tense));
+    var parts = item.s.split('___');
+    var p = el('p', 'drill-q');
+    p.appendChild(document.createTextNode(parts[0]));
+    var input = document.createElement('input');
+    input.type = 'text';
+    input.name = 'drill-answer';
+    input.setAttribute('aria-label', 'The missing word');
+    input.setAttribute('autocomplete', 'off');
+    p.appendChild(input);
+    p.appendChild(document.createTextNode(parts[1] || ''));
+    body.appendChild(p);
+    var feedback = el('p', null, '');
+    body.appendChild(feedback);
+    var check = el('button', 'btn primary', 'Check');
+    check.type = 'button';
+    check.addEventListener('click', function () {
+      var ok = norm(input.value) === norm(item.a);
+      input.disabled = true;
+      check.disabled = true;
+      if (ok) {
+        feedback.textContent = 'Yes — “' + item.a + '”. ' + item.note;
+      } else {
+        feedback.textContent = 'Not yet — the answer is “' + item.a + '”. ' + item.note;
+      }
+      clozeSession.done++;
+      var next = el('button', 'btn', clozeSession.i + 1 >= clozeSession.items.length ? 'See summary' : 'Next');
+      next.type = 'button';
+      next.addEventListener('click', function () { clozeSession.i++; renderReview(); });
+      body.appendChild(next);
+      next.focus();
+    });
+    body.appendChild(check);
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') check.click(); });
+    input.focus();
+  }
+
+  /* ----- story chaining ----- */
+  function renderChain(body) {
+    body.appendChild(el('p', null, 'Link a few new words into one short, strange scene. Remember one word and the whole chain comes back.'));
+    var all = fsrsGet();
+    var keys = Object.keys(all).sort(function (a, b) { return (all[b].added || 0) - (all[a].added || 0); });
+    var words = keys.slice(0, 5).map(function (k) { return all[k].lemma; });
+    if (words.length < 3) {
+      var rnd = mulberry32(daySeed('chain-' + todayKey()));
+      var extra = state.wordlists.beginner.slice();
+      while (words.length < 5 && extra.length) {
+        var w = extra[Math.floor(rnd() * extra.length)];
+        if (words.indexOf(w) === -1) words.push(w);
+      }
+    }
+    body.appendChild(el('p', null, 'Your chain words: ' + words.join(', ') + '.'));
+    var scene = 'En mi historia: ' + words[0] + ' se encontró con ' + words[1] + '. Juntos vieron ' + words[2] + ', y luego llegó ' + (words[3] || words[0]) + ' con ' + (words[4] || words[1]) + '. ¡Qué locura!';
+    var area = document.createElement('textarea');
+    area.rows = 4;
+    area.value = scene;
+    area.setAttribute('aria-label', 'Your chain scene');
+    body.appendChild(area);
+    body.appendChild(el('p', 'muted small', 'A starter scene — make it weirder, then save it. The stranger the picture, the better it sticks.'));
+    var save = el('button', 'btn primary', 'Save my chain');
+    save.type = 'button';
+    save.addEventListener('click', function () {
+      var chains = storeGet('anf-spanish-chains', []);
+      chains.unshift({ date: todayKey(), words: words, text: area.value });
+      storeSet('anf-spanish-chains', chains.slice(0, 20));
+      save.textContent = 'Chain saved ✓';
+    });
+    body.appendChild(save);
+    var chains = storeGet('anf-spanish-chains', []);
+    if (chains.length) {
+      body.appendChild(el('h4', null, 'Saved chains'));
+      chains.slice(0, 3).forEach(function (ch) {
+        body.appendChild(el('p', null, ch.text));
+        body.appendChild(el('p', 'muted small', ch.date));
+      });
+    }
+  }
+
+  /* ----- self-talk studio ----- */
+  var selfTalkIdx = 0;
+  function selfTalkPrompt() {
+    var rnd = mulberry32(daySeed('selftalk-' + todayKey()));
+    var base = Math.floor(rnd() * V3.SELF_TALK_PROMPTS.length);
+    return V3.SELF_TALK_PROMPTS[(base + selfTalkIdx) % V3.SELF_TALK_PROMPTS.length];
+  }
+  function renderSelfTalk() {
+    var pr = selfTalkPrompt();
+    $('selftalk-when').textContent = (pr.when === 'morning' ? 'Morning prompt' : 'Evening prompt') + ' · ' + todayKey();
+    $('selftalk-prompt').textContent = pr.es;
+    $('selftalk-prompt-en').textContent = pr.en;
+    $('selftalk-model').textContent = pr.model;
+    $('selftalk-listen').onclick = function () { speak(pr.model, 'es-ES'); };
+    $('selftalk-saved-note').hidden = true;
+    var entries = storeGet('anf-spanish-selftalk', []);
+    var box = $('selftalk-entries');
+    box.innerHTML = '';
+    if (!entries.length) {
+      box.appendChild(el('p', 'muted small', 'No entries yet — your first one goes here.'));
+    } else {
+      entries.slice(0, 10).forEach(function (e) {
+        box.appendChild(el('p', null, e.text));
+        box.appendChild(el('p', 'muted small', e.date + ' · ' + e.prompt));
+      });
+    }
+    var sr = window.SpeechRecognition || window.webkitSpeechRecognition;
+    var mic = $('selftalk-mic');
+    if (!sr) {
+      mic.disabled = true;
+      $('selftalk-mic-note').textContent = 'Voice input is not supported in this browser — type your answer instead.';
+    } else {
+      $('selftalk-mic-note').textContent = 'Voice input uses your browser’s built-in speech recognition (Spanish).';
+    }
+    renderSelfTalkExtras();
+  }
+  function selfTalkSave() {
+    var text = $('selftalk-input').value.trim();
+    if (!text) { $('selftalk-mic-note').textContent = 'Write or speak a sentence first — even one word counts.'; return; }
+    var pr = selfTalkPrompt();
+    var entries = storeGet('anf-spanish-selftalk', []);
+    entries.unshift({ date: todayKey(), prompt: pr.es, text: text });
+    storeSet('anf-spanish-selftalk', entries.slice(0, 50));
+    $('selftalk-input').value = '';
+    $('selftalk-saved-note').hidden = false;
+    renderSelfTalk();
+  }
+
+  /* ----- Today: i+1 queue + 10-minute loop ----- */
+  var todayTimers = {};
+  function pickTodayStory() {
+    var scored = V3.STORIES.map(function (st) {
+      return { st: st, pct: storyKnownPct(st) };
+    });
+    scored.sort(function (a, b) { return Math.abs(a.pct - 80) - Math.abs(b.pct - 80); });
+    var top = scored.slice(0, 3);
+    var rnd = mulberry32(daySeed('today-story-' + todayKey()));
+    return top[Math.floor(rnd() * top.length)];
+  }
+  function todayNewWords() {
+    var learned = learnedSet();
+    var rnd = mulberry32(daySeed('today-words-' + todayKey()));
+    var pool = state.wordlists.beginner.filter(function (w) { return !learned[norm(w)]; });
+    var out = [];
+    while (out.length < 2 && pool.length) {
+      out.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
+    }
+    return out;
+  }
+  function todayState() { return storeGet('anf-spanish-today', {}); }
+  function todayDone() {
+    var s = todayState();
+    return s.date === todayKey() ? (s.steps || {}) : {};
+  }
+  function fmtTime(sec) {
+    return String(Math.floor(sec / 60)) + ':' + String(sec % 60).padStart(2, '0');
+  }
+  function renderToday() {
+    var pick = pickTodayStory();
+    var st = pick.st;
+    $('today-story-title').textContent = 'Today’s story: ' + st.title + ' · ' + st.level;
+    $('today-iplus').textContent = 'About ' + pick.pct + '% of its words are ones you already know — close to the 80% known / 20% new sweet spot.';
+    var done = todayDone();
+    var steps = $('today-steps');
+    steps.innerHTML = '';
+    var newWords = todayNewWords();
+    var defs = [
+      { n: 1, mins: 3, title: 'Minutes 1–3 · Read & listen', body: 'Read the story, tap words you don’t know, and listen to it once.' },
+      { n: 2, mins: 3, title: 'Minutes 4–6 · Shadow & recall', body: 'Say the 3 key sentences out loud, then do 5 cloze recalls.' },
+      { n: 3, mins: 4, title: 'Minutes 7–10 · Talk to yourself', body: 'Write 3 sentences in Spanish using at least 2 of today’s new words: ' + newWords.map(function (w) { var e = state.byEs[norm(w)]; return w + (e ? ' (' + e.en + ')' : ''); }).join(', ') + '.' }
+    ];
+    defs.forEach(function (d) {
+      var card = el('div', 'today-step');
+      var head = el('p', null, (done[d.n] ? '✓ ' : '') + d.title);
+      card.appendChild(head);
+      card.appendChild(el('p', 'muted small', d.body));
+      var row = el('div', 'timer-row');
+      var clock = el('span', 'timer', fmtTime((todayTimers[d.n] && todayTimers[d.n].remaining !== undefined ? todayTimers[d.n].remaining : d.mins * 60)));
+      row.appendChild(clock);
+      var tbtn = el('button', 'btn small', (todayTimers[d.n] && todayTimers[d.n].running) ? 'Pause' : 'Start timer');
+      tbtn.type = 'button';
+      tbtn.addEventListener('click', function () { toggleTimer(d.n, d.mins * 60, clock, tbtn); });
+      row.appendChild(tbtn);
+      var doneBtn = el('button', 'btn small', done[d.n] ? 'Done ✓' : 'Mark done');
+      doneBtn.type = 'button';
+      doneBtn.disabled = !!done[d.n];
+      doneBtn.addEventListener('click', function () {
+        var s = todayState();
+        if (s.date !== todayKey()) s = { date: todayKey(), steps: {} };
+        s.steps[d.n] = true;
+        storeSet('anf-spanish-today', s);
+        renderToday();
+      });
+      row.appendChild(doneBtn);
+      card.appendChild(row);
+      if (d.n === 1) {
+        var open = el('button', 'btn small', 'Open the story');
+        open.type = 'button';
+        open.addEventListener('click', function () { showView('stories'); openStory(st.id); });
+        card.appendChild(open);
+        var listen = el('button', 'btn small', 'Listen');
+        listen.type = 'button';
+        listen.addEventListener('click', function () { speak(st.es, 'es-ES'); });
+        card.appendChild(listen);
+      } else if (d.n === 2) {
+        st.sentences.slice(0, 3).forEach(function (s) {
+          var r = el('div', 'listen-row');
+          r.appendChild(el('span', 'w', s.es));
+          var lb = el('button', 'btn small', 'Listen');
+          lb.type = 'button';
+          lb.addEventListener('click', function () { speak(s.es, 'es-ES'); });
+          r.appendChild(lb);
+          card.appendChild(r);
+        });
+        var cloze = el('button', 'btn small', 'Start 5 cloze recalls');
+        cloze.type = 'button';
+        cloze.addEventListener('click', function () {
+          reviewMode = 'cloze';
+          clozeSession = null;
+          showView('review');
+        });
+        card.appendChild(cloze);
+      } else {
+        var talk = el('button', 'btn small', 'Open Self-Talk');
+        talk.type = 'button';
+        talk.addEventListener('click', function () { showView('selftalk'); });
+        card.appendChild(talk);
+      }
+      steps.appendChild(card);
+    });
+    renderStreaks();
+  }
+  function toggleTimer(n, total, clockEl, btn) {
+    var t = todayTimers[n] || (todayTimers[n] = { remaining: total, running: false, id: null });
+    if (t.running) {
+      clearInterval(t.id);
+      t.running = false;
+      btn.textContent = 'Start timer';
+    } else {
+      t.running = true;
+      btn.textContent = 'Pause';
+      t.id = setInterval(function () {
+        t.remaining--;
+        if (t.remaining <= 0) {
+          clearInterval(t.id);
+          t.running = false;
+          t.remaining = 0;
+          clockEl.textContent = '0:00';
+          btn.textContent = 'Time’s up — mark it done';
+          return;
+        }
+        clockEl.textContent = fmtTime(t.remaining);
+      }, 1000);
+    }
+  }
+
+  /* ================================================================
+     v6 — fast-conversational methods + street Spanish
+     Sources: research_notes/fast-conversational-spanish-methods-20261207-0635
+     and research_notes/street-spanish-fast-learning-app-20261207-0645.
+     Build order follows the second report's ranked list.
+     All content in app/data/v6-content.js (ANF_V6), all original.
+     ================================================================ */
+
+  /* ----- v6.4: two streaks — attendance vs retrieval ----- */
+  function streaksGet() { return storeGet('anf-spanish-streaks', { lastVisit: '', attend: 0, lastRetrieval: '', retrieval: 0 }); }
+  function yesterdayKey() {
+    var d = new Date(Date.now() - 86400000);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function recordVisit() {
+    var s = streaksGet();
+    var t = todayKey();
+    if (s.lastVisit === t) return s;
+    s.attend = (s.lastVisit === yesterdayKey()) ? s.attend + 1 : 1;
+    s.lastVisit = t;
+    storeSet('anf-spanish-streaks', s);
+    return s;
+  }
+  /* Call this when a review round is actually finished. Opening the app
+     does not count — only retrieval does. */
+  function recordRetrieval() {
+    var s = streaksGet();
+    var t = todayKey();
+    if (s.lastRetrieval === t) return s;
+    s.retrieval = (s.lastRetrieval === yesterdayKey()) ? s.retrieval + 1 : 1;
+    s.lastRetrieval = t;
+    storeSet('anf-spanish-streaks', s);
+    return s;
+  }
+  function renderStreaks() {
+    var s = recordVisit();
+    var elx = $('today-streaks');
+    if (!elx) return;
+    elx.textContent = 'Attendance ' + s.attend + ' day' + (s.attend === 1 ? '' : 's') +
+      ' · Retrieval ' + s.retrieval + ' day' + (s.retrieval === 1 ? '' : 's') +
+      ' — showing up counts once; finishing a review counts twice.';
+  }
+
+  /* ----- v6.1: prompted-recall + SM-2 engine (Pimsleur-style) -----
+     The user produces the Spanish BEFORE the model answer appears, then
+     self-grades. Graduated intervals: Again → 10 min; Hard/Good/Easy →
+     SM-2 spacing (1d → 6d → ease-scaled). Separate store from FSRS so the
+     two engines never fight over the same words. */
+  function sm2Get() { return storeGet('anf-spanish-sm2', {}); }
+  function sm2AddItem(en, es, topic) {
+    var key = norm(es);
+    var all = sm2Get();
+    if (all[key]) return all[key];
+    all[key] = { en: en, es: es, topic: topic || 'general', ease: 2.5, interval: 0, due: Date.now(), reps: 0, lapses: 0 };
+    storeSet('anf-spanish-sm2', all);
+    return all[key];
+  }
+  function sm2Seed() {
+    var all = sm2Get();
+    var changed = false;
+    ANF_V6.RECALL.forEach(function (it) {
+      var k = norm(it.es);
+      if (!all[k]) {
+        all[k] = { en: it.en, es: it.es, topic: it.t, ease: 2.5, interval: 0, due: Date.now(), reps: 0, lapses: 0 };
+        changed = true;
+      }
+    });
+    if (changed) storeSet('anf-spanish-sm2', all);
+    return all;
+  }
+  function sm2Apply(node, grade, now) {
+    /* grade: 1 Again, 2 Hard, 3 Good, 4 Easy — classic SM-2. */
+    if (grade === 1) {
+      node.ease = Math.max(1.3, node.ease - 0.2);
+      node.interval = 0;
+      node.lapses++;
+      node.due = now + 10 * 60000;
+    } else {
+      if (grade === 2) { node.ease = Math.max(1.3, node.ease - 0.15); node.interval = Math.max(1, Math.round(node.interval * 1.2)); }
+      else if (grade === 3) { node.interval = node.reps === 0 ? 1 : node.reps === 1 ? 6 : Math.round(node.interval * node.ease); }
+      else { node.ease = node.ease + 0.15; node.interval = node.reps === 0 ? 4 : node.reps === 1 ? 6 : Math.round(node.interval * node.ease * 1.3); }
+      node.due = now + node.interval * 86400000;
+    }
+    node.reps++;
+    node.lastReviewed = now;
+    node.lastGrade = grade;
+    return node;
+  }
+  function sm2DueLabel(node, grade) {
+    var copy = JSON.parse(JSON.stringify(node));
+    sm2Apply(copy, grade, Date.now());
+    var mins = Math.round((copy.due - Date.now()) / 60000);
+    if (mins < 60) return mins + ' min';
+    var days = (copy.due - Date.now()) / 86400000;
+    if (days < 1) return Math.round(mins / 60) + ' h';
+    return Math.round(days) + 'd';
+  }
+  function recallCounts() {
+    var all = sm2Seed();
+    var now = Date.now(), due = 0, fresh = 0, total = 0;
+    Object.keys(all).forEach(function (k) {
+      total++;
+      if (all[k].due <= now) due++;
+      if (all[k].reps === 0) fresh++;
+    });
+    return { due: due, fresh: fresh, total: total };
+  }
+  function buildRecallQueue() {
+    var all = sm2Seed();
+    var now = Date.now();
+    var due = [], fresh = [];
+    Object.keys(all).forEach(function (k) {
+      if (all[k].due <= now) due.push(k);
+      else if (all[k].reps === 0) fresh.push(k);
+    });
+    due.sort(function (a, b) { return all[a].due - all[b].due; });
+    var queue = due.slice(0, 12);
+    fresh.slice(0, 3).forEach(function (k) { if (queue.indexOf(k) === -1) queue.push(k); });
+    return queue.slice(0, 15);
+  }
+  var recallSession = null;
+  function renderRecall(body) {
+    if (!recallSession) {
+      var c = recallCounts();
+      body.appendChild(el('p', null, 'Say it before you see it. The prompt shows the English — produce the Spanish out loud first, then reveal the answer and grade yourself honestly.'));
+      body.appendChild(el('p', null, c.due + ' due now · ' + c.fresh + ' new · ' + c.total + ' in the drill.'));
+      var start = el('button', 'btn primary', 'Start recall drill');
+      start.type = 'button';
+      start.addEventListener('click', function () {
+        recallSession = { queue: buildRecallQueue(), i: 0, done: 0, requeued: {} };
+        renderReview();
+      });
+      body.appendChild(start);
+      return;
+    }
+    if (recallSession.i >= recallSession.queue.length) {
+      recordRetrieval();
+      body.appendChild(el('h3', null, 'Recall drill complete'));
+      body.appendChild(el('p', 'gloss', 'You finished ' + recallSession.done + ' prompts. The ones marked Again come back in 10 minutes; the rest come back when your memory needs them.'));
+      var again = el('button', 'btn primary', 'Another round');
+      again.type = 'button';
+      again.addEventListener('click', function () { recallSession = null; renderReview(); });
+      body.appendChild(again);
+      return;
+    }
+    var key = recallSession.queue[recallSession.i];
+    var all = sm2Get();
+    var node = all[key];
+    if (!node) { recallSession.i++; renderReview(); return; }
+    body.appendChild(el('p', 'kicker', 'Prompt ' + (recallSession.i + 1) + ' of ' + recallSession.queue.length + ' · ' + node.topic));
+    body.appendChild(el('h3', null, node.en));
+    var hint = el('p', 'gloss', 'Say the Spanish out loud first. The pause is the exercise — do not peek.');
+    body.appendChild(hint);
+    /* Speaking check: say the Spanish and see if the browser heard it.
+       A correct hearing reveals the answer, so you can grade yourself. */
+    body.appendChild(makeSpeakingCheck(node.es, {
+      label: 'Say it — check my speaking',
+      onResult: function (heard, grade) {
+        if (grade === 'correct') {
+          ans.hidden = false;
+          reveal.disabled = true;
+          speak(node.es, voiceLang());
+        }
+      }
+    }));
+    var reveal = el('button', 'btn primary', 'I said it — show the answer');
+    reveal.type = 'button';
+    body.appendChild(reveal);
+    var ans = el('div');
+    ans.hidden = true;
+    ans.appendChild(el('h3', null, node.es));
+    var listen = el('button', 'btn small', 'Listen');
+    listen.type = 'button';
+    listen.addEventListener('click', function () { speak(node.es, 'es-ES'); });
+    ans.appendChild(listen);
+    ans.appendChild(el('p', 'gloss', 'How close were you? Grade honestly — an honest “Again” is worth more than a kind “Good”.'));
+    var grades = [['Again', 1], ['Hard', 2], ['Good', 3], ['Easy', 4]];
+    grades.forEach(function (g) {
+      var b = el('button', 'btn small', g[0] + ' · ' + sm2DueLabel(node, g[1]));
+      b.type = 'button';
+      b.addEventListener('click', function () {
+        var now = Date.now();
+        var store = sm2Get();
+        sm2Apply(store[key], g[1], now);
+        storeSet('anf-spanish-sm2', store);
+        /* Again / Hard items re-appear at the end of this round, once —
+           the short-interval re-prompt (5 s / 25 s / 2 min) inside the drill. */
+        if ((g[1] === 1 || g[1] === 2) && !recallSession.requeued[key]) {
+          recallSession.requeued[key] = true;
+          recallSession.queue.push(key);
+        }
+        recallSession.done++;
+        recallSession.i++;
+        renderReview();
+      });
+      ans.appendChild(b);
+    });
+    body.appendChild(ans);
+    reveal.addEventListener('click', function () {
+      ans.hidden = false;
+      reveal.disabled = true;
+      speak(node.es, 'es-ES');
+    });
+  }
+
+  /* ----- v6.2 + v6.7: survival scripts & role-play simulations ----- */
+  var speakMode = 'scripts';
+  var currentScript = null;
+  var scriptPractice = true;
+  var rpSession = null;
+  function renderSpeak() {
+    document.querySelectorAll('[data-speak-mode]').forEach(function (t) {
+      t.classList.toggle('active', t.getAttribute('data-speak-mode') === speakMode);
+    });
+    var body = $('speak-body');
+    body.innerHTML = '';
+    if (speakMode === 'scripts') renderScripts(body);
+    else renderRoleplayList(body);
+  }
+  function scriptListenBtn(text) {
+    var b = el('button', 'btn small', 'Listen');
+    b.type = 'button';
+    b.addEventListener('click', function () { speak(text, 'es-ES'); });
+    return b;
+  }
+  function renderScripts(body) {
+    if (!currentScript) {
+      body.appendChild(el('p', null, 'Seven real conversations. Learn the script, say your lines out loud, then play the scene. Tap a script to open it.'));
+      ANF_V6.SCRIPTS.forEach(function (sc) {
+        var card = el('div', 'card');
+        card.appendChild(el('h3', null, sc.title));
+        card.appendChild(el('p', 'muted small', sc.intro + ' · ' + sc.place + ' · ' + sc.level));
+        var open = el('button', 'btn', 'Open the script');
+        open.type = 'button';
+        open.addEventListener('click', function () { currentScript = sc.id; renderSpeak(); });
+        card.appendChild(open);
+        body.appendChild(card);
+      });
+      return;
+    }
+    var sc = ANF_V6.SCRIPTS.filter(function (s) { return s.id === currentScript; })[0];
+    var back = el('button', 'btn small back', '← All scripts');
+    back.type = 'button';
+    back.addEventListener('click', function () { currentScript = null; renderSpeak(); });
+    body.appendChild(back);
+    body.appendChild(el('h3', null, sc.title));
+    body.appendChild(el('p', 'muted small', sc.intro));
+    var toggle = el('button', 'btn small', scriptPractice ? 'Practice mode: ON — your lines are hidden' : 'Practice mode: OFF — your lines are shown');
+    toggle.type = 'button';
+    toggle.addEventListener('click', function () { scriptPractice = !scriptPractice; renderSpeak(); });
+    body.appendChild(toggle);
+    sc.turns.forEach(function (turn) {
+      var card = el('div', 'card script-turn ' + (turn.w === 'u' ? 'turn-you' : 'turn-them'));
+      card.appendChild(el('p', 'kicker', turn.w === 'u' ? 'YOU' : 'THEM'));
+      if (turn.w === 'u' && scriptPractice) {
+        var hid = el('p', 'gloss', 'Your line is hidden. Say it out loud first, then tap to check.');
+        var rev = el('button', 'btn small', 'Show my line');
+        rev.type = 'button';
+        rev.addEventListener('click', function () {
+          hid.textContent = turn.es;
+          rev.remove();
+          card.appendChild(el('p', 'muted small', turn.en));
+          card.appendChild(scriptListenBtn(turn.es));
+        });
+        card.appendChild(hid);
+        card.appendChild(rev);
+      } else {
+        card.appendChild(el('p', null, turn.es));
+        card.appendChild(el('p', 'muted small', turn.en));
+        card.appendChild(scriptListenBtn(turn.es));
+      }
+      body.appendChild(card);
+    });
+    var drill = el('button', 'btn primary', 'Drill these lines in Recall');
+    drill.type = 'button';
+    drill.addEventListener('click', function () {
+      sc.turns.filter(function (t) { return t.w === 'u'; }).forEach(function (t) {
+        sm2AddItem(t.en, t.es, 'script: ' + sc.id);
+      });
+      drill.textContent = 'Added to Recall — find it in the Review tab';
+      drill.disabled = true;
+    });
+    body.appendChild(drill);
+  }
+  function rpMatch(input, choice) {
+    var a = norm(input).split(/\s+/).filter(Boolean);
+    var b = norm(choice).split(/\s+/).filter(Boolean);
+    if (a.length < 2 || !b.length) return false;
+    if (a.join(' ') === b.join(' ')) return true;
+    var small = a.length <= b.length ? a : b;
+    var big = a.length <= b.length ? b : a;
+    return small.every(function (w) { return big.indexOf(w) !== -1; });
+  }
+  function renderRoleplayList(body) {
+    if (!rpSession) {
+      body.appendChild(el('p', null, 'The app plays the other person line by line. You answer — in Guided mode pick the best reply; in Recall mode type or speak it from memory.'));
+      ANF_V6.ROLEPLAY.forEach(function (sc) {
+        var card = el('div', 'card');
+        card.appendChild(el('h3', null, sc.title));
+        card.appendChild(el('p', 'muted small', sc.goal + ' · ' + sc.place + ' · ' + sc.level));
+        var guided = el('button', 'btn', 'Guided — choose the reply');
+        guided.type = 'button';
+        guided.addEventListener('click', function () { rpSession = { sc: sc.id, nodeId: sc.start, mode: 'guided', missed: [], log: [] }; renderSpeak(); });
+        var recall = el('button', 'btn', 'Recall — answer from memory');
+        recall.type = 'button';
+        recall.addEventListener('click', function () { rpSession = { sc: sc.id, nodeId: sc.start, mode: 'recall', missed: [], log: [] }; renderSpeak(); });
+        card.appendChild(guided);
+        card.appendChild(recall);
+        body.appendChild(card);
+      });
+      return;
+    }
+    var sc = ANF_V6.ROLEPLAY.filter(function (s) { return s.id === rpSession.sc; })[0];
+    var node = sc.nodes[rpSession.nodeId];
+    var back = el('button', 'btn small back', '← End role-play');
+    back.type = 'button';
+    back.addEventListener('click', function () { rpSession = null; renderSpeak(); });
+    body.appendChild(back);
+    body.appendChild(el('h3', null, sc.title + ' · ' + (rpSession.mode === 'guided' ? 'Guided' : 'Recall')));
+    if (node.end) {
+      body.appendChild(el('p', null, node.es));
+      body.appendChild(el('p', 'muted small', node.en || ''));
+      var summary = rpSession.missed.length ?
+        'You missed ' + rpSession.missed.length + ' line' + (rpSession.missed.length === 1 ? '' : 's') + ' — they are saved below. Add them to Recall and they will be easy next time.' :
+        'You handled every line. Nice work — try it again in Recall mode for the real test.';
+      body.appendChild(el('p', 'gloss', summary));
+      rpSession.missed.forEach(function (m) {
+        var c = el('div', 'card');
+        c.appendChild(el('p', null, m.es));
+        c.appendChild(el('p', 'muted small', m.en));
+        body.appendChild(c);
+      });
+      if (rpSession.missed.length) {
+        var add = el('button', 'btn primary', 'Add missed lines to Recall');
+        add.type = 'button';
+        add.addEventListener('click', function () {
+          rpSession.missed.forEach(function (m) { sm2AddItem(m.en, m.es, 'role-play: ' + sc.id); });
+          add.textContent = 'Added — find them in the Review tab';
+          add.disabled = true;
+        });
+        body.appendChild(add);
+      }
+      var again = el('button', 'btn', 'Play again');
+      again.type = 'button';
+      again.addEventListener('click', function () { rpSession = null; renderSpeak(); });
+      body.appendChild(again);
+      return;
+    }
+    body.appendChild(el('p', null, node.es));
+    body.appendChild(el('p', 'muted small', node.en || ''));
+    body.appendChild(scriptListenBtn(node.es));
+    function rpChoiceButtons(markMissed) {
+      node.ch.forEach(function (ch) {
+        var wrap = el('div');
+        var b = el('button', 'btn rp-choice', ch.t);
+        b.type = 'button';
+        b.addEventListener('click', function () {
+          if (markMissed) rpSession.missed.push({ es: ch.t, en: ch.en });
+          rpSession.log.push(ch.t);
+          rpSession.nodeId = ch.n;
+          renderSpeak();
+        });
+        wrap.appendChild(b);
+        wrap.appendChild(el('p', 'muted small', ch.en));
+        body.appendChild(wrap);
+      });
+    }
+    if (rpSession.mode === 'guided') {
+      rpChoiceButtons(false);
+    } else {
+      var input = document.createElement('input');
+      input.type = 'text';
+      input.name = 'selftalk-reply';
+      input.setAttribute('aria-label', 'Your reply in Spanish');
+      input.setAttribute('autocomplete', 'off');
+      body.appendChild(input);
+      var feedback = el('p', null, '');
+      body.appendChild(feedback);
+      var choicesShown = false;
+      var check = el('button', 'btn primary', 'Check my reply');
+      check.type = 'button';
+      check.addEventListener('click', function () {
+        var hit = null;
+        node.ch.forEach(function (ch) { if (rpMatch(input.value, ch.t)) hit = ch; });
+        if (hit) {
+          feedback.textContent = 'That works — ' + hit.t;
+          rpSession.log.push(hit.t);
+          rpSession.nodeId = hit.n;
+          var next = el('button', 'btn', 'Continue');
+          next.type = 'button';
+          next.addEventListener('click', function () { renderSpeak(); });
+          body.appendChild(next);
+          next.focus();
+        } else if (!choicesShown) {
+          choicesShown = true;
+          input.disabled = true;
+          check.disabled = true;
+          feedback.textContent = 'Not quite. The other person looks confused — pick the reply that fits.';
+          rpChoiceButtons(true);
+        }
+      });
+      body.appendChild(check);
+      /* Speaking check (replaces the old ungraded "Say it instead" mic):
+         say a reply and the browser grades it — correct advances the
+         scene, close / not-matching shows the heard text and lets you
+         try again or type it. */
+      body.appendChild(makeSpeakingCheck(node.ch.map(function (ch) { return ch.t; }), {
+        label: 'Say it — check my speaking',
+        quiet: true,
+        onResult: function (heard, grade) {
+          input.value = heard;
+          if (grade === 'correct') {
+            var hit = null;
+            node.ch.forEach(function (ch) { if (!hit && gradeSpoken(heard, ch.t) === 'correct') hit = ch; });
+            if (hit) {
+              feedback.textContent = 'That works — heard: “' + heard + '”';
+              feedback.className = 'gloss correct';
+              rpSession.log.push(hit.t);
+              rpSession.nodeId = hit.n;
+              var next = el('button', 'btn', 'Continue');
+              next.type = 'button';
+              next.addEventListener('click', function () { renderSpeak(); });
+              body.appendChild(next);
+              next.focus();
+            } else {
+              feedback.textContent = 'Heard: “' + heard + '” — right Spanish, but not the reply this scene needs. Try again, or type it.';
+            }
+          } else if (grade === 'close') {
+            feedback.textContent = 'Close — heard: “' + heard + '”. Try again, or type it.';
+          } else {
+            feedback.textContent = 'Not quite — heard: “' + heard + '”. Try again, or type it.';
+          }
+        }
+      }));
+    }
+  }
+
+  /* ----- v6.5: shadowing player ----- */
+  var shadowClip = null;
+  var shadowPlaying = false;
+  function shadowClips() {
+    return V3.STORIES.map(function (st) {
+      return { id: st.id, story: st.title, level: st.level, lines: st.sentences };
+    });
+  }
+  function shadowRate() {
+    var r = document.querySelector('input[name="shadow-speed"]:checked');
+    return r ? parseFloat(r.value) : 1;
+  }
+  function renderShadow() {
+    var list = $('shadow-list');
+    list.innerHTML = '';
+    shadowClips().forEach(function (clip) {
+      var card = el('div', 'card');
+      card.appendChild(el('h3', null, clip.story + ' · ' + clip.level));
+      card.appendChild(el('p', 'muted small', clip.lines.length + ' lines to shadow. Listen once, then speak along with it — half a second behind, copying the rhythm.'));
+      var open = el('button', 'btn', shadowClip && shadowClip.id === clip.id ? 'Now playing' : 'Open this clip');
+      open.type = 'button';
+      open.addEventListener('click', function () { shadowClip = clip; renderShadow(); });
+      card.appendChild(open);
+      list.appendChild(card);
+    });
+    renderShadowPlayer();
+  }
+  function renderShadowPlayer() {
+    var box = $('shadow-player');
+    if (!shadowClip) { box.hidden = true; return; }
+    box.hidden = false;
+    box.innerHTML = '';
+    box.appendChild(el('h3', null, shadowClip.story));
+    var linesBox = el('div');
+    shadowClip.lines.forEach(function (s, i) {
+      var row = el('div', 'shadow-line');
+      row.setAttribute('data-line', i);
+      row.appendChild(el('p', null, s.es));
+      row.appendChild(el('p', 'muted small', s.en));
+      linesBox.appendChild(row);
+    });
+    box.appendChild(linesBox);
+    var play = el('button', 'btn primary', 'Play all — shadow along');
+    play.type = 'button';
+    play.addEventListener('click', function () {
+      shadowPlaying = true;
+      var rows = box.querySelectorAll('.shadow-line');
+      var lines = shadowClip.lines.map(function (s) { return s.es; });
+      speakSeq(lines, 'es-ES', shadowRate(), function (i) {
+        rows.forEach(function (r) { r.classList.toggle('active', +r.getAttribute('data-line') === i); });
+      }, function () {
+        shadowPlaying = false;
+        rows.forEach(function (r) { r.classList.remove('active'); });
+        if ($('shadow-loop') && $('shadow-loop').checked) play.click();
+      });
+    });
+    box.appendChild(play);
+    var slow = el('button', 'btn', 'Play slow (0.75×)');
+    slow.type = 'button';
+    slow.addEventListener('click', function () {
+      var rows = box.querySelectorAll('.shadow-line');
+      var lines = shadowClip.lines.map(function (s) { return s.es; });
+      speakSeq(lines, 'es-ES', 0.75, function (i) {
+        rows.forEach(function (r) { r.classList.toggle('active', +r.getAttribute('data-line') === i); });
+      }, function () { rows.forEach(function (r) { r.classList.remove('active'); }); });
+    });
+    box.appendChild(slow);
+    var note = el('p', 'muted small', 'Shadowing is speaking along with the model — do not wait for it to finish. 10–20 minutes a day, five repetitions of the same clip, beats a new clip every day.');
+    box.appendChild(note);
+    var rec = el('button', 'btn', 'Record my take (60s max)');
+    rec.type = 'button';
+    rec.addEventListener('click', function () { shadowRecord(rec, box); });
+    box.appendChild(rec);
+  }
+  var shadowRec = { rec: null, chunks: [], stream: null, timer: null, left: 60 };
+  function shadowRecord(btn, box) {
+    if (shadowRec.rec && shadowRec.rec.state === 'recording') { shadowRec.rec.stop(); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+      btn.textContent = 'Recording is not available in this browser — listen and shadow along instead';
+      btn.disabled = true;
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      shadowRec.stream = stream;
+      shadowRec.chunks = [];
+      var rec = new MediaRecorder(stream);
+      shadowRec.rec = rec;
+      shadowRec.left = 60;
+      btn.textContent = 'Stop recording (0:60)';
+      rec.ondataavailable = function (e) { if (e.data && e.data.size) shadowRec.chunks.push(e.data); };
+      rec.onstop = function () {
+        clearInterval(shadowRec.timer);
+        stream.getTracks().forEach(function (t) { t.stop(); });
+        btn.textContent = 'Record my take (60s max)';
+        var blob = new Blob(shadowRec.chunks, { type: rec.mimeType || 'audio/webm' });
+        var old = box.querySelector('audio');
+        if (old) old.remove();
+        var audio = document.createElement('audio');
+        audio.controls = true;
+        audio.src = URL.createObjectURL(blob);
+        box.appendChild(el('p', 'muted small', 'Your take — listen once and note one thing to fix:'));
+        box.appendChild(audio);
+      };
+      rec.start();
+      shadowRec.timer = setInterval(function () {
+        shadowRec.left--;
+        btn.textContent = 'Stop recording (0:' + String(shadowRec.left).padStart(2, '0') + ')';
+        if (shadowRec.left <= 0) rec.stop();
+      }, 1000);
+    }).catch(function () {
+      btn.textContent = 'Microphone is not available here — listen and shadow along instead';
+      btn.disabled = true;
+    });
+  }
+
+  /* ----- v6.6: thinking-method lessons (Language Transfer-style) ----- */
+  var thinkLesson = null;
+  function thinkProgress() { return storeGet('anf-spanish-thinking', {}); }
+  function renderThink() {
+    var list = $('think-list');
+    list.innerHTML = '';
+    var prog = thinkProgress();
+    ANF_V6.THINKING.forEach(function (lesson) {
+      var done = (prog[lesson.id] || 0);
+      var card = el('div', 'card');
+      card.appendChild(el('h3', null, lesson.title));
+      card.appendChild(el('p', 'muted small', lesson.intro));
+      card.appendChild(el('p', 'muted small', done + ' of ' + lesson.steps.length + ' steps done'));
+      var open = el('button', 'btn', done ? 'Continue' : 'Start the lesson');
+      open.type = 'button';
+      open.addEventListener('click', function () { thinkLesson = { id: lesson.id, step: done < lesson.steps.length ? done : 0, revealed: false }; renderThinkLesson(); });
+      card.appendChild(open);
+      list.appendChild(card);
+    });
+    var box = $('think-lesson');
+    if (thinkLesson) renderThinkLesson(); else box.hidden = true;
+  }
+  function renderThinkLesson() {
+    var box = $('think-lesson');
+    box.hidden = false;
+    box.innerHTML = '';
+    var lesson = ANF_V6.THINKING.filter(function (l) { return l.id === thinkLesson.id; })[0];
+    if (thinkLesson.step >= lesson.steps.length) {
+      box.appendChild(el('h3', null, lesson.title + ' — done'));
+      box.appendChild(el('p', null, 'You worked the whole idea through. The point was never the answers — it was the thinking. Come back tomorrow and do it again from the top; it will feel shorter.'));
+      var restart = el('button', 'btn primary', 'Do it again from the top');
+      restart.type = 'button';
+      restart.addEventListener('click', function () { thinkLesson = { id: lesson.id, step: 0, revealed: false }; renderThinkLesson(); });
+      box.appendChild(restart);
+      var back = el('button', 'btn', 'All lessons');
+      back.type = 'button';
+      back.addEventListener('click', function () { thinkLesson = null; renderThink(); });
+      box.appendChild(back);
+      return;
+    }
+    var step = lesson.steps[thinkLesson.step];
+    box.appendChild(el('p', 'kicker', lesson.title + ' · step ' + (thinkLesson.step + 1) + ' of ' + lesson.steps.length));
+    box.appendChild(el('h3', null, step.x));
+    box.appendChild(el('p', null, step.p));
+    if (!thinkLesson.revealed) {
+      var pause = el('p', 'gloss', 'Pause. Build the answer in your head and say it aloud before you check. No writing, no looking it up.');
+      box.appendChild(pause);
+      var reveal = el('button', 'btn primary', 'I said it — show the answer');
+      reveal.type = 'button';
+      reveal.addEventListener('click', function () { thinkLesson.revealed = true; renderThinkLesson(); });
+      box.appendChild(reveal);
+    } else {
+      var ans = el('div');
+      ans.appendChild(el('h3', null, step.m));
+      if (step.w) ans.appendChild(el('p', 'gloss', step.w));
+      var listen = el('button', 'btn small', 'Listen');
+      listen.type = 'button';
+      listen.addEventListener('click', function () { speak(step.m, 'es-ES'); });
+      ans.appendChild(listen);
+      ans.appendChild(el('p', 'gloss', 'Did you get it? Be honest.'));
+      [['I got it', 'got'], ['Close — I see it now', 'close'], ['I missed it', 'missed']].forEach(function (g) {
+        var b = el('button', 'btn small', g[0]);
+        b.type = 'button';
+        b.addEventListener('click', function () {
+          var prog = thinkProgress();
+          prog[lesson.id] = thinkLesson.step + 1;
+          storeSet('anf-spanish-thinking', prog);
+          thinkLesson.step++;
+          thinkLesson.revealed = false;
+          renderThinkLesson();
+          renderThink();
+        });
+        ans.appendChild(b);
+      });
+      box.appendChild(ans);
+    }
+  }
+
+  /* ----- v6.3: frequency sentence deck (top 1,000) ----- */
+  var FREQ = null;
+  var freqPage = 0;
+  var freqQuiz = null;
+  function freqNormalize(raw) {
+    /* freq-rank.json is [{w, es}] — normalise to plain word strings. */
+    return raw.map(function (x) { return typeof x === 'string' ? x : x.w; }).filter(Boolean);
+  }
+  function freqDeck() {
+    if (FREQ) return FREQ;
+    var raw = null;
+    if (typeof window.__FREQ_RANK__ !== 'undefined') raw = window.__FREQ_RANK__;
+    if (!raw) return null;
+    FREQ = freqNormalize(raw);
+    return FREQ;
+  }
+  function freqSavedCount() {
+    var deck = freqDeck();
+    if (!deck) return 0;
+    var all = fsrsGet();
+    var n = 0;
+    deck.forEach(function (w) { if (all[norm(w)]) n++; });
+    return n;
+  }
+  function renderFreq() {
+    var deck = freqDeck();
+    var body = $('freq-body');
+    body.innerHTML = '';
+    var prog = $('freq-progress');
+    if (!deck) {
+      if (prog) prog.textContent = 'Loading the frequency deck…';
+      body.appendChild(el('p', null, 'Loading the top 1,000 words…'));
+      return;
+    }
+    if (prog) prog.textContent = 'You have saved ' + freqSavedCount() + ' of the top 1,000 words to Review. The first 100 cover about half of everyday speech.';
+    var pageSize = 25;
+    var page = deck.slice(freqPage * pageSize, (freqPage + 1) * pageSize);
+    page.forEach(function (word) {
+      var e = state.byEs[norm(word)];
+      if (!e) return;
+      var row = el('div', 'freq-row');
+      var rank = deck.indexOf(word) + 1;
+      row.appendChild(el('span', 'freq-rank', '#' + rank));
+      var main = el('div');
+      main.appendChild(el('p', 'w', word + ' — ' + e.en));
+      var ex = examplesFor(word);
+      if (ex.length) main.appendChild(el('p', 'muted small', ex[0].es + ' — ' + ex[0].en));
+      row.appendChild(main);
+      var lb = el('button', 'btn small', 'Listen');
+      lb.type = 'button';
+      lb.addEventListener('click', function () { speak(word, 'es-ES'); });
+      row.appendChild(lb);
+      var save = el('button', 'btn small', fsrsGet()[norm(word)] ? 'Saved ✓' : 'Save to Review');
+      save.type = 'button';
+      save.disabled = !!fsrsGet()[norm(word)];
+      save.addEventListener('click', function () {
+        fsrsAdd(word, e.en);
+        save.textContent = 'Saved ✓';
+        save.disabled = true;
+        renderFreq();
+      });
+      row.appendChild(save);
+      body.appendChild(row);
+    });
+    var nav = el('div', 'drill-field');
+    if (freqPage > 0) {
+      var prev = el('button', 'btn', '← Previous 25');
+      prev.type = 'button';
+      prev.addEventListener('click', function () { freqPage--; freqQuiz = null; renderFreq(); });
+      nav.appendChild(prev);
+    }
+    if ((freqPage + 1) * pageSize < deck.length) {
+      var next = el('button', 'btn', 'Next 25 →');
+      next.type = 'button';
+      next.addEventListener('click', function () { freqPage++; freqQuiz = null; renderFreq(); });
+      nav.appendChild(next);
+    }
+    var quizBtn = el('button', 'btn primary', 'Quiz me on this page');
+    quizBtn.type = 'button';
+    quizBtn.addEventListener('click', function () { freqQuiz = { items: page.slice(0, 5), i: 0, done: 0 }; renderFreq(); });
+    nav.appendChild(quizBtn);
+    body.appendChild(nav);
+    if (freqQuiz) renderFreqQuiz(body);
+  }
+  function renderFreqQuiz(body) {
+    var q = freqQuiz;
+    if (q.i >= q.items.length) {
+      body.appendChild(el('h3', null, 'Page quiz complete — ' + q.done + ' of ' + q.items.length + ' right'));
+      var again = el('button', 'btn', 'Close quiz');
+      again.type = 'button';
+      again.addEventListener('click', function () { freqQuiz = null; renderFreq(); });
+      body.appendChild(again);
+      return;
+    }
+    var word = q.items[q.i];
+    var e = state.byEs[norm(word)];
+    var ex = examplesFor(word);
+    var box = el('div', 'card');
+    box.appendChild(el('p', 'kicker', 'Quiz ' + (q.i + 1) + ' of ' + q.items.length));
+    box.appendChild(el('h3', null, 'What does “' + word + '” mean?'));
+    if (ex.length) box.appendChild(el('p', 'muted small', ex[0].es));
+    var opts = [e.en];
+    var pool = freqDeck().filter(function (w) { return w !== word; });
+    while (opts.length < 4 && pool.length) {
+      var cand = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
+      var ce = state.byEs[norm(cand)];
+      if (ce && opts.indexOf(ce.en) === -1) opts.push(ce.en);
+    }
+    opts.sort(function () { return Math.random() - 0.5; });
+    var fb = el('p', null, '');
+    box.appendChild(fb);
+    opts.forEach(function (o) {
+      var b = el('button', 'btn', o);
+      b.type = 'button';
+      b.addEventListener('click', function () {
+        var ok = o === e.en;
+        if (ok) { q.done++; fb.textContent = 'Yes — ' + word + ' = ' + e.en + '.'; }
+        else fb.textContent = 'Not yet — ' + word + ' = ' + e.en + '.';
+        box.querySelectorAll('button').forEach(function (x) { x.disabled = true; });
+        var next = el('button', 'btn primary', q.i + 1 >= q.items.length ? 'See score' : 'Next');
+        next.type = 'button';
+        next.addEventListener('click', function () { q.i++; renderFreq(); });
+        box.appendChild(next);
+        next.focus();
+      });
+      box.appendChild(b);
+    });
+    body.appendChild(box);
+  }
+
+  /* ----- v6.8: street-Spanish packs ----- */
+  var streetPack = null;
+  var streetQuiz = null;
+  function renderStreet() {
+    var list = $('street-list');
+    list.innerHTML = '';
+    var detail = $('street-detail');
+    if (streetPack) { renderStreetDetail(); return; }
+    detail.hidden = true;
+    ANF_V6.STREET.forEach(function (pack, i) {
+      var card = el('div', 'card');
+      card.appendChild(el('p', 'kicker', 'Pack ' + (i + 1) + ' of ' + ANF_V6.STREET.length));
+      card.appendChild(el('h3', null, pack.title));
+      card.appendChild(el('p', 'muted small', pack.intro));
+      if (pack.recognitionOnly) card.appendChild(el('p', 'gloss', 'Recognition only — learn to understand it, not to use it.'));
+      var open = el('button', 'btn', 'Open the pack');
+      open.type = 'button';
+      open.addEventListener('click', function () { streetPack = pack.id; streetQuiz = null; renderStreet(); });
+      card.appendChild(open);
+      list.appendChild(card);
+    });
+  }
+  function renderStreetDetail() {
+    var list = $('street-list');
+    list.innerHTML = '';
+    var box = $('street-detail');
+    box.hidden = false;
+    box.innerHTML = '';
+    var pack = ANF_V6.STREET.filter(function (p) { return p.id === streetPack; })[0];
+    var back = el('button', 'btn small back', '← All packs');
+    back.type = 'button';
+    back.addEventListener('click', function () { streetPack = null; streetQuiz = null; renderStreet(); });
+    box.appendChild(back);
+    box.appendChild(el('h3', null, pack.title));
+    box.appendChild(el('p', null, pack.intro));
+    if (pack.recognitionOnly) {
+      box.appendChild(el('p', 'gloss', 'Recognition only. The rule: mirror, never lead. Never introduce these words yourself, and never use them at work, with elders, or with children.'));
+    }
+    pack.items.forEach(function (it) {
+      var row = el('div', 'pack-item');
+      row.appendChild(el('p', 'w', it.es + ' — ' + it.en));
+      row.appendChild(el('p', 'muted small', it.note));
+      row.appendChild(scriptListenBtn(it.es));
+      box.appendChild(row);
+    });
+    var quizBtn = el('button', 'btn primary', 'Quiz me on this pack');
+    quizBtn.type = 'button';
+    quizBtn.addEventListener('click', function () { streetQuiz = { i: 0, done: 0 }; renderStreetDetail(); });
+    box.appendChild(quizBtn);
+    if (streetQuiz) {
+      var q = streetQuiz;
+      if (q.i >= pack.quiz.length) {
+        box.appendChild(el('h3', null, 'Pack quiz complete — ' + q.done + ' of ' + pack.quiz.length + ' right'));
+        var again = el('button', 'btn', 'Close quiz');
+        again.type = 'button';
+        again.addEventListener('click', function () { streetQuiz = null; renderStreetDetail(); });
+        box.appendChild(again);
+      } else {
+        var item = pack.quiz[q.i];
+        var qbox = el('div', 'card quiz-q');
+        qbox.appendChild(el('p', 'kicker', 'Quiz ' + (q.i + 1) + ' of ' + pack.quiz.length));
+        qbox.appendChild(el('h3', null, item.q));
+        var fb = el('p', null, '');
+        qbox.appendChild(fb);
+        var grid = el('div', 'quiz-opts');
+        item.o.forEach(function (opt, idx) {
+          var b = el('button', 'btn', opt);
+          b.type = 'button';
+          b.addEventListener('click', function () {
+            var ok = idx === item.a;
+            if (ok) { q.done++; fb.textContent = 'Yes. ' + item.w; }
+            else fb.textContent = 'Not yet. ' + item.w;
+            qbox.querySelectorAll('button').forEach(function (x) { x.disabled = true; });
+            var next = el('button', 'btn primary', q.i + 1 >= pack.quiz.length ? 'See score' : 'Next');
+            next.type = 'button';
+            next.addEventListener('click', function () { q.i++; renderStreetDetail(); });
+            qbox.appendChild(next);
+            next.focus();
+          });
+          grid.appendChild(b);
+        });
+        qbox.appendChild(grid);
+        box.appendChild(qbox);
+      }
+    }
+  }
+
+  /* ----- v6.9: self-talk recording (60 s) + gap log ----- */
+  var stRec = { rec: null, chunks: [], stream: null, timer: null, left: 60 };
+  function gapLogGet() { return storeGet('anf-spanish-gaplog', { date: todayKey(), items: [{ en: '', es: '' }, { en: '', es: '' }, { en: '', es: '' }] }); }
+  function renderSelfTalkExtras() {
+    var log = gapLogGet();
+    var box = $('gap-log');
+    if (!box) return;
+    box.innerHTML = '';
+    log.items.forEach(function (row, i) {
+      var r = el('div', 'gap-row');
+      var en = document.createElement('input');
+      en.type = 'text';
+      en.name = 'gap-en-' + (i + 1);
+      en.placeholder = 'I wanted to say… (English)';
+      en.value = row.en || '';
+      en.setAttribute('aria-label', 'Thing ' + (i + 1) + ' in English');
+      var es = document.createElement('input');
+      es.type = 'text';
+      es.name = 'gap-es-' + (i + 1);
+      es.placeholder = '…in Spanish';
+      es.value = row.es || '';
+      es.setAttribute('aria-label', 'Thing ' + (i + 1) + ' in Spanish');
+      var add = el('button', 'btn small', 'Add to Review');
+      add.type = 'button';
+      add.addEventListener('click', function () {
+        var e = es.value.trim();
+        var n = en.value.trim();
+        if (!e) { $('gap-note').textContent = 'Write the Spanish first — look it up, ask, then add it.'; return; }
+        fsrsAdd(e, n);
+        $('gap-note').textContent = '“' + e + '” is in Review now.';
+      });
+      r.appendChild(en);
+      r.appendChild(es);
+      r.appendChild(add);
+      box.appendChild(r);
+    });
+  }
+  function gapLogSave() {
+    var rows = document.querySelectorAll('#gap-log .gap-row');
+    var items = [];
+    rows.forEach(function (r) {
+      var ins = r.querySelectorAll('input');
+      items.push({ en: ins[0].value.trim(), es: ins[1].value.trim() });
+    });
+    storeSet('anf-spanish-gaplog', { date: todayKey(), items: items });
+    $('gap-note').textContent = 'Saved. Tomorrow these are your words to review.';
+  }
+  function selfTalkRecordToggle() {
+    var btn = $('selftalk-rec');
+    var clock = $('selftalk-rec-clock');
+    var audio = $('selftalk-rec-play');
+    var note = $('selftalk-rec-note');
+    if (stRec.rec && stRec.rec.state === 'recording') { stRec.rec.stop(); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+      note.textContent = 'Recording is not available in this browser — type your answer instead, or read it aloud anyway.';
+      btn.disabled = true;
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      stRec.stream = stream;
+      stRec.chunks = [];
+      var rec = new MediaRecorder(stream);
+      stRec.rec = rec;
+      stRec.left = 60;
+      btn.textContent = 'Stop recording';
+      note.textContent = 'Recording… talk for up to a minute, then listen back once for one thing to fix.';
+      rec.ondataavailable = function (e) { if (e.data && e.data.size) stRec.chunks.push(e.data); };
+      rec.onstop = function () {
+        clearInterval(stRec.timer);
+        stream.getTracks().forEach(function (t) { t.stop(); });
+        btn.textContent = 'Start recording';
+        clock.textContent = '1:00';
+        var blob = new Blob(stRec.chunks, { type: rec.mimeType || 'audio/webm' });
+        audio.hidden = false;
+        audio.src = URL.createObjectURL(blob);
+        note.textContent = 'Saved on this device only — nothing is uploaded. Listen once and note one thing to fix.';
+      };
+      rec.start();
+      stRec.timer = setInterval(function () {
+        stRec.left--;
+        clock.textContent = '0:' + String(stRec.left).padStart(2, '0');
+        if (stRec.left <= 0) rec.stop();
+      }, 1000);
+    }).catch(function () {
+      note.textContent = 'The microphone is not available here — type your answer instead, or read it aloud anyway.';
+      btn.disabled = true;
+    });
+  }
+
+  /* ---------- navigation ---------- */
+  function showView(name) {
+    document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+    var target = $('view-' + name);
+    if (target) target.classList.add('active');
+    document.querySelectorAll('.navbtn').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-view') === name);
+    });
+    window.scrollTo(0, 0);
+    $('sheet').hidden = true; /* a word sheet never survives a view change */
+    if (name === 'vocab') renderVocab();
+    if (name === 'stories') renderStories();
+    if (name === 'review') renderReview();
+    if (name === 'selftalk') renderSelfTalk();
+    if (name === 'explore') renderToday();
+    if (name === 'speak') renderSpeak();
+    if (name === 'shadow') renderShadow();
+    if (name === 'think') renderThink();
+    if (name === 'freq') renderFreq();
+    if (name === 'street') renderStreet();
+  }
+
+  /* ---------- init ---------- */
+  function initAfterLoad() {
+    initVoiceSwitch();
+    renderWotd();
+    renderPuzzle();
+    renderLessons();
+    renderRoadmap();
+    renderVocab();
+    renderThemedLists();
+    renderGrammar();
+    renderPronun();
+    renderWotdArchive();
+    renderCrossword('crossword-' + todayKey());
+    renderStories();
+    renderReview();
+    renderSelfTalk();
+    renderToday();
+    $('vocab-count').textContent = state.wordlists.beginner.length + ' words';
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.navbtn').forEach(function (b) {
+      b.addEventListener('click', function () { showView(b.getAttribute('data-view')); });
+    });
+    document.querySelectorAll('[data-goto]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (b.getAttribute('data-goto') === 'puzzle') {
+          showView('explore');
+          $('puzzle').hidden = false;
+          $('puzzle').scrollIntoView();
+        } else { showView(b.getAttribute('data-goto')); }
+      });
+    });
+    $('search-go').addEventListener('click', function () { doSearch($('search-input').value); });
+    $('search-input').addEventListener('input', showSuggestions);
+    $('search-input').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') doSearch($('search-input').value);
+      if (e.key === 'Escape') hideSuggestions();
+    });
+    document.addEventListener('click', function (e) {
+      if (!$('search-input').contains(e.target) && !$('suggestions').contains(e.target)) hideSuggestions();
+    });
+    document.querySelectorAll('[data-try]').forEach(function (b) {
+      b.addEventListener('click', function () { doSearch(b.getAttribute('data-try')); });
+    });
+    $('random-word').addEventListener('click', randomWord);
+    document.querySelectorAll('.tab').forEach(function (t) {
+      t.addEventListener('click', function () {
+        document.querySelectorAll('.tab').forEach(function (x) { x.classList.remove('active'); });
+        t.classList.add('active');
+        vocabState.list = t.getAttribute('data-list');
+        $('vocab-quiz-box').hidden = true;
+        renderVocab();
+      });
+    });
+    $('vocab-filter').addEventListener('input', function () {
+      vocabState.filter = $('vocab-filter').value;
+      renderVocab();
+    });
+    $('vocab-quiz').addEventListener('click', function () { renderVocabQuiz(); });
+    $('conj-go').addEventListener('click', renderConjugation);
+    $('conj-input').addEventListener('keydown', function (e) { if (e.key === 'Enter') renderConjugation(); });
+    $('drill-start').addEventListener('click', startDrill);
+    $('crossword-check').addEventListener('click', xwCheck);
+    $('crossword-reveal').addEventListener('click', xwReveal);
+    $('crossword-new').addEventListener('click', function () {
+      renderCrossword('crossword-' + todayKey() + '-' + Date.now());
+    });
+    /* v3 wiring */
+    $('story-back').addEventListener('click', function () {
+      $('story-reader').hidden = true;
+      $('story-list').hidden = false;
+    });
+    $('story-translate').addEventListener('click', function () {
+      var en = $('story-en');
+      en.hidden = !en.hidden;
+      $('story-translate').textContent = en.hidden ? 'Show English' : 'Hide English';
+    });
+    $('selftalk-next').addEventListener('click', function () { selfTalkIdx++; renderSelfTalk(); });
+    $('selftalk-save').addEventListener('click', selfTalkSave);
+    $('sheet-close').addEventListener('click', function () { $('sheet').hidden = true; });
+    $('sheet').addEventListener('click', function (e) {
+      if (e.target === $('sheet')) $('sheet').hidden = true;
+    });
+    document.querySelectorAll('[data-speak-mode]').forEach(function (t) {
+      t.addEventListener('click', function () {
+        speakMode = t.getAttribute('data-speak-mode');
+        rpSession = null;
+        renderSpeak();
+      });
+    });
+    $('selftalk-rec').addEventListener('click', selfTalkRecordToggle);
+    $('gap-save').addEventListener('click', gapLogSave);
+    document.querySelectorAll('[data-review-mode]').forEach(function (t) {
+      t.addEventListener('click', function () {
+        reviewMode = t.getAttribute('data-review-mode');
+        reviewSession = null;
+        clozeSession = null;
+        recallSession = null;
+        renderReview();
+      });
+    });
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SR) {
+      $('selftalk-mic').addEventListener('click', function () {
+        var rec = new SR();
+        rec.lang = voiceLang();
+        rec.interimResults = false;
+        rec.maxAlternatives = 1;
+        $('selftalk-mic-note').textContent = 'Listening… speak in Spanish.';
+        rec.onresult = function (ev) {
+          var text = ev.results[0][0].transcript;
+          $('selftalk-input').value = ($('selftalk-input').value ? $('selftalk-input').value + ' ' : '') + text;
+          $('selftalk-mic-note').textContent = 'Heard: “' + text + '” — edit it if you like, then save.';
+        };
+        rec.onerror = function () { $('selftalk-mic-note').textContent = 'I could not hear that — try again, or type instead.'; };
+        try { rec.start(); } catch (e) { $('selftalk-mic-note').textContent = 'Voice input could not start — type instead.'; }
+      });
+    }
+    loadData();
+  });
+})();
