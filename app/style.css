@@ -604,8 +604,12 @@ textarea {
 .r2-hero-example {
   margin: 10px 0 14px; padding: 2px 0 2px 12px;
   border-left: 3px solid var(--accent);
+  /* Reserve the example's height from first paint: the blockquote used to
+     be display:none until the dictionary loaded and renderWotd() filled it,
+     which grew the hero ~75px late and shifted everything below (CLS ~0.2).
+     The WOTD picker always supplies a real example, so the space is used. */
+  min-height: 50px;
 }
-.r2-hero-example:empty, .r2-hero-example:has(#r2-wotd-example:empty) { display: none; }
 .r2-hero-example-es { font-size: 17px; font-weight: 600; margin: 0 0 2px; }
 .r2-hero-example-es:empty, #r2-wotd-example-en:empty { display: none; }
 #r2-wotd-example-en { margin: 0; }

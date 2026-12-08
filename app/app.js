@@ -407,7 +407,10 @@
     renderLevelChip();
   }
   /* Level chip — "Lv 3 · Conversador". Lives in the same topbar chip row
-     as the points chip; created here (never in index.html). */
+     as the points chip. It is in index.html now (so the topbar keeps its
+     final width from first paint — creating it here after load wrapped the
+     voice switch and shifted the whole page, CLS ~0.2); renderLevelChip
+     still creates it if the HTML ever lacks it, and updates the text. */
   function renderLevelChip() {
     var c = $('level-chip');
     if (!c) {
@@ -735,7 +738,10 @@
   }
   function weekGet() {
     var w = storeGet('anf-spanish-week', { week: '', points: 0, days: {} });
-    if (!w || w.week !== mondayKey()) w = { week: mondayKey(), points: 0, days: {} };
+    /* Persist the Monday reset on first sight: without this the reset
+       only lived in memory and the stale week (with last week's points)
+       stayed in localStorage until the next points award. */
+    if (!w || w.week !== mondayKey()) { w = { week: mondayKey(), points: 0, days: {} }; storeSet('anf-spanish-week', w); }
     if (!w.days) w.days = {};
     if (typeof w.points !== 'number') w.points = 0;
     return w;
@@ -1616,29 +1622,30 @@
       participle: stem + E.participle
     };
   }
-  /* v6: preterite / imperfect / future forms of the 16 irregular verbs,
-     from data/irregular-tenses.js (ANF_IRREGULAR_TENSES) when it loaded.
+  /* v6: preterite / imperfect / future / conditional forms of the 16
+     irregular verbs, from data/irregular-tenses.js (ANF_IRREGULAR_TENSES)
+     when it loaded.
      The fallback below mirrors that file exactly, so the drill and the
      conjugator still work if the data file is missing (e.g. a single-file
      build made before the build script learned to inline it) — the data
      file always wins when present. */
   var IRREG_TENSES_FALLBACK = {
-    ser: { preterite: ['fui', 'fuiste', 'fue', 'fuimos', 'fuisteis', 'fueron'], imperfect: ['era', 'eras', 'era', 'éramos', 'erais', 'eran'], future: ['seré', 'serás', 'será', 'seremos', 'seréis', 'serán'] },
-    estar: { preterite: ['estuve', 'estuviste', 'estuvo', 'estuvimos', 'estuvisteis', 'estuvieron'], imperfect: ['estaba', 'estabas', 'estaba', 'estábamos', 'estabais', 'estaban'], future: ['estaré', 'estarás', 'estará', 'estaremos', 'estaréis', 'estarán'] },
-    ir: { preterite: ['fui', 'fuiste', 'fue', 'fuimos', 'fuisteis', 'fueron'], imperfect: ['iba', 'ibas', 'iba', 'íbamos', 'ibais', 'iban'], future: ['iré', 'irás', 'irá', 'iremos', 'iréis', 'irán'] },
-    haber: { preterite: ['hube', 'hubiste', 'hubo', 'hubimos', 'hubisteis', 'hubieron'], imperfect: ['había', 'habías', 'había', 'habíamos', 'habíais', 'habían'], future: ['habré', 'habrás', 'habrá', 'habremos', 'habréis', 'habrán'] },
-    tener: { preterite: ['tuve', 'tuviste', 'tuvo', 'tuvimos', 'tuvisteis', 'tuvieron'], imperfect: ['tenía', 'tenías', 'tenía', 'teníamos', 'teníais', 'tenían'], future: ['tendré', 'tendrás', 'tendrá', 'tendremos', 'tendréis', 'tendrán'] },
-    saber: { preterite: ['supe', 'supiste', 'supo', 'supimos', 'supisteis', 'supieron'], imperfect: ['sabía', 'sabías', 'sabía', 'sabíamos', 'sabíais', 'sabían'], future: ['sabré', 'sabrás', 'sabrá', 'sabremos', 'sabréis', 'sabrán'] },
-    poder: { preterite: ['pude', 'pudiste', 'pudo', 'pudimos', 'pudisteis', 'pudieron'], imperfect: ['podía', 'podías', 'podía', 'podíamos', 'podíais', 'podían'], future: ['podré', 'podrás', 'podrá', 'podremos', 'podréis', 'podrán'] },
-    querer: { preterite: ['quise', 'quisiste', 'quiso', 'quisimos', 'quisisteis', 'quisieron'], imperfect: ['quería', 'querías', 'quería', 'queríamos', 'queríais', 'querían'], future: ['querré', 'querrás', 'querrá', 'querremos', 'querréis', 'querrán'] },
-    hacer: { preterite: ['hice', 'hiciste', 'hizo', 'hicimos', 'hicisteis', 'hicieron'], imperfect: ['hacía', 'hacías', 'hacía', 'hacíamos', 'hacíais', 'hacían'], future: ['haré', 'harás', 'hará', 'haremos', 'haréis', 'harán'] },
-    decir: { preterite: ['dije', 'dijiste', 'dijo', 'dijimos', 'dijisteis', 'dijeron'], imperfect: ['decía', 'decías', 'decía', 'decíamos', 'decíais', 'decían'], future: ['diré', 'dirás', 'dirá', 'diremos', 'diréis', 'dirán'] },
-    venir: { preterite: ['vine', 'viniste', 'vino', 'vinimos', 'vinisteis', 'vinieron'], imperfect: ['venía', 'venías', 'venía', 'veníamos', 'veníais', 'venían'], future: ['vendré', 'vendrás', 'vendrá', 'vendremos', 'vendréis', 'vendrán'] },
-    poner: { preterite: ['puse', 'pusiste', 'puso', 'pusimos', 'pusisteis', 'pusieron'], imperfect: ['ponía', 'ponías', 'ponía', 'poníamos', 'poníais', 'ponían'], future: ['pondré', 'pondrás', 'pondrá', 'pondremos', 'pondréis', 'pondrán'] },
-    salir: { preterite: ['salí', 'saliste', 'salió', 'salimos', 'salisteis', 'salieron'], imperfect: ['salía', 'salías', 'salía', 'salíamos', 'salíais', 'salían'], future: ['saldré', 'saldrás', 'saldrá', 'saldremos', 'saldréis', 'saldrán'] },
-    dar: { preterite: ['di', 'diste', 'dio', 'dimos', 'disteis', 'dieron'], imperfect: ['daba', 'dabas', 'daba', 'dábamos', 'dabais', 'daban'], future: ['daré', 'darás', 'dará', 'daremos', 'daréis', 'darán'] },
-    ver: { preterite: ['vi', 'viste', 'vio', 'vimos', 'visteis', 'vieron'], imperfect: ['veía', 'veías', 'veía', 'veíamos', 'veíais', 'veían'], future: ['veré', 'verás', 'verá', 'veremos', 'veréis', 'verán'] },
-    conocer: { preterite: ['conocí', 'conociste', 'conoció', 'conocimos', 'conocisteis', 'conocieron'], imperfect: ['conocía', 'conocías', 'conocía', 'conocíamos', 'conocíais', 'conocían'], future: ['conoceré', 'conocerás', 'conocerá', 'conoceremos', 'conoceréis', 'conocerán'] }
+    ser: { preterite: ['fui', 'fuiste', 'fue', 'fuimos', 'fuisteis', 'fueron'], imperfect: ['era', 'eras', 'era', 'éramos', 'erais', 'eran'], future: ['seré', 'serás', 'será', 'seremos', 'seréis', 'serán'], conditional: ['sería', 'serías', 'sería', 'seríamos', 'seríais', 'serían'] },
+    estar: { preterite: ['estuve', 'estuviste', 'estuvo', 'estuvimos', 'estuvisteis', 'estuvieron'], imperfect: ['estaba', 'estabas', 'estaba', 'estábamos', 'estabais', 'estaban'], future: ['estaré', 'estarás', 'estará', 'estaremos', 'estaréis', 'estarán'], conditional: ['estaría', 'estarías', 'estaría', 'estaríamos', 'estaríais', 'estarían'] },
+    ir: { preterite: ['fui', 'fuiste', 'fue', 'fuimos', 'fuisteis', 'fueron'], imperfect: ['iba', 'ibas', 'iba', 'íbamos', 'ibais', 'iban'], future: ['iré', 'irás', 'irá', 'iremos', 'iréis', 'irán'], conditional: ['iría', 'irías', 'iría', 'iríamos', 'iríais', 'irían'] },
+    haber: { preterite: ['hube', 'hubiste', 'hubo', 'hubimos', 'hubisteis', 'hubieron'], imperfect: ['había', 'habías', 'había', 'habíamos', 'habíais', 'habían'], future: ['habré', 'habrás', 'habrá', 'habremos', 'habréis', 'habrán'], conditional: ['habría', 'habrías', 'habría', 'habríamos', 'habríais', 'habrían'] },
+    tener: { preterite: ['tuve', 'tuviste', 'tuvo', 'tuvimos', 'tuvisteis', 'tuvieron'], imperfect: ['tenía', 'tenías', 'tenía', 'teníamos', 'teníais', 'tenían'], future: ['tendré', 'tendrás', 'tendrá', 'tendremos', 'tendréis', 'tendrán'], conditional: ['tendría', 'tendrías', 'tendría', 'tendríamos', 'tendríais', 'tendrían'] },
+    saber: { preterite: ['supe', 'supiste', 'supo', 'supimos', 'supisteis', 'supieron'], imperfect: ['sabía', 'sabías', 'sabía', 'sabíamos', 'sabíais', 'sabían'], future: ['sabré', 'sabrás', 'sabrá', 'sabremos', 'sabréis', 'sabrán'], conditional: ['sabría', 'sabrías', 'sabría', 'sabríamos', 'sabríais', 'sabrían'] },
+    poder: { preterite: ['pude', 'pudiste', 'pudo', 'pudimos', 'pudisteis', 'pudieron'], imperfect: ['podía', 'podías', 'podía', 'podíamos', 'podíais', 'podían'], future: ['podré', 'podrás', 'podrá', 'podremos', 'podréis', 'podrán'], conditional: ['podría', 'podrías', 'podría', 'podríamos', 'podríais', 'podrían'] },
+    querer: { preterite: ['quise', 'quisiste', 'quiso', 'quisimos', 'quisisteis', 'quisieron'], imperfect: ['quería', 'querías', 'quería', 'queríamos', 'queríais', 'querían'], future: ['querré', 'querrás', 'querrá', 'querremos', 'querréis', 'querrán'], conditional: ['querría', 'querrías', 'querría', 'querríamos', 'querríais', 'querrían'] },
+    hacer: { preterite: ['hice', 'hiciste', 'hizo', 'hicimos', 'hicisteis', 'hicieron'], imperfect: ['hacía', 'hacías', 'hacía', 'hacíamos', 'hacíais', 'hacían'], future: ['haré', 'harás', 'hará', 'haremos', 'haréis', 'harán'], conditional: ['haría', 'harías', 'haría', 'haríamos', 'haríais', 'harían'] },
+    decir: { preterite: ['dije', 'dijiste', 'dijo', 'dijimos', 'dijisteis', 'dijeron'], imperfect: ['decía', 'decías', 'decía', 'decíamos', 'decíais', 'decían'], future: ['diré', 'dirás', 'dirá', 'diremos', 'diréis', 'dirán'], conditional: ['diría', 'dirías', 'diría', 'diríamos', 'diríais', 'dirían'] },
+    venir: { preterite: ['vine', 'viniste', 'vino', 'vinimos', 'vinisteis', 'vinieron'], imperfect: ['venía', 'venías', 'venía', 'veníamos', 'veníais', 'venían'], future: ['vendré', 'vendrás', 'vendrá', 'vendremos', 'vendréis', 'vendrán'], conditional: ['vendría', 'vendrías', 'vendría', 'vendríamos', 'vendríais', 'vendrían'] },
+    poner: { preterite: ['puse', 'pusiste', 'puso', 'pusimos', 'pusisteis', 'pusieron'], imperfect: ['ponía', 'ponías', 'ponía', 'poníamos', 'poníais', 'ponían'], future: ['pondré', 'pondrás', 'pondrá', 'pondremos', 'pondréis', 'pondrán'], conditional: ['pondría', 'pondrías', 'pondría', 'pondríamos', 'pondríais', 'pondrían'] },
+    salir: { preterite: ['salí', 'saliste', 'salió', 'salimos', 'salisteis', 'salieron'], imperfect: ['salía', 'salías', 'salía', 'salíamos', 'salíais', 'salían'], future: ['saldré', 'saldrás', 'saldrá', 'saldremos', 'saldréis', 'saldrán'], conditional: ['saldría', 'saldrías', 'saldría', 'saldríamos', 'saldríais', 'saldrían'] },
+    dar: { preterite: ['di', 'diste', 'dio', 'dimos', 'disteis', 'dieron'], imperfect: ['daba', 'dabas', 'daba', 'dábamos', 'dabais', 'daban'], future: ['daré', 'darás', 'dará', 'daremos', 'daréis', 'darán'], conditional: ['daría', 'darías', 'daría', 'daríamos', 'daríais', 'darían'] },
+    ver: { preterite: ['vi', 'viste', 'vio', 'vimos', 'visteis', 'vieron'], imperfect: ['veía', 'veías', 'veía', 'veíamos', 'veíais', 'veían'], future: ['veré', 'verás', 'verá', 'veremos', 'veréis', 'verán'], conditional: ['vería', 'verías', 'vería', 'veríamos', 'veríais', 'verían'] },
+    conocer: { preterite: ['conocí', 'conociste', 'conoció', 'conocimos', 'conocisteis', 'conocieron'], imperfect: ['conocía', 'conocías', 'conocía', 'conocíamos', 'conocíais', 'conocían'], future: ['conoceré', 'conocerás', 'conocerá', 'conoceremos', 'conoceréis', 'conocerán'], conditional: ['conocería', 'conocerías', 'conocería', 'conoceríamos', 'conoceríais', 'conocerían'] }
   };
   var IRREG_TENSES = (typeof ANF_IRREGULAR_TENSES !== 'undefined') ? ANF_IRREGULAR_TENSES : IRREG_TENSES_FALLBACK;
   function renderConjugation() {
@@ -1647,7 +1654,7 @@
     out.innerHTML = '';
     if (!q) return;
     /* v3: the 16 most common irregular verbs — present tense + gerund/participle.
-       v6: preterite, imperfect and future tables come from IRREG_TENSES. */
+       v6: preterite, imperfect, future and conditional tables come from IRREG_TENSES. */
     var ir = (typeof ANF_V3 !== 'undefined') ? ANF_V3.IRREGULAR[norm(q)] : null;
     if (ir) {
       out.appendChild(el('p', null, 'Irregular verb · gerund: ' + ir.gerund + ' · past participle: ' + ir.participle));
@@ -1656,6 +1663,7 @@
       var irT = IRREG_TENSES[norm(q)];
       if (irT) {
         irTables.push(['Preterite', irT.preterite], ['Imperfect', irT.imperfect], ['Future', irT.future]);
+        if (irT.conditional) irTables.push(['Conditional', irT.conditional]);
       }
       irTables.forEach(function (t) {
         out.appendChild(el('h4', null, t[0]));
@@ -1668,7 +1676,7 @@
         });
         out.appendChild(tbl);
       });
-      out.appendChild(el('p', 'muted small', 'Conditional and subjunctive forms for this verb are not in the app yet.'));
+      out.appendChild(el('p', 'muted small', 'Subjunctive forms for this verb are not in the app yet.'));
       return;
     }
     var c = conjugate(q);
@@ -1993,7 +2001,7 @@
     pedir: { type: 'ir', changed: 'pid' }, jugar: { type: 'ar', changed: 'jueg' }
   };
   var DRILL_PRONOUNS = ['yo', 'tú', 'él / ella / usted', 'nosotros', 'ellos / ellas / ustedes'];
-  var DRILL_TENSES = { present: 'present tense', preterite: 'preterite', imperfect: 'imperfect', future: 'future' };
+  var DRILL_TENSES = { present: 'present tense', preterite: 'preterite', imperfect: 'imperfect', future: 'future', conditional: 'conditional', perfect: 'present perfect' };
   /* v6: preterite forms the regular endings do NOT produce, for verbs in
      the drill. -ir stem-changers change only in the 3rd person preterite
      (pedir → pidió/pidieron, dormir → durmió/durmieron,
@@ -2015,9 +2023,36 @@
      'present'. Returns null when the verb has no table for the tense
      (only if the irregular-tenses data failed to load) — callers skip
      such questions rather than showing a wrong answer. */
+  /* Past participles the regular -ado / -ido rule does NOT produce,
+     for verbs in the drill: the 16 irregulars plus escribir and abrir,
+     which are regular -ir verbs with irregular participles. The
+     ANF_V3.IRREGULAR check below is a second source for the same forms
+     if this map ever gains a new verb. */
+  var DRILL_PARTICIPLES = {
+    ser: 'sido', estar: 'estado', ir: 'ido', haber: 'habido',
+    tener: 'tenido', saber: 'sabido', poder: 'podido', querer: 'querido',
+    hacer: 'hecho', decir: 'dicho', venir: 'venido', poner: 'puesto',
+    salir: 'salido', dar: 'dado', ver: 'visto', conocer: 'conocido',
+    escribir: 'escrito', abrir: 'abierto'
+  };
+  var HABER_PRESENT = ['he', 'has', 'ha', 'hemos', 'habéis', 'han'];
+  function drillParticiple(verb) {
+    if (DRILL_PARTICIPLES[verb]) return DRILL_PARTICIPLES[verb];
+    if (typeof ANF_V3 !== 'undefined' && ANF_V3.IRREGULAR[verb]) return ANF_V3.IRREGULAR[verb].participle;
+    var v = norm(verb);
+    var type = v.slice(-2) === 'ar' ? 'ar' : (v.slice(-2) === 'er' ? 'er' : 'ir');
+    var stem = v.slice(0, -2);
+    /* -er / -ir verbs whose stem ends in a vowel carry the accent on the
+       participle ending: leer -> leído (same rule as the preterite). */
+    if ((type === 'er' || type === 'ir') && /[aeiouáéíóú]$/.test(stem)) return stem + 'ído';
+    return stem + ENDINGS[type].participle;
+  }
   function drillForm(verb, pi, tense) {
     tense = tense || 'present';
     var idx = pi === 4 ? 5 : pi;
+    /* Present perfect: haber in the present + past participle. Handled
+       before the irregular-tenses lookup, which has no 'perfect' table. */
+    if (tense === 'perfect') return HABER_PRESENT[idx] + ' ' + drillParticiple(verb);
     if (tense === 'present') {
       if (IRREG_PRESENT[verb]) return IRREG_PRESENT[verb][idx];
       var v0 = norm(verb);
@@ -2037,6 +2072,7 @@
     var type = v.slice(-2) === 'ar' ? 'ar' : (v.slice(-2) === 'er' ? 'er' : 'ir');
     var stem = v.slice(0, -2);
     if (tense === 'future') return v + ['é', 'ás', 'á', 'emos', 'éis', 'án'][idx];
+    if (tense === 'conditional') return v + ['ía', 'ías', 'ía', 'íamos', 'íais', 'ían'][idx];
     if (tense === 'preterite') {
       var over = DRILL_PRET_OVERRIDES[verb + '|' + pi];
       if (over) return over;
@@ -2045,40 +2081,40 @@
     return stem + ENDINGS[type][tense][idx];
   }
   var DRILL_VERBS = [
-    { v: 'hablar', cat: 'ar', frames: [{ p: 0, s: 'Yo ___ (hablar) español con mi familia.' }, { p: 3, s: 'Nosotros ___ (hablar) de fútbol después de clase.' }] },
-    { v: 'trabajar', cat: 'ar', frames: [{ p: 2, s: 'Mi padre ___ (trabajar) en un hospital.' }, { p: 1, s: '¿Dónde ___ (trabajar) tú?' }] },
-    { v: 'estudiar', cat: 'ar', frames: [{ p: 2, s: 'Elena ___ (estudiar) medicina en Madrid.' }, { p: 3, s: 'Nosotros ___ (estudiar) español todos los días.' }] },
-    { v: 'mirar', cat: 'ar', frames: [{ p: 0, s: 'Yo ___ (mirar) la televisión por la noche.' }, { p: 4, s: 'Ellos ___ (mirar) el partido en el bar.' }] },
-    { v: 'escuchar', cat: 'ar', frames: [{ p: 1, s: 'Tú ___ (escuchar) música en el coche.' }, { p: 3, s: 'Nosotros ___ (escuchar) al profesor.' }] },
-    { v: 'comprar', cat: 'ar', frames: [{ p: 2, s: 'María ___ (comprar) pan en el mercado.' }, { p: 4, s: 'Ellos ___ (comprar) los billetes en línea.' }] },
-    { v: 'cocinar', cat: 'ar', frames: [{ p: 2, s: 'Mi abuela ___ (cocinar) paella los domingos.' }, { p: 0, s: 'Yo ___ (cocinar) arroz con pollo.' }] },
-    { v: 'bailar', cat: 'ar', frames: [{ p: 3, s: 'Nosotros ___ (bailar) salsa en la fiesta.' }, { p: 2, s: 'Ella ___ (bailar) muy bien.' }] },
-    { v: 'cantar', cat: 'ar', frames: [{ p: 4, s: 'Los niños ___ (cantar) en el coro.' }, { p: 0, s: 'Yo ___ (cantar) en la ducha.' }] },
-    { v: 'caminar', cat: 'ar', frames: [{ p: 4, s: 'Ellos ___ (caminar) al parque cada mañana.' }, { p: 1, s: 'Tú ___ (caminar) demasiado rápido.' }] },
-    { v: 'comer', cat: 'er', frames: [{ p: 3, s: 'Nosotros ___ (comer) en casa a las dos.' }, { p: 2, s: 'Ella ___ (comer) una ensalada.' }] },
-    { v: 'beber', cat: 'er', frames: [{ p: 0, s: 'Yo ___ (beber) agua después de correr.' }, { p: 4, s: '¿Qué ___ (beber) ustedes en la fiesta?' }] },
-    { v: 'leer', cat: 'er', frames: [{ p: 1, s: 'Tú ___ (leer) el periódico cada mañana.' }, { p: 4, s: 'Ellos ___ (leer) un libro interesante.' }] },
-    { v: 'aprender', cat: 'er', frames: [{ p: 3, s: 'Nosotros ___ (aprender) español este año.' }, { p: 2, s: 'Ella ___ (aprender) a cocinar.' }] },
-    { v: 'vender', cat: 'er', frames: [{ p: 2, s: 'La tienda ___ (vender) libros usados.' }, { p: 4, s: 'Ellos ___ (vender) su coche.' }] },
-    { v: 'vivir', cat: 'ir', frames: [{ p: 0, s: 'Yo ___ (vivir) en California.' }, { p: 4, s: 'Ellos ___ (vivir) cerca de la playa.' }] },
-    { v: 'escribir', cat: 'ir', frames: [{ p: 2, s: 'Ella ___ (escribir) una carta a su amiga.' }, { p: 3, s: 'Nosotros ___ (escribir) en español.' }] },
-    { v: 'abrir', cat: 'ir', frames: [{ p: 2, s: 'El profesor ___ (abrir) la puerta.' }, { p: 0, s: 'Yo ___ (abrir) la ventana por la mañana.' }] },
-    { v: 'pensar', cat: 'stem', frames: [{ p: 0, s: 'Yo ___ (pensar) en ti.' }, { p: 1, s: '¿Qué ___ (pensar) tú de la película?' }] },
-    { v: 'querer', cat: 'stem', frames: [{ p: 2, s: 'Ella ___ (querer) un café.' }, { p: 3, s: 'Nosotros ___ (querer) viajar a México.' }] },
-    { v: 'preferir', cat: 'stem', frames: [{ p: 0, s: 'Yo ___ (preferir) el té al café.' }, { p: 4, s: 'Ellos ___ (preferir) quedarse en casa.' }] },
-    { v: 'cerrar', cat: 'stem', frames: [{ p: 2, s: 'La tienda ___ (cerrar) a las nueve.' }, { p: 0, s: 'Yo ___ (cerrar) la puerta con llave.' }] },
-    { v: 'empezar', cat: 'stem', frames: [{ p: 2, s: 'La clase ___ (empezar) a las ocho.' }, { p: 3, s: 'Nosotros ___ (empezar) el proyecto hoy.' }] },
-    { v: 'entender', cat: 'stem', frames: [{ p: 1, s: 'Tú ___ (entender) muy bien.' }, { p: 4, s: 'Ellos no ___ (entender) la pregunta.' }] },
-    { v: 'poder', cat: 'stem', frames: [{ p: 0, s: 'Yo no ___ (poder) ir mañana.', t: ['present', 'imperfect', 'future'] }, { p: 1, s: '¿___ (poder) ayudarme, por favor?' }] },
-    { v: 'dormir', cat: 'stem', frames: [{ p: 2, s: 'El bebé ___ (dormir) toda la noche.' }, { p: 3, s: 'Nosotros ___ (dormir) ocho horas.' }] },
-    { v: 'pedir', cat: 'stem', frames: [{ p: 2, s: 'Ella ___ (pedir) una ensalada.' }, { p: 3, s: 'Nosotros ___ (pedir) la cuenta.' }] },
-    { v: 'jugar', cat: 'stem', frames: [{ p: 4, s: 'Los niños ___ (jugar) en el parque.' }, { p: 0, s: 'Yo ___ (jugar) al fútbol los sábados.' }] },
-    { v: 'ser', cat: 'irreg', frames: [{ p: 0, s: 'Yo ___ (ser) de Kenia.', t: ['present', 'imperfect', 'future'] }, { p: 4, s: 'Ellos ___ (ser) estudiantes.' }] },
-    { v: 'estar', cat: 'irreg', frames: [{ p: 0, s: 'Yo ___ (estar) cansado hoy.' }, { p: 2, s: '¿Dónde ___ (estar) las llaves?' }] },
-    { v: 'ir', cat: 'irreg', frames: [{ p: 3, s: 'Nosotros ___ (ir) a la playa mañana.', t: ['present', 'future'] }, { p: 2, s: 'Ella ___ (ir) al mercado.' }] },
-    { v: 'haber', cat: 'irreg', frames: [{ p: 0, s: 'Yo ya ___ (haber) terminado.', t: ['present', 'imperfect', 'future'] }, { p: 4, s: 'Ellos ___ (haber) visto la película.', t: ['present', 'imperfect', 'future'] }] },
-    { v: 'saber', cat: 'irreg', frames: [{ p: 2, s: 'Adriana ___ (saber) cómo cocinar paella.' }, { p: 0, s: 'Yo no ___ (saber) la respuesta.' }] },
-    { v: 'tener', cat: 'irreg', frames: [{ p: 2, s: 'Ella ___ (tener) dos hermanos.' }, { p: 3, s: 'Nosotros ___ (tener) una casa grande.' }] }
+    { v: 'hablar', cat: 'ar', frames: [{ p: 0, s: 'Yo ___ (hablar) español con mi familia.' }, { p: 3, s: 'Nosotros ___ (hablar) de fútbol después de clase.' }, { p: 1, s: '¿___ (hablar) español conmigo si tuvieras tiempo?', t: ['conditional'] }, { p: 0, s: 'Yo ya ___ (hablar) con el profesor hoy.', t: ['perfect'] }] },
+    { v: 'trabajar', cat: 'ar', frames: [{ p: 2, s: 'Mi padre ___ (trabajar) en un hospital.' }, { p: 1, s: '¿Dónde ___ (trabajar) tú?' }, { p: 2, s: 'Ella ___ (trabajar) menos si pudiera.', t: ['conditional'] }, { p: 1, s: '¿___ (trabajar) tú esta semana?', t: ['perfect'] }] },
+    { v: 'estudiar', cat: 'ar', frames: [{ p: 2, s: 'Elena ___ (estudiar) medicina en Madrid.' }, { p: 3, s: 'Nosotros ___ (estudiar) español todos los días.' }, { p: 0, s: 'Yo ___ (estudiar) medicina si tuviera dinero.', t: ['conditional'] }, { p: 3, s: 'Nosotros ___ (estudiar) mucho esta semana.', t: ['perfect'] }] },
+    { v: 'mirar', cat: 'ar', frames: [{ p: 0, s: 'Yo ___ (mirar) la televisión por la noche.' }, { p: 4, s: 'Ellos ___ (mirar) el partido en el bar.' }, { p: 4, s: 'Ellos ___ (mirar) la película si tuvieran tiempo.', t: ['conditional'] }, { p: 2, s: 'Ella ya ___ (mirar) el documental.', t: ['perfect'] }] },
+    { v: 'escuchar', cat: 'ar', frames: [{ p: 1, s: 'Tú ___ (escuchar) música en el coche.' }, { p: 3, s: 'Nosotros ___ (escuchar) al profesor.' }, { p: 1, s: '¿___ (escuchar) tú este disco si te lo prestara?', t: ['conditional'] }, { p: 3, s: 'Nosotros ___ (escuchar) el podcast hoy.', t: ['perfect'] }] },
+    { v: 'comprar', cat: 'ar', frames: [{ p: 2, s: 'María ___ (comprar) pan en el mercado.' }, { p: 4, s: 'Ellos ___ (comprar) los billetes en línea.' }, { p: 2, s: 'María ___ (comprar) una casa si tuviera dinero.', t: ['conditional'] }, { p: 4, s: 'Ellos ya ___ (comprar) los billetes.', t: ['perfect'] }] },
+    { v: 'cocinar', cat: 'ar', frames: [{ p: 2, s: 'Mi abuela ___ (cocinar) paella los domingos.' }, { p: 0, s: 'Yo ___ (cocinar) arroz con pollo.' }, { p: 0, s: 'Yo ___ (cocinar) paella si tuviera azafrán.', t: ['conditional'] }, { p: 2, s: 'Mi abuela ya ___ (cocinar) la cena.', t: ['perfect'] }] },
+    { v: 'bailar', cat: 'ar', frames: [{ p: 3, s: 'Nosotros ___ (bailar) salsa en la fiesta.' }, { p: 2, s: 'Ella ___ (bailar) muy bien.' }, { p: 3, s: 'Nosotros ___ (bailar) toda la noche si no estuviéramos cansados.', t: ['conditional'] }, { p: 2, s: 'Ella ___ (bailar) mucho esta semana.', t: ['perfect'] }] },
+    { v: 'cantar', cat: 'ar', frames: [{ p: 4, s: 'Los niños ___ (cantar) en el coro.' }, { p: 0, s: 'Yo ___ (cantar) en la ducha.' }, { p: 0, s: 'Yo ___ (cantar) en el coro si supiera cantar.', t: ['conditional'] }, { p: 4, s: 'Los niños ___ (cantar) tres canciones hoy.', t: ['perfect'] }] },
+    { v: 'caminar', cat: 'ar', frames: [{ p: 4, s: 'Ellos ___ (caminar) al parque cada mañana.' }, { p: 1, s: 'Tú ___ (caminar) demasiado rápido.' }, { p: 1, s: '¿___ (caminar) tú hasta el centro si hiciera buen tiempo?', t: ['conditional'] }, { p: 4, s: 'Ellos ___ (caminar) mucho hoy.', t: ['perfect'] }] },
+    { v: 'comer', cat: 'er', frames: [{ p: 3, s: 'Nosotros ___ (comer) en casa a las dos.' }, { p: 2, s: 'Ella ___ (comer) una ensalada.' }, { p: 3, s: 'Nosotros ___ (comer) fuera si no lloviera.', t: ['conditional'] }, { p: 2, s: 'Ella ya ___ (comer) hoy.', t: ['perfect'] }] },
+    { v: 'beber', cat: 'er', frames: [{ p: 0, s: 'Yo ___ (beber) agua después de correr.' }, { p: 4, s: '¿Qué ___ (beber) ustedes en la fiesta?' }, { p: 0, s: 'Yo ___ (beber) un café si me lo ofrecieras.', t: ['conditional'] }, { p: 4, s: '¿Qué ___ (beber) ustedes hoy?', t: ['perfect'] }] },
+    { v: 'leer', cat: 'er', frames: [{ p: 1, s: 'Tú ___ (leer) el periódico cada mañana.' }, { p: 4, s: 'Ellos ___ (leer) un libro interesante.' }, { p: 1, s: '¿___ (leer) tú este libro si te lo prestara?', t: ['conditional'] }, { p: 4, s: 'Ellos ___ (leer) el periódico hoy.', t: ['perfect'] }] },
+    { v: 'aprender', cat: 'er', frames: [{ p: 3, s: 'Nosotros ___ (aprender) español este año.' }, { p: 2, s: 'Ella ___ (aprender) a cocinar.' }, { p: 2, s: 'Ella ___ (aprender) francés si viviera en París.', t: ['conditional'] }, { p: 3, s: 'Nosotros ___ (aprender) mucho esta semana.', t: ['perfect'] }] },
+    { v: 'vender', cat: 'er', frames: [{ p: 2, s: 'La tienda ___ (vender) libros usados.' }, { p: 4, s: 'Ellos ___ (vender) su coche.' }, { p: 2, s: 'La tienda ___ (vender) más si bajara los precios.', t: ['conditional'] }, { p: 4, s: 'Ellos ___ (vender) su coche esta semana.', t: ['perfect'] }] },
+    { v: 'vivir', cat: 'ir', frames: [{ p: 0, s: 'Yo ___ (vivir) en California.' }, { p: 4, s: 'Ellos ___ (vivir) cerca de la playa.' }, { p: 0, s: 'Yo ___ (vivir) en México si pudiera.', t: ['conditional'] }, { p: 4, s: 'Ellos ___ (vivir) en Madrid tres años.', t: ['perfect'] }] },
+    { v: 'escribir', cat: 'ir', frames: [{ p: 2, s: 'Ella ___ (escribir) una carta a su amiga.' }, { p: 3, s: 'Nosotros ___ (escribir) en español.' }, { p: 2, s: 'Ella ___ (escribir) una novela si tuviera tiempo.', t: ['conditional'] }, { p: 3, s: 'Nosotros ___ (escribir) tres cartas hoy.', t: ['perfect'] }] },
+    { v: 'abrir', cat: 'ir', frames: [{ p: 2, s: 'El profesor ___ (abrir) la puerta.' }, { p: 0, s: 'Yo ___ (abrir) la ventana por la mañana.' }, { p: 2, s: 'El profesor ___ (abrir) la ventana si hiciera calor.', t: ['conditional'] }, { p: 0, s: 'Yo ya ___ (abrir) la ventana hoy.', t: ['perfect'] }] },
+    { v: 'pensar', cat: 'stem', frames: [{ p: 0, s: 'Yo ___ (pensar) en ti.' }, { p: 1, s: '¿Qué ___ (pensar) tú de la película?' }, { p: 0, s: 'Yo ___ (pensar) en ti si estuvieras lejos.', t: ['conditional'] }, { p: 1, s: '¿___ (pensar) tú en eso hoy?', t: ['perfect'] }] },
+    { v: 'querer', cat: 'stem', frames: [{ p: 2, s: 'Ella ___ (querer) un café.' }, { p: 3, s: 'Nosotros ___ (querer) viajar a México.' }, { p: 2, s: 'Ella ___ (querer) un café si no fuera tan tarde.', t: ['conditional'] }, { p: 3, s: 'Nosotros ___ (querer) viajar este año.', t: ['perfect'] }] },
+    { v: 'preferir', cat: 'stem', frames: [{ p: 0, s: 'Yo ___ (preferir) el té al café.' }, { p: 4, s: 'Ellos ___ (preferir) quedarse en casa.' }, { p: 0, s: 'Yo ___ (preferir) el té si no hubiera café.', t: ['conditional'] }, { p: 4, s: 'Ellos ___ (preferir) quedarse en casa hoy.', t: ['perfect'] }] },
+    { v: 'cerrar', cat: 'stem', frames: [{ p: 2, s: 'La tienda ___ (cerrar) a las nueve.' }, { p: 0, s: 'Yo ___ (cerrar) la puerta con llave.' }, { p: 2, s: 'La tienda ___ (cerrar) antes si no hubiera clientes.', t: ['conditional'] }, { p: 0, s: 'Yo ya ___ (cerrar) la puerta hoy.', t: ['perfect'] }] },
+    { v: 'empezar', cat: 'stem', frames: [{ p: 2, s: 'La clase ___ (empezar) a las ocho.' }, { p: 3, s: 'Nosotros ___ (empezar) el proyecto hoy.' }, { p: 3, s: 'Nosotros ___ (empezar) antes si pudiéramos.', t: ['conditional'] }, { p: 2, s: 'La clase ya ___ (empezar).', t: ['perfect'] }] },
+    { v: 'entender', cat: 'stem', frames: [{ p: 1, s: 'Tú ___ (entender) muy bien.' }, { p: 4, s: 'Ellos no ___ (entender) la pregunta.' }, { p: 1, s: '¿___ (entender) tú mejor si hablara más despacio?', t: ['conditional'] }, { p: 4, s: 'Ellos no ___ (entender) la pregunta hoy.', t: ['perfect'] }] },
+    { v: 'poder', cat: 'stem', frames: [{ p: 0, s: 'Yo no ___ (poder) ir mañana.', t: ['present', 'imperfect', 'future'] }, { p: 1, s: '¿___ (poder) ayudarme, por favor?' }, { p: 0, s: 'Yo ___ (poder) ir mañana si no trabajara.', t: ['conditional'] }, { p: 1, s: '¿___ (poder) tú terminar hoy?', t: ['perfect'] }] },
+    { v: 'dormir', cat: 'stem', frames: [{ p: 2, s: 'El bebé ___ (dormir) toda la noche.' }, { p: 3, s: 'Nosotros ___ (dormir) ocho horas.' }, { p: 2, s: 'El bebé ___ (dormir) mejor si no hubiera ruido.', t: ['conditional'] }, { p: 3, s: 'Nosotros ___ (dormir) poco esta semana.', t: ['perfect'] }] },
+    { v: 'pedir', cat: 'stem', frames: [{ p: 2, s: 'Ella ___ (pedir) una ensalada.' }, { p: 3, s: 'Nosotros ___ (pedir) la cuenta.' }, { p: 2, s: 'Ella ___ (pedir) la cuenta si no tuviera prisa.', t: ['conditional'] }, { p: 3, s: 'Nosotros ya ___ (pedir) la cuenta.', t: ['perfect'] }] },
+    { v: 'jugar', cat: 'stem', frames: [{ p: 4, s: 'Los niños ___ (jugar) en el parque.' }, { p: 0, s: 'Yo ___ (jugar) al fútbol los sábados.' }, { p: 4, s: 'Los niños ___ (jugar) fuera si no lloviera.', t: ['conditional'] }, { p: 0, s: 'Yo ___ (jugar) al fútbol esta semana.', t: ['perfect'] }] },
+    { v: 'ser', cat: 'irreg', frames: [{ p: 0, s: 'Yo ___ (ser) de Kenia.', t: ['present', 'imperfect', 'future'] }, { p: 4, s: 'Ellos ___ (ser) estudiantes.' }, { p: 0, s: 'Yo ___ (ser) feliz si viviera en México.', t: ['conditional'] }, { p: 2, s: 'Ella ___ (ser) profesora durante diez años.', t: ['perfect'] }] },
+    { v: 'estar', cat: 'irreg', frames: [{ p: 0, s: 'Yo ___ (estar) cansado hoy.' }, { p: 2, s: '¿Dónde ___ (estar) las llaves?' }, { p: 0, s: 'Yo ___ (estar) contento si vinieras.', t: ['conditional'] }, { p: 0, s: 'Yo ___ (estar) enfermo esta semana.', t: ['perfect'] }] },
+    { v: 'ir', cat: 'irreg', frames: [{ p: 3, s: 'Nosotros ___ (ir) a la playa mañana.', t: ['present', 'future'] }, { p: 2, s: 'Ella ___ (ir) al mercado.' }, { p: 3, s: 'Nosotros ___ (ir) a la playa si hiciera sol.', t: ['conditional'] }, { p: 3, s: 'Nosotros ___ (ir) a Madrid dos veces este año.', t: ['perfect'] }] },
+    { v: 'haber', cat: 'irreg', frames: [{ p: 0, s: 'Yo ya ___ (haber) terminado.', t: ['present', 'imperfect', 'future'] }, { p: 4, s: 'Ellos ___ (haber) visto la película.', t: ['present', 'imperfect', 'future'] }, { p: 0, s: 'Yo ___ (haber) terminado antes si no fuera tan tarde.', t: ['conditional'] }, { p: 2, s: 'Este año ___ (haber) muchos cambios en la empresa.', t: ['perfect'] }] },
+    { v: 'saber', cat: 'irreg', frames: [{ p: 2, s: 'Adriana ___ (saber) cómo cocinar paella.' }, { p: 0, s: 'Yo no ___ (saber) la respuesta.' }, { p: 2, s: 'Adriana ___ (saber) la respuesta si estudiara más.', t: ['conditional'] }, { p: 0, s: 'Yo ___ (saber) la verdad desde el lunes.', t: ['perfect'] }] },
+    { v: 'tener', cat: 'irreg', frames: [{ p: 2, s: 'Ella ___ (tener) dos hermanos.' }, { p: 3, s: 'Nosotros ___ (tener) una casa grande.' }, { p: 2, s: 'Ella ___ (tener) más tiempo si no trabajara tanto.', t: ['conditional'] }, { p: 3, s: 'Nosotros ___ (tener) una casa grande desde 2020.', t: ['perfect'] }] }
   ];
   var drillState = null;
   function startDrill() {
@@ -2103,8 +2139,14 @@
         tenses.forEach(function (t) {
           /* Frames may opt out of a tense (t: ['present', 'future']) when
              the sentence would contradict it — "mañana" with a past
-             tense, or haber as a preterite auxiliary. A verb with no
-             table for the tense is skipped, never drilled wrong. */
+             tense, or haber as a preterite auxiliary. A frame with no t
+             list applies to the original four tenses only (present,
+             preterite, imperfect, future): conditional and present
+             perfect need a frame written for them, so a sentence like
+             "Nosotros vamos a la playa mañana" never drills "iríamos".
+             A verb with no table for the tense is skipped, never
+             drilled wrong. */
+          if (!f.t && (t === 'conditional' || t === 'perfect')) return;
           if (f.t && f.t.indexOf(t) === -1) return;
           if (drillForm(vb.v, f.p, t) === null) return;
           pool.push({ verb: vb.v, p: f.p, s: f.s, tense: t });
@@ -4368,6 +4410,22 @@
   }
 
   /* ---------- init ---------- */
+  /* PWA: register the service worker in the multi-file build only.
+     The single-file build inlines app.js, so it has no <script src="app.js">
+     tag — that is the reliable single-file tell. (build-single-file.py does
+     NOT strip the manifest link, so the manifest check alone would not keep
+     the single file from trying; a failed attempt would log console errors
+     on every load.) Failures stay in the console. */
+  function registerServiceWorker() {
+    if (!('serviceWorker' in navigator)) return;
+    if (location.protocol.indexOf('http') !== 0) return;
+    if (!document.querySelector('link[rel="manifest"]')) return;
+    if (!document.querySelector('script[src="app.js"]')) return;
+    navigator.serviceWorker.register('./sw.js').catch(function (err) {
+      console.warn('Service worker registration failed:', err);
+    });
+  }
+
   function initAfterLoad() {
     initVoiceSwitch();
     ensureChips();
@@ -4391,6 +4449,7 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
+    registerServiceWorker();
     document.querySelectorAll('.navbtn').forEach(function (b) {
       b.addEventListener('click', function () { showView(b.getAttribute('data-view')); });
     });
