@@ -2114,7 +2114,15 @@
     recordar: { type: 'ar', changed: 'recuerd' }, regar: { type: 'ar', changed: 'rieg' },
     despertar: { type: 'ar', changed: 'despiert' }, acostar: { type: 'ar', changed: 'acuest' },
     asentir: { type: 'ir', changed: 'asient' }, corregir: { type: 'ir', changed: 'corrig' },
-    despedir: { type: 'ir', changed: 'despid' }
+    despedir: { type: 'ir', changed: 'despid' },
+    /* Added for the conjugator (cycle 10): comenzar / volcar / trocar
+       were missing here, so the conjugator showed comenzo / volco /
+       troco and subjunctive comence. The preterite yo was already right
+       (comencé via the z → c rule in adjStem, volqué / troqué via
+       c → qu) and stays right: -ar stem-changers are regular in the
+       preterite. */
+    comenzar: { type: 'ar', changed: 'comienz' }, volcar: { type: 'ar', changed: 'vuelc' },
+    trocar: { type: 'ar', changed: 'truec' }
   };
   var DRILL_PRONOUNS = ['yo', 'tú', 'él / ella / usted', 'nosotros', 'ellos / ellas / ustedes'];
   var DRILL_TENSES = { present: 'present tense', preterite: 'preterite', imperfect: 'imperfect', future: 'future', conditional: 'conditional', perfect: 'present perfect', subjunctive: 'present subjunctive' };
