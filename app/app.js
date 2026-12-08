@@ -385,6 +385,220 @@
     try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { /* ignore */ }
   }
 
+  /* ---------- Fun (redesign v1): points, streak chip, daily challenge,
+     celebrations, today progress ring ----------
+     JS-created elements use only the shared-contract ids/classes
+     (#points-chip, #streak-chip, #daily-challenge, .win-banner,
+     .confetti-piece, #today-ring) and the token palette via CSS variables —
+     no hardcoded palette colours here. Colours for confetti come from the
+     token variables (--accent, --good, --amber) plus system blue. */
+
+  /* ----- points: store anf-spanish-points {total, today, date} ----- */
+  function pointsGet() {
+    var p = storeGet('anf-spanish-points', { total: 0, today: 0, date: '' });
+    if (!p || typeof p.total !== 'number') p = { total: 0, today: 0, date: '' };
+    if (p.date !== todayKey()) p = { total: p.total || 0, today: 0, date: todayKey() };
+    return p;
+  }
+  function renderPointsChip() {
+    var c = $('points-chip');
+    if (!c) { ensureChips(); return; }
+    c.textContent = '★ ' + pointsGet().total;
+  }
+  function renderStreakChip(s) {
+    var c = $('streak-chip');
+    if (!c) return;
+    s = s || streaksGet();
+    c.textContent = '🔥 ' + s.attend + ' · 🎯 ' + s.retrieval;
+  }
+  /* Build the topbar chips dynamically if the HTML does not have them yet
+     (the design worker adds them to index.html; either way this is safe). */
+  function ensureChips() {
+    var bar = document.querySelector('.topbar-inner') || document.querySelector('.topbar');
+    if (!bar) return;
+    if (!$('points-chip')) {
+      var pc = el('span', 'chip');
+      pc.id = 'points-chip';
+      pc.setAttribute('aria-label', 'Points');
+      bar.appendChild(pc);
+    }
+    if (!$('streak-chip')) {
+      var sc = el('span', 'chip');
+      sc.id = 'streak-chip';
+      sc.setAttribute('aria-label', 'Streaks');
+      bar.appendChild(sc);
+    }
+    var c = $('points-chip');
+    if (c) c.textContent = '★ ' + pointsGet().total;
+    renderStreakChip();
+  }
+  function awardPoints(n) {
+    var p = pointsGet();
+    p.total += n;
+    p.today += n;
+    p.date = todayKey();
+    storeSet('anf-spanish-points', p);
+    renderPointsChip();
+    return p;
+  }
+
+  /* ----- celebrations: confetti + win banner ----- */
+  var CONFETTI_COLORS = ['var(--accent, #C1272D)', 'var(--good, #34C759)', 'var(--amber, #FF9500)', '#0A84FF'];
+  function celebrate(container) {
+    if (!container) container = document.body;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (window.getComputedStyle(container).position === 'static') container.style.position = 'relative';
+    var pieces = [];
+    for (var i = 0; i < 36; i++) {
+      var piece = el('div', 'confetti-piece');
+      piece.style.left = (Math.random() * 100) + '%';
+      piece.style.backgroundColor = CONFETTI_COLORS[i % CONFETTI_COLORS.length];
+      piece.style.animationDelay = (Math.random() * 0.25) + 's';
+      piece.style.transform = 'rotate(' + Math.floor(Math.random() * 360) + 'deg)';
+      container.appendChild(piece);
+      pieces.push(piece);
+    }
+    setTimeout(function () {
+      pieces.forEach(function (p) { if (p.parentNode) p.parentNode.removeChild(p); });
+    }, 1800);
+  }
+  /* Green check + text — never colour alone. Replaces any older banner in
+     the same container so wins never stack. */
+  function showWinBanner(container, text) {
+    if (!container) return null;
+    var old = container.querySelector('.win-banner');
+    if (old) old.parentNode.removeChild(old);
+    var b = el('div', 'win-banner', '✓ ' + text);
+    container.insertBefore(b, container.firstChild);
+    return b;
+  }
+
+  /* ----- daily challenge: 5 multiple-choice questions, seeded by day ----- */
+  function challengeGet() { return storeGet('anf-spanish-challenge', { date: '', done: false, score: 0 }); }
+  function challengeQuestions() {
+    var rnd = mulberry32(daySeed('challenge-' + todayKey()));
+    /* Common words with example sentences first — the question can show a
+       real sentence; fall back to any beginner entry if that pool is short. */
+    var pool = (state.wordlists.beginner || []).filter(function (w) {
+      var e = state.byEs[norm(w)];
+      return e && examplesFor(w).length > 0;
+    });
+    if (pool.length < 5) {
+      pool = (state.wordlists.beginner || []).filter(function (w) { return state.byEs[norm(w)]; });
+    }
+    var qs = [], used = {};
+    while (qs.length < 5 && pool.length) {
+      var w = pool[Math.floor(rnd() * pool.length)];
+      if (used[norm(w)]) continue;
+      used[norm(w)] = true;
+      var entry = state.byEs[norm(w)];
+      if (!entry) continue;
+      var opts = [entry.en];
+      while (opts.length < 4) {
+        var d = state.entries[Math.floor(rnd() * state.entries.length)];
+        if (d && opts.indexOf(d.en) === -1 && d.en !== entry.en) opts.push(d.en);
+      }
+      opts.sort(function () { return rnd() - 0.5; });
+      qs.push({ es: w, en: entry.en, opts: opts });
+    }
+    return qs;
+  }
+  function renderDailyChallenge() {
+    var card = $('daily-challenge');
+    if (!card) {
+      card = el('div', 'card');
+      card.id = 'daily-challenge';
+      var today = $('today-card');
+      if (today && today.parentNode) today.parentNode.insertBefore(card, today.nextSibling);
+      else { var main = document.querySelector('main') || document.body; main.appendChild(card); }
+    }
+    card.innerHTML = '';
+    var head = el('div', 'challenge-head');
+    head.appendChild(el('p', 'kicker', 'Daily challenge'));
+    head.appendChild(el('h3', null, 'Five words, five meanings'));
+    card.appendChild(head);
+    var saved = challengeGet();
+    if (saved.date === todayKey() && saved.done) {
+      card.appendChild(el('p', null, 'Done — you scored ' + saved.score + ' / 5 today. Come back tomorrow for a fresh challenge.'));
+      return;
+    }
+    var qs = challengeQuestions();
+    if (!qs.length) {
+      card.appendChild(el('p', null, 'The challenge will appear once the dictionary has loaded.'));
+      return;
+    }
+    var ch = { i: 0, score: 0 };
+    var prog = el('p', 'challenge-progress gloss', '0/5');
+    card.appendChild(prog);
+    function renderQ() {
+      var old = card.querySelector('.challenge-q');
+      if (old) old.parentNode.removeChild(old);
+      var q = qs[ch.i];
+      var box = el('div', 'challenge-q');
+      box.appendChild(el('p', null, (ch.i + 1) + '. What does “' + q.es + '” mean?'));
+      var grid = el('div', 'challenge-opts quiz-opts');
+      q.opts.forEach(function (opt) {
+        var b = el('button', null, opt);
+        b.type = 'button';
+        b.addEventListener('click', function () {
+          if (b.disabled) return;
+          var correct = opt === q.en;
+          if (correct) { b.classList.add('correct'); ch.score++; awardPoints(10); }
+          else { b.classList.add('wrong'); }
+          Array.prototype.forEach.call(grid.children, function (c) {
+            c.disabled = true;
+            if (c.textContent === q.en) c.classList.add('correct');
+          });
+          prog.textContent = (ch.i + 1) + '/5';
+          var next = el('button', 'btn', ch.i + 1 >= qs.length ? 'See result' : 'Next');
+          next.type = 'button';
+          next.addEventListener('click', function () {
+            ch.i++;
+            if (ch.i >= qs.length) {
+              storeSet('anf-spanish-challenge', { date: todayKey(), done: true, score: ch.score });
+              awardPoints(20);
+              card.innerHTML = '';
+              card.appendChild(head);
+              card.appendChild(el('p', 'challenge-progress gloss', '5/5'));
+              card.appendChild(el('p', null, 'Challenge complete — you scored ' + ch.score + ' / 5.'));
+              showWinBanner(card, 'Daily challenge complete — ' + ch.score + ' / 5!');
+              celebrate(card);
+            } else {
+              renderQ();
+            }
+          });
+          box.appendChild(next);
+          next.focus();
+        });
+        grid.appendChild(b);
+      });
+      box.appendChild(grid);
+      card.appendChild(box);
+    }
+    renderQ();
+  }
+
+  /* ----- today progress ring: --p is 0–100 = done steps / 3 ----- */
+  var todayWinShownFor = '';
+  function updateTodayRing() {
+    var card = $('today-card');
+    if (!card) return;
+    var ring = $('today-ring');
+    if (!ring) {
+      ring = el('div', 'today-ring');
+      ring.id = 'today-ring';
+      ring.setAttribute('role', 'img');
+      var kicker = card.querySelector('.kicker');
+      if (kicker) card.insertBefore(ring, kicker.nextSibling);
+      else card.insertBefore(ring, card.firstChild);
+    }
+    var done = todayDone();
+    var n = [1, 2, 3].filter(function (k) { return done[k]; }).length;
+    ring.style.setProperty('--p', Math.round(n / 3 * 100));
+    ring.setAttribute('aria-label', n + ' of 3 today steps done');
+    ring.textContent = n + '/3';
+  }
+
   /* ---------- data ---------- */
   function mergeInto(dst, src) {
     Object.keys(src).forEach(function (k) { dst[k] = src[k]; });
@@ -816,7 +1030,7 @@
         b.addEventListener('click', function () {
           if (b.disabled) return;
           var correct = opt === entry.en;
-          if (correct) { b.classList.add('correct'); score++; }
+          if (correct) { b.classList.add('correct'); score++; awardPoints(10); }
           else { b.classList.add('wrong'); }
           Array.prototype.forEach.call(grid.children, function (c) {
             c.disabled = true;
@@ -826,6 +1040,10 @@
           if (answered === qs.length) {
             var done = el('p', null, 'Done — you got ' + score + ' out of ' + qs.length + '.');
             body.appendChild(done);
+            if (score === qs.length && score === 5) {
+              showWinBanner(body, 'Perfect — 5 out of 5!');
+              celebrate(body);
+            }
           }
         });
         grid.appendChild(b);
@@ -894,7 +1112,7 @@
           b.type = 'button';
           b.addEventListener('click', function () {
             if (b.disabled) return;
-            if (opt === q[1]) b.classList.add('correct'); else b.classList.add('wrong');
+            if (opt === q[1]) { b.classList.add('correct'); awardPoints(10); } else b.classList.add('wrong');
             Array.prototype.forEach.call(grid.children, function (c) {
               c.disabled = true;
               if (c.textContent === q[1]) c.classList.add('correct');
@@ -989,7 +1207,7 @@
           b.type = 'button';
           b.addEventListener('click', function () {
             if (b.disabled) return;
-            if (opt === entry.en) { b.classList.add('correct'); score++; } else { b.classList.add('wrong'); }
+            if (opt === entry.en) { b.classList.add('correct'); score++; awardPoints(10); } else { b.classList.add('wrong'); }
             Array.prototype.forEach.call(grid.children, function (c) {
               c.disabled = true;
               if (c.textContent === entry.en) c.classList.add('correct');
@@ -1301,7 +1519,7 @@
         b.addEventListener('click', function (ev) {
           ev.stopPropagation();
           if (b.disabled) return;
-          if (oi === q.a) b.classList.add('correct'); else b.classList.add('wrong');
+          if (oi === q.a) { b.classList.add('correct'); awardPoints(10); } else b.classList.add('wrong');
           Array.prototype.forEach.call(grid.children, function (c) {
             c.disabled = true;
             if (c.textContent === q.options[q.a]) c.classList.add('correct');
@@ -1589,6 +1807,10 @@
     if (!st || st.i >= st.qs.length) {
       box.appendChild(el('h3', null, 'Drill complete!'));
       box.appendChild(el('p', 'gloss', 'Score: ' + st.score + ' / ' + st.qs.length));
+      if (st && st.qs.length && st.score / st.qs.length >= 0.8) {
+        showWinBanner(box, 'Drill complete — ' + st.score + ' / ' + st.qs.length + '!');
+        celebrate(box);
+      }
       var again = el('button', 'btn primary', 'Drill again');
       again.type = 'button';
       again.addEventListener('click', startDrill);
@@ -1629,6 +1851,7 @@
         input.classList.add('correct');
         feedback.textContent = 'Correct! ' + DRILL_PRONOUNS[q.p] + ' ' + correct + '.';
         st.score++;
+        awardPoints(10);
       } else {
         input.classList.add('wrong');
         feedback.textContent = 'Not quite — the answer is “' + correct + '”.';
@@ -1970,6 +2193,8 @@
     $('crossword-score').textContent = '';
     XW.inputs = {};
     XW.sel = -1;
+    XW.awarded = {};
+    XW.celebrated = false;
     if (!data) {
       wrap.appendChild(el('p', null, 'Could not build a crossword today — try the daily puzzle instead.'));
       return;
@@ -2097,7 +2322,8 @@
     var data = XW.data;
     if (!data) return;
     var correctWords = 0;
-    data.placed.forEach(function (p) {
+    XW.awarded = XW.awarded || {};
+    data.placed.forEach(function (p, pi) {
       var cells = xwCellsOf(p);
       var ok = true;
       cells.forEach(function (key, k) {
@@ -2113,9 +2339,17 @@
           ok = false;
         }
       });
-      if (ok) correctWords++;
+      if (ok) {
+        correctWords++;
+        if (!XW.awarded[pi]) { XW.awarded[pi] = true; awardPoints(5); }
+      }
     });
     $('crossword-score').textContent = correctWords + ' of ' + data.placed.length + ' words correct.';
+    if (correctWords === data.placed.length && data.placed.length && !XW.celebrated) {
+      XW.celebrated = true;
+      showWinBanner($('crossword-wrap'), 'Crossword complete — every word correct!');
+      celebrate($('crossword-wrap'));
+    }
   }
   function xwReveal() {
     var data = XW.data;
@@ -2417,6 +2651,11 @@
     var all = fsrsGet();
     if (reviewSession.i >= reviewSession.queue.length) {
       recordRetrieval();
+      if (!reviewSession.celebrated) {
+        reviewSession.celebrated = true;
+        showWinBanner(body, 'Review session complete!');
+        celebrate(body);
+      }
       body.appendChild(el('h3', null, 'Session complete'));
       body.appendChild(el('p', 'gloss', 'You reviewed ' + reviewSession.done + ' word' + (reviewSession.done === 1 ? '' : 's') + '. The ones marked Again come back in 10 minutes; the rest come back when your memory needs them.'));
       var again = el('button', 'btn primary', 'Review again');
@@ -2531,6 +2770,11 @@
     }
     if (clozeSession.i >= clozeSession.items.length) {
       recordRetrieval();
+      if (!clozeSession.celebrated) {
+        clozeSession.celebrated = true;
+        showWinBanner(body, 'Recall complete!');
+        celebrate(body);
+      }
       body.appendChild(el('h3', null, 'Recall complete'));
       body.appendChild(el('p', 'gloss', 'You finished ' + clozeSession.done + ' recalls — present, past and future mixed together, the way real Spanish mixes them.'));
       var again = el('button', 'btn primary', 'Another round');
@@ -2729,6 +2973,7 @@
         if (s.date !== todayKey()) s = { date: todayKey(), steps: {} };
         s.steps[d.n] = true;
         storeSet('anf-spanish-today', s);
+        awardPoints(15);
         renderToday();
       });
       row.appendChild(doneBtn);
@@ -2768,6 +3013,18 @@
       }
       steps.appendChild(card);
     });
+    updateTodayRing();
+    var doneCount = [1, 2, 3].filter(function (k) { return done[k]; }).length;
+    if (doneCount === 3) {
+      if (todayWinShownFor !== todayKey()) {
+        todayWinShownFor = todayKey();
+        showWinBanner($('today-card'), 'Today complete — all 3 steps done!');
+        celebrate($('today-card'));
+      }
+    } else {
+      var oldBanner = $('today-card').querySelector('.win-banner');
+      if (oldBanner) oldBanner.parentNode.removeChild(oldBanner);
+    }
     renderStreaks();
   }
   function toggleTimer(n, total, clockEl, btn) {
@@ -2830,6 +3087,7 @@
   }
   function renderStreaks() {
     var s = recordVisit();
+    renderStreakChip(s);
     var elx = $('today-streaks');
     if (!elx) return;
     elx.textContent = 'Attendance ' + s.attend + ' day' + (s.attend === 1 ? '' : 's') +
@@ -2931,6 +3189,11 @@
     }
     if (recallSession.i >= recallSession.queue.length) {
       recordRetrieval();
+      if (!recallSession.celebrated) {
+        recallSession.celebrated = true;
+        showWinBanner(body, 'Recall drill complete!');
+        celebrate(body);
+      }
       body.appendChild(el('h3', null, 'Recall drill complete'));
       body.appendChild(el('p', 'gloss', 'You finished ' + recallSession.done + ' prompts. The ones marked Again come back in 10 minutes; the rest come back when your memory needs them.'));
       var again = el('button', 'btn primary', 'Another round');
@@ -3755,6 +4018,7 @@
   /* ---------- init ---------- */
   function initAfterLoad() {
     initVoiceSwitch();
+    ensureChips();
     renderWotd();
     renderPuzzle();
     renderLessons();
@@ -3769,6 +4033,7 @@
     renderReview();
     renderSelfTalk();
     renderToday();
+    renderDailyChallenge();
     $('vocab-count').textContent = state.wordlists.beginner.length + ' words';
   }
 

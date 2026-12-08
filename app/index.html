@@ -17,6 +17,10 @@
       <p class="tagline">Spanish–English dictionary &amp; translator. No ads, no paywall.</p>
     </div>
   </div>
+  <div class="topbar-chips">
+    <span id="streak-chip" class="topchip">🔥 –</span>
+    <span id="points-chip" class="topchip">★ 0</span>
+  </div>
   <div class="voice-switch" role="group" aria-label="Voice">
     <span class="voice-label">Voice · <span id="voice-current">Mexico</span></span>
     <button id="voice-mx" class="voice-btn active" type="button">Mexico</button>
@@ -28,17 +32,13 @@
 <main id="main">
   <!-- ============ EXPLORE ============ -->
   <section id="view-explore" class="view active">
-    <div class="card today" id="today-card">
-      <p class="kicker">Today · 10-minute loop</p>
-      <h3 id="today-story-title">…</h3>
-      <p id="today-iplus" class="muted small">…</p>
-      <p id="today-streaks" class="gloss small">…</p>
-      <div id="today-steps"></div>
-      <p class="muted small">Minutes 1–3 read &amp; listen · 4–6 shadow &amp; recall · 7–10 write in Spanish. Every step counts — there is no failing here, only Not Yet.</p>
+    <div class="explore-greeting">
+      <h2 class="large-title">Hola</h2>
+      <p class="greeting-sub">Your Spanish, one word at a time.</p>
     </div>
 
     <div class="search-wrap">
-      <input id="search-input" type="search" placeholder="Search Spanish or English…" autocomplete="off"
+      <input id="search-input" type="search" placeholder="Search Spanish or English" autocomplete="off"
         aria-label="Search Spanish or English">
       <button id="search-go" class="btn primary" type="button">Translate</button>
       <div id="suggestions" class="suggestions" hidden></div>
@@ -49,6 +49,29 @@
       <p>Type a word above — Spanish or English — and tap <strong>Translate</strong>.</p>
       <p>Try <button class="linklike" data-try="hola">hola</button>, <button class="linklike" data-try="gracias">gracias</button>, <button class="linklike" data-try="house">house</button> or <button class="linklike" data-try="hablar">hablar</button>.</p>
     </div>
+
+    <div class="card today" id="today-card">
+      <div class="today-head">
+        <div>
+          <p class="kicker">Today · 10-minute loop</p>
+          <h3 id="today-story-title">…</h3>
+        </div>
+        <div id="today-ring" role="img" aria-label="Today's progress"><span>0/3</span></div>
+      </div>
+      <p id="today-iplus" class="muted small">…</p>
+      <p id="today-streaks" class="gloss small">…</p>
+      <div id="today-steps"></div>
+      <p class="muted small">Minutes 1–3 read &amp; listen · 4–6 shadow &amp; recall · 7–10 write in Spanish. Every step counts — there is no failing here, only Not Yet.</p>
+    </div>
+
+    <section id="daily-challenge" class="card" aria-label="Daily challenge">
+      <div class="challenge-head">
+        <p class="kicker">Daily challenge</p>
+        <span class="challenge-progress">0/5</span>
+      </div>
+      <p class="challenge-q">Five quick questions, fresh every day.</p>
+      <div class="challenge-opts"></div>
+    </section>
 
     <div class="card-row">
       <div class="card wotd">
@@ -67,32 +90,12 @@
       </div>
     </div>
 
-    <h2 class="section-title">Top picks</h2>
-    <div class="card-row">
-      <div class="card pick">
-        <p class="kicker">Puzzle of the day</p>
-        <h3>Translate to solve</h3>
-        <p>Five quick questions, fresh every day.</p>
-        <button class="btn" type="button" data-goto="puzzle">Play today’s puzzle</button>
-      </div>
-      <div class="card pick">
-        <p class="kicker">Games</p>
-        <h3>Crossword</h3>
-        <p>A small crossword built from the dictionary, fresh every day.</p>
-        <button class="btn" type="button" data-goto="games">Play the crossword</button>
-      </div>
-      <div class="card pick">
-        <p class="kicker">Speak</p>
-        <h3>Survival scripts</h3>
-        <p>Real conversations, line by line — café, market, directions.</p>
-        <button class="btn" type="button" data-goto="speak">Open the scripts</button>
-      </div>
-      <div class="card pick">
-        <p class="kicker">Vocabulary</p>
-        <h3>Beginner</h3>
-        <p id="vocab-count">… words</p>
-        <button class="btn" type="button" data-goto="vocab">Open the list</button>
-      </div>
+    <h2 class="section-label">Top picks</h2>
+    <div class="card menu">
+      <button class="menu-item" type="button" data-goto="puzzle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span class="menu-text"><strong>Puzzle of the day</strong><br><span class="muted small">Five quick questions, fresh every day.</span></span><span class="chev" aria-hidden="true">›</span></button>
+      <button class="menu-item" type="button" data-goto="games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/></svg><span class="menu-text"><strong>Crossword</strong><br><span class="muted small">A small crossword built from the dictionary, fresh every day.</span></span><span class="chev" aria-hidden="true">›</span></button>
+      <button class="menu-item" type="button" data-goto="speak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span class="menu-text"><strong>Survival scripts</strong><br><span class="muted small">Real conversations, line by line — café, market, directions.</span></span><span class="chev" aria-hidden="true">›</span></button>
+      <button class="menu-item" type="button" data-goto="vocab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="9" y1="6" x2="21" y2="6"/><line x1="9" y1="12" x2="21" y2="12"/><line x1="9" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"/></svg><span class="menu-text"><strong>Beginner vocabulary</strong><br><span class="muted small"><span id="vocab-count">… words</span></span></span><span class="chev" aria-hidden="true">›</span></button>
     </div>
 
     <div id="puzzle" class="card" hidden>
@@ -218,7 +221,7 @@
     <div id="vocab-quiz-box" class="card" hidden></div>
     <ul id="vocab-list" class="word-list"></ul>
 
-    <h2 class="section-title">Themed lists</h2>
+    <h2 class="section-label">Themed lists</h2>
     <p class="muted small">Words grouped by topic, taken from the dictionary. Each list has its own quiz.</p>
     <div id="themed-lists"></div>
   </section>
@@ -242,15 +245,15 @@
   <section id="view-more" class="view">
     <h2 class="section-title">More</h2>
     <div class="card menu">
-      <button class="menu-item" type="button" data-goto="speak"><span><strong>Speak — scripts &amp; role-play</strong><br><span class="muted small">Survival dialogues and conversation simulations</span></span><span aria-hidden="true">›</span></button>
-      <button class="menu-item" type="button" data-goto="shadow"><span><strong>Shadowing</strong><br><span class="muted small">Speak along with the stories, line by line</span></span><span aria-hidden="true">›</span></button>
-      <button class="menu-item" type="button" data-goto="think"><span><strong>Thinking lessons</strong><br><span class="muted small">Pause, work it out aloud, then check — no memorising</span></span><span aria-hidden="true">›</span></button>
-      <button class="menu-item" type="button" data-goto="freq"><span><strong>Frequency deck</strong><br><span class="muted small">The top 1,000 words, in sentences, in order</span></span><span aria-hidden="true">›</span></button>
-      <button class="menu-item" type="button" data-goto="street"><span><strong>Street Spanish</strong><br><span class="muted small">Fillers, greetings, reductions, slang — Mexico first</span></span><span aria-hidden="true">›</span></button>
-      <button class="menu-item" type="button" data-goto="drill"><span><strong>Conjugation Drill</strong><br><span class="muted small">Present, preterite, imperfect &amp; future — fill in the blank</span></span><span aria-hidden="true">›</span></button>
-      <button class="menu-item" type="button" data-goto="pronun"><span><strong>Pronunciation</strong><br><span class="muted small">Letter sounds, tricky pairs, stress and rhythm</span></span><span aria-hidden="true">›</span></button>
-      <button class="menu-item" type="button" data-goto="wotd"><span><strong>Word of the Day</strong><br><span class="muted small">Today’s word and the archive</span></span><span aria-hidden="true">›</span></button>
-      <button class="menu-item" type="button" data-goto="games"><span><strong>Games</strong><br><span class="muted small">Crossword and the daily puzzle</span></span><span aria-hidden="true">›</span></button>
+      <button class="menu-item" type="button" data-goto="speak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span class="menu-text"><strong>Speak — scripts &amp; role-play</strong><br><span class="muted small">Survival dialogues and conversation simulations</span></span><span class="chev" aria-hidden="true">›</span></button>
+      <button class="menu-item" type="button" data-goto="shadow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg><span class="menu-text"><strong>Shadowing</strong><br><span class="muted small">Speak along with the stories, line by line</span></span><span class="chev" aria-hidden="true">›</span></button>
+      <button class="menu-item" type="button" data-goto="think"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.7 1 1.5 1 2.5h6c0-1 .2-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg><span class="menu-text"><strong>Thinking lessons</strong><br><span class="muted small">Pause, work it out aloud, then check — no memorising</span></span><span class="chev" aria-hidden="true">›</span></button>
+      <button class="menu-item" type="button" data-goto="freq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="20" x2="5" y2="12"/><line x1="12" y1="20" x2="12" y2="5"/><line x1="19" y1="20" x2="19" y2="9"/><line x1="3" y1="20" x2="21" y2="20"/></svg><span class="menu-text"><strong>Frequency deck</strong><br><span class="muted small">The top 1,000 words, in sentences, in order</span></span><span class="chev" aria-hidden="true">›</span></button>
+      <button class="menu-item" type="button" data-goto="street"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span class="menu-text"><strong>Street Spanish</strong><br><span class="muted small">Fillers, greetings, reductions, slang — Mexico first</span></span><span class="chev" aria-hidden="true">›</span></button>
+      <button class="menu-item" type="button" data-goto="drill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg><span class="menu-text"><strong>Conjugation Drill</strong><br><span class="muted small">Present, preterite, imperfect &amp; future — fill in the blank</span></span><span class="chev" aria-hidden="true">›</span></button>
+      <button class="menu-item" type="button" data-goto="pronun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9 9 0 0 1 0 14"/></svg><span class="menu-text"><strong>Pronunciation</strong><br><span class="muted small">Letter sounds, tricky pairs, stress and rhythm</span></span><span class="chev" aria-hidden="true">›</span></button>
+      <button class="menu-item" type="button" data-goto="wotd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span class="menu-text"><strong>Word of the Day</strong><br><span class="muted small">Today’s word and the archive</span></span><span class="chev" aria-hidden="true">›</span></button>
+      <button class="menu-item" type="button" data-goto="games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/></svg><span class="menu-text"><strong>Games</strong><br><span class="muted small">Crossword and the daily puzzle</span></span><span class="chev" aria-hidden="true">›</span></button>
     </div>
     <div class="card">
       <h3>About AnF Spanish</h3>
@@ -334,7 +337,7 @@
       <p id="wotd2-date" class="muted small"></p>
       <button id="wotd2-listen" class="btn small" type="button">Listen</button>
     </div>
-    <h3 class="section-title">Archive</h3>
+    <h3 class="section-label">Archive</h3>
     <p class="muted small">Past words, picked from the same dictionary — one per day.</p>
     <ul id="wotd-archive" class="word-list"></ul>
   </section>
@@ -422,14 +425,14 @@
 </main>
 
 <nav class="bottomnav" aria-label="Sections">
-  <button class="navbtn active" data-view="explore" type="button"><span>Explore</span></button>
-  <button class="navbtn" data-view="stories" type="button"><span>Stories</span></button>
-  <button class="navbtn" data-view="review" type="button"><span>Review</span></button>
-  <button class="navbtn" data-view="selftalk" type="button" aria-label="Self-Talk"><span>Talk</span></button>
-  <button class="navbtn" data-view="learn" type="button"><span>Learn</span></button>
-  <button class="navbtn" data-view="vocab" type="button"><span>Words</span></button>
-  <button class="navbtn" data-view="grammar" type="button"><span>Grammar</span></button>
-  <button class="navbtn" data-view="more" type="button"><span>More</span></button>
+  <button class="navbtn active" data-view="explore" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5" fill="currentColor" stroke="none"/></svg><span>Explore</span></button>
+  <button class="navbtn" data-view="stories" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-1-1-2.5-1.5-4.5-1.5C5 4.5 3 5 2 6v13c1-1 3-1.5 5.5-1.5 2 0 3.5.5 4.5 1.5 1-1 2.5-1.5 4.5-1.5C19 17.5 21 18 22 19V6c-1-1-3-1.5-5.5-1.5C14.5 4.5 13 5 12 6z"/><path d="M12 6v13"/></svg><span>Stories</span></button>
+  <button class="navbtn" data-view="review" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span>Review</span></button>
+  <button class="navbtn" data-view="selftalk" type="button" aria-label="Self-Talk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span>Talk</span></button>
+  <button class="navbtn" data-view="learn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 9.5 12 4 2 9.5l10 5.5 10-5.5z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9.5V15"/></svg><span>Learn</span></button>
+  <button class="navbtn" data-view="vocab" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="9" y1="6" x2="21" y2="6"/><line x1="9" y1="12" x2="21" y2="12"/><line x1="9" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"/></svg><span>Words</span></button>
+  <button class="navbtn" data-view="grammar" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg><span>Grammar</span></button>
+  <button class="navbtn" data-view="more" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="5.5" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1" fill="currentColor" stroke="none"/></svg><span>More</span></button>
 </nav>
 
 <div id="sheet" class="sheet" hidden>
