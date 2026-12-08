@@ -5694,6 +5694,426 @@
         "text": "«Hoy vamos a ver mucho», dice Carlos.",
         "file": "stories/touristoffice-13.mp3"
       }
+    ],
+    "locksmith": [
+      {
+        "text": "El lunes por la mañana, Ana sale de casa y cierra la puerta.",
+        "file": "stories/locksmith-01.mp3"
+      },
+      {
+        "text": "Ana busca las llaves en el bolso, pero no están.",
+        "file": "stories/locksmith-02.mp3"
+      },
+      {
+        "text": "«He perdido las llaves», dice Ana.",
+        "file": "stories/locksmith-03.mp3"
+      },
+      {
+        "text": "Ana llama a la cerrajería del barrio.",
+        "file": "stories/locksmith-04.mp3"
+      },
+      {
+        "text": "«Buenos días, necesito un cerrajero», dice Ana.",
+        "file": "stories/locksmith-05.mp3"
+      },
+      {
+        "text": "El cerrajero llega en veinte minutos con sus herramientas.",
+        "file": "stories/locksmith-06.mp3"
+      },
+      {
+        "text": "«No se preocupe, abro la puerta en un momento», dice el cerrajero.",
+        "file": "stories/locksmith-07.mp3"
+      },
+      {
+        "text": "El cerrajero mira la cerradura y usa una llave especial.",
+        "file": "stories/locksmith-08.mp3"
+      },
+      {
+        "text": "La puerta se abre y Ana entra en casa contenta.",
+        "file": "stories/locksmith-09.mp3"
+      },
+      {
+        "text": "«¿Cuánto cuesta?», pregunta Ana.",
+        "file": "stories/locksmith-10.mp3"
+      },
+      {
+        "text": "«Cuarenta euros, por favor», dice el cerrajero.",
+        "file": "stories/locksmith-11.mp3"
+      },
+      {
+        "text": "Ana paga con tarjeta y guarda el recibo.",
+        "file": "stories/locksmith-12.mp3"
+      },
+      {
+        "text": "«Ahora hago una copia de la llave», dice Ana.",
+        "file": "stories/locksmith-13.mp3"
+      }
+    ],
+    "estateagency": [
+      {
+        "text": "El martes, Carlos busca un piso nuevo en la ciudad.",
+        "file": "stories/estateagency-01.mp3"
+      },
+      {
+        "text": "Carlos entra en la inmobiliaria y habla con la agente.",
+        "file": "stories/estateagency-02.mp3"
+      },
+      {
+        "text": "«Busco un piso de dos habitaciones», dice Carlos.",
+        "file": "stories/estateagency-03.mp3"
+      },
+      {
+        "text": "«Tenemos un piso muy luminoso cerca del parque», dice la agente.",
+        "file": "stories/estateagency-04.mp3"
+      },
+      {
+        "text": "La agente enseña a Carlos las fotos del piso.",
+        "file": "stories/estateagency-05.mp3"
+      },
+      {
+        "text": "«El piso tiene cocina, salón y dos habitaciones», dice la agente.",
+        "file": "stories/estateagency-06.mp3"
+      },
+      {
+        "text": "«¿Cuánto cuesta el alquiler?», pregunta Carlos.",
+        "file": "stories/estateagency-07.mp3"
+      },
+      {
+        "text": "«Seiscientos euros al mes», dice la agente.",
+        "file": "stories/estateagency-08.mp3"
+      },
+      {
+        "text": "Carlos visita el piso el miércoles por la tarde.",
+        "file": "stories/estateagency-09.mp3"
+      },
+      {
+        "text": "El piso es grande y tiene mucha luz.",
+        "file": "stories/estateagency-10.mp3"
+      },
+      {
+        "text": "«Me gusta mucho este piso», dice Carlos.",
+        "file": "stories/estateagency-11.mp3"
+      },
+      {
+        "text": "Carlos firma el contrato y paga la fianza.",
+        "file": "stories/estateagency-12.mp3"
+      },
+      {
+        "text": "«El piso es tuyo desde el lunes», dice la agente.",
+        "file": "stories/estateagency-13.mp3"
+      }
+    ],
+    "police": [
+      {
+        "text": "El miércoles, María pierde su cartera en el autobús.",
+        "file": "stories/police-01.mp3"
+      },
+      {
+        "text": "María va a la comisaría para denunciar la pérdida.",
+        "file": "stories/police-02.mp3"
+      },
+      {
+        "text": "«Buenas tardes, he perdido mi cartera», dice María.",
+        "file": "stories/police-03.mp3"
+      },
+      {
+        "text": "«¿Dónde la perdió?», pregunta el policía.",
+        "file": "stories/police-04.mp3"
+      },
+      {
+        "text": "«En el autobús número doce», dice María.",
+        "file": "stories/police-05.mp3"
+      },
+      {
+        "text": "El policía escribe los datos en un formulario.",
+        "file": "stories/police-06.mp3"
+      },
+      {
+        "text": "«¿Qué había en la cartera?», pregunta el policía.",
+        "file": "stories/police-07.mp3"
+      },
+      {
+        "text": "«Dinero, el documento de identidad y unas fotos», dice María.",
+        "file": "stories/police-08.mp3"
+      },
+      {
+        "text": "El policía da a María una copia de la denuncia.",
+        "file": "stories/police-09.mp3"
+      },
+      {
+        "text": "«Si aparece su cartera, la llamamos», dice el policía.",
+        "file": "stories/police-10.mp3"
+      },
+      {
+        "text": "María da las gracias y sale de la comisaría.",
+        "file": "stories/police-11.mp3"
+      },
+      {
+        "text": "«Espero encontrar mi cartera», dice María.",
+        "file": "stories/police-12.mp3"
+      }
+    ],
+    "nursery": [
+      {
+        "text": "El jueves, Lucía lleva a su hijo Mateo a la guardería.",
+        "file": "stories/nursery-01.mp3"
+      },
+      {
+        "text": "La guardería abre a las ocho de la mañana.",
+        "file": "stories/nursery-02.mp3"
+      },
+      {
+        "text": "«Buenos días, Mateo», dice la maestra.",
+        "file": "stories/nursery-03.mp3"
+      },
+      {
+        "text": "Mateo juega con los bloques y canta una canción.",
+        "file": "stories/nursery-04.mp3"
+      },
+      {
+        "text": "Los niños pintan con los dedos y ríen mucho.",
+        "file": "stories/nursery-05.mp3"
+      },
+      {
+        "text": "«Mateo, es hora de comer», dice la maestra.",
+        "file": "stories/nursery-06.mp3"
+      },
+      {
+        "text": "Los niños comen fruta y beben agua.",
+        "file": "stories/nursery-07.mp3"
+      },
+      {
+        "text": "Después de comer, los niños duermen la siesta.",
+        "file": "stories/nursery-08.mp3"
+      },
+      {
+        "text": "Lucía vuelve a las cinco para recoger a Mateo.",
+        "file": "stories/nursery-09.mp3"
+      },
+      {
+        "text": "«¿Qué tal el día, Mateo?», pregunta Lucía.",
+        "file": "stories/nursery-10.mp3"
+      },
+      {
+        "text": "«Bien, mamá, jugué mucho», dice Mateo.",
+        "file": "stories/nursery-11.mp3"
+      },
+      {
+        "text": "Lucía da las gracias a la maestra y sale con Mateo.",
+        "file": "stories/nursery-12.mp3"
+      },
+      {
+        "text": "«Mañana volvemos a la guardería», dice Lucía.",
+        "file": "stories/nursery-13.mp3"
+      }
+    ],
+    "church": [
+      {
+        "text": "El domingo, la familia va a la iglesia del pueblo.",
+        "file": "stories/church-01.mp3"
+      },
+      {
+        "text": "La misa empieza a las once de la mañana.",
+        "file": "stories/church-02.mp3"
+      },
+      {
+        "text": "El sacerdote saluda a todos y enciende las velas.",
+        "file": "stories/church-03.mp3"
+      },
+      {
+        "text": "Los fieles cantan un himno y rezan en silencio.",
+        "file": "stories/church-04.mp3"
+      },
+      {
+        "text": "«El Señor esté con vosotros», dice el sacerdote.",
+        "file": "stories/church-05.mp3"
+      },
+      {
+        "text": "«Y con tu espíritu», responde la gente.",
+        "file": "stories/church-06.mp3"
+      },
+      {
+        "text": "El sacerdote lee el Evangelio y habla del perdón.",
+        "file": "stories/church-07.mp3"
+      },
+      {
+        "text": "Después, la gente da la paz a sus vecinos.",
+        "file": "stories/church-08.mp3"
+      },
+      {
+        "text": "Lucía recibe la comunión y vuelve a su banco.",
+        "file": "stories/church-09.mp3"
+      },
+      {
+        "text": "Al final, el sacerdote bendice a todos.",
+        "file": "stories/church-10.mp3"
+      },
+      {
+        "text": "La familia sale de la iglesia y saluda a sus amigos.",
+        "file": "stories/church-11.mp3"
+      },
+      {
+        "text": "«Qué bonita es la misa del domingo», dice la abuela.",
+        "file": "stories/church-12.mp3"
+      }
+    ],
+    "electrician": [
+      {
+        "text": "El viernes, Pedro llama al electricista porque no hay luz en la cocina.",
+        "file": "stories/electrician-01.mp3"
+      },
+      {
+        "text": "El electricista llega a las diez con su caja de herramientas.",
+        "file": "stories/electrician-02.mp3"
+      },
+      {
+        "text": "«Buenos días, ¿qué pasa?», dice el electricista.",
+        "file": "stories/electrician-03.mp3"
+      },
+      {
+        "text": "«La luz de la cocina no funciona», dice Pedro.",
+        "file": "stories/electrician-04.mp3"
+      },
+      {
+        "text": "El electricista mira el cuadro eléctrico y cambia un fusible.",
+        "file": "stories/electrician-05.mp3"
+      },
+      {
+        "text": "«El problema está en este cable», dice el electricista.",
+        "file": "stories/electrician-06.mp3"
+      },
+      {
+        "text": "El electricista conecta el cable nuevo y prueba el interruptor.",
+        "file": "stories/electrician-07.mp3"
+      },
+      {
+        "text": "La luz se enciende y Pedro sonríe.",
+        "file": "stories/electrician-08.mp3"
+      },
+      {
+        "text": "«Ahora todo funciona», dice el electricista.",
+        "file": "stories/electrician-09.mp3"
+      },
+      {
+        "text": "Pedro paga al electricista y guarda la factura.",
+        "file": "stories/electrician-10.mp3"
+      },
+      {
+        "text": "«Si hay otro problema, llámeme», dice el electricista.",
+        "file": "stories/electrician-11.mp3"
+      },
+      {
+        "text": "«Muchas gracias», dice Pedro.",
+        "file": "stories/electrician-12.mp3"
+      }
+    ],
+    "courier": [
+      {
+        "text": "El sábado, Carlos espera un paquete con un libro nuevo.",
+        "file": "stories/courier-01.mp3"
+      },
+      {
+        "text": "El repartidor llama a la puerta a las doce.",
+        "file": "stories/courier-02.mp3"
+      },
+      {
+        "text": "«Buenos días, traigo un paquete para usted», dice el repartidor.",
+        "file": "stories/courier-03.mp3"
+      },
+      {
+        "text": "Carlos abre la puerta y firma el recibo.",
+        "file": "stories/courier-04.mp3"
+      },
+      {
+        "text": "«¿Necesita mi documento?», pregunta Carlos.",
+        "file": "stories/courier-05.mp3"
+      },
+      {
+        "text": "«No, solo su firma», dice el repartidor.",
+        "file": "stories/courier-06.mp3"
+      },
+      {
+        "text": "Carlos coge el paquete y lo abre con cuidado.",
+        "file": "stories/courier-07.mp3"
+      },
+      {
+        "text": "Dentro hay un libro y una carta de su amigo.",
+        "file": "stories/courier-08.mp3"
+      },
+      {
+        "text": "«Qué sorpresa tan bonita», dice Carlos.",
+        "file": "stories/courier-09.mp3"
+      },
+      {
+        "text": "Carlos lee la carta y sonríe.",
+        "file": "stories/courier-10.mp3"
+      },
+      {
+        "text": "«Gracias por el libro», escribe Carlos a su amigo.",
+        "file": "stories/courier-11.mp3"
+      },
+      {
+        "text": "El repartidor sigue su ruta y visita otra casa.",
+        "file": "stories/courier-12.mp3"
+      },
+      {
+        "text": "«Hoy tengo muchos paquetes», dice el repartidor.",
+        "file": "stories/courier-13.mp3"
+      }
+    ],
+    "parking": [
+      {
+        "text": "El domingo, María va al centro en coche con su madre.",
+        "file": "stories/parking-01.mp3"
+      },
+      {
+        "text": "María busca un sitio libre en el aparcamiento.",
+        "file": "stories/parking-02.mp3"
+      },
+      {
+        "text": "«Aquí hay un sitio», dice su madre.",
+        "file": "stories/parking-03.mp3"
+      },
+      {
+        "text": "María aparca el coche entre dos coches.",
+        "file": "stories/parking-04.mp3"
+      },
+      {
+        "text": "«No olvides las llaves», dice su madre.",
+        "file": "stories/parking-05.mp3"
+      },
+      {
+        "text": "María cierra el coche y guarda las llaves en el bolso.",
+        "file": "stories/parking-06.mp3"
+      },
+      {
+        "text": "Las dos caminan hacia la plaza y miran los escaparates.",
+        "file": "stories/parking-07.mp3"
+      },
+      {
+        "text": "«Me gusta esta tienda», dice María.",
+        "file": "stories/parking-08.mp3"
+      },
+      {
+        "text": "María compra un regalo para su prima.",
+        "file": "stories/parking-09.mp3"
+      },
+      {
+        "text": "Después, María y su madre vuelven al aparcamiento.",
+        "file": "stories/parking-10.mp3"
+      },
+      {
+        "text": "«¿Dónde está el coche?», pregunta María.",
+        "file": "stories/parking-11.mp3"
+      },
+      {
+        "text": "«Allí, junto a la salida», dice su madre.",
+        "file": "stories/parking-12.mp3"
+      },
+      {
+        "text": "María paga en el parquímetro y salen del aparcamiento.",
+        "file": "stories/parking-13.mp3"
+      }
     ]
   },
   "words": {
