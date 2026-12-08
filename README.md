@@ -64,14 +64,14 @@ No build step, no dependencies. Static files only.
   intro-only), each with an
   explanation, examples, and a 3-question quiz.
 - `app/data/audio-manifest.js` — index of the Spain-voice audio clips
-  (248 words + 24 stories) so `speak()` can play a clip when one exists.
+  (248 words + 32 stories) so `speak()` can play a clip when one exists.
   `app/data/audio-manifest-mx.js` / `audio-manifest-mx-ext.js` are the
   Mexico-voice mirrors (core + top-2,000 extension).
 - `app/audio/` — real neural TTS clips (Piper 1.9.0, offline, no key).
-  Spain voice `es_ES-davefx-medium`: 769 clips (496 word clips + 273
+  Spain voice `es_ES-davefx-medium`: 864 clips (496 word clips + 368
   story clips), ~20 MB. Mexico voice `es_MX-ald-medium` in `app/audio/mx/`:
-  4,740 clips — 564 core (same content as Spain) + 3,971 covering the
-  top 2,000 words + 273 story clips, ~91 MB. A Mexico/Spain switch in the header picks the
+  4,835 clips — 564 core (same content as Spain) + 3,971 covering the
+  top 2,000 words + 368 story clips, ~91 MB. A Mexico/Spain switch in the header picks the
   voice (Mexico default, persisted in localStorage); `speak()` plays a
   clip from the selected voice first, then falls back to browser speech
   synthesis. Clips are NOT inlined into the single file — the single file
@@ -440,15 +440,16 @@ no two specialists touched the same files at once.
 
 - The single-file version covers the 12,000 most frequent words; rarer
   words (*sobremesa*, *madrugar*, *apellidar*) are in the full dictionary only.
-- The drill covers present, preterite, imperfect and future; the
-  conjugator covers regular verbs fully and all four tenses of the 16
-  irregular verbs. -eír verbs (reír, freír) are genuinely irregular and
+- The drill covers present, preterite, imperfect, future, conditional and
+  present perfect; the conjugator covers regular verbs fully and five
+  tenses of the 16 irregular verbs (present, preterite, imperfect, future,
+  conditional). -eír verbs (reír, freír) are genuinely irregular and
   out of scope for the drill's regular rules.
 - Grammar lessons are real (304 lessons, all 67 topics, every topic at
   its declared count) and all 48 Learn levels are open; most
   pronunciation Extra Practice items are still stubs.
 - Real audio: both voices cover the 248 curated words, the top 2,000
-  words (Mexico only) and all 24 stories. Other words use browser speech
+  words (Mexico only) and all 32 stories. Other words use browser speech
   synthesis. The single file has no clips at all (synthesis only); full
   12,000-word audio would be ~355 MB and was not generated.
 - The speaking check's live microphone grading was not verified in headless

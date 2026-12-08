@@ -1142,6 +1142,402 @@
         "text": "Jorge sale del banco contento y guarda la tarjeta en su cartera.",
         "file": "stories/bank-13.mp3"
       }
+    ],
+    "pharmacy": [
+      {
+        "text": "Es lunes por la mañana.",
+        "file": "stories/pharmacy-01.mp3"
+      },
+      {
+        "text": "Ana tiene dolor de cabeza y va a la farmacia.",
+        "file": "stories/pharmacy-02.mp3"
+      },
+      {
+        "text": "La farmacia está cerca de su casa.",
+        "file": "stories/pharmacy-03.mp3"
+      },
+      {
+        "text": "«Buenos días, ¿qué necesita?», pregunta el farmacéutico.",
+        "file": "stories/pharmacy-04.mp3"
+      },
+      {
+        "text": "«Tengo dolor de cabeza y un poco de fiebre», dice Ana.",
+        "file": "stories/pharmacy-05.mp3"
+      },
+      {
+        "text": "El farmacéutico sonríe y dice: «Tome estas pastillas con agua. Descanse mucho hoy».",
+        "file": "stories/pharmacy-06.mp3"
+      },
+      {
+        "text": "Ana pregunta: «¿Cuánto cuestan las pastillas?».",
+        "file": "stories/pharmacy-07.mp3"
+      },
+      {
+        "text": "«Cinco euros», responde el farmacéutico.",
+        "file": "stories/pharmacy-08.mp3"
+      },
+      {
+        "text": "Ana paga y pone las pastillas en su bolso.",
+        "file": "stories/pharmacy-09.mp3"
+      },
+      {
+        "text": "En casa, Ana toma una pastilla con un vaso de agua.",
+        "file": "stories/pharmacy-10.mp3"
+      },
+      {
+        "text": "Después, Ana descansa en el sofá y duerme una hora.",
+        "file": "stories/pharmacy-11.mp3"
+      },
+      {
+        "text": "Por la tarde, Ana se siente mucho mejor.",
+        "file": "stories/pharmacy-12.mp3"
+      }
+    ],
+    "bus": [
+      {
+        "text": "Son las ocho de la mañana.",
+        "file": "stories/bus-01.mp3"
+      },
+      {
+        "text": "Pablo espera el autobús en la parada.",
+        "file": "stories/bus-02.mp3"
+      },
+      {
+        "text": "El autobús llega a las ocho y diez.",
+        "file": "stories/bus-03.mp3"
+      },
+      {
+        "text": "Pablo sube al autobús y paga el billete.",
+        "file": "stories/bus-04.mp3"
+      },
+      {
+        "text": "«Buenos días», dice Pablo al conductor.",
+        "file": "stories/bus-05.mp3"
+      },
+      {
+        "text": "El conductor sonríe y dice: «Buenos días».",
+        "file": "stories/bus-06.mp3"
+      },
+      {
+        "text": "Pablo se sienta junto a la ventana.",
+        "file": "stories/bus-07.mp3"
+      },
+      {
+        "text": "Muchas personas suben y bajan en cada parada.",
+        "file": "stories/bus-08.mp3"
+      },
+      {
+        "text": "Pablo mira por la ventana y escucha música.",
+        "file": "stories/bus-09.mp3"
+      },
+      {
+        "text": "Después de veinte minutos, Pablo baja en la parada del centro.",
+        "file": "stories/bus-10.mp3"
+      },
+      {
+        "text": "«Hoy llego temprano al trabajo», piensa Pablo.",
+        "file": "stories/bus-11.mp3"
+      },
+      {
+        "text": "Pablo camina dos calles y entra en la oficina.",
+        "file": "stories/bus-12.mp3"
+      }
+    ],
+    "cafe": [
+      {
+        "text": "Es sábado y Laura va a su cafetería favorita.",
+        "file": "stories/cafe-01.mp3"
+      },
+      {
+        "text": "La cafetería está en una plaza pequeña.",
+        "file": "stories/cafe-02.mp3"
+      },
+      {
+        "text": "Laura se sienta en una mesa junto a la ventana.",
+        "file": "stories/cafe-03.mp3"
+      },
+      {
+        "text": "«Buenos días, Laura. ¿Lo de siempre?», pregunta el camarero.",
+        "file": "stories/cafe-04.mp3"
+      },
+      {
+        "text": "«Sí, por favor. Un café con leche y un croissant», responde Laura.",
+        "file": "stories/cafe-05.mp3"
+      },
+      {
+        "text": "El camarero trae el café y el croissant en cinco minutos.",
+        "file": "stories/cafe-06.mp3"
+      },
+      {
+        "text": "«Gracias. ¡Qué bien huele el café!», dice Laura.",
+        "file": "stories/cafe-07.mp3"
+      },
+      {
+        "text": "Laura bebe el café despacio y lee un libro.",
+        "file": "stories/cafe-08.mp3"
+      },
+      {
+        "text": "Su amiga Sara llega y se sienta con ella.",
+        "file": "stories/cafe-09.mp3"
+      },
+      {
+        "text": "Las dos amigas hablan y ríen mucho.",
+        "file": "stories/cafe-10.mp3"
+      },
+      {
+        "text": "«Me encanta esta cafetería», dice Sara.",
+        "file": "stories/cafe-11.mp3"
+      },
+      {
+        "text": "Laura paga la cuenta y las dos salen contentas.",
+        "file": "stories/cafe-12.mp3"
+      }
+    ],
+    "garden": [
+      {
+        "text": "Es primavera y el jardín de la abuela está lleno de flores.",
+        "file": "stories/garden-01.mp3"
+      },
+      {
+        "text": "La abuela riega las plantas todas las mañanas.",
+        "file": "stories/garden-02.mp3"
+      },
+      {
+        "text": "«Las flores necesitan agua y sol», dice la abuela.",
+        "file": "stories/garden-03.mp3"
+      },
+      {
+        "text": "Su nieto Tomás ayuda a la abuela en el jardín.",
+        "file": "stories/garden-04.mp3"
+      },
+      {
+        "text": "Tomás planta tomates y zanahorias en la tierra.",
+        "file": "stories/garden-05.mp3"
+      },
+      {
+        "text": "La abuela corta las flores y las pone en un jarrón.",
+        "file": "stories/garden-06.mp3"
+      },
+      {
+        "text": "«Mira, abuela, una mariquita en la rosa», dice Tomás.",
+        "file": "stories/garden-07.mp3"
+      },
+      {
+        "text": "La abuela sonríe: «Las mariquitas son buenas para las plantas».",
+        "file": "stories/garden-08.mp3"
+      },
+      {
+        "text": "Por la tarde, Tomás recoge fresas y las come en el jardín.",
+        "file": "stories/garden-09.mp3"
+      },
+      {
+        "text": "«¡Qué dulces son estas fresas!», dice Tomás.",
+        "file": "stories/garden-10.mp3"
+      },
+      {
+        "text": "La abuela prepara una ensalada con los tomates del jardín.",
+        "file": "stories/garden-11.mp3"
+      },
+      {
+        "text": "Toda la familia cena en el jardín y mira las estrellas.",
+        "file": "stories/garden-12.mp3"
+      }
+    ],
+    "dentist": [
+      {
+        "text": "Ayer, Marta fue al dentista porque le dolía una muela.",
+        "file": "stories/dentist-01.mp3"
+      },
+      {
+        "text": "La dentista la saludó y le preguntó: «¿Qué te duele?».",
+        "file": "stories/dentist-02.mp3"
+      },
+      {
+        "text": "«Me duele esta muela desde el lunes», respondió Marta.",
+        "file": "stories/dentist-03.mp3"
+      },
+      {
+        "text": "La dentista miró la muela con una luz pequeña y dijo: «Tienes una caries pequeña. No te preocupes».",
+        "file": "stories/dentist-04.mp3"
+      },
+      {
+        "text": "Primero, la dentista limpió los dientes de Marta.",
+        "file": "stories/dentist-05.mp3"
+      },
+      {
+        "text": "Después, puso un empaste en la muela.",
+        "file": "stories/dentist-06.mp3"
+      },
+      {
+        "text": "«No comas nada durante una hora», dijo la dentista.",
+        "file": "stories/dentist-07.mp3"
+      },
+      {
+        "text": "Marta salió de la consulta y pagó en la recepción.",
+        "file": "stories/dentist-08.mp3"
+      },
+      {
+        "text": "«Vuelve dentro de seis meses para una revisión», le dijo la recepcionista.",
+        "file": "stories/dentist-09.mp3"
+      },
+      {
+        "text": "Marta sonrió: «Esta vez no voy a olvidar mi cita».",
+        "file": "stories/dentist-10.mp3"
+      },
+      {
+        "text": "En casa, Marta se cepilló los dientes con cuidado.",
+        "file": "stories/dentist-11.mp3"
+      }
+    ],
+    "wedding": [
+      {
+        "text": "El sábado pasado, Ana y Luis se casaron en una iglesia pequeña.",
+        "file": "stories/wedding-01.mp3"
+      },
+      {
+        "text": "La iglesia estaba llena de flores blancas y de música.",
+        "file": "stories/wedding-02.mp3"
+      },
+      {
+        "text": "Ana llevaba un vestido blanco y Luis llevaba un traje negro.",
+        "file": "stories/wedding-03.mp3"
+      },
+      {
+        "text": "«Qué guapa estás», le dijo Luis a Ana.",
+        "file": "stories/wedding-04.mp3"
+      },
+      {
+        "text": "Los novios entraron en la iglesia con sus familias.",
+        "file": "stories/wedding-05.mp3"
+      },
+      {
+        "text": "Durante la ceremonia, Ana y Luis se dieron los anillos.",
+        "file": "stories/wedding-06.mp3"
+      },
+      {
+        "text": "«Ahora son marido y mujer», dijo el sacerdote.",
+        "file": "stories/wedding-07.mp3"
+      },
+      {
+        "text": "Después de la ceremonia, todos fueron a un restaurante.",
+        "file": "stories/wedding-08.mp3"
+      },
+      {
+        "text": "Los invitados comieron, bebieron y bailaron hasta la medianoche.",
+        "file": "stories/wedding-09.mp3"
+      },
+      {
+        "text": "«Ha sido el día más bonito de mi vida», dijo Ana.",
+        "file": "stories/wedding-10.mp3"
+      },
+      {
+        "text": "Luis sonrió y le dio un beso.",
+        "file": "stories/wedding-11.mp3"
+      },
+      {
+        "text": "Los novios se fueron de luna de miel a la playa al día siguiente.",
+        "file": "stories/wedding-12.mp3"
+      }
+    ],
+    "concert": [
+      {
+        "text": "Anoche, Carlos fue a un concierto de rock con sus amigos.",
+        "file": "stories/concert-01.mp3"
+      },
+      {
+        "text": "El concierto empezó a las nueve en un estadio grande.",
+        "file": "stories/concert-02.mp3"
+      },
+      {
+        "text": "Miles de personas cantaban y bailaban antes del concierto.",
+        "file": "stories/concert-03.mp3"
+      },
+      {
+        "text": "Cuando la banda salió al escenario, todo el público gritó.",
+        "file": "stories/concert-04.mp3"
+      },
+      {
+        "text": "«¡Qué emoción!», gritó Carlos.",
+        "file": "stories/concert-05.mp3"
+      },
+      {
+        "text": "La banda tocó sus canciones más famosas durante dos horas.",
+        "file": "stories/concert-06.mp3"
+      },
+      {
+        "text": "Carlos conocía todas las letras y cantó con la banda.",
+        "file": "stories/concert-07.mp3"
+      },
+      {
+        "text": "«Esta canción me recuerda a mi juventud», dijo su amigo Pedro.",
+        "file": "stories/concert-08.mp3"
+      },
+      {
+        "text": "En el descanso, Carlos compró una camiseta de la banda.",
+        "file": "stories/concert-09.mp3"
+      },
+      {
+        "text": "Al final, la banda tocó una canción más y se despidió del público.",
+        "file": "stories/concert-10.mp3"
+      },
+      {
+        "text": "Carlos volvió a casa cansado pero feliz.",
+        "file": "stories/concert-11.mp3"
+      },
+      {
+        "text": "«Ha sido una noche increíble», pensó Carlos.",
+        "file": "stories/concert-12.mp3"
+      }
+    ],
+    "mechanic": [
+      {
+        "text": "Esta mañana, el coche de Jorge no arrancaba.",
+        "file": "stories/mechanic-01.mp3"
+      },
+      {
+        "text": "Jorge llamó al taller y dijo: «Mi coche no arranca. ¿Pueden ayudarme?».",
+        "file": "stories/mechanic-02.mp3"
+      },
+      {
+        "text": "«Tráigalo esta tarde», respondió el mecánico.",
+        "file": "stories/mechanic-03.mp3"
+      },
+      {
+        "text": "Por la tarde, Jorge llevó el coche al taller.",
+        "file": "stories/mechanic-04.mp3"
+      },
+      {
+        "text": "El mecánico abrió el capó y miró el motor.",
+        "file": "stories/mechanic-05.mp3"
+      },
+      {
+        "text": "«La batería está descargada. Necesita una batería nueva», dijo el mecánico.",
+        "file": "stories/mechanic-06.mp3"
+      },
+      {
+        "text": "Jorge preguntó: «¿Cuánto cuesta la reparación?».",
+        "file": "stories/mechanic-07.mp3"
+      },
+      {
+        "text": "«Ciento cincuenta euros, y el coche estará listo mañana», respondió el mecánico.",
+        "file": "stories/mechanic-08.mp3"
+      },
+      {
+        "text": "Jorge aceptó el precio y dejó el coche en el taller.",
+        "file": "stories/mechanic-09.mp3"
+      },
+      {
+        "text": "Al día siguiente, Jorge recogió su coche y pagó la factura.",
+        "file": "stories/mechanic-10.mp3"
+      },
+      {
+        "text": "«Ahora el coche arranca perfectamente», dijo Jorge contento.",
+        "file": "stories/mechanic-11.mp3"
+      },
+      {
+        "text": "Jorge condujo a casa y guardó el coche en el garaje.",
+        "file": "stories/mechanic-12.mp3"
+      }
     ]
   },
   "words": {

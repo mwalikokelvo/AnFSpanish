@@ -1,0 +1,103 @@
+/* AnF Spanish service worker — offline-first PWA.
+   App shell + small data files are precached; the dictionary shards
+   (data/dict-*.json, data/dict-examples.json) are cached on first use
+   (cache-first). Audio is NEVER cached (110 MB) — it always goes to the
+   network. No telemetry, no backend. Bump CACHE when the shell changes. */
+var CACHE = 'anf-spanish-v1';
+
+var PRECACHE = [
+  './',
+  'index.html',
+  'style.css',
+  'app.js',
+  'manifest.webmanifest',
+  'icons/icon-192.png',
+  'icons/icon-512.png',
+  'icons/apple-touch-icon.png',
+  'data/audio-manifest.js',
+  'data/audio-manifest-mx.js',
+  'data/audio-manifest-mx-ext.js',
+  'data/grammar-lessons-1.js',
+  'data/grammar-lessons-2.js',
+  'data/grammar-lessons-3.js',
+  'data/learn-levels.js',
+  'data/v3-content.js',
+  'data/v6-content.js',
+  'data/irregular-tenses.js',
+  'data/freq-rank.json',
+  'data/dict-meta.json'
+];
+
+function isAudio(url) { return url.pathname.indexOf('/audio/') !== -1; }
+function isDictShard(url) {
+  return url.pathname.indexOf('/data/dict-') !== -1 && url.pathname.slice(-5) === '.json';
+}
+function isStatic(url) {
+  return url.pathname.slice(-3) === '.js' || url.pathname.slice(-4) === '.css';
+}
+
+self.addEventListener('install', function (event) {
+  event.waitUntil(
+    caches.open(CACHE).then(function (cache) { return cache.addAll(PRECACHE); })
+      .then(function () { return self.skipWaiting(); })
+  );
+});
+
+self.addEventListener('activate', function (event) {
+  event.waitUntil(
+    caches.keys().then(function (keys) {
+      return Promise.all(keys.map(function (key) {
+        if (key !== CACHE) return caches.delete(key);
+      }));
+    }).then(function () { return self.clients.claim(); })
+  );
+});
+
+self.addEventListener('fetch', function (event) {
+  var req = event.request;
+  if (req.method !== 'GET') return;
+  var url = new URL(req.url);
+  if (url.origin !== self.location.origin) return; // external APIs: network only
+  if (isAudio(url)) return; // never cache audio
+
+  if (isDictShard(url)) {
+    // Offline core: cache-first, populate on first online use.
+    event.respondWith(
+      caches.match(req).then(function (cached) {
+        if (cached) return cached;
+        return fetch(req).then(function (res) {
+          if (res && res.ok) {
+            var copy = res.clone();
+            caches.open(CACHE).then(function (cache) { cache.put(req, copy); });
+          }
+          return res;
+        });
+      })
+    );
+    return;
+  }
+
+  if (isStatic(url)) {
+    // JS/CSS: stale-while-revalidate.
+    event.respondWith(
+      caches.match(req).then(function (cached) {
+        var network = fetch(req).then(function (res) {
+          if (res && res.ok) {
+            var copy = res.clone();
+            caches.open(CACHE).then(function (cache) { cache.put(req, copy); });
+          }
+          return res;
+        }).catch(function () { return cached; });
+        return cached || network;
+      })
+    );
+    return;
+  }
+
+  // App shell + everything else same-origin: cache-first, fall back to network.
+  event.respondWith(
+    caches.match(req).then(function (cached) {
+      return cached || fetch(req);
+    })
+  );
+});
