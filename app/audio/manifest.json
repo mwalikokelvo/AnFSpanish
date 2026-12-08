@@ -3934,6 +3934,482 @@
         "text": "«El mercadillo es el mejor lugar para encontrar cosas especiales», dice Marta.",
         "file": "stories/flea-14.mp3"
       }
+    ],
+    "pizzeria": [
+      {
+        "text": "El viernes por la noche, la familia García va a la pizzería del barrio.",
+        "file": "stories/pizzeria-01.mp3"
+      },
+      {
+        "text": "El restaurante está lleno de familias y de música.",
+        "file": "stories/pizzeria-02.mp3"
+      },
+      {
+        "text": "El camarero trae la carta y pregunta: «¿Qué van a tomar?».",
+        "file": "stories/pizzeria-03.mp3"
+      },
+      {
+        "text": "El padre pide una pizza grande de tomate y queso.",
+        "file": "stories/pizzeria-04.mp3"
+      },
+      {
+        "text": "La madre pide una pizza de champiñones y aceitunas.",
+        "file": "stories/pizzeria-05.mp3"
+      },
+      {
+        "text": "«Yo quiero una pizza con jamón», dice la hija.",
+        "file": "stories/pizzeria-06.mp3"
+      },
+      {
+        "text": "El hijo pide una pizza pequeña solo con queso.",
+        "file": "stories/pizzeria-07.mp3"
+      },
+      {
+        "text": "Mientras esperan, el camarero trae pan y agua para todos.",
+        "file": "stories/pizzeria-08.mp3"
+      },
+      {
+        "text": "La pizza llega muy caliente y huele muy bien.",
+        "file": "stories/pizzeria-09.mp3"
+      },
+      {
+        "text": "«Esta pizza está deliciosa», dice la madre.",
+        "file": "stories/pizzeria-10.mp3"
+      },
+      {
+        "text": "Todos comen con las manos y ríen mucho.",
+        "file": "stories/pizzeria-11.mp3"
+      },
+      {
+        "text": "Al final, el padre pide la cuenta y paga con tarjeta.",
+        "file": "stories/pizzeria-12.mp3"
+      },
+      {
+        "text": "«La pizzería es nuestro lugar favorito», dice la hija.",
+        "file": "stories/pizzeria-13.mp3"
+      }
+    ],
+    "toyshop": [
+      {
+        "text": "El sábado por la mañana, Luis va a la juguetería con su madre.",
+        "file": "stories/toyshop-01.mp3"
+      },
+      {
+        "text": "La tienda está llena de juguetes de colores.",
+        "file": "stories/toyshop-02.mp3"
+      },
+      {
+        "text": "Luis mira un tren rojo en el escaparate.",
+        "file": "stories/toyshop-03.mp3"
+      },
+      {
+        "text": "«Mamá, ¿me compras este tren?», pregunta Luis.",
+        "file": "stories/toyshop-04.mp3"
+      },
+      {
+        "text": "«Primero mira los precios», dice su madre.",
+        "file": "stories/toyshop-05.mp3"
+      },
+      {
+        "text": "Luis mira una pelota azul y un oso de peluche.",
+        "file": "stories/toyshop-06.mp3"
+      },
+      {
+        "text": "«El oso es muy suave», dice Luis.",
+        "file": "stories/toyshop-07.mp3"
+      },
+      {
+        "text": "Su madre mira el precio del tren y sonríe.",
+        "file": "stories/toyshop-08.mp3"
+      },
+      {
+        "text": "«Hoy es tu cumpleaños, te compro el tren», dice su madre.",
+        "file": "stories/toyshop-09.mp3"
+      },
+      {
+        "text": "Luis paga en la caja con las monedas de su abuela.",
+        "file": "stories/toyshop-10.mp3"
+      },
+      {
+        "text": "«Gracias, mamá», dice Luis muy contento.",
+        "file": "stories/toyshop-11.mp3"
+      },
+      {
+        "text": "En casa, Luis juega con el tren todo el día.",
+        "file": "stories/toyshop-12.mp3"
+      },
+      {
+        "text": "«Mi tren rojo es el mejor juguete», dice Luis.",
+        "file": "stories/toyshop-13.mp3"
+      }
+    ],
+    "petshop": [
+      {
+        "text": "El domingo, Ana va a la tienda de mascotas con su padre.",
+        "file": "stories/petshop-01.mp3"
+      },
+      {
+        "text": "La tienda tiene perros, gatos, pájaros y peces.",
+        "file": "stories/petshop-02.mp3"
+      },
+      {
+        "text": "Ana mira un cachorro blanco en una jaula.",
+        "file": "stories/petshop-03.mp3"
+      },
+      {
+        "text": "«Papá, ¿podemos tener un perro?», pregunta Ana.",
+        "file": "stories/petshop-04.mp3"
+      },
+      {
+        "text": "«Un perro necesita mucho tiempo», dice su padre.",
+        "file": "stories/petshop-05.mp3"
+      },
+      {
+        "text": "Ana mira los peces de colores en el acuario.",
+        "file": "stories/petshop-06.mp3"
+      },
+      {
+        "text": "«Los peces son fáciles de cuidar», dice Ana.",
+        "file": "stories/petshop-07.mp3"
+      },
+      {
+        "text": "Su padre compra comida para el gato de casa.",
+        "file": "stories/petshop-08.mp3"
+      },
+      {
+        "text": "«El gato come mucho», dice Ana y ríe.",
+        "file": "stories/petshop-09.mp3"
+      },
+      {
+        "text": "Ana mira un hámster pequeño que corre en su rueda.",
+        "file": "stories/petshop-10.mp3"
+      },
+      {
+        "text": "«El hámster es muy gracioso», dice Ana.",
+        "file": "stories/petshop-11.mp3"
+      },
+      {
+        "text": "Al final, Ana compra un juguete nuevo para su gato.",
+        "file": "stories/petshop-12.mp3"
+      },
+      {
+        "text": "«El gato va a estar muy contento», dice Ana.",
+        "file": "stories/petshop-13.mp3"
+      },
+      {
+        "text": "A las cinco, Ana y su padre vuelven a casa.",
+        "file": "stories/petshop-14.mp3"
+      },
+      {
+        "text": "«Un día vamos a tener un perro», dice su padre.",
+        "file": "stories/petshop-15.mp3"
+      }
+    ],
+    "newsstand": [
+      {
+        "text": "Cada mañana, Carlos pasa por el quiosco de la esquina.",
+        "file": "stories/newsstand-01.mp3"
+      },
+      {
+        "text": "El quiosco vende periódicos, revistas y libros.",
+        "file": "stories/newsstand-02.mp3"
+      },
+      {
+        "text": "Carlos compra el periódico y un café.",
+        "file": "stories/newsstand-03.mp3"
+      },
+      {
+        "text": "«¿Hay alguna revista de deportes?», pregunta Carlos.",
+        "file": "stories/newsstand-04.mp3"
+      },
+      {
+        "text": "«Sí, tenemos una revista nueva de fútbol», dice el vendedor.",
+        "file": "stories/newsstand-05.mp3"
+      },
+      {
+        "text": "Carlos mira la revista y lee el titular.",
+        "file": "stories/newsstand-06.mp3"
+      },
+      {
+        "text": "«Mi equipo ganó ayer», dice Carlos contento.",
+        "file": "stories/newsstand-07.mp3"
+      },
+      {
+        "text": "El vendedor vende también billetes de lotería y chicles.",
+        "file": "stories/newsstand-08.mp3"
+      },
+      {
+        "text": "«¿Quieres un billete para hoy?», pregunta el vendedor.",
+        "file": "stories/newsstand-09.mp3"
+      },
+      {
+        "text": "«No, gracias, solo el periódico», dice Carlos.",
+        "file": "stories/newsstand-10.mp3"
+      },
+      {
+        "text": "Carlos paga dos euros y guarda el periódico en su bolsa.",
+        "file": "stories/newsstand-11.mp3"
+      },
+      {
+        "text": "«El quiosco abre a las siete», dice el vendedor.",
+        "file": "stories/newsstand-12.mp3"
+      },
+      {
+        "text": "Carlos camina al trabajo y lee el periódico en el tren.",
+        "file": "stories/newsstand-13.mp3"
+      },
+      {
+        "text": "«Las noticias de hoy son muy interesantes», dice Carlos.",
+        "file": "stories/newsstand-14.mp3"
+      }
+    ],
+    "greengrocer": [
+      {
+        "text": "El lunes por la mañana, Marta va a la frutería del mercado.",
+        "file": "stories/greengrocer-01.mp3"
+      },
+      {
+        "text": "La frutería tiene manzanas, naranjas, plátanos y uvas.",
+        "file": "stories/greengrocer-02.mp3"
+      },
+      {
+        "text": "«Buenos días, ¿qué frutas tienes hoy?», pregunta Marta.",
+        "file": "stories/greengrocer-03.mp3"
+      },
+      {
+        "text": "«Las manzanas están muy dulces hoy», dice la vendedora.",
+        "file": "stories/greengrocer-04.mp3"
+      },
+      {
+        "text": "Marta compra un kilo de manzanas y medio kilo de uvas.",
+        "file": "stories/greengrocer-05.mp3"
+      },
+      {
+        "text": "«Las uvas son mis favoritas», dice Marta.",
+        "file": "stories/greengrocer-06.mp3"
+      },
+      {
+        "text": "La vendedora pesa la fruta en la balanza.",
+        "file": "stories/greengrocer-07.mp3"
+      },
+      {
+        "text": "«Son tres euros en total», dice la vendedora.",
+        "file": "stories/greengrocer-08.mp3"
+      },
+      {
+        "text": "Marta paga con una moneda de cinco euros.",
+        "file": "stories/greengrocer-09.mp3"
+      },
+      {
+        "text": "«Toma, tu cambio son dos euros», dice la vendedora.",
+        "file": "stories/greengrocer-10.mp3"
+      },
+      {
+        "text": "Marta guarda la fruta en su cesta y sonríe.",
+        "file": "stories/greengrocer-11.mp3"
+      },
+      {
+        "text": "«Las naranjas huelen muy bien», dice Marta.",
+        "file": "stories/greengrocer-12.mp3"
+      },
+      {
+        "text": "En casa, Marta prepara una ensalada de frutas.",
+        "file": "stories/greengrocer-13.mp3"
+      },
+      {
+        "text": "«La fruta fresca es la mejor», dice Marta.",
+        "file": "stories/greengrocer-14.mp3"
+      }
+    ],
+    "shoeshop": [
+      {
+        "text": "El martes, Ana va a la zapatería porque necesita zapatos nuevos.",
+        "file": "stories/shoeshop-01.mp3"
+      },
+      {
+        "text": "La zapatería tiene zapatos de todos los colores.",
+        "file": "stories/shoeshop-02.mp3"
+      },
+      {
+        "text": "Ana mira unos zapatos negros muy bonitos.",
+        "file": "stories/shoeshop-03.mp3"
+      },
+      {
+        "text": "«¿Tienes estos zapatos en mi número?», pregunta Ana.",
+        "file": "stories/shoeshop-04.mp3"
+      },
+      {
+        "text": "«Sí, tenemos el número treinta y ocho», dice el vendedor.",
+        "file": "stories/shoeshop-05.mp3"
+      },
+      {
+        "text": "Ana se prueba los zapatos y camina por la tienda.",
+        "file": "stories/shoeshop-06.mp3"
+      },
+      {
+        "text": "«Me quedan muy bien», dice Ana.",
+        "file": "stories/shoeshop-07.mp3"
+      },
+      {
+        "text": "El vendedor trae también unos zapatos marrones.",
+        "file": "stories/shoeshop-08.mp3"
+      },
+      {
+        "text": "«Estos son más baratos», dice el vendedor.",
+        "file": "stories/shoeshop-09.mp3"
+      },
+      {
+        "text": "Ana mira el precio y piensa un momento.",
+        "file": "stories/shoeshop-10.mp3"
+      },
+      {
+        "text": "«Me llevo los negros», dice Ana al final.",
+        "file": "stories/shoeshop-11.mp3"
+      },
+      {
+        "text": "Ana paga en la caja y guarda los zapatos en una caja.",
+        "file": "stories/shoeshop-12.mp3"
+      },
+      {
+        "text": "«Gracias, vuelve pronto», dice el vendedor.",
+        "file": "stories/shoeshop-13.mp3"
+      },
+      {
+        "text": "En casa, Ana pone los zapatos nuevos y sonríe.",
+        "file": "stories/shoeshop-14.mp3"
+      },
+      {
+        "text": "«Mis zapatos nuevos son perfectos», dice Ana.",
+        "file": "stories/shoeshop-15.mp3"
+      }
+    ],
+    "icecream": [
+      {
+        "text": "El miércoles, la familia va a la heladería de la plaza.",
+        "file": "stories/icecream-01.mp3"
+      },
+      {
+        "text": "La heladería tiene muchos sabores: chocolate, vainilla y fresa.",
+        "file": "stories/icecream-02.mp3"
+      },
+      {
+        "text": "El hijo quiere un helado de chocolate.",
+        "file": "stories/icecream-03.mp3"
+      },
+      {
+        "text": "«Yo quiero fresa y vainilla», dice la hija.",
+        "file": "stories/icecream-04.mp3"
+      },
+      {
+        "text": "La madre pide un helado de limón.",
+        "file": "stories/icecream-05.mp3"
+      },
+      {
+        "text": "«El helado de limón es muy refrescante», dice la madre.",
+        "file": "stories/icecream-06.mp3"
+      },
+      {
+        "text": "El heladero sirve los helados en cucuruchos.",
+        "file": "stories/icecream-07.mp3"
+      },
+      {
+        "text": "«¿Quieren nata con el helado?», pregunta el heladero.",
+        "file": "stories/icecream-08.mp3"
+      },
+      {
+        "text": "«Sí, por favor, con nata», dice el padre.",
+        "file": "stories/icecream-09.mp3"
+      },
+      {
+        "text": "Todos prueban los helados y ríen.",
+        "file": "stories/icecream-10.mp3"
+      },
+      {
+        "text": "«Mi helado es el mejor», dice el hijo.",
+        "file": "stories/icecream-11.mp3"
+      },
+      {
+        "text": "El padre paga y da las gracias al heladero.",
+        "file": "stories/icecream-12.mp3"
+      },
+      {
+        "text": "«Volvemos mañana», dice la madre.",
+        "file": "stories/icecream-13.mp3"
+      },
+      {
+        "text": "La familia camina a casa con los helados.",
+        "file": "stories/icecream-14.mp3"
+      },
+      {
+        "text": "«La heladería es el mejor lugar en verano», dice la hija.",
+        "file": "stories/icecream-15.mp3"
+      }
+    ],
+    "papeleria": [
+      {
+        "text": "El jueves, Luis va a la papelería para comprar material escolar.",
+        "file": "stories/papeleria-01.mp3"
+      },
+      {
+        "text": "La papelería vende cuadernos, lápices, bolígrafos y reglas.",
+        "file": "stories/papeleria-02.mp3"
+      },
+      {
+        "text": "Luis necesita un cuaderno nuevo para la escuela.",
+        "file": "stories/papeleria-03.mp3"
+      },
+      {
+        "text": "«¿Tienes cuadernos con rayas?», pregunta Luis.",
+        "file": "stories/papeleria-04.mp3"
+      },
+      {
+        "text": "«Sí, tenemos cuadernos de muchos colores», dice la vendedora.",
+        "file": "stories/papeleria-05.mp3"
+      },
+      {
+        "text": "Luis elige un cuaderno azul y dos lápices.",
+        "file": "stories/papeleria-06.mp3"
+      },
+      {
+        "text": "«El cuaderno azul es mi favorito», dice Luis.",
+        "file": "stories/papeleria-07.mp3"
+      },
+      {
+        "text": "La vendedora pone todo en una bolsa de papel.",
+        "file": "stories/papeleria-08.mp3"
+      },
+      {
+        "text": "«¿Necesitas algo más?», pregunta la vendedora.",
+        "file": "stories/papeleria-09.mp3"
+      },
+      {
+        "text": "«Sí, una regla y una goma», dice Luis.",
+        "file": "stories/papeleria-10.mp3"
+      },
+      {
+        "text": "Luis paga tres euros en la caja.",
+        "file": "stories/papeleria-11.mp3"
+      },
+      {
+        "text": "«Aquí tienes tu cambio», dice la vendedora.",
+        "file": "stories/papeleria-12.mp3"
+      },
+      {
+        "text": "Luis guarda todo en su mochila.",
+        "file": "stories/papeleria-13.mp3"
+      },
+      {
+        "text": "«Mañana empiezo la escuela con material nuevo», dice Luis.",
+        "file": "stories/papeleria-14.mp3"
+      },
+      {
+        "text": "En casa, Luis escribe su nombre en el cuaderno.",
+        "file": "stories/papeleria-15.mp3"
+      },
+      {
+        "text": "«Mi cuaderno nuevo es perfecto», dice Luis.",
+        "file": "stories/papeleria-16.mp3"
+      }
     ]
   },
   "words": {

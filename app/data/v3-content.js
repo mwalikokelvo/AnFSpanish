@@ -3068,6 +3068,279 @@ var ANF_V3 = {
         llevo: { inf: 'llevar', tense: 'present', person: 'yo', note: 'Regular -ar verb: llevo is the yo form — me la llevo means I take it.' },
         vuelve: { inf: 'volver', tense: 'present', person: 'ella', note: 'Volver is stem-changing: o changes to ue (vuelve).' }
       }
+    },
+    {
+      id: 'pizzeria', title: 'Una noche en la pizzería', level: 'Beginner', place: 'Pizzeria',
+      es: 'El viernes por la noche, la familia García va a la pizzería del barrio. El restaurante está lleno de familias y de música. El camarero trae la carta y pregunta: «¿Qué van a tomar?». El padre pide una pizza grande de tomate y queso. La madre pide una pizza de champiñones y aceitunas. «Yo quiero una pizza con jamón», dice la hija. El hijo pide una pizza pequeña solo con queso. Mientras esperan, el camarero trae pan y agua para todos. La pizza llega muy caliente y huele muy bien. «Esta pizza está deliciosa», dice la madre. Todos comen con las manos y ríen mucho. Al final, el padre pide la cuenta y paga con tarjeta. «La pizzería es nuestro lugar favorito», dice la hija.',
+      en: 'On Friday night, the García family goes to the neighbourhood pizzeria. The restaurant is full of families and music. The waiter brings the menu and asks: “What are you going to have?” The father orders a large tomato and cheese pizza. The mother orders a mushroom and olive pizza. “I want a pizza with ham,” says the daughter. The son orders a small pizza with just cheese. While they wait, the waiter brings bread and water for everyone. The pizza arrives very hot and smells very good. “This pizza is delicious,” says the mother. Everyone eats with their hands and laughs a lot. At the end, the father asks for the bill and pays by card. “The pizzeria is our favourite place,” says the daughter.',
+      sentences: [
+        { es: 'El viernes por la noche, la familia García va a la pizzería del barrio.', en: 'On Friday night, the García family goes to the neighbourhood pizzeria.' },
+        { es: 'El padre pide una pizza grande de tomate y queso.', en: 'The father orders a large tomato and cheese pizza.' },
+        { es: 'La pizza llega muy caliente y huele muy bien.', en: 'The pizza arrives very hot and smells very good.' },
+        { es: '«La pizzería es nuestro lugar favorito», dice la hija.', en: '“The pizzeria is our favourite place,” says the daughter.' }
+      ],
+      cloze: [
+        { s: 'El padre ___ una pizza grande de tomate y queso.', a: 'pide', note: 'Pedir is stem-changing: e changes to i (pide).', tense: 'present' },
+        { s: 'El camarero ___ la carta y pregunta: «¿Qué van a tomar?».', a: 'trae', note: 'Traer is irregular: traigo, traes, trae.', tense: 'present' },
+        { s: 'La pizza ___ muy caliente y huele muy bien.', a: 'llega', note: 'Llegar is regular: llega is the ella form.', tense: 'present' },
+        { s: 'Todos ___ con las manos y ríen mucho.', a: 'comen', note: 'Comer is regular: comen is the ellos form.', tense: 'present' }
+      ],
+      verbs: {
+        va: { inf: 'ir', tense: 'present', person: 'ella', note: 'Ir is irregular: voy, vas, va.' },
+        esta: { inf: 'estar', tense: 'present', person: 'él', note: 'Estar is irregular: estoy, estás, está.' },
+        trae: { inf: 'traer', tense: 'present', person: 'él', note: 'Traer is irregular: traigo, traes, trae.' },
+        pregunta: { inf: 'preguntar', tense: 'present', person: 'él', note: 'Regular -ar verb: pregunta is the él form.' },
+        van: { inf: 'ir', tense: 'present', person: 'ellos', note: 'Ir is irregular: van is the ellos form.' },
+        pide: { inf: 'pedir', tense: 'present', person: 'él', note: 'Pedir is stem-changing: e changes to i (pide).' },
+        quiero: { inf: 'querer', tense: 'present', person: 'yo', note: 'Querer is stem-changing: e changes to ie (quiero).' },
+        dice: { inf: 'decir', tense: 'present', person: 'ella', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
+        esperan: { inf: 'esperar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: esperan is the ellos form.' },
+        llega: { inf: 'llegar', tense: 'present', person: 'ella', note: 'Regular -ar verb: llega is the ella form.' },
+        huele: { inf: 'oler', tense: 'present', person: 'ella', note: 'Oler is irregular: huelo, hueles, huele.' },
+        comen: { inf: 'comer', tense: 'present', person: 'ellos', note: 'Regular -er verb: comen is the ellos form.' },
+        rien: { inf: 'reír', tense: 'present', person: 'ellos', note: 'Reír is stem-changing: e changes to í (ríen).' },
+        paga: { inf: 'pagar', tense: 'present', person: 'él', note: 'Regular -ar verb: paga is the él form.' },
+        es: { inf: 'ser', tense: 'present', person: 'él', note: 'Ser: es is the él form.' }
+      }
+    },
+    {
+      id: 'toyshop', title: 'En la juguetería', level: 'Beginner', place: 'Toy shop',
+      es: 'El sábado por la mañana, Luis va a la juguetería con su madre. La tienda está llena de juguetes de colores. Luis mira un tren rojo en el escaparate. «Mamá, ¿me compras este tren?», pregunta Luis. «Primero mira los precios», dice su madre. Luis mira una pelota azul y un oso de peluche. «El oso es muy suave», dice Luis. Su madre mira el precio del tren y sonríe. «Hoy es tu cumpleaños, te compro el tren», dice su madre. Luis paga en la caja con las monedas de su abuela. «Gracias, mamá», dice Luis muy contento. En casa, Luis juega con el tren todo el día. «Mi tren rojo es el mejor juguete», dice Luis.',
+      en: 'On Saturday morning, Luis goes to the toy shop with his mother. The shop is full of colourful toys. Luis looks at a red train in the window. “Mum, will you buy me this train?” asks Luis. “First look at the prices,” says his mother. Luis looks at a blue ball and a teddy bear. “The bear is very soft,” says Luis. His mother looks at the price of the train and smiles. “Today is your birthday, I will buy you the train,” says his mother. Luis pays at the till with the coins from his grandmother. “Thank you, Mum,” says Luis, very happy. At home, Luis plays with the train all day. “My red train is the best toy,” says Luis.',
+      sentences: [
+        { es: 'El sábado por la mañana, Luis va a la juguetería con su madre.', en: 'On Saturday morning, Luis goes to the toy shop with his mother.' },
+        { es: 'Luis mira un tren rojo en el escaparate.', en: 'Luis looks at a red train in the window.' },
+        { es: 'Luis paga en la caja con las monedas de su abuela.', en: 'Luis pays at the till with the coins from his grandmother.' },
+        { es: 'En casa, Luis juega con el tren todo el día.', en: 'At home, Luis plays with the train all day.' }
+      ],
+      cloze: [
+        { s: 'Luis ___ un tren rojo en el escaparate.', a: 'mira', note: 'Mirar is regular: mira is the él form.', tense: 'present' },
+        { s: '«Mamá, ¿me ___ este tren?», pregunta Luis.', a: 'compras', note: 'Comprar is regular: compras is the tú form.', tense: 'present' },
+        { s: '«Hoy es tu cumpleaños, te ___ el tren», dice su madre.', a: 'compro', note: 'Comprar is regular: compro is the yo form.', tense: 'present' },
+        { s: 'En casa, Luis ___ con el tren todo el día.', a: 'juega', note: 'Jugar is stem-changing: u changes to ue (juega).', tense: 'present' }
+      ],
+      verbs: {
+        va: { inf: 'ir', tense: 'present', person: 'él', note: 'Ir is irregular: voy, vas, va.' },
+        esta: { inf: 'estar', tense: 'present', person: 'ella', note: 'Estar is irregular: estoy, estás, está.' },
+        mira: { inf: 'mirar', tense: 'present', person: 'él', note: 'Regular -ar verb: mira is the él form.' },
+        compras: { inf: 'comprar', tense: 'present', person: 'tú', note: 'Regular -ar verb: compras is the tú form.' },
+        pregunta: { inf: 'preguntar', tense: 'present', person: 'él', note: 'Regular -ar verb: pregunta is the él form.' },
+        dice: { inf: 'decir', tense: 'present', person: 'él', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
+        sonrie: { inf: 'sonreír', tense: 'present', person: 'ella', note: 'Sonreír is stem-changing: e changes to í (sonríe).' },
+        compro: { inf: 'comprar', tense: 'present', person: 'yo', note: 'Regular -ar verb: compro is the yo form.' },
+        paga: { inf: 'pagar', tense: 'present', person: 'él', note: 'Regular -ar verb: paga is the él form.' },
+        juega: { inf: 'jugar', tense: 'present', person: 'él', note: 'Jugar is stem-changing: u changes to ue (juega).' },
+        es: { inf: 'ser', tense: 'present', person: 'él', note: 'Ser: es is the él form.' }
+      }
+    },
+    {
+      id: 'petshop', title: 'En la tienda de mascotas', level: 'Beginner', place: 'Pet shop',
+      es: 'El domingo, Ana va a la tienda de mascotas con su padre. La tienda tiene perros, gatos, pájaros y peces. Ana mira un cachorro blanco en una jaula. «Papá, ¿podemos tener un perro?», pregunta Ana. «Un perro necesita mucho tiempo», dice su padre. Ana mira los peces de colores en el acuario. «Los peces son fáciles de cuidar», dice Ana. Su padre compra comida para el gato de casa. «El gato come mucho», dice Ana y ríe. Ana mira un hámster pequeño que corre en su rueda. «El hámster es muy gracioso», dice Ana. Al final, Ana compra un juguete nuevo para su gato. «El gato va a estar muy contento», dice Ana. A las cinco, Ana y su padre vuelven a casa. «Un día vamos a tener un perro», dice su padre.',
+      en: 'On Sunday, Ana goes to the pet shop with her father. The shop has dogs, cats, birds and fish. Ana looks at a white puppy in a cage. “Dad, can we have a dog?” asks Ana. “A dog needs a lot of time,” says her father. Ana looks at the colourful fish in the aquarium. “Fish are easy to look after,” says Ana. Her father buys food for the cat at home. “The cat eats a lot,” says Ana and laughs. Ana looks at a small hamster running in its wheel. “The hamster is very funny,” says Ana. In the end, Ana buys a new toy for her cat. “The cat is going to be very happy,” says Ana. At five, Ana and her father go home. “One day we are going to have a dog,” says her father.',
+      sentences: [
+        { es: 'El domingo, Ana va a la tienda de mascotas con su padre.', en: 'On Sunday, Ana goes to the pet shop with her father.' },
+        { es: 'Ana mira un cachorro blanco en una jaula.', en: 'Ana looks at a white puppy in a cage.' },
+        { es: 'Su padre compra comida para el gato de casa.', en: 'Her father buys food for the cat at home.' },
+        { es: 'A las cinco, Ana y su padre vuelven a casa.', en: 'At five, Ana and her father go home.' }
+      ],
+      cloze: [
+        { s: 'La tienda ___ perros, gatos, pájaros y peces.', a: 'tiene', note: 'Tener is irregular: tengo, tienes, tiene.', tense: 'present' },
+        { s: '«Papá, ¿___ tener un perro?», pregunta Ana.', a: 'podemos', note: 'Poder is stem-changing: o changes to ue, except in nosotros (podemos).', tense: 'present' },
+        { s: '«Los peces ___ fáciles de cuidar», dice Ana.', a: 'son', note: 'Ser is irregular: soy, eres, es, son.', tense: 'present' },
+        { s: 'Ana mira un hámster pequeño que ___ en su rueda.', a: 'corre', note: 'Correr is regular: corre is the él form.', tense: 'present' }
+      ],
+      verbs: {
+        va: { inf: 'ir', tense: 'present', person: 'ella', note: 'Ir is irregular: voy, vas, va.' },
+        tiene: { inf: 'tener', tense: 'present', person: 'ella', note: 'Tener is irregular: tengo, tienes, tiene.' },
+        mira: { inf: 'mirar', tense: 'present', person: 'ella', note: 'Regular -ar verb: mira is the ella form.' },
+        pregunta: { inf: 'preguntar', tense: 'present', person: 'ella', note: 'Regular -ar verb: pregunta is the ella form.' },
+        podemos: { inf: 'poder', tense: 'present', person: 'nosotros', note: 'Poder is stem-changing: o changes to ue, except in nosotros (podemos).' },
+        necesita: { inf: 'necesitar', tense: 'present', person: 'él', note: 'Regular -ar verb: necesita is the él form.' },
+        dice: { inf: 'decir', tense: 'present', person: 'él', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
+        son: { inf: 'ser', tense: 'present', person: 'ellos', note: 'Ser is irregular: soy, eres, es, son.' },
+        compra: { inf: 'comprar', tense: 'present', person: 'él', note: 'Regular -ar verb: compra is the él form.' },
+        come: { inf: 'comer', tense: 'present', person: 'él', note: 'Regular -er verb: come is the él form.' },
+        rie: { inf: 'reír', tense: 'present', person: 'ella', note: 'Reír is stem-changing: e changes to í (ríe).' },
+        corre: { inf: 'correr', tense: 'present', person: 'él', note: 'Regular -er verb: corre is the él form.' },
+        es: { inf: 'ser', tense: 'present', person: 'él', note: 'Ser: es is the él form.' },
+        vuelven: { inf: 'volver', tense: 'present', person: 'ellos', note: 'Volver is stem-changing: o changes to ue (vuelven).' },
+        vamos: { inf: 'ir', tense: 'present', person: 'nosotros', note: 'Ir is irregular: vamos is the nosotros form.' }
+      }
+    },
+    {
+      id: 'newsstand', title: 'En el quiosco', level: 'Beginner', place: 'Newsstand',
+      es: 'Cada mañana, Carlos pasa por el quiosco de la esquina. El quiosco vende periódicos, revistas y libros. Carlos compra el periódico y un café. «¿Hay alguna revista de deportes?», pregunta Carlos. «Sí, tenemos una revista nueva de fútbol», dice el vendedor. Carlos mira la revista y lee el titular. «Mi equipo ganó ayer», dice Carlos contento. El vendedor vende también billetes de lotería y chicles. «¿Quieres un billete para hoy?», pregunta el vendedor. «No, gracias, solo el periódico», dice Carlos. Carlos paga dos euros y guarda el periódico en su bolsa. «El quiosco abre a las siete», dice el vendedor. Carlos camina al trabajo y lee el periódico en el tren. «Las noticias de hoy son muy interesantes», dice Carlos.',
+      en: 'Every morning, Carlos passes the newsstand on the corner. The newsstand sells newspapers, magazines and books. Carlos buys the newspaper and a coffee. “Is there a sports magazine?” asks Carlos. “Yes, we have a new football magazine,” says the seller. Carlos looks at the magazine and reads the headline. “My team won yesterday,” says Carlos happily. The seller also sells lottery tickets and chewing gum. “Do you want a ticket for today?” asks the seller. “No, thank you, just the newspaper,” says Carlos. Carlos pays two euros and puts the newspaper in his bag. “The newsstand opens at seven,” says the seller. Carlos walks to work and reads the newspaper on the train. “The news today is very interesting,” says Carlos.',
+      sentences: [
+        { es: 'Cada mañana, Carlos pasa por el quiosco de la esquina.', en: 'Every morning, Carlos passes the newsstand on the corner.' },
+        { es: 'Carlos compra el periódico y un café.', en: 'Carlos buys the newspaper and a coffee.' },
+        { es: 'Carlos paga dos euros y guarda el periódico en su bolsa.', en: 'Carlos pays two euros and puts the newspaper in his bag.' },
+        { es: 'Carlos camina al trabajo y lee el periódico en el tren.', en: 'Carlos walks to work and reads the newspaper on the train.' }
+      ],
+      cloze: [
+        { s: 'El quiosco ___ periódicos, revistas y libros.', a: 'vende', note: 'Vender is regular: vende is the él form.', tense: 'present' },
+        { s: '«Sí, ___ una revista nueva de fútbol», dice el vendedor.', a: 'tenemos', note: 'Tener is irregular: tengo, tienes, tiene, tenemos.', tense: 'present' },
+        { s: 'Carlos mira la revista y ___ el titular.', a: 'lee', note: 'Leer is regular: lee is the él form.', tense: 'present' },
+        { s: '«El quiosco ___ a las siete», dice el vendedor.', a: 'abre', note: 'Abrir is regular: abre is the él form.', tense: 'present' }
+      ],
+      verbs: {
+        pasa: { inf: 'pasar', tense: 'present', person: 'él', note: 'Regular -ar verb: pasa is the él form.' },
+        vende: { inf: 'vender', tense: 'present', person: 'él', note: 'Regular -er verb: vende is the él form.' },
+        compra: { inf: 'comprar', tense: 'present', person: 'él', note: 'Regular -ar verb: compra is the él form.' },
+        pregunta: { inf: 'preguntar', tense: 'present', person: 'él', note: 'Regular -ar verb: pregunta is the él form.' },
+        tenemos: { inf: 'tener', tense: 'present', person: 'nosotros', note: 'Tener is irregular: tengo, tienes, tiene, tenemos.' },
+        dice: { inf: 'decir', tense: 'present', person: 'él', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
+        mira: { inf: 'mirar', tense: 'present', person: 'él', note: 'Regular -ar verb: mira is the él form.' },
+        lee: { inf: 'leer', tense: 'present', person: 'él', note: 'Regular -er verb: lee is the él form.' },
+        gano: { inf: 'ganar', tense: 'present', person: 'él', note: 'Regular -ar verb: gano is the yo form — ganó here is the preterite (mi equipo ganó ayer).', tense: 'preterite' },
+        quieres: { inf: 'querer', tense: 'present', person: 'tú', note: 'Querer is stem-changing: e changes to ie (quieres).' },
+        paga: { inf: 'pagar', tense: 'present', person: 'él', note: 'Regular -ar verb: paga is the él form.' },
+        guarda: { inf: 'guardar', tense: 'present', person: 'él', note: 'Regular -ar verb: guarda is the él form.' },
+        abre: { inf: 'abrir', tense: 'present', person: 'él', note: 'Regular -ir verb: abre is the él form.' },
+        camina: { inf: 'caminar', tense: 'present', person: 'él', note: 'Regular -ar verb: camina is the él form.' },
+        son: { inf: 'ser', tense: 'present', person: 'ellas', note: 'Ser is irregular: soy, eres, es, son.' }
+      }
+    },
+    {
+      id: 'greengrocer', title: 'En la frutería', level: 'Beginner', place: 'Greengrocer',
+      es: 'El lunes por la mañana, Marta va a la frutería del mercado. La frutería tiene manzanas, naranjas, plátanos y uvas. «Buenos días, ¿qué frutas tienes hoy?», pregunta Marta. «Las manzanas están muy dulces hoy», dice la vendedora. Marta compra un kilo de manzanas y medio kilo de uvas. «Las uvas son mis favoritas», dice Marta. La vendedora pesa la fruta en la balanza. «Son tres euros en total», dice la vendedora. Marta paga con una moneda de cinco euros. «Toma, tu cambio son dos euros», dice la vendedora. Marta guarda la fruta en su cesta y sonríe. «Las naranjas huelen muy bien», dice Marta. En casa, Marta prepara una ensalada de frutas. «La fruta fresca es la mejor», dice Marta.',
+      en: 'On Monday morning, Marta goes to the greengrocer at the market. The greengrocer has apples, oranges, bananas and grapes. “Good morning, what fruit do you have today?” asks Marta. “The apples are very sweet today,” says the seller. Marta buys a kilo of apples and half a kilo of grapes. “Grapes are my favourites,” says Marta. The seller weighs the fruit on the scales. “That is three euros in total,” says the seller. Marta pays with a five-euro coin. “Here, your change is two euros,” says the seller. Marta puts the fruit in her basket and smiles. “The oranges smell very good,” says Marta. At home, Marta makes a fruit salad. “Fresh fruit is the best,” says Marta.',
+      sentences: [
+        { es: 'El lunes por la mañana, Marta va a la frutería del mercado.', en: 'On Monday morning, Marta goes to the greengrocer at the market.' },
+        { es: 'Marta compra un kilo de manzanas y medio kilo de uvas.', en: 'Marta buys a kilo of apples and half a kilo of grapes.' },
+        { es: 'Marta guarda la fruta en su cesta y sonríe.', en: 'Marta puts the fruit in her basket and smiles.' },
+        { es: 'En casa, Marta prepara una ensalada de frutas.', en: 'At home, Marta makes a fruit salad.' }
+      ],
+      cloze: [
+        { s: 'La frutería ___ manzanas, naranjas, plátanos y uvas.', a: 'tiene', note: 'Tener is irregular: tengo, tienes, tiene.', tense: 'present' },
+        { s: '«Las manzanas ___ muy dulces hoy», dice la vendedora.', a: 'están', note: 'Estar is irregular: estoy, estás, está, están.', tense: 'present' },
+        { s: 'La vendedora ___ la fruta en la balanza.', a: 'pesa', note: 'Pesar is regular: pesa is the ella form.', tense: 'present' },
+        { s: '«Las naranjas ___ muy bien», dice Marta.', a: 'huelen', note: 'Oler is irregular: huelo, hueles, huele, huelen.', tense: 'present' }
+      ],
+      verbs: {
+        va: { inf: 'ir', tense: 'present', person: 'ella', note: 'Ir is irregular: voy, vas, va.' },
+        tiene: { inf: 'tener', tense: 'present', person: 'ella', note: 'Tener is irregular: tengo, tienes, tiene.' },
+        pregunta: { inf: 'preguntar', tense: 'present', person: 'ella', note: 'Regular -ar verb: pregunta is the ella form.' },
+        tienes: { inf: 'tener', tense: 'present', person: 'tú', note: 'Tener is irregular: tengo, tienes, tiene.' },
+        estan: { inf: 'estar', tense: 'present', person: 'ellas', note: 'Estar is irregular: estoy, estás, está, están.' },
+        dice: { inf: 'decir', tense: 'present', person: 'ella', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
+        compra: { inf: 'comprar', tense: 'present', person: 'ella', note: 'Regular -ar verb: compra is the ella form.' },
+        son: { inf: 'ser', tense: 'present', person: 'ellas', note: 'Ser is irregular: soy, eres, es, son.' },
+        pesa: { inf: 'pesar', tense: 'present', person: 'ella', note: 'Regular -ar verb: pesa is the ella form.' },
+        paga: { inf: 'pagar', tense: 'present', person: 'ella', note: 'Regular -ar verb: paga is the ella form.' },
+        guarda: { inf: 'guardar', tense: 'present', person: 'ella', note: 'Regular -ar verb: guarda is the ella form.' },
+        sonrie: { inf: 'sonreír', tense: 'present', person: 'ella', note: 'Sonreír is stem-changing: e changes to í (sonríe).' },
+        huelen: { inf: 'oler', tense: 'present', person: 'ellas', note: 'Oler is irregular: huelo, hueles, huele, huelen.' },
+        prepara: { inf: 'preparar', tense: 'present', person: 'ella', note: 'Regular -ar verb: prepara is the ella form.' },
+        es: { inf: 'ser', tense: 'present', person: 'ella', note: 'Ser: es is the ella form.' }
+      }
+    },
+    {
+      id: 'shoeshop', title: 'En la zapatería', level: 'Beginner', place: 'Shoe shop',
+      es: 'El martes, Ana va a la zapatería porque necesita zapatos nuevos. La zapatería tiene zapatos de todos los colores. Ana mira unos zapatos negros muy bonitos. «¿Tienes estos zapatos en mi número?», pregunta Ana. «Sí, tenemos el número treinta y ocho», dice el vendedor. Ana se prueba los zapatos y camina por la tienda. «Me quedan muy bien», dice Ana. El vendedor trae también unos zapatos marrones. «Estos son más baratos», dice el vendedor. Ana mira el precio y piensa un momento. «Me llevo los negros», dice Ana al final. Ana paga en la caja y guarda los zapatos en una caja. «Gracias, vuelve pronto», dice el vendedor. En casa, Ana pone los zapatos nuevos y sonríe. «Mis zapatos nuevos son perfectos», dice Ana.',
+      en: 'On Tuesday, Ana goes to the shoe shop because she needs new shoes. The shoe shop has shoes in every colour. Ana looks at some very pretty black shoes. “Do you have these shoes in my size?” asks Ana. “Yes, we have size thirty-eight,” says the seller. Ana tries on the shoes and walks around the shop. “They fit me very well,” says Ana. The seller also brings some brown shoes. “These are cheaper,” says the seller. Ana looks at the price and thinks for a moment. “I will take the black ones,” says Ana in the end. Ana pays at the till and puts the shoes in a box. “Thank you, come back soon,” says the seller. At home, Ana puts on her new shoes and smiles. “My new shoes are perfect,” says Ana.',
+      sentences: [
+        { es: 'El martes, Ana va a la zapatería porque necesita zapatos nuevos.', en: 'On Tuesday, Ana goes to the shoe shop because she needs new shoes.' },
+        { es: 'Ana se prueba los zapatos y camina por la tienda.', en: 'Ana tries on the shoes and walks around the shop.' },
+        { es: 'Ana paga en la caja y guarda los zapatos en una caja.', en: 'Ana pays at the till and puts the shoes in a box.' },
+        { es: 'En casa, Ana pone los zapatos nuevos y sonríe.', en: 'At home, Ana puts on her new shoes and smiles.' }
+      ],
+      cloze: [
+        { s: 'La zapatería ___ zapatos de todos los colores.', a: 'tiene', note: 'Tener is irregular: tengo, tienes, tiene.', tense: 'present' },
+        { s: '«Me ___ muy bien», dice Ana.', a: 'quedan', note: 'Quedar is regular: quedan is the ellos form.', tense: 'present' },
+        { s: 'Ana mira el precio y ___ un momento.', a: 'piensa', note: 'Pensar is stem-changing: e changes to ie (piensa).', tense: 'present' },
+        { s: '«Me ___ los negros», dice Ana al final.', a: 'llevo', note: 'Llevar is regular: llevo is the yo form — me los llevo means I take them.', tense: 'present' }
+      ],
+      verbs: {
+        va: { inf: 'ir', tense: 'present', person: 'ella', note: 'Ir is irregular: voy, vas, va.' },
+        necesita: { inf: 'necesitar', tense: 'present', person: 'ella', note: 'Regular -ar verb: necesita is the ella form.' },
+        tiene: { inf: 'tener', tense: 'present', person: 'ella', note: 'Tener is irregular: tengo, tienes, tiene.' },
+        mira: { inf: 'mirar', tense: 'present', person: 'ella', note: 'Regular -ar verb: mira is the ella form.' },
+        tienes: { inf: 'tener', tense: 'present', person: 'tú', note: 'Tener is irregular: tengo, tienes, tiene.' },
+        pregunta: { inf: 'preguntar', tense: 'present', person: 'ella', note: 'Regular -ar verb: pregunta is the ella form.' },
+        tenemos: { inf: 'tener', tense: 'present', person: 'nosotros', note: 'Tener is irregular: tengo, tienes, tiene, tenemos.' },
+        dice: { inf: 'decir', tense: 'present', person: 'él', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
+        prueba: { inf: 'probar', tense: 'present', person: 'ella', note: 'Probar is stem-changing: o changes to ue (prueba).' },
+        camina: { inf: 'caminar', tense: 'present', person: 'ella', note: 'Regular -ar verb: camina is the ella form.' },
+        quedan: { inf: 'quedar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: quedan is the ellos form.' },
+        trae: { inf: 'traer', tense: 'present', person: 'él', note: 'Traer is irregular: traigo, traes, trae.' },
+        son: { inf: 'ser', tense: 'present', person: 'ellos', note: 'Ser is irregular: soy, eres, es, son.' },
+        piensa: { inf: 'pensar', tense: 'present', person: 'ella', note: 'Pensar is stem-changing: e changes to ie (piensa).' },
+        llevo: { inf: 'llevar', tense: 'present', person: 'yo', note: 'Regular -ar verb: llevo is the yo form — me los llevo means I take them.' },
+        paga: { inf: 'pagar', tense: 'present', person: 'ella', note: 'Regular -ar verb: paga is the ella form.' },
+        guarda: { inf: 'guardar', tense: 'present', person: 'ella', note: 'Regular -ar verb: guarda is the ella form.' },
+        pone: { inf: 'poner', tense: 'present', person: 'ella', note: 'Regular -ir verb: pone is the ella form.' },
+        sonrie: { inf: 'sonreír', tense: 'present', person: 'ella', note: 'Sonreír is stem-changing: e changes to í (sonríe).' }
+      }
+    },
+    {
+      id: 'icecream', title: 'En la heladería', level: 'Beginner', place: 'Ice cream shop',
+      es: 'El miércoles, la familia va a la heladería de la plaza. La heladería tiene muchos sabores: chocolate, vainilla y fresa. El hijo quiere un helado de chocolate. «Yo quiero fresa y vainilla», dice la hija. La madre pide un helado de limón. «El helado de limón es muy refrescante», dice la madre. El heladero sirve los helados en cucuruchos. «¿Quieren nata con el helado?», pregunta el heladero. «Sí, por favor, con nata», dice el padre. Todos prueban los helados y ríen. «Mi helado es el mejor», dice el hijo. El padre paga y da las gracias al heladero. «Volvemos mañana», dice la madre. La familia camina a casa con los helados. «La heladería es el mejor lugar en verano», dice la hija.',
+      en: 'On Wednesday, the family goes to the ice cream shop in the square. The ice cream shop has many flavours: chocolate, vanilla and strawberry. The son wants a chocolate ice cream. “I want strawberry and vanilla,” says the daughter. The mother orders a lemon ice cream. “Lemon ice cream is very refreshing,” says the mother. The ice cream man serves the ice creams in cones. “Do you want cream with your ice cream?” asks the ice cream man. “Yes, please, with cream,” says the father. Everyone tastes the ice creams and laughs. “My ice cream is the best,” says the son. The father pays and thanks the ice cream man. “We will come back tomorrow,” says the mother. The family walks home with the ice creams. “The ice cream shop is the best place in summer,” says the daughter.',
+      sentences: [
+        { es: 'El miércoles, la familia va a la heladería de la plaza.', en: 'On Wednesday, the family goes to the ice cream shop in the square.' },
+        { es: 'La madre pide un helado de limón.', en: 'The mother orders a lemon ice cream.' },
+        { es: 'El heladero sirve los helados en cucuruchos.', en: 'The ice cream man serves the ice creams in cones.' },
+        { es: 'La familia camina a casa con los helados.', en: 'The family walks home with the ice creams.' }
+      ],
+      cloze: [
+        { s: 'La heladería ___ muchos sabores: chocolate, vainilla y fresa.', a: 'tiene', note: 'Tener is irregular: tengo, tienes, tiene.', tense: 'present' },
+        { s: 'El hijo ___ un helado de chocolate.', a: 'quiere', note: 'Querer is stem-changing: e changes to ie (quiere).', tense: 'present' },
+        { s: 'El heladero ___ los helados en cucuruchos.', a: 'sirve', note: 'Servir is stem-changing: e changes to i (sirve).', tense: 'present' },
+        { s: 'Todos ___ los helados y ríen.', a: 'prueban', note: 'Probar is stem-changing: o changes to ue (prueban).', tense: 'present' }
+      ],
+      verbs: {
+        va: { inf: 'ir', tense: 'present', person: 'ella', note: 'Ir is irregular: voy, vas, va.' },
+        tiene: { inf: 'tener', tense: 'present', person: 'ella', note: 'Tener is irregular: tengo, tienes, tiene.' },
+        quiere: { inf: 'querer', tense: 'present', person: 'él', note: 'Querer is stem-changing: e changes to ie (quiere).' },
+        quiero: { inf: 'querer', tense: 'present', person: 'yo', note: 'Querer is stem-changing: e changes to ie (quiero).' },
+        dice: { inf: 'decir', tense: 'present', person: 'ella', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
+        pide: { inf: 'pedir', tense: 'present', person: 'ella', note: 'Pedir is stem-changing: e changes to i (pide).' },
+        es: { inf: 'ser', tense: 'present', person: 'él', note: 'Ser: es is the él form.' },
+        sirve: { inf: 'servir', tense: 'present', person: 'él', note: 'Servir is stem-changing: e changes to i (sirve).' },
+        pregunta: { inf: 'preguntar', tense: 'present', person: 'él', note: 'Regular -ar verb: pregunta is the él form.' },
+        quieren: { inf: 'querer', tense: 'present', person: 'ellos', note: 'Querer is stem-changing: e changes to ie (quieren).' },
+        prueban: { inf: 'probar', tense: 'present', person: 'ellos', note: 'Probar is stem-changing: o changes to ue (prueban).' },
+        rien: { inf: 'reír', tense: 'present', person: 'ellos', note: 'Reír is stem-changing: e changes to í (ríen).' },
+        paga: { inf: 'pagar', tense: 'present', person: 'él', note: 'Regular -ar verb: paga is the él form.' },
+        da: { inf: 'dar', tense: 'present', person: 'él', note: 'Dar is irregular: doy, das, da.' },
+        volvemos: { inf: 'volver', tense: 'present', person: 'nosotros', note: 'Volver is stem-changing: o changes to ue, except in nosotros (volvemos).' },
+        camina: { inf: 'caminar', tense: 'present', person: 'ella', note: 'Regular -ar verb: camina is the ella form.' }
+      }
+    },
+    {
+      id: 'papeleria', title: 'En la papelería', level: 'Beginner', place: 'Stationery shop',
+      es: 'El jueves, Luis va a la papelería para comprar material escolar. La papelería vende cuadernos, lápices, bolígrafos y reglas. Luis necesita un cuaderno nuevo para la escuela. «¿Tienes cuadernos con rayas?», pregunta Luis. «Sí, tenemos cuadernos de muchos colores», dice la vendedora. Luis elige un cuaderno azul y dos lápices. «El cuaderno azul es mi favorito», dice Luis. La vendedora pone todo en una bolsa de papel. «¿Necesitas algo más?», pregunta la vendedora. «Sí, una regla y una goma», dice Luis. Luis paga tres euros en la caja. «Aquí tienes tu cambio», dice la vendedora. Luis guarda todo en su mochila. «Mañana empiezo la escuela con material nuevo», dice Luis. En casa, Luis escribe su nombre en el cuaderno. «Mi cuaderno nuevo es perfecto», dice Luis.',
+      en: 'On Thursday, Luis goes to the stationery shop to buy school supplies. The stationery shop sells notebooks, pencils, pens and rulers. Luis needs a new notebook for school. “Do you have lined notebooks?” asks Luis. “Yes, we have notebooks in many colours,” says the seller. Luis chooses a blue notebook and two pencils. “The blue notebook is my favourite,” says Luis. The seller puts everything in a paper bag. “Do you need anything else?” asks the seller. “Yes, a ruler and an eraser,” says Luis. Luis pays three euros at the till. “Here is your change,” says the seller. Luis puts everything in his backpack. “Tomorrow I start school with new supplies,” says Luis. At home, Luis writes his name in the notebook. “My new notebook is perfect,” says Luis.',
+      sentences: [
+        { es: 'El jueves, Luis va a la papelería para comprar material escolar.', en: 'On Thursday, Luis goes to the stationery shop to buy school supplies.' },
+        { es: 'Luis elige un cuaderno azul y dos lápices.', en: 'Luis chooses a blue notebook and two pencils.' },
+        { es: 'Luis paga tres euros en la caja.', en: 'Luis pays three euros at the till.' },
+        { es: 'En casa, Luis escribe su nombre en el cuaderno.', en: 'At home, Luis writes his name in the notebook.' }
+      ],
+      cloze: [
+        { s: 'La papelería ___ cuadernos, lápices, bolígrafos y reglas.', a: 'vende', note: 'Vender is regular: vende is the él form.', tense: 'present' },
+        { s: 'Luis ___ un cuaderno nuevo para la escuela.', a: 'necesita', note: 'Necesitar is regular: necesita is the él form.', tense: 'present' },
+        { s: 'Luis ___ un cuaderno azul y dos lápices.', a: 'elige', note: 'Elegir is stem-changing: e changes to i (elige).', tense: 'present' },
+        { s: '«Mañana ___ la escuela con material nuevo», dice Luis.', a: 'empiezo', note: 'Empezar is stem-changing: e changes to ie (empiezo).', tense: 'present' }
+      ],
+      verbs: {
+        va: { inf: 'ir', tense: 'present', person: 'él', note: 'Ir is irregular: voy, vas, va.' },
+        vende: { inf: 'vender', tense: 'present', person: 'ella', note: 'Regular -er verb: vende is the ella form.' },
+        necesita: { inf: 'necesitar', tense: 'present', person: 'él', note: 'Regular -ar verb: necesita is the él form.' },
+        pregunta: { inf: 'preguntar', tense: 'present', person: 'él', note: 'Regular -ar verb: pregunta is the él form.' },
+        tienes: { inf: 'tener', tense: 'present', person: 'tú', note: 'Tener is irregular: tengo, tienes, tiene.' },
+        tenemos: { inf: 'tener', tense: 'present', person: 'nosotros', note: 'Tener is irregular: tengo, tienes, tiene, tenemos.' },
+        dice: { inf: 'decir', tense: 'present', person: 'ella', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
+        elige: { inf: 'elegir', tense: 'present', person: 'él', note: 'Elegir is stem-changing: e changes to i (elige).' },
+        es: { inf: 'ser', tense: 'present', person: 'él', note: 'Ser: es is the él form.' },
+        pone: { inf: 'poner', tense: 'present', person: 'ella', note: 'Regular -ir verb: pone is the ella form.' },
+        necesitas: { inf: 'necesitar', tense: 'present', person: 'tú', note: 'Regular -ar verb: necesitas is the tú form.' },
+        paga: { inf: 'pagar', tense: 'present', person: 'él', note: 'Regular -ar verb: paga is the él form.' },
+        guarda: { inf: 'guardar', tense: 'present', person: 'él', note: 'Regular -ar verb: guarda is the él form.' },
+        empiezo: { inf: 'empezar', tense: 'present', person: 'yo', note: 'Empezar is stem-changing: e changes to ie (empiezo).' },
+        escribe: { inf: 'escribir', tense: 'present', person: 'él', note: 'Regular -ir verb: escribe is the él form.' }
+      }
     }
   ],
 
