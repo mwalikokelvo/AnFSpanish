@@ -5274,6 +5274,426 @@
         "text": "«El vino es perfecto para la cena», dice Pedro.",
         "file": "stories/wineshop-11.mp3"
       }
+    ],
+    "clothing": [
+      {
+        "text": "El sábado, Lucía va a la tienda de ropa para comprar un vestido para la boda de su prima.",
+        "file": "stories/clothing-01.mp3"
+      },
+      {
+        "text": "La tienda vende vestidos, camisas, pantalones y chaquetas.",
+        "file": "stories/clothing-02.mp3"
+      },
+      {
+        "text": "«Busco un vestido azul», dice Lucía.",
+        "file": "stories/clothing-03.mp3"
+      },
+      {
+        "text": "«Este vestido es muy bonito», dice la dependienta.",
+        "file": "stories/clothing-04.mp3"
+      },
+      {
+        "text": "Lucía mira los vestidos y elige un vestido azul de algodón.",
+        "file": "stories/clothing-05.mp3"
+      },
+      {
+        "text": "La dependienta ayuda a Lucía y busca la talla correcta.",
+        "file": "stories/clothing-06.mp3"
+      },
+      {
+        "text": "«¿Quieres probarlo?», pregunta la dependienta.",
+        "file": "stories/clothing-07.mp3"
+      },
+      {
+        "text": "«Sí, por favor», dice Lucía.",
+        "file": "stories/clothing-08.mp3"
+      },
+      {
+        "text": "Lucía se prueba el vestido en el probador y se mira en el espejo.",
+        "file": "stories/clothing-09.mp3"
+      },
+      {
+        "text": "«El vestido te queda muy bien», dice la dependienta.",
+        "file": "stories/clothing-10.mp3"
+      },
+      {
+        "text": "Lucía paga en la caja y sale de la tienda contenta.",
+        "file": "stories/clothing-11.mp3"
+      },
+      {
+        "text": "En casa, Lucía guarda el vestido en el armario.",
+        "file": "stories/clothing-12.mp3"
+      },
+      {
+        "text": "«El vestido es perfecto para la boda», dice Lucía.",
+        "file": "stories/clothing-13.mp3"
+      }
+    ],
+    "drycleaner": [
+      {
+        "text": "El lunes, Carlos lleva su traje a la tintorería porque tiene una mancha de café.",
+        "file": "stories/drycleaner-01.mp3"
+      },
+      {
+        "text": "La tintorería limpia trajes, camisas, vestidos y abrigos.",
+        "file": "stories/drycleaner-02.mp3"
+      },
+      {
+        "text": "«Buenos días, ¿qué necesita?», dice la empleada.",
+        "file": "stories/drycleaner-03.mp3"
+      },
+      {
+        "text": "«Mi traje tiene una mancha», dice Carlos.",
+        "file": "stories/drycleaner-04.mp3"
+      },
+      {
+        "text": "La empleada mira la mancha y escribe una nota.",
+        "file": "stories/drycleaner-05.mp3"
+      },
+      {
+        "text": "«¿Cuándo puedo recogerlo?», pregunta Carlos.",
+        "file": "stories/drycleaner-06.mp3"
+      },
+      {
+        "text": "«El jueves, por favor», dice la empleada.",
+        "file": "stories/drycleaner-07.mp3"
+      },
+      {
+        "text": "Carlos paga y guarda el resguardo en el bolsillo.",
+        "file": "stories/drycleaner-08.mp3"
+      },
+      {
+        "text": "El jueves, Carlos vuelve a la tintorería.",
+        "file": "stories/drycleaner-09.mp3"
+      },
+      {
+        "text": "«¿Está listo mi traje?», pregunta Carlos.",
+        "file": "stories/drycleaner-10.mp3"
+      },
+      {
+        "text": "«Sí, está limpio y planchado», dice la empleada.",
+        "file": "stories/drycleaner-11.mp3"
+      },
+      {
+        "text": "Carlos se pone el traje y sale contento.",
+        "file": "stories/drycleaner-12.mp3"
+      },
+      {
+        "text": "«El traje huele muy bien», dice Carlos.",
+        "file": "stories/drycleaner-13.mp3"
+      }
+    ],
+    "petrol": [
+      {
+        "text": "El viernes, Pedro va a la gasolinera porque su coche tiene poco combustible.",
+        "file": "stories/petrol-01.mp3"
+      },
+      {
+        "text": "La gasolinera vende gasolina, diésel y café.",
+        "file": "stories/petrol-02.mp3"
+      },
+      {
+        "text": "«Lleno, por favor», dice Pedro.",
+        "file": "stories/petrol-03.mp3"
+      },
+      {
+        "text": "El empleado abre el depósito y pone la manguera.",
+        "file": "stories/petrol-04.mp3"
+      },
+      {
+        "text": "Pedro mira el precio y espera.",
+        "file": "stories/petrol-05.mp3"
+      },
+      {
+        "text": "«¿Quiere pagar con tarjeta?», pregunta el empleado.",
+        "file": "stories/petrol-06.mp3"
+      },
+      {
+        "text": "«Sí, con tarjeta, por favor», dice Pedro.",
+        "file": "stories/petrol-07.mp3"
+      },
+      {
+        "text": "Pedro paga en la caja y compra un café.",
+        "file": "stories/petrol-08.mp3"
+      },
+      {
+        "text": "«El café está caliente», dice Pedro.",
+        "file": "stories/petrol-09.mp3"
+      },
+      {
+        "text": "Pedro vuelve al coche y guarda el café en el vaso.",
+        "file": "stories/petrol-10.mp3"
+      },
+      {
+        "text": "«Ahora puedo viajar tranquilo», dice Pedro.",
+        "file": "stories/petrol-11.mp3"
+      },
+      {
+        "text": "El coche arranca y Pedro sale de la gasolinera.",
+        "file": "stories/petrol-12.mp3"
+      }
+    ],
+    "bowling": [
+      {
+        "text": "El sábado por la noche, María y sus amigos van a la bolera.",
+        "file": "stories/bowling-01.mp3"
+      },
+      {
+        "text": "La bolera tiene diez pistas y muchas bolas de colores.",
+        "file": "stories/bowling-02.mp3"
+      },
+      {
+        "text": "«Yo juego primero», dice María.",
+        "file": "stories/bowling-03.mp3"
+      },
+      {
+        "text": "María coge una bola azul y tira con cuidado.",
+        "file": "stories/bowling-04.mp3"
+      },
+      {
+        "text": "La bola rueda por la pista y tira seis bolos.",
+        "file": "stories/bowling-05.mp3"
+      },
+      {
+        "text": "«¡Muy bien!», dice su amigo Carlos.",
+        "file": "stories/bowling-06.mp3"
+      },
+      {
+        "text": "Carlos tira y consigue un pleno.",
+        "file": "stories/bowling-07.mp3"
+      },
+      {
+        "text": "Todos ríen y aplauden.",
+        "file": "stories/bowling-08.mp3"
+      },
+      {
+        "text": "«Ahora te toca a ti», dice María.",
+        "file": "stories/bowling-09.mp3"
+      },
+      {
+        "text": "Lucía tira la bola y tira ocho bolos.",
+        "file": "stories/bowling-10.mp3"
+      },
+      {
+        "text": "Después de la partida, todos comen pizza y beben refrescos.",
+        "file": "stories/bowling-11.mp3"
+      },
+      {
+        "text": "«Me encanta la bolera», dice María.",
+        "file": "stories/bowling-12.mp3"
+      },
+      {
+        "text": "María y sus amigos vuelven a casa contentos.",
+        "file": "stories/bowling-13.mp3"
+      }
+    ],
+    "fairground": [
+      {
+        "text": "El domingo, la familia García va al parque de atracciones.",
+        "file": "stories/fairground-01.mp3"
+      },
+      {
+        "text": "El parque tiene una noria, una montaña rusa y coches de choque.",
+        "file": "stories/fairground-02.mp3"
+      },
+      {
+        "text": "«Yo quiero montar en la noria», dice Lucía.",
+        "file": "stories/fairground-03.mp3"
+      },
+      {
+        "text": "La familia compra las entradas y entra en el parque.",
+        "file": "stories/fairground-04.mp3"
+      },
+      {
+        "text": "Primero, todos suben a la noria y miran la ciudad desde arriba.",
+        "file": "stories/fairground-05.mp3"
+      },
+      {
+        "text": "«¡Qué vista tan bonita!», dice María.",
+        "file": "stories/fairground-06.mp3"
+      },
+      {
+        "text": "Después, Carlos monta en la montaña rusa y grita de alegría.",
+        "file": "stories/fairground-07.mp3"
+      },
+      {
+        "text": "«¡Otra vez!», dice Carlos.",
+        "file": "stories/fairground-08.mp3"
+      },
+      {
+        "text": "Lucía come un helado de fresa y bebe un zumo.",
+        "file": "stories/fairground-09.mp3"
+      },
+      {
+        "text": "Por la tarde, todos montan en los coches de choque y ríen mucho.",
+        "file": "stories/fairground-10.mp3"
+      },
+      {
+        "text": "«Me gusta mucho el parque», dice Lucía.",
+        "file": "stories/fairground-11.mp3"
+      },
+      {
+        "text": "La familia sale del parque cansada pero contenta.",
+        "file": "stories/fairground-12.mp3"
+      }
+    ],
+    "townhall": [
+      {
+        "text": "El martes, Pedro va al ayuntamiento para pedir un certificado.",
+        "file": "stories/townhall-01.mp3"
+      },
+      {
+        "text": "El ayuntamiento abre a las nueve de la mañana.",
+        "file": "stories/townhall-02.mp3"
+      },
+      {
+        "text": "«Buenos días, necesito un certificado de residencia», dice Pedro.",
+        "file": "stories/townhall-03.mp3"
+      },
+      {
+        "text": "«Tiene que rellenar este formulario», dice la funcionaria.",
+        "file": "stories/townhall-04.mp3"
+      },
+      {
+        "text": "Pedro escribe su nombre y su dirección en el formulario.",
+        "file": "stories/townhall-05.mp3"
+      },
+      {
+        "text": "La funcionaria mira el formulario y pide el documento de identidad.",
+        "file": "stories/townhall-06.mp3"
+      },
+      {
+        "text": "«Aquí tiene mi documento», dice Pedro.",
+        "file": "stories/townhall-07.mp3"
+      },
+      {
+        "text": "«El certificado está listo en diez minutos», dice la funcionaria.",
+        "file": "stories/townhall-08.mp3"
+      },
+      {
+        "text": "Pedro espera en la sala y lee un folleto.",
+        "file": "stories/townhall-09.mp3"
+      },
+      {
+        "text": "La funcionaria llama a Pedro y le da el certificado.",
+        "file": "stories/townhall-10.mp3"
+      },
+      {
+        "text": "«Muchas gracias», dice Pedro.",
+        "file": "stories/townhall-11.mp3"
+      },
+      {
+        "text": "Pedro sale del ayuntamiento con su certificado.",
+        "file": "stories/townhall-12.mp3"
+      }
+    ],
+    "travelagency": [
+      {
+        "text": "El miércoles, María va a la agencia de viajes para planear sus vacaciones.",
+        "file": "stories/travelagency-01.mp3"
+      },
+      {
+        "text": "La agencia vende vuelos, hoteles y excursiones.",
+        "file": "stories/travelagency-02.mp3"
+      },
+      {
+        "text": "«Quiero viajar a México en julio», dice María.",
+        "file": "stories/travelagency-03.mp3"
+      },
+      {
+        "text": "«Tenemos una oferta muy buena», dice el agente.",
+        "file": "stories/travelagency-04.mp3"
+      },
+      {
+        "text": "María mira las fotos del hotel y pregunta por el precio.",
+        "file": "stories/travelagency-05.mp3"
+      },
+      {
+        "text": "«El vuelo sale el lunes por la mañana», dice el agente.",
+        "file": "stories/travelagency-06.mp3"
+      },
+      {
+        "text": "«¿Cuánto cuesta todo?», pregunta María.",
+        "file": "stories/travelagency-07.mp3"
+      },
+      {
+        "text": "«Mil euros, con hotel y desayuno», dice el agente.",
+        "file": "stories/travelagency-08.mp3"
+      },
+      {
+        "text": "María piensa un momento y decide reservar el viaje.",
+        "file": "stories/travelagency-09.mp3"
+      },
+      {
+        "text": "María paga una parte y firma el contrato.",
+        "file": "stories/travelagency-10.mp3"
+      },
+      {
+        "text": "«El viaje empieza en dos semanas», dice el agente.",
+        "file": "stories/travelagency-11.mp3"
+      },
+      {
+        "text": "María sale de la agencia muy contenta.",
+        "file": "stories/travelagency-12.mp3"
+      },
+      {
+        "text": "«¡Por fin voy a México!», dice María.",
+        "file": "stories/travelagency-13.mp3"
+      }
+    ],
+    "touristoffice": [
+      {
+        "text": "El jueves, Carlos y Lucía van a la oficina de turismo en el centro de Madrid.",
+        "file": "stories/touristoffice-01.mp3"
+      },
+      {
+        "text": "La oficina abre a las diez y cierra a las seis.",
+        "file": "stories/touristoffice-02.mp3"
+      },
+      {
+        "text": "«Buenos días, ¿qué podemos visitar hoy?», dice Carlos.",
+        "file": "stories/touristoffice-03.mp3"
+      },
+      {
+        "text": "«Pueden visitar el museo y el parque», dice la empleada.",
+        "file": "stories/touristoffice-04.mp3"
+      },
+      {
+        "text": "La empleada da a Carlos un mapa de la ciudad.",
+        "file": "stories/touristoffice-05.mp3"
+      },
+      {
+        "text": "«El museo está cerca de aquí», dice la empleada.",
+        "file": "stories/touristoffice-06.mp3"
+      },
+      {
+        "text": "Carlos mira el mapa y pregunta por el autobús.",
+        "file": "stories/touristoffice-07.mp3"
+      },
+      {
+        "text": "«El autobús número cinco para en la plaza», dice la empleada.",
+        "file": "stories/touristoffice-08.mp3"
+      },
+      {
+        "text": "Lucía compra dos entradas para el museo.",
+        "file": "stories/touristoffice-09.mp3"
+      },
+      {
+        "text": "«¿Cuánto duran las visitas?», pregunta Lucía.",
+        "file": "stories/touristoffice-10.mp3"
+      },
+      {
+        "text": "«Dos horas, más o menos», dice la empleada.",
+        "file": "stories/touristoffice-11.mp3"
+      },
+      {
+        "text": "Carlos y Lucía salen de la oficina con el mapa.",
+        "file": "stories/touristoffice-12.mp3"
+      },
+      {
+        "text": "«Hoy vamos a ver mucho», dice Carlos.",
+        "file": "stories/touristoffice-13.mp3"
+      }
     ]
   },
   "words": {

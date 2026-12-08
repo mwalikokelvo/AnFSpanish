@@ -44,18 +44,20 @@ No build step, no dependencies. Static files only.
 - `data/curated-core.json` — original core vocabulary list (248 words).
 - `data/example-sentences.json` — one original example sentence (Spanish +
   English) per curated word (v3).
-- `app/data/v3-content.js` — v3 content data: 104 original micro-stories (6
+- `app/data/v3-content.js` — v3 content data: 112 original micro-stories (6
   v3 + 10 added Dec 7, 2026 + 8 added in round 2 + 8 added in round 3 + 8
   added in content round 1 + 8 added in content round 2 + 8 added in
   content round 3 + 8 added in content round 4 + 8 added in content
   round 5, Dec 8, 2026 + 8 added in content round 6, Dec 8, 2026
   + 8 added in content round 7, Dec 8, 2026
   + 8 added in content round 8, Dec 8, 2026
-  + 8 added in content round 9, Dec 8, 2026) with tap-to-deconstruct verb annotations and
+  + 8 added in content round 9, Dec 8, 2026
+  + 8 added in content round 10, Dec 8, 2026) with tap-to-deconstruct verb annotations and
   cloze items, 12 self-talk prompts with model sentences, and
   present-tense tables for the 16 most common irregular verbs.
-  Preterite/imperfect/future tables for those 16 verbs live in
-  `app/data/irregular-tenses.js` (round 2).
+  Preterite/imperfect/future/conditional/imperfect-subjunctive tables
+  for those 16 verbs — plus andar, traer and caber (content round 10)
+  — live in `app/data/irregular-tenses.js` (round 2).
 - `app/data/learn-levels.js` — Dec 7, 2026: real content for Learn levels
   2–48 (47 levels × 3 mini-lessons, 705 phrases, 282 quiz questions);
   all 48 levels are open.
@@ -72,14 +74,14 @@ No build step, no dependencies. Static files only.
   short, zero topics intro-only), each with an
   explanation, examples, and a 3-question quiz.
 - `app/data/audio-manifest.js` — index of the Spain-voice audio clips
-  (248 words + 104 stories) so `speak()` can play a clip when one exists.
+  (248 words + 112 stories) so `speak()` can play a clip when one exists.
   `app/data/audio-manifest-mx.js` / `audio-manifest-mx-ext.js` are the
   Mexico-voice mirrors (core + top-2,000 extension).
 - `app/audio/` — real neural TTS clips (Piper 1.9.0, offline, no key).
-  Spain voice `es_ES-davefx-medium`: 1,762 clips (496 word clips + 1,266
-  story clips), ~57 MB. Mexico voice `es_MX-ald-medium` in `app/audio/mx/`:
-  5,733 clips — 496 core (same content as Spain) + 3,971 covering the
-  top 2,000 words + 1,266 story clips, ~134 MB. A Mexico/Spain switch in the header picks the
+  Spain voice `es_ES-davefx-medium`: 1,863 clips (496 word clips + 1,367
+  story clips), ~60 MB. Mexico voice `es_MX-ald-medium` in `app/audio/mx/`:
+  5,834 clips — 496 core (same content as Spain) + 3,971 covering the
+  top 2,000 words + 1,367 story clips, ~139 MB. A Mexico/Spain switch in the header picks the
   voice (Mexico default, persisted in localStorage); `speak()` plays a
   clip from the selected voice first, then falls back to browser speech
   synthesis. Clips are NOT inlined into the single file — the single file
