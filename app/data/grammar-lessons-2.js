@@ -219,6 +219,16 @@ ANF_GRAMMAR_LESSONS['Infinitives'] = [
     { q: 'Which means “Reading is a pleasure”?', options: ['Leer es un placer', 'Leo es un placer', 'Leyendo es un placer', 'Lee es un placer'], a: 0, why: 'The infinitive leer works as the subject, like a noun.' },
     { q: 'Fill in: “___ bien es importante” (eating well).', options: ['Comer', 'Como', 'Comiendo', 'Comes'], a: 0, why: 'El comer is the infinitive used as a noun.' },
     { q: 'Which sentence uses the infinitive as a noun?', options: ['Quiero comer', 'El viajar en tren es cómodo', 'Voy a viajar', 'Viajo en tren'], a: 1, why: 'El viajar is the infinitive with el, acting as the subject.' }
+  ] },
+  { id: 'infinitives-5', title: 'Al + infinitive: on doing something', body: 'Al + infinitive means “on doing” or “when doing”: al salir de casa, me llamó mi madre — on leaving the house, my mother called me. Al llegar a Madrid, comimos en un restaurante — when we arrived in Madrid, we ate in a restaurant. The infinitive has no subject of its own — it shares the subject of the main verb: al entrar en la tienda, vi a María (when I went into the shop, I saw María). Use it when one action happens at the same time as another.', examples: [
+    { es: 'Al salir de casa, me llamó mi madre.', en: 'On leaving the house, my mother called me.' },
+    { es: 'Al llegar a Madrid, comimos en un restaurante.', en: 'When we arrived in Madrid, we ate in a restaurant.' },
+    { es: 'Al entrar en la tienda, vi a María.', en: 'On entering the shop, I saw María.' },
+    { es: 'Al estudiar español, aprendes mucho.', en: 'When you study Spanish, you learn a lot.' }
+  ], quiz: [
+    { q: 'What does “al salir de casa” mean?', options: ['before leaving the house', 'on leaving the house', 'after leaving the house', 'without leaving the house'], a: 1, why: 'Al + infinitive means on doing: al salir — on leaving.' },
+    { q: 'Fill in: “___ llegar a Madrid, comimos” (when arriving).', options: ['Al', 'Antes de', 'Después de', 'Sin'], a: 0, why: 'Al + infinitive is “when arriving”.' },
+    { q: 'Which sentence uses al + infinitive correctly?', options: ['Al salir, me llamó', 'Al saliendo, me llamó', 'Al salido, me llamó', 'Al salgo, me llamó'], a: 0, why: 'Al takes the infinitive: al salir.' }
   ] }
 ];
 
@@ -477,5 +487,15 @@ ANF_GRAMMAR_LESSONS['Verbal Periphrasis'] = [
     { q: 'What does “Empiezo a estudiar” mean?', options: ['I stop studying', 'I start studying', 'I keep studying', 'I just studied'], a: 1, why: 'Empezar a + infinitive means to start doing something.' },
     { q: 'Fill in: “Dejo ___ fumar”.', options: ['a', 'de', 'en', 'con'], a: 1, why: 'The pattern is dejar de + infinitive.' },
     { q: 'Which pair means “to stop doing something”?', options: ['empezar a', 'ir a', 'dejar de', 'acabar de'], a: 2, why: 'Dejar de + infinitive means to stop doing something.' }
+  ] },
+  { id: 'periphrasis-5', title: 'Volver a + infinitive: to do again', body: 'Volver a + infinitive means “to do something again”: vuelvo a estudiar — I study again; volví a ver la película — I watched the film again. It works in any tense: voy a volver a llamar mañana — I am going to call again tomorrow; vuelve a llamar, por favor — call again, please. The volver carries the tense; the second verb stays in the infinitive.', examples: [
+    { es: 'Vuelvo a estudiar español cada día.', en: 'I study Spanish again every day.' },
+    { es: 'Volví a ver la película ayer.', en: 'I watched the film again yesterday.' },
+    { es: 'Vuelve a llamar, por favor.', en: 'Call again, please.' },
+    { es: 'Voy a volver a llamar mañana.', en: 'I am going to call again tomorrow.' }
+  ], quiz: [
+    { q: 'What does “vuelvo a estudiar” mean?', options: ['I study again', 'I stop studying', 'I start studying', 'I just studied'], a: 0, why: 'Volver a + infinitive means to do again.' },
+    { q: 'Fill in: “Volví ___ ver la película” (to watch again).', options: ['a', 'de', 'en', 'con'], a: 0, why: 'Volver a + infinitive: volví a ver.' },
+    { q: 'How do you say “call again, please”?', options: ['Llama otra vez, por favor', 'Vuelve a llamar, por favor', 'Deja de llamar, por favor', 'Acaba de llamar, por favor'], a: 1, why: 'Volver a + infinitive means to do again: vuelve a llamar.' }
   ] }
 ];

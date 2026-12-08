@@ -122,7 +122,17 @@ ANF_GRAMMAR_LESSONS['Gender: Adjectives'] = [
       { q: 'Complete: "Es un ___ libro." (bueno)', options: ['bueno', 'buen', 'buena', 'buenos'], a: 1, why: 'Bueno shortens to buen before a masculine singular noun.' },
       { q: 'Which is correct?', options: ['el primero tren', 'el primer tren', 'la primer casa', 'un gran casa'], a: 1, why: 'Primero drops the -o before a masculine singular noun: el primer tren.' },
       { q: 'Complete: "Es una ___ idea." (grande)', options: ['gran', 'grandes', 'grande', 'grand'], a: 0, why: 'Grande becomes gran before a singular noun, masculine or feminine: una gran idea.' }
-    ] }
+    ] },
+  { id: 'gender-adjectives-5', title: 'Adjectives that change meaning with position', body: 'Most adjectives go after the noun, but a few change meaning when they go before it. Un hombre grande is a big man; un gran hombre is a great man. Un pobre hombre is a poor, unfortunate man; un hombre pobre is a man without money. Un viejo amigo is an old friend (a long-time friend); un amigo viejo is an old (aged) friend. Before the noun, the adjective is about quality or feeling; after it, about fact.', examples: [
+    { es: 'Es un gran hombre.', en: 'He is a great man.' },
+    { es: 'Es un hombre grande.', en: 'He is a big man.' },
+    { es: 'Mi viejo amigo vive en Madrid.', en: 'My old friend lives in Madrid.' },
+    { es: 'Es un hombre pobre.', en: 'He is a poor man.' }
+  ], quiz: [
+    { q: 'What does “un gran hombre” mean?', options: ['a big man', 'a great man', 'a tall man', 'a rich man'], a: 1, why: 'Before the noun, gran means great, not big.' },
+    { q: 'Fill in: “Es un hombre ___” (big, a fact).', options: ['gran', 'grande', 'viejo', 'pobre'], a: 1, why: 'After the noun, grande is a fact: big.' },
+    { q: 'What does “mi viejo amigo” mean?', options: ['my aged friend', 'my long-time friend', 'my poor friend', 'my big friend'], a: 1, why: 'Before the noun, viejo means long-time, not aged.' }
+  ] }
 ];
 
 ANF_GRAMMAR_LESSONS['Simple and Informal Future'] = [
@@ -648,6 +658,16 @@ ANF_GRAMMAR_LESSONS['Demonstrative Adjectives & Pronouns'] = [
     { q: 'How do you ask “What is this?” with no noun?', options: ['¿Qué es este?', '¿Qué es esto?', '¿Qué es esta?', '¿Qué es ese?'], a: 1, why: 'With no noun, the neutral form is esto.' },
     { q: 'Which form never changes for gender or number?', options: ['este', 'esta', 'eso', 'esa'], a: 2, why: 'Eso is neutral: it has only one form.' },
     { q: '“Aquello fue difícil” refers to…', options: ['something here now', 'something distant or in the past', 'something feminine', 'a plural noun'], a: 1, why: 'Aquello points to something far away or long ago, with no noun named.' }
+  ] },
+  { id: 'demonstrative-5', title: 'Éste or este? The accent that disappeared', body: 'You may still see éste, ése and aquél with an accent in older books. Until 2010 the RAE wrote the demonstrative pronouns with an accent to tell them from the adjectives: éste es mío (this one is mine) versus este libro (this book). In 2010 the RAE dropped the accent: today it is este es mío, written the same as the adjective. The meaning is the same — only the spelling changed. If you see the accent, the book is old; if you write without it, you are correct.', examples: [
+    { es: 'Este es mío.', en: 'This one is mine.' },
+    { es: 'Ese es tu libro.', en: 'That one is your book.' },
+    { es: 'Aquel es el coche de Pedro.', en: 'That one over there is Pedro’s car.' },
+    { es: 'Esta es mi casa.', en: 'This one is my house.' }
+  ], quiz: [
+    { q: 'What does “este es mío” mean?', options: ['this book is mine', 'this one is mine', 'my book is this', 'this is my book'], a: 1, why: 'Este stands alone as a pronoun: this one is mine.' },
+    { q: 'Why do some old books write “éste” with an accent?', options: ['to mark the pronoun', 'to mark the plural', 'to mark the feminine', 'it is a different word'], a: 0, why: 'The old accent marked the pronoun against the adjective este.' },
+    { q: 'How do you write it today?', options: ['éste', 'este', 'ésto', 'estee'], a: 1, why: 'The RAE dropped the accent in 2010: este.' }
   ] }
 ];
 
@@ -754,6 +774,16 @@ ANF_GRAMMAR_LESSONS['Ordinal Numbers'] = [
     { q: 'How do people usually say “the eleventh floor”?', options: ['el undécimo piso', 'el piso once', 'el once piso', 'el piso undécimo'], a: 1, why: 'After décimo, everyday Spanish uses the cardinal: el piso once.' },
     { q: '“Es el capítulo doce” means…', options: ['it is chapter two', 'it is chapter twelve', 'it is the second chapter', 'it is twelve chapters'], a: 1, why: 'Capítulo doce is chapter twelve.' },
     { q: 'Which ordinal is still common after tenth?', options: ['none — cardinals take over in speech', 'undécimo, always', 'vigésimo, always', 'only primero'], a: 0, why: 'In everyday speech, cardinals replace ordinals after décimo.' }
+  ] },
+  { id: 'ordinal-5', title: 'Ordinals as nouns: el primero, la segunda', body: 'Ordinals can stand alone as nouns, with the article: el primero means the first one, la segunda means the second one. El primero en llegar gana — the first to arrive wins. La segunda es María — the second one is María. They still agree in gender and number: los primeros, las segundas. Use them when the noun is already understood and you only need the order.', examples: [
+    { es: 'El primero en llegar gana.', en: 'The first to arrive wins.' },
+    { es: 'La segunda es María.', en: 'The second one is María.' },
+    { es: 'Los primeros salen a las ocho.', en: 'The first ones leave at eight.' },
+    { es: 'Soy el tercero de la lista.', en: 'I am the third on the list.' }
+  ], quiz: [
+    { q: 'What does “el primero” mean here?', options: ['the first one', 'the first day', 'the first book', 'the first time'], a: 0, why: 'El primero stands alone: the first one.' },
+    { q: 'Fill in: “___ segunda es María” (the second one).', options: ['El', 'La', 'Los', 'Un'], a: 1, why: 'Segunda is feminine: la segunda.' },
+    { q: 'How do you say “the first ones leave at eight”?', options: ['Los primeros salen a las ocho', 'El primero sale a las ocho', 'La primera sale a las ocho', 'Los primer salen a las ocho'], a: 0, why: 'Los primeros agrees in number: the first ones.' }
   ] }
 ];
 
@@ -923,6 +953,16 @@ ANF_GRAMMAR_LESSONS['Prepositional Pronouns'] = [
     { q: 'How do you say “for you” (formal, singular)?', options: ['para ti', 'para usted', 'para tú', 'para ustéd'], a: 1, why: 'Usted keeps its form after prepositions: para usted.' },
     { q: 'How do you say “with you all” (formal)?', options: ['con vosotros', 'con ustedes', 'con ellos', 'con usted'], a: 1, why: 'Ustedes keeps its form: con ustedes.' },
     { q: '“Se llevó el libro consigo” means…', options: ['he left the book', 'he took the book with him', 'he gave the book away', 'he lost the book'], a: 1, why: 'Consigo is con + sí: with himself.' }
+  ] },
+  { id: 'prep-pronouns-5', title: 'De mí, en mí, a mí: pronouns after de, en and a', body: 'After de, en and a, the pronouns are mí, ti, él, ella, nosotros: habla de mí — he talks about me; piensa en mí — she thinks of me; viene a mí — he comes to me. The same forms work after para, por, sin and con (except conmigo and contigo): un regalo para ti — a present for you; sin ti no puedo vivir — without you I cannot live. Never use yo or tú after a preposition: it is para mí, not para yo.', examples: [
+    { es: 'Habla de mí, por favor.', en: 'Talk about me, please.' },
+    { es: 'Piensa en mí.', en: 'Think of me.' },
+    { es: 'Un regalo para ti.', en: 'A present for you.' },
+    { es: 'Sin ti no puedo vivir.', en: 'Without you I cannot live.' }
+  ], quiz: [
+    { q: 'What is wrong with “para yo”?', options: ['nothing', 'it must be “para mí”', 'it must be “para me”', 'it must be “para mío”'], a: 1, why: 'After a preposition it is mí, never yo: para mí.' },
+    { q: 'Fill in: “Habla ___ mí” (about me).', options: ['de', 'a', 'en', 'para'], a: 0, why: 'Hablar de mí: to talk about me.' },
+    { q: 'How do you say “without you I cannot live”?', options: ['Sin tú no puedo vivir', 'Sin ti no puedo vivir', 'Sin yo no puedo vivir', 'Sin te no puedo vivir'], a: 1, why: 'After sin it is ti: sin ti no puedo vivir.' }
   ] }
 ];
 
@@ -1082,6 +1122,16 @@ ANF_GRAMMAR_LESSONS['Reciprocal Pronouns'] = [
     { q: 'What does “nos conocimos en la escuela” mean?', options: ['we knew the school', 'we met at school', 'we know each other now', 'we will meet at school'], a: 1, why: 'Nos conocimos is the preterite of conocerse: we met.' },
     { q: 'How do you say “They hugged each other at the airport”?', options: ['Se abrazaron en el aeropuerto', 'Nos abrazamos en el aeropuerto', 'Se abrazan en el aeropuerto', 'Me abracé en el aeropuerto'], a: 0, why: 'Se abrazaron is the preterite reciprocal: they hugged each other.' },
     { q: 'Which verb means “to forgive each other”?', options: ['pelearse', 'conocerse', 'perdonarse', 'abrazarse'], a: 2, why: 'Perdonarse is to forgive each other.' }
+  ] },
+  { id: 'reciprocal-5', title: 'El uno al otro: making the reciprocal unmistakable', body: 'When you want to make the reciprocal meaning unmistakable, add el uno al otro (each other): se quieren el uno al otro — they love each other. With plural subjects it agrees: nos ayudamos los unos a los otros — we help each other. Use it when nos lavamos could mean either “we wash ourselves” or “we wash each other” — el uno al otro leaves no doubt.', examples: [
+    { es: 'Se quieren el uno al otro.', en: 'They love each other.' },
+    { es: 'Nos ayudamos los unos a los otros.', en: 'We help each other.' },
+    { es: 'Se miran el uno al otro.', en: 'They look at each other.' },
+    { es: 'Se escriben el uno al otro cada día.', en: 'They write to each other every day.' }
+  ], quiz: [
+    { q: 'What does “se quieren el uno al otro” mean?', options: ['they love themselves', 'they love each other', 'they love him', 'they love us'], a: 1, why: 'El uno al otro makes it reciprocal: each other.' },
+    { q: 'Fill in: “Nos ayudamos los unos ___ los otros” (to each other).', options: ['a', 'de', 'en', 'con'], a: 0, why: 'Los unos a los otros: each other.' },
+    { q: 'When do you add “el uno al otro”?', options: ['to make the reciprocal meaning clear', 'to make it reflexive', 'to make it plural', 'to make it past'], a: 0, why: 'It removes the doubt between reflexive and reciprocal.' }
   ] }
 ];
 
@@ -1188,6 +1238,16 @@ ANF_GRAMMAR_LESSONS['Tener Expressions'] = [
     { q: 'How do you say “I have to study”?', options: ['Tengo estudiar.', 'Tengo que estudiar.', 'Debo que estudiar.', 'Tengo a estudiar.'], a: 1, why: 'The pattern is tener que + infinitive.' },
     { q: 'What does “tienes que venir” mean?', options: ['you want to come', 'you have to come', 'you can come', 'you are coming'], a: 1, why: 'Tener que expresses obligation.' },
     { q: 'Which word is essential after “tengo” in this pattern?', options: ['a', 'de', 'que', 'en'], a: 2, why: 'Tener que + infinitive is the fixed pattern.' }
+  ] },
+  { id: 'tener-expressions-5', title: 'Tener sueño, tener ganas de, tener suerte', body: 'Three more tener expressions for everyday feelings. Tener sueño means to be sleepy: tengo sueño — I am sleepy. Tener ganas de + infinitive means to feel like doing something: tengo ganas de salir — I feel like going out. Tener suerte means to be lucky: tienes suerte — you are lucky. Like the others, they use tener where English uses “to be” or “to feel”.', examples: [
+    { es: 'Tengo sueño.', en: 'I am sleepy.' },
+    { es: 'Tengo ganas de salir.', en: 'I feel like going out.' },
+    { es: 'Tienes suerte.', en: 'You are lucky.' },
+    { es: 'No tengo ganas de estudiar hoy.', en: 'I do not feel like studying today.' }
+  ], quiz: [
+    { q: 'What does “tengo sueño” mean?', options: ['I have a dream', 'I am sleepy', 'I am dreaming', 'I have sleep'], a: 1, why: 'Tener sueño is to be sleepy.' },
+    { q: 'Fill in: “Tengo ganas ___ salir” (of going out).', options: ['de', 'a', 'en', 'con'], a: 0, why: 'Tener ganas de + infinitive: ganas de salir.' },
+    { q: 'What does “tienes suerte” mean?', options: ['you have luck', 'you are lucky', 'you are happy', 'you are rich'], a: 1, why: 'Tener suerte is to be lucky.' }
   ] }
 ];
 
