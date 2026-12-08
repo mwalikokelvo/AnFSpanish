@@ -1845,7 +1845,10 @@
   }
   /* v6: preterite / imperfect / future / conditional forms of the 16
      irregular verbs, from data/irregular-tenses.js (ANF_IRREGULAR_TENSES)
-     when it loaded. Cycle 25: the imperfect subjunctive (-ra forms)
+     when it loaded — plus andar, traer and caber (content round 10)
+     and a preterite/imperfect/future/conditional-only entry for
+     satisfacer (content round 11; no impSubjunctive on purpose).
+     Cycle 25: the imperfect subjunctive (-ra forms)
      tables live in the same file.
      The fallback below mirrors that file exactly, so the drill and the
      conjugator still work if the data file is missing (e.g. a single-file
@@ -1870,7 +1873,8 @@
     conocer: { preterite: ['conocí', 'conociste', 'conoció', 'conocimos', 'conocisteis', 'conocieron'], imperfect: ['conocía', 'conocías', 'conocía', 'conocíamos', 'conocíais', 'conocían'], future: ['conoceré', 'conocerás', 'conocerá', 'conoceremos', 'conoceréis', 'conocerán'], conditional: ['conocería', 'conocerías', 'conocería', 'conoceríamos', 'conoceríais', 'conocerían'], impSubjunctive: ['conociera', 'conocieras', 'conociera', 'conociéramos', 'conocierais', 'conocieran'] },
     andar: { preterite: ['anduve', 'anduviste', 'anduvo', 'anduvimos', 'anduvisteis', 'anduvieron'], imperfect: ['andaba', 'andabas', 'andaba', 'andábamos', 'andabais', 'andaban'], future: ['andaré', 'andarás', 'andará', 'andaremos', 'andaréis', 'andarán'], conditional: ['andaría', 'andarías', 'andaría', 'andaríamos', 'andaríais', 'andarían'], impSubjunctive: ['anduviera', 'anduvieras', 'anduviera', 'anduviéramos', 'anduvierais', 'anduvieran'] },
     traer: { preterite: ['traje', 'trajiste', 'trajo', 'trajimos', 'trajisteis', 'trajeron'], imperfect: ['traía', 'traías', 'traía', 'traíamos', 'traíais', 'traían'], future: ['traeré', 'traerás', 'traerá', 'traeremos', 'traeréis', 'traerán'], conditional: ['traería', 'traerías', 'traería', 'traeríamos', 'traeríais', 'traerían'], impSubjunctive: ['trajera', 'trajeras', 'trajera', 'trajéramos', 'trajerais', 'trajeran'] },
-    caber: { preterite: ['cupe', 'cupiste', 'cupo', 'cupimos', 'cupisteis', 'cupieron'], imperfect: ['cabía', 'cabías', 'cabía', 'cabíamos', 'cabíais', 'cabían'], future: ['cabré', 'cabrás', 'cabrá', 'cabremos', 'cabréis', 'cabrán'], conditional: ['cabría', 'cabrías', 'cabría', 'cabríamos', 'cabríais', 'cabrían'], impSubjunctive: ['cupiera', 'cupieras', 'cupiera', 'cupiéramos', 'cupierais', 'cupieran'] }
+    caber: { preterite: ['cupe', 'cupiste', 'cupo', 'cupimos', 'cupisteis', 'cupieron'], imperfect: ['cabía', 'cabías', 'cabía', 'cabíamos', 'cabíais', 'cabían'], future: ['cabré', 'cabrás', 'cabrá', 'cabremos', 'cabréis', 'cabrán'], conditional: ['cabría', 'cabrías', 'cabría', 'cabríamos', 'cabríais', 'cabrían'], impSubjunctive: ['cupiera', 'cupieras', 'cupiera', 'cupiéramos', 'cupierais', 'cupieran'] },
+    satisfacer: { preterite: ['satisfice', 'satisficiste', 'satisfizo', 'satisficimos', 'satisficisteis', 'satisficieron'], imperfect: ['satisfacía', 'satisfacías', 'satisfacía', 'satisfacíamos', 'satisfacíais', 'satisfacían'], future: ['satisfaré', 'satisfarás', 'satisfará', 'satisfaremos', 'satisfaréis', 'satisfarán'], conditional: ['satisfaría', 'satisfarías', 'satisfaría', 'satisfaríamos', 'satisfaríais', 'satisfarían'] } /* no impSubjunctive on purpose — see data/irregular-tenses.js */
   };
   var IRREG_TENSES = (typeof ANF_IRREGULAR_TENSES !== 'undefined') ? ANF_IRREGULAR_TENSES : IRREG_TENSES_FALLBACK;
   function renderConjugation() {
@@ -1891,6 +1895,10 @@
         if (irT.conditional) irTables.push(['Conditional', irT.conditional]);
         if (irT.impSubjunctive) irTables.push(['Imperfect subjunctive (–ra forms)', irT.impSubjunctive]);
       }
+      /* Content round 11: satisfacer has no impSubjunctive on purpose,
+         so say so — the same note the regular path shows — instead of
+         silently omitting the table. Only satisfacer lacks it today. */
+      if (irT && !irT.impSubjunctive) out.appendChild(el('p', 'muted small', 'Imperfect subjunctive (–ra forms) not shown: this verb has an irregular preterite stem.'));
       /* Cycle 19: the subjunctive comes from conjugate() when its yo
          form agrees with the irregular table's yo form. The subjunctive
          is built from that stem, so agreement means the stem is right

@@ -54,9 +54,12 @@ No build step, no dependencies. Static files only.
   + 8 added in content round 9, Dec 8, 2026
   + 8 added in content round 10, Dec 8, 2026) with tap-to-deconstruct verb annotations and
   cloze items, 12 self-talk prompts with model sentences, and
-  present-tense tables for the 16 most common irregular verbs.
+  present-tense tables for the 16 most common irregular verbs
+  (plus traer, caber and satisfacer, content round 11).
   Preterite/imperfect/future/conditional/imperfect-subjunctive tables
   for those 16 verbs — plus andar, traer and caber (content round 10)
+  and satisfacer's preterite/imperfect/future/conditional (content
+  round 11; its imperfect subjunctive is still not shown)
   — live in `app/data/irregular-tenses.js` (round 2).
 - `app/data/learn-levels.js` — Dec 7, 2026: real content for Learn levels
   2–48 (47 levels × 3 mini-lessons, 705 phrases, 282 quiz questions);

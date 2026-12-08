@@ -3,7 +3,13 @@
    SELF_TALK_PROMPTS: morning/evening prompts with a pre-written model sentence.
    IRREGULAR: present-tense forms of the 16 most common irregular verbs
    (6 persons: yo, tú, él/ella/Ud., nosotros, vosotros, ellos/ellas/Uds.)
-   plus gerund, past participle and a 1-line pattern note. */
+   plus gerund, past participle and a 1-line pattern note; traer and
+   caber joined in content round 11 (their present/subjunctive are
+   irregular — traigo/traiga, quepo/quepa — and caber's future stem
+   is short, cabré, served from irregular-tenses.js), and satisfacer
+   too (it conjugates like hacer: satisfago/satisfaga, satisfice,
+   satisfaré, satisfecho — the regular derivation gets all of those
+   wrong: satisfazco, satisfazca, satisfací, satisfaceré). */
 var ANF_V3 = {
 
   STORIES: [
@@ -4177,6 +4183,9 @@ var ANF_V3 = {
     salir: { present: ['salgo', 'sales', 'sale', 'salimos', 'salís', 'salen'], gerund: 'saliendo', participle: 'salido', note: 'A yo-go verb: salgo.' },
     dar: { present: ['doy', 'das', 'da', 'damos', 'dais', 'dan'], subjunctive: ['dé', 'des', 'dé', 'demos', 'deis', 'den'], gerund: 'dando', participle: 'dado', note: 'Irregular only in the yo form: doy.' },
     ver: { present: ['veo', 'ves', 've', 'vemos', 'veis', 'ven'], subjunctive: ['vea', 'veas', 'vea', 'veamos', 'veáis', 'vean'], gerund: 'viendo', participle: 'visto', note: 'Irregular only in the yo form: veo. The participle is visto.' },
-    conocer: { present: ['conozco', 'conoces', 'conoce', 'conocemos', 'conocéis', 'conocen'], gerund: 'conociendo', participle: 'conocido', note: 'A yo-go verb: conozco.' }
+    conocer: { present: ['conozco', 'conoces', 'conoce', 'conocemos', 'conocéis', 'conocen'], gerund: 'conociendo', participle: 'conocido', note: 'A yo-go verb: conozco.' },
+    traer: { present: ['traigo', 'traes', 'trae', 'traemos', 'traéis', 'traen'], subjunctive: ['traiga', 'traigas', 'traiga', 'traigamos', 'traigáis', 'traigan'], gerund: 'trayendo', participle: 'traído', note: 'A yo-go verb: traigo. The preterite is irregular too: traje. The gerund is trayendo.' },
+    caber: { present: ['quepo', 'cabes', 'cabe', 'cabemos', 'cabéis', 'caben'], subjunctive: ['quepa', 'quepas', 'quepa', 'quepamos', 'quepáis', 'quepan'], gerund: 'cabiendo', participle: 'cabido', note: 'A yo-go verb: quepo. The preterite is irregular (cupe) and the future stem is short: cabré, cabría.' },
+    satisfacer: { present: ['satisfago', 'satisfaces', 'satisface', 'satisfacemos', 'satisfacéis', 'satisfacen'], subjunctive: ['satisfaga', 'satisfagas', 'satisfaga', 'satisfagamos', 'satisfagáis', 'satisfagan'], gerund: 'satisfaciendo', participle: 'satisfecho', note: 'Conjugates like hacer: satisfago, satisfaga; the preterite is satisfice and the future stem is short: satisfaré. The participle is satisfecho.' }
   }
 };
