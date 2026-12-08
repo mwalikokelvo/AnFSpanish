@@ -1609,13 +1609,15 @@
   }
   /* Spelling adjustments where the stem meets an ending. The stem-final
      letter stands for one sound, and the spelling has to keep it:
-     - before -e / -é, g → gu and z → c, but only when the g is a /g/
-       sound (-gar verbs: jugar → juegue, colgar → cuelgue; the g of
-       -gir verbs is /x/ and stays g: corregir → corrige);
+     - before -e / -é, g → gu (-gar verbs: pagar → pague, pagué;
+       jugar → juegue; the g of -gir verbs is /x/ and stays g:
+       corregir → corrige), z → c (-zar verbs: empezar → empiece,
+       empecé) and c → qu (-car verbs: tocar → toque, toqué;
+       buscar → busque, busqué);
      - before -a / -o, -guir drops its silent u (seguir → sigo, siga)
        and -gir writes its /x/ as j (corregir → corrijo, corrija).
-     Only used on the stem-change path — regular -gar / -zar verbs keep
-     their old subjunctive for now (separate fix). */
+     Used on the stem-change path and on the regular path (subjunctive,
+     preterite yo, imperative) — the regular -gar / -zar / -car fix. */
   function adjStem(stem, ending, verb) {
     if (!ending) return stem;
     var first = ending.charAt(0);
@@ -1625,6 +1627,7 @@
     if (first === 'e') {
       if (stem.slice(-1) === 'g' && verb.slice(-3) === 'gar') return stem + 'u';
       if (stem.slice(-1) === 'z') return stem.slice(0, -1) + 'c';
+      if (stem.slice(-1) === 'c' && verb.slice(-3) === 'car') return stem.slice(0, -1) + 'qu';
     }
     if (first === 'a' || first === 'o') {
       if (verb.slice(-4) === 'guir' && stem.slice(-2) === 'gu') return stem.slice(0, -1);
@@ -1685,21 +1688,28 @@
       if (sc && type === 'ir' && (i === 2 || i === 5)) {
         return scRaised + preteriteEndings(type, scRaised, v)[i];
       }
-      return stem + e;
+      /* Regular path, and stem-changers outside the -ir 3rd person:
+         the spelling rule applies to the yo -é ending too
+         (pagar → pagué, buscar → busqué, tocar → toqué; -er / -ir
+         yo ends in -í, so adjStem leaves those alone). */
+      return adjStem(stem, e, v) + e;
     });
     var gerund = (v === 'poder') ? 'pudiendo' /* the one -er verb whose gerund raises o → u; the UI shows the same form from ANF_V3.IRREGULAR */
       : (sc && type === 'ir') ? scRaised + 'iendo' : gerundForm(type, stem, v);
     var subjunctive = E.subjunctive.map(function (e, i) {
-      if (!sc) return stem + e;
+      if (!sc) return adjStem(stem, e, v) + e;
       var base = (i === 3 || i === 4) ? (type === 'ir' ? scRaised : stem) : scChanged;
       return adjStem(base, e, v) + e;
     });
     var imperative = E.imperative.map(function (e, i) {
       if (e === null) return '—';
-      if (!sc) return stem + e;
+      /* The usted / nosotros / ustedes forms come from the subjunctive
+         (same spelling rule: pague, paguemos, paguen), and vosotros
+         takes the same endings for -er / -ir verbs. */
+      if (!sc) return adjStem(stem, e, v) + e;
       if (i === 1) return present[2];
       if (i === 2 || i === 3 || i === 5) return subjunctive[i];
-      return stem + e; /* vosotros: regular even for stem-changers */
+      return adjStem(stem, e, v) + e; /* vosotros: regular even for stem-changers */
     });
     return {
       verb: v, type: type, stem: stem,
