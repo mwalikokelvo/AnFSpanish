@@ -3361,12 +3361,12 @@ var ANF_V3 = {
 
   /* Present tense, 6 persons: yo, tú, él/ella/Ud., nosotros, vosotros, ellos/ellas/Uds. */
   IRREGULAR: {
-    ser: { present: ['soy', 'eres', 'es', 'somos', 'sois', 'son'], gerund: 'siendo', participle: 'sido', note: 'Totally irregular — the six forms just have to be memorized.' },
-    estar: { present: ['estoy', 'estás', 'está', 'estamos', 'estáis', 'están'], gerund: 'estando', participle: 'estado', note: 'Irregular in the first person and with accents on the stem: estoy, estás, está.' },
-    ir: { present: ['voy', 'vas', 'va', 'vamos', 'vais', 'van'], gerund: 'yendo', participle: 'ido', note: 'Totally irregular — it shares its preterite with ser, but the present is its own.' },
-    haber: { present: ['he', 'has', 'ha', 'hemos', 'habéis', 'han'], gerund: 'habiendo', participle: 'habido', note: 'Mostly a helper verb: he comido — “I have eaten”. On its own, hay means “there is”.' },
-    tener: { present: ['tengo', 'tienes', 'tiene', 'tenemos', 'tenéis', 'tienen'], gerund: 'teniendo', participle: 'tenido', note: 'A yo-go verb: the yo form adds -go — tengo. The e changes to ie in the stem.' },
-    saber: { present: ['sé', 'sabes', 'sabe', 'sabemos', 'sabéis', 'saben'], gerund: 'sabiendo', participle: 'sabido', note: 'The yo form carries an accent to tell it apart from the pronoun se: sé.' },
+    ser: { present: ['soy', 'eres', 'es', 'somos', 'sois', 'son'], subjunctive: ['sea', 'seas', 'sea', 'seamos', 'seáis', 'sean'], gerund: 'siendo', participle: 'sido', note: 'Totally irregular — the six forms just have to be memorized.' },
+    estar: { present: ['estoy', 'estás', 'está', 'estamos', 'estáis', 'están'], subjunctive: ['esté', 'estés', 'esté', 'estemos', 'estéis', 'estén'], gerund: 'estando', participle: 'estado', note: 'Irregular in the first person and with accents on the stem: estoy, estás, está.' },
+    ir: { present: ['voy', 'vas', 'va', 'vamos', 'vais', 'van'], subjunctive: ['vaya', 'vayas', 'vaya', 'vayamos', 'vayáis', 'vayan'], gerund: 'yendo', participle: 'ido', note: 'Totally irregular — it shares its preterite with ser, but the present is its own.' },
+    haber: { present: ['he', 'has', 'ha', 'hemos', 'habéis', 'han'], subjunctive: ['haya', 'hayas', 'haya', 'hayamos', 'hayáis', 'hayan'], gerund: 'habiendo', participle: 'habido', note: 'Mostly a helper verb: he comido — “I have eaten”. On its own, hay means “there is”.' },
+    tener: { present: ['tengo', 'tienes', 'tiene', 'tenemos', 'tenéis', 'tienen'], subjunctive: ['tenga', 'tengas', 'tenga', 'tengamos', 'tengáis', 'tengan'], gerund: 'teniendo', participle: 'tenido', note: 'A yo-go verb: the yo form adds -go — tengo. The e changes to ie in the stem.' },
+    saber: { present: ['sé', 'sabes', 'sabe', 'sabemos', 'sabéis', 'saben'], subjunctive: ['sepa', 'sepas', 'sepa', 'sepamos', 'sepáis', 'sepan'], gerund: 'sabiendo', participle: 'sabido', note: 'The yo form carries an accent to tell it apart from the pronoun se: sé.' },
     poder: { present: ['puedo', 'puedes', 'puede', 'podemos', 'podéis', 'pueden'], gerund: 'pudiendo', participle: 'podido', note: 'Stem-changing o → ue in the present, except in nosotros and vosotros.' },
     querer: { present: ['quiero', 'quieres', 'quiere', 'queremos', 'queréis', 'quieren'], gerund: 'queriendo', participle: 'querido', note: 'Stem-changing e → ie in the present, except in nosotros and vosotros.' },
     hacer: { present: ['hago', 'haces', 'hace', 'hacemos', 'hacéis', 'hacen'], gerund: 'haciendo', participle: 'hecho', note: 'A yo-go verb: hago. The participle is irregular too: hecho.' },
@@ -3374,8 +3374,8 @@ var ANF_V3 = {
     venir: { present: ['vengo', 'vienes', 'viene', 'venimos', 'venís', 'vienen'], gerund: 'viniendo', participle: 'venido', note: 'E → ie stem change plus a yo-go form: vengo.' },
     poner: { present: ['pongo', 'pones', 'pone', 'ponemos', 'ponéis', 'ponen'], gerund: 'poniendo', participle: 'puesto', note: 'A yo-go verb: pongo. The participle is irregular: puesto.' },
     salir: { present: ['salgo', 'sales', 'sale', 'salimos', 'salís', 'salen'], gerund: 'saliendo', participle: 'salido', note: 'A yo-go verb: salgo.' },
-    dar: { present: ['doy', 'das', 'da', 'damos', 'dais', 'dan'], gerund: 'dando', participle: 'dado', note: 'Irregular only in the yo form: doy.' },
-    ver: { present: ['veo', 'ves', 've', 'vemos', 'veis', 'ven'], gerund: 'viendo', participle: 'visto', note: 'Irregular only in the yo form: veo. The participle is visto.' },
+    dar: { present: ['doy', 'das', 'da', 'damos', 'dais', 'dan'], subjunctive: ['dé', 'des', 'dé', 'demos', 'deis', 'den'], gerund: 'dando', participle: 'dado', note: 'Irregular only in the yo form: doy.' },
+    ver: { present: ['veo', 'ves', 've', 'vemos', 'veis', 'ven'], subjunctive: ['vea', 'veas', 'vea', 'veamos', 'veáis', 'vean'], gerund: 'viendo', participle: 'visto', note: 'Irregular only in the yo form: veo. The participle is visto.' },
     conocer: { present: ['conozco', 'conoces', 'conoce', 'conocemos', 'conocéis', 'conocen'], gerund: 'conociendo', participle: 'conocido', note: 'A yo-go verb: conozco.' }
   }
 };

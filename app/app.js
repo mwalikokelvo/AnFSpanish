@@ -1825,17 +1825,27 @@
          (conocer → conozca, poder → pueda, querer → quiera). When they
          disagree (hacer → haco vs hago, decir → deco vs digo) the
          conjugator's subjunctive would be wrong, so it stays hidden. */
+      /* Cycle 23: the irregular table carries the subjunctive verbatim
+         for ser, estar, ir, haber, saber, dar, tener, ver — their
+         subjunctive is not built from the yo stem (sea, esté, vaya…),
+         so the conjugate() agreement check below never fires for them.
+         The table wins when present; the paths below still cover the
+         other irregulars (conocer, poder, querer, …) and hacer/decir. */
+      var hasSubj = !!(ir.subjunctive && ir.subjunctive.length === 6);
+      if (hasSubj) irTables.push(['Present subjunctive', ir.subjunctive]);
       var cc = conjugate(q);
-      var hasSubj = !!(cc && cc.present && cc.present[0] === ir.present[0]);
-      if (hasSubj) irTables.push(['Present subjunctive', cc.subjunctive]);
+      if (!hasSubj) {
+        hasSubj = !!(cc && cc.present && cc.present[0] === ir.present[0]);
+        if (hasSubj) irTables.push(['Present subjunctive', cc.subjunctive]);
+      }
       /* Cycle 20: hacer/decir — conjugate()'s yo is wrong (haco/deco),
          so the agreement check above never fires, but the irregular
          table's yo form gives the right subjunctive stem (hago → hag-,
          digo → dig-): both are -er/-ir verbs, so the subjunctive is
          stem + -a endings (haga, diga). Scoped to these two verbs
          only — the other irregulars whose yo disagrees (ser, estar,
-         ir, haber, saber, dar) do not form their subjunctive this
-         way (sea, esté, vaya…). */
+         ir, haber, saber, dar, tener, ver) carry their subjunctive
+         in the table itself since cycle 23 (sea, esté, vaya…). */
       if (!hasSubj && (norm(q) === 'hacer' || norm(q) === 'decir')) {
         var subjStem = ir.present[0].slice(0, -1);
         irTables.push(['Present subjunctive', ['a', 'as', 'a', 'amos', 'áis', 'an'].map(function (e) { return subjStem + e; })]);
