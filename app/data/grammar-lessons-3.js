@@ -954,13 +954,13 @@ ANF_GRAMMAR_LESSONS['Prepositional Pronouns'] = [
     { q: 'How do you say “with you all” (formal)?', options: ['con vosotros', 'con ustedes', 'con ellos', 'con usted'], a: 1, why: 'Ustedes keeps its form: con ustedes.' },
     { q: '“Se llevó el libro consigo” means…', options: ['he left the book', 'he took the book with him', 'he gave the book away', 'he lost the book'], a: 1, why: 'Consigo is con + sí: with himself.' }
   ] },
-  { id: 'prep-pronouns-5', title: 'De mí, en mí, a mí: pronouns after de, en and a', body: 'After de, en and a, the pronouns are mí, ti, él, ella, nosotros: habla de mí — he talks about me; piensa en mí — she thinks of me; viene a mí — he comes to me. The same forms work after para, por, sin and con (except conmigo and contigo): un regalo para ti — a present for you; sin ti no puedo vivir — without you I cannot live. Never use yo or tú after a preposition: it is para mí, not para yo.', examples: [
+  { id: 'prep-pronouns-5', title: 'De mí, en mí, a mí: pronouns after de, en and a', body: 'After de, en and a, the pronouns are mí, ti, él, ella, nosotros: habla de mí — he talks about me; piensa en mí — she thinks of me; viene a mí — he comes to me. The same forms work after para, por, sin and con (except conmigo and contigo): un regalo para ti — a present for you; sin ti no puedo vivir — without you I cannot live. With these prepositions — de, en, a, para, por, sin and con — never use yo or tú: it is para mí, not para yo. Two prepositions are exceptions: entre takes the subject pronouns (entre tú y yo, as in the last lesson), and so does según (según yo, según tú).', examples: [
     { es: 'Habla de mí, por favor.', en: 'Talk about me, please.' },
     { es: 'Piensa en mí.', en: 'Think of me.' },
     { es: 'Un regalo para ti.', en: 'A present for you.' },
     { es: 'Sin ti no puedo vivir.', en: 'Without you I cannot live.' }
   ], quiz: [
-    { q: 'What is wrong with “para yo”?', options: ['nothing', 'it must be “para mí”', 'it must be “para me”', 'it must be “para mío”'], a: 1, why: 'After a preposition it is mí, never yo: para mí.' },
+    { q: 'What is wrong with “para yo”?', options: ['nothing', 'it must be “para mí”', 'it must be “para me”', 'it must be “para mío”'], a: 1, why: 'After de, en, a, para, por, sin or con it is mí, never yo: para mí. (Entre and según are the exceptions: entre tú y yo.)' },
     { q: 'Fill in: “Habla ___ mí” (about me).', options: ['de', 'a', 'en', 'para'], a: 0, why: 'Hablar de mí: to talk about me.' },
     { q: 'How do you say “without you I cannot live”?', options: ['Sin tú no puedo vivir', 'Sin ti no puedo vivir', 'Sin yo no puedo vivir', 'Sin te no puedo vivir'], a: 1, why: 'After sin it is ti: sin ti no puedo vivir.' }
   ] }

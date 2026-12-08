@@ -1776,6 +1776,14 @@
     var irTImp = (typeof IRREG_TENSES !== 'undefined') ? IRREG_TENSES[v] : null;
     if (irTImp && irTImp.impSubjunctive) impSubjunctive = irTImp.impSubjunctive;
     else if (v.slice(-3) === 'eir') impSubjunctive = null; /* v is norm()ed, so -eír is -eir here */
+    /* andar / traer / caber and their compounds (-tener, -poner,
+       -venir, -decir, -hacer, -traer, -andar) have an irregular
+       preterite stem, so the derivation above would be wrong
+       (andara for anduviera, trayera for trajera, cabiera for
+       cupiera): null means "not shown", never a wrong form. The
+       16 IRREG_TENSES verbs are already handled above, so this
+       guard only fires for the bare verbs and their compounds. */
+    else if (v === 'andar' || v === 'traer' || v === 'caber' || /(tener|poner|venir|decir|hacer|traer|andar)$/.test(v)) impSubjunctive = null;
     var imperative = E.imperative.map(function (e, i) {
       if (e === null) return '—';
       /* The usted / nosotros / ustedes forms come from the subjunctive
@@ -1898,7 +1906,7 @@
       return;
     }
     out.appendChild(el('p', null, (c.stemChange ? 'Stem-changing -' + c.type + ' verb (' + c.stemChange + ')' : 'Regular -' + c.type + ' verb') + ' · gerund: ' + c.gerund + ' · past participle: ' + c.participle));
-    if (!c.impSubjunctive) out.appendChild(el('p', 'muted small', 'Imperfect subjunctive (–ra forms) not shown: -eír verbs like reír and freír have an irregular preterite stem.'));
+    if (!c.impSubjunctive) out.appendChild(el('p', 'muted small', 'Imperfect subjunctive (–ra forms) not shown: this verb has an irregular preterite stem.'));
     var tables = [['Present', c.present], ['Preterite', c.preterite], ['Imperfect', c.imperfect], ['Future', c.future], ['Conditional', c.conditional], ['Present subjunctive', c.subjunctive], ['Imperfect subjunctive (–ra forms)', c.impSubjunctive], ['Imperative (affirmative)', c.imperative]].filter(function (t) { return t[1]; });
     tables.forEach(function (t) {
       var h = el('h4', null, t[0]);
@@ -2390,6 +2398,11 @@
          (reír, freír) are genuinely irregular in the preterite and are
          excluded: null means "skipped", never drilled wrong. */
       if (norm(verb).slice(-3) === 'eir') return null;
+      /* Same guard as conjugate(): andar / traer / caber and their
+         compounds have an irregular preterite stem, so the
+         derivation below would be wrong — null means "skipped",
+         never drilled wrong. No drill verb is affected. */
+      if (v === 'andar' || v === 'traer' || v === 'caber' || /(tener|poner|venir|decir|hacer|traer|andar)$/.test(v)) return null;
       var p3 = drillForm(verb, 4, 'preterite');
       if (!p3) return null;
       var baseI = p3.slice(0, -3);
