@@ -1873,7 +1873,16 @@
        ANF_V3.IRREGULAR (hecho/traído), the same source the bare verbs
        are served from in the UI. Only these two bases: other compounds
        keep the regular derivation. */
-    var participle = stem + E.participle;
+    /* Content round 14: -er / -ir verbs whose stem ends in a vowel
+       carry the accent on the participle ending (leer -> leído,
+       creer -> creído, caer -> caído, oír -> oído) — the same
+       vowel-accent rule drillParticiple() already had. Stems ending
+       in u (-uir verbs: construir, huir) are excluded: their -uido
+       is a diphthong, not a hiatus, so construido / huido take no
+       accent. The hacer/traer compound override below still wins
+       for those verbs (deshecho, atraído). */
+    var participle = ((type === 'er' || type === 'ir') && /[aeioáéíó]$/.test(stem))
+      ? stem + 'ído' : stem + E.participle;
     if ((compBase === 'hacer' || compBase === 'traer') && typeof ANF_V3 !== 'undefined' && ANF_V3.IRREGULAR[compBase] && ANF_V3.IRREGULAR[compBase].participle) {
       participle = v.slice(0, -compBase.length) + ANF_V3.IRREGULAR[compBase].participle;
     }
@@ -2437,8 +2446,12 @@
     var type = v.slice(-2) === 'ar' ? 'ar' : (v.slice(-2) === 'er' ? 'er' : 'ir');
     var stem = v.slice(0, -2);
     /* -er / -ir verbs whose stem ends in a vowel carry the accent on the
-       participle ending: leer -> leído (same rule as the preterite). */
-    if ((type === 'er' || type === 'ir') && /[aeiouáéíóú]$/.test(stem)) return stem + 'ído';
+       participle ending: leer -> leído (same rule as the preterite).
+       Content round 14: stems ending in u (-uir verbs: construir,
+       huir) are excluded — their -uido is a diphthong, not a hiatus,
+       so construido / huido take no accent (this line used to serve
+       construído / huído). Same exclusion as conjugate(). */
+    if ((type === 'er' || type === 'ir') && /[aeioáéíó]$/.test(stem)) return stem + 'ído';
     return stem + ENDINGS[type].participle;
   }
   function drillForm(verb, pi, tense) {

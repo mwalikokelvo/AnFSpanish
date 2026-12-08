@@ -58,10 +58,10 @@ check([0, 1, 2, 3, 4].every(pi => drillForm('satisfacer', pi, 'impSubjunctive') 
 check(drillForm('satisfacer', 0, 'perfect') === 'he satisfecho', 'satisfacer drill perfect changed');
 check(conjugate('hablar').participle === 'hablado', 'hablar participle changed');
 check(conjugate('comer').participle === 'comido', 'comer participle changed');
-// Pre-existing: conjugate() lacks drillParticiple's vowel-accent rule,
-// so leer serves 'leido' here (drill perfect correctly serves 'leído').
-// Asserted unchanged, not correct — a later round's fix, out of scope.
-check(conjugate('leer').participle === 'leido', 'leer participle changed');
+// Content round 14 fixed this: conjugate() gained drillParticiple's
+// vowel-accent rule (with the -uir exclusion), so leer now serves
+// 'leído' here too, matching drill perfect. Pin updated from 'leido'.
+check(conjugate('leer').participle === 'leído', 'leer participle changed');
 check(drillForm('escribir', 0, 'perfect') === 'he escrito', 'escribir drill perfect changed');
 check(drillForm('abrir', 0, 'perfect') === 'he abierto', 'abrir drill perfect changed');
 check(conjugate('detener').participle === 'detenido', 'detener participle changed');
