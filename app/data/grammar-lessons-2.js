@@ -376,6 +376,16 @@ ANF_GRAMMAR_LESSONS['Telling Time'] = [
     { q: 'What does “son las tres en punto” mean?', options: ['it is about three', 'it is three o’clock exactly', 'it is three thirty', 'it is quarter to three'], a: 1, why: 'En punto means on the dot: exactly three.' },
     { q: 'Fill in: “Son las cuatro ___” (quarter to).', options: ['y cuarto', 'y media', 'menos cuarto', 'en punto'], a: 2, why: 'Menos cuarto is quarter to: son las cuatro menos cuarto.' },
     { q: 'Which is the singular form?', options: ['son las dos', 'es la una', 'son las tres', 'son las cuatro'], a: 1, why: 'One o’clock is singular: es la una.' }
+  ] },
+  { id: 'time-6', title: 'The 24-hour clock: las quince son las tres', body: 'In Spain, timetables, train stations and TV guides use the 24-hour clock: the hours run from 0 to 23, so 3 in the afternoon is las quince, and 8 in the evening is las veinte. You still say the time with ser: Son las quince means it is 3 p.m. To change a 24-hour time into a 12-hour one, take away 12 from any hour past 12: 15 minus 12 is 3, so las quince is las tres de la tarde. Morning hours stay the same: las nueve is 9 a.m. Midnight is las doce de la noche; written in 24-hour time it is 00:00. When you see 20:30 on a ticket, read it as las veinte y media — half past eight in the evening.', examples: [
+    { es: 'El tren sale a las quince y media.', en: 'The train leaves at 3:30 p.m.' },
+    { es: 'Son las veinte y es la hora de cenar.', en: 'It is 8 p.m. and it is time for dinner.' },
+    { es: 'La película empieza a las veintidós.', en: 'The film starts at 10 p.m.' },
+    { es: 'El avión llega a las nueve de la mañana.', en: 'The plane arrives at 9 a.m.' }
+  ], quiz: [
+    { q: '“Son las quince” means…', options: ['It is 3 a.m.', 'It is 3 p.m.', 'It is 5 p.m.', 'It is 1 p.m.'], a: 1, why: 'In the 24-hour clock, 15 is 3 in the afternoon: 15 minus 12 is 3, so las quince is las tres de la tarde.' },
+    { q: 'Fill in: “El tren sale a las ___.” (The train leaves at 8 p.m.)', options: ['ocho', 'dieciocho', 'veinte', 'ocho de la mañana'], a: 2, why: '8 p.m. is 20 in the 24-hour clock: las veinte. Dieciocho is 6 p.m., and ocho on its own does not say morning or evening.' },
+    { q: 'Which time is 22:00?', options: ['las diez de la noche', 'las diez de la mañana', 'las doce de la noche', 'las dos de la tarde'], a: 0, why: '22 minus 12 is 10, so 22:00 is las diez de la noche. Las diez de la mañana would be 10:00.' }
   ] }
 ];
 
@@ -430,6 +440,16 @@ ANF_GRAMMAR_LESSONS['Adverbs'] = [
     { q: 'Where does “bien” go in “hablo español bien”?', options: ['before the verb', 'after the verb', 'at the start', 'it does not matter'], a: 1, why: 'Most adverbs go after the verb: hablo bien.' },
     { q: 'Fill in: “___ voy al cine” (never).', options: ['Voy nunca', 'Nunca voy', 'Nunca no voy', 'Voy nunca no'], a: 1, why: 'Nunca usually goes before the verb: nunca voy.' },
     { q: 'Where does “muy” go?', options: ['after the adjective', 'before the adjective it strengthens', 'at the end', 'before the verb'], a: 1, why: 'Muy goes before the adjective or adverb: muy grande, muy bien.' }
+  ] },
+  { id: 'adverbs-6', title: 'How much: mucho, poco, demasiado, bastante', body: 'Mucho, poco, demasiado and bastante say how much — but watch what they sit next to. After a verb they are adverbs and never change: trabajo mucho (I work a lot), duermo poco (I sleep little), hablas demasiado (you talk too much), estudio bastante (I study quite a lot). Before a noun they are adjectives and agree in gender and number: tengo mucho trabajo, tengo muchos libros, tengo poca paciencia, tengo bastantes amigos. The test is simple: if the word after it is a noun, it must agree; if it follows a verb, it stays as it is. Note the meaning shift: demasiado means too much (more than wanted), while bastante means quite a lot — or enough, depending on the sentence: tengo bastante dinero can mean I have quite a lot of money, or I have enough money.', examples: [
+    { es: 'Trabajo mucho todos los días.', en: 'I work a lot every day.' },
+    { es: 'Tengo muchos libros en casa.', en: 'I have a lot of books at home.' },
+    { es: 'Duermo poco y estoy cansado.', en: 'I sleep little and I am tired.' },
+    { es: 'Hablas demasiado rápido.', en: 'You talk too fast.' }
+  ], quiz: [
+    { q: '“Trabajo mucho” — mucho is…', options: ['an adjective, so it agrees with trabajo', 'an adverb, so it never changes', 'a verb', 'a pronoun'], a: 1, why: 'After the verb trabajo, mucho is an adverb: it says how much you work, and adverbs never change for gender or number.' },
+    { q: 'Fill in: “Tengo ___ libros en casa.” (I have a lot of books at home.)', options: ['mucho', 'muchos', 'mucha', 'muchas'], a: 1, why: 'Libros is masculine plural, so the adjective before it is muchos. Mucho is singular, mucha and muchas are feminine.' },
+    { q: 'Which sentence means “You talk too fast”?', options: ['Hablas bastante rápido.', 'Hablas demasiado rápido.', 'Hablas poco rápido.', 'Hablas mucho rápido.'], a: 1, why: 'Demasiado means too much — more than wanted. Bastante is quite a lot, poco is little, and mucho on its own means a lot, not too much.' }
   ] }
 ];
 
@@ -484,6 +504,16 @@ ANF_GRAMMAR_LESSONS['False Cognates'] = [
     { q: 'What does “mi hermana es muy sensible” mean?', options: ['my sister is very sensible', 'my sister is very sensitive', 'my sister is very sensational', 'my sister is very sensible and sensitive'], a: 1, why: 'Sensible means sensitive, not sensible.' },
     { q: 'How do you say “I attend class every day”?', options: ['Ayudo a clase cada día', 'Asisto a clase cada día', 'Contesto a clase cada día', 'Realizo a clase cada día'], a: 1, why: 'Asistir means to attend: asisto a clase.' },
     { q: 'What does “contesta la pregunta” mean?', options: ['contest the question', 'answer the question', 'ask the question', 'write the question'], a: 1, why: 'Contestar means to answer: contesta la pregunta.' }
+  ] },
+  { id: 'false-cognates-6', title: 'Ropa, sopa, fábrica: four more traps', body: 'Four more everyday words that look like English but mean something else. Ropa looks like rope, but it means clothes: la ropa is what you wear, and rope is la cuerda. Sopa looks like soap, but it means soup: tomo una sopa means I have a soup, and soap is el jabón. Fábrica looks like fabric, but it means factory: una fábrica de chocolate makes chocolate, and fabric is la tela. And arena looks like a sports arena, but it usually means sand: la arena de la playa is the sand on the beach, and a sports arena is el estadio. The trick is the same as always: when a word looks too easy, check it before you trust it.', examples: [
+    { es: 'La ropa está en el armario.', en: 'The clothes are in the wardrobe.' },
+    { es: 'Tomo una sopa de verduras.', en: 'I have a vegetable soup.' },
+    { es: 'Mi padre trabaja en una fábrica.', en: 'My father works in a factory.' },
+    { es: 'La arena de la playa es blanca.', en: 'The sand on the beach is white.' }
+  ], quiz: [
+    { q: '“La ropa” means…', options: ['the rope', 'the clothes', 'the roof', 'the road'], a: 1, why: 'Ropa means clothes. Rope is la cuerda, roof is el techo, road is la carretera.' },
+    { q: 'Fill in: “Tomo una ___ de verduras.” (I have a vegetable soup.)', options: ['sopa', 'jabón', 'ropa', 'fábrica'], a: 0, why: 'Sopa is soup. Jabón is soap, ropa is clothes, fábrica is a factory.' },
+    { q: 'Which sentence means “The sand on the beach is white”?', options: ['La arena de la playa es blanca.', 'La fábrica de la playa es blanca.', 'La ropa de la playa es blanca.', 'La sopa de la playa es blanca.'], a: 0, why: 'Arena means sand. Fábrica is a factory, ropa is clothes, sopa is soup — none of them is sand.' }
   ] }
 ];
 
@@ -537,5 +567,15 @@ ANF_GRAMMAR_LESSONS['Verbal Periphrasis'] = [
     { q: 'What does “vuelvo a estudiar” mean?', options: ['I study again', 'I stop studying', 'I start studying', 'I just studied'], a: 0, why: 'Volver a + infinitive means to do again.' },
     { q: 'Fill in: “Volví ___ ver la película” (to watch again).', options: ['a', 'de', 'en', 'con'], a: 0, why: 'Volver a + infinitive: volví a ver.' },
     { q: 'How do you say “call again, please” using volver a?', options: ['Llama otra vez, por favor', 'Vuelve a llamar, por favor', 'Deja de llamar, por favor', 'Acaba de llamar, por favor'], a: 1, why: 'The question asks for the volver a construction: vuelve a llamar, por favor.' }
+  ] },
+  { id: 'periphrasis-6', title: 'Llevar + gerund: how long you have been doing it', body: 'Llevar + gerund says how long you have been doing something: Llevo dos años estudiando español means I have been studying Spanish for two years. The time goes between llevar and the gerund: llevo una hora esperando (I have been waiting for an hour), llevamos tres meses viviendo aquí (we have been living here for three months). Llevar changes with the person — llevo, llevas, lleva, llevamos — but the gerund never changes. To ask the question, use cuánto tiempo: ¿Cuánto tiempo llevas estudiando? (How long have you been studying?). It is the natural answer to “how long” when the action is still going on.', examples: [
+    { es: 'Llevo dos años estudiando español.', en: 'I have been studying Spanish for two years.' },
+    { es: 'Llevo una hora esperando el tren.', en: 'I have been waiting for the train for an hour.' },
+    { es: '¿Cuánto tiempo llevas viviendo aquí?', en: 'How long have you been living here?' },
+    { es: 'Llevamos tres meses trabajando juntos.', en: 'We have been working together for three months.' }
+  ], quiz: [
+    { q: '“Llevo dos años estudiando español” means…', options: ['I studied Spanish two years ago.', 'I have been studying Spanish for two years.', 'I will study Spanish for two years.', 'I study Spanish twice a year.'], a: 1, why: 'Llevar + time + gerund means you have been doing it for that long — and you are still doing it. Two years ago would be hace dos años, will study would be estudiaré.' },
+    { q: 'Fill in: “Llevo una hora ___ el tren.” (I have been waiting for the train for an hour.)', options: ['espero', 'esperar', 'esperando', 'esperado'], a: 2, why: 'Llevar takes the gerund: esperando. Espero is the present, esperar the infinitive, esperado the participle.' },
+    { q: 'Which question asks how long someone has been studying?', options: ['¿Cuándo estudias?', '¿Dónde estudias?', '¿Cuánto tiempo llevas estudiando?', '¿Qué estudias?'], a: 2, why: '¿Cuánto tiempo llevas estudiando? asks how long you have been studying. Cuándo asks when, dónde asks where, qué asks what.' }
   ] }
 ];

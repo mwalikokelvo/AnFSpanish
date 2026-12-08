@@ -65,6 +65,16 @@ ANF_GRAMMAR_LESSONS['Gender: Nouns and Pronouns'] = [
     { q: 'Which noun is feminine even though it ends in -o?', options: ['libro', 'mano', 'teléfono', 'mercado'], a: 1, why: 'La mano is feminine despite ending in -o.' },
     { q: 'What does “la foto” come from?', options: ['fotografía', 'fotomoto', 'fotoes', 'fotocasa'], a: 0, why: 'Foto is short for fotografía, which is feminine.' },
     { q: 'Which article goes with “moto”?', options: ['el', 'la', 'los', 'un'], a: 1, why: 'La moto is feminine (short for motocicleta).' }
+  ] },
+  { id: 'gender-nouns-6', title: 'El agua is feminine: el before stressed a', body: 'Some feminine nouns start with a stressed a or ha, and in the singular they take el instead of la: el agua (the water), el águila (the eagle), el hacha (the axe), el aula (the classroom). The noun is still feminine — the el is only there because la agua would be hard to say: two a sounds running together. You can tell it is feminine from the adjective and the plural: el agua fría (the cold water — fría is feminine), las aguas (the waters — las, not los). So the rule is: el in the singular, las in the plural, and feminine adjectives throughout: el aula grande, el águila blanca.', examples: [
+    { es: 'El agua está fría.', en: 'The water is cold.' },
+    { es: 'Las aguas del río son claras.', en: 'The waters of the river are clear.' },
+    { es: 'El águila vuela muy alto.', en: 'The eagle flies very high.' },
+    { es: 'El aula es grande y tiene ventanas.', en: 'The classroom is big and has windows.' }
+  ], quiz: [
+    { q: '“El agua” is…', options: ['masculine, because it takes el', 'feminine, but it takes el in the singular', 'plural', 'neuter'], a: 1, why: 'Agua is feminine — el agua fría, las aguas. It takes el only in the singular because la agua would run two a sounds together.' },
+    { q: 'Fill in: “Las ___ del río son claras.” (The waters of the river are clear.)', options: ['agua', 'aguas', 'águilas', 'aulas'], a: 1, why: 'The plural of el agua is las aguas — the noun is feminine, so the plural article is las. Agua is singular, águilas are eagles, aulas are classrooms.' },
+    { q: 'Which adjective matches “el agua”?', options: ['frío', 'fría', 'fríos', 'frías'], a: 1, why: 'Agua is feminine, so the adjective is fría: el agua fría. Frío is masculine, fríos masculine plural, frías feminine plural.' }
   ] }
 ];
 
@@ -132,6 +142,16 @@ ANF_GRAMMAR_LESSONS['Gender: Adjectives'] = [
     { q: 'What does “un gran hombre” mean?', options: ['a big man', 'a great man', 'a tall man', 'a rich man'], a: 1, why: 'Before the noun, gran means great, not big.' },
     { q: 'Fill in: “Es un hombre ___” (big, a fact).', options: ['gran', 'grande', 'viejo', 'pobre'], a: 1, why: 'After the noun, grande is a fact: big.' },
     { q: 'What does “mi viejo amigo” mean?', options: ['my aged friend', 'my long-time friend', 'my poor friend', 'my big friend'], a: 1, why: 'Before the noun, viejo means long-time, not aged.' }
+  ] },
+  { id: 'gender-adjectives-6', title: 'Trabajador, trabajadora: adjectives that add -a', body: 'Some adjectives do not switch -o to -a — they add -a to a consonant ending. Adjectives ending in -or add -a for the feminine: trabajador becomes trabajadora, hablador becomes habladora. The same happens with -ón and -án: holgazán becomes holgazana, charlatán becomes charlatana. And adjectives of nationality ending in a consonant do the same: inglés becomes inglesa, francés becomes francesa, español becomes española. The plural follows the usual rule: trabajadores, trabajadoras, ingleses, inglesas. Adjectives ending in -e or most other consonants do not change for gender at all, so the -a only appears after -or, -ón, -án and nationality endings.', examples: [
+    { es: 'Mi padre es muy trabajador.', en: 'My father is very hard-working.' },
+    { es: 'Mi madre es muy trabajadora.', en: 'My mother is very hard-working.' },
+    { es: 'Ella es francesa y él es inglés.', en: 'She is French and he is English.' },
+    { es: 'Los estudiantes españoles son simpáticos.', en: 'The Spanish students are nice.' }
+  ], quiz: [
+    { q: 'The feminine of “trabajador” is…', options: ['trabajadora', 'trabajadore', 'trabajador', 'trabajadores'], a: 0, why: 'Adjectives in -or add -a for the feminine: trabajadora. Trabajadore is not a word, trabajador is the masculine, trabajadores is the masculine plural.' },
+    { q: 'Fill in: “Ella es ___.” (She is French.)', options: ['francés', 'francesa', 'franceses', 'frances'], a: 1, why: 'Ella is feminine, so the nationality adjective takes -a: francesa. Francés is masculine, franceses is plural.' },
+    { q: 'Which pair is correct?', options: ['un hombre trabajadora / una mujer trabajador', 'un hombre trabajador / una mujer trabajadora', 'un hombre trabajadora / una mujer trabajadora', 'un hombre trabajador / una mujer trabajador'], a: 1, why: 'Trabajador goes with a masculine noun, trabajadora with a feminine one: un hombre trabajador, una mujer trabajadora.' }
   ] }
 ];
 
@@ -198,6 +218,16 @@ ANF_GRAMMAR_LESSONS['Simple and Informal Future'] = [
     { q: 'Which form fits a plan you have already decided?', options: ['voy a estudiar', 'estudiaré', 'estudiaba', 'estudio'], a: 0, why: 'Ir a + infinitive is the natural choice for a decided plan.' },
     { q: 'Which sounds more like a promise?', options: ['Voy a hacerlo', 'Lo haré', 'Lo hago', 'Lo hacía'], a: 1, why: 'The simple future (haré) suits promises and formal statements.' },
     { q: 'In everyday conversation, which future is more common?', options: ['the simple future', 'ir a + infinitive', 'the conditional', 'the subjunctive'], a: 1, why: 'Ir a + infinitive is what people use most when speaking.' }
+  ] },
+  { id: 'future-6', title: 'Cuando vengas, no cuando vendrás', body: 'After cuando talking about the future, Spanish does not use the future tense — it uses the present subjunctive. Cuando vengas a Madrid means when you come to Madrid (in the future): vengas is the subjunctive, not vendrás. The same holds after hasta que and en cuanto: Te espero hasta que vuelvas (I will wait until you come back), En cuanto llegues, empezamos (As soon as you arrive, we start). The main clause can stay in the future or the present — te llamaré cuando vengas is also right — but the cuando clause itself never takes the future tense. English uses the present here (when you come), and Spanish uses the subjunctive for the same reason: the event has not happened yet.', examples: [
+    { es: 'Te llamo cuando llegue a casa.', en: 'I will call you when I get home.' },
+    { es: 'Te llamaré cuando vengas a Madrid.', en: 'I will call you when you come to Madrid.' },
+    { es: 'Te espero hasta que vuelvas.', en: 'I will wait until you come back.' },
+    { es: 'En cuanto llegues, empezamos.', en: 'As soon as you arrive, we start.' }
+  ], quiz: [
+    { q: '“Te llamo cuando llegue” — llegue is…', options: ['the future tense', 'the present subjunctive', 'the preterite', 'the infinitive'], a: 1, why: 'After cuando for a future event, Spanish uses the present subjunctive: llegue. The future (llegaré) never goes in the cuando clause.' },
+    { q: 'Fill in: “Te llamaré cuando ___ a Madrid.” (I will call you when you come to Madrid.)', options: ['vienes', 'vendrás', 'vengas', 'venir'], a: 2, why: 'The cuando clause takes the present subjunctive: vengas. Vendrás is the future and never goes after cuando; vienes is the present indicative, venir the infinitive.' },
+    { q: 'Which sentence is correct?', options: ['Te espero hasta que volverás.', 'Te espero hasta que vuelves.', 'Te espero hasta que vuelvas.', 'Te espero hasta que volver.'], a: 2, why: 'Hasta que for a future event takes the present subjunctive: vuelvas. Volverás is the future, vuelves the present indicative, volver the infinitive.' }
   ] }
 ];
 
@@ -263,6 +293,16 @@ ANF_GRAMMAR_LESSONS['Conditional'] = [
     { q: 'What does “Serían las tres” mean?', options: ['It will be three', 'It was probably about three', 'It is three exactly', 'It was three yesterday'], a: 1, why: 'The conditional guesses about the past: probably about three.' },
     { q: 'Which verb form guesses how many people there were?', options: ['Hay cien', 'Habría unas cien', 'Habrá cien', 'Había cien exactamente'], a: 1, why: 'Habría softens the number into a guess.' },
     { q: '“¿Quién sería?” expresses…', options: ['a fact', 'a command', 'a guess about the past', 'a future plan'], a: 2, why: 'Sería here means “I wonder who it was”.' }
+  ] },
+  { id: 'conditional-6', title: 'Deberías: the conditional for advice', body: 'The conditional is the natural tense for advice. Debería means I should, deberías means you should: Deberías estudiar más (You should study more), Deberías descansar (You should rest). Tendría que means would have to, a softer obligation: Tendrías que hablar con el profesor (You would have to talk to the teacher). And podría softens a suggestion: Podrías probar otra vez (You could try again). Debería and podría take the infinitive directly; tener que needs que before the infinitive. Advice with debería is direct but polite: it says what would be best, not what you must do.', examples: [
+    { es: 'Deberías estudiar más.', en: 'You should study more.' },
+    { es: 'Deberías descansar un poco.', en: 'You should rest a little.' },
+    { es: 'Tendrías que hablar con el profesor.', en: 'You would have to talk to the teacher.' },
+    { es: 'Podrías probar otra vez.', en: 'You could try again.' }
+  ], quiz: [
+    { q: '“Deberías estudiar más” means…', options: ['You must study more.', 'You should study more.', 'You studied more.', 'You will study more.'], a: 1, why: 'Deberías is the conditional of deber: you should. Must would be debes, studied would be estudiaste, will study would be estudiarás.' },
+    { q: 'Fill in: “___ probar otra vez.” (You could try again.)', options: ['Puedes', 'Podrías', 'Probaste', 'Probarás'], a: 1, why: 'Podrías is the conditional of poder: you could. Puedes is the present (you can), probaste is the preterite, probarás is the future.' },
+    { q: 'Which sentence gives advice?', options: ['Debes estudiar más.', 'Estudia más.', 'Deberías estudiar más.', 'Estudiaste más.'], a: 2, why: 'Deberías estudiar más is advice with the conditional: you should. Debes is an obligation (you must), estudia is a command, estudiaste is the past.' }
   ] }
 ];
 
