@@ -73,9 +73,9 @@ No build step, no dependencies. Static files only.
   Mexico-voice mirrors (core + top-2,000 extension).
 - `app/audio/` — real neural TTS clips (Piper 1.9.0, offline, no key).
   Spain voice `es_ES-davefx-medium`: 1,554 clips (496 word clips + 1,058
-  story clips), ~40 MB. Mexico voice `es_MX-ald-medium` in `app/audio/mx/`:
+  story clips), ~45 MB. Mexico voice `es_MX-ald-medium` in `app/audio/mx/`:
   5,525 clips — 496 core (same content as Spain) + 3,971 covering the
-  top 2,000 words + 1,058 story clips, ~125 MB. A Mexico/Spain switch in the header picks the
+  top 2,000 words + 1,058 story clips, ~114 MB. A Mexico/Spain switch in the header picks the
   voice (Mexico default, persisted in localStorage); `speak()` plays a
   clip from the selected voice first, then falls back to browser speech
   synthesis. Clips are NOT inlined into the single file — the single file

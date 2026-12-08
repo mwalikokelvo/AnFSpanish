@@ -1457,11 +1457,11 @@ ANF_GRAMMAR_LESSONS['Present Participles'] = [
     { q: 'What does “salió corriendo” mean?', options: ['he left and ran later', 'he left running', 'he ran and then left', 'he will leave running'], a: 1, why: 'The gerund describes the manner of leaving.' },
     { q: 'Which preposition can come before a gerund?', options: ['a', 'de', 'en', 'con'], a: 2, why: 'En + gerund means “on doing”: en llegando.' }
   ] },
-  { id: 'present-participle-4', title: 'Spelling-change gerunds: -yendo', body: 'Verbs whose stem ends in a vowel do not write -iendo — they write -yendo: leer becomes leyendo, creer becomes creyendo, construir becomes construyendo, oír becomes oyendo. The y keeps the two vowel sounds apart. Llover does the same: lloviendo.', examples: [
+  { id: 'present-participle-4', title: 'Spelling-change gerunds: -yendo', body: 'Verbs whose stem ends in a vowel do not write -iendo — they write -yendo: leer becomes leyendo, creer becomes creyendo, construir becomes construyendo, oír becomes oyendo. The y keeps the two vowel sounds apart.', examples: [
     { es: 'Estoy leyendo un libro interesante.', en: 'I am reading an interesting book.' },
     { es: 'Ana está construyendo una casa.', en: 'Ana is building a house.' },
     { es: 'Estamos oyendo música.', en: 'We are listening to music.' },
-    { es: 'Está lloviendo mucho hoy.', en: 'It is raining a lot today.' }
+    { es: 'Está creyendo la historia.', en: 'He is believing the story.' }
   ], quiz: [
     { q: 'What is the gerund of “leer”?', options: ['leiendo', 'leyendo', 'leando', 'leído'], a: 1, why: 'Leer writes its gerund with y: leyendo.' },
     { q: 'Fill in: “Estoy ___ un libro” (reading).', options: ['leyendo', 'leiendo', 'leo', 'leer'], a: 0, why: 'The gerund of leer is leyendo.' },
@@ -2225,15 +2225,15 @@ ANF_GRAMMAR_LESSONS['Future Progressive'] = [
     { q: '“A las tres estaré llegando” means…', options: ['I arrive at three every day', 'at three I will be arriving', 'I arrived at three', 'I am arriving now'], a: 1, why: 'Estaré llegando is the future progressive.' },
     { q: 'When is the future progressive the better choice?', options: ['for a simple future fact', 'when the moment matters and the action is under way then', 'for habits', 'for the past'], a: 1, why: 'It frames the action as in progress at a future moment.' }
   ] },
-  { id: 'fut-progressive-4', title: 'Asking about plans: ¿estarás trabajando?', body: 'The future progressive asks about their plans gently, without pressure: ¿estarás en casa mañana? ¿estarás trabajando a las diez? It sounds softer than the simple future (¿trabajarás mañana?), because it asks what will be under way rather than demanding a yes or no about a fact.', examples: [
-    { es: '¿Estarás en casa mañana?', en: 'Will you be at home tomorrow?' },
+  { id: 'fut-progressive-4', title: 'Asking about plans: ¿estarás trabajando?', body: 'The future progressive asks about their plans gently, without pressure: ¿estarás trabajando mañana? ¿estarás trabajando a las diez? It sounds softer than the simple future (¿trabajarás mañana?), because it asks what will be under way rather than demanding a yes or no about a fact.', examples: [
+    { es: '¿Estarás trabajando mañana?', en: 'Will you be working tomorrow?' },
     { es: '¿Estarás trabajando a las diez?', en: 'Will you be working at ten?' },
     { es: '¿Estarás estudiando esta noche?', en: 'Will you be studying tonight?' },
     { es: '¿Estarán viajando en julio?', en: 'Will they be travelling in July?' }
   ], quiz: [
     { q: 'What does “¿estarás trabajando a las diez?” ask?', options: ['did you work at ten?', 'will you be working at ten?', 'do you work at ten?', 'would you work at ten?'], a: 1, why: 'Estarás trabajando is the future progressive: will you be working.' },
     { q: 'Which sounds softer when asking about plans?', options: ['¿Trabajarás mañana?', '¿Estarás trabajando mañana?', '¿Trabajaste mañana?', '¿Trabajas mañana?'], a: 1, why: 'The future progressive asks what will be under way, so it sounds gentler.' },
-    { q: 'Fill in: “¿___ en casa mañana?” (will you be at home).', options: ['Estarás', 'Estás', 'Estabas', 'Estuviste'], a: 0, why: 'Estarás en casa is the future progressive.' }
+    { q: 'Fill in: “¿Estarás ___ mañana?” (will you be working).', options: ['trabajando', 'en casa', 'trabajar', 'trabajado'], a: 0, why: 'Estarás trabajando is the future progressive: estar + gerund.' }
   ] }
 ];
 

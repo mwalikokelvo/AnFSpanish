@@ -3237,13 +3237,13 @@ var ANF_V3 = {
     },
     {
       id: 'shoeshop', title: 'En la zapatería', level: 'Beginner', place: 'Shoe shop',
-      es: 'El martes, Ana va a la zapatería porque necesita zapatos nuevos. La zapatería tiene zapatos de todos los colores. Ana mira unos zapatos negros muy bonitos. «¿Tienes estos zapatos en mi número?», pregunta Ana. «Sí, tenemos el número treinta y ocho», dice el vendedor. Ana se prueba los zapatos y camina por la tienda. «Me quedan muy bien», dice Ana. El vendedor trae también unos zapatos marrones. «Estos son más baratos», dice el vendedor. Ana mira el precio y piensa un momento. «Me llevo los negros», dice Ana al final. Ana paga en la caja y guarda los zapatos en una caja. «Gracias, vuelve pronto», dice el vendedor. En casa, Ana pone los zapatos nuevos y sonríe. «Mis zapatos nuevos son perfectos», dice Ana.',
+      es: 'El martes, Ana va a la zapatería porque necesita zapatos nuevos. La zapatería tiene zapatos de todos los colores. Ana mira unos zapatos negros muy bonitos. «¿Tienes estos zapatos en mi número?», pregunta Ana. «Sí, tenemos el número treinta y ocho», dice el vendedor. Ana se prueba los zapatos y camina por la tienda. «Me quedan muy bien», dice Ana. El vendedor trae también unos zapatos marrones. «Estos son más baratos», dice el vendedor. Ana mira el precio y piensa un momento. «Me llevo los negros», dice Ana al final. Ana paga en la caja y guarda los zapatos en una caja. «Gracias, vuelve pronto», dice el vendedor. En casa, Ana se pone los zapatos nuevos y sonríe. «Mis zapatos nuevos son perfectos», dice Ana.',
       en: 'On Tuesday, Ana goes to the shoe shop because she needs new shoes. The shoe shop has shoes in every colour. Ana looks at some very pretty black shoes. “Do you have these shoes in my size?” asks Ana. “Yes, we have size thirty-eight,” says the seller. Ana tries on the shoes and walks around the shop. “They fit me very well,” says Ana. The seller also brings some brown shoes. “These are cheaper,” says the seller. Ana looks at the price and thinks for a moment. “I will take the black ones,” says Ana in the end. Ana pays at the till and puts the shoes in a box. “Thank you, come back soon,” says the seller. At home, Ana puts on her new shoes and smiles. “My new shoes are perfect,” says Ana.',
       sentences: [
         { es: 'El martes, Ana va a la zapatería porque necesita zapatos nuevos.', en: 'On Tuesday, Ana goes to the shoe shop because she needs new shoes.' },
         { es: 'Ana se prueba los zapatos y camina por la tienda.', en: 'Ana tries on the shoes and walks around the shop.' },
         { es: 'Ana paga en la caja y guarda los zapatos en una caja.', en: 'Ana pays at the till and puts the shoes in a box.' },
-        { es: 'En casa, Ana pone los zapatos nuevos y sonríe.', en: 'At home, Ana puts on her new shoes and smiles.' }
+        { es: 'En casa, Ana se pone los zapatos nuevos y sonríe.', en: 'At home, Ana puts on her new shoes and smiles.' }
       ],
       cloze: [
         { s: 'La zapatería ___ zapatos de todos los colores.', a: 'tiene', note: 'Tener is irregular: tengo, tienes, tiene.', tense: 'present' },
@@ -3269,7 +3269,7 @@ var ANF_V3 = {
         llevo: { inf: 'llevar', tense: 'present', person: 'yo', note: 'Regular -ar verb: llevo is the yo form — me los llevo means I take them.' },
         paga: { inf: 'pagar', tense: 'present', person: 'ella', note: 'Regular -ar verb: paga is the ella form.' },
         guarda: { inf: 'guardar', tense: 'present', person: 'ella', note: 'Regular -ar verb: guarda is the ella form.' },
-        pone: { inf: 'poner', tense: 'present', person: 'ella', note: 'Regular -ir verb: pone is the ella form.' },
+        pone: { inf: 'poner', tense: 'present', person: 'ella', note: 'Poner is a yo-go verb: pongo, pones, pone.' },
         sonrie: { inf: 'sonreír', tense: 'present', person: 'ella', note: 'Sonreír is stem-changing: e changes to í (sonríe).' }
       }
     },
@@ -3334,7 +3334,7 @@ var ANF_V3 = {
         dice: { inf: 'decir', tense: 'present', person: 'ella', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
         elige: { inf: 'elegir', tense: 'present', person: 'él', note: 'Elegir is stem-changing: e changes to i (elige).' },
         es: { inf: 'ser', tense: 'present', person: 'él', note: 'Ser: es is the él form.' },
-        pone: { inf: 'poner', tense: 'present', person: 'ella', note: 'Regular -ir verb: pone is the ella form.' },
+        pone: { inf: 'poner', tense: 'present', person: 'ella', note: 'Poner is a yo-go verb: pongo, pones, pone.' },
         necesitas: { inf: 'necesitar', tense: 'present', person: 'tú', note: 'Regular -ar verb: necesitas is the tú form.' },
         paga: { inf: 'pagar', tense: 'present', person: 'él', note: 'Regular -ar verb: paga is the él form.' },
         guarda: { inf: 'guardar', tense: 'present', person: 'él', note: 'Regular -ar verb: guarda is the él form.' },
