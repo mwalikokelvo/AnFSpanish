@@ -1360,6 +1360,285 @@ var ANF_V3 = {
         condujo: { inf: 'conducir', tense: 'preterite', person: 'él/ella', note: 'Conducir is irregular in the preterite: conduje, condujiste, condujo.' },
         guardo: { inf: 'guardar', tense: 'preterite', person: 'él/ella', note: 'Guardar is regular -ar: guardó is the preterite él/ella form.' }
       }
+    },
+    {
+      id: 'school', title: 'En la escuela', level: 'Beginner', place: 'School',
+      es: 'Es lunes por la mañana. Lucía va a la escuela en bicicleta. La escuela está a diez minutos de su casa. «Buenos días, Lucía», dice su profesora, la señora Ruiz. «Buenos días», responde Lucía. En clase, los alumnos leen un libro de historia. Lucía levanta la mano y pregunta: «¿Cuándo fue la primera escuela en España?». «Hace muchos años», responde la profesora. Después, los alumnos escriben un resumen en sus cuadernos. A las doce, Lucía come un bocadillo en el patio con sus amigas. Por la tarde, Lucía vuelve a casa y hace los deberes. «Hoy aprendí muchas cosas», dice Lucía a su madre.',
+      en: 'It is Monday morning. Lucía goes to school by bicycle. The school is ten minutes from her house. “Good morning, Lucía,” says her teacher, Mrs Ruiz. “Good morning,” answers Lucía. In class, the pupils read a history book. Lucía raises her hand and asks: “When was the first school in Spain?” “Many years ago,” answers the teacher. Then the pupils write a summary in their notebooks. At twelve, Lucía eats a sandwich in the yard with her friends. In the afternoon, Lucía goes home and does her homework. “Today I learned many things,” Lucía says to her mother.',
+      sentences: [
+        { es: 'Es lunes por la mañana.', en: 'It is Monday morning.' },
+        { es: 'En clase, los alumnos leen un libro de historia.', en: 'In class, the pupils read a history book.' },
+        { es: 'Después, los alumnos escriben un resumen en sus cuadernos.', en: 'Then the pupils write a summary in their notebooks.' },
+        { es: '«Hoy aprendí muchas cosas», dice Lucía a su madre.', en: '“Today I learned many things,” Lucía says to her mother.' }
+      ],
+      cloze: [
+        { s: 'Lucía ___ la mano y pregunta.', a: 'levanta', note: 'Regular -ar verb: levanta is the ella form.', tense: 'present' },
+        { s: 'En clase, los alumnos ___ un libro de historia.', a: 'leen', note: 'Leer is regular -er, with a vowel stem: leen is the ellos form.', tense: 'present' },
+        { s: 'A las doce, Lucía ___ un bocadillo en el patio.', a: 'come', note: 'Regular -er verb: come is the ella form.', tense: 'present' },
+        { s: 'Por la tarde, Lucía ___ a casa y hace los deberes.', a: 'vuelve', note: 'Volver is stem-changing: o changes to ue (vuelve).', tense: 'present' }
+      ],
+      verbs: {
+        es: { inf: 'ser', tense: 'present', person: 'él/ella', note: 'Ser is for what something is — here, what day it is.' },
+        va: { inf: 'ir', tense: 'present', person: 'él/ella', note: 'Ir is irregular: voy, vas, va, vamos, van.' },
+        esta: { inf: 'estar', tense: 'present', person: 'él/ella', note: 'Estar is for places — the school is ten minutes from her house.' },
+        dice: { inf: 'decir', tense: 'present', person: 'él/ella', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
+        responde: { inf: 'responder', tense: 'present', person: 'él/ella', note: 'Regular -er verb: responde is the él/ella form.' },
+        leen: { inf: 'leer', tense: 'present', person: 'ellos/ellas', note: 'Leer is regular -er: leen is the ellos form. The stem ends in a vowel, so the preterite has an accent: leí.' },
+        levanta: { inf: 'levantar', tense: 'present', person: 'él/ella', note: 'Regular -ar verb: levanta is the ella form.' },
+        pregunta: { inf: 'preguntar', tense: 'present', person: 'él/ella', note: 'Regular -ar verb: pregunta is the él/ella form.' },
+        fue: { inf: 'ser', tense: 'preterite', person: 'él/ella', note: 'Ser is irregular in the preterite: fui, fuiste, fue.' },
+        escriben: { inf: 'escribir', tense: 'present', person: 'ellos/ellas', note: 'Regular -ir verb: escriben is the ellos form. The participle is irregular: escrito.' },
+        come: { inf: 'comer', tense: 'present', person: 'él/ella', note: 'Regular -er verb: come is the ella form.' },
+        vuelve: { inf: 'volver', tense: 'present', person: 'él/ella', note: 'Volver is stem-changing: o changes to ue (vuelve).' },
+        hace: { inf: 'hacer', tense: 'present', person: 'él/ella', note: 'Hacer is irregular: hago, haces, hace.' },
+        aprendi: { inf: 'aprender', tense: 'preterite', person: 'yo', note: 'Aprender is regular -er: aprendí is the preterite yo form.' }
+      }
+    },
+    {
+      id: 'supermarket', title: 'En el supermercado', level: 'Beginner', place: 'Supermarket',
+      es: 'Es sábado por la mañana. Carlos y su mujer van al supermercado. El supermercado está en el centro de la ciudad. Carlos coge un carro y entra en la tienda. «¿Qué necesitamos hoy?», pregunta Carlos. «Pan, leche, huevos y fruta», responde su mujer. Carlos busca el pan y pone dos barras en el carro. Su mujer coge una botella de leche y una docena de huevos. En la sección de fruta, Carlos elige unas manzanas y unas naranjas. «Las naranjas están baratas hoy», dice su mujer. En la caja, Carlos paga con tarjeta. «Gracias y hasta pronto», dice la cajera. Carlos y su mujer vuelven a casa con las bolsas.',
+      en: 'It is Saturday morning. Carlos and his wife go to the supermarket. The supermarket is in the centre of the city. Carlos takes a cart and goes into the shop. “What do we need today?” asks Carlos. “Bread, milk, eggs and fruit,” answers his wife. Carlos looks for the bread and puts two loaves in the cart. His wife takes a bottle of milk and a dozen eggs. In the fruit section, Carlos chooses some apples and some oranges. “The oranges are cheap today,” says his wife. At the till, Carlos pays by card. “Thank you, see you soon,” says the cashier. Carlos and his wife go home with the bags.',
+      sentences: [
+        { es: 'Es sábado por la mañana.', en: 'It is Saturday morning.' },
+        { es: 'Carlos coge un carro y entra en la tienda.', en: 'Carlos takes a cart and goes into the shop.' },
+        { es: 'En la sección de fruta, Carlos elige unas manzanas y unas naranjas.', en: 'In the fruit section, Carlos chooses some apples and some oranges.' },
+        { es: 'Carlos y su mujer vuelven a casa con las bolsas.', en: 'Carlos and his wife go home with the bags.' }
+      ],
+      cloze: [
+        { s: 'Carlos ___ un carro y entra en la tienda.', a: 'coge', note: 'Coger is a -ger verb: g sounds like /x/ (like j) before e and i — coge, coges; before a and o it is spelled j to keep that sound — cojo.', tense: 'present' },
+        { s: 'Carlos ___ el pan y pone dos barras en el carro.', a: 'busca', note: 'Regular -ar verb: busca is the él form.', tense: 'present' },
+        { s: 'En la sección de fruta, Carlos ___ unas manzanas y unas naranjas.', a: 'elige', note: 'Elegir is stem-changing: e changes to i (elige).', tense: 'present' },
+        { s: 'En la caja, Carlos ___ con tarjeta.', a: 'paga', note: 'Regular -ar verb: paga is the él form.', tense: 'present' }
+      ],
+      verbs: {
+        es: { inf: 'ser', tense: 'present', person: 'él/ella', note: 'Ser is for what something is — here, what day it is.' },
+        van: { inf: 'ir', tense: 'present', person: 'ellos/ellas', note: 'Ir is irregular: voy, vas, va, vamos, van.' },
+        esta: { inf: 'estar', tense: 'present', person: 'él/ella', note: 'Estar is for places — the supermarket is in the centre.' },
+        coge: { inf: 'coger', tense: 'present', person: 'él/ella', note: 'Coger is a -ger verb: g sounds like /x/ before e and i (coge, coges); spelled j before a and o (cojo).' },
+        entra: { inf: 'entrar', tense: 'present', person: 'él/ella', note: 'Regular -ar verb: entra is the él form.' },
+        pregunta: { inf: 'preguntar', tense: 'present', person: 'él/ella', note: 'Regular -ar verb: pregunta is the él form.' },
+        necesitamos: { inf: 'necesitar', tense: 'present', person: 'nosotros', note: 'Regular -ar verb: necesitamos is the nosotros form.' },
+        responde: { inf: 'responder', tense: 'present', person: 'él/ella', note: 'Regular -er verb: responde is the él/ella form.' },
+        busca: { inf: 'buscar', tense: 'present', person: 'él/ella', note: 'Regular -ar verb: busca is the él form.' },
+        pone: { inf: 'poner', tense: 'present', person: 'él/ella', note: 'Poner is a yo-go verb: pongo, pones, pone.' },
+        elige: { inf: 'elegir', tense: 'present', person: 'él/ella', note: 'Elegir is stem-changing: e changes to i (elige).' },
+        estan: { inf: 'estar', tense: 'present', person: 'ellos/ellas', note: 'Estar is for states — the oranges are cheap today.' },
+        paga: { inf: 'pagar', tense: 'present', person: 'él/ella', note: 'Regular -ar verb: paga is the él form.' },
+        vuelven: { inf: 'volver', tense: 'present', person: 'ellos/ellas', note: 'Volver is stem-changing: o changes to ue (vuelven).' }
+      }
+    },
+    {
+      id: 'vet', title: 'En el veterinario', level: 'Intermediate', place: 'Vet clinic',
+      es: 'El perro de Marta se llama Toby. Toby tiene tres años y es muy juguetón. Hoy, Toby no quiere comer y duerme todo el día. Marta se preocupa y llama al veterinario. «¿Qué le pasa a Toby?», pregunta el veterinario. «No come y duerme mucho», responde Marta. El veterinario examina a Toby y le escucha el corazón. «Toby tiene fiebre», dice el veterinario. «Necesita una medicina y mucho descanso». Marta compra la medicina en la clínica. En casa, Marta le da la medicina a Toby con un poco de agua. Toby duerme en su cama toda la noche. Por la mañana, Toby mueve la cola y come su desayuno. «Ya estás mejor», dice Marta contenta.',
+      en: 'Marta’s dog is called Toby. Toby is three years old and very playful. Today, Toby does not want to eat and sleeps all day. Marta worries and calls the vet. “What is wrong with Toby?” asks the vet. “He does not eat and he sleeps a lot,” answers Marta. The vet examines Toby and listens to his heart. “Toby has a fever,” says the vet. “He needs medicine and lots of rest.” Marta buys the medicine at the clinic. At home, Marta gives Toby the medicine with a little water. Toby sleeps in his bed all night. In the morning, Toby wags his tail and eats his breakfast. “You are better now,” says Marta happily.',
+      sentences: [
+        { es: 'El perro de Marta se llama Toby.', en: 'Marta’s dog is called Toby.' },
+        { es: '«¿Qué le pasa a Toby?», pregunta el veterinario.', en: '“What is wrong with Toby?” asks the vet.' },
+        { es: '«Toby tiene fiebre», dice el veterinario.', en: '“Toby has a fever,” says the vet.' },
+        { es: '«Ya estás mejor», dice Marta contenta.', en: '“You are better now,” says Marta happily.' }
+      ],
+      cloze: [
+        { s: 'Hoy, Toby no ___ comer y duerme todo el día.', a: 'quiere', note: 'Querer is stem-changing: e changes to ie (quiere), except in nosotros.', tense: 'present' },
+        { s: 'Marta se ___ y llama al veterinario.', a: 'preocupa', note: 'Preocuparse is reflexive: me preocupo, te preocupas, se preocupa.', tense: 'present' },
+        { s: 'El veterinario ___ a Toby y le escucha el corazón.', a: 'examina', note: 'Regular -ar verb: examina is the él form.', tense: 'present' },
+        { s: 'Por la mañana, Toby ___ la cola y come su desayuno.', a: 'mueve', note: 'Mover is stem-changing: o changes to ue (mueve).', tense: 'present' }
+      ],
+      verbs: {
+        llama: { inf: 'llamar', tense: 'present', person: 'él/ella', note: 'Llamarse is reflexive: me llamo — “my name is”.' },
+        tiene: { inf: 'tener', tense: 'present', person: 'él/ella', note: 'Tener is irregular: tengo, tienes, tiene.' },
+        es: { inf: 'ser', tense: 'present', person: 'él/ella', note: 'Ser is for what something is — here, how old Toby is.' },
+        quiere: { inf: 'querer', tense: 'present', person: 'él/ella', note: 'Querer is stem-changing: e changes to ie (quiere), except in nosotros.' },
+        duerme: { inf: 'dormir', tense: 'present', person: 'él/ella', note: 'Dormir is stem-changing: o changes to ue (duerme).' },
+        preocupa: { inf: 'preocuparse', tense: 'present', person: 'él/ella', note: 'Preocuparse is reflexive: me preocupo, te preocupas, se preocupa.' },
+        pregunta: { inf: 'preguntar', tense: 'present', person: 'él/ella', note: 'Regular -ar verb: pregunta is the él form.' },
+        pasa: { inf: 'pasar', tense: 'present', person: 'él/ella', note: 'Regular -ar verb: pasa is the él form. ¿Qué le pasa? — “What is wrong with him?”' },
+        come: { inf: 'comer', tense: 'present', person: 'él/ella', note: 'Regular -er verb: come is the él form.' },
+        examina: { inf: 'examinar', tense: 'present', person: 'él/ella', note: 'Regular -ar verb: examina is the él form.' },
+        escucha: { inf: 'escuchar', tense: 'present', person: 'él/ella', note: 'Regular -ar verb: escucha is the él form.' },
+        dice: { inf: 'decir', tense: 'present', person: 'él/ella', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
+        necesita: { inf: 'necesitar', tense: 'present', person: 'él/ella', note: 'Regular -ar verb: necesita is the él/ella form.' },
+        compra: { inf: 'comprar', tense: 'present', person: 'él/ella', note: 'Regular -ar verb: compra is the ella form.' },
+        da: { inf: 'dar', tense: 'present', person: 'él/ella', note: 'Dar is irregular: doy, das, da.' },
+        mueve: { inf: 'mover', tense: 'present', person: 'él/ella', note: 'Mover is stem-changing: o changes to ue (mueve).' },
+        estas: { inf: 'estar', tense: 'present', person: 'tú', note: 'Estar is for states — Toby is better now.' }
+      }
+    },
+    {
+      id: 'metro', title: 'En el metro', level: 'Intermediate', place: 'Subway',
+      es: 'Son las siete y media de la mañana. Elena sale de casa y camina hasta la estación de metro. Elena compra un billete en la máquina. «¿Dónde está la línea tres?», pregunta Elena a un empleado. «Al final del pasillo, a la derecha», responde el empleado. Elena baja las escaleras y espera en el andén. El metro llega en dos minutos. Elena sube al vagón y se sienta. El metro va muy rápido bajo la ciudad. Después de cinco paradas, Elena baja en la estación central. «Llego a tiempo», piensa Elena. Elena sale a la calle y camina hasta la oficina.',
+      en: 'It is half past seven in the morning. Elena leaves home and walks to the metro station. Elena buys a ticket from the machine. “Where is line three?” Elena asks an employee. “At the end of the corridor, on the right,” answers the employee. Elena goes down the stairs and waits on the platform. The metro arrives in two minutes. Elena gets into the carriage and sits down. The metro goes very fast under the city. After five stops, Elena gets off at the central station. “I arrive on time,” thinks Elena. Elena goes out to the street and walks to the office.',
+      sentences: [
+        { es: 'Son las siete y media de la mañana.', en: 'It is half past seven in the morning.' },
+        { es: '«¿Dónde está la línea tres?», pregunta Elena a un empleado.', en: '“Where is line three?” Elena asks an employee.' },
+        { es: 'El metro llega en dos minutos.', en: 'The metro arrives in two minutes.' },
+        { es: '«Llego a tiempo», piensa Elena.', en: '“I arrive on time,” thinks Elena.' }
+      ],
+      cloze: [
+        { s: 'Elena ___ de casa y camina hasta la estación de metro.', a: 'sale', note: 'Salir is a yo-go verb: salgo, sales, sale.', tense: 'present' },
+        { s: 'Elena ___ un billete en la máquina.', a: 'compra', note: 'Regular -ar verb: compra is the ella form.', tense: 'present' },
+        { s: 'El metro ___ en dos minutos.', a: 'llega', note: 'Regular -ar verb: llega is the él form.', tense: 'present' },
+        { s: 'Después de cinco paradas, Elena ___ en la estación central.', a: 'baja', note: 'Bajar is regular -ar: baja is the ella form.', tense: 'present' }
+      ],
+      verbs: {
+        son: { inf: 'ser', tense: 'present', person: 'ellos/ellas', note: 'Ser is for the time: son las siete y media.' },
+        sale: { inf: 'salir', tense: 'present', person: 'él/ella', note: 'Salir is a yo-go verb: salgo, sales, sale.' },
+        camina: { inf: 'caminar', tense: 'present', person: 'él/ella', note: 'Regular -ar verb: camina is the ella form.' },
+        compra: { inf: 'comprar', tense: 'present', person: 'él/ella', note: 'Regular -ar verb: compra is the ella form.' },
+        esta: { inf: 'estar', tense: 'present', person: 'él/ella', note: 'Estar is for places — where is line three?' },
+        pregunta: { inf: 'preguntar', tense: 'present', person: 'él/ella', note: 'Regular -ar verb: pregunta is the él form.' },
+        responde: { inf: 'responder', tense: 'present', person: 'él/ella', note: 'Regular -er verb: responde is the él form.' },
+        baja: { inf: 'bajar', tense: 'present', person: 'él/ella', note: 'Regular -ar verb: baja is the ella form.' },
+        espera: { inf: 'esperar', tense: 'present', person: 'él/ella', note: 'Regular -ar verb: espera is the ella form.' },
+        llega: { inf: 'llegar', tense: 'present', person: 'él/ella', note: 'Regular -ar verb: llega is the él form.' },
+        sube: { inf: 'subir', tense: 'present', person: 'él/ella', note: 'Regular -ir verb: sube is the ella form.' },
+        sienta: { inf: 'sentarse', tense: 'present', person: 'él/ella', note: 'Sentarse is reflexive and stem-changing: e changes to ie (se sienta).' },
+        va: { inf: 'ir', tense: 'present', person: 'él/ella', note: 'Ir is irregular: voy, vas, va, vamos, van.' },
+        piensa: { inf: 'pensar', tense: 'present', person: 'él/ella', note: 'Pensar is stem-changing: e changes to ie (piensa).' },
+        llego: { inf: 'llegar', tense: 'present', person: 'yo', note: 'Regular -ar verb: llego is the yo form.' }
+      }
+    },
+    {
+      id: 'picnic', title: 'Un picnic en el campo', level: 'Beginner', place: 'Countryside',
+      es: 'Es domingo y hace sol. La familia de Ana va al campo de picnic. Ana prepara unos bocadillos y su hermano prepara una limonada. Su madre pone una manta y unas manzanas en una cesta. «¿Llevamos la pelota?», pregunta Ana. «Sí, y también la guitarra», responde su padre. En el campo, la familia come bajo un árbol grande. Después de comer, Ana y su hermano juegan a la pelota. Su padre toca la guitarra y todos cantan una canción. «¡Qué día tan bonito!», dice Ana. Por la tarde, la familia recoge las cosas y vuelve a casa. «Mañana repetimos», dice su hermano.',
+      en: 'It is Sunday and the sun is shining. Ana’s family goes to the countryside for a picnic. Ana makes some sandwiches and her brother makes lemonade. Her mother puts a blanket and some apples in a basket. “Do we take the ball?” asks Ana. “Yes, and the guitar too,” answers her father. In the countryside, the family eats under a big tree. After eating, Ana and her brother play with the ball. Her father plays the guitar and everyone sings a song. “What a beautiful day!” says Ana. In the afternoon, the family packs up and goes home. “We do it again tomorrow,” says her brother.',
+      sentences: [
+        { es: 'Es domingo y hace sol.', en: 'It is Sunday and the sun is shining.' },
+        { es: '«¿Llevamos la pelota?», pregunta Ana.', en: '“Do we take the ball?” asks Ana.' },
+        { es: 'Después de comer, Ana y su hermano juegan a la pelota.', en: 'After eating, Ana and her brother play with the ball.' },
+        { es: '«¡Qué día tan bonito!», dice Ana.', en: '“What a beautiful day!” says Ana.' }
+      ],
+      cloze: [
+        { s: 'Ana ___ unos bocadillos y su hermano prepara una limonada.', a: 'prepara', note: 'Regular -ar verb: prepara is the ella form.', tense: 'present' },
+        { s: 'En el campo, la familia ___ bajo un árbol grande.', a: 'come', note: 'Regular -er verb: come is the ella form — here “the family” takes the singular.', tense: 'present' },
+        { s: 'Ana y su hermano ___ a la pelota.', a: 'juegan', note: 'Jugar is stem-changing: u changes to ue (juegan).', tense: 'present' },
+        { s: 'Su padre ___ la guitarra y todos cantan una canción.', a: 'toca', note: 'Regular -ar verb: toca is the él form.', tense: 'present' }
+      ],
+      verbs: {
+        es: { inf: 'ser', tense: 'present', person: 'él/ella', note: 'Ser is for what something is — here, what day it is.' },
+        hace: { inf: 'hacer', tense: 'present', person: 'él/ella', note: 'Hacer is for the weather: hace sol — “it is sunny”.' },
+        va: { inf: 'ir', tense: 'present', person: 'él/ella', note: 'Ir is irregular: voy, vas, va, vamos, van.' },
+        prepara: { inf: 'preparar', tense: 'present', person: 'él/ella', note: 'Regular -ar verb: prepara is the ella form.' },
+        pone: { inf: 'poner', tense: 'present', person: 'él/ella', note: 'Poner is a yo-go verb: pongo, pones, pone.' },
+        llevamos: { inf: 'llevar', tense: 'present', person: 'nosotros', note: 'Regular -ar verb: llevamos is the nosotros form.' },
+        pregunta: { inf: 'preguntar', tense: 'present', person: 'él/ella', note: 'Regular -ar verb: pregunta is the él form.' },
+        responde: { inf: 'responder', tense: 'present', person: 'él/ella', note: 'Regular -er verb: responde is the él form.' },
+        come: { inf: 'comer', tense: 'present', person: 'él/ella', note: 'Regular -er verb: come is the ella form.' },
+        juegan: { inf: 'jugar', tense: 'present', person: 'ellos/ellas', note: 'Jugar is stem-changing: u changes to ue (juegan).' },
+        toca: { inf: 'tocar', tense: 'present', person: 'él/ella', note: 'Regular -ar verb: toca is the él form.' },
+        cantan: { inf: 'cantar', tense: 'present', person: 'ellos/ellas', note: 'Regular -ar verb: cantan is the ellos form.' },
+        dice: { inf: 'decir', tense: 'present', person: 'él/ella', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
+        recoge: { inf: 'recoger', tense: 'present', person: 'él/ella', note: 'Regular -er verb: recoge is the ella form.' },
+        vuelve: { inf: 'volver', tense: 'present', person: 'él/ella', note: 'Volver is stem-changing: o changes to ue (vuelve).' },
+        repetimos: { inf: 'repetir', tense: 'present', person: 'nosotros', note: 'Stem-changing e→i -ir verb (repito, repite): nosotros keeps the stem, so repetimos looks regular.' }
+      }
+    },
+    {
+      id: 'bookstore', title: 'En la librería', level: 'Beginner', place: 'Bookstore',
+      es: 'Es viernes por la tarde. Pedro entra en una librería del centro. La librería tiene muchos libros y huele a papel nuevo. Pedro busca un regalo para su hermana. «Busco un libro de cocina», dice Pedro. «Los libros de cocina están al fondo, a la izquierda», responde la librera. Pedro mira varios libros y elige uno con fotos bonitas. «¿Cuánto cuesta este libro?», pregunta Pedro. «Quince euros», responde la librera. Pedro paga y la librera pone el libro en una bolsa de papel. «Es un buen regalo», piensa Pedro. En casa, Pedro escribe una nota: «Para mi hermana, con cariño».',
+      en: 'It is Friday afternoon. Pedro goes into a bookshop in the centre. The bookshop has many books and smells of new paper. Pedro looks for a gift for his sister. “I am looking for a cookery book,” says Pedro. “The cookery books are at the back, on the left,” answers the bookseller. Pedro looks at several books and chooses one with pretty photos. “How much does this book cost?” asks Pedro. “Fifteen euros,” answers the bookseller. Pedro pays and the bookseller puts the book in a paper bag. “It is a good gift,” thinks Pedro. At home, Pedro writes a note: “For my sister, with love.”',
+      sentences: [
+        { es: 'Es viernes por la tarde.', en: 'It is Friday afternoon.' },
+        { es: '«Busco un libro de cocina», dice Pedro.', en: '“I am looking for a cookery book,” says Pedro.' },
+        { es: 'Pedro mira varios libros y elige uno con fotos bonitas.', en: 'Pedro looks at several books and chooses one with pretty photos.' },
+        { es: '«Es un buen regalo», piensa Pedro.', en: '“It is a good gift,” thinks Pedro.' }
+      ],
+      cloze: [
+        { s: 'Pedro ___ un regalo para su hermana.', a: 'busca', note: 'Regular -ar verb: busca is the él form.', tense: 'present' },
+        { s: 'Pedro mira varios libros y ___ uno con fotos bonitas.', a: 'elige', note: 'Elegir is stem-changing: e changes to i (elige).', tense: 'present' },
+        { s: '«¿Cuánto ___ este libro?», pregunta Pedro.', a: 'cuesta', note: 'Costar is stem-changing: o changes to ue (cuesta).', tense: 'present' },
+        { s: 'En casa, Pedro ___ una nota.', a: 'escribe', note: 'Regular -ir verb: escribe is the él form.', tense: 'present' }
+      ],
+      verbs: {
+        es: { inf: 'ser', tense: 'present', person: 'él/ella', note: 'Ser is for what something is — here, what day it is.' },
+        entra: { inf: 'entrar', tense: 'present', person: 'él/ella', note: 'Regular -ar verb: entra is the él form.' },
+        tiene: { inf: 'tener', tense: 'present', person: 'él/ella', note: 'Tener is irregular: tengo, tienes, tiene.' },
+        huele: { inf: 'oler', tense: 'present', person: 'él/ella', note: 'Oler is irregular: huelo, hueles, huele — the h is silent.' },
+        busca: { inf: 'buscar', tense: 'present', person: 'él/ella', note: 'Regular -ar verb: busca is the él form.' },
+        dice: { inf: 'decir', tense: 'present', person: 'él/ella', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
+        estan: { inf: 'estar', tense: 'present', person: 'ellos/ellas', note: 'Estar is for places — the books are at the back.' },
+        responde: { inf: 'responder', tense: 'present', person: 'él/ella', note: 'Regular -er verb: responde is the él form.' },
+        mira: { inf: 'mirar', tense: 'present', person: 'él/ella', note: 'Regular -ar verb: mira is the él form.' },
+        elige: { inf: 'elegir', tense: 'present', person: 'él/ella', note: 'Elegir is stem-changing: e changes to i (elige).' },
+        cuesta: { inf: 'costar', tense: 'present', person: 'él/ella', note: 'Costar is stem-changing: o changes to ue (cuesta).' },
+        paga: { inf: 'pagar', tense: 'present', person: 'él/ella', note: 'Regular -ar verb: paga is the él form.' },
+        pone: { inf: 'poner', tense: 'present', person: 'él/ella', note: 'Poner is a yo-go verb: pongo, pones, pone.' },
+        piensa: { inf: 'pensar', tense: 'present', person: 'él/ella', note: 'Pensar is stem-changing: e changes to ie (piensa).' },
+        escribe: { inf: 'escribir', tense: 'present', person: 'él/ella', note: 'Regular -ir verb: escribe is the él form.' }
+      }
+    },
+    {
+      id: 'laundry', title: 'En la lavandería', level: 'Intermediate', place: 'Laundromat',
+      es: 'Es martes por la noche. La lavadora de Luis no funciona y va a la lavandería. Luis lleva una bolsa grande con ropa sucia. En la lavandería hay muchas máquinas. Luis pone la ropa en una máquina y echa una moneda. «¿Cuánto tiempo tarda?», pregunta Luis a una señora. «Treinta minutos», responde la señora. Luis se sienta y lee una revista. Después de media hora, la máquina para y Luis saca la ropa. Luis mete la ropa en la secadora. Cuando la ropa está seca, Luis dobla las camisetas y los pantalones. «Ahora la ropa huele muy bien», piensa Luis. Luis vuelve a casa con la bolsa de ropa limpia.',
+      en: 'It is Tuesday night. Luis’s washing machine does not work, so he goes to the laundromat. Luis carries a big bag of dirty clothes. In the laundromat there are many machines. Luis puts the clothes in a machine and puts in a coin. “How long does it take?” Luis asks a woman. “Thirty minutes,” answers the woman. Luis sits down and reads a magazine. After half an hour, the machine stops and Luis takes out the clothes. Luis puts the clothes in the dryer. When the clothes are dry, Luis folds the T-shirts and the trousers. “Now the clothes smell very good,” thinks Luis. Luis goes home with the bag of clean clothes.',
+      sentences: [
+        { es: 'Es martes por la noche.', en: 'It is Tuesday night.' },
+        { es: 'Luis pone la ropa en una máquina y echa una moneda.', en: 'Luis puts the clothes in a machine and puts in a coin.' },
+        { es: 'Luis se sienta y lee una revista.', en: 'Luis sits down and reads a magazine.' },
+        { es: '«Ahora la ropa huele muy bien», piensa Luis.', en: '“Now the clothes smell very good,” thinks Luis.' }
+      ],
+      cloze: [
+        { s: 'La lavadora de Luis no ___ y va a la lavandería.', a: 'funciona', note: 'Regular -ar verb: funciona is the ella form.', tense: 'present' },
+        { s: 'Luis ___ la ropa en una máquina y echa una moneda.', a: 'pone', note: 'Poner is a yo-go verb: pongo, pones, pone.', tense: 'present' },
+        { s: 'Después de media hora, la máquina ___ y Luis saca la ropa.', a: 'para', note: 'Parar here means “to stop”: la máquina para.', tense: 'present' },
+        { s: 'Cuando la ropa está seca, Luis ___ las camisetas y los pantalones.', a: 'dobla', note: 'Regular -ar verb: dobla is the él form.', tense: 'present' }
+      ],
+      verbs: {
+        es: { inf: 'ser', tense: 'present', person: 'él/ella', note: 'Ser is for what something is — here, what day it is.' },
+        funciona: { inf: 'funcionar', tense: 'present', person: 'él/ella', note: 'Regular -ar verb: funciona is the ella form.' },
+        va: { inf: 'ir', tense: 'present', person: 'él/ella', note: 'Ir is irregular: voy, vas, va, vamos, van.' },
+        lleva: { inf: 'llevar', tense: 'present', person: 'él/ella', note: 'Regular -ar verb: lleva is the él form.' },
+        hay: { inf: 'haber', tense: 'present', person: 'él/ella', note: 'Hay means “there is / there are”.' },
+        pone: { inf: 'poner', tense: 'present', person: 'él/ella', note: 'Poner is a yo-go verb: pongo, pones, pone.' },
+        echa: { inf: 'echar', tense: 'present', person: 'él/ella', note: 'Regular -ar verb: echa is the él form. Echar una moneda — “to put a coin in”.' },
+        tarda: { inf: 'tardar', tense: 'present', person: 'él/ella', note: 'Regular -ar verb: tarda is the él form.' },
+        pregunta: { inf: 'preguntar', tense: 'present', person: 'él/ella', note: 'Regular -ar verb: pregunta is the él form.' },
+        responde: { inf: 'responder', tense: 'present', person: 'él/ella', note: 'Regular -er verb: responde is the él form.' },
+        sienta: { inf: 'sentarse', tense: 'present', person: 'él/ella', note: 'Sentarse is reflexive and stem-changing: e changes to ie (se sienta).' },
+        lee: { inf: 'leer', tense: 'present', person: 'él/ella', note: 'Leer is regular -er: lee is the él form.' },
+        para: { inf: 'parar', tense: 'present', person: 'él/ella', note: 'Regular -ar verb: para is the él form. Here parar means “to stop”.' },
+        saca: { inf: 'sacar', tense: 'present', person: 'él/ella', note: 'Regular -ar verb: saca is the él form.' },
+        mete: { inf: 'meter', tense: 'present', person: 'él/ella', note: 'Regular -er verb: mete is the él form.' },
+        esta: { inf: 'estar', tense: 'present', person: 'él/ella', note: 'Estar is for states — the clothes are dry.' },
+        dobla: { inf: 'doblar', tense: 'present', person: 'él/ella', note: 'Regular -ar verb: dobla is the él form.' },
+        huele: { inf: 'oler', tense: 'present', person: 'él/ella', note: 'Oler is irregular: huelo, hueles, huele — the h is silent.' },
+        piensa: { inf: 'pensar', tense: 'present', person: 'él/ella', note: 'Pensar is stem-changing: e changes to ie (piensa).' },
+        vuelve: { inf: 'volver', tense: 'present', person: 'él/ella', note: 'Volver is stem-changing: o changes to ue (vuelve).' }
+      }
+    },
+    {
+      id: 'hiking', title: 'Una excursión a la montaña', level: 'Advanced', place: 'Mountains',
+      es: 'Es sábado por la mañana y hace buen tiempo. Sofía y sus amigos hacen una excursión a la montaña. Llevan mochilas con agua, bocadillos y crema solar. El sendero sube entre los árboles. «El camino es largo, pero las vistas valen la pena», dice Sofía. Después de dos horas, llegan a un mirador. Desde allí ven todo el valle y un lago azul. «¡Qué bonito es todo!», dice Marco. Los amigos descansan y comen los bocadillos. Sofía saca la cámara y hace muchas fotos. Por la tarde, bajan por otro sendero hasta el pueblo. «Hoy caminamos diez kilómetros», dice Sofía cansada pero contenta. En el pueblo, toman un café y vuelven a casa en autobús.',
+      en: 'It is Saturday morning and the weather is good. Sofía and her friends go on a hike in the mountains. They carry backpacks with water, sandwiches and sunscreen. The path climbs between the trees. “The way is long, but the views are worth it,” says Sofía. After two hours, they reach a viewpoint. From there they see the whole valley and a blue lake. “How beautiful everything is!” says Marco. The friends rest and eat the sandwiches. Sofía takes out her camera and takes many photos. In the afternoon, they go down another path to the village. “Today we walked ten kilometres,” says Sofía, tired but happy. In the village, they have a coffee and go home by bus.',
+      sentences: [
+        { es: 'Es sábado por la mañana y hace buen tiempo.', en: 'It is Saturday morning and the weather is good.' },
+        { es: '«El camino es largo, pero las vistas valen la pena», dice Sofía.', en: '“The way is long, but the views are worth it,” says Sofía.' },
+        { es: 'Desde allí ven todo el valle y un lago azul.', en: 'From there they see the whole valley and a blue lake.' },
+        { es: '«Hoy caminamos diez kilómetros», dice Sofía cansada pero contenta.', en: '“Today we walked ten kilometres,” says Sofía, tired but happy.' }
+      ],
+      cloze: [
+        { s: 'El sendero ___ entre los árboles.', a: 'sube', note: 'Regular -ir verb: sube is the él form.', tense: 'present' },
+        { s: 'Después de dos horas, ___ a un mirador.', a: 'llegan', note: 'Regular -ar verb: llegan is the ellos form.', tense: 'present' },
+        { s: 'Sofía ___ la cámara y hace muchas fotos.', a: 'saca', note: 'Regular -ar verb: saca is the ella form.', tense: 'present' },
+        { s: 'Por la tarde, ___ por otro sendero hasta el pueblo.', a: 'bajan', note: 'Regular -ar verb: bajan is the ellos form.', tense: 'present' }
+      ],
+      verbs: {
+        es: { inf: 'ser', tense: 'present', person: 'él/ella', note: 'Ser is for what something is — here, what day it is.' },
+        hace: { inf: 'hacer', tense: 'present', person: 'él/ella', note: 'Hacer is for the weather: hace buen tiempo — “the weather is good”.' },
+        hacen: { inf: 'hacer', tense: 'present', person: 'ellos/ellas', note: 'Hacer is irregular: hago, haces, hace, hacemos, hacen.' },
+        llevan: { inf: 'llevar', tense: 'present', person: 'ellos/ellas', note: 'Regular -ar verb: llevan is the ellos form.' },
+        sube: { inf: 'subir', tense: 'present', person: 'él/ella', note: 'Regular -ir verb: sube is the él form.' },
+        dice: { inf: 'decir', tense: 'present', person: 'él/ella', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
+        valen: { inf: 'valer', tense: 'present', person: 'ellos/ellas', note: 'Valer is a yo-go verb: valgo, vales, vale — valer la pena means “to be worth it”.' },
+        llegan: { inf: 'llegar', tense: 'present', person: 'ellos/ellas', note: 'Regular -ar verb: llegan is the ellos form.' },
+        ven: { inf: 'ver', tense: 'present', person: 'ellos/ellas', note: 'Ver is irregular only in yo: veo, ves, ve.' },
+        descansan: { inf: 'descansar', tense: 'present', person: 'ellos/ellas', note: 'Regular -ar verb: descansan is the ellos form.' },
+        comen: { inf: 'comer', tense: 'present', person: 'ellos/ellas', note: 'Regular -er verb: comen is the ellos form.' },
+        saca: { inf: 'sacar', tense: 'present', person: 'él/ella', note: 'Regular -ar verb: saca is the ella form.' },
+        bajan: { inf: 'bajar', tense: 'present', person: 'ellos/ellas', note: 'Regular -ar verb: bajan is the ellos form.' },
+        caminamos: { inf: 'caminar', tense: 'preterite', person: 'nosotros', note: 'Caminar is regular -ar: caminamos is the preterite nosotros form — the same as the present.' },
+        toman: { inf: 'tomar', tense: 'present', person: 'ellos/ellas', note: 'Regular -ar verb: toman is the ellos form.' },
+        vuelven: { inf: 'volver', tense: 'present', person: 'ellos/ellas', note: 'Volver is stem-changing: o changes to ue (vuelven).' }
+      }
     }
   ],
 

@@ -44,8 +44,9 @@ No build step, no dependencies. Static files only.
 - `data/curated-core.json` — original core vocabulary list (248 words).
 - `data/example-sentences.json` — one original example sentence (Spanish +
   English) per curated word (v3).
-- `app/data/v3-content.js` — v3 content data: 24 original micro-stories (6
-  v3 + 10 added Dec 7, 2026 + 8 added in round 2) with tap-to-deconstruct verb annotations and
+- `app/data/v3-content.js` — v3 content data: 40 original micro-stories (6
+  v3 + 10 added Dec 7, 2026 + 8 added in round 2 + 8 added in round 3 + 8
+  added Dec 8, 2026) with tap-to-deconstruct verb annotations and
   cloze items, 12 self-talk prompts with model sentences, and
   present-tense tables for the 16 most common irregular verbs.
   Preterite/imperfect/future tables for those 16 verbs live in
@@ -64,7 +65,7 @@ No build step, no dependencies. Static files only.
   intro-only), each with an
   explanation, examples, and a 3-question quiz.
 - `app/data/audio-manifest.js` — index of the Spain-voice audio clips
-  (248 words + 32 stories) so `speak()` can play a clip when one exists.
+  (248 words + 40 stories) so `speak()` can play a clip when one exists.
   `app/data/audio-manifest-mx.js` / `audio-manifest-mx-ext.js` are the
   Mexico-voice mirrors (core + top-2,000 extension).
 - `app/audio/` — real neural TTS clips (Piper 1.9.0, offline, no key).
@@ -120,7 +121,7 @@ No build step, no dependencies. Static files only.
   letters with sound + examples + listen), Tricky Pairs (14 pairs),
   Diphthongs and Hiatuses, Syllables and Stress (real stress rules and
   examples), Useful Words and Phrases (days, months, common words), and
-  Extra Practice (several short explainers real, the rest stubs).
+  Extra Practice (all 12 items real: tongue-twisters, articles, regionalisms, rhymes).
 - **Word of the Day archive** (More menu): today plus the past 30 days,
   generated from the app's own dictionary data, each with a listen button.
 - **Games** (More menu): a playable crossword generated from the
@@ -446,10 +447,11 @@ no two specialists touched the same files at once.
   conditional). -eír verbs (reír, freír) are genuinely irregular and
   out of scope for the drill's regular rules.
 - Grammar lessons are real (304 lessons, all 67 topics, every topic at
-  its declared count) and all 48 Learn levels are open; most
-  pronunciation Extra Practice items are still stubs.
+  its declared count) and all 48 Learn levels are open; all 12
+  pronunciation Extra Practice items are filled in (tongue-twisters,
+  articles, question words, Mexican/Spain regionalisms, rhymes).
 - Real audio: both voices cover the 248 curated words, the top 2,000
-  words (Mexico only) and all 32 stories. Other words use browser speech
+  words (Mexico only) and all 40 stories. Other words use browser speech
   synthesis. The single file has no clips at all (synthesis only); full
   12,000-word audio would be ~355 MB and was not generated.
 - The speaking check's live microphone grading was not verified in headless

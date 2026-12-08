@@ -1586,16 +1586,67 @@
      -ieron → -yeron, gerund -iendo → -yendo (leer → leyó, leyeron,
      leyendo; creer → creyó; oír → oyó; construir → construyó).
      Verbs in -eír (reír, freír) change the stem itself instead and are
-     irregular — not covered here. */
+     irregular — not covered here. Verbs in -guir are excluded too: the
+     u is silent (seguir → seguí, seguiste), not a stem vowel. */
   function preteriteEndings(type, stem, verb) {
-    if ((type === 'er' || type === 'ir') && /[aeiouáéíóú]$/.test(stem) && verb.slice(-3) !== 'eír') {
+    if ((type === 'er' || type === 'ir') && /[aeiouáéíóú]$/.test(stem) && verb.slice(-3) !== 'eír' && verb.slice(-4) !== 'guir') {
       return ['í', 'íste', 'yó', 'ímos', 'ísteis', 'yeron'];
     }
     return ENDINGS[type].preterite;
   }
   function gerundForm(type, stem, verb) {
-    if ((type === 'er' || type === 'ir') && /[aeiouáéíóú]$/.test(stem) && verb.slice(-3) !== 'eír') return stem + 'yendo';
+    if ((type === 'er' || type === 'ir') && /[aeiouáéíóú]$/.test(stem) && verb.slice(-3) !== 'eír' && verb.slice(-4) !== 'guir') return stem + 'yendo';
     return stem + ENDINGS[type].gerund;
+  }
+  /* Stem-change helpers — shared with the drill (STEM_CHANGE and
+     DRILL_PRET_OVERRIDES below). The present-tense changed stem applies
+     to every person except nosotros/vosotros; -ir verbs raise the vowel
+     again in the 3rd-person preterite (e → i, o → u: pedir → pidió,
+     dormir → durmió), in the gerund (pidiendo, durmiendo) and in the
+     nosotros/vosotros present subjunctive (pidamos, durmamos). */
+  function raisedStem(changed) {
+    return changed.replace('ie', 'i').replace('ue', 'u');
+  }
+  /* Spelling adjustments where the stem meets an ending. The stem-final
+     letter stands for one sound, and the spelling has to keep it:
+     - before -e / -é, g → gu and z → c, but only when the g is a /g/
+       sound (-gar verbs: jugar → juegue, colgar → cuelgue; the g of
+       -gir verbs is /x/ and stays g: corregir → corrige);
+     - before -a / -o, -guir drops its silent u (seguir → sigo, siga)
+       and -gir writes its /x/ as j (corregir → corrijo, corrija).
+     Only used on the stem-change path — regular -gar / -zar verbs keep
+     their old subjunctive for now (separate fix). */
+  function adjStem(stem, ending, verb) {
+    if (!ending) return stem;
+    var first = ending.charAt(0);
+    if (first === 'á') first = 'a';
+    else if (first === 'é') first = 'e';
+    else if (first === 'ó') first = 'o';
+    if (first === 'e') {
+      if (stem.slice(-1) === 'g' && verb.slice(-3) === 'gar') return stem + 'u';
+      if (stem.slice(-1) === 'z') return stem.slice(0, -1) + 'c';
+    }
+    if (first === 'a' || first === 'o') {
+      if (verb.slice(-4) === 'guir' && stem.slice(-2) === 'gu') return stem.slice(0, -1);
+      if (verb.slice(-3) === 'gir' && stem.slice(-1) === 'g') return stem.slice(0, -1) + 'j';
+    }
+    return stem;
+  }
+  /* 'e → ie' / 'o → ue' / 'e → i' / 'u → ue' for the label, derived
+     from the plain stem and the changed stem. */
+  function stemChangeLabel(stem, changed) {
+    var i = 0;
+    while (i < stem.length && i < changed.length && stem[i] === changed[i]) i++;
+    if (i >= stem.length) return null;
+    var dip = changed.slice(i, i + 2);
+    if ((dip === 'ie' && stem[i] === 'e') || (dip === 'ue' && (stem[i] === 'o' || stem[i] === 'u'))) {
+      if (changed.slice(i + 2) === stem.slice(i + 1)) return stem[i] + ' → ' + dip;
+    }
+    if (changed.length === stem.length) return stem[i] + ' → ' + changed[i];
+    if (changed[i] === 'e' && i > 0 && stem[i - 1] === 'u' && changed.slice(i + 1) === stem.slice(i)) {
+      return 'u → ue';
+    }
+    return null;
   }
   function conjugate(verb) {
     var v = norm(verb);
@@ -1609,16 +1660,58 @@
       return endings.map(function (e, i) { return e === null ? '—' : (base || stem) + e; });
     }
     var futureBase = v, condBase = v;
+    /* Stem-change routing: the same tables the drill uses (STEM_CHANGE
+       and DRILL_PRET_OVERRIDES, defined below — read at call time, so
+       order in the file does not matter). Before this fix the conjugator
+       applied plain regular rules here, so jugar → jugo and pedir → pedo. */
+    var sc = (typeof STEM_CHANGE !== 'undefined') ? STEM_CHANGE[v] : null;
+    var scChanged = sc ? sc.changed : null;
+    var scRaised = scChanged ? raisedStem(scChanged) : null;
+    var scLabel = sc ? stemChangeLabel(stem, scChanged) : null;
+    var present = E.present.map(function (e, i) {
+      var base = (sc && i !== 3 && i !== 4) ? scChanged : stem;
+      return sc ? adjStem(base, e, v) + e : base + e;
+    });
+    var pretEnds = preteriteEndings(type, stem, v);
+    var preterite = pretEnds.map(function (e, i) {
+      /* Drill preterite overrides first (spelling: empecé, jugué;
+         -ir 3rd person: pidió, durmió). Drill person index: 0 yo,
+         1 tú, 2 él/ella, 3 nosotros, 4 ellos — vosotros (i = 4 here)
+         has no drill person, so it never matches an override. */
+      var dpi = i === 5 ? 4 : (i === 4 ? -1 : i);
+      var over = (dpi >= 0 && typeof DRILL_PRET_OVERRIDES !== 'undefined')
+        ? DRILL_PRET_OVERRIDES[v + '|' + dpi] : null;
+      if (over) return over;
+      if (sc && type === 'ir' && (i === 2 || i === 5)) {
+        return scRaised + preteriteEndings(type, scRaised, v)[i];
+      }
+      return stem + e;
+    });
+    var gerund = (v === 'poder') ? 'pudiendo' /* the one -er verb whose gerund raises o → u; the UI shows the same form from ANF_V3.IRREGULAR */
+      : (sc && type === 'ir') ? scRaised + 'iendo' : gerundForm(type, stem, v);
+    var subjunctive = E.subjunctive.map(function (e, i) {
+      if (!sc) return stem + e;
+      var base = (i === 3 || i === 4) ? (type === 'ir' ? scRaised : stem) : scChanged;
+      return adjStem(base, e, v) + e;
+    });
+    var imperative = E.imperative.map(function (e, i) {
+      if (e === null) return '—';
+      if (!sc) return stem + e;
+      if (i === 1) return present[2];
+      if (i === 2 || i === 3 || i === 5) return subjunctive[i];
+      return stem + e; /* vosotros: regular even for stem-changers */
+    });
     return {
       verb: v, type: type, stem: stem,
-      present: table(E.present),
-      preterite: table(preteriteEndings(type, stem, v)),
+      stemChange: scLabel,
+      present: present,
+      preterite: preterite,
       imperfect: table(E.imperfect),
       future: table(['é', 'ás', 'á', 'emos', 'éis', 'án'], futureBase),
       conditional: table(['ía', 'ías', 'ía', 'íamos', 'íais', 'ían'], condBase),
-      subjunctive: table(E.subjunctive),
-      imperative: table(E.imperative),
-      gerund: gerundForm(type, stem, v),
+      subjunctive: subjunctive,
+      imperative: imperative,
+      gerund: gerund,
       participle: stem + E.participle
     };
   }
@@ -1684,7 +1777,7 @@
       out.appendChild(el('div', 'notice', '“' + q + '” doesn’t look like a regular -ar, -er or -ir verb. Try hablar, comer or vivir — or an irregular like tener, ser or ir.'));
       return;
     }
-    out.appendChild(el('p', null, 'Regular -' + c.type + ' verb · gerund: ' + c.gerund + ' · past participle: ' + c.participle));
+    out.appendChild(el('p', null, (c.stemChange ? 'Stem-changing -' + c.type + ' verb (' + c.stemChange + ')' : 'Regular -' + c.type + ' verb') + ' · gerund: ' + c.gerund + ' · past participle: ' + c.participle));
     var tables = [['Present', c.present], ['Preterite', c.preterite], ['Imperfect', c.imperfect], ['Future', c.future], ['Conditional', c.conditional], ['Present subjunctive', c.subjunctive], ['Imperative (affirmative)', c.imperative]];
     tables.forEach(function (t) {
       var h = el('h4', null, t[0]);
@@ -1998,7 +2091,20 @@
     preferir: { type: 'ir', changed: 'prefier' }, cerrar: { type: 'ar', changed: 'cierr' },
     empezar: { type: 'ar', changed: 'empiez' }, entender: { type: 'er', changed: 'entiend' },
     poder: { type: 'er', changed: 'pued' }, dormir: { type: 'ir', changed: 'duerm' },
-    pedir: { type: 'ir', changed: 'pid' }, jugar: { type: 'ar', changed: 'jueg' }
+    pedir: { type: 'ir', changed: 'pid' }, jugar: { type: 'ar', changed: 'jueg' },
+    /* Added for the conjugator (cycle 3): stem-changing verbs the app's
+       own story verb notes already document (same 'changed' pattern).
+       -eír verbs (reír, freír, sonreír) stay out — genuinely irregular,
+       per the note on preteriteEndings(). */
+    servir: { type: 'ir', changed: 'sirv' }, seguir: { type: 'ir', changed: 'sigu' },
+    sentir: { type: 'ir', changed: 'sient' }, sentar: { type: 'ar', changed: 'sient' },
+    volver: { type: 'er', changed: 'vuelv' }, costar: { type: 'ar', changed: 'cuest' },
+    colgar: { type: 'ar', changed: 'cuelg' }, encontrar: { type: 'ar', changed: 'encuentr' },
+    mostrar: { type: 'ar', changed: 'muestr' }, recomendar: { type: 'er', changed: 'recomiend' },
+    recordar: { type: 'ar', changed: 'recuerd' }, regar: { type: 'ar', changed: 'rieg' },
+    despertar: { type: 'ar', changed: 'despiert' }, acostar: { type: 'ar', changed: 'acuest' },
+    asentir: { type: 'ir', changed: 'asient' }, corregir: { type: 'ir', changed: 'corrig' },
+    despedir: { type: 'ir', changed: 'despid' }
   };
   var DRILL_PRONOUNS = ['yo', 'tú', 'él / ella / usted', 'nosotros', 'ellos / ellas / ustedes'];
   var DRILL_TENSES = { present: 'present tense', preterite: 'preterite', imperfect: 'imperfect', future: 'future', conditional: 'conditional', perfect: 'present perfect' };
@@ -2015,7 +2121,16 @@
     'empezar|0': 'empecé', 'jugar|0': 'jugué',
     'pedir|2': 'pidió', 'pedir|4': 'pidieron',
     'dormir|2': 'durmió', 'dormir|4': 'durmieron',
-    'preferir|2': 'prefirió', 'preferir|4': 'prefirieron'
+    'preferir|2': 'prefirió', 'preferir|4': 'prefirieron',
+    /* Added for the conjugator (cycle 3): the same -ir 3rd-person rule
+       for the stem-changers added to STEM_CHANGE, plus the -gar
+       spelling change in yo (colgué, regué). */
+    'servir|2': 'sirvió', 'servir|4': 'sirvieron',
+    'seguir|2': 'siguió', 'seguir|4': 'siguieron',
+    'asentir|2': 'asintió', 'asentir|4': 'asintieron',
+    'corregir|2': 'corrigió', 'corregir|4': 'corrigieron',
+    'despedir|2': 'despidió', 'despedir|4': 'despidieron',
+    'colgar|0': 'colgué', 'regar|0': 'regué'
   };
   /* drillForm(verb, pi, tense) — the conjugated form for one drill
      question. pi is 0 yo, 1 tú, 2 él/ella/Ud., 3 nosotros,
@@ -2382,18 +2497,18 @@
     } else if (id === 'extra') {
       detail.appendChild(el('h3', null, 'Extra Practice'));
       var items = [
-        { n: 'Alliteration', intro: 'Tongue-twisters that drill one sound at a time.', stub: true },
-        { n: 'Articles and Vowels', intro: 'El agua, la mano, el día — when the article and the noun don’t seem to match.', stub: true },
+        { n: 'Alliteration', intro: 'Traditional tongue-twisters (trabalenguas) that drill one sound at a time — say each one slowly, then faster.', stub: false, ex: [['Tres tristes tigres tragan trigo en un trigal.', 'Three sad tigers gulp wheat in a wheat field.'], ['Pablito clavó un clavito en la calva de un calvito.', 'Little Pablo hammered a little nail on the bald head of a little bald man.'], ['Como poco coco como, poco coco compro.', 'As I eat little coconut, I buy little coconut.'], ['Erre con erre, guitarra; erre con erre, barril.', 'R with r, guitar; r with r, barrel.']] },
+        { n: 'Articles and Vowels', intro: 'El agua, la mano, el día — when the article and the noun don’t seem to match.', stub: false, ex: [['el agua', 'water — feminine, but el before a stressed a'], ['la mano', 'hand — feminine, ends in -o'], ['el día', 'day — masculine, ends in -a'], ['el mapa', 'map — masculine, ends in -a'], ['el problema', 'problem — masculine, ends in -ma'], ['la foto', 'photo — feminine, ends in -o'], ['el clima', 'weather — masculine, ends in -ma'], ['la moto', 'motorbike — feminine, ends in -o'], ['el águila', 'eagle — feminine, but el before a stressed a']] },
         { n: 'Augmentatives', intro: '-ón, -ona and -azo make things bigger: casa → casona, gol → golazo.', stub: false, ex: [['casona', 'big house'], ['golazo', 'great goal'], ['perrazo', 'big dog']] },
         { n: 'Diminutives', intro: '-ito, -ita make things small or dear: casa → casita, perro → perrito.', stub: false, ex: [['casita', 'little house'], ['perrito', 'little dog'], ['abuelita', 'granny']] },
         { n: 'Hay / Ahí / Ay', intro: 'Hay = there is / there are. Ahí = there (place). Ay = ouch! Three words, one sound.', stub: false, ex: [['hay', 'there is'], ['ahí', 'there'], ['ay', 'ouch']] },
         { n: 'Numbers', intro: 'One to twenty, out loud.', stub: false, ex: [['uno', '1'], ['dos', '2'], ['tres', '3'], ['cuatro', '4'], ['cinco', '5'], ['seis', '6'], ['siete', '7'], ['ocho', '8'], ['nueve', '9'], ['diez', '10'], ['once', '11'], ['doce', '12'], ['trece', '13'], ['catorce', '14'], ['quince', '15'], ['dieciséis', '16'], ['diecisiete', '17'], ['dieciocho', '18'], ['diecinueve', '19'], ['veinte', '20']] },
         { n: 'Por Qué / Porque / Porqué', intro: '¿Por qué? = why? (two words, a question). Porque = because (one word, the answer). Porqué = the reason (a noun: el porqué).', stub: false, ex: [['por qué', 'why?'], ['porque', 'because'], ['porqué', 'the reason']] },
-        { n: 'Questions, Exclamations and Statements', intro: '¿Cómo? ¡Qué bien! The marks that frame a sentence — Spanish opens them as well as closing them.', stub: true },
-        { n: 'Regionalisms: Mexico', intro: 'Words you’ll hear in Mexico — see Regional Spanish in Grammar for the overview.', stub: true },
-        { n: 'Regionalisms: Spain', intro: 'Words you’ll hear in Spain — see Regional Spanish in Grammar for the overview.', stub: true },
-        { n: 'Words That Rhyme 1', intro: 'Pairs that rhyme, to train the ear.', stub: true },
-        { n: 'Words That Rhyme 2', intro: 'More rhyming pairs, a little harder.', stub: true }
+        { n: 'Questions, Exclamations and Statements', intro: '¿Cómo? ¡Qué bien! The marks that frame a sentence — Spanish opens them as well as closing them.', stub: false, ex: [['qué', 'what'], ['dónde', 'where'], ['cuándo', 'when'], ['cómo', 'how'], ['por qué', 'why'], ['quién', 'who'], ['cuánto', 'how much'], ['¿Qué hora es?', 'What time is it?'], ['¿Vienes tú?', 'Are you coming?'], ['¡Qué bien!', 'How great!'], ['¡Buenos días!', 'Good morning!']] },
+        { n: 'Regionalisms: Mexico', intro: 'Words you’ll hear in Mexico — from the Mexican lessons in Regional Spanish (Grammar).', stub: false, ex: [['órale', 'right on / come on'], ['güey', 'dude (between friends)'], ['¿qué onda?', 'what’s up?'], ['qué padre', 'how cool'], ['qué chido', 'how cool'], ['ahorita', 'right now / in a minute'], ['tantito', 'a little bit'], ['cafecito', 'a little coffee'], ['¿mande?', 'pardon? (polite)'], ['platicar', 'to chat'], ['manejar', 'to drive']] },
+        { n: 'Regionalisms: Spain', intro: 'Words you’ll hear in Spain — from the Spain lessons in Regional Spanish (Grammar).', stub: false, ex: [['vale', 'okay, right'], ['tío', 'mate, dude'], ['venga', 'come on, let’s go'], ['ordenador', 'computer (Latin America: computadora)'], ['móvil', 'mobile phone (elsewhere: celular)'], ['piso', 'flat, apartment'], ['coche', 'car (much of Latin America: carro)'], ['zumo', 'juice (elsewhere: jugo)']] },
+        { n: 'Words That Rhyme 1', intro: 'Pairs that rhyme, to train the ear.', stub: false, ex: [['casa', 'house — rhymes with masa'], ['masa', 'dough — rhymes with casa'], ['gato', 'cat — rhymes with pato'], ['pato', 'duck — rhymes with gato'], ['carro', 'car — rhymes with barro'], ['barro', 'mud — rhymes with carro'], ['luna', 'moon — rhymes with cuna'], ['cuna', 'cradle — rhymes with luna']] },
+        { n: 'Words That Rhyme 2', intro: 'More rhyming pairs, a little harder.', stub: false, ex: [['camión', 'truck — rhymes with avión'], ['avión', 'plane — rhymes with camión'], ['amor', 'love — rhymes with color'], ['color', 'color — rhymes with amor'], ['luz', 'light — rhymes with cruz'], ['cruz', 'cross — rhymes with luz'], ['sol', 'sun — rhymes with col'], ['col', 'cabbage — rhymes with sol']] }
       ];
       items.forEach(function (it) {
         var card = el('div', 'card');
