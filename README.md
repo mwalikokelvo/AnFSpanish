@@ -447,9 +447,11 @@ no two specialists touched the same files at once.
 - The single-file version covers the 12,000 most frequent words; rarer
   words (*sobremesa*, *madrugar*, *apellidar*) are in the full dictionary only.
 - The drill covers present, preterite, imperfect, future, conditional,
-  present perfect and present subjunctive; the conjugator covers regular verbs fully and five
-  tenses of the 16 irregular verbs (present, preterite, imperfect, future,
-  conditional). -eír verbs (reír, freír) are genuinely irregular and
+  present perfect, present subjunctive and imperfect subjunctive (–ra forms
+  only; the –se forms are not drilled or shown); the conjugator covers
+  regular verbs fully and six tenses of the 16 irregular verbs (present,
+  preterite, imperfect, future, conditional, imperfect subjunctive). -eír
+  verbs (reír, freír) are genuinely irregular and
   out of scope for the drill's regular rules.
 - Grammar lessons are real (312 lessons, all 67 topics, every topic at
   its declared count) and all 48 Learn levels are open; all 12
