@@ -1891,7 +1891,7 @@
       { n: 'Ser vs. Estar', lessons: 6, intro: 'Both mean “to be”. Ser is for what something is: identity, origin, traits, time. Estar is for how or where something is: states, feelings, locations.', note: 'Ser: Soy de Kenia (I am from Kenya), Es lunes (It is Monday). Estar: Estoy cansado (I am tired), Estoy en casa (I am at home).' },
       { n: 'Conjunctions and Contractions', lessons: 4, intro: 'Y (and), o (or), pero (but), porque (because), aunque (although). Plus the only two contractions in Spanish: al (a + el) and del (de + el).' },
       { n: 'Negation', lessons: 4, intro: 'No, nunca, nadie, nada, ningún, tampoco. Spanish often uses two negatives in one sentence — and that is correct: No veo a nadie (I don’t see anybody).' },
-      { n: 'Infinitives', lessons: 3, intro: 'The -ar, -er, -ir form is the dictionary form of the verb. It follows other verbs (quiero comer) and prepositions (antes de salir).' },
+      { n: 'Infinitives', lessons: 4, intro: 'The -ar, -er, -ir form is the dictionary form of the verb. It follows other verbs (quiero comer) and prepositions (antes de salir).' },
       { n: 'Cardinal Numbers', lessons: 5, intro: 'Uno, dos, tres… all the way to the thousands. Watch the few that change: uno becomes un before a masculine noun, and the hundreds agree in gender — doscientos libros, doscientas casas.' },
       { n: 'Telling Time', lessons: 4, intro: '¿Qué hora es? Son las tres. Es la una. The clock runs on ser, with y for minutes past and menos for minutes to: Son las tres y diez, son las cuatro menos cinco.' },
       { n: 'Adverbs', lessons: 4, intro: 'Words that say how, when or where: muy, bien, mal, hoy, ayer, siempre, nunca. Many adverbs are made from adjectives by adding -mente: rápido → rápidamente.' },
@@ -1916,7 +1916,7 @@
       { n: 'Prepositional Pronouns', lessons: 4, intro: 'After prepositions, the pronouns change: para mí, sin ti, con él — except conmigo and contigo, which fuse with con.' },
       { n: 'Commands', lessons: 6, intro: 'Telling someone what to do: the affirmative tú command is the él form (habla, come, escribe); negatives use the subjunctive (no hables). Formal commands use usted forms.' },
       { n: 'Reflexive Verbs and Pronouns', lessons: 5, intro: 'Me, te, se, nos, os, se — actions done to oneself: me levanto (I get up), se lava (he washes himself). The pronoun goes before the conjugated verb, or attached to the infinitive.' },
-      { n: 'Reciprocal Pronouns', lessons: 3, intro: 'Nos, os, se — when two people do something to each other: nos queremos (we love each other), se abrazan (they hug each other).' },
+      { n: 'Reciprocal Pronouns', lessons: 4, intro: 'Nos, os, se — when two people do something to each other: nos queremos (we love each other), se abrazan (they hug each other).' },
       { n: 'Direct and Indirect Object Pronouns', lessons: 6, intro: 'Both together: me lo, te la, se lo. When le/les meets lo/la, le becomes se: se lo doy (I give it to him). Word order: indirect first, then direct.' },
       { n: 'Tener Expressions', lessons: 4, intro: 'Tener + noun does the work of “to be” + adjective: tener hambre (to be hungry), tener frío (to be cold), tener sueño (to be sleepy), tener prisa (to be in a hurry).' },
       { n: 'Saber vs. Conocer', lessons: 4, intro: 'Both mean “to know”. Saber is for facts and skills (sé nadar — I know how to swim); conocer is for people and places (conozco Madrid).' },
@@ -1926,8 +1926,8 @@
     ]},
     { group: 'Advanced', topics: [
       { n: 'Past Perfect', lessons: 4, intro: 'Había + past participle: what had happened before something else. Ya había comido cuando llegaste.' },
-      { n: 'Present Participles', lessons: 3, intro: 'The -ando / -iendo form: the gerund. Used with estar for progressives, and on its own for “by doing”: hablando, comiendo, viviendo.' },
-      { n: 'Past Participles', lessons: 3, intro: 'The -ado / -ido form: hablado, comido, vivido — plus the irregulars: hecho, visto, escrito, dicho, puesto, roto, vuelto.' },
+      { n: 'Present Participles', lessons: 4, intro: 'The -ando / -iendo form: the gerund. Used with estar for progressives, and on its own for “by doing”: hablando, comiendo, viviendo.' },
+      { n: 'Past Participles', lessons: 4, intro: 'The -ado / -ido form: hablado, comido, vivido — plus the irregulars: hecho, visto, escrito, dicho, puesto, roto, vuelto.' },
       { n: 'Present Perfect', lessons: 5, intro: 'He, has, ha, hemos, han + past participle: what has happened. He comido — I have eaten. Still connected to now.' },
       { n: 'Future Perfect', lessons: 4, intro: 'Habré + past participle: what will have happened. Para mañana ya habré terminado.' },
       { n: 'Impersonal Se and Passive Se', lessons: 5, intro: 'Se dice, se vende, se habla español: the se that makes a sentence general, with no one in particular doing it.' },
@@ -1940,10 +1940,10 @@
       { n: 'Present Perfect Subjunctive', lessons: 4, intro: 'Haya + past participle: the perfect subjunctive for what may have happened. Espero que hayas dormido bien.' },
       { n: 'Imperfect Subjunctive', lessons: 5, intro: 'The past subjunctive: -ra / -se forms built on the preterite stem. Si tuviera dinero, viajaría.' },
       { n: 'Past Perfect Subjunctive', lessons: 4, intro: 'Hubiera + past participle: the deepest “if only”. Si hubiera sabido, habría venido.' },
-      { n: 'Imperfect Progressive', lessons: 3, intro: 'Estaba + gerund: what was happening. Estaba leyendo cuando llamaste.' },
-      { n: 'Preterite Progressive', lessons: 3, intro: 'Estuvo + gerund: what was happening, finished. Estuvo hablando una hora.' },
-      { n: 'Future Progressive', lessons: 3, intro: 'Estará + gerund: what will be happening. A esta hora mañana estaré volando.' },
-      { n: 'Conditional Progressive', lessons: 3, intro: 'Estaría + gerund: what would be happening. Estaría durmiendo si no fuera por el ruido.' }
+      { n: 'Imperfect Progressive', lessons: 4, intro: 'Estaba + gerund: what was happening. Estaba leyendo cuando llamaste.' },
+      { n: 'Preterite Progressive', lessons: 4, intro: 'Estuvo + gerund: what was happening, finished. Estuvo hablando una hora.' },
+      { n: 'Future Progressive', lessons: 4, intro: 'Estará + gerund: what will be happening. A esta hora mañana estaré volando.' },
+      { n: 'Conditional Progressive', lessons: 4, intro: 'Estaría + gerund: what would be happening. Estaría durmiendo si no fuera por el ruido.' }
     ]},
     { group: 'Regional Spanish', topics: [
       { n: 'Mexican', lessons: 4, intro: 'Órale, güey, ¿qué onda? Common words and sounds of Mexico — including the clear “s” and the friendly diminutives.' },
