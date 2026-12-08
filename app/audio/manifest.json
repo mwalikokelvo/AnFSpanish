@@ -1538,6 +1538,426 @@
         "text": "Jorge condujo a casa y guardó el coche en el garaje.",
         "file": "stories/mechanic-12.mp3"
       }
+    ],
+    "school": [
+      {
+        "text": "Es lunes por la mañana.",
+        "file": "stories/school-01.mp3"
+      },
+      {
+        "text": "Lucía va a la escuela en bicicleta.",
+        "file": "stories/school-02.mp3"
+      },
+      {
+        "text": "La escuela está a diez minutos de su casa.",
+        "file": "stories/school-03.mp3"
+      },
+      {
+        "text": "«Buenos días, Lucía», dice su profesora, la señora Ruiz.",
+        "file": "stories/school-04.mp3"
+      },
+      {
+        "text": "«Buenos días», responde Lucía.",
+        "file": "stories/school-05.mp3"
+      },
+      {
+        "text": "En clase, los alumnos leen un libro de historia.",
+        "file": "stories/school-06.mp3"
+      },
+      {
+        "text": "Lucía levanta la mano y pregunta: «¿Cuándo fue la primera escuela en España?».",
+        "file": "stories/school-07.mp3"
+      },
+      {
+        "text": "«Hace muchos años», responde la profesora.",
+        "file": "stories/school-08.mp3"
+      },
+      {
+        "text": "Después, los alumnos escriben un resumen en sus cuadernos.",
+        "file": "stories/school-09.mp3"
+      },
+      {
+        "text": "A las doce, Lucía come un bocadillo en el patio con sus amigas.",
+        "file": "stories/school-10.mp3"
+      },
+      {
+        "text": "Por la tarde, Lucía vuelve a casa y hace los deberes.",
+        "file": "stories/school-11.mp3"
+      },
+      {
+        "text": "«Hoy aprendí muchas cosas», dice Lucía a su madre.",
+        "file": "stories/school-12.mp3"
+      }
+    ],
+    "supermarket": [
+      {
+        "text": "Es sábado por la mañana.",
+        "file": "stories/supermarket-01.mp3"
+      },
+      {
+        "text": "Carlos y su mujer van al supermercado.",
+        "file": "stories/supermarket-02.mp3"
+      },
+      {
+        "text": "El supermercado está en el centro de la ciudad.",
+        "file": "stories/supermarket-03.mp3"
+      },
+      {
+        "text": "Carlos coge un carro y entra en la tienda.",
+        "file": "stories/supermarket-04.mp3"
+      },
+      {
+        "text": "«¿Qué necesitamos hoy?», pregunta Carlos.",
+        "file": "stories/supermarket-05.mp3"
+      },
+      {
+        "text": "«Pan, leche, huevos y fruta», responde su mujer.",
+        "file": "stories/supermarket-06.mp3"
+      },
+      {
+        "text": "Carlos busca el pan y pone dos barras en el carro.",
+        "file": "stories/supermarket-07.mp3"
+      },
+      {
+        "text": "Su mujer coge una botella de leche y una docena de huevos.",
+        "file": "stories/supermarket-08.mp3"
+      },
+      {
+        "text": "En la sección de fruta, Carlos elige unas manzanas y unas naranjas.",
+        "file": "stories/supermarket-09.mp3"
+      },
+      {
+        "text": "«Las naranjas están baratas hoy», dice su mujer.",
+        "file": "stories/supermarket-10.mp3"
+      },
+      {
+        "text": "En la caja, Carlos paga con tarjeta.",
+        "file": "stories/supermarket-11.mp3"
+      },
+      {
+        "text": "«Gracias y hasta pronto», dice la cajera.",
+        "file": "stories/supermarket-12.mp3"
+      },
+      {
+        "text": "Carlos y su mujer vuelven a casa con las bolsas.",
+        "file": "stories/supermarket-13.mp3"
+      }
+    ],
+    "vet": [
+      {
+        "text": "El perro de Marta se llama Toby.",
+        "file": "stories/vet-01.mp3"
+      },
+      {
+        "text": "Toby tiene tres años y es muy juguetón.",
+        "file": "stories/vet-02.mp3"
+      },
+      {
+        "text": "Hoy, Toby no quiere comer y duerme todo el día.",
+        "file": "stories/vet-03.mp3"
+      },
+      {
+        "text": "Marta se preocupa y llama al veterinario.",
+        "file": "stories/vet-04.mp3"
+      },
+      {
+        "text": "«¿Qué le pasa a Toby?», pregunta el veterinario.",
+        "file": "stories/vet-05.mp3"
+      },
+      {
+        "text": "«No come y duerme mucho», responde Marta.",
+        "file": "stories/vet-06.mp3"
+      },
+      {
+        "text": "El veterinario examina a Toby y le escucha el corazón.",
+        "file": "stories/vet-07.mp3"
+      },
+      {
+        "text": "«Toby tiene fiebre», dice el veterinario.",
+        "file": "stories/vet-08.mp3"
+      },
+      {
+        "text": "«Necesita una medicina y mucho descanso».",
+        "file": "stories/vet-09.mp3"
+      },
+      {
+        "text": "Marta compra la medicina en la clínica.",
+        "file": "stories/vet-10.mp3"
+      },
+      {
+        "text": "En casa, Marta le da la medicina a Toby con un poco de agua.",
+        "file": "stories/vet-11.mp3"
+      },
+      {
+        "text": "Toby duerme en su cama toda la noche.",
+        "file": "stories/vet-12.mp3"
+      },
+      {
+        "text": "Por la mañana, Toby mueve la cola y come su desayuno.",
+        "file": "stories/vet-13.mp3"
+      },
+      {
+        "text": "«Ya estás mejor», dice Marta contenta.",
+        "file": "stories/vet-14.mp3"
+      }
+    ],
+    "metro": [
+      {
+        "text": "Son las siete y media de la mañana.",
+        "file": "stories/metro-01.mp3"
+      },
+      {
+        "text": "Elena sale de casa y camina hasta la estación de metro.",
+        "file": "stories/metro-02.mp3"
+      },
+      {
+        "text": "Elena compra un billete en la máquina.",
+        "file": "stories/metro-03.mp3"
+      },
+      {
+        "text": "«¿Dónde está la línea tres?», pregunta Elena a un empleado.",
+        "file": "stories/metro-04.mp3"
+      },
+      {
+        "text": "«Al final del pasillo, a la derecha», responde el empleado.",
+        "file": "stories/metro-05.mp3"
+      },
+      {
+        "text": "Elena baja las escaleras y espera en el andén.",
+        "file": "stories/metro-06.mp3"
+      },
+      {
+        "text": "El metro llega en dos minutos.",
+        "file": "stories/metro-07.mp3"
+      },
+      {
+        "text": "Elena sube al vagón y se sienta.",
+        "file": "stories/metro-08.mp3"
+      },
+      {
+        "text": "El metro va muy rápido bajo la ciudad.",
+        "file": "stories/metro-09.mp3"
+      },
+      {
+        "text": "Después de cinco paradas, Elena baja en la estación central.",
+        "file": "stories/metro-10.mp3"
+      },
+      {
+        "text": "«Llego a tiempo», piensa Elena.",
+        "file": "stories/metro-11.mp3"
+      },
+      {
+        "text": "Elena sale a la calle y camina hasta la oficina.",
+        "file": "stories/metro-12.mp3"
+      }
+    ],
+    "picnic": [
+      {
+        "text": "Es domingo y hace sol.",
+        "file": "stories/picnic-01.mp3"
+      },
+      {
+        "text": "La familia de Ana va al campo de picnic.",
+        "file": "stories/picnic-02.mp3"
+      },
+      {
+        "text": "Ana prepara unos bocadillos y su hermano prepara una limonada.",
+        "file": "stories/picnic-03.mp3"
+      },
+      {
+        "text": "Su madre pone una manta y unas manzanas en una cesta.",
+        "file": "stories/picnic-04.mp3"
+      },
+      {
+        "text": "«¿Llevamos la pelota?», pregunta Ana.",
+        "file": "stories/picnic-05.mp3"
+      },
+      {
+        "text": "«Sí, y también la guitarra», responde su padre.",
+        "file": "stories/picnic-06.mp3"
+      },
+      {
+        "text": "En el campo, la familia come bajo un árbol grande.",
+        "file": "stories/picnic-07.mp3"
+      },
+      {
+        "text": "Después de comer, Ana y su hermano juegan a la pelota.",
+        "file": "stories/picnic-08.mp3"
+      },
+      {
+        "text": "Su padre toca la guitarra y todos cantan una canción.",
+        "file": "stories/picnic-09.mp3"
+      },
+      {
+        "text": "«¡Qué día tan bonito!», dice Ana.",
+        "file": "stories/picnic-10.mp3"
+      },
+      {
+        "text": "Por la tarde, la familia recoge las cosas y vuelve a casa.",
+        "file": "stories/picnic-11.mp3"
+      },
+      {
+        "text": "«Mañana repetimos», dice su hermano.",
+        "file": "stories/picnic-12.mp3"
+      }
+    ],
+    "bookstore": [
+      {
+        "text": "Es viernes por la tarde.",
+        "file": "stories/bookstore-01.mp3"
+      },
+      {
+        "text": "Pedro entra en una librería del centro.",
+        "file": "stories/bookstore-02.mp3"
+      },
+      {
+        "text": "La librería tiene muchos libros y huele a papel nuevo.",
+        "file": "stories/bookstore-03.mp3"
+      },
+      {
+        "text": "Pedro busca un regalo para su hermana.",
+        "file": "stories/bookstore-04.mp3"
+      },
+      {
+        "text": "«Busco un libro de cocina», dice Pedro.",
+        "file": "stories/bookstore-05.mp3"
+      },
+      {
+        "text": "«Los libros de cocina están al fondo, a la izquierda», responde la librera.",
+        "file": "stories/bookstore-06.mp3"
+      },
+      {
+        "text": "Pedro mira varios libros y elige uno con fotos bonitas.",
+        "file": "stories/bookstore-07.mp3"
+      },
+      {
+        "text": "«¿Cuánto cuesta este libro?», pregunta Pedro.",
+        "file": "stories/bookstore-08.mp3"
+      },
+      {
+        "text": "«Quince euros», responde la librera.",
+        "file": "stories/bookstore-09.mp3"
+      },
+      {
+        "text": "Pedro paga y la librera pone el libro en una bolsa de papel.",
+        "file": "stories/bookstore-10.mp3"
+      },
+      {
+        "text": "«Es un buen regalo», piensa Pedro.",
+        "file": "stories/bookstore-11.mp3"
+      },
+      {
+        "text": "En casa, Pedro escribe una nota: «Para mi hermana, con cariño».",
+        "file": "stories/bookstore-12.mp3"
+      }
+    ],
+    "laundry": [
+      {
+        "text": "Es martes por la noche.",
+        "file": "stories/laundry-01.mp3"
+      },
+      {
+        "text": "La lavadora de Luis no funciona y va a la lavandería.",
+        "file": "stories/laundry-02.mp3"
+      },
+      {
+        "text": "Luis lleva una bolsa grande con ropa sucia.",
+        "file": "stories/laundry-03.mp3"
+      },
+      {
+        "text": "En la lavandería hay muchas máquinas.",
+        "file": "stories/laundry-04.mp3"
+      },
+      {
+        "text": "Luis pone la ropa en una máquina y echa una moneda.",
+        "file": "stories/laundry-05.mp3"
+      },
+      {
+        "text": "«¿Cuánto tiempo tarda?», pregunta Luis a una señora.",
+        "file": "stories/laundry-06.mp3"
+      },
+      {
+        "text": "«Treinta minutos», responde la señora.",
+        "file": "stories/laundry-07.mp3"
+      },
+      {
+        "text": "Luis se sienta y lee una revista.",
+        "file": "stories/laundry-08.mp3"
+      },
+      {
+        "text": "Después de media hora, la máquina para y Luis saca la ropa.",
+        "file": "stories/laundry-09.mp3"
+      },
+      {
+        "text": "Luis mete la ropa en la secadora.",
+        "file": "stories/laundry-10.mp3"
+      },
+      {
+        "text": "Cuando la ropa está seca, Luis dobla las camisetas y los pantalones.",
+        "file": "stories/laundry-11.mp3"
+      },
+      {
+        "text": "«Ahora la ropa huele muy bien», piensa Luis.",
+        "file": "stories/laundry-12.mp3"
+      },
+      {
+        "text": "Luis vuelve a casa con la bolsa de ropa limpia.",
+        "file": "stories/laundry-13.mp3"
+      }
+    ],
+    "hiking": [
+      {
+        "text": "Es sábado por la mañana y hace buen tiempo.",
+        "file": "stories/hiking-01.mp3"
+      },
+      {
+        "text": "Sofía y sus amigos hacen una excursión a la montaña.",
+        "file": "stories/hiking-02.mp3"
+      },
+      {
+        "text": "Llevan mochilas con agua, bocadillos y crema solar.",
+        "file": "stories/hiking-03.mp3"
+      },
+      {
+        "text": "El sendero sube entre los árboles.",
+        "file": "stories/hiking-04.mp3"
+      },
+      {
+        "text": "«El camino es largo, pero las vistas valen la pena», dice Sofía.",
+        "file": "stories/hiking-05.mp3"
+      },
+      {
+        "text": "Después de dos horas, llegan a un mirador.",
+        "file": "stories/hiking-06.mp3"
+      },
+      {
+        "text": "Desde allí ven todo el valle y un lago azul.",
+        "file": "stories/hiking-07.mp3"
+      },
+      {
+        "text": "«¡Qué bonito es todo!», dice Marco.",
+        "file": "stories/hiking-08.mp3"
+      },
+      {
+        "text": "Los amigos descansan y comen los bocadillos.",
+        "file": "stories/hiking-09.mp3"
+      },
+      {
+        "text": "Sofía saca la cámara y hace muchas fotos.",
+        "file": "stories/hiking-10.mp3"
+      },
+      {
+        "text": "Por la tarde, bajan por otro sendero hasta el pueblo.",
+        "file": "stories/hiking-11.mp3"
+      },
+      {
+        "text": "«Hoy caminamos diez kilómetros», dice Sofía cansada pero contenta.",
+        "file": "stories/hiking-12.mp3"
+      },
+      {
+        "text": "En el pueblo, toman un café y vuelven a casa en autobús.",
+        "file": "stories/hiking-13.mp3"
+      }
     ]
   },
   "words": {
