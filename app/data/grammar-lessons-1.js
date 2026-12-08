@@ -50,6 +50,16 @@ ANF_GRAMMAR_LESSONS['Articles'] = [
     { q: 'How do you say “I am a teacher” (female)?', options: ['Soy una profesora', 'Soy profesora', 'Soy la profesora', 'Soy un profesora'], a: 1, why: 'After ser, professions take no article.' },
     { q: '“Busco trabajo” means…', options: ['I am looking for the job', 'I am looking for work (in general)', 'I am looking for a job advert', 'I am working'], a: 1, why: 'With no article, trabajo means work in general.' },
     { q: 'Which sentence needs no article?', options: ['Es médico', 'Es el médico', 'Es un médico', 'Es los médicos'], a: 0, why: 'Es médico states his profession, so no article is used.' }
+  ] },
+  { id: 'articles-6', title: 'Articles with days, languages and infinitives', body: 'Some words almost always take the article. Days of the week take el: el lunes, el martes — Voy el lunes means I am going on Monday. Languages take el too: el español, el inglés — El español es bonito. And an infinitive used as a noun takes el: el fumar es malo, el saber es bueno. The article is part of the job of the word: it turns a day, a language or an action into a thing you can talk about.', examples: [
+    { es: 'El lunes voy al mercado.', en: 'On Monday I go to the market.' },
+    { es: 'El español es muy bonito.', en: 'Spanish is very beautiful.' },
+    { es: 'El fumar es malo para la salud.', en: 'Smoking is bad for your health.' },
+    { es: 'Los martes estudio español.', en: 'On Tuesdays I study Spanish.' }
+  ], quiz: [
+    { q: 'Fill in: “___ lunes voy al mercado.” (On Monday I go to the market.)', options: ['Un', 'La', 'El', 'Los'], a: 2, why: 'Days of the week take el: el lunes.' },
+    { q: 'Which sentence is correct? (Spanish is very beautiful.)', options: ['Español es muy bonito.', 'Un español es muy bonito.', 'El español es muy bonito.', 'La español es muy bonito.'], a: 2, why: 'Languages take el: el español. Un would mean “a Spanish person”, la is the wrong gender.' },
+    { q: '“El fumar es malo” uses el because…', options: ['fumar is a day of the week', 'the infinitive is used as a noun', 'fumar is a language', 'fumar is a place'], a: 1, why: 'An infinitive used as a noun takes el: el fumar — smoking.' }
   ] }
 ];
 
@@ -166,6 +176,16 @@ ANF_GRAMMAR_LESSONS['Subject Pronouns'] = [
     { q: 'What does the pronoun “yo” add in “Yo hablo español, pero él habla inglés”?', options: ['nothing, it is always needed', 'emphasis and contrast with él', 'it changes the tense', 'it makes it formal'], a: 1, why: 'The pronoun appears to contrast yo with él.' },
     { q: 'Fill in: “¿Vienes ___ o voy yo?” (you, for contrast).', options: ['tú', 'yo', 'él', 'usted'], a: 0, why: 'Tú marks the contrast: you or me.' },
     { q: 'Which sentence uses the pronoun for emphasis?', options: ['Hablo español', 'Yo hablo español, pero él habla inglés', 'Hablas español', 'Habla español'], a: 1, why: 'Yo and él are there to contrast the two speakers.' }
+  ] },
+  { id: 'subject-pronouns-6', title: 'When to drop the pronoun: hablo, not yo hablo', body: 'Spanish drops the subject pronoun most of the time, because the verb ending already says who is acting. Hablo español is enough — the -o says yo. Comemos en casa is enough — the -emos says nosotros. Keep the pronoun only for emphasis or contrast: yo hablo español, pero ella habla inglés. Or to clear up él/ella/usted, which share the same verb forms.', examples: [
+    { es: 'Hablo español todos los días.', en: 'I speak Spanish every day.' },
+    { es: 'Comemos en casa.', en: 'We eat at home.' },
+    { es: '¿Tú vienes mañana?', en: 'Are you coming tomorrow?' },
+    { es: 'Ellos viven en Madrid.', en: 'They live in Madrid.' }
+  ], quiz: [
+    { q: 'Why can “Hablo español” drop the yo?', options: ['hablo is an infinitive', 'the -o ending already says yo', 'español is the subject', 'yo is never used'], a: 1, why: 'The -o ending marks the first person, so yo adds nothing.' },
+    { q: 'Which sentence has NO subject pronoun?', options: ['Yo hablo español todos los días.', 'Hablo español todos los días.', 'Hablo yo español todos los días.', 'Yo hablo español todos los días yo.'], a: 1, why: 'Only “Hablo español todos los días” has no pronoun; the others say yo.' },
+    { q: 'Which one-word verb means “we eat”?', options: ['Como', 'Comen', 'Comemos', 'Coméis'], a: 2, why: 'Comemos is the nosotros form; como is yo, comen is ellos, coméis is vosotros.' }
   ] }
 ];
 
@@ -219,6 +239,16 @@ ANF_GRAMMAR_LESSONS['Alphabet and Syllables'] = [
     { q: 'In “puerta”, the vowels u-e form…', options: ['two syllables', 'one syllable (a diphthong)', 'a consonant', 'an accent'], a: 1, why: 'A weak vowel plus a strong vowel glides into one syllable.' },
     { q: 'Why does “María” have an accent on the i?', options: ['To mark the plural', 'To show the i is stressed and breaks the diphthong', 'Because it is a verb', 'It is silent'], a: 1, why: 'The accent marks the stressed weak vowel, splitting the syllables: Ma-rí-a.' },
     { q: 'Which word has two strong vowels in two syllables?', options: ['bien', 'caos', 'aire', 'puerta'], a: 1, why: 'Caos splits into ca-os because a and o are both strong vowels.' }
+  ] },
+  { id: 'alphabet-6', title: 'Silent letters: the h never sounds', body: 'Spanish spelling is almost exactly what you hear — with one big exception: the letter h never sounds. Hola sounds like ola, hacer like acer, hablar like ablar. The h is silent at the start of a word, and it is silent inside too: hoy, hermano, hotel. Learn to write it even though you never hear it — hola with an h, hora with an h, hacer with an h.', examples: [
+    { es: 'La hache no se pronuncia.', en: 'The letter h is not pronounced.' },
+    { es: 'Hablo con mi hermano.', en: 'I talk with my brother.' },
+    { es: 'Hago la tarea en casa.', en: 'I do the homework at home.' },
+    { es: 'Hoy es un día bonito.', en: 'Today is a beautiful day.' }
+  ], quiz: [
+    { q: 'Which word has a silent h?', options: ['casa', 'hola', 'mesa', 'libro'], a: 1, why: 'Hola starts with a silent h; casa, mesa and libro have no h.' },
+    { q: 'Fill in: “___ablo con mi hermano.” (I talk with my brother.)', options: ['Ch', 'J', 'H', 'G'], a: 2, why: 'Hablo starts with a silent h.' },
+    { q: '“La h no se pronuncia” means…', options: ['The h is very loud.', 'The h is new.', 'The h is not pronounced.', 'The h is long.'], a: 2, why: 'Pronunciar means to pronounce; no se pronuncia means it is not pronounced.' }
   ] }
 ];
 

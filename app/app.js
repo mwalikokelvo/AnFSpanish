@@ -1779,6 +1779,35 @@
       var base = (i === 3 || i === 4) ? (type === 'ir' ? scRaised : stem) : scChanged;
       return adjStem(base, e, v) + e;
     });
+    /* Content round 12: compounds of hacer / traer take prefix +
+       base present/subjunctive/future/conditional — the regular
+       derivation gets them wrong (deshazco, deshazca, deshaceré;
+       atrao, atraa). The base tables come from ANF_V3.IRREGULAR
+       (hago/traigo, traiga; hacer's subjunctive is built from its
+       yo stem, hag-, the same way renderConjugation does it for
+       hacer/decir). Preterite and imperfect subjunctive are already
+       right via the round-10 compound preterite rule above, and
+       traer compounds keep their regular future (atraeré). The
+       imperative below is built from present/subjunctive, so it
+       follows automatically. Only hacer/traer compounds are
+       touched — tener/poner/venir/decir/andar compounds keep their
+       existing derivation. */
+    var compBase = compoundIrregStem(v);
+    if ((compBase === 'hacer' || compBase === 'traer') && typeof ANF_V3 !== 'undefined' && ANF_V3.IRREGULAR[compBase]) {
+      var compPrefix = v.slice(0, -compBase.length);
+      var basePres = ANF_V3.IRREGULAR[compBase].present;
+      present = basePres.map(function (f) { return compPrefix + f; });
+      var baseSubj = ANF_V3.IRREGULAR[compBase].subjunctive;
+      if (baseSubj) {
+        subjunctive = baseSubj.map(function (f) { return compPrefix + f; });
+      } else {
+        /* hacer carries no subjunctive table: stem from the yo form
+           (hago -> hag-) + -a endings, as renderConjugation does. */
+        var subjStem = (compPrefix + basePres[0]).slice(0, -1);
+        subjunctive = ['a', 'as', 'a', 'amos', 'áis', 'an'].map(function (e) { return subjStem + e; });
+      }
+      if (compBase === 'hacer') { futureBase = compPrefix + 'har'; condBase = compPrefix + 'har'; }
+    }
     /* Imperfect subjunctive (-ra forms only; the -se forms are not
        shown): built on the 3rd-person plural preterite minus -ron — the
        same stem that carries every preterite irregularity (pidieron ->
@@ -1820,10 +1849,20 @@
     else if (v === 'satisfacer') impSubjunctive = null;
     var imperative = E.imperative.map(function (e, i) {
       if (e === null) return '—';
+      /* Content round 12: hacer/traer compounds take their imperative
+         from the (fixed) subjunctive for usted/nosotros/ustedes, as
+         stem-changers do below — the regular derivation gives deshazca
+         / atraa there. The tú form of hacer compounds is the irregular
+         haz (prefix + haz); traer compounds keep the regular tú form
+         (atrae), which is already right. */
+      if (!sc) {
+        if (compBase === 'hacer' && i === 1) return v.slice(0, -compBase.length) + 'haz';
+        if ((compBase === 'hacer' || compBase === 'traer') && (i === 2 || i === 3 || i === 5)) return subjunctive[i];
+        return adjStem(stem, e, v) + e;
+      }
       /* The usted / nosotros / ustedes forms come from the subjunctive
          (same spelling rule: pague, paguemos, paguen), and vosotros
          takes the same endings for -er / -ir verbs. */
-      if (!sc) return adjStem(stem, e, v) + e;
       if (i === 1) return present[2];
       if (i === 2 || i === 3 || i === 5) return subjunctive[i];
       return adjStem(stem, e, v) + e; /* vosotros: regular even for stem-changers */
@@ -1882,7 +1921,7 @@
     var out = $('conj-out');
     out.innerHTML = '';
     if (!q) return;
-    /* v3: the 16 most common irregular verbs — present tense + gerund/participle.
+    /* v3: the 19 most common irregular verbs — present tense + gerund/participle.
        v6: preterite, imperfect, future and conditional tables come from IRREG_TENSES. */
     var ir = (typeof ANF_V3 !== 'undefined') ? ANF_V3.IRREGULAR[norm(q)] : null;
     if (ir) {
@@ -1970,10 +2009,10 @@
   /* ---------- v2: grammar curriculum ---------- */
   var GRAMMAR = [
     { group: 'Beginner', topics: [
-      { n: 'Articles', lessons: 5, intro: 'El, la, los, las — and un, una, unos, unas. The little word before a noun has to match it in gender and number: el libro, la casa, los libros, las casas.' },
+      { n: 'Articles', lessons: 6, intro: 'El, la, los, las — and un, una, unos, unas. The little word before a noun has to match it in gender and number: el libro, la casa, los libros, las casas.' },
       { n: 'Nouns', lessons: 6, intro: 'Every Spanish noun is masculine or feminine. Most nouns ending in -o are masculine (el libro) and most ending in -a are feminine (la casa). The article has to match: el / un for masculine, la / una for feminine.', note: 'Plurals add -s after a vowel (casa → casas) and -es after a consonant (papel → papeles). Nouns ending in -z change to -c: lápiz → lápices.' },
-      { n: 'Subject Pronouns', lessons: 5, intro: 'Yo, tú, él, ella, usted, nosotros, vosotros, ellos. Spanish often drops the pronoun, because the verb ending already says who is acting: hablo means “I speak” on its own.' },
-      { n: 'Alphabet and Syllables', lessons: 5, intro: '27 letters, five clear vowel sounds, and syllables that break cleanly between consonants. Spanish is spelled almost exactly as it sounds — learn the letters and you can read almost anything.' },
+      { n: 'Subject Pronouns', lessons: 6, intro: 'Yo, tú, él, ella, usted, nosotros, vosotros, ellos. Spanish often drops the pronoun, because the verb ending already says who is acting: hablo means “I speak” on its own.' },
+      { n: 'Alphabet and Syllables', lessons: 6, intro: '27 letters, five clear vowel sounds, and syllables that break cleanly between consonants. Spanish is spelled almost exactly as it sounds — learn the letters and you can read almost anything.' },
       { n: 'Present', lessons: 7, intro: 'The present tense covers what happens now and what happens regularly. Regular verbs follow patterns by ending; the most common verbs break them.', note: 'Drop the -ar / -er / -ir ending and add: for -ar verbs, -o, -as, -a, -amos, -áis, -an (hablo, hablas, habla…). For -er, -o, -es, -e, -emos, -éis, -en. For -ir, -o, -es, -e, -imos, -ís, -en. Try the conjugator above with any regular verb.' },
       { n: 'Present Progressive', lessons: 5, intro: 'Estar + the gerund (-ando / -iendo): what is happening right now. Estoy hablando — I am speaking. Están comiendo — they are eating.' },
       { n: 'Direct Object Pronouns', lessons: 5, intro: 'Me, te, lo, la, nos, os, los, las — the words that stand in for the thing receiving the action. Lo veo (I see it), la compro (I buy it). They usually go before the verb.' },
@@ -2038,11 +2077,11 @@
     ]},
     { group: 'Regional Spanish', topics: [
       { n: 'Mexican', lessons: 5, intro: 'Órale, güey, ¿qué onda? Common words and sounds of Mexico — including the clear “s” and the friendly diminutives.' },
-      { n: 'Spain', lessons: 4, intro: 'The “th” sound for z and c before e/i, vosotros, and words like vale, tío and ordenador.' },
-      { n: 'Argentine', lessons: 4, intro: 'Vos instead of tú, the “sh” sound for ll and y, and the unmistakable che.' },
-      { n: 'Caribbean', lessons: 4, intro: 'Dropped final -s, a fast rhythm, and words like chévere from Cuba, Puerto Rico and the Dominican Republic.' },
-      { n: 'Colombian', lessons: 4, intro: 'Clear consonants, usted even with friends, and the famous ¿qué más?' },
-      { n: 'Panamanian', lessons: 4, intro: 'Chombo, fren, ¿qué xopá? The sounds and words of Panama.' }
+      { n: 'Spain', lessons: 5, intro: 'The “th” sound for z and c before e/i, vosotros, and words like vale, tío and ordenador.' },
+      { n: 'Argentine', lessons: 5, intro: 'Vos instead of tú, the “sh” sound for ll and y, and the unmistakable che.' },
+      { n: 'Caribbean', lessons: 5, intro: 'Dropped final -s, a fast rhythm, and words like chévere from Cuba, Puerto Rico and the Dominican Republic.' },
+      { n: 'Colombian', lessons: 5, intro: 'Clear consonants, usted even with friends, and the famous ¿qué más?' },
+      { n: 'Panamanian', lessons: 5, intro: 'Chombo, fren, ¿qué xopá? The sounds and words of Panama.' }
     ]}
   ];
   var GLESS = (typeof ANF_GRAMMAR_LESSONS !== 'undefined') ? ANF_GRAMMAR_LESSONS : {};
@@ -2393,6 +2432,12 @@
     if (tense === 'present') {
       if (IRREG_PRESENT[verb]) return IRREG_PRESENT[verb][idx];
       var v0 = norm(verb);
+      /* Content round 12: hacer/traer compounds take prefix + base
+         present (deshago, atraigo) — the regular derivation below
+         gives deshazco / atrao. Only these two bases: the other
+         compound stems keep their existing derivation. */
+      var csP = compoundIrregStem(v0);
+      if ((csP === 'hacer' || csP === 'traer') && IRREG_PRESENT[csP]) return v0.slice(0, -csP.length) + IRREG_PRESENT[csP][idx];
       var sc = STEM_CHANGE[v0];
       var type0 = sc ? sc.type : (v0.slice(-2) === 'ar' ? 'ar' : (v0.slice(-2) === 'er' ? 'er' : 'ir'));
       var stem0 = v0.slice(0, -2);
@@ -2413,9 +2458,31 @@
     var v = norm(verb);
     var type = v.slice(-2) === 'ar' ? 'ar' : (v.slice(-2) === 'er' ? 'er' : 'ir');
     var stem = v.slice(0, -2);
-    if (tense === 'future') return v + ['é', 'ás', 'á', 'emos', 'éis', 'án'][idx];
-    if (tense === 'conditional') return v + ['ía', 'ías', 'ía', 'íamos', 'íais', 'ían'][idx];
+    /* Content round 12: hacer compounds take the short future /
+       conditional stem (desharé, desharía), not the full infinitive
+       (deshaceré). Traer compounds keep the regular future/conditional
+       (atraeré, atraería), so only hacer is overridden here. */
+    if (tense === 'future') {
+      var csF = compoundIrregStem(v);
+      if (csF === 'hacer') return v.slice(0, -csF.length) + 'har' + ['é', 'ás', 'á', 'emos', 'éis', 'án'][idx];
+      return v + ['é', 'ás', 'á', 'emos', 'éis', 'án'][idx];
+    }
+    if (tense === 'conditional') {
+      var csC = compoundIrregStem(v);
+      if (csC === 'hacer') return v.slice(0, -csC.length) + 'har' + ['ía', 'ías', 'ía', 'íamos', 'íais', 'ían'][idx];
+      return v + ['ía', 'ías', 'ía', 'íamos', 'íais', 'ían'][idx];
+    }
     if (tense === 'subjunctive') {
+      /* Content round 12: hacer/traer compounds take prefix + base
+         subjunctive, built from the base yo form (hago -> hag-,
+         traigo -> traig-) + -a endings — the derivation below gives
+         deshazca / atraa. Bare hacer/traer never reach here (their
+         IRREG_TENSES entry returns null above, so they are skipped). */
+      var csS = compoundIrregStem(v);
+      if (csS === 'hacer' || csS === 'traer') {
+        var yoS = IRREG_PRESENT[csS] && IRREG_PRESENT[csS][0];
+        if (yoS) return v.slice(0, -csS.length) + yoS.slice(0, -1) + ENDINGS[type].subjunctive[idx];
+      }
       /* Present subjunctive, from the conjugator's rules: the changed
          stem except nosotros (plain stem for -ar/-er, raised stem for
          -ir: pidamos, durmamos), spelling via adjStem (jugar -> juegue,

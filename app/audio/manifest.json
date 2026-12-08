@@ -6114,6 +6114,406 @@
         "text": "María paga en el parquímetro y salen del aparcamiento.",
         "file": "stories/parking-13.mp3"
       }
+    ],
+    "firestation": [
+      {
+        "text": "El sábado por la mañana, Lucía visita el parque de bomberos con su clase.",
+        "file": "stories/firestation-01.mp3"
+      },
+      {
+        "text": "Un bombero abre la puerta grande y saluda a los niños.",
+        "file": "stories/firestation-02.mp3"
+      },
+      {
+        "text": "«Buenos días, soy el bombero Pablo», dice el bombero.",
+        "file": "stories/firestation-03.mp3"
+      },
+      {
+        "text": "Pablo enseña a los niños el camión rojo de los bomberos.",
+        "file": "stories/firestation-04.mp3"
+      },
+      {
+        "text": "El camión tiene una escalera muy larga y una manguera grande.",
+        "file": "stories/firestation-05.mp3"
+      },
+      {
+        "text": "«La escalera llega hasta el tercer piso», dice Pablo.",
+        "file": "stories/firestation-06.mp3"
+      },
+      {
+        "text": "«¿Cómo apagan un fuego en una casa?», pregunta Lucía.",
+        "file": "stories/firestation-07.mp3"
+      },
+      {
+        "text": "«Usamos agua y espuma, y siempre trabajamos en equipo», dice Pablo.",
+        "file": "stories/firestation-08.mp3"
+      },
+      {
+        "text": "Pablo muestra a los niños el casco, el traje y las botas.",
+        "file": "stories/firestation-09.mp3"
+      },
+      {
+        "text": "Los niños se prueban el casco y se hacen una foto con Pablo.",
+        "file": "stories/firestation-10.mp3"
+      },
+      {
+        "text": "«Gracias por la visita», dice la profesora.",
+        "file": "stories/firestation-11.mp3"
+      },
+      {
+        "text": "Lucía vuelve a casa y cuenta a su madre todo lo que ha visto.",
+        "file": "stories/firestation-12.mp3"
+      }
+    ],
+    "hospital": [
+      {
+        "text": "El domingo, Carlos lleva a su abuela al hospital.",
+        "file": "stories/hospital-01.mp3"
+      },
+      {
+        "text": "Su abuela tiene fiebre y le duele mucho la cabeza.",
+        "file": "stories/hospital-02.mp3"
+      },
+      {
+        "text": "En la entrada, una enfermera les saluda con una sonrisa.",
+        "file": "stories/hospital-03.mp3"
+      },
+      {
+        "text": "«Buenos días, ¿qué le pasa a su abuela?», pregunta la enfermera.",
+        "file": "stories/hospital-04.mp3"
+      },
+      {
+        "text": "«Tiene fiebre y le duele la cabeza», dice Carlos.",
+        "file": "stories/hospital-05.mp3"
+      },
+      {
+        "text": "La enfermera mide la temperatura y escribe los datos en una ficha.",
+        "file": "stories/hospital-06.mp3"
+      },
+      {
+        "text": "«La temperatura es alta, pero no es grave», dice la enfermera.",
+        "file": "stories/hospital-07.mp3"
+      },
+      {
+        "text": "Un médico escucha el corazón de la abuela con un estetoscopio.",
+        "file": "stories/hospital-08.mp3"
+      },
+      {
+        "text": "«Necesita descansar y beber mucha agua», dice el médico.",
+        "file": "stories/hospital-09.mp3"
+      },
+      {
+        "text": "Carlos compra las medicinas en la farmacia del hospital.",
+        "file": "stories/hospital-10.mp3"
+      },
+      {
+        "text": "La abuela sonríe y dice: «Gracias, Carlos, ya me siento mejor».",
+        "file": "stories/hospital-11.mp3"
+      },
+      {
+        "text": "Carlos acompaña a su abuela a casa en taxi.",
+        "file": "stories/hospital-12.mp3"
+      }
+    ],
+    "lawyer": [
+      {
+        "text": "El lunes, Ana visita a una abogada en su bufete.",
+        "file": "stories/lawyer-01.mp3"
+      },
+      {
+        "text": "Ana quiere firmar un contrato para su nuevo trabajo.",
+        "file": "stories/lawyer-02.mp3"
+      },
+      {
+        "text": "La abogada saluda a Ana y le ofrece un café.",
+        "file": "stories/lawyer-03.mp3"
+      },
+      {
+        "text": "«Buenos días, siéntese, por favor», dice la abogada.",
+        "file": "stories/lawyer-04.mp3"
+      },
+      {
+        "text": "Ana explica su trabajo y muestra el contrato a la abogada.",
+        "file": "stories/lawyer-05.mp3"
+      },
+      {
+        "text": "La abogada lee el contrato con atención y toma notas.",
+        "file": "stories/lawyer-06.mp3"
+      },
+      {
+        "text": "«Este contrato es claro, pero falta una fecha», dice la abogada.",
+        "file": "stories/lawyer-07.mp3"
+      },
+      {
+        "text": "Ana escribe la fecha y firma el contrato con un bolígrafo.",
+        "file": "stories/lawyer-08.mp3"
+      },
+      {
+        "text": "«Ahora el contrato tiene validez», dice la abogada.",
+        "file": "stories/lawyer-09.mp3"
+      },
+      {
+        "text": "Ana guarda una copia del contrato en su bolso.",
+        "file": "stories/lawyer-10.mp3"
+      },
+      {
+        "text": "«Gracias por su ayuda», dice Ana.",
+        "file": "stories/lawyer-11.mp3"
+      },
+      {
+        "text": "Ana sale del bufete contenta y llama a su madre.",
+        "file": "stories/lawyer-12.mp3"
+      }
+    ],
+    "carrental": [
+      {
+        "text": "El viernes, Miguel alquila un coche para el fin de semana.",
+        "file": "stories/carrental-01.mp3"
+      },
+      {
+        "text": "Miguel entra en la agencia y habla con el empleado.",
+        "file": "stories/carrental-02.mp3"
+      },
+      {
+        "text": "«Quiero un coche pequeño y barato», dice Miguel.",
+        "file": "stories/carrental-03.mp3"
+      },
+      {
+        "text": "«Tenemos un coche rojo muy cómodo», dice el empleado.",
+        "file": "stories/carrental-04.mp3"
+      },
+      {
+        "text": "El empleado enseña a Miguel las llaves y el contrato.",
+        "file": "stories/carrental-05.mp3"
+      },
+      {
+        "text": "«El depósito es de doscientos euros», dice el empleado.",
+        "file": "stories/carrental-06.mp3"
+      },
+      {
+        "text": "Miguel paga el depósito con tarjeta y firma el contrato.",
+        "file": "stories/carrental-07.mp3"
+      },
+      {
+        "text": "El empleado explica las reglas: «Devuelva el coche con el depósito lleno».",
+        "file": "stories/carrental-08.mp3"
+      },
+      {
+        "text": "Miguel mira el coche y revisa las ruedas y las luces.",
+        "file": "stories/carrental-09.mp3"
+      },
+      {
+        "text": "«Todo está bien, el coche es perfecto», dice Miguel.",
+        "file": "stories/carrental-10.mp3"
+      },
+      {
+        "text": "Miguel conduce el coche a la playa con sus amigos.",
+        "file": "stories/carrental-11.mp3"
+      },
+      {
+        "text": "El domingo, Miguel devuelve el coche y recoge el depósito.",
+        "file": "stories/carrental-12.mp3"
+      }
+    ],
+    "ferry": [
+      {
+        "text": "El sábado, Lucía viaja en ferri a una isla pequeña.",
+        "file": "stories/ferry-01.mp3"
+      },
+      {
+        "text": "Lucía compra el billete en la taquilla del puerto.",
+        "file": "stories/ferry-02.mp3"
+      },
+      {
+        "text": "«El ferri sale a las diez de la mañana», dice el empleado.",
+        "file": "stories/ferry-03.mp3"
+      },
+      {
+        "text": "Lucía sube al ferri y busca un asiento junto a la ventana.",
+        "file": "stories/ferry-04.mp3"
+      },
+      {
+        "text": "El ferri sale del puerto y el mar está en calma.",
+        "file": "stories/ferry-05.mp3"
+      },
+      {
+        "text": "Lucía mira el mar y ve las gaviotas y los barcos.",
+        "file": "stories/ferry-06.mp3"
+      },
+      {
+        "text": "«El viaje dura una hora», dice un marinero.",
+        "file": "stories/ferry-07.mp3"
+      },
+      {
+        "text": "Lucía come un bocadillo y bebe un zumo en la cafetería.",
+        "file": "stories/ferry-08.mp3"
+      },
+      {
+        "text": "El marinero anuncia: «Llegamos a la isla en diez minutos».",
+        "file": "stories/ferry-09.mp3"
+      },
+      {
+        "text": "Lucía baja del ferri y camina hasta el hotel.",
+        "file": "stories/ferry-10.mp3"
+      },
+      {
+        "text": "«La isla es preciosa», dice Lucía.",
+        "file": "stories/ferry-11.mp3"
+      },
+      {
+        "text": "Lucía pasa el día en la playa y vuelve en el ferri de la tarde.",
+        "file": "stories/ferry-12.mp3"
+      }
+    ],
+    "spa": [
+      {
+        "text": "El domingo, Ana pasa el día en un balneario con su amiga Marta.",
+        "file": "stories/spa-01.mp3"
+      },
+      {
+        "text": "En la entrada, Ana paga la entrada y recibe una toalla.",
+        "file": "stories/spa-02.mp3"
+      },
+      {
+        "text": "«La piscina está a la derecha y la sauna a la izquierda», dice la empleada.",
+        "file": "stories/spa-03.mp3"
+      },
+      {
+        "text": "Ana nada en la piscina y descansa en una tumbona.",
+        "file": "stories/spa-04.mp3"
+      },
+      {
+        "text": "«El agua está muy caliente», dice Marta.",
+        "file": "stories/spa-05.mp3"
+      },
+      {
+        "text": "Ana entra en la sauna y respira el vapor caliente.",
+        "file": "stories/spa-06.mp3"
+      },
+      {
+        "text": "Después, Ana toma una ducha fría y se siente mejor.",
+        "file": "stories/spa-07.mp3"
+      },
+      {
+        "text": "Una masajista da a Ana un masaje relajante de media hora.",
+        "file": "stories/spa-08.mp3"
+      },
+      {
+        "text": "«Relájese y respire despacio», dice la masajista.",
+        "file": "stories/spa-09.mp3"
+      },
+      {
+        "text": "Ana cierra los ojos y escucha música suave.",
+        "file": "stories/spa-10.mp3"
+      },
+      {
+        "text": "«Me siento como nueva», dice Ana.",
+        "file": "stories/spa-11.mp3"
+      },
+      {
+        "text": "Ana y Marta toman un té y vuelven a casa relajadas.",
+        "file": "stories/spa-12.mp3"
+      }
+    ],
+    "bar": [
+      {
+        "text": "El viernes por la noche, Carlos va a un bar de tapas con sus amigos.",
+        "file": "stories/bar-01.mp3"
+      },
+      {
+        "text": "El bar está lleno de gente y huele a comida rica.",
+        "file": "stories/bar-02.mp3"
+      },
+      {
+        "text": "Carlos pide una mesa junto a la ventana.",
+        "file": "stories/bar-03.mp3"
+      },
+      {
+        "text": "«Buenas noches, ¿qué van a tomar?», pregunta el camarero.",
+        "file": "stories/bar-04.mp3"
+      },
+      {
+        "text": "«Queremos una tortilla y unas patatas bravas», dice Carlos.",
+        "file": "stories/bar-05.mp3"
+      },
+      {
+        "text": "El camarero trae las tapas y tres vasos de agua.",
+        "file": "stories/bar-06.mp3"
+      },
+      {
+        "text": "Carlos prueba la tortilla y dice: «Está buenísima».",
+        "file": "stories/bar-07.mp3"
+      },
+      {
+        "text": "Sus amigos piden más pan y otra ronda de tapas.",
+        "file": "stories/bar-08.mp3"
+      },
+      {
+        "text": "«La cuenta, por favor», dice Carlos.",
+        "file": "stories/bar-09.mp3"
+      },
+      {
+        "text": "El camarero trae la cuenta y Carlos paga con tarjeta.",
+        "file": "stories/bar-10.mp3"
+      },
+      {
+        "text": "«Gracias, hasta mañana», dice el camarero.",
+        "file": "stories/bar-11.mp3"
+      },
+      {
+        "text": "Carlos vuelve a casa contento y con el estómago lleno.",
+        "file": "stories/bar-12.mp3"
+      }
+    ],
+    "taxoffice": [
+      {
+        "text": "El lunes, Miguel va a la oficina de impuestos de su ciudad.",
+        "file": "stories/taxoffice-01.mp3"
+      },
+      {
+        "text": "Miguel necesita ayuda con su declaración de la renta.",
+        "file": "stories/taxoffice-02.mp3"
+      },
+      {
+        "text": "En la entrada, Miguel toma un número y espera su turno.",
+        "file": "stories/taxoffice-03.mp3"
+      },
+      {
+        "text": "Miguel espera media hora y mira la pantalla muchas veces.",
+        "file": "stories/taxoffice-04.mp3"
+      },
+      {
+        "text": "Por fin, una empleada llama a Miguel: «Número cuarenta y dos, por favor».",
+        "file": "stories/taxoffice-05.mp3"
+      },
+      {
+        "text": "Miguel explica su problema y muestra sus papeles.",
+        "file": "stories/taxoffice-06.mp3"
+      },
+      {
+        "text": "La empleada revisa los papeles y escribe los datos en el ordenador.",
+        "file": "stories/taxoffice-07.mp3"
+      },
+      {
+        "text": "«Falta su certificado de ingresos», dice la empleada.",
+        "file": "stories/taxoffice-08.mp3"
+      },
+      {
+        "text": "Miguel busca el certificado en su carpeta y lo encuentra.",
+        "file": "stories/taxoffice-09.mp3"
+      },
+      {
+        "text": "«Ahora todo está correcto», dice la empleada.",
+        "file": "stories/taxoffice-10.mp3"
+      },
+      {
+        "text": "Miguel firma el formulario y guarda el recibo.",
+        "file": "stories/taxoffice-11.mp3"
+      },
+      {
+        "text": "Miguel sale de la oficina tranquilo y contento.",
+        "file": "stories/taxoffice-12.mp3"
+      }
     ]
   },
   "words": {
