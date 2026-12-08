@@ -5,6 +5,16 @@
    stems (anduv-, traj-, cup-) are irregular, so the regular
    derivation gets them wrong (andé, tray-, cab-), and their compounds
    share the base preterite (detener -> detuve, atraer -> atraje).
+   Satisfacer (content round 11) carries preterite, imperfect, future
+   and conditional here — it conjugates like hacer, so its preterite
+   stem is irregular (satisfice, not satisf- + hice) and its future
+   stem is short (satisfaré, not satisfaceré) — but deliberately NO
+   imperfect subjunctive: its -ra forms stay nulled in
+   conjugate()/drillForm() until every derived -ra form is verified,
+   so the app shows nothing rather than a wrong form. The imperfect
+   is regular (satisfacía), so it is stored here only so drillForm()
+   keeps serving it instead of returning null for a verb that now
+   has an IRREG_TENSES entry.
    The present-tense forms live in
    data/v3-content.js (ANF_V3.IRREGULAR) — this file only adds the four
    new tenses. Conditional uses the future stem: tendr-, podr-, sabr-,
@@ -145,5 +155,12 @@ var ANF_IRREGULAR_TENSES = {
     future: ['cabré', 'cabrás', 'cabrá', 'cabremos', 'cabréis', 'cabrán'],
     conditional: ['cabría', 'cabrías', 'cabría', 'cabríamos', 'cabríais', 'cabrían'],
     impSubjunctive: ['cupiera', 'cupieras', 'cupiera', 'cupiéramos', 'cupierais', 'cupieran']
+  },
+  satisfacer: {
+    preterite: ['satisfice', 'satisficiste', 'satisfizo', 'satisficimos', 'satisficisteis', 'satisficieron'],
+    imperfect: ['satisfacía', 'satisfacías', 'satisfacía', 'satisfacíamos', 'satisfacíais', 'satisfacían'],
+    future: ['satisfaré', 'satisfarás', 'satisfará', 'satisfaremos', 'satisfaréis', 'satisfarán'],
+    conditional: ['satisfaría', 'satisfarías', 'satisfaría', 'satisfaríamos', 'satisfaríais', 'satisfarían']
+    /* no impSubjunctive key on purpose — see the header note */
   }
 };

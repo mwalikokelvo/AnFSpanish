@@ -1845,7 +1845,10 @@
   }
   /* v6: preterite / imperfect / future / conditional forms of the 16
      irregular verbs, from data/irregular-tenses.js (ANF_IRREGULAR_TENSES)
-     when it loaded. Cycle 25: the imperfect subjunctive (-ra forms)
+     when it loaded — plus andar, traer and caber (content round 10)
+     and a preterite/imperfect/future/conditional-only entry for
+     satisfacer (content round 11; no impSubjunctive on purpose).
+     Cycle 25: the imperfect subjunctive (-ra forms)
      tables live in the same file.
      The fallback below mirrors that file exactly, so the drill and the
      conjugator still work if the data file is missing (e.g. a single-file
@@ -1870,7 +1873,8 @@
     conocer: { preterite: ['conocí', 'conociste', 'conoció', 'conocimos', 'conocisteis', 'conocieron'], imperfect: ['conocía', 'conocías', 'conocía', 'conocíamos', 'conocíais', 'conocían'], future: ['conoceré', 'conocerás', 'conocerá', 'conoceremos', 'conoceréis', 'conocerán'], conditional: ['conocería', 'conocerías', 'conocería', 'conoceríamos', 'conoceríais', 'conocerían'], impSubjunctive: ['conociera', 'conocieras', 'conociera', 'conociéramos', 'conocierais', 'conocieran'] },
     andar: { preterite: ['anduve', 'anduviste', 'anduvo', 'anduvimos', 'anduvisteis', 'anduvieron'], imperfect: ['andaba', 'andabas', 'andaba', 'andábamos', 'andabais', 'andaban'], future: ['andaré', 'andarás', 'andará', 'andaremos', 'andaréis', 'andarán'], conditional: ['andaría', 'andarías', 'andaría', 'andaríamos', 'andaríais', 'andarían'], impSubjunctive: ['anduviera', 'anduvieras', 'anduviera', 'anduviéramos', 'anduvierais', 'anduvieran'] },
     traer: { preterite: ['traje', 'trajiste', 'trajo', 'trajimos', 'trajisteis', 'trajeron'], imperfect: ['traía', 'traías', 'traía', 'traíamos', 'traíais', 'traían'], future: ['traeré', 'traerás', 'traerá', 'traeremos', 'traeréis', 'traerán'], conditional: ['traería', 'traerías', 'traería', 'traeríamos', 'traeríais', 'traerían'], impSubjunctive: ['trajera', 'trajeras', 'trajera', 'trajéramos', 'trajerais', 'trajeran'] },
-    caber: { preterite: ['cupe', 'cupiste', 'cupo', 'cupimos', 'cupisteis', 'cupieron'], imperfect: ['cabía', 'cabías', 'cabía', 'cabíamos', 'cabíais', 'cabían'], future: ['cabré', 'cabrás', 'cabrá', 'cabremos', 'cabréis', 'cabrán'], conditional: ['cabría', 'cabrías', 'cabría', 'cabríamos', 'cabríais', 'cabrían'], impSubjunctive: ['cupiera', 'cupieras', 'cupiera', 'cupiéramos', 'cupierais', 'cupieran'] }
+    caber: { preterite: ['cupe', 'cupiste', 'cupo', 'cupimos', 'cupisteis', 'cupieron'], imperfect: ['cabía', 'cabías', 'cabía', 'cabíamos', 'cabíais', 'cabían'], future: ['cabré', 'cabrás', 'cabrá', 'cabremos', 'cabréis', 'cabrán'], conditional: ['cabría', 'cabrías', 'cabría', 'cabríamos', 'cabríais', 'cabrían'], impSubjunctive: ['cupiera', 'cupieras', 'cupiera', 'cupiéramos', 'cupierais', 'cupieran'] },
+    satisfacer: { preterite: ['satisfice', 'satisficiste', 'satisfizo', 'satisficimos', 'satisficisteis', 'satisficieron'], imperfect: ['satisfacía', 'satisfacías', 'satisfacía', 'satisfacíamos', 'satisfacíais', 'satisfacían'], future: ['satisfaré', 'satisfarás', 'satisfará', 'satisfaremos', 'satisfaréis', 'satisfarán'], conditional: ['satisfaría', 'satisfarías', 'satisfaría', 'satisfaríamos', 'satisfaríais', 'satisfarían'] } /* no impSubjunctive on purpose — see data/irregular-tenses.js */
   };
   var IRREG_TENSES = (typeof ANF_IRREGULAR_TENSES !== 'undefined') ? ANF_IRREGULAR_TENSES : IRREG_TENSES_FALLBACK;
   function renderConjugation() {
@@ -1891,6 +1895,10 @@
         if (irT.conditional) irTables.push(['Conditional', irT.conditional]);
         if (irT.impSubjunctive) irTables.push(['Imperfect subjunctive (–ra forms)', irT.impSubjunctive]);
       }
+      /* Content round 11: satisfacer has no impSubjunctive on purpose,
+         so say so — the same note the regular path shows — instead of
+         silently omitting the table. Only satisfacer lacks it today. */
+      if (irT && !irT.impSubjunctive) out.appendChild(el('p', 'muted small', 'Imperfect subjunctive (–ra forms) not shown: this verb has an irregular preterite stem.'));
       /* Cycle 19: the subjunctive comes from conjugate() when its yo
          form agrees with the irregular table's yo form. The subjunctive
          is built from that stem, so agreement means the stem is right
@@ -2016,20 +2024,20 @@
       { n: 'Impersonal Se and Passive Se', lessons: 5, intro: 'Se dice, se vende, se habla español: the se that makes a sentence general, with no one in particular doing it.' },
       { n: 'Passive Voice', lessons: 5, intro: 'Ser + past participle: La casa fue construida en 1990. Used less than in English — Spanish prefers se.' },
       { n: 'Relative Pronouns', lessons: 5, intro: 'Que, quien, el que, lo que, cuyo: the words that link a clause to a noun. El libro que leo, la mujer a quien vi.' },
-      { n: 'Conditional Perfect', lessons: 4, intro: 'Habría + past participle: what would have happened. Habría venido si hubiera podido.' },
+      { n: 'Conditional Perfect', lessons: 5, intro: 'Habría + past participle: what would have happened. Habría venido si hubiera podido.' },
       { n: 'Subjunctive', lessons: 6, intro: 'The mood of wishes, doubts and feelings: quiero que vengas, dudo que sea verdad. It lives in subordinate clauses.' },
       { n: 'More Subjunctive', lessons: 5, intro: 'Subjunctive after expressions of emotion, doubt, denial and the unknown: es raro que, no creo que, ojalá que.' },
       { n: 'Subjunctive vs. Indicative', lessons: 6, intro: 'Same sentence, different mood, different meaning: busco un libro que tiene… (I know it exists) vs. busco un libro que tenga… (maybe it doesn’t).' },
-      { n: 'Present Perfect Subjunctive', lessons: 4, intro: 'Haya + past participle: the perfect subjunctive for what may have happened. Espero que hayas dormido bien.' },
+      { n: 'Present Perfect Subjunctive', lessons: 5, intro: 'Haya + past participle: the perfect subjunctive for what may have happened. Espero que hayas dormido bien.' },
       { n: 'Imperfect Subjunctive', lessons: 5, intro: 'The past subjunctive: -ra / -se forms built on the preterite stem. Si tuviera dinero, viajaría.' },
-      { n: 'Past Perfect Subjunctive', lessons: 4, intro: 'Hubiera + past participle: the deepest “if only”. Si hubiera sabido, habría venido.' },
-      { n: 'Imperfect Progressive', lessons: 4, intro: 'Estaba + gerund: what was happening. Estaba leyendo cuando llamaste.' },
-      { n: 'Preterite Progressive', lessons: 4, intro: 'Estuvo + gerund: what was happening, finished. Estuvo hablando una hora.' },
-      { n: 'Future Progressive', lessons: 4, intro: 'Estará + gerund: what will be happening. A esta hora mañana estaré volando.' },
-      { n: 'Conditional Progressive', lessons: 4, intro: 'Estaría + gerund: what would be happening. Estaría durmiendo si no fuera por el ruido.' }
+      { n: 'Past Perfect Subjunctive', lessons: 5, intro: 'Hubiera + past participle: the deepest “if only”. Si hubiera sabido, habría venido.' },
+      { n: 'Imperfect Progressive', lessons: 5, intro: 'Estaba + gerund: what was happening. Estaba leyendo cuando llamaste.' },
+      { n: 'Preterite Progressive', lessons: 5, intro: 'Estuvo + gerund: what was happening, finished. Estuvo hablando una hora.' },
+      { n: 'Future Progressive', lessons: 5, intro: 'Estará + gerund: what will be happening. A esta hora mañana estaré volando.' },
+      { n: 'Conditional Progressive', lessons: 5, intro: 'Estaría + gerund: what would be happening. Estaría durmiendo si no fuera por el ruido.' }
     ]},
     { group: 'Regional Spanish', topics: [
-      { n: 'Mexican', lessons: 4, intro: 'Órale, güey, ¿qué onda? Common words and sounds of Mexico — including the clear “s” and the friendly diminutives.' },
+      { n: 'Mexican', lessons: 5, intro: 'Órale, güey, ¿qué onda? Common words and sounds of Mexico — including the clear “s” and the friendly diminutives.' },
       { n: 'Spain', lessons: 4, intro: 'The “th” sound for z and c before e/i, vosotros, and words like vale, tío and ordenador.' },
       { n: 'Argentine', lessons: 4, intro: 'Vos instead of tú, the “sh” sound for ll and y, and the unmistakable che.' },
       { n: 'Caribbean', lessons: 4, intro: 'Dropped final -s, a fast rhythm, and words like chévere from Cuba, Puerto Rico and the Dominican Republic.' },
