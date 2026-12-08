@@ -2244,7 +2244,12 @@
       var type0 = sc ? sc.type : (v0.slice(-2) === 'ar' ? 'ar' : (v0.slice(-2) === 'er' ? 'er' : 'ir'));
       var stem0 = v0.slice(0, -2);
       if (sc && pi !== 3) stem0 = sc.changed;
-      return stem0 + ENDINGS[type0].present[idx];
+      /* The present path applies adjStem too (cycle 13, PR #4 reviewer
+         follow-up): without it the drill answered venco / cogo /
+         conoco / protego / dirigo / ejerco / consiguo while the
+         conjugator now says venzo / cojo / conozco / protejo / dirijo /
+         ejerzo / consigo. Same pattern as the conjugator's present. */
+      return adjStem(stem0, ENDINGS[type0].present[idx], v0) + ENDINGS[type0].present[idx];
     }
     var it = IRREG_TENSES[verb];
     if (it) {
