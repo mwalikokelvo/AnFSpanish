@@ -44,13 +44,14 @@ No build step, no dependencies. Static files only.
 - `data/curated-core.json` — original core vocabulary list (248 words).
 - `data/example-sentences.json` — one original example sentence (Spanish +
   English) per curated word (v3).
-- `app/data/v3-content.js` — v3 content data: 96 original micro-stories (6
+- `app/data/v3-content.js` — v3 content data: 104 original micro-stories (6
   v3 + 10 added Dec 7, 2026 + 8 added in round 2 + 8 added in round 3 + 8
   added in content round 1 + 8 added in content round 2 + 8 added in
   content round 3 + 8 added in content round 4 + 8 added in content
   round 5, Dec 8, 2026 + 8 added in content round 6, Dec 8, 2026
   + 8 added in content round 7, Dec 8, 2026
-  + 8 added in content round 8, Dec 8, 2026) with tap-to-deconstruct verb annotations and
+  + 8 added in content round 8, Dec 8, 2026
+  + 8 added in content round 9, Dec 8, 2026) with tap-to-deconstruct verb annotations and
   cloze items, 12 self-talk prompts with model sentences, and
   present-tense tables for the 16 most common irregular verbs.
   Preterite/imperfect/future tables for those 16 verbs live in
@@ -63,21 +64,22 @@ No build step, no dependencies. Static files only.
   packs, and the SM-2/streak/shadowing/gap-log data.
 - `app/data/freq-rank.json` — top 1,000 most frequent Spanish words with
   ranks, for the frequency deck (v6).
-- `app/data/grammar-lessons-1/2/3.js` — 320 real grammar lessons (304 after
+- `app/data/grammar-lessons-1/2/3.js` — 328 real grammar lessons (304 after
   the Dec 7 round 2 gap-fill + 8 added in content round 7, Dec 8, 2026
-  + 8 added in content round 8, Dec 8, 2026;
+  + 8 added in content round 8, Dec 8, 2026
+  + 8 added in content round 9, Dec 8, 2026;
   every topic exactly matches its declared `lessons:` count; zero topics
   short, zero topics intro-only), each with an
   explanation, examples, and a 3-question quiz.
 - `app/data/audio-manifest.js` — index of the Spain-voice audio clips
-  (248 words + 96 stories) so `speak()` can play a clip when one exists.
+  (248 words + 104 stories) so `speak()` can play a clip when one exists.
   `app/data/audio-manifest-mx.js` / `audio-manifest-mx-ext.js` are the
   Mexico-voice mirrors (core + top-2,000 extension).
 - `app/audio/` — real neural TTS clips (Piper 1.9.0, offline, no key).
-  Spain voice `es_ES-davefx-medium`: 1,667 clips (496 word clips + 1,171
-  story clips), ~51 MB. Mexico voice `es_MX-ald-medium` in `app/audio/mx/`:
-  5,638 clips — 496 core (same content as Spain) + 3,971 covering the
-  top 2,000 words + 1,171 story clips, ~124 MB. A Mexico/Spain switch in the header picks the
+  Spain voice `es_ES-davefx-medium`: 1,762 clips (496 word clips + 1,266
+  story clips), ~57 MB. Mexico voice `es_MX-ald-medium` in `app/audio/mx/`:
+  5,733 clips — 496 core (same content as Spain) + 3,971 covering the
+  top 2,000 words + 1,266 story clips, ~134 MB. A Mexico/Spain switch in the header picks the
   voice (Mexico default, persisted in localStorage); `speak()` plays a
   clip from the selected voice first, then falls back to browser speech
   synthesis. Clips are NOT inlined into the single file — the single file
@@ -447,16 +449,18 @@ no two specialists touched the same files at once.
 - The single-file version covers the 12,000 most frequent words; rarer
   words (*sobremesa*, *madrugar*, *apellidar*) are in the full dictionary only.
 - The drill covers present, preterite, imperfect, future, conditional,
-  present perfect and present subjunctive; the conjugator covers regular verbs fully and five
-  tenses of the 16 irregular verbs (present, preterite, imperfect, future,
-  conditional). -eír verbs (reír, freír) are genuinely irregular and
+  present perfect, present subjunctive and imperfect subjunctive (–ra forms
+  only; the –se forms are not drilled or shown); the conjugator covers
+  regular verbs fully and six tenses of the 16 irregular verbs (present,
+  preterite, imperfect, future, conditional, imperfect subjunctive). -eír
+  verbs (reír, freír) are genuinely irregular and
   out of scope for the drill's regular rules.
-- Grammar lessons are real (312 lessons, all 67 topics, every topic at
+- Grammar lessons are real (328 lessons, all 67 topics, every topic at
   its declared count) and all 48 Learn levels are open; all 12
   pronunciation Extra Practice items are filled in (tongue-twisters,
   articles, question words, Mexican/Spain regionalisms, rhymes).
 - Real audio: both voices cover the 248 curated words, the top 2,000
-  words (Mexico only) and all 96 stories. Other words use browser speech
+  words (Mexico only) and all 104 stories. Other words use browser speech
   synthesis. The single file has no clips at all (synthesis only); full
   12,000-word audio would be ~355 MB and was not generated.
 - The speaking check's live microphone grading was not verified in headless
