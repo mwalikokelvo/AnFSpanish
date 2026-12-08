@@ -6514,6 +6514,430 @@
         "text": "Miguel sale de la oficina tranquilo y contento.",
         "file": "stories/taxoffice-12.mp3"
       }
+    ],
+    "university": [
+      {
+        "text": "El lunes por la mañana, Sara empieza su primer día en la universidad.",
+        "file": "stories/university-01.mp3"
+      },
+      {
+        "text": "Llega al campus con una mochila nueva y un mapa en la mano.",
+        "file": "stories/university-02.mp3"
+      },
+      {
+        "text": "«Buenos días, ¿dónde está la Facultad de Letras?», pregunta Sara a un estudiante.",
+        "file": "stories/university-03.mp3"
+      },
+      {
+        "text": "«Sigue recto y gira a la izquierda», responde el estudiante.",
+        "file": "stories/university-04.mp3"
+      },
+      {
+        "text": "Sara entra en un edificio grande y busca su aula.",
+        "file": "stories/university-05.mp3"
+      },
+      {
+        "text": "La profesora escribe su nombre en la pizarra y saluda a la clase.",
+        "file": "stories/university-06.mp3"
+      },
+      {
+        "text": "«Hoy vamos a hablar de la historia de España», dice la profesora.",
+        "file": "stories/university-07.mp3"
+      },
+      {
+        "text": "Sara toma notas en su cuaderno y escucha con atención.",
+        "file": "stories/university-08.mp3"
+      },
+      {
+        "text": "A la hora del almuerzo, Sara come con dos compañeras en la cafetería.",
+        "file": "stories/university-09.mp3"
+      },
+      {
+        "text": "«¿De dónde eres?», pregunta una compañera.",
+        "file": "stories/university-10.mp3"
+      },
+      {
+        "text": "«Soy de México y estudio literatura», responde Sara.",
+        "file": "stories/university-11.mp3"
+      },
+      {
+        "text": "Por la tarde, Sara visita la biblioteca y pide un libro prestado.",
+        "file": "stories/university-12.mp3"
+      },
+      {
+        "text": "Vuelve a casa cansada pero muy contenta con su primer día.",
+        "file": "stories/university-13.mp3"
+      }
+    ],
+    "observatory": [
+      {
+        "text": "El viernes por la noche, Diego visita un observatorio en la montaña con su tío.",
+        "file": "stories/observatory-01.mp3"
+      },
+      {
+        "text": "El astrónomo abre la puerta y enciende las luces suaves del pasillo.",
+        "file": "stories/observatory-02.mp3"
+      },
+      {
+        "text": "«Bienvenidos al observatorio», dice el astrónomo.",
+        "file": "stories/observatory-03.mp3"
+      },
+      {
+        "text": "«Esta noche vamos a mirar las estrellas y los planetas».",
+        "file": "stories/observatory-04.mp3"
+      },
+      {
+        "text": "Diego mira por el telescopio grande y ve la Luna muy cerca.",
+        "file": "stories/observatory-05.mp3"
+      },
+      {
+        "text": "«La Luna tiene cráteres y montañas», dice Diego.",
+        "file": "stories/observatory-06.mp3"
+      },
+      {
+        "text": "«Sí, y Júpiter tiene cuatro lunas grandes», responde el astrónomo.",
+        "file": "stories/observatory-07.mp3"
+      },
+      {
+        "text": "El astrónomo enseña a Diego un mapa del cielo y señala la Osa Mayor.",
+        "file": "stories/observatory-08.mp3"
+      },
+      {
+        "text": "«Esa estrella brillante es Venus», dice su tío.",
+        "file": "stories/observatory-09.mp3"
+      },
+      {
+        "text": "Diego toma una foto del cielo con su teléfono.",
+        "file": "stories/observatory-10.mp3"
+      },
+      {
+        "text": "A medianoche, Diego vuelve a casa y sueña con las estrellas.",
+        "file": "stories/observatory-11.mp3"
+      }
+    ],
+    "vineyard": [
+      {
+        "text": "El domingo, Marta y su familia visitan un viñedo en el campo.",
+        "file": "stories/vineyard-01.mp3"
+      },
+      {
+        "text": "El dueño del viñedo recibe a los visitantes con una sonrisa.",
+        "file": "stories/vineyard-02.mp3"
+      },
+      {
+        "text": "«Bienvenidos a nuestro viñedo», dice el dueño.",
+        "file": "stories/vineyard-03.mp3"
+      },
+      {
+        "text": "«Aquí cultivamos uvas para hacer vino tinto».",
+        "file": "stories/vineyard-04.mp3"
+      },
+      {
+        "text": "Marta camina entre las filas de vides y huele las uvas maduras.",
+        "file": "stories/vineyard-05.mp3"
+      },
+      {
+        "text": "«Estas uvas son dulces y jugosas», dice Marta.",
+        "file": "stories/vineyard-06.mp3"
+      },
+      {
+        "text": "El dueño corta un racimo de uvas y lo ofrece a los niños.",
+        "file": "stories/vineyard-07.mp3"
+      },
+      {
+        "text": "«Prueben las uvas, son de esta mañana», dice el dueño.",
+        "file": "stories/vineyard-08.mp3"
+      },
+      {
+        "text": "Los niños prueban las uvas y ríen de alegría.",
+        "file": "stories/vineyard-09.mp3"
+      },
+      {
+        "text": "Después, la familia visita la bodega y ve las barricas de madera.",
+        "file": "stories/vineyard-10.mp3"
+      },
+      {
+        "text": "«El vino descansa aquí durante dos años», explica el guía.",
+        "file": "stories/vineyard-11.mp3"
+      },
+      {
+        "text": "Marta compra una botella de vino para su abuela.",
+        "file": "stories/vineyard-12.mp3"
+      },
+      {
+        "text": "Al final del día, la familia vuelve a casa con una cesta de uvas.",
+        "file": "stories/vineyard-13.mp3"
+      }
+    ],
+    "lighthouse": [
+      {
+        "text": "El sábado, Lucas sube al faro con su abuelo.",
+        "file": "stories/lighthouse-01.mp3"
+      },
+      {
+        "text": "El farero abre la puerta de hierro y saluda a Lucas.",
+        "file": "stories/lighthouse-02.mp3"
+      },
+      {
+        "text": "«Bienvenido al faro», dice el farero.",
+        "file": "stories/lighthouse-03.mp3"
+      },
+      {
+        "text": "«Desde aquí se ve todo el mar».",
+        "file": "stories/lighthouse-04.mp3"
+      },
+      {
+        "text": "Lucas sube las escaleras de piedra una a una.",
+        "file": "stories/lighthouse-05.mp3"
+      },
+      {
+        "text": "«Hay más de cien escalones», dice el abuelo.",
+        "file": "stories/lighthouse-06.mp3"
+      },
+      {
+        "text": "Arriba, Lucas mira el mar azul y las barcas de los pescadores.",
+        "file": "stories/lighthouse-07.mp3"
+      },
+      {
+        "text": "«El faro guía a los barcos en la noche», explica el farero.",
+        "file": "stories/lighthouse-08.mp3"
+      },
+      {
+        "text": "El farero enciende la luz grande y gira el espejo.",
+        "file": "stories/lighthouse-09.mp3"
+      },
+      {
+        "text": "«La luz avisa a los barcos de las rocas», dice el farero.",
+        "file": "stories/lighthouse-10.mp3"
+      },
+      {
+        "text": "Lucas toma una foto del mar y del puerto.",
+        "file": "stories/lighthouse-11.mp3"
+      },
+      {
+        "text": "«Gracias por la visita», dice el abuelo.",
+        "file": "stories/lighthouse-12.mp3"
+      },
+      {
+        "text": "Lucas baja las escaleras y vuelve a casa con su abuelo.",
+        "file": "stories/lighthouse-13.mp3"
+      }
+    ],
+    "stadium": [
+      {
+        "text": "El domingo por la tarde, Carlos va al estadio con su padre.",
+        "file": "stories/stadium-01.mp3"
+      },
+      {
+        "text": "El estadio está lleno de aficionados con camisetas rojas.",
+        "file": "stories/stadium-02.mp3"
+      },
+      {
+        "text": "«Hoy juega nuestro equipo», dice el padre de Carlos.",
+        "file": "stories/stadium-03.mp3"
+      },
+      {
+        "text": "Carlos compra un programa y una botella de agua.",
+        "file": "stories/stadium-04.mp3"
+      },
+      {
+        "text": "«Mira, ahí está nuestro jugador favorito», dice Carlos.",
+        "file": "stories/stadium-05.mp3"
+      },
+      {
+        "text": "El árbitro pita y el partido empieza.",
+        "file": "stories/stadium-06.mp3"
+      },
+      {
+        "text": "Los jugadores corren por el campo y pasan el balón.",
+        "file": "stories/stadium-07.mp3"
+      },
+      {
+        "text": "«¡Gol!», grita la afición.",
+        "file": "stories/stadium-08.mp3"
+      },
+      {
+        "text": "Carlos salta de alegría y abraza a su padre.",
+        "file": "stories/stadium-09.mp3"
+      },
+      {
+        "text": "En el descanso, Carlos come un bocadillo y bebe un refresco.",
+        "file": "stories/stadium-10.mp3"
+      },
+      {
+        "text": "En la segunda parte, el equipo marca otro gol.",
+        "file": "stories/stadium-11.mp3"
+      },
+      {
+        "text": "«¡Qué partido tan emocionante!», dice el padre.",
+        "file": "stories/stadium-12.mp3"
+      },
+      {
+        "text": "Al final, el equipo gana tres a uno y Carlos vuelve a casa muy feliz.",
+        "file": "stories/stadium-13.mp3"
+      }
+    ],
+    "port": [
+      {
+        "text": "El lunes por la mañana, Ana visita el puerto con su clase.",
+        "file": "stories/port-01.mp3"
+      },
+      {
+        "text": "Los barcos grandes cargan cajas en el muelle.",
+        "file": "stories/port-02.mp3"
+      },
+      {
+        "text": "«Este barco viene de Italia», dice la profesora.",
+        "file": "stories/port-03.mp3"
+      },
+      {
+        "text": "«Trae aceite de oliva y queso».",
+        "file": "stories/port-04.mp3"
+      },
+      {
+        "text": "Ana mira las grúas altas y los contenedores de colores.",
+        "file": "stories/port-05.mp3"
+      },
+      {
+        "text": "«Las grúas levantan las cajas del barco», explica un marinero.",
+        "file": "stories/port-06.mp3"
+      },
+      {
+        "text": "Un pescador vende pescado fresco en el mercado del puerto.",
+        "file": "stories/port-07.mp3"
+      },
+      {
+        "text": "«El pescado es de esta mañana», dice el pescador.",
+        "file": "stories/port-08.mp3"
+      },
+      {
+        "text": "Ana compra una bolsa de gambas para su madre.",
+        "file": "stories/port-09.mp3"
+      },
+      {
+        "text": "Los niños suben a un barco pequeño y saludan al capitán.",
+        "file": "stories/port-10.mp3"
+      },
+      {
+        "text": "«Bienvenidos a bordo», dice el capitán.",
+        "file": "stories/port-11.mp3"
+      },
+      {
+        "text": "El barco sale del puerto y navega por la bahía.",
+        "file": "stories/port-12.mp3"
+      },
+      {
+        "text": "Ana toma fotos del faro y de las gaviotas.",
+        "file": "stories/port-13.mp3"
+      },
+      {
+        "text": "Al final de la visita, Ana vuelve a casa con su clase.",
+        "file": "stories/port-14.mp3"
+      }
+    ],
+    "clinic": [
+      {
+        "text": "El martes, Pedro va a la clínica porque le duele la garganta.",
+        "file": "stories/clinic-01.mp3"
+      },
+      {
+        "text": "La recepcionista saluda a Pedro y pide su tarjeta.",
+        "file": "stories/clinic-02.mp3"
+      },
+      {
+        "text": "«Siéntese en la sala de espera», dice la recepcionista.",
+        "file": "stories/clinic-03.mp3"
+      },
+      {
+        "text": "Pedro se sienta y lee una revista.",
+        "file": "stories/clinic-04.mp3"
+      },
+      {
+        "text": "La doctora llama a Pedro y abre la puerta de la consulta.",
+        "file": "stories/clinic-05.mp3"
+      },
+      {
+        "text": "«Buenos días, Pedro, ¿qué le duele?», pregunta la doctora.",
+        "file": "stories/clinic-06.mp3"
+      },
+      {
+        "text": "«Me duele la garganta y tengo fiebre», responde Pedro.",
+        "file": "stories/clinic-07.mp3"
+      },
+      {
+        "text": "La doctora mira la garganta de Pedro con una luz pequeña.",
+        "file": "stories/clinic-08.mp3"
+      },
+      {
+        "text": "«Tiene una infección leve», dice la doctora.",
+        "file": "stories/clinic-09.mp3"
+      },
+      {
+        "text": "«Tome este jarabe tres veces al día».",
+        "file": "stories/clinic-10.mp3"
+      },
+      {
+        "text": "Pedro toma nota de las instrucciones y sonríe.",
+        "file": "stories/clinic-11.mp3"
+      },
+      {
+        "text": "«Gracias, doctora», dice Pedro.",
+        "file": "stories/clinic-12.mp3"
+      },
+      {
+        "text": "Pedro sale de la clínica y compra el jarabe en la farmacia.",
+        "file": "stories/clinic-13.mp3"
+      }
+    ],
+    "courthouse": [
+      {
+        "text": "El miércoles, Elena visita el juzgado con su tío abogado.",
+        "file": "stories/courthouse-01.mp3"
+      },
+      {
+        "text": "El guardia abre la puerta grande y pide los documentos.",
+        "file": "stories/courthouse-02.mp3"
+      },
+      {
+        "text": "«Buenos días, pasen por el control de seguridad», dice el guardia.",
+        "file": "stories/courthouse-03.mp3"
+      },
+      {
+        "text": "Elena pasa por el control y deja su bolso en la bandeja.",
+        "file": "stories/courthouse-04.mp3"
+      },
+      {
+        "text": "La jueza entra en la sala y todos se ponen de pie.",
+        "file": "stories/courthouse-05.mp3"
+      },
+      {
+        "text": "«Se abre la sesión», dice la jueza.",
+        "file": "stories/courthouse-06.mp3"
+      },
+      {
+        "text": "El abogado de la defensa habla primero y explica el caso.",
+        "file": "stories/courthouse-07.mp3"
+      },
+      {
+        "text": "«Mi cliente dice la verdad», dice el abogado.",
+        "file": "stories/courthouse-08.mp3"
+      },
+      {
+        "text": "La testigo responde a las preguntas con voz tranquila.",
+        "file": "stories/courthouse-09.mp3"
+      },
+      {
+        "text": "Elena escucha con atención y toma notas en su cuaderno.",
+        "file": "stories/courthouse-10.mp3"
+      },
+      {
+        "text": "«El juicio termina a las dos», dice su tío.",
+        "file": "stories/courthouse-11.mp3"
+      },
+      {
+        "text": "Elena sale del juzgado y camina a casa con su tío.",
+        "file": "stories/courthouse-12.mp3"
+      }
     ]
   },
   "words": {
