@@ -4,7 +4,11 @@
 // Cycle 16 fix: verb-note keys are normalised with the same norm()
 // as the story words before the lookup, so accented keys (está,
 // sonríe, ríe, fotografía, estará) pass instead of failing against
-// the accent-stripped word set.
+// the accent-stripped word set. That normalisation only validates
+// the data against itself — the runtime lookup in openSheet() also
+// uses norm(), so an accented key would never resolve at runtime.
+// The keys must therefore already be stored unaccented; the check
+// below fails any key that differs from its normalized form.
 const fs = require('fs');
 const src = fs.readFileSync(process.argv[2], 'utf8');
 eval(src); // defines ANF_V3
@@ -49,6 +53,7 @@ for (const st of stories) {
   const vkeys = Object.keys(st.verbs);
   check(vkeys.length >= 10, st.id + ' verbs=' + vkeys.length);
   for (const k of vkeys) check(words.has(norm(k)), st.id + ' verb key not in es: ' + k);
+  for (const k of vkeys) check(k === norm(k), st.id + ' verb key not normalized: ' + k);
   if (['school', 'supermarket', 'vet', 'metro', 'picnic', 'bookstore', 'laundry', 'hiking'].includes(st.id)) {
     console.log(`  ${st.id}: ${sents.length} sentences, ${st.es.split(' ').length} words, ${vkeys.length} verbs`);
   }

@@ -2546,12 +2546,12 @@ var ANF_V3 = {
         enciende: { inf: 'encender', tense: 'present', person: 'él', note: 'Encender is stem-changing: e changes to ie (enciende).' },
         prepara: { inf: 'preparar', tense: 'present', person: 'él', note: 'Regular -ar verb: prepara is the él form.' },
         pone: { inf: 'poner', tense: 'present', person: 'ella', note: 'Poner is irregular in the yo form: pongo, pones, pone.' },
-        'está': { inf: 'estar', tense: 'present', person: 'ella', note: 'Estar is irregular: estoy, estás, está.' },
+        esta: { inf: 'estar', tense: 'present', person: 'ella', note: 'Estar is irregular: estoy, estás, está.' },
         juegan: { inf: 'jugar', tense: 'present', person: 'ellos', note: 'Jugar is stem-changing: u changes to ue (juegan).' },
         esperan: { inf: 'esperar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: esperan is the ellos form.' },
         trae: { inf: 'traer', tense: 'present', person: 'ella', note: 'Traer is irregular in the yo form: traigo, traes, trae.' },
         quiere: { inf: 'querer', tense: 'present', person: 'él', note: 'Querer is stem-changing: e changes to ie (quiere).' },
-        'ríen': { inf: 'reír', tense: 'present', person: 'ellos', note: 'Reír is stem-changing: e changes to i (ríen).' },
+        rien: { inf: 'reír', tense: 'present', person: 'ellos', note: 'Reír is stem-changing: e changes to i (ríen).' },
         toman: { inf: 'tomar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: toman is the ellos form.' },
         duerme: { inf: 'dormir', tense: 'present', person: 'él', note: 'Dormir is stem-changing: o changes to ue (duerme).' },
         recogen: { inf: 'recoger', tense: 'present', person: 'ellos', note: 'Regular -ar verb: recogen is the ellos form.' },
@@ -2583,7 +2583,7 @@ var ANF_V3 = {
         da: { inf: 'dar', tense: 'present', person: 'ella', note: 'Dar is irregular: doy, das, da.' },
         tienes: { inf: 'tener', tense: 'present', person: 'tú', note: 'Tener is irregular: tengo, tienes, tiene.' },
         dice: { inf: 'decir', tense: 'present', person: 'él', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
-        'sonríe': { inf: 'sonreír', tense: 'present', person: 'él', note: 'Sonreír is stem-changing: e changes to í (sonríe).' },
+        sonrie: { inf: 'sonreír', tense: 'present', person: 'él', note: 'Sonreír is stem-changing: e changes to í (sonríe).' },
         sigue: { inf: 'seguir', tense: 'present', person: 'él', note: 'Seguir is stem-changing: e changes to i (sigue).' },
         ladra: { inf: 'ladrar', tense: 'present', person: 'él', note: 'Regular -ar verb: ladra is the él form.' },
         toca: { inf: 'tocar', tense: 'present', person: 'él', note: 'Regular -ar verb: toca is the él form.' },
@@ -2621,7 +2621,7 @@ var ANF_V3 = {
         descargan: { inf: 'descargar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: descargan is the ellos form.' },
         abren: { inf: 'abrir', tense: 'present', person: 'ellos', note: 'Regular -ir verb: abren is the ellos form.' },
         pone: { inf: 'poner', tense: 'present', person: 'ella', note: 'Poner is irregular in the yo form: pongo, pones, pone.' },
-        'estará': { inf: 'estar', tense: 'future', person: 'ella', note: 'Estar: estará is the future form.' },
+        estara: { inf: 'estar', tense: 'future', person: 'ella', note: 'Estar: estará is the future form.' },
         duermen: { inf: 'dormir', tense: 'present', person: 'ellos', note: 'Dormir is stem-changing: o changes to ue (duermen).' }
       }
     },
@@ -2651,7 +2651,7 @@ var ANF_V3 = {
         sienta: { inf: 'sentar', tense: 'present', person: 'ella', note: 'Sentar is stem-changing: e changes to ie (sienta) — se sienta is the reflexive form.' },
         reparte: { inf: 'repartir', tense: 'present', person: 'él', note: 'Regular -ir verb: reparte is the él form.' },
         dice: { inf: 'decir', tense: 'present', person: 'él', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
-        'tenéis': { inf: 'tener', tense: 'present', person: 'vosotros', note: 'Tener is irregular: tenéis is the vosotros form.' },
+        teneis: { inf: 'tener', tense: 'present', person: 'vosotros', note: 'Tener is irregular: tenéis is the vosotros form.' },
         lee: { inf: 'leer', tense: 'present', person: 'ella', note: 'Regular -er verb: lee is the ella form.' },
         escribe: { inf: 'escribir', tense: 'present', person: 'ella', note: 'Regular -ir verb: escribe is the ella form.' },
         piensa: { inf: 'pensar', tense: 'present', person: 'ella', note: 'Pensar is stem-changing: e changes to ie (piensa).' },
@@ -2660,7 +2660,7 @@ var ANF_V3 = {
         entrega: { inf: 'entregar', tense: 'present', person: 'ella', note: 'Regular -ar verb: entrega is the ella form.' },
         preguntan: { inf: 'preguntar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: preguntan is the ellos form.' },
         responde: { inf: 'responder', tense: 'present', person: 'ella', note: 'Regular -er verb: responde is the ella form.' },
-        'está': { inf: 'estar', tense: 'present', person: 'ella', note: 'Estar is irregular: estoy, estás, está.' }
+        esta: { inf: 'estar', tense: 'present', person: 'ella', note: 'Estar is irregular: estoy, estás, está.' }
       }
     },
     {
@@ -2696,7 +2696,7 @@ var ANF_V3 = {
         quieres: { inf: 'querer', tense: 'present', person: 'tú', note: 'Querer is stem-changing: e changes to ie (quieres).' },
         gusta: { inf: 'gustar', tense: 'present', person: 'él', note: 'Gustar: me gusta means I like it.' },
         responde: { inf: 'responder', tense: 'present', person: 'él', note: 'Regular -er verb: responde is the él form.' },
-        'sonríe': { inf: 'sonreír', tense: 'present', person: 'ella', note: 'Sonreír is stem-changing: e changes to í (sonríe).' },
+        sonrie: { inf: 'sonreír', tense: 'present', person: 'ella', note: 'Sonreír is stem-changing: e changes to í (sonríe).' },
         llamamos: { inf: 'llamar', tense: 'present', person: 'nosotros', note: 'Regular -ar verb: llamamos is the nosotros form.' }
       }
     },
@@ -2724,7 +2724,7 @@ var ANF_V3 = {
         sigue: { inf: 'seguir', tense: 'present', person: 'ella', note: 'Seguir is stem-changing: e changes to i (sigue).' },
         mueve: { inf: 'mover', tense: 'present', person: 'él', note: 'Mover is stem-changing: o changes to ue (mueve).' },
         grita: { inf: 'gritar', tense: 'present', person: 'él', note: 'Regular -ar verb: grita is the él form.' },
-        'sonríe': { inf: 'sonreír', tense: 'present', person: 'ella', note: 'Sonreír is stem-changing: e changes to í (sonríe).' },
+        sonrie: { inf: 'sonreír', tense: 'present', person: 'ella', note: 'Sonreír is stem-changing: e changes to í (sonríe).' },
         para: { inf: 'parar', tense: 'present', person: 'ella', note: 'Regular -ar verb: para is the ella form.' },
         bebe: { inf: 'beber', tense: 'present', person: 'ella', note: 'Regular -er verb: bebe is the ella form.' },
         dice: { inf: 'decir', tense: 'present', person: 'ella', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },

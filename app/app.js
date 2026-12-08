@@ -1656,13 +1656,17 @@
         }
         return stem.slice(0, -1) + 'zc';
       }
-      /* -cir verbs insert z before the c before -a / -o, like most
-         -cer verbs (conducir → conduzco, conduzca; traducir,
-         producir, reducir the same). Decir and its compounds
+      /* -cir verbs take z before -a / -o, like most -cer verbs
+         (conducir → conduzco, conduzca; traducir, producir,
+         reducir the same). Consonant + c replaces the c with z
+         (fruncir → frunzo, esparcir → esparzo), like the -zo rule
+         for -cer verbs above; vowel + c inserts z (conducir →
+         conduzco, lucir → luzco). Decir and its compounds
          (bendecir, maldecir, predecir) are excluded: genuinely
          irregular (digo, diga), UI-routed like hacer. */
       if (verb.slice(-5) !== 'decir' && verb.slice(-3) === 'cir' && stem.slice(-1) === 'c') {
-        return stem.slice(0, -1) + 'zc';
+        if (/[aeiouáéíóú]/.test(stem.slice(-2, -1))) return stem.slice(0, -1) + 'zc';
+        return stem.slice(0, -1) + 'z';
       }
       if (verb.slice(-3) === 'ger' && stem.slice(-1) === 'g') return stem.slice(0, -1) + 'j';
     }
