@@ -2362,6 +2362,382 @@
         "text": "Mañana volverá a esquiar, esta vez por la pista roja.",
         "file": "stories/skiing-12.mp3"
       }
+    ],
+    "theater": [
+      {
+        "text": "El sábado por la noche, Lucía va al teatro con su amiga Carmen.",
+        "file": "stories/theater-01.mp3"
+      },
+      {
+        "text": "La obra empieza a las ocho y el teatro está lleno de gente.",
+        "file": "stories/theater-02.mp3"
+      },
+      {
+        "text": "Lucía y Carmen se sientan en la tercera fila, cerca del escenario.",
+        "file": "stories/theater-03.mp3"
+      },
+      {
+        "text": "Cuando se apagan las luces, todos guardan silencio.",
+        "file": "stories/theater-04.mp3"
+      },
+      {
+        "text": "El telón se abre y aparecen dos actores con trajes antiguos.",
+        "file": "stories/theater-05.mp3"
+      },
+      {
+        "text": "La historia habla de un rey que pierde su corona y busca ayuda en el pueblo.",
+        "file": "stories/theater-06.mp3"
+      },
+      {
+        "text": "El público ríe con las bromas del bufón y llora en la escena triste.",
+        "file": "stories/theater-07.mp3"
+      },
+      {
+        "text": "En el descanso, Lucía compra dos vasos de agua en el bar.",
+        "file": "stories/theater-08.mp3"
+      },
+      {
+        "text": "«La actriz principal es magnífica», dice Carmen.",
+        "file": "stories/theater-09.mp3"
+      },
+      {
+        "text": "En el segundo acto, el rey encuentra la corona en el jardín del palacio.",
+        "file": "stories/theater-10.mp3"
+      },
+      {
+        "text": "Al final, todos los actores salen a saludar y el público aplaude de pie.",
+        "file": "stories/theater-11.mp3"
+      },
+      {
+        "text": "«Quiero volver al teatro pronto», dice Lucía al salir.",
+        "file": "stories/theater-12.mp3"
+      }
+    ],
+    "christmas": [
+      {
+        "text": "En diciembre, la familia de Ana prepara la casa para la Navidad.",
+        "file": "stories/christmas-01.mp3"
+      },
+      {
+        "text": "Ana y su hermano ponen el árbol en el salón y cuelgan las luces de colores.",
+        "file": "stories/christmas-02.mp3"
+      },
+      {
+        "text": "Su madre cocina turrón y polvorones en la cocina.",
+        "file": "stories/christmas-03.mp3"
+      },
+      {
+        "text": "El veinticuatro de diciembre, toda la familia cena junta en casa de la abuela.",
+        "file": "stories/christmas-04.mp3"
+      },
+      {
+        "text": "La abuela sirve pavo con patatas y ensalada.",
+        "file": "stories/christmas-05.mp3"
+      },
+      {
+        "text": "Después de la cena, los niños abren los regalos junto al árbol.",
+        "file": "stories/christmas-06.mp3"
+      },
+      {
+        "text": "«Este año quiero una bicicleta», dice el hermano de Ana.",
+        "file": "stories/christmas-07.mp3"
+      },
+      {
+        "text": "Ana recibe un libro de cuentos y un jersey rojo.",
+        "file": "stories/christmas-08.mp3"
+      },
+      {
+        "text": "A medianoche, todos salen al balcón a ver los fuegos artificiales.",
+        "file": "stories/christmas-09.mp3"
+      },
+      {
+        "text": "«Feliz Navidad», dicen todos a la vez.",
+        "file": "stories/christmas-10.mp3"
+      },
+      {
+        "text": "Al día siguiente, Ana escribe una carta a los Reyes Magos.",
+        "file": "stories/christmas-11.mp3"
+      }
+    ],
+    "guitar": [
+      {
+        "text": "Los martes por la tarde, Pablo va a su clase de guitarra.",
+        "file": "stories/guitar-01.mp3"
+      },
+      {
+        "text": "Su profesor se llama Marcos y toca muy bien.",
+        "file": "stories/guitar-02.mp3"
+      },
+      {
+        "text": "Al principio de la clase, Pablo afina la guitarra con cuidado.",
+        "file": "stories/guitar-03.mp3"
+      },
+      {
+        "text": "Marcos toca una canción lenta y Pablo escucha con atención.",
+        "file": "stories/guitar-04.mp3"
+      },
+      {
+        "text": "Después, Pablo practica los acordes de sol, do y re.",
+        "file": "stories/guitar-05.mp3"
+      },
+      {
+        "text": "Sus dedos duelen un poco, pero no se rinde.",
+        "file": "stories/guitar-06.mp3"
+      },
+      {
+        "text": "«Toca más despacio», dice Marcos.",
+        "file": "stories/guitar-07.mp3"
+      },
+      {
+        "text": "Pablo respira hondo y toca la canción otra vez.",
+        "file": "stories/guitar-08.mp3"
+      },
+      {
+        "text": "Esta vez suena mucho mejor y Marcos sonríe.",
+        "file": "stories/guitar-09.mp3"
+      },
+      {
+        "text": "Al final de la clase, Marcos le da una canción nueva para practicar en casa.",
+        "file": "stories/guitar-10.mp3"
+      },
+      {
+        "text": "Pablo guarda la guitarra y sale contento.",
+        "file": "stories/guitar-11.mp3"
+      },
+      {
+        "text": "«La semana que viene toco la canción entera», dice Pablo.",
+        "file": "stories/guitar-12.mp3"
+      }
+    ],
+    "cycling": [
+      {
+        "text": "El domingo por la mañana, Carlos y su hijo Mateo salen en bicicleta.",
+        "file": "stories/cycling-01.mp3"
+      },
+      {
+        "text": "Llevan casco, agua y una cesta con fruta.",
+        "file": "stories/cycling-02.mp3"
+      },
+      {
+        "text": "El camino pasa por un campo de girasoles y un río pequeño.",
+        "file": "stories/cycling-03.mp3"
+      },
+      {
+        "text": "Mateo pedalea rápido y su padre lo sigue despacio.",
+        "file": "stories/cycling-04.mp3"
+      },
+      {
+        "text": "A mitad del camino, paran junto a un árbol grande para descansar.",
+        "file": "stories/cycling-05.mp3"
+      },
+      {
+        "text": "«Mira, papá, hay un nido en la rama», dice Mateo.",
+        "file": "stories/cycling-06.mp3"
+      },
+      {
+        "text": "Carlos saca la cámara y hace una foto del nido.",
+        "file": "stories/cycling-07.mp3"
+      },
+      {
+        "text": "Después de diez minutos, siguen el camino hasta el pueblo.",
+        "file": "stories/cycling-08.mp3"
+      },
+      {
+        "text": "En la plaza, compran helado y se sientan en un banco.",
+        "file": "stories/cycling-09.mp3"
+      },
+      {
+        "text": "«Me encanta salir en bicicleta contigo», dice Mateo.",
+        "file": "stories/cycling-10.mp3"
+      },
+      {
+        "text": "Cuando vuelven a casa, guardan las bicicletas en el garaje.",
+        "file": "stories/cycling-11.mp3"
+      }
+    ],
+    "neighbor": [
+      {
+        "text": "El lunes, un vecino nuevo se muda a la casa de al lado.",
+        "file": "stories/neighbor-01.mp3"
+      },
+      {
+        "text": "Se llama Tomás y viene de Sevilla.",
+        "file": "stories/neighbor-02.mp3"
+      },
+      {
+        "text": "Ana lo saluda en la puerta y le ofrece ayuda con las cajas.",
+        "file": "stories/neighbor-03.mp3"
+      },
+      {
+        "text": "Tomás sonríe y le da las gracias.",
+        "file": "stories/neighbor-04.mp3"
+      },
+      {
+        "text": "Por la tarde, Ana le lleva una tarta de manzana.",
+        "file": "stories/neighbor-05.mp3"
+      },
+      {
+        "text": "Tomás la invita a tomar un café en su cocina nueva.",
+        "file": "stories/neighbor-06.mp3"
+      },
+      {
+        "text": "Hablan de Sevilla, de la ciudad y de sus trabajos.",
+        "file": "stories/neighbor-07.mp3"
+      },
+      {
+        "text": "«En Sevilla hace mucho calor en verano», dice Tomás.",
+        "file": "stories/neighbor-08.mp3"
+      },
+      {
+        "text": "Ana le cuenta dónde está el mercado y la farmacia.",
+        "file": "stories/neighbor-09.mp3"
+      },
+      {
+        "text": "El miércoles, Tomás ayuda a Ana a colgar un cuadro en el salón.",
+        "file": "stories/neighbor-10.mp3"
+      },
+      {
+        "text": "«Con un buen vecino, la calle es mejor», dice Ana contenta.",
+        "file": "stories/neighbor-11.mp3"
+      }
+    ],
+    "lostdog": [
+      {
+        "text": "El martes, Sara pasea a su perro Max por el parque.",
+        "file": "stories/lostdog-01.mp3"
+      },
+      {
+        "text": "Max ve un gato y corre tras él.",
+        "file": "stories/lostdog-02.mp3"
+      },
+      {
+        "text": "Sara grita su nombre, pero Max no vuelve.",
+        "file": "stories/lostdog-03.mp3"
+      },
+      {
+        "text": "Sara busca por todo el parque y pregunta a la gente.",
+        "file": "stories/lostdog-04.mp3"
+      },
+      {
+        "text": "Una señora mayor dice que vio un perro marrón cerca del lago.",
+        "file": "stories/lostdog-05.mp3"
+      },
+      {
+        "text": "Sara corre al lago y allí está Max, jugando en el agua.",
+        "file": "stories/lostdog-06.mp3"
+      },
+      {
+        "text": "«¡Max, ven aquí!», grita Sara.",
+        "file": "stories/lostdog-07.mp3"
+      },
+      {
+        "text": "Max sale del agua y mueve la cola contento.",
+        "file": "stories/lostdog-08.mp3"
+      },
+      {
+        "text": "Sara le pone la correa y le da una galleta.",
+        "file": "stories/lostdog-09.mp3"
+      },
+      {
+        "text": "«No te escapes más», dice Sara riendo.",
+        "file": "stories/lostdog-10.mp3"
+      },
+      {
+        "text": "De camino a casa, Sara compra un helado para celebrar.",
+        "file": "stories/lostdog-11.mp3"
+      }
+    ],
+    "volunteer": [
+      {
+        "text": "El primer sábado de cada mes, Elena trabaja como voluntaria en el comedor social.",
+        "file": "stories/volunteer-01.mp3"
+      },
+      {
+        "text": "Llega a las nueve y se pone el delantal.",
+        "file": "stories/volunteer-02.mp3"
+      },
+      {
+        "text": "Los voluntarios preparan sopa, arroz y ensalada para cien personas.",
+        "file": "stories/volunteer-03.mp3"
+      },
+      {
+        "text": "A las doce, abren las puertas y la gente entra en orden.",
+        "file": "stories/volunteer-04.mp3"
+      },
+      {
+        "text": "Elena sirve la comida con una sonrisa y pregunta a cada persona cómo está.",
+        "file": "stories/volunteer-05.mp3"
+      },
+      {
+        "text": "Un señor mayor le cuenta que viene cada semana desde hace dos años.",
+        "file": "stories/volunteer-06.mp3"
+      },
+      {
+        "text": "«Sin ustedes, no comería caliente», dice el señor.",
+        "file": "stories/volunteer-07.mp3"
+      },
+      {
+        "text": "Por la tarde, Elena ayuda a limpiar la cocina y a guardar las mesas.",
+        "file": "stories/volunteer-08.mp3"
+      },
+      {
+        "text": "Cuando termina, el coordinador le da las gracias a todo el equipo.",
+        "file": "stories/volunteer-09.mp3"
+      },
+      {
+        "text": "Elena vuelve a casa cansada, pero contenta.",
+        "file": "stories/volunteer-10.mp3"
+      },
+      {
+        "text": "«Ayudar a los demás me hace sentir útil», piensa Elena.",
+        "file": "stories/volunteer-11.mp3"
+      }
+    ],
+    "yoga": [
+      {
+        "text": "El jueves por la mañana, Marta va a su primera clase de yoga.",
+        "file": "stories/yoga-01.mp3"
+      },
+      {
+        "text": "El estudio es tranquilo y huele a lavanda.",
+        "file": "stories/yoga-02.mp3"
+      },
+      {
+        "text": "La profesora, Inés, habla con voz suave y lenta.",
+        "file": "stories/yoga-03.mp3"
+      },
+      {
+        "text": "«Respiren hondo y cierren los ojos», dice Inés.",
+        "file": "stories/yoga-04.mp3"
+      },
+      {
+        "text": "Marta respira hondo y siente cómo se relaja su cuerpo.",
+        "file": "stories/yoga-05.mp3"
+      },
+      {
+        "text": "Después, levantan los brazos hacia el techo y se estiran despacio.",
+        "file": "stories/yoga-06.mp3"
+      },
+      {
+        "text": "Algunas posturas son difíciles y Marta pierde el equilibrio dos veces.",
+        "file": "stories/yoga-07.mp3"
+      },
+      {
+        "text": "«No pasa nada, poco a poco», dice Inés con una sonrisa.",
+        "file": "stories/yoga-08.mp3"
+      },
+      {
+        "text": "Al final, todos se tumban en el suelo y descansan en silencio.",
+        "file": "stories/yoga-09.mp3"
+      },
+      {
+        "text": "Marta sale del estudio tranquila y con energía.",
+        "file": "stories/yoga-10.mp3"
+      },
+      {
+        "text": "«Mañana repito, seguro», dice Marta a su amiga.",
+        "file": "stories/yoga-11.mp3"
+      }
     ]
   },
   "words": {
