@@ -1,5 +1,31 @@
 # HANDOFF — AnF Spanish content rounds
 
+## Content round 13 (Dec 8, 2026) — branch kevo/content-round-13, PR #14
+
+Three additions, one commit each (do not merge here — the coordinator merges):
+
+1. **Conjugator: compound-aware participle for hacer/traer compounds** (0315876)
+   - `conjugate()` and `drillParticiple()` now derive deshacer/rehacer → deshecho/rehecho and atraer/contraer/distraer/extraer/retraer/sustraer → atraído/contraído/distraído/extraído/retraído/sustraído (prefix + base participle from ANF_V3.IRREGULAR, same pattern as round 12's compound-aware derivation) instead of the regular derivation (deshacido, atraido). Traer compounds were already right in drill perfect via the vowel-accent rule; hacer compounds were not. Bare hacer/traer are served from the IRREGULAR table in the UI and are untouched.
+   - Also fixes the round-12 review nits: stale "16 most common" → 19 in the v3-content.js and irregular-tenses.js header comments and SPEC.md:346 (parenthetical now names all 19). The drillForm imperative garbage ("retranull") was left alone per the brief — unreachable and pre-existing.
+   - Verified: `node verify-round13.js .` 58 checks, 0 failures; before/after dump over 85 verbs shows only the 10 intended groups changed (8 conjugate participles + drill perfect for deshacer/rehacer = 18 individual forms); round-12 156/0, round-11 178/0, round-10 332/0, impSubj 241/0 still green. Satisfacer impSubjunctive stays nulled by design.
+2. **Stories 129–136 with Piper audio both voices; SW cache v12 → v13** (a6c6d0d)
+   - New scenes: university, observatory, vineyard, lighthouse, stadium, port, clinic, courthouse. 4 key sentences, 4 cloze, 15–18 verb notes each, unaccented keys (enseña, señala and sueña keep ñ because `norm()` preserves ñ — caught by story-check, fixed before committing).
+   - Piper audio both voices: 102 sentences per voice, 0 failures; manifests merged (136 stories, 1,666 clips per voice, JSON + JS mirrors byte-identical); kicker 128 → 136; README counts (Spain 2,162 clips, Mexico 6,133).
+   - Verified: `node tools/story-check.js` ALL PASS on 136; ffprobe duration > 0 on all 204 new clips (ES min 1.78s, MX min 1.44s).
+3. **Grammar: one new lesson in each of the 8 next-thinnest topics (352 → 360)** (1f1cbce)
+   - The 47 remaining 5-lesson topics; next 8 in GRAMMAR array order: Present Progressive, Direct Object Pronouns, Indirect Object Pronouns, Asking Questions, Conjunctions and Contractions, Negation, Infinitives, Cardinal Numbers. Declared counts 5 → 6; 360 declared = 360 actual, 0 mismatches, 0 duplicate IDs/titles.
+   - Each lesson: body + 4 examples + 3 quiz questions with exactly ONE correct option each and a factually correct `why` (every `why` read against its question/options/answer before shipping; meanings pinned in the stem where a form is ambiguous, e.g. lo = a man).
+   - Verified: `node dict-check-c34.js` 88 content words, 0 missing (20 via regular-form lemma). No real gap found this round (unlike round 12's 'h').
+
+Playwright verification (`verify-c34.js`, cycle dir, not shipped): 151/151 pass — conjugator tables for all 8 compounds (deshecho/rehecho/atraído/contraído/distraído/extraído/retraído/sustraído; no deshacido/atraido; round-12 tables intact), hacer/traer/satisfacer regression, drill perfect-only and impSubjunctive-only runs render, all 8 stories open (4 key sentences each), new mp3s 200 both voices (32/32) + decode in both voices, all 8 lessons render with all 24 quiz questions clicked through (each exactly one correct option), SW v13, zero console/page errors, zero failed requests (served from `app/`). Single-file build regenerates (5,981 KB) and loads: kicker 136, deshacer/atraer participles correct, numbers-6 renders — 9/9, the only 404 in the server log being the known pre-existing favicon 404 (`icons/icon-192.png`) when served from the repo root.
+
+Known limits / follow-ups for the next round:
+- `conjugate()` still lacks `drillParticiple()`'s vowel-accent rule, so vowel-stem -er/-ir verbs serve an unaccented participle there (leer → leido, while drill perfect correctly serves leído). Asserted unchanged in verify-round13.js, not fixed — a later round's fix, out of the compound scope.
+- Bare hacer/traer still return `hacido`/`traido` from `conjugate()` itself (invisible — the UI serves them from the IRREGULAR table); only the compounds were fixed this round.
+- Satisfacer's imperfect subjunctive is still nulled (by design — its -ra forms derive from the preterite stem; only lift the null if every derived -ra form is verified correct).
+- The drillForm imperative garbage ("retranull") is still there — unreachable and pre-existing, left for a later round.
+- Next-thinnest grammar topics are now the 44 remaining 5-lesson topics (the round-12 follow-up said 47 — a miscount: it forgot the 5 Regional topics that moved 4 → 5 in round 12 and so joined the 5-lesson set; the base distribution was 52 at 5, and this round moved 8 of them to 6); in GRAMMAR array order the next 8 are Telling Time, Adverbs, False Cognates, Verbal Periphrasis, Gender: Nouns and Pronouns, Gender: Adjectives, Simple and Informal Future, Conditional (Articles, Subject Pronouns, Alphabet and Syllables went 5 → 6 in round 12; Present Progressive, Direct Object Pronouns, Indirect Object Pronouns, Asking Questions, Conjunctions and Contractions, Negation, Infinitives, Cardinal Numbers just went 5 → 6).
+
 ## Content round 12 (Dec 8, 2026) — branch kevo/content-round-12, PR #13
 
 Three additions, one commit each (do not merge here — the coordinator merges):
