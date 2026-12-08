@@ -2009,10 +2009,10 @@
   /* ---------- v2: grammar curriculum ---------- */
   var GRAMMAR = [
     { group: 'Beginner', topics: [
-      { n: 'Articles', lessons: 5, intro: 'El, la, los, las — and un, una, unos, unas. The little word before a noun has to match it in gender and number: el libro, la casa, los libros, las casas.' },
+      { n: 'Articles', lessons: 6, intro: 'El, la, los, las — and un, una, unos, unas. The little word before a noun has to match it in gender and number: el libro, la casa, los libros, las casas.' },
       { n: 'Nouns', lessons: 6, intro: 'Every Spanish noun is masculine or feminine. Most nouns ending in -o are masculine (el libro) and most ending in -a are feminine (la casa). The article has to match: el / un for masculine, la / una for feminine.', note: 'Plurals add -s after a vowel (casa → casas) and -es after a consonant (papel → papeles). Nouns ending in -z change to -c: lápiz → lápices.' },
-      { n: 'Subject Pronouns', lessons: 5, intro: 'Yo, tú, él, ella, usted, nosotros, vosotros, ellos. Spanish often drops the pronoun, because the verb ending already says who is acting: hablo means “I speak” on its own.' },
-      { n: 'Alphabet and Syllables', lessons: 5, intro: '27 letters, five clear vowel sounds, and syllables that break cleanly between consonants. Spanish is spelled almost exactly as it sounds — learn the letters and you can read almost anything.' },
+      { n: 'Subject Pronouns', lessons: 6, intro: 'Yo, tú, él, ella, usted, nosotros, vosotros, ellos. Spanish often drops the pronoun, because the verb ending already says who is acting: hablo means “I speak” on its own.' },
+      { n: 'Alphabet and Syllables', lessons: 6, intro: '27 letters, five clear vowel sounds, and syllables that break cleanly between consonants. Spanish is spelled almost exactly as it sounds — learn the letters and you can read almost anything.' },
       { n: 'Present', lessons: 7, intro: 'The present tense covers what happens now and what happens regularly. Regular verbs follow patterns by ending; the most common verbs break them.', note: 'Drop the -ar / -er / -ir ending and add: for -ar verbs, -o, -as, -a, -amos, -áis, -an (hablo, hablas, habla…). For -er, -o, -es, -e, -emos, -éis, -en. For -ir, -o, -es, -e, -imos, -ís, -en. Try the conjugator above with any regular verb.' },
       { n: 'Present Progressive', lessons: 5, intro: 'Estar + the gerund (-ando / -iendo): what is happening right now. Estoy hablando — I am speaking. Están comiendo — they are eating.' },
       { n: 'Direct Object Pronouns', lessons: 5, intro: 'Me, te, lo, la, nos, os, los, las — the words that stand in for the thing receiving the action. Lo veo (I see it), la compro (I buy it). They usually go before the verb.' },
@@ -2077,11 +2077,11 @@
     ]},
     { group: 'Regional Spanish', topics: [
       { n: 'Mexican', lessons: 5, intro: 'Órale, güey, ¿qué onda? Common words and sounds of Mexico — including the clear “s” and the friendly diminutives.' },
-      { n: 'Spain', lessons: 4, intro: 'The “th” sound for z and c before e/i, vosotros, and words like vale, tío and ordenador.' },
-      { n: 'Argentine', lessons: 4, intro: 'Vos instead of tú, the “sh” sound for ll and y, and the unmistakable che.' },
-      { n: 'Caribbean', lessons: 4, intro: 'Dropped final -s, a fast rhythm, and words like chévere from Cuba, Puerto Rico and the Dominican Republic.' },
-      { n: 'Colombian', lessons: 4, intro: 'Clear consonants, usted even with friends, and the famous ¿qué más?' },
-      { n: 'Panamanian', lessons: 4, intro: 'Chombo, fren, ¿qué xopá? The sounds and words of Panama.' }
+      { n: 'Spain', lessons: 5, intro: 'The “th” sound for z and c before e/i, vosotros, and words like vale, tío and ordenador.' },
+      { n: 'Argentine', lessons: 5, intro: 'Vos instead of tú, the “sh” sound for ll and y, and the unmistakable che.' },
+      { n: 'Caribbean', lessons: 5, intro: 'Dropped final -s, a fast rhythm, and words like chévere from Cuba, Puerto Rico and the Dominican Republic.' },
+      { n: 'Colombian', lessons: 5, intro: 'Clear consonants, usted even with friends, and the famous ¿qué más?' },
+      { n: 'Panamanian', lessons: 5, intro: 'Chombo, fren, ¿qué xopá? The sounds and words of Panama.' }
     ]}
   ];
   var GLESS = (typeof ANF_GRAMMAR_LESSONS !== 'undefined') ? ANF_GRAMMAR_LESSONS : {};
