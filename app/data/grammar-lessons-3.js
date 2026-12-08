@@ -1459,7 +1459,7 @@ ANF_GRAMMAR_LESSONS['Time Expressions with Hacer'] = [
   ], quiz: [
     { q: 'How do you say “I have lived here for two years”?', options: ['Vivo aquí desde hace dos años.', 'Vivo aquí hace dos años.', 'Viví aquí desde dos años.', 'Vivo aquí para dos años.'], a: 0, why: 'Desde hace + time: vivo aquí desde hace dos años.' },
     { q: 'Fill in: “Estudio español ___ enero.” (since January)', options: ['hace', 'desde', 'para', 'en'], a: 1, why: 'Desde + a date or month: desde enero.' },
-    { q: 'Which sentence is correct?', options: ['Hace dos años que viví aquí.', 'Hace dos años que vivo aquí.', 'Desde hace dos años que viví aquí.', 'Vivo aquí desde hace dos año.'], a: 1, why: 'Hace... que takes the present when the action is still going on: vivo aquí.' }
+    { q: 'Which sentence says "I have lived here for two years"?', options: ['Hace dos años que viví aquí.', 'Hace dos años que vivo aquí.', 'Desde hace dos años que viví aquí.', 'Vivo aquí desde hace dos año.'], a: 1, why: 'Hace... que takes the present when the action is still going on: vivo aquí.' }
   ] }
 ];
 
