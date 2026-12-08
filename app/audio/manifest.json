@@ -6938,6 +6938,446 @@
         "text": "Elena sale del juzgado y camina a casa con su tío.",
         "file": "stories/courthouse-12.mp3"
       }
+    ],
+    "planetarium": [
+      {
+        "text": "El jueves por la tarde, Laura visita un planetario con su clase.",
+        "file": "stories/planetarium-01.mp3"
+      },
+      {
+        "text": "La guía recibe al grupo en la puerta y saluda a los estudiantes.",
+        "file": "stories/planetarium-02.mp3"
+      },
+      {
+        "text": "«Bienvenidos al planetario», dice la guía.",
+        "file": "stories/planetarium-03.mp3"
+      },
+      {
+        "text": "«Hoy vamos a viajar por el sistema solar».",
+        "file": "stories/planetarium-04.mp3"
+      },
+      {
+        "text": "Laura entra en una sala oscura y se sienta en una butaca cómoda.",
+        "file": "stories/planetarium-05.mp3"
+      },
+      {
+        "text": "La guía apaga las luces y enciende el proyector del techo.",
+        "file": "stories/planetarium-06.mp3"
+      },
+      {
+        "text": "«Miren el cielo», dice la guía.",
+        "file": "stories/planetarium-07.mp3"
+      },
+      {
+        "text": "«Esa luz brillante es la estrella Polar».",
+        "file": "stories/planetarium-08.mp3"
+      },
+      {
+        "text": "Laura mira las estrellas y ve la Vía Láctea.",
+        "file": "stories/planetarium-09.mp3"
+      },
+      {
+        "text": "«La Luna gira alrededor de la Tierra», explica la guía.",
+        "file": "stories/planetarium-10.mp3"
+      },
+      {
+        "text": "Laura pregunta por Marte y la guía señala el planeta rojo.",
+        "file": "stories/planetarium-11.mp3"
+      },
+      {
+        "text": "Al final de la visita, Laura toma una foto del cielo y vuelve a casa muy contenta.",
+        "file": "stories/planetarium-12.mp3"
+      }
+    ],
+    "station": [
+      {
+        "text": "El viernes por la mañana, Marcos va a la estación de tren con su maleta.",
+        "file": "stories/station-01.mp3"
+      },
+      {
+        "text": "Marcos compra un billete en la taquilla y pregunta por el andén.",
+        "file": "stories/station-02.mp3"
+      },
+      {
+        "text": "«Su tren sale del andén cuatro», dice la empleada.",
+        "file": "stories/station-03.mp3"
+      },
+      {
+        "text": "«El tren llega con diez minutos de retraso».",
+        "file": "stories/station-04.mp3"
+      },
+      {
+        "text": "Marcos mira el panel de salidas y busca su tren.",
+        "file": "stories/station-05.mp3"
+      },
+      {
+        "text": "«El tren de Madrid llega a las diez», dice un viajero.",
+        "file": "stories/station-06.mp3"
+      },
+      {
+        "text": "Marcos se sienta en un banco y lee el periódico.",
+        "file": "stories/station-07.mp3"
+      },
+      {
+        "text": "Unos minutos después, el tren entra en la estación y abre las puertas.",
+        "file": "stories/station-08.mp3"
+      },
+      {
+        "text": "«¡Todos al tren!», grita el revisor.",
+        "file": "stories/station-09.mp3"
+      },
+      {
+        "text": "Marcos sube al tren y guarda su maleta en el compartimento.",
+        "file": "stories/station-10.mp3"
+      },
+      {
+        "text": "El tren sale de la estación y Marcos mira la ciudad por la ventana.",
+        "file": "stories/station-11.mp3"
+      },
+      {
+        "text": "«Buen viaje», dice la empleada desde el andén.",
+        "file": "stories/station-12.mp3"
+      }
+    ],
+    "gallery": [
+      {
+        "text": "El sábado, Carmen visita una galería de arte con su amiga Lucía.",
+        "file": "stories/gallery-01.mp3"
+      },
+      {
+        "text": "El guía recibe a las visitantes en la entrada y explica la historia del museo.",
+        "file": "stories/gallery-02.mp3"
+      },
+      {
+        "text": "«Bienvenidas a la galería», dice el guía.",
+        "file": "stories/gallery-03.mp3"
+      },
+      {
+        "text": "«Hoy vamos a ver cuadros de pintores españoles».",
+        "file": "stories/gallery-04.mp3"
+      },
+      {
+        "text": "Carmen mira un cuadro grande y pregunta por el pintor.",
+        "file": "stories/gallery-05.mp3"
+      },
+      {
+        "text": "«Este cuadro es de Goya», responde el guía.",
+        "file": "stories/gallery-06.mp3"
+      },
+      {
+        "text": "«Goya es el pintor de la familia real».",
+        "file": "stories/gallery-07.mp3"
+      },
+      {
+        "text": "Lucía señala un retrato pequeño y sonríe.",
+        "file": "stories/gallery-08.mp3"
+      },
+      {
+        "text": "«Me gusta este retrato», dice Lucía.",
+        "file": "stories/gallery-09.mp3"
+      },
+      {
+        "text": "«Los colores son suaves y tranquilos».",
+        "file": "stories/gallery-10.mp3"
+      },
+      {
+        "text": "El guía muestra una escultura de mármol en el centro de la sala.",
+        "file": "stories/gallery-11.mp3"
+      },
+      {
+        "text": "«Esta escultura tiene más de doscientos años», dice el guía.",
+        "file": "stories/gallery-12.mp3"
+      },
+      {
+        "text": "Carmen toma una foto de la escultura y compra una postal en la tienda.",
+        "file": "stories/gallery-13.mp3"
+      },
+      {
+        "text": "Al final, Carmen sale de la galería y camina a casa con Lucía.",
+        "file": "stories/gallery-14.mp3"
+      }
+    ],
+    "castle": [
+      {
+        "text": "El domingo, Diego visita un castillo antiguo con su abuelo.",
+        "file": "stories/castle-01.mp3"
+      },
+      {
+        "text": "El guía abre la puerta grande de madera y saluda a los visitantes.",
+        "file": "stories/castle-02.mp3"
+      },
+      {
+        "text": "«Bienvenidos al castillo», dice el guía.",
+        "file": "stories/castle-03.mp3"
+      },
+      {
+        "text": "«Este castillo tiene más de quinientos años».",
+        "file": "stories/castle-04.mp3"
+      },
+      {
+        "text": "Diego sube las escaleras de piedra y mira las torres altas.",
+        "file": "stories/castle-05.mp3"
+      },
+      {
+        "text": "«Desde aquí se ve todo el valle», dice el abuelo.",
+        "file": "stories/castle-06.mp3"
+      },
+      {
+        "text": "«El castillo protege el pueblo de los enemigos».",
+        "file": "stories/castle-07.mp3"
+      },
+      {
+        "text": "Diego entra en una sala grande con armaduras y espadas.",
+        "file": "stories/castle-08.mp3"
+      },
+      {
+        "text": "«Los caballeros comen en esta sala», explica el guía.",
+        "file": "stories/castle-09.mp3"
+      },
+      {
+        "text": "Diego toca una espada vieja y pregunta por el rey.",
+        "file": "stories/castle-10.mp3"
+      },
+      {
+        "text": "«El rey vive en la torre más alta», responde el guía.",
+        "file": "stories/castle-11.mp3"
+      },
+      {
+        "text": "Al final de la visita, Diego baja las escaleras y sale del castillo con su abuelo.",
+        "file": "stories/castle-12.mp3"
+      }
+    ],
+    "icerink": [
+      {
+        "text": "El sábado por la mañana, Ana va a la pista de hielo con su amiga Elena.",
+        "file": "stories/icerink-01.mp3"
+      },
+      {
+        "text": "Ana alquila unos patines y se pone el casco.",
+        "file": "stories/icerink-02.mp3"
+      },
+      {
+        "text": "«¿Sabes patinar?», pregunta Elena.",
+        "file": "stories/icerink-03.mp3"
+      },
+      {
+        "text": "«No, es mi primera vez», responde Ana.",
+        "file": "stories/icerink-04.mp3"
+      },
+      {
+        "text": "Ana entra en la pista despacio y se agarra a la barandilla.",
+        "file": "stories/icerink-05.mp3"
+      },
+      {
+        "text": "«No tengas miedo», dice Elena.",
+        "file": "stories/icerink-06.mp3"
+      },
+      {
+        "text": "«Yo te ayudo».",
+        "file": "stories/icerink-07.mp3"
+      },
+      {
+        "text": "Elena toma la mano de Ana y patina despacio a su lado.",
+        "file": "stories/icerink-08.mp3"
+      },
+      {
+        "text": "Ana se cae dos veces pero se levanta y sigue.",
+        "file": "stories/icerink-09.mp3"
+      },
+      {
+        "text": "«¡Muy bien!», dice Elena.",
+        "file": "stories/icerink-10.mp3"
+      },
+      {
+        "text": "«Ya patinas sola».",
+        "file": "stories/icerink-11.mp3"
+      },
+      {
+        "text": "Ana patina por la pista y sonríe de alegría.",
+        "file": "stories/icerink-12.mp3"
+      },
+      {
+        "text": "«Me encanta patinar», dice Ana.",
+        "file": "stories/icerink-13.mp3"
+      },
+      {
+        "text": "Al final, Ana sale de la pista y devuelve los patines.",
+        "file": "stories/icerink-14.mp3"
+      }
+    ],
+    "golf": [
+      {
+        "text": "El domingo por la mañana, Pedro juega al golf con su padre.",
+        "file": "stories/golf-01.mp3"
+      },
+      {
+        "text": "Pedro lleva una bolsa con palos y pelotas.",
+        "file": "stories/golf-02.mp3"
+      },
+      {
+        "text": "«Hoy hace buen tiempo para jugar», dice su padre.",
+        "file": "stories/golf-03.mp3"
+      },
+      {
+        "text": "«El campo es grande y tranquilo».",
+        "file": "stories/golf-04.mp3"
+      },
+      {
+        "text": "Pedro pone la pelota en el suelo y mira el hoyo.",
+        "file": "stories/golf-05.mp3"
+      },
+      {
+        "text": "«Apunta bien y golpea suave», dice su padre.",
+        "file": "stories/golf-06.mp3"
+      },
+      {
+        "text": "Pedro golpea la pelota y la pelota vuela por el aire.",
+        "file": "stories/golf-07.mp3"
+      },
+      {
+        "text": "«¡Buen golpe!», dice su padre.",
+        "file": "stories/golf-08.mp3"
+      },
+      {
+        "text": "«La pelota va directa al hoyo».",
+        "file": "stories/golf-09.mp3"
+      },
+      {
+        "text": "Pedro camina por el campo y busca su pelota entre los árboles.",
+        "file": "stories/golf-10.mp3"
+      },
+      {
+        "text": "«Aquí está», dice Pedro.",
+        "file": "stories/golf-11.mp3"
+      },
+      {
+        "text": "«Está detrás de este árbol».",
+        "file": "stories/golf-12.mp3"
+      },
+      {
+        "text": "Pedro golpea otra vez y la pelota entra en el hoyo.",
+        "file": "stories/golf-13.mp3"
+      },
+      {
+        "text": "«¡Lo conseguí!», dice Pedro.",
+        "file": "stories/golf-14.mp3"
+      },
+      {
+        "text": "Al final del partido, Pedro vuelve a casa muy contento con su padre.",
+        "file": "stories/golf-15.mp3"
+      }
+    ],
+    "tvstudio": [
+      {
+        "text": "El lunes, Sara visita un estudio de televisión con su clase.",
+        "file": "stories/tvstudio-01.mp3"
+      },
+      {
+        "text": "El presentador recibe al grupo y explica cómo se hace un programa.",
+        "file": "stories/tvstudio-02.mp3"
+      },
+      {
+        "text": "«Bienvenidos al estudio», dice el presentador.",
+        "file": "stories/tvstudio-03.mp3"
+      },
+      {
+        "text": "«Hoy vamos a grabar un programa de cocina».",
+        "file": "stories/tvstudio-04.mp3"
+      },
+      {
+        "text": "Sara mira las cámaras grandes y las luces del techo.",
+        "file": "stories/tvstudio-05.mp3"
+      },
+      {
+        "text": "«Las cámaras graban todo», dice el presentador.",
+        "file": "stories/tvstudio-06.mp3"
+      },
+      {
+        "text": "«No miren directamente a la cámara».",
+        "file": "stories/tvstudio-07.mp3"
+      },
+      {
+        "text": "Sara se sienta en el público y escucha al director.",
+        "file": "stories/tvstudio-08.mp3"
+      },
+      {
+        "text": "«Silencio, por favor», dice el director.",
+        "file": "stories/tvstudio-09.mp3"
+      },
+      {
+        "text": "«Empezamos en tres, dos, uno».",
+        "file": "stories/tvstudio-10.mp3"
+      },
+      {
+        "text": "El cocinero prepara una tortilla y habla a la cámara.",
+        "file": "stories/tvstudio-11.mp3"
+      },
+      {
+        "text": "«Primero corto las patatas», dice el cocinero.",
+        "file": "stories/tvstudio-12.mp3"
+      },
+      {
+        "text": "Sara aplaude al final y toma una foto del estudio.",
+        "file": "stories/tvstudio-13.mp3"
+      },
+      {
+        "text": "Al final de la visita, Sara sale del estudio y vuelve a casa con su clase.",
+        "file": "stories/tvstudio-14.mp3"
+      }
+    ],
+    "chocolate": [
+      {
+        "text": "El martes, Marta visita una fábrica de chocolate con su familia.",
+        "file": "stories/chocolate-01.mp3"
+      },
+      {
+        "text": "El trabajador recibe a la familia y explica cómo se hace el chocolate.",
+        "file": "stories/chocolate-02.mp3"
+      },
+      {
+        "text": "«Bienvenidos a la fábrica», dice el trabajador.",
+        "file": "stories/chocolate-03.mp3"
+      },
+      {
+        "text": "«Aquí el chocolate huele muy bien».",
+        "file": "stories/chocolate-04.mp3"
+      },
+      {
+        "text": "Marta mira las máquinas grandes y los moldes de chocolate.",
+        "file": "stories/chocolate-05.mp3"
+      },
+      {
+        "text": "«Las máquinas mezclan el cacao con el azúcar», explica el trabajador.",
+        "file": "stories/chocolate-06.mp3"
+      },
+      {
+        "text": "Marta prueba un trozo de chocolate caliente y sonríe.",
+        "file": "stories/chocolate-07.mp3"
+      },
+      {
+        "text": "«Está delicioso», dice Marta.",
+        "file": "stories/chocolate-08.mp3"
+      },
+      {
+        "text": "«Me gusta mucho».",
+        "file": "stories/chocolate-09.mp3"
+      },
+      {
+        "text": "El trabajador muestra los bombones y ofrece una caja a la familia.",
+        "file": "stories/chocolate-10.mp3"
+      },
+      {
+        "text": "«Estos bombones son de avellana», dice el trabajador.",
+        "file": "stories/chocolate-11.mp3"
+      },
+      {
+        "text": "Marta compra una caja de bombones para su abuela.",
+        "file": "stories/chocolate-12.mp3"
+      },
+      {
+        "text": "Al final de la visita, Marta sale de la fábrica y vuelve a casa con su familia.",
+        "file": "stories/chocolate-13.mp3"
+      }
     ]
   },
   "words": {

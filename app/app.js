@@ -1873,7 +1873,16 @@
        ANF_V3.IRREGULAR (hecho/traído), the same source the bare verbs
        are served from in the UI. Only these two bases: other compounds
        keep the regular derivation. */
-    var participle = stem + E.participle;
+    /* Content round 14: -er / -ir verbs whose stem ends in a vowel
+       carry the accent on the participle ending (leer -> leído,
+       creer -> creído, caer -> caído, oír -> oído) — the same
+       vowel-accent rule drillParticiple() already had. Stems ending
+       in u (-uir verbs: construir, huir) are excluded: their -uido
+       is a diphthong, not a hiatus, so construido / huido take no
+       accent. The hacer/traer compound override below still wins
+       for those verbs (deshecho, atraído). */
+    var participle = ((type === 'er' || type === 'ir') && /[aeioáéíó]$/.test(stem))
+      ? stem + 'ído' : stem + E.participle;
     if ((compBase === 'hacer' || compBase === 'traer') && typeof ANF_V3 !== 'undefined' && ANF_V3.IRREGULAR[compBase] && ANF_V3.IRREGULAR[compBase].participle) {
       participle = v.slice(0, -compBase.length) + ANF_V3.IRREGULAR[compBase].participle;
     }
@@ -2033,16 +2042,16 @@
       { n: 'Negation', lessons: 6, intro: 'No, nunca, nadie, nada, ningún, tampoco. Spanish often uses two negatives in one sentence — and that is correct: No veo a nadie (I don’t see anybody).' },
       { n: 'Infinitives', lessons: 6, intro: 'The -ar, -er, -ir form is the dictionary form of the verb. It follows other verbs (quiero comer) and prepositions (antes de salir).' },
       { n: 'Cardinal Numbers', lessons: 6, intro: 'Uno, dos, tres… all the way to the thousands. Watch the few that change: uno becomes un before a masculine noun, and the hundreds agree in gender — doscientos libros, doscientas casas.' },
-      { n: 'Telling Time', lessons: 5, intro: '¿Qué hora es? Son las tres. Es la una. The clock runs on ser, with y for minutes past and menos for minutes to: Son las tres y diez, son las cuatro menos cinco.' },
-      { n: 'Adverbs', lessons: 5, intro: 'Words that say how, when or where: muy, bien, mal, hoy, ayer, siempre, nunca. Many adverbs are made from adjectives by adding -mente: rápido → rápidamente.' },
-      { n: 'False Cognates', lessons: 5, intro: 'Embarazada does not mean embarrassed — it means pregnant. Éxito is success, not exit. The look-alikes that trip up English speakers, and how to remember them.' },
-      { n: 'Verbal Periphrasis', lessons: 5, intro: 'Two-verb phrases: ir a + infinitive for the near future (voy a comer), acabar de + infinitive for “just did” (acabo de comer), and seguir + gerund for “keep doing” (sigo estudiando).' }
+      { n: 'Telling Time', lessons: 6, intro: '¿Qué hora es? Son las tres. Es la una. The clock runs on ser, with y for minutes past and menos for minutes to: Son las tres y diez, son las cuatro menos cinco.' },
+      { n: 'Adverbs', lessons: 6, intro: 'Words that say how, when or where: muy, bien, mal, hoy, ayer, siempre, nunca. Many adverbs are made from adjectives by adding -mente: rápido → rápidamente.' },
+      { n: 'False Cognates', lessons: 6, intro: 'Embarazada does not mean embarrassed — it means pregnant. Éxito is success, not exit. The look-alikes that trip up English speakers, and how to remember them.' },
+      { n: 'Verbal Periphrasis', lessons: 6, intro: 'Two-verb phrases: ir a + infinitive for the near future (voy a comer), acabar de + infinitive for “just did” (acabo de comer), and seguir + gerund for “keep doing” (sigo estudiando).' }
     ]},
     { group: 'Intermediate', topics: [
-      { n: 'Gender: Nouns and Pronouns', lessons: 5, intro: 'Beyond -o and -a: nouns ending in -dad, -tad, -ción and -sión are usually feminine; -ma nouns like el problema are masculine. Pronouns have to match too: este libro, esta casa.' },
-      { n: 'Gender: Adjectives', lessons: 5, intro: 'Adjectives agree with the noun in gender and number: un libro interesante, una casa interesante, dos libros interesantes. Most change -o to -a; some, like interesante, only change in number.' },
-      { n: 'Simple and Informal Future', lessons: 5, intro: 'Two ways to talk about tomorrow: ir a + infinitive (voy a viajar — I’m going to travel) for plans, and the future tense itself (viajaré — I will travel).' },
-      { n: 'Conditional', lessons: 5, intro: 'The “would” tense: viajaría, comería, viviría. For wishes, polite requests, and what would happen if…' },
+      { n: 'Gender: Nouns and Pronouns', lessons: 6, intro: 'Beyond -o and -a: nouns ending in -dad, -tad, -ción and -sión are usually feminine; -ma nouns like el problema are masculine. Pronouns have to match too: este libro, esta casa.' },
+      { n: 'Gender: Adjectives', lessons: 6, intro: 'Adjectives agree with the noun in gender and number: un libro interesante, una casa interesante, dos libros interesantes. Most change -o to -a; some, like interesante, only change in number.' },
+      { n: 'Simple and Informal Future', lessons: 6, intro: 'Two ways to talk about tomorrow: ir a + infinitive (voy a viajar — I’m going to travel) for plans, and the future tense itself (viajaré — I will travel).' },
+      { n: 'Conditional', lessons: 6, intro: 'The “would” tense: viajaría, comería, viviría. For wishes, polite requests, and what would happen if…' },
       { n: 'Comparatives and Superlatives', lessons: 5, intro: 'Más… que (more… than), menos… que (less… than), tan… como (as… as), and the superlative el más… de (the most… of). Plus the irregulars: mejor, peor, mayor, menor.' },
       { n: 'Imperfect', lessons: 6, intro: 'The past of habits and backgrounds: what used to happen, what was going on. Cuando era niño, jugaba en el parque.' },
       { n: 'Preterite', lessons: 7, intro: 'The past of finished actions: what happened, once, and done. Ayer comí paella. Fuimos a Madrid.' },
@@ -2437,8 +2446,12 @@
     var type = v.slice(-2) === 'ar' ? 'ar' : (v.slice(-2) === 'er' ? 'er' : 'ir');
     var stem = v.slice(0, -2);
     /* -er / -ir verbs whose stem ends in a vowel carry the accent on the
-       participle ending: leer -> leído (same rule as the preterite). */
-    if ((type === 'er' || type === 'ir') && /[aeiouáéíóú]$/.test(stem)) return stem + 'ído';
+       participle ending: leer -> leído (same rule as the preterite).
+       Content round 14: stems ending in u (-uir verbs: construir,
+       huir) are excluded — their -uido is a diphthong, not a hiatus,
+       so construido / huido take no accent (this line used to serve
+       construído / huído). Same exclusion as conjugate(). */
+    if ((type === 'er' || type === 'ir') && /[aeioáéíó]$/.test(stem)) return stem + 'ído';
     return stem + ENDINGS[type].participle;
   }
   function drillForm(verb, pi, tense) {

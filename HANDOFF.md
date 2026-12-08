@@ -1,5 +1,32 @@
 # HANDOFF — AnF Spanish content rounds
 
+## Content round 14 (Dec 8, 2026) — branch kevo/content-round-14, PR #15
+
+Three additions, one commit each (do not merge here — the coordinator merges):
+
+1. **Conjugator: vowel-accent participle in `conjugate()`, -uir fix in `drillParticiple()`** (d4448ab)
+   - `conjugate()` gains `drillParticiple()`'s vowel-accent rule: -er/-ir verbs whose stem ends in a vowel now serve -ído (leer → leído, creer → creído, proveer → proveído, poseer → poseído, caer → caído, oír → oído, reír → reído, freír → freído; bare traer traido → traído as a side effect of the same rule — the UI already served traído from the IRREGULAR table). Stems ending in u are excluded: -uir/-guir verbs take no accent (construido, huido, seguido), so `conjugate()` keeps those right — and `drillParticiple()` is fixed to agree: it served construído / huído / seguído before this round (a real served-wrong form in drill perfect for every -uir/-guir verb, fixed with the same one-line regex change). Round-13 compound participles (deshecho, atraído, …) unchanged; satisfacer impSubjunctive still nulled; retranull imperative untouched.
+   - The round-13 review's "drill perfect vosotros" item does NOT reproduce and was not "fixed": the drill has only 5 persons (DRILL_PRONOUNS has no vosotros, the UI offers no vosotros checkbox), pi 4 is ellos, so "han hablado" is correct there; `conjugate()` renders no perfect table at all. Both facts are asserted in verify-round14.js so the check is on record — changing pi 4 would have broken ellos. The Present Perfect lesson body and GRAMMAR intro list only the 5 drilled haber forms (no habéis), consistent with the drill's person set. Adding vosotros to the drill would be a feature (new frames + UI), not a fix — left for a later round if wanted.
+   - Also updates the stale leer pin in verify-round13.js (leido → leído).
+   - Verified: `node verify-round14.js .` 112 checks, 0 failures; before/after dump over the 85-verb sweep shows only the 22 intended cells changed (7 conjugate participles + 15 drill perfect forms for seguir/construir/huir); round-13 58/0, round-12 156/0, round-11 178/0, round-10 332/0, impSubj 241/0 still green.
+2. **Stories 137–144 with Piper audio both voices; SW cache v13 → v14** (68b5dfc)
+   - New scenes: planetarium, station, gallery, castle, icerink, golf, tvstudio, chocolate. 4 key sentences, 4 cloze, 15–18 verb notes each, unaccented keys (señala keeps ñ because `norm()` preserves ñ).
+   - Piper audio both voices: 106 sentences per voice, 0 failures; manifests merged (144 stories, 1,772 clips per voice, JSON + JS mirrors byte-identical); kicker 136 → 144; README counts (Spain 2,268 clips, Mexico 6,239).
+   - Verified: `node tools/story-check.js` ALL PASS on 144; ffprobe duration > 0 on all 212 new clips (ES min 1.15s, MX min 1.49s).
+3. **Grammar: one new lesson in each of the 8 next-thinnest topics (360 → 368)** (0c91611)
+   - Base distribution verified first: 44 topics at 5 (not 47 — the round-12 follow-up miscount is now corrected in the insert-lessons-c34.py docstring too); next 8 in GRAMMAR array order: Telling Time, Adverbs, False Cognates, Verbal Periphrasis, Gender: Nouns and Pronouns, Gender: Adjectives, Simple and Informal Future, Conditional. Declared counts 5 → 6; 368 declared = 368 actual, 0 mismatches, 0 duplicate IDs/titles.
+   - Each lesson: body + 4 examples + 3 quiz questions with exactly ONE correct option each and a factually correct `why` (every `why` read against its question/options/answer before shipping). README lesson counts 360 → 368 in both places, following the round-11/12/13 convention (new "+ 8 added in content round 14" line appended, round-13 line kept — 304 + 8×8 = 368).
+   - Verified: `node dict-check-c37.js` 108 content words, 0 missing (30 via regular-form lemma). No real gap found this round.
+
+Playwright verification (`verify-c37.js`, cycle dir, not shipped): 154/154 pass — conjugator tables for leer/creer/proveer/poseer/caer/oír/reír/freír (leído/creído/proveído/poseído/caído/oído/reído/freído; no leido/creido/proveido/poseido/caido/oido/reido/freido), construir/huir/seguir (construido/huido/seguido; no construído/huído/seguído), deshacer/atraer round-13 tables intact, hacer/traer/satisfacer regression, drill perfect-only and impSubjunctive-only runs render, all 8 stories open (4 key sentences each), new mp3s 200 both voices (32/32) + decode in both voices, all 8 lessons render with all 24 quiz questions clicked through (each exactly one correct option), SW v14, zero console/page errors, zero failed requests (served from `app/`). Single-file build regenerates (6,036 KB) and loads: kicker 144, leer/construir participles correct, time-6 renders — 9/9, the only 404 in the server log being the known pre-existing favicon 404 (`icons/icon-192.png`) when served from the repo root.
+
+Known limits / follow-ups for the next round:
+- Bare hacer still returns `hacido` from `conjugate()` itself (invisible — the UI serves hecho from the IRREGULAR table); only traer moved, because its stem ends in a vowel. Bare hacer/traer participles are otherwise fine in the UI.
+- Satisfacer's imperfect subjunctive is still nulled (by design — its -ra forms derive from the preterite stem; only lift the null if every derived -ra form is verified correct).
+- The drillForm imperative garbage ("retranull") is still there — unreachable and pre-existing, left for a later round.
+- The drill still has no vosotros person (by design — 5 persons, documented in code); the Present Perfect lesson and GRAMMAR intro list only the 5 drilled haber forms. If vosotros drilling is ever wanted, it needs new drill frames and a UI checkbox — a feature, not a fix.
+- Next-thinnest grammar topics are now the 36 remaining 5-lesson topics; in GRAMMAR array order the next 8 are Comparatives and Superlatives, More Ser vs. Estar, Possessive Adjectives and Pronouns, Demonstrative Adjectives & Pronouns, Ordinal Numbers, Prepositional Pronouns, Reflexive Verbs and Pronouns, Reciprocal Pronouns (Telling Time, Adverbs, False Cognates, Verbal Periphrasis, Gender: Nouns and Pronouns, Gender: Adjectives, Simple and Informal Future, Conditional just went 5 → 6).
+
 ## Content round 13 (Dec 8, 2026) — branch kevo/content-round-13, PR #14
 
 Three additions, one commit each (do not merge here — the coordinator merges):

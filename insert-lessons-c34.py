@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Cycle 34 (content round 13): append one lesson to each of the 8
 next-thinnest grammar topics, preserving each file's existing
-formatting. The 47 remaining 5-lesson topics; next 8 in GRAMMAR array
+formatting. The 44 remaining 5-lesson topics; next 8 in GRAMMAR array
 order are Present Progressive, Direct Object Pronouns, Indirect Object
 Pronouns, Asking Questions, Conjunctions and Contractions, Negation,
 Infinitives, Cardinal Numbers. Declared counts in app.js GRAMMAR are
