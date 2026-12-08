@@ -4410,6 +4410,474 @@
         "text": "«Mi cuaderno nuevo es perfecto», dice Luis.",
         "file": "stories/papeleria-16.mp3"
       }
+    ],
+    "butcher": [
+      {
+        "text": "El sábado por la mañana, Marta va a la carnicería del barrio.",
+        "file": "stories/butcher-01.mp3"
+      },
+      {
+        "text": "La carnicería vende carne fresca, pollo y jamón.",
+        "file": "stories/butcher-02.mp3"
+      },
+      {
+        "text": "Marta necesita medio kilo de carne para el almuerzo.",
+        "file": "stories/butcher-03.mp3"
+      },
+      {
+        "text": "«¿Tienes carne de cerdo?», pregunta Marta.",
+        "file": "stories/butcher-04.mp3"
+      },
+      {
+        "text": "«Sí, tenemos carne fresca de hoy», dice el carnicero.",
+        "file": "stories/butcher-05.mp3"
+      },
+      {
+        "text": "Marta elige un kilo de pollo y medio kilo de jamón.",
+        "file": "stories/butcher-06.mp3"
+      },
+      {
+        "text": "«El pollo es muy fresco», dice el carnicero.",
+        "file": "stories/butcher-07.mp3"
+      },
+      {
+        "text": "El carnicero corta la carne y la pone en una bolsa.",
+        "file": "stories/butcher-08.mp3"
+      },
+      {
+        "text": "«¿Necesitas algo más?», pregunta el carnicero.",
+        "file": "stories/butcher-09.mp3"
+      },
+      {
+        "text": "«Sí, dos salchichas para mi hijo», dice Marta.",
+        "file": "stories/butcher-10.mp3"
+      },
+      {
+        "text": "Marta paga cinco euros en la caja.",
+        "file": "stories/butcher-11.mp3"
+      },
+      {
+        "text": "«Aquí tienes tu cambio», dice el carnicero.",
+        "file": "stories/butcher-12.mp3"
+      },
+      {
+        "text": "Marta guarda todo en su cesta.",
+        "file": "stories/butcher-13.mp3"
+      },
+      {
+        "text": "«En casa preparo pollo con patatas», dice Marta.",
+        "file": "stories/butcher-14.mp3"
+      }
+    ],
+    "jeweller": [
+      {
+        "text": "El lunes, Ana va a la joyería del centro para comprar un regalo.",
+        "file": "stories/jeweller-01.mp3"
+      },
+      {
+        "text": "La joyería vende anillos, collares y pendientes de oro y plata.",
+        "file": "stories/jeweller-02.mp3"
+      },
+      {
+        "text": "Ana busca un anillo para su madre.",
+        "file": "stories/jeweller-03.mp3"
+      },
+      {
+        "text": "«¿Tienes anillos de plata?», pregunta Ana.",
+        "file": "stories/jeweller-04.mp3"
+      },
+      {
+        "text": "«Sí, tenemos anillos de muchos precios», dice la joyera.",
+        "file": "stories/jeweller-05.mp3"
+      },
+      {
+        "text": "Ana mira un anillo de plata con una piedra azul.",
+        "file": "stories/jeweller-06.mp3"
+      },
+      {
+        "text": "«El anillo es muy bonito», dice Ana.",
+        "file": "stories/jeweller-07.mp3"
+      },
+      {
+        "text": "La joyera pone el anillo en una caja pequeña.",
+        "file": "stories/jeweller-08.mp3"
+      },
+      {
+        "text": "«¿Necesitas algo más?», pregunta la joyera.",
+        "file": "stories/jeweller-09.mp3"
+      },
+      {
+        "text": "«Sí, un collar para mi hermana», dice Ana.",
+        "file": "stories/jeweller-10.mp3"
+      },
+      {
+        "text": "Ana paga cuarenta euros en la caja.",
+        "file": "stories/jeweller-11.mp3"
+      },
+      {
+        "text": "«Aquí tienes tu cambio», dice la joyera.",
+        "file": "stories/jeweller-12.mp3"
+      },
+      {
+        "text": "Ana guarda todo en su bolso.",
+        "file": "stories/jeweller-13.mp3"
+      },
+      {
+        "text": "«A mi madre le gusta mucho el anillo», dice Ana.",
+        "file": "stories/jeweller-14.mp3"
+      }
+    ],
+    "musicshop": [
+      {
+        "text": "El martes, Luis va a la tienda de música con su amigo Diego.",
+        "file": "stories/musicshop-01.mp3"
+      },
+      {
+        "text": "La tienda vende guitarras, pianos y discos de muchos grupos.",
+        "file": "stories/musicshop-02.mp3"
+      },
+      {
+        "text": "Luis quiere una guitarra nueva para su clase.",
+        "file": "stories/musicshop-03.mp3"
+      },
+      {
+        "text": "«¿Tienes guitarras baratas?», pregunta Luis.",
+        "file": "stories/musicshop-04.mp3"
+      },
+      {
+        "text": "«Sí, tenemos guitarras de muchos precios», dice el vendedor.",
+        "file": "stories/musicshop-05.mp3"
+      },
+      {
+        "text": "Luis toca una guitarra roja y escucha su sonido.",
+        "file": "stories/musicshop-06.mp3"
+      },
+      {
+        "text": "«La guitarra suena muy bien», dice Luis.",
+        "file": "stories/musicshop-07.mp3"
+      },
+      {
+        "text": "El vendedor pone la guitarra en una caja grande.",
+        "file": "stories/musicshop-08.mp3"
+      },
+      {
+        "text": "«¿Necesitas algo más?», pregunta el vendedor.",
+        "file": "stories/musicshop-09.mp3"
+      },
+      {
+        "text": "«Sí, un libro de canciones», dice Luis.",
+        "file": "stories/musicshop-10.mp3"
+      },
+      {
+        "text": "Luis paga sesenta euros en la caja.",
+        "file": "stories/musicshop-11.mp3"
+      },
+      {
+        "text": "«Aquí tienes tu cambio», dice el vendedor.",
+        "file": "stories/musicshop-12.mp3"
+      },
+      {
+        "text": "Luis guarda todo en su mochila.",
+        "file": "stories/musicshop-13.mp3"
+      },
+      {
+        "text": "«Mañana toco la guitarra en mi clase», dice Luis.",
+        "file": "stories/musicshop-14.mp3"
+      }
+    ],
+    "bikeshop": [
+      {
+        "text": "El miércoles, Carlos va a la tienda de bicicletas porque necesita una bici nueva.",
+        "file": "stories/bikeshop-01.mp3"
+      },
+      {
+        "text": "La tienda vende bicicletas de montaña, de carretera y para niños.",
+        "file": "stories/bikeshop-02.mp3"
+      },
+      {
+        "text": "Carlos busca una bicicleta roja de montaña.",
+        "file": "stories/bikeshop-03.mp3"
+      },
+      {
+        "text": "«¿Tienes bicicletas rojas?», pregunta Carlos.",
+        "file": "stories/bikeshop-04.mp3"
+      },
+      {
+        "text": "«Sí, tenemos bicicletas de muchos colores», dice la vendedora.",
+        "file": "stories/bikeshop-05.mp3"
+      },
+      {
+        "text": "Carlos mira una bicicleta roja y prueba los frenos.",
+        "file": "stories/bikeshop-06.mp3"
+      },
+      {
+        "text": "«La bicicleta es muy cómoda», dice Carlos.",
+        "file": "stories/bikeshop-07.mp3"
+      },
+      {
+        "text": "La vendedora pone la bicicleta en una caja grande.",
+        "file": "stories/bikeshop-08.mp3"
+      },
+      {
+        "text": "«¿Necesitas algo más?», pregunta la vendedora.",
+        "file": "stories/bikeshop-09.mp3"
+      },
+      {
+        "text": "«Sí, un casco y unas luces», dice Carlos.",
+        "file": "stories/bikeshop-10.mp3"
+      },
+      {
+        "text": "Carlos paga doscientos euros en la caja.",
+        "file": "stories/bikeshop-11.mp3"
+      },
+      {
+        "text": "«Aquí tienes tu cambio», dice la vendedora.",
+        "file": "stories/bikeshop-12.mp3"
+      },
+      {
+        "text": "Carlos guarda todo en su coche.",
+        "file": "stories/bikeshop-13.mp3"
+      },
+      {
+        "text": "«Mañana monto en bici por el parque», dice Carlos.",
+        "file": "stories/bikeshop-14.mp3"
+      }
+    ],
+    "sportshop": [
+      {
+        "text": "El jueves, Diego va a la tienda de deportes con su hermano.",
+        "file": "stories/sportshop-01.mp3"
+      },
+      {
+        "text": "La tienda vende zapatillas, balones y camisetas de muchos equipos.",
+        "file": "stories/sportshop-02.mp3"
+      },
+      {
+        "text": "Diego necesita unas zapatillas nuevas para correr.",
+        "file": "stories/sportshop-03.mp3"
+      },
+      {
+        "text": "«¿Tienes zapatillas de mi número?», pregunta Diego.",
+        "file": "stories/sportshop-04.mp3"
+      },
+      {
+        "text": "«Sí, tenemos zapatillas de muchos números», dice el vendedor.",
+        "file": "stories/sportshop-05.mp3"
+      },
+      {
+        "text": "Diego se prueba unas zapatillas azules y corre por la tienda.",
+        "file": "stories/sportshop-06.mp3"
+      },
+      {
+        "text": "«Las zapatillas son muy cómodas», dice Diego.",
+        "file": "stories/sportshop-07.mp3"
+      },
+      {
+        "text": "El vendedor pone las zapatillas en una caja.",
+        "file": "stories/sportshop-08.mp3"
+      },
+      {
+        "text": "«¿Necesitas algo más?», pregunta el vendedor.",
+        "file": "stories/sportshop-09.mp3"
+      },
+      {
+        "text": "«Sí, un balón de fútbol», dice Diego.",
+        "file": "stories/sportshop-10.mp3"
+      },
+      {
+        "text": "Diego paga cincuenta euros en la caja.",
+        "file": "stories/sportshop-11.mp3"
+      },
+      {
+        "text": "«Aquí tienes tu cambio», dice el vendedor.",
+        "file": "stories/sportshop-12.mp3"
+      },
+      {
+        "text": "Diego guarda todo en su mochila.",
+        "file": "stories/sportshop-13.mp3"
+      },
+      {
+        "text": "«Mañana corro en el parque con mis zapatillas nuevas», dice Diego.",
+        "file": "stories/sportshop-14.mp3"
+      }
+    ],
+    "cheeseshop": [
+      {
+        "text": "El viernes por la mañana, Marta va a la quesería del mercado.",
+        "file": "stories/cheeseshop-01.mp3"
+      },
+      {
+        "text": "La quesería vende quesos de cabra, de oveja y de vaca.",
+        "file": "stories/cheeseshop-02.mp3"
+      },
+      {
+        "text": "Marta quiere un queso de cabra para la cena.",
+        "file": "stories/cheeseshop-03.mp3"
+      },
+      {
+        "text": "«¿Tienes queso de cabra?», pregunta Marta.",
+        "file": "stories/cheeseshop-04.mp3"
+      },
+      {
+        "text": "«Sí, tenemos quesos frescos de hoy», dice la vendedora.",
+        "file": "stories/cheeseshop-05.mp3"
+      },
+      {
+        "text": "Marta prueba un queso de oveja y le gusta mucho.",
+        "file": "stories/cheeseshop-06.mp3"
+      },
+      {
+        "text": "«El queso es muy sabroso», dice Marta.",
+        "file": "stories/cheeseshop-07.mp3"
+      },
+      {
+        "text": "La vendedora corta el queso y lo pone en una bolsa.",
+        "file": "stories/cheeseshop-08.mp3"
+      },
+      {
+        "text": "«¿Necesitas algo más?», pregunta la vendedora.",
+        "file": "stories/cheeseshop-09.mp3"
+      },
+      {
+        "text": "«Sí, un queso de vaca para mi madre», dice Marta.",
+        "file": "stories/cheeseshop-10.mp3"
+      },
+      {
+        "text": "Marta paga ocho euros en la caja.",
+        "file": "stories/cheeseshop-11.mp3"
+      },
+      {
+        "text": "«Aquí tienes tu cambio», dice la vendedora.",
+        "file": "stories/cheeseshop-12.mp3"
+      },
+      {
+        "text": "Marta guarda todo en su cesta.",
+        "file": "stories/cheeseshop-13.mp3"
+      },
+      {
+        "text": "«En casa preparo una ensalada con queso», dice Marta.",
+        "file": "stories/cheeseshop-14.mp3"
+      }
+    ],
+    "barber": [
+      {
+        "text": "El sábado, Carlos va a la barbería del barrio para cortarse el pelo.",
+        "file": "stories/barber-01.mp3"
+      },
+      {
+        "text": "La barbería tiene dos sillas y un espejo grande.",
+        "file": "stories/barber-02.mp3"
+      },
+      {
+        "text": "Carlos espera su turno y lee una revista.",
+        "file": "stories/barber-03.mp3"
+      },
+      {
+        "text": "«¿Te corto el pelo hoy?», pregunta el barbero.",
+        "file": "stories/barber-04.mp3"
+      },
+      {
+        "text": "«Sí, corto por los lados y un poco por arriba», dice Carlos.",
+        "file": "stories/barber-05.mp3"
+      },
+      {
+        "text": "El barbero corta el pelo de Carlos con tijeras.",
+        "file": "stories/barber-06.mp3"
+      },
+      {
+        "text": "«¿Quieres barba también?», pregunta el barbero.",
+        "file": "stories/barber-07.mp3"
+      },
+      {
+        "text": "«Sí, la barba corta, por favor», dice Carlos.",
+        "file": "stories/barber-08.mp3"
+      },
+      {
+        "text": "El barbero afeita la barba de Carlos con cuidado.",
+        "file": "stories/barber-09.mp3"
+      },
+      {
+        "text": "«El corte te queda muy bien», dice el barbero.",
+        "file": "stories/barber-10.mp3"
+      },
+      {
+        "text": "Carlos mira su pelo en el espejo.",
+        "file": "stories/barber-11.mp3"
+      },
+      {
+        "text": "«Me gusta mucho», dice Carlos.",
+        "file": "stories/barber-12.mp3"
+      },
+      {
+        "text": "Carlos paga diez euros en la caja.",
+        "file": "stories/barber-13.mp3"
+      },
+      {
+        "text": "«Aquí tienes tu cambio», dice el barbero.",
+        "file": "stories/barber-14.mp3"
+      },
+      {
+        "text": "«Vuelvo en tres semanas», dice Carlos.",
+        "file": "stories/barber-15.mp3"
+      }
+    ],
+    "gardencentre": [
+      {
+        "text": "El domingo, Ana va al vivero con su madre para comprar plantas.",
+        "file": "stories/gardencentre-01.mp3"
+      },
+      {
+        "text": "El vivero vende flores, árboles y macetas de muchos colores.",
+        "file": "stories/gardencentre-02.mp3"
+      },
+      {
+        "text": "Ana busca una planta para su balcón.",
+        "file": "stories/gardencentre-03.mp3"
+      },
+      {
+        "text": "«¿Tienes plantas con flores?», pregunta Ana.",
+        "file": "stories/gardencentre-04.mp3"
+      },
+      {
+        "text": "«Sí, tenemos plantas de muchos colores», dice el jardinero.",
+        "file": "stories/gardencentre-05.mp3"
+      },
+      {
+        "text": "Ana mira una planta con flores rosas y huele las flores.",
+        "file": "stories/gardencentre-06.mp3"
+      },
+      {
+        "text": "«Las flores huelen muy bien», dice Ana.",
+        "file": "stories/gardencentre-07.mp3"
+      },
+      {
+        "text": "El jardinero pone la planta en una maceta grande.",
+        "file": "stories/gardencentre-08.mp3"
+      },
+      {
+        "text": "«¿Necesitas algo más?», pregunta el jardinero.",
+        "file": "stories/gardencentre-09.mp3"
+      },
+      {
+        "text": "«Sí, una regadera y tierra», dice Ana.",
+        "file": "stories/gardencentre-10.mp3"
+      },
+      {
+        "text": "Ana paga quince euros en la caja.",
+        "file": "stories/gardencentre-11.mp3"
+      },
+      {
+        "text": "«Aquí tienes tu cambio», dice el jardinero.",
+        "file": "stories/gardencentre-12.mp3"
+      },
+      {
+        "text": "Ana guarda todo en el coche.",
+        "file": "stories/gardencentre-13.mp3"
+      },
+      {
+        "text": "«En casa riego mi planta cada día», dice Ana.",
+        "file": "stories/gardencentre-14.mp3"
+      }
     ]
   },
   "words": {
