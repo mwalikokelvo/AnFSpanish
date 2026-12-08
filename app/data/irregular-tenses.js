@@ -1,6 +1,6 @@
 /* AnF Spanish — irregular verbs, new tenses.
    Preterite, imperfect, simple future, conditional and imperfect
-   subjunctive (-ra forms only) of the 16 most common irregular verbs,
+   subjunctive (-ra forms only) of the 19 most common irregular verbs,
    plus andar, traer and caber (content round 10): their preterite
    stems (anduv-, traj-, cup-) are irregular, so the regular
    derivation gets them wrong (andé, tray-, cab-), and their compounds

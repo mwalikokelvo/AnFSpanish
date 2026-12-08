@@ -1867,6 +1867,16 @@
       if (i === 2 || i === 3 || i === 5) return subjunctive[i];
       return adjStem(stem, e, v) + e; /* vosotros: regular even for stem-changers */
     });
+    /* Content round 13: hacer/traer compounds take prefix + base
+       participle (deshecho, atraído) — the regular derivation gives
+       deshacido / atraido (no accent). The base participle comes from
+       ANF_V3.IRREGULAR (hecho/traído), the same source the bare verbs
+       are served from in the UI. Only these two bases: other compounds
+       keep the regular derivation. */
+    var participle = stem + E.participle;
+    if ((compBase === 'hacer' || compBase === 'traer') && typeof ANF_V3 !== 'undefined' && ANF_V3.IRREGULAR[compBase] && ANF_V3.IRREGULAR[compBase].participle) {
+      participle = v.slice(0, -compBase.length) + ANF_V3.IRREGULAR[compBase].participle;
+    }
     return {
       verb: v, type: type, stem: stem,
       stemChange: scLabel,
@@ -1879,7 +1889,7 @@
       impSubjunctive: impSubjunctive,
       imperative: imperative,
       gerund: gerund,
-      participle: stem + E.participle
+      participle: participle
     };
   }
   /* v6: preterite / imperfect / future / conditional forms of the 16
@@ -2014,15 +2024,15 @@
       { n: 'Subject Pronouns', lessons: 6, intro: 'Yo, tú, él, ella, usted, nosotros, vosotros, ellos. Spanish often drops the pronoun, because the verb ending already says who is acting: hablo means “I speak” on its own.' },
       { n: 'Alphabet and Syllables', lessons: 6, intro: '27 letters, five clear vowel sounds, and syllables that break cleanly between consonants. Spanish is spelled almost exactly as it sounds — learn the letters and you can read almost anything.' },
       { n: 'Present', lessons: 7, intro: 'The present tense covers what happens now and what happens regularly. Regular verbs follow patterns by ending; the most common verbs break them.', note: 'Drop the -ar / -er / -ir ending and add: for -ar verbs, -o, -as, -a, -amos, -áis, -an (hablo, hablas, habla…). For -er, -o, -es, -e, -emos, -éis, -en. For -ir, -o, -es, -e, -imos, -ís, -en. Try the conjugator above with any regular verb.' },
-      { n: 'Present Progressive', lessons: 5, intro: 'Estar + the gerund (-ando / -iendo): what is happening right now. Estoy hablando — I am speaking. Están comiendo — they are eating.' },
-      { n: 'Direct Object Pronouns', lessons: 5, intro: 'Me, te, lo, la, nos, os, los, las — the words that stand in for the thing receiving the action. Lo veo (I see it), la compro (I buy it). They usually go before the verb.' },
-      { n: 'Indirect Object Pronouns', lessons: 5, intro: 'Me, te, le, nos, os, les — the words for the person something is done for or given to. Le escribo (I write to him), me das (you give me).' },
-      { n: 'Asking Questions', lessons: 5, intro: 'Qué, dónde, cuándo, cómo, por qué, quién, cuánto. Question words carry accents, and a statement turns into a question by raising the voice — or by swapping the order: ¿Vienes tú?' },
+      { n: 'Present Progressive', lessons: 6, intro: 'Estar + the gerund (-ando / -iendo): what is happening right now. Estoy hablando — I am speaking. Están comiendo — they are eating.' },
+      { n: 'Direct Object Pronouns', lessons: 6, intro: 'Me, te, lo, la, nos, os, los, las — the words that stand in for the thing receiving the action. Lo veo (I see it), la compro (I buy it). They usually go before the verb.' },
+      { n: 'Indirect Object Pronouns', lessons: 6, intro: 'Me, te, le, nos, os, les — the words for the person something is done for or given to. Le escribo (I write to him), me das (you give me).' },
+      { n: 'Asking Questions', lessons: 6, intro: 'Qué, dónde, cuándo, cómo, por qué, quién, cuánto. Question words carry accents, and a statement turns into a question by raising the voice — or by swapping the order: ¿Vienes tú?' },
       { n: 'Ser vs. Estar', lessons: 6, intro: 'Both mean “to be”. Ser is for what something is: identity, origin, traits, time. Estar is for how or where something is: states, feelings, locations.', note: 'Ser: Soy de Kenia (I am from Kenya), Es lunes (It is Monday). Estar: Estoy cansado (I am tired), Estoy en casa (I am at home).' },
-      { n: 'Conjunctions and Contractions', lessons: 5, intro: 'Y (and), o (or), pero (but), porque (because), aunque (although). Plus the only two contractions in Spanish: al (a + el) and del (de + el).' },
-      { n: 'Negation', lessons: 5, intro: 'No, nunca, nadie, nada, ningún, tampoco. Spanish often uses two negatives in one sentence — and that is correct: No veo a nadie (I don’t see anybody).' },
-      { n: 'Infinitives', lessons: 5, intro: 'The -ar, -er, -ir form is the dictionary form of the verb. It follows other verbs (quiero comer) and prepositions (antes de salir).' },
-      { n: 'Cardinal Numbers', lessons: 5, intro: 'Uno, dos, tres… all the way to the thousands. Watch the few that change: uno becomes un before a masculine noun, and the hundreds agree in gender — doscientos libros, doscientas casas.' },
+      { n: 'Conjunctions and Contractions', lessons: 6, intro: 'Y (and), o (or), pero (but), porque (because), aunque (although). Plus the only two contractions in Spanish: al (a + el) and del (de + el).' },
+      { n: 'Negation', lessons: 6, intro: 'No, nunca, nadie, nada, ningún, tampoco. Spanish often uses two negatives in one sentence — and that is correct: No veo a nadie (I don’t see anybody).' },
+      { n: 'Infinitives', lessons: 6, intro: 'The -ar, -er, -ir form is the dictionary form of the verb. It follows other verbs (quiero comer) and prepositions (antes de salir).' },
+      { n: 'Cardinal Numbers', lessons: 6, intro: 'Uno, dos, tres… all the way to the thousands. Watch the few that change: uno becomes un before a masculine noun, and the hundreds agree in gender — doscientos libros, doscientas casas.' },
       { n: 'Telling Time', lessons: 5, intro: '¿Qué hora es? Son las tres. Es la una. The clock runs on ser, with y for minutes past and menos for minutes to: Son las tres y diez, son las cuatro menos cinco.' },
       { n: 'Adverbs', lessons: 5, intro: 'Words that say how, when or where: muy, bien, mal, hoy, ayer, siempre, nunca. Many adverbs are made from adjectives by adding -mente: rápido → rápidamente.' },
       { n: 'False Cognates', lessons: 5, intro: 'Embarazada does not mean embarrassed — it means pregnant. Éxito is success, not exit. The look-alikes that trip up English speakers, and how to remember them.' },
@@ -2416,6 +2426,14 @@
     if (DRILL_PARTICIPLES[verb]) return DRILL_PARTICIPLES[verb];
     if (typeof ANF_V3 !== 'undefined' && ANF_V3.IRREGULAR[verb]) return ANF_V3.IRREGULAR[verb].participle;
     var v = norm(verb);
+    /* Content round 13: hacer/traer compounds take prefix + base
+       participle (deshecho, atraído) — the derivation below gives
+       deshacido, and atraído only by accident of the vowel-accent
+       rule. Same source as the bare verbs (ANF_V3.IRREGULAR). */
+    var cs = compoundIrregStem(v);
+    if ((cs === 'hacer' || cs === 'traer') && typeof ANF_V3 !== 'undefined' && ANF_V3.IRREGULAR[cs] && ANF_V3.IRREGULAR[cs].participle) {
+      return v.slice(0, -cs.length) + ANF_V3.IRREGULAR[cs].participle;
+    }
     var type = v.slice(-2) === 'ar' ? 'ar' : (v.slice(-2) === 'er' ? 'er' : 'ir');
     var stem = v.slice(0, -2);
     /* -er / -ir verbs whose stem ends in a vowel carry the accent on the

@@ -121,6 +121,16 @@ ANF_GRAMMAR_LESSONS['Conjunctions and Contractions'] = [
     { q: 'What does “no es rojo, sino azul” mean?', options: ['it is red and blue', 'it is not red, but blue', 'it is red, but not blue', 'it is neither red nor blue'], a: 1, why: 'Sino corrects after a negative: not red, but blue.' },
     { q: 'Fill in: “No duermo, ___ trabajo” (but working).', options: ['pero', 'sino', 'sino que', 'aunque'], a: 2, why: 'The correction has its own verb, so it takes sino que.' },
     { q: 'When do you use “sino”?', options: ['after any sentence', 'after a negative, to correct it', 'to start a question', 'before a noun only'], a: 1, why: 'Sino follows a negative and gives the truth instead.' }
+  ] },
+  { id: 'conjunctions-6', title: 'Que as a conjunction: creo que, dice que', body: 'Que is the most common conjunction in Spanish: it joins a main clause to what follows. Creo que es verdad means I think that it is true; dice que viene mañana means he says that he is coming tomorrow. English often drops that — I think it is true — but Spanish keeps que. Que also follows verbs of wanting and hoping: quiero que vengas (I want you to come), espero que llueva (I hope it rains). After quiero and espero, the second verb goes in the subjunctive — that is a later topic, but the que is already doing its job here.', examples: [
+    { es: 'Creo que es verdad.', en: 'I think that it is true.' },
+    { es: 'Dice que viene mañana.', en: 'He says that he is coming tomorrow.' },
+    { es: 'Quiero que vengas a la fiesta.', en: 'I want you to come to the party.' },
+    { es: 'Espero que llueva.', en: 'I hope it rains.' }
+  ], quiz: [
+    { q: '“Creo que es verdad” means…', options: ['I think it is true.', 'I think it is false.', 'I know it is true.', 'I say it is true.'], a: 0, why: 'Creo que means I think that; es verdad means it is true. False would be falso, know would be sé, say would be digo.' },
+    { q: 'Fill in: “Dice ___ viene mañana.” (He says that he is coming tomorrow.)', options: ['y', 'que', 'o', 'pero'], a: 1, why: 'Que joins the two clauses: dice que viene — he says that he is coming.' },
+    { q: 'Which sentence uses que as a conjunction?', options: ['¿Qué es esto?', 'Creo que es verdad.', 'Qué bonito.', '¿Qué hora es?'], a: 1, why: 'Only “creo que es verdad” uses que to join two clauses; the others use qué to ask or exclaim.' }
   ] }
 ];
 
@@ -175,6 +185,16 @@ ANF_GRAMMAR_LESSONS['Negation'] = [
     { q: 'Which is correct before “problema”?', options: ['ninguno problema', 'ningún problema', 'ninguna problema', 'ningunos problema'], a: 1, why: 'Before a masculine singular noun it is ningún: ningún problema.' },
     { q: 'Fill in: “No, no tengo ___” (any, standing alone).', options: ['ningún', 'ninguno', 'ninguna', 'nada'], a: 1, why: 'Standing alone it is the full form: ninguno.' },
     { q: 'What does “ningún amigo vino” mean?', options: ['a friend came', 'no friend came', 'every friend came', 'my friend came'], a: 1, why: 'Ningún amigo vino: no friend came.' }
+  ] },
+  { id: 'negation-6', title: 'Before or after the verb: nadie viene, no viene nadie', body: 'A negative word before the verb makes the sentence negative on its own: Nadie viene means nobody is coming; Nada es fácil means nothing is easy; Nunca llueve aquí means it never rains here. But a negative word after the verb needs no in front as well: No viene nadie, No es nada fácil, No llueve nunca aquí. The rule is simple: one negative word before the verb is enough; after the verb, add no. Both versions mean the same thing — Nadie viene and No viene nadie are the same sentence, in two shapes.', examples: [
+    { es: 'Nadie viene a la fiesta.', en: 'Nobody is coming to the party.' },
+    { es: 'No viene nadie a la fiesta.', en: 'Nobody is coming to the party.' },
+    { es: 'Nada es fácil.', en: 'Nothing is easy.' },
+    { es: 'Nunca llueve aquí.', en: 'It never rains here.' }
+  ], quiz: [
+    { q: 'Which sentence is correct on its own?', options: ['Viene nadie.', 'Nadie viene.', 'Viene no nadie.', 'No nadie viene.'], a: 1, why: 'Nadie before the verb makes the sentence negative on its own. After the verb it needs no: no viene nadie.' },
+    { q: 'Fill in: “No es ___ fácil.” (It is not easy at all.)', options: ['todo', 'nada', 'alguien', 'algo'], a: 1, why: 'Nada after the verb pairs with no: no es nada fácil — it is not easy at all. Todo would mean everything, alguien someone, algo something.' },
+    { q: '“Nunca llueve aquí” means…', options: ['It always rains here.', 'It sometimes rains here.', 'It never rains here.', 'It rains here today.'], a: 2, why: 'Nunca means never: it never rains here. Always would be siempre, sometimes a veces.' }
   ] }
 ];
 
@@ -229,6 +249,16 @@ ANF_GRAMMAR_LESSONS['Infinitives'] = [
     { q: 'What does “al salir de casa” mean?', options: ['before leaving the house', 'on leaving the house', 'after leaving the house', 'without leaving the house'], a: 1, why: 'Al + infinitive means on doing: al salir — on leaving.' },
     { q: 'Fill in: “___ llegar a Madrid, comimos” (when arriving).', options: ['Al', 'Antes de', 'Después de', 'Sin'], a: 0, why: 'Al + infinitive is “when arriving”.' },
     { q: 'Which sentence uses al + infinitive correctly?', options: ['Al salir, me llamó', 'Al saliendo, me llamó', 'Al salido, me llamó', 'Al salgo, me llamó'], a: 0, why: 'Al takes the infinitive: al salir.' }
+  ] },
+  { id: 'infinitives-6', title: 'The infinitive after gustar: me gusta leer', body: 'After me gusta, the second verb stays in the infinitive: Me gusta leer means I like reading — leer never changes, whatever the person: te gusta leer, le gusta leer, nos gusta leer. The same holds for encantar and interesar: Me encanta nadar, Me interesa aprender. English uses -ing here (I like reading), but Spanish uses the infinitive. The infinitive is also the form after other verbs of feeling: odio esperar (I hate waiting), prefiero estar en casa (I prefer being at home).', examples: [
+    { es: 'Me gusta leer.', en: 'I like reading.' },
+    { es: 'Me encanta nadar en el mar.', en: 'I love swimming in the sea.' },
+    { es: 'Me interesa aprender español.', en: 'I am interested in learning Spanish.' },
+    { es: 'Prefiero estar en casa.', en: 'I prefer being at home.' }
+  ], quiz: [
+    { q: '“Me gusta leer” means…', options: ['I like to read.', 'I like to sing.', 'I like to write.', 'I read a lot.'], a: 0, why: 'Me gusta leer means I like to read: leer is the infinitive after gusta. Cantar would be sing, escribir would be write.' },
+    { q: 'Fill in: “Me encanta ___ en el mar.” (I love swimming in the sea.)', options: ['nado', 'nadar', 'nadando', 'nadé'], a: 1, why: 'After encanta, the verb stays in the infinitive: nadar. Nado is the present, nadando is the gerund, nadé is the preterite.' },
+    { q: 'Which sentence is correct?', options: ['Me gusta leo.', 'Me gusta leer.', 'Me gusta leyendo.', 'Me gusta leído.'], a: 1, why: 'After gusta the verb stays in the infinitive: leer. Leo is the present, leyendo is the gerund, leído is the participle.' }
   ] }
 ];
 
@@ -282,6 +312,16 @@ ANF_GRAMMAR_LESSONS['Cardinal Numbers'] = [
     { q: 'How do you say the year 2026?', options: ['dos mil veintiséis', 'veinte veintiséis', 'dos cero dos seis', 'mil doscientos veintiséis'], a: 0, why: 'Years are read as whole numbers: dos mil veintiséis.' },
     { q: 'How are phone numbers usually read?', options: ['as one big number', 'digit by digit', 'only the last four digits', 'in pairs always'], a: 1, why: 'Phone numbers are read digit by digit.' },
     { q: 'What does “con cincuenta” add to a price?', options: ['fifty cents', 'fifty euros more', 'a discount', 'a tax'], a: 0, why: 'Veinte euros con cincuenta means twenty euros and fifty cents.' }
+  ] },
+  { id: 'numbers-6', title: 'Millions and more: un millón, dos millones', body: 'After a thousand comes a million: un millón. Unlike mil, millón is a noun, so it agrees in number and needs de before another noun: un millón de personas, dos millones de libros. One million is un millón, two million is dos millones — the -es plural, like other nouns. A thousand million is mil millones, which English calls a billion. And a billion in Spanish — un billón — is a million million, so be careful with the false friend.', examples: [
+    { es: 'Hay un millón de personas en la ciudad.', en: 'There are a million people in the city.' },
+    { es: 'La empresa vale dos millones de euros.', en: 'The company is worth two million euros.' },
+    { es: 'Viven dos millones de personas aquí.', en: 'Two million people live here.' },
+    { es: 'Mil millones es un número muy grande.', en: 'A thousand million is a very big number.' }
+  ], quiz: [
+    { q: '“Un millón de personas” means…', options: ['a thousand people', 'a million people', 'a hundred people', 'ten people'], a: 1, why: 'Un millón is a million; mil would be a thousand, cien a hundred, diez ten.' },
+    { q: 'Fill in: “Hay dos ___ de personas en la ciudad.” (There are two million people in the city.)', options: ['millón', 'millones', 'miles', 'mil'], a: 1, why: 'Two million is dos millones — millón takes the plural -es. Millón is singular, miles and mil are thousands.' },
+    { q: 'Which sentence is correct?', options: ['Hay un millón personas.', 'Hay un millón de personas.', 'Hay un millones de personas.', 'Hay una millón de personas.'], a: 1, why: 'Millón is a noun, so it needs de before another noun: un millón de personas. Un millones mixes singular and plural, una is the wrong gender.' }
   ] }
 ];
 
