@@ -2452,7 +2452,7 @@ var ANF_V3 = {
         defiende: { inf: 'defender', tense: 'present', person: 'él', note: 'Defender is stem-changing: e changes to ie (defiende).' },
         pierde: { inf: 'perder', tense: 'present', person: 'ella', note: 'Perder is stem-changing: e changes to ie (pierde).' },
         rindas: { inf: 'rendir', tense: 'subjunctive', person: 'tú', note: 'Rendirse in the negative command: no te rindas is the tú form.' },
-        sigue: { inf: 'seguir', tense: 'present', person: 'tú', note: 'Seguir is stem-changing: e changes to i (sigue).' },
+        sigue: { inf: 'seguir', tense: 'imperative', person: 'tú', note: 'Seguir in the command: sigue is the tú form.' },
         estudia: { inf: 'estudiar', tense: 'present', person: 'ella', note: 'Regular -ar verb: estudia is the ella form.' },
         encuentra: { inf: 'encontrar', tense: 'present', person: 'ella', note: 'Encontrar is stem-changing: o changes to ue (encuentra).' },
         grita: { inf: 'gritar', tense: 'present', person: 'ella', note: 'Regular -ar verb: grita is the ella form.' },
