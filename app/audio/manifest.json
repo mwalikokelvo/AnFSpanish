@@ -3502,6 +3502,438 @@
         "text": "Por la noche, el pueblo baila hasta las tantas con la banda.",
         "file": "stories/carnival-12.mp3"
       }
+    ],
+    "office": [
+      {
+        "text": "El lunes por la mañana, Ana llega a la oficina a las nueve.",
+        "file": "stories/office-01.mp3"
+      },
+      {
+        "text": "Su jefe le da los buenos días y le entrega una lista de tareas.",
+        "file": "stories/office-02.mp3"
+      },
+      {
+        "text": "Ana enciende el ordenador y lee sus correos.",
+        "file": "stories/office-03.mp3"
+      },
+      {
+        "text": "«Hoy tenemos una reunión a las once», dice su jefe.",
+        "file": "stories/office-04.mp3"
+      },
+      {
+        "text": "Ana prepara un informe y revisa los números dos veces.",
+        "file": "stories/office-05.mp3"
+      },
+      {
+        "text": "A las once, todos se sientan en la sala de reuniones.",
+        "file": "stories/office-06.mp3"
+      },
+      {
+        "text": "Ana presenta el informe y sus compañeros hacen preguntas.",
+        "file": "stories/office-07.mp3"
+      },
+      {
+        "text": "«Buen trabajo, Ana», dice su jefe al final.",
+        "file": "stories/office-08.mp3"
+      },
+      {
+        "text": "Después de la reunión, Ana come un bocadillo en la cafetería con su amiga Laura.",
+        "file": "stories/office-09.mp3"
+      },
+      {
+        "text": "Por la tarde, Ana llama a un cliente y escribe un correo importante.",
+        "file": "stories/office-10.mp3"
+      },
+      {
+        "text": "A las seis, apaga el ordenador y se va a casa.",
+        "file": "stories/office-11.mp3"
+      },
+      {
+        "text": "«Mañana termino el informe», dice Ana antes de salir.",
+        "file": "stories/office-12.mp3"
+      }
+    ],
+    "bookclub": [
+      {
+        "text": "El primer jueves de cada mes, el club de lectura se reúne en un café del centro.",
+        "file": "stories/bookclub-01.mp3"
+      },
+      {
+        "text": "Hoy hablan de una novela de misterio que todos han leído.",
+        "file": "stories/bookclub-02.mp3"
+      },
+      {
+        "text": "Marta llega con el libro bajo el brazo y se sienta junto a la ventana.",
+        "file": "stories/bookclub-03.mp3"
+      },
+      {
+        "text": "«¿Quién quiere empezar?», pregunta el moderador.",
+        "file": "stories/bookclub-04.mp3"
+      },
+      {
+        "text": "Carlos levanta la mano y dice que el final le sorprendió mucho.",
+        "file": "stories/bookclub-05.mp3"
+      },
+      {
+        "text": "«Yo no esperaba ese final», dice Carlos.",
+        "file": "stories/bookclub-06.mp3"
+      },
+      {
+        "text": "Lucía no está de acuerdo: «A mí me pareció predecible desde el capítulo tres».",
+        "file": "stories/bookclub-07.mp3"
+      },
+      {
+        "text": "Todos ríen y piden otro café.",
+        "file": "stories/bookclub-08.mp3"
+      },
+      {
+        "text": "Después, hablan de sus personajes favoritos y de la próxima lectura.",
+        "file": "stories/bookclub-09.mp3"
+      },
+      {
+        "text": "«La próxima vez leemos una novela histórica», propone Marta.",
+        "file": "stories/bookclub-10.mp3"
+      },
+      {
+        "text": "El moderador apunta la idea en su cuaderno y sonríe.",
+        "file": "stories/bookclub-11.mp3"
+      },
+      {
+        "text": "«Perfecto, nos vemos el mes que viene», dice antes de despedirse.",
+        "file": "stories/bookclub-12.mp3"
+      }
+    ],
+    "carwash": [
+      {
+        "text": "El sábado por la mañana, la familia lava el coche en el jardín.",
+        "file": "stories/carwash-01.mp3"
+      },
+      {
+        "text": "El padre trae un cubo de agua y una esponja.",
+        "file": "stories/carwash-02.mp3"
+      },
+      {
+        "text": "La madre pone jabón en el cubo y mezcla el agua.",
+        "file": "stories/carwash-03.mp3"
+      },
+      {
+        "text": "Los niños mojan el coche con la manguera.",
+        "file": "stories/carwash-04.mp3"
+      },
+      {
+        "text": "«¡El agua está fría!», grita el pequeño.",
+        "file": "stories/carwash-05.mp3"
+      },
+      {
+        "text": "El padre frota el techo y las puertas con la esponja.",
+        "file": "stories/carwash-06.mp3"
+      },
+      {
+        "text": "La madre limpia las ventanas y los espejos.",
+        "file": "stories/carwash-07.mp3"
+      },
+      {
+        "text": "Después, enjuagan el coche con agua limpia.",
+        "file": "stories/carwash-08.mp3"
+      },
+      {
+        "text": "«¡Qué limpio está!», dice la madre con una sonrisa.",
+        "file": "stories/carwash-09.mp3"
+      },
+      {
+        "text": "Secan el coche con toallas viejas.",
+        "file": "stories/carwash-10.mp3"
+      },
+      {
+        "text": "Los niños ayudan a guardar el cubo y la manguera.",
+        "file": "stories/carwash-11.mp3"
+      },
+      {
+        "text": "«El coche parece nuevo», dice el padre.",
+        "file": "stories/carwash-12.mp3"
+      },
+      {
+        "text": "Por la tarde, la familia sale a dar un paseo en el coche limpio.",
+        "file": "stories/carwash-13.mp3"
+      }
+    ],
+    "aquarium": [
+      {
+        "text": "El domingo, Ana y su hermano Luis visitan el acuario de la ciudad.",
+        "file": "stories/aquarium-01.mp3"
+      },
+      {
+        "text": "En la entrada, compran las entradas y un folleto con el mapa.",
+        "file": "stories/aquarium-02.mp3"
+      },
+      {
+        "text": "Primero, miran los peces de colores en el tanque grande.",
+        "file": "stories/aquarium-03.mp3"
+      },
+      {
+        "text": "«¡Mira qué grande es ese pez!», dice Luis.",
+        "file": "stories/aquarium-04.mp3"
+      },
+      {
+        "text": "Después, ven a las tortugas marinas.",
+        "file": "stories/aquarium-05.mp3"
+      },
+      {
+        "text": "Las tortugas nadan despacio y comen lechuga.",
+        "file": "stories/aquarium-06.mp3"
+      },
+      {
+        "text": "Ana señala un tiburón pequeño detrás de una roca.",
+        "file": "stories/aquarium-07.mp3"
+      },
+      {
+        "text": "«¿Los tiburones comen personas?», pregunta Ana.",
+        "file": "stories/aquarium-08.mp3"
+      },
+      {
+        "text": "«No, estos tiburones comen peces pequeños», dice su padre.",
+        "file": "stories/aquarium-09.mp3"
+      },
+      {
+        "text": "En la zona de los pingüinos, los pingüinos saltan al agua y nadan rápido.",
+        "file": "stories/aquarium-10.mp3"
+      },
+      {
+        "text": "A las doce, comen helado en un banco junto a la salida.",
+        "file": "stories/aquarium-11.mp3"
+      },
+      {
+        "text": "«Mañana volvemos con mamá», dice Luis antes de salir.",
+        "file": "stories/aquarium-12.mp3"
+      }
+    ],
+    "optician": [
+      {
+        "text": "El martes, Marta va a la óptica porque no ve bien de lejos.",
+        "file": "stories/optician-01.mp3"
+      },
+      {
+        "text": "La óptica le hace una prueba de la vista.",
+        "file": "stories/optician-02.mp3"
+      },
+      {
+        "text": "«Lee las letras de la pared, por favor», dice la óptica.",
+        "file": "stories/optician-03.mp3"
+      },
+      {
+        "text": "Marta lee la primera línea sin problema.",
+        "file": "stories/optician-04.mp3"
+      },
+      {
+        "text": "La segunda línea es más difícil y Marta entrecierra los ojos.",
+        "file": "stories/optician-05.mp3"
+      },
+      {
+        "text": "«Necesitas gafas para ver de lejos», dice la óptica.",
+        "file": "stories/optician-06.mp3"
+      },
+      {
+        "text": "Marta prueba varias monturas y elige unas gafas negras.",
+        "file": "stories/optician-07.mp3"
+      },
+      {
+        "text": "«Estas te quedan muy bien», dice la óptica con una sonrisa.",
+        "file": "stories/optician-08.mp3"
+      },
+      {
+        "text": "Marta paga las gafas y la óptica las ajusta a su cara.",
+        "file": "stories/optician-09.mp3"
+      },
+      {
+        "text": "«Ven dentro de una semana si te duelen los ojos», dice la óptica.",
+        "file": "stories/optician-10.mp3"
+      },
+      {
+        "text": "Marta se pone las gafas nuevas y mira la calle.",
+        "file": "stories/optician-11.mp3"
+      },
+      {
+        "text": "«¡Ahora veo todo claro!», dice Marta contenta.",
+        "file": "stories/optician-12.mp3"
+      },
+      {
+        "text": "Sale de la óptica y camina a casa con sus gafas nuevas.",
+        "file": "stories/optician-13.mp3"
+      }
+    ],
+    "graduation": [
+      {
+        "text": "El viernes, Lucía se gradúa de la universidad.",
+        "file": "stories/graduation-01.mp3"
+      },
+      {
+        "text": "Por la mañana, se pone la toga y el birrete negro.",
+        "file": "stories/graduation-02.mp3"
+      },
+      {
+        "text": "Su familia llega temprano y busca sus asientos en el salón de actos.",
+        "file": "stories/graduation-03.mp3"
+      },
+      {
+        "text": "«¡Qué nervios!», dice Lucía a su madre.",
+        "file": "stories/graduation-04.mp3"
+      },
+      {
+        "text": "El rector abre la ceremonia y da la bienvenida a todos.",
+        "file": "stories/graduation-05.mp3"
+      },
+      {
+        "text": "Uno por uno, los estudiantes suben al escenario y reciben su diploma.",
+        "file": "stories/graduation-06.mp3"
+      },
+      {
+        "text": "Cuando llaman su nombre, Lucía sube las escaleras despacio.",
+        "file": "stories/graduation-07.mp3"
+      },
+      {
+        "text": "«Lucía García, graduada en historia», dice el rector.",
+        "file": "stories/graduation-08.mp3"
+      },
+      {
+        "text": "Lucía recibe el diploma y saluda al público con una sonrisa.",
+        "file": "stories/graduation-09.mp3"
+      },
+      {
+        "text": "Sus padres aplauden y su hermano le hace una foto.",
+        "file": "stories/graduation-10.mp3"
+      },
+      {
+        "text": "Después, todos celebran con un pastel en el jardín.",
+        "file": "stories/graduation-11.mp3"
+      },
+      {
+        "text": "«Hoy empieza una nueva etapa», dice Lucía.",
+        "file": "stories/graduation-12.mp3"
+      },
+      {
+        "text": "Por la noche, Lucía guarda la toga y mira su diploma.",
+        "file": "stories/graduation-13.mp3"
+      },
+      {
+        "text": "«Mañana busco trabajo», dice Lucía antes de dormir.",
+        "file": "stories/graduation-14.mp3"
+      }
+    ],
+    "kayak": [
+      {
+        "text": "El sábado por la mañana, Carlos y su amiga Ana van al río en kayak.",
+        "file": "stories/kayak-01.mp3"
+      },
+      {
+        "text": "Alquilan dos kayaks y dos chalecos salvavidas.",
+        "file": "stories/kayak-02.mp3"
+      },
+      {
+        "text": "El monitor les explica las reglas de seguridad.",
+        "file": "stories/kayak-03.mp3"
+      },
+      {
+        "text": "«Remad despacio y no os acerquéis a las rocas», dice el monitor.",
+        "file": "stories/kayak-04.mp3"
+      },
+      {
+        "text": "Carlos se sube al kayak y agarra el remo con las dos manos.",
+        "file": "stories/kayak-05.mp3"
+      },
+      {
+        "text": "Al principio, el kayak gira y Carlos ríe.",
+        "file": "stories/kayak-06.mp3"
+      },
+      {
+        "text": "Ana rema despacio y sigue la corriente del río.",
+        "file": "stories/kayak-07.mp3"
+      },
+      {
+        "text": "«¡El agua está tranquila hoy!», grita Ana.",
+        "file": "stories/kayak-08.mp3"
+      },
+      {
+        "text": "Pasan bajo un puente de piedra y ven patos en la orilla.",
+        "file": "stories/kayak-09.mp3"
+      },
+      {
+        "text": "A mediodía, paran en una playa pequeña y comen bocadillos.",
+        "file": "stories/kayak-10.mp3"
+      },
+      {
+        "text": "«Este río es muy bonito», dice Carlos.",
+        "file": "stories/kayak-11.mp3"
+      },
+      {
+        "text": "Después de comer, vuelven al kayak y reman río abajo.",
+        "file": "stories/kayak-12.mp3"
+      },
+      {
+        "text": "Al final, devuelven los kayaks y el monitor les da las gracias.",
+        "file": "stories/kayak-13.mp3"
+      },
+      {
+        "text": "«Mañana volvemos otra vez», dice Ana.",
+        "file": "stories/kayak-14.mp3"
+      }
+    ],
+    "flea": [
+      {
+        "text": "El domingo por la mañana, Marta va al mercadillo del barrio.",
+        "file": "stories/flea-01.mp3"
+      },
+      {
+        "text": "Hay puestos de ropa, libros y juguetes viejos.",
+        "file": "stories/flea-02.mp3"
+      },
+      {
+        "text": "Marta mira una lámpara antigua en un puesto.",
+        "file": "stories/flea-03.mp3"
+      },
+      {
+        "text": "«¿Cuánto cuesta esta lámpara?», pregunta Marta.",
+        "file": "stories/flea-04.mp3"
+      },
+      {
+        "text": "«Diez euros», dice el vendedor.",
+        "file": "stories/flea-05.mp3"
+      },
+      {
+        "text": "«¿Me la deja por ocho?», pregunta Marta.",
+        "file": "stories/flea-06.mp3"
+      },
+      {
+        "text": "El vendedor sonríe y dice: «De acuerdo, ocho euros».",
+        "file": "stories/flea-07.mp3"
+      },
+      {
+        "text": "Marta paga ocho euros y guarda la lámpara en su bolsa.",
+        "file": "stories/flea-08.mp3"
+      },
+      {
+        "text": "Después, compra un libro viejo de cocina por dos euros.",
+        "file": "stories/flea-09.mp3"
+      },
+      {
+        "text": "«Este libro es un tesoro», dice Marta.",
+        "file": "stories/flea-10.mp3"
+      },
+      {
+        "text": "En otro puesto, Marta encuentra una taza azul muy bonita.",
+        "file": "stories/flea-11.mp3"
+      },
+      {
+        "text": "«Me la llevo», dice Marta contenta.",
+        "file": "stories/flea-12.mp3"
+      },
+      {
+        "text": "A las doce, Marta vuelve a casa con sus tesoros.",
+        "file": "stories/flea-13.mp3"
+      },
+      {
+        "text": "«El mercadillo es el mejor lugar para encontrar cosas especiales», dice Marta.",
+        "file": "stories/flea-14.mp3"
+      }
     ]
   },
   "words": {
