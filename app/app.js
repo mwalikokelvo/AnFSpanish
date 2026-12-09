@@ -2039,7 +2039,7 @@
       { n: 'Hay and Haber', lessons: 2, intro: 'Hay means there is and there are — one form for both. Había is the past, habrá the future, haya the subjunctive; haber is also the helper verb of every perfect tense.' },
       { n: 'The Personal A', lessons: 2, intro: 'The direct object is a person? Put an a in front of it: Veo a María, Conozco a tu hermano. Things never take it — Veo la casa — and neither do tener and haber: Tengo dos hermanos.' },
       { n: 'Verbs of Motion', lessons: 2, intro: 'Ir and venir, llevar and traer, salir, llegar and volver: six verbs for movement, split into pairs by direction — away from the speaker or towards them.' },
-      { n: 'Qué vs Cuál', lessons: 1, intro: 'Qué asks what something is (¿Qué es esto? — Es un diccionario); cuál asks which one (¿Cuál es tu libro? — El rojo). Before a noun, only qué goes there: ¿Qué libro lees?' }
+      { n: 'Qué vs Cuál', lessons: 2, intro: 'Qué asks what something is (¿Qué es esto? — Es un diccionario); cuál asks which one (¿Cuál es tu libro? — El rojo). Before a noun, only qué goes there: ¿Qué libro lees?' }
     ]},
     { group: 'Intermediate', topics: [
       { n: 'Gender: Nouns and Pronouns', lessons: 6, intro: 'Beyond -o and -a: nouns ending in -dad, -tad, -ción and -sión are usually feminine; -ma nouns like el problema are masculine. Pronouns have to match too: este libro, esta casa.' },
@@ -2075,11 +2075,11 @@
       { n: 'Quantifiers', lessons: 2, intro: 'Mucho, poco, bastante, demasiado, tanto, todo, cada: how much of something there is. As adjectives they agree (muchos libros, mucha agua); as adverbs they never change (come mucho).' },
       { n: 'Expressing Obligation', lessons: 2, intro: 'Tener que, deber, hay que, es necesario: four ways to say somebody has to do something — and the trap, deber de, which means probably, not must.' },
       { n: 'The Neutral Lo', lessons: 2, intro: 'Lo + adjective makes a noun out of it: lo bueno (the good thing), lo mejor (the best thing), lo antes posible, lo de Juan (Juan’s matter). Lo has no gender and no number.' },
-      { n: 'Verbs with Prepositions', lessons: 1, intro: 'Pensar en, soñar con, depender de, acordarse de — each verb takes its own preposition, and it is rarely the one English uses. Learn them as a pair.' },
-      { n: 'Expressing Opinions', lessons: 1, intro: 'Creo que, me parece que, en mi opinión — the frames for saying what you think, and the trap: No creo que takes the subjunctive.' },
-      { n: 'Exclamations with Qué and Cuánto', lessons: 1, intro: '¡Qué bonito! ¡Cuántas flores! ¡Cuánto te quiero! How Spanish exclaims about how much, how many, and how wonderful.' },
-      { n: 'Causative Hacer', lessons: 1, intro: 'Hacer + infinitive makes someone do something: Me hizo reír (He made me laugh). When the infinitive has its own object, the person becomes le: Le hizo limpiar la casa.' },
-      { n: 'The Verb Quedar: Uses and Meanings', lessons: 1, intro: 'One verb, five jobs: to remain (Quedamos en casa), to be left (Me quedan dos euros), to meet (Quedamos a las tres), to suit (Te queda bien), to be located (¿Dónde queda el hotel?).' }
+      { n: 'Verbs with Prepositions', lessons: 2, intro: 'Pensar en, soñar con, depender de, acordarse de — each verb takes its own preposition, and it is rarely the one English uses. Learn them as a pair.' },
+      { n: 'Expressing Opinions', lessons: 2, intro: 'Creo que, me parece que, en mi opinión — the frames for saying what you think, and the trap: No creo que takes the subjunctive.' },
+      { n: 'Exclamations with Qué and Cuánto', lessons: 2, intro: '¡Qué bonito! ¡Cuántas flores! ¡Cuánto te quiero! How Spanish exclaims about how much, how many, and how wonderful.' },
+      { n: 'Causative Hacer', lessons: 2, intro: 'Hacer + infinitive makes someone do something: Me hizo reír (He made me laugh). When the infinitive has its own object, the person becomes le: Le hizo limpiar la casa.' },
+      { n: 'The Verb Quedar: Uses and Meanings', lessons: 2, intro: 'One verb, five jobs: to remain (Quedamos en casa), to be left (Me quedan dos euros), to meet (Quedamos a las tres), to suit (Te queda bien), to be located (¿Dónde queda el hotel?).' }
     ]},
     { group: 'Advanced', topics: [
       { n: 'Past Perfect', lessons: 6, intro: 'Había + past participle: what had happened before something else. Ya había comido cuando llegaste.' },
@@ -2106,8 +2106,8 @@
       { n: 'Starting Verbs', lessons: 2, intro: 'Empezar a just starts; echarse a, romper a and ponerse a burst or settle in: Se echó a llorar (He burst into tears), Me pongo a estudiar (I get down to studying).' },
       { n: 'Emphasis: Es Que and Cleft Sentences', lessons: 2, intro: 'Es que… (the thing is…), lo que pasa es que…, and the cleft — Fue María quien llamó (It was María who called). How Spanish points at the important part.' },
       { n: 'Soler: What You Used To Do', lessons: 2, intro: 'Soler + infinitive is usually doing something — suelo desayunar a las siete — and in the imperfect it is used to: De niño, solía jugar en el parque. A verb with no preterite at all.' },
-      { n: 'Future of Probability', lessons: 1, intro: 'The future also guesses about the present: Serán las tres (It must be about three), Estará en casa (He is probably at home). Probably, not certainly.' },
-      { n: 'Leísmo, Laísmo and Loísmo', lessons: 1, intro: 'In Spain, Le vi (I saw him) is accepted leísmo for a masculine person; La dije and Lo dije for the indirect object are not — the indirect object is always le.' }
+      { n: 'Future of Probability', lessons: 2, intro: 'The future also guesses about the present: Serán las tres (It must be about three), Estará en casa (He is probably at home). Probably, not certainly.' },
+      { n: 'Leísmo, Laísmo and Loísmo', lessons: 2, intro: 'In Spain, Le vi (I saw him) is accepted leísmo for a masculine person; La dije and Lo dije for the indirect object are not — the indirect object is always le.' }
     ]},
     { group: 'Regional Spanish', topics: [
       { n: 'Mexican', lessons: 6, intro: 'Órale, güey, ¿qué onda? Common words and sounds of Mexico — including the clear “s” and the friendly diminutives.' },
