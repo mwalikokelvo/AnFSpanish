@@ -2510,6 +2510,16 @@ ANF_GRAMMAR_LESSONS['Imperfect Subjunctive'] = [
     { q: 'What does “fuese” mean?', options: ['the same as fuera (if I were)', 'I will be', 'I was (preterite)', 'to be (infinitive)'], a: 0, why: 'Fuese is the -se form of the imperfect subjunctive, the same as fuera.' },
     { q: 'Where are -se forms most common?', options: ['in books and formal writing', 'in text messages', 'never used', 'only in Mexico'], a: 0, why: 'The -se forms survive mainly in literature and formal writing.' },
     { q: '“Si tuviese tiempo” means the same as…', options: ['Si tengo tiempo', 'Si tuviera tiempo', 'Si tendré tiempo', 'Si tuve tiempo'], a: 1, why: 'Tuviese and tuviera are the two forms of the same tense.' }
+  ] },
+  { id: 'imp-subj-6', title: 'The unknown, in the past: buscaba algo que tuviera…', body: 'More Subjunctive 3 taught the present version: busco un libro que tenga fotos — the book may not exist, so the relative clause takes the subjunctive. In the past the same idea moves back a step: buscaba un libro que tuviera fotos (I was looking for a book that had photos). The main verb is past — buscaba, quería, necesitaba — and the relative clause takes the imperfect subjunctive. If the thing was known to exist, the past indicative follows: buscaba el libro que tenía fotos — I knew the book existed. The mood still shows whether the thing is known or unknown; only the tense moves back.', examples: [
+    { es: 'Buscaba una casa que tuviera jardín.', en: 'I was looking for a house that had a garden. (It might not exist.)' },
+    { es: 'No había nadie que supiera la respuesta.', en: 'There was nobody who knew the answer.' },
+    { es: 'Quería un trabajo que pagara mejor.', en: 'I wanted a job that paid better.' },
+    { es: 'Buscaba el libro que tenía las fotos.', en: 'I was looking for the book that had the photos. (I knew it existed.)' }
+  ], quiz: [
+    { q: '“Buscaba una casa que tuviera jardín” — why tuviera?', options: ['the house is known', 'the house may not exist, and the main verb is past', 'tener is irregular', 'it is a command'], a: 1, why: 'Unknown antecedent + past main verb = imperfect subjunctive: tuviera.' },
+    { q: 'Fill in: “No había nadie que ___ la respuesta.” (There was nobody who knew the answer.)', options: ['sabe', 'sabía', 'sabrá', 'supiera'], a: 3, why: 'Nadie (nobody) makes the antecedent unknown, and había is past: supiera.' },
+    { q: '“Buscaba el libro que tenía las fotos” uses the indicative because…', options: ['the book is known to exist', 'buscar is irregular', 'the book is in the future', 'tenía is the subjunctive'], a: 0, why: 'El libro (the book) is known to exist, so the relative clause stays indicative: tenía.' }
   ] }
 ];
 
@@ -2563,6 +2573,16 @@ ANF_GRAMMAR_LESSONS['Past Perfect Subjunctive'] = [
     { q: '“Quería que hubieras venido” — the main verb is past, so the subjunctive is…', options: ['present subjunctive', 'past perfect subjunctive', 'present perfect', 'conditional'], a: 1, why: 'A past trigger moves the perfect subjunctive back: hubiera + participle.' },
     { q: 'Fill in: “Quiero que ___ venido.” (I want you to have come.)', options: ['hayas', 'hubieras', 'has', 'habrías'], a: 0, why: 'Quiero is a present trigger, so the present perfect subjunctive fits: hayas venido.' },
     { q: 'Which pair matches? (past trigger goes with past perfect subjunctive)', options: ['Quería que hayas venido.', 'Quería que hubieras venido.', 'Quiero que hubieras venido.', 'Quería que has venido.'], a: 1, why: 'Quería (past) needs hubieras; quiero (present) needs hayas; has venido is indicative, never after querer.' }
+  ] },
+  { id: 'past-perf-subj-6', title: 'Como si + past perfect subjunctive: as if it had happened', body: 'Imperfect Subjunctive 4 taught como si + imperfect subjunctive for an unreal present: habla como si fuera el jefe (he talks as if he were the boss). For an unreal past — as if something had happened — como si takes the past perfect subjunctive: me miró como si nunca hubiera visto el mar (he looked at me as if he had never seen the sea). The hubiera + participle puts the imagined event before now, finished. Same frame, one tense back: como si fuera = as if it were; como si hubiera sido = as if it had been.', examples: [
+    { es: 'Me miró como si nunca hubiera visto el mar.', en: 'He looked at me as if he had never seen the sea.' },
+    { es: 'Hablaba como si lo hubiera sabido todo.', en: 'He talked as if he had known everything.' },
+    { es: 'Entró como si nada hubiera pasado.', en: 'He came in as if nothing had happened.' },
+    { es: 'Se fue como si no hubiera oído nada.', en: 'He left as if he had heard nothing.' }
+  ], quiz: [
+    { q: '“Me miró como si nunca hubiera visto el mar” — the imagined event is…', options: ['in the future', 'a habit', 'finished before now, and unreal', 'happening now'], a: 2, why: 'Hubiera visto puts the imagined seeing in the finished past — and it never happened.' },
+    { q: 'Fill in: “Entró como si nada ___ pasado.” (He came in as if nothing had happened.)', options: ['había', 'ha', 'habría', 'hubiera'], a: 3, why: 'Como si + an unreal past takes the past perfect subjunctive: hubiera pasado.' },
+    { q: 'What is the difference between “como si fuera” and “como si hubiera sido”?', options: ['none', 'fuera is present unreal, hubiera sido is past unreal', 'hubiera sido is the future', 'fuera is plural'], a: 1, why: 'Como si fuera imagines a present that is not true; como si hubiera sido imagines a past that never happened.' }
   ] }
 ];
 
@@ -2616,6 +2636,16 @@ ANF_GRAMMAR_LESSONS['Imperfect Progressive'] = [
     { q: 'What is the gerund of “leer”?', options: ['leyendo', 'leendo', 'leído', 'leyó'], a: 0, why: 'Leer has the irregular gerund leyendo (leído is the participle, leyó the preterite).' },
     { q: 'Fill in: “Estaba ___ en casa.” (I was sleeping at home.)', options: ['durmiendo', 'dormiendo', 'dormido', 'duermo'], a: 0, why: 'Dormir has the irregular gerund durmiendo.' },
     { q: 'Which sentence is correct?', options: ['Estaba pidiendo la cuenta.', 'Estaba pediendo la cuenta.', 'Estaba pedido la cuenta.', 'Estaba pedir la cuenta.'], a: 0, why: 'Pedir has the irregular gerund pidiendo.' }
+  ] },
+  { id: 'imp-progressive-6', title: 'Siempre estaba + gerund: the complaining past', body: 'The imperfect progressive can paint a repeated past habit you are complaining about — the English “was always doing”: siempre estaba quejándose del frío (he was always complaining about the cold). Siempre, todo el día and todo el tiempo turn the progressive into a habit, and the tone is usually annoyed or fond: mi abuela siempre estaba cantando en la cocina (my grandmother was always singing in the kitchen — fond). The action is not one moment in progress; it is a pattern, seen from inside.', examples: [
+    { es: 'Siempre estaba quejándose del frío.', en: 'He was always complaining about the cold.' },
+    { es: 'Mi abuela siempre estaba cantando en la cocina.', en: 'My grandmother was always singing in the kitchen.' },
+    { es: 'Estaba llamándome todo el día.', en: 'He was calling me all day.' },
+    { es: 'De niño, siempre estaba jugando en la calle.', en: 'As a child, I was always playing in the street.' }
+  ], quiz: [
+    { q: '“Siempre estaba quejándose” suggests the complaining was…', options: ['one moment only', 'a repeated habit, probably annoying', 'in the future', 'a single finished act'], a: 1, why: 'Siempre + imperfect progressive paints a repeated past habit — the complaining past.' },
+    { q: 'Fill in: “Mi abuela siempre estaba ___ en la cocina.” (My grandmother was always singing in the kitchen.)', options: ['canta', 'cantó', 'cantar', 'cantando'], a: 3, why: 'Estaba takes the gerund: cantando.' },
+    { q: 'Which sentence complains about a past habit?', options: ['Siempre estaba llegando tarde.', 'Estaba comiendo a las dos.', 'Estuvo comiendo a las dos.', 'Estará llegando tarde.'], a: 0, why: 'Siempre estaba llegando tarde — he was always arriving late.' }
   ] }
 ];
 
@@ -2669,6 +2699,16 @@ ANF_GRAMMAR_LESSONS['Preterite Progressive'] = [
     { q: '“Estuvimos esperando en la puerta cuando llegó el taxi” — the waiting…', options: ['was the background, then the taxi arrived', 'happens every day', 'will happen tomorrow', 'never happened'], a: 0, why: 'Estuvimos esperando holds the scene; llegó el taxi moves it on.' },
     { q: 'Which sentence sets up the next event with estuvo + gerund?', options: ['Estuvo mirando el mapa y no vio el semáforo.', 'Mira el mapa todos los días.', 'Está mirando el mapa ahora.', 'Mirará el mapa mañana.'], a: 0, why: 'Only the first has estuvo + gerund followed by the next event (no vio el semáforo).' },
     { q: 'What is the preterite progressive for “they were talking” (a finished stretch)?', options: ['Estaban hablando', 'Estuvieron hablando', 'Están hablando', 'Estarán hablando'], a: 1, why: 'A finished stretch takes the preterite: estuvieron hablando.' }
+  ] },
+  { id: 'pret-progressive-6', title: 'Effort: estuvo intentándolo toda la tarde', body: 'The preterite progressive can stress the effort, not just the time: estuvo intentándolo toda la tarde (he spent all afternoon trying it). The trying is finished, and it may even have failed — estuve estudiando para el examen, pero no lo aprobé (I studied for the exam, but I did not pass it). Use estuvo + gerund with intentar, tratar de and buscar when the point is the work that went in, not the result.', examples: [
+    { es: 'Estuvo intentando abrir la puerta toda la tarde.', en: 'He spent all afternoon trying to open the door.' },
+    { es: 'Estuvo tratando de llamarte, pero no contestabas.', en: 'He kept trying to call you, but you did not answer.' },
+    { es: 'Estuvo buscándote por todo el pueblo.', en: 'He spent the day looking for you all over town.' },
+    { es: 'Estuve estudiando para el examen, pero no lo aprobé.', en: 'I studied for the exam, but I did not pass it.' }
+  ], quiz: [
+    { q: '“Estuvo intentando abrir la puerta toda la tarde” stresses…', options: ['the future', 'the effort that went in', 'the result', 'a habit'], a: 1, why: 'The preterite progressive stresses the process — the trying, all afternoon.' },
+    { q: 'Fill in: “Estuvo ___ de llamarte.” (He kept trying to call you.)', options: ['trata', 'trató', 'tratar', 'tratando'], a: 3, why: 'Estuvo takes the gerund: tratando.' },
+    { q: '“Estuve estudiando, pero no lo aprobé” — the studying…', options: ['will happen', 'happened, but the exam still failed', 'never happened', 'happens every day'], a: 1, why: 'The progressive marks the effort as real; the result (no lo aprobé) can still be a failure.' }
   ] }
 ];
 
@@ -2722,6 +2762,16 @@ ANF_GRAMMAR_LESSONS['Future Progressive'] = [
     { q: '“Mañana a las ocho estaré saliendo de casa” means…', options: ['at eight tomorrow I will be leaving home', 'I leave home at eight every day', 'I left home at eight', 'I am leaving home now'], a: 0, why: 'Estaré saliendo is the future progressive at a set time.' },
     { q: 'Fill in: “A las diez ___ trabajando en la oficina.” (I will be working.)', options: ['estaré', 'estaba', 'estuve', 'estoy'], a: 0, why: 'The future moment needs estaré + gerund.' },
     { q: 'Which sentence uses the future progressive at a fixed time?', options: ['Trabajo mañana.', 'A las diez estaré trabajando.', 'Trabajaba a las diez.', 'Trabajé a las diez.'], a: 1, why: 'Only “a las diez estaré trabajando” is the future progressive at a fixed time.' }
+  ] },
+  { id: 'fut-progressive-6', title: 'Voy a estar + gerund: the everyday future progressive', body: 'In everyday speech the future progressive is usually built with ir a, not with estará: mañana a estas horas voy a estar durmiendo (tomorrow at this time I am going to be sleeping). Voy a estar + gerund is the same tense as estaré + gerund, only friendlier and more common in conversation: ¿vas a estar trabajando mañana? (are you going to be working tomorrow?). Use estará + gerund for timetables and formal plans; use voy a estar + gerund when you are just talking.', examples: [
+    { es: 'Mañana a estas horas voy a estar durmiendo.', en: 'Tomorrow at this time I am going to be sleeping.' },
+    { es: '¿Vas a estar trabajando mañana por la tarde?', en: 'Are you going to be working tomorrow afternoon?' },
+    { es: 'La semana que viene vamos a estar viajando por México.', en: 'Next week we are going to be travelling around Mexico.' },
+    { es: 'A las ocho voy a estar saliendo de casa.', en: 'At eight I am going to be leaving home.' }
+  ], quiz: [
+    { q: '“Voy a estar durmiendo” is…', options: ['the conditional', 'the present progressive', 'the future progressive, built with ir a', 'the past progressive'], a: 2, why: 'Ir a + estar + gerund is the everyday future progressive.' },
+    { q: 'Fill in: “¿Vas a estar ___ mañana?” (Are you going to be working tomorrow?)', options: ['trabajando', 'trabajas', 'trabajado', 'trabajar'], a: 0, why: 'Estar takes the gerund: trabajando.' },
+    { q: 'Which is the friendlier, everyday form?', options: ['Estaré durmiendo.', 'Estaba durmiendo.', 'Estuve durmiendo.', 'Voy a estar durmiendo.'], a: 3, why: 'Voy a estar + gerund is the conversational future progressive; estaré is more formal.' }
   ] }
 ];
 
@@ -2775,6 +2825,16 @@ ANF_GRAMMAR_LESSONS['Conditional Progressive'] = [
     { q: '“Me dijo que estaría estudiando toda la tarde” means…', options: ['he told me he would be studying all afternoon', 'he told me he is studying now', 'he told me he studied yesterday', 'he tells me to study'], a: 0, why: 'Dijo (past) backshifts the future progressive to estaría estudiando.' },
     { q: '“Estaré trabajando” in reported speech (he said…) becomes…', options: ['estaría trabajando', 'estaba trabajando', 'estoy trabajando', 'estaré trabajando'], a: 0, why: 'The future progressive backshifts to the conditional progressive after a past reporting verb.' },
     { q: 'Which sentence reports a future plan from the past?', options: ['Me dijo que estaría viajando en julio.', 'Me dice que estará viajando en julio.', 'Me dijo que está viajando en julio.', 'Me dice que estaba viajando en julio.'], a: 0, why: 'Only “me dijo que estaría viajando” has a past reporting verb with the backshifted conditional progressive.' }
+  ] },
+  { id: 'cond-progressive-6', title: 'Mixed conditionals: si hubiera…, estaría… ahora', body: 'Past Perfect Subjunctive 2 taught si hubiera… habría… — both halves in the past: si hubiera tenido dinero, habría viajado (if I had had money, I would have travelled). But the result can still be going on now: si hubiera tenido dinero, estaría viajando ahora (if I had had money, I would be travelling now). The condition stays in the past perfect subjunctive (hubiera tenido); the result switches to the conditional progressive (estaría viajando), with ahora, en este momento or todavía marking the present.', examples: [
+    { es: 'Si hubiera estudiado medicina, estaría trabajando en un hospital ahora.', en: 'If I had studied medicine, I would be working in a hospital now.' },
+    { es: 'Si hubiera ahorrado, estaría viviendo en mi propia casa.', en: 'If I had saved, I would be living in my own house.' },
+    { es: 'Si no hubiera llovido, estaríamos jugando al fútbol.', en: 'If it had not rained, we would be playing football (now).' },
+    { es: 'Si hubiera empezado antes, estaría terminando ahora.', en: 'If I had started earlier, I would be finishing now.' }
+  ], quiz: [
+    { q: '“Si hubiera estudiado medicina, estaría trabajando en un hospital ahora” — the working is…', options: ['in the future', 'going on now, as the result of a past that never happened', 'finished in the past', 'a habit'], a: 1, why: 'Ahora marks the present: the result is still in progress now.' },
+    { q: 'Fill in: “Si hubiera ahorrado, ___ viviendo en mi propia casa.” (If I had saved, I would be living in my own house.)', options: ['estaría', 'estaba', 'estaré', 'estuve'], a: 0, why: 'The mixed conditional pairs hubiera ahorrado with the conditional progressive: estaría viviendo.' },
+    { q: 'What marks the result as present in a mixed conditional?', options: ['the preterite', 'estaría + gerund with ahora / en este momento', 'habría + participle', 'the imperative'], a: 1, why: 'Estaría + gerund with ahora shows the result is still under way now.' }
   ] }
 ];
 
@@ -2828,6 +2888,16 @@ ANF_GRAMMAR_LESSONS['Mexican'] = [
     { q: 'What is a “torta” in Mexico?', options: ['a cake', 'a sandwich on a roll', 'a soup', 'a salad'], a: 1, why: 'In Mexico a torta is a sandwich; in Spain torta means cake.' },
     { q: 'Fill in: “Quiero unos tacos ___ pastor.”', options: ['al', 'de la', 'con la', 'en el'], a: 0, why: 'The dish is tacos al pastor — a fixed phrase.' },
     { q: 'Which is a Mexican food word?', options: ['quesadilla', 'ordenador', 'zumo', 'piso'], a: 0, why: 'Quesadilla is Mexican food; ordenador, zumo and piso are Spain words (see the Spain topic).' }
+  ] },
+  { id: 'mexican-6', title: 'Money words: lana, varo, feria', body: 'In Mexico, money has nicknames. La lana (literally wool) means cash: no traigo lana means I have no money on me. El varo (from baro) is the same idea: ¿cuánto varo traes? (how much money do you have?). La feria is small money or change — ¿tienes feria? means do you have change? — and it also means a fair, so listen for the context. These words are casual, between friends; in a bank or a shop, use dinero.', examples: [
+    { es: 'No traigo lana, ¿me prestas cien pesos?', en: 'I have no cash on me, can you lend me a hundred pesos?' },
+    { es: '¿Cuánto varo traes para la fiesta?', en: 'How much money are you bringing for the party?' },
+    { es: '¿Tienes feria? Te pago con un billete de quinientos.', en: 'Do you have change? I am paying with a five-hundred-peso note.' },
+    { es: 'Ese coche cuesta mucha lana.', en: 'That car costs a lot of money.' }
+  ], quiz: [
+    { q: '“No traigo lana” means…', options: ['I have no wool', 'I have no money on me', 'I am not bringing a sweater', 'I have no time'], a: 1, why: 'Lana is Mexican slang for money, cash.' },
+    { q: 'Fill in: “¿Tienes ___?” (Do you have change?)', options: ['lana', 'varo', 'feria', 'fiesta'], a: 2, why: 'Feria is small money, change.' },
+    { q: 'Where should you use “lana” and “varo”?', options: ['in a bank, with the manager', 'between friends, casually', 'in a formal letter', 'never, they are rude'], a: 1, why: 'They are casual slang — fine with friends, not in formal settings.' }
   ] }
 ];
 
@@ -2881,6 +2951,16 @@ ANF_GRAMMAR_LESSONS['Spain'] = [
     { q: 'In Spain, “Cojo el autobús” means…', options: ['I buy the bus', 'I catch the bus', 'I drive the bus', 'I miss the bus'], a: 1, why: 'Coger means to catch or take in Spain: cojo el autobús — I catch the bus.' },
     { q: 'Fill in: “¿___ el tren o el autobús?” (Do you take the train or the bus?)', options: ['Coger', 'Cogido', 'Coges', 'Cogiendo'], a: 2, why: 'Coger is regular: coges is the tú form.' },
     { q: 'Which sentence uses coger with the metro?', options: ['Tomamos el metro en Sol.', 'Cogemos el metro en Sol.', 'Miramos el metro en Sol.', 'Compramos el metro en Sol.'], a: 1, why: 'Only “cogemos el metro” uses coger; tomar, mirar and comprar are different verbs.' }
+  ] },
+  { id: 'spain-6', title: 'Meal times and the sobremesa', body: 'Spain eats late. Lunch — la comida — is the big meal, usually between two and three in the afternoon; dinner — la cena — is lighter and comes between nine and ten at night. Breakfast is small, often just coffee and toast, and many people stop for la merienda, a snack, in the late afternoon. And then there is la sobremesa: the time spent sitting at the table talking after the meal is finished, sometimes for an hour. The meal ends; the conversation does not.', examples: [
+    { es: 'En España, la comida es a las dos y la cena a las diez.', en: 'In Spain, lunch is at two and dinner is at ten.' },
+    { es: 'La sobremesa puede durar una hora.', en: 'The time at the table after the meal can last an hour.' },
+    { es: 'Desayuno café con tostada y a media mañana tomo algo más.', en: 'I have coffee with toast for breakfast and in the mid-morning I have something else.' },
+    { es: 'Después de comer, nos quedamos en la sobremesa hablando.', en: 'After eating, we stay at the table talking.' }
+  ], quiz: [
+    { q: 'When is lunch (la comida) in Spain?', options: ['at noon', 'between two and three in the afternoon', 'at six in the evening', 'at ten at night'], a: 1, why: 'La comida is the big meal, usually between two and three.' },
+    { q: 'What is “la sobremesa”?', options: ['dessert', 'the tablecloth', 'the time talking at the table after the meal', 'a second lunch'], a: 2, why: 'Sobremesa is the lingering conversation at the table after eating.' },
+    { q: '“La cena es a las diez” means dinner is…', options: ['at ten in the morning', 'at ten at night', 'at noon', 'at two'], a: 1, why: 'La cena comes late in Spain, between nine and ten at night.' }
   ] }
 ];
 
