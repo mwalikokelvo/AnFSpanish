@@ -7378,6 +7378,354 @@
         "text": "Al final de la visita, Marta sale de la fábrica y vuelve a casa con su familia.",
         "file": "stories/chocolate-13.mp3"
       }
+    ],
+    "mountain": [
+      {
+        "text": "El sábado por la mañana, Carlos sube una montaña con su amigo Pablo.",
+        "file": "stories/mountain-01.mp3"
+      },
+      {
+        "text": "Los dos llevan mochilas con agua y comida.",
+        "file": "stories/mountain-02.mp3"
+      },
+      {
+        "text": "«Mira el camino», dice Pablo.",
+        "file": "stories/mountain-03.mp3"
+      },
+      {
+        "text": "«Es largo, pero vale la pena».",
+        "file": "stories/mountain-04.mp3"
+      },
+      {
+        "text": "Carlos mira el sendero y ve las rocas altas.",
+        "file": "stories/mountain-05.mp3"
+      },
+      {
+        "text": "«El aire es puro aquí», dice Carlos.",
+        "file": "stories/mountain-06.mp3"
+      },
+      {
+        "text": "Los dos caminan despacio y hablan del paisaje.",
+        "file": "stories/mountain-07.mp3"
+      },
+      {
+        "text": "Pablo señala un águila en el cielo.",
+        "file": "stories/mountain-08.mp3"
+      },
+      {
+        "text": "«Esa ave vive en la montaña», explica Pablo.",
+        "file": "stories/mountain-09.mp3"
+      },
+      {
+        "text": "Carlos toma una foto del valle y sonríe.",
+        "file": "stories/mountain-10.mp3"
+      },
+      {
+        "text": "Al final del día, los dos bajan la montaña y vuelven a casa muy cansados y contentos.",
+        "file": "stories/mountain-11.mp3"
+      }
+    ],
+    "waterfall": [
+      {
+        "text": "El domingo, Ana visita una cascada con su familia.",
+        "file": "stories/waterfall-01.mp3"
+      },
+      {
+        "text": "El camino baja entre los árboles y llega al río.",
+        "file": "stories/waterfall-02.mp3"
+      },
+      {
+        "text": "«Escucha el agua», dice su padre.",
+        "file": "stories/waterfall-03.mp3"
+      },
+      {
+        "text": "«La cascada está cerca».",
+        "file": "stories/waterfall-04.mp3"
+      },
+      {
+        "text": "Ana corre al río y ve el agua blanca.",
+        "file": "stories/waterfall-05.mp3"
+      },
+      {
+        "text": "«El agua cae desde arriba», dice su madre.",
+        "file": "stories/waterfall-06.mp3"
+      },
+      {
+        "text": "Ana se sienta en una roca y mira la cascada.",
+        "file": "stories/waterfall-07.mp3"
+      },
+      {
+        "text": "Su hermano toma fotos y grita de alegría.",
+        "file": "stories/waterfall-08.mp3"
+      },
+      {
+        "text": "«Qué bonita es la cascada», dice Ana.",
+        "file": "stories/waterfall-09.mp3"
+      },
+      {
+        "text": "Al final, la familia come bocadillos junto al río y vuelve a casa.",
+        "file": "stories/waterfall-10.mp3"
+      }
+    ],
+    "desert": [
+      {
+        "text": "El lunes, Diego viaja al desierto con su tío.",
+        "file": "stories/desert-01.mp3"
+      },
+      {
+        "text": "El sol brilla y el calor es fuerte.",
+        "file": "stories/desert-02.mp3"
+      },
+      {
+        "text": "«Bebe agua», dice su tío.",
+        "file": "stories/desert-03.mp3"
+      },
+      {
+        "text": "«En el desierto, el agua es vida».",
+        "file": "stories/desert-04.mp3"
+      },
+      {
+        "text": "Diego mira las dunas y ve un cactus grande.",
+        "file": "stories/desert-05.mp3"
+      },
+      {
+        "text": "«El cactus guarda agua», explica su tío.",
+        "file": "stories/desert-06.mp3"
+      },
+      {
+        "text": "Los dos caminan por la arena y hablan poco.",
+        "file": "stories/desert-07.mp3"
+      },
+      {
+        "text": "De repente, Diego ve huellas en la arena.",
+        "file": "stories/desert-08.mp3"
+      },
+      {
+        "text": "«Son huellas de un zorro», dice su tío.",
+        "file": "stories/desert-09.mp3"
+      },
+      {
+        "text": "Al atardecer, el cielo se pone rojo y Diego toma una foto.",
+        "file": "stories/desert-10.mp3"
+      }
+    ],
+    "island": [
+      {
+        "text": "El martes, Lucía llega a una isla en barco.",
+        "file": "stories/island-01.mp3"
+      },
+      {
+        "text": "El mar es azul y la playa es blanca.",
+        "file": "stories/island-02.mp3"
+      },
+      {
+        "text": "«Vamos a nadar», dice su amiga Marta.",
+        "file": "stories/island-03.mp3"
+      },
+      {
+        "text": "«El agua está caliente».",
+        "file": "stories/island-04.mp3"
+      },
+      {
+        "text": "Lucía nada en el mar y ve peces de colores.",
+        "file": "stories/island-05.mp3"
+      },
+      {
+        "text": "«Mira los peces», dice Lucía.",
+        "file": "stories/island-06.mp3"
+      },
+      {
+        "text": "Marta toma una foto y ríe.",
+        "file": "stories/island-07.mp3"
+      },
+      {
+        "text": "Después, las dos comen pescado en un restaurante pequeño.",
+        "file": "stories/island-08.mp3"
+      },
+      {
+        "text": "«El pescado aquí es fresco», dice el camarero.",
+        "file": "stories/island-09.mp3"
+      },
+      {
+        "text": "Lucía compra una postal y escribe a su madre.",
+        "file": "stories/island-10.mp3"
+      },
+      {
+        "text": "Al final del día, las dos miran la puesta de sol.",
+        "file": "stories/island-11.mp3"
+      }
+    ],
+    "village": [
+      {
+        "text": "El miércoles, Sara visita un pueblo pequeño con su abuela.",
+        "file": "stories/village-01.mp3"
+      },
+      {
+        "text": "Las calles son tranquilas y las casas son viejas.",
+        "file": "stories/village-02.mp3"
+      },
+      {
+        "text": "«Este es mi pueblo», dice la abuela.",
+        "file": "stories/village-03.mp3"
+      },
+      {
+        "text": "«Aquí nací yo».",
+        "file": "stories/village-04.mp3"
+      },
+      {
+        "text": "Sara mira la iglesia y el mercado.",
+        "file": "stories/village-05.mp3"
+      },
+      {
+        "text": "«El mercado abre los sábados», dice la abuela.",
+        "file": "stories/village-06.mp3"
+      },
+      {
+        "text": "Sara compra pan y queso en el mercado.",
+        "file": "stories/village-07.mp3"
+      },
+      {
+        "text": "«El pan aquí es muy bueno», dice el panadero.",
+        "file": "stories/village-08.mp3"
+      },
+      {
+        "text": "Después, las dos pasean por la plaza, hablan con los vecinos y saludan a todos.",
+        "file": "stories/village-09.mp3"
+      },
+      {
+        "text": "«Todos me conocen», dice la abuela.",
+        "file": "stories/village-10.mp3"
+      },
+      {
+        "text": "Al final, Sara y su abuela cenan en casa.",
+        "file": "stories/village-11.mp3"
+      }
+    ],
+    "palace": [
+      {
+        "text": "El jueves, Pedro visita un palacio antiguo con su clase.",
+        "file": "stories/palace-01.mp3"
+      },
+      {
+        "text": "La guía abre la puerta grande y saluda al grupo.",
+        "file": "stories/palace-02.mp3"
+      },
+      {
+        "text": "«Bienvenidos al palacio», dice la guía.",
+        "file": "stories/palace-03.mp3"
+      },
+      {
+        "text": "«Este palacio tiene cien años».",
+        "file": "stories/palace-04.mp3"
+      },
+      {
+        "text": "Pedro mira los cuadros y las alfombras rojas.",
+        "file": "stories/palace-05.mp3"
+      },
+      {
+        "text": "«Los reyes vivían aquí», explica la guía.",
+        "file": "stories/palace-06.mp3"
+      },
+      {
+        "text": "Los estudiantes suben la escalera y entran en el salón grande.",
+        "file": "stories/palace-07.mp3"
+      },
+      {
+        "text": "«Aquí bailaban los reyes», dice la guía.",
+        "file": "stories/palace-08.mp3"
+      },
+      {
+        "text": "Pedro toma fotos y escribe en su cuaderno.",
+        "file": "stories/palace-09.mp3"
+      },
+      {
+        "text": "Al final, la clase sale al jardín y ve la fuente.",
+        "file": "stories/palace-10.mp3"
+      }
+    ],
+    "bridge": [
+      {
+        "text": "El viernes, Marta cruza un puente viejo con su hermano.",
+        "file": "stories/bridge-01.mp3"
+      },
+      {
+        "text": "El río pasa debajo y el agua suena fuerte.",
+        "file": "stories/bridge-02.mp3"
+      },
+      {
+        "text": "«No mires abajo», dice su hermano.",
+        "file": "stories/bridge-03.mp3"
+      },
+      {
+        "text": "«Mira al frente».",
+        "file": "stories/bridge-04.mp3"
+      },
+      {
+        "text": "Marta respira hondo y sigue adelante.",
+        "file": "stories/bridge-05.mp3"
+      },
+      {
+        "text": "«El puente es seguro», dice su hermano.",
+        "file": "stories/bridge-06.mp3"
+      },
+      {
+        "text": "Los dos caminan hasta el centro del puente.",
+        "file": "stories/bridge-07.mp3"
+      },
+      {
+        "text": "Marta observa el río y ve un barco pequeño.",
+        "file": "stories/bridge-08.mp3"
+      },
+      {
+        "text": "«El barco lleva fruta», dice su hermano.",
+        "file": "stories/bridge-09.mp3"
+      },
+      {
+        "text": "Al otro lado, los dos bajan al pueblo y compran helado.",
+        "file": "stories/bridge-10.mp3"
+      }
+    ],
+    "laboratory": [
+      {
+        "text": "El sábado, Elena trabaja en un laboratorio con su profesora.",
+        "file": "stories/laboratory-01.mp3"
+      },
+      {
+        "text": "Las dos llevan batas blancas y gafas.",
+        "file": "stories/laboratory-02.mp3"
+      },
+      {
+        "text": "«Primero, miramos el microscopio», dice la profesora.",
+        "file": "stories/laboratory-03.mp3"
+      },
+      {
+        "text": "«Las células son muy pequeñas».",
+        "file": "stories/laboratory-04.mp3"
+      },
+      {
+        "text": "Elena mira por el microscopio y ve las células.",
+        "file": "stories/laboratory-05.mp3"
+      },
+      {
+        "text": "«Ahora mezclamos los líquidos», dice la profesora.",
+        "file": "stories/laboratory-06.mp3"
+      },
+      {
+        "text": "Elena mezcla dos líquidos y el color cambia.",
+        "file": "stories/laboratory-07.mp3"
+      },
+      {
+        "text": "«El líquido se pone azul», dice Elena.",
+        "file": "stories/laboratory-08.mp3"
+      },
+      {
+        "text": "La profesora escribe los resultados y sonríe.",
+        "file": "stories/laboratory-09.mp3"
+      },
+      {
+        "text": "Al final, Elena lava los tubos y guarda todo.",
+        "file": "stories/laboratory-10.mp3"
+      }
     ]
   },
   "words": {
