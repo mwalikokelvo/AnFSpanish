@@ -375,7 +375,7 @@ ANF_GRAMMAR_LESSONS['Comparatives and Superlatives'] = [
     { es: 'Hoy duermo menos que ayer.', en: 'Today I sleep less than yesterday.' },
     { es: 'Pedro corre más rápido que Luis.', en: 'Pedro runs faster than Luis.' }
   ], quiz: [
-    { q: '“Ella canta mejor que yo” means…', options: ['She sings better than I do.', 'She sings worse than I do.', 'She sang better than I did.', 'She sings as well as I do.'], a: 0, why: 'Mejor is the comparative of bien: better. Peor would be worse, and tanto como would be as well as.' },
+    { q: '“Ella canta mejor que yo” means…', options: ['She sings better than I do.', 'She sings worse than I do.', 'She sang better than I did.', 'She sings as well as I do.'], a: 0, why: 'Mejor is the comparative of bien: better. Peor would be worse, and tan bien como would be as well as.' },
     { q: 'Fill in: “Habla ___ despacio, por favor.” (Speak more slowly, please.)', options: ['más', 'mejor', 'muy', 'menos'], a: 0, why: 'Más despacio is more slowly. Mejor means better, muy means very, and menos means less — the opposite.' },
     { q: 'Which sentence is correct?', options: ['Ella canta más buena que yo.', 'Ella canta mejor que yo.', 'Ella canta más bien que yo.', 'Ella canta buena que yo.'], a: 1, why: 'After a verb, better is mejor — más buena mixes the adjective bueno with a verb, and más bien is not the comparative of bien.' }
   ] }
@@ -1243,7 +1243,7 @@ ANF_GRAMMAR_LESSONS['Reciprocal Pronouns'] = [
     { q: 'Fill in: “Nos ayudamos los unos ___ los otros” (to each other).', options: ['a', 'de', 'en', 'con'], a: 0, why: 'Los unos a los otros: each other.' },
     { q: 'When do you add “el uno al otro”?', options: ['to make the reciprocal meaning clear', 'to make it reflexive', 'to make it plural', 'to make it past'], a: 0, why: 'It removes the doubt between reflexive and reciprocal.' }
   ] },
-  { id: 'reciprocal-6', title: 'Mírense: reciprocals in commands and infinitives', body: 'Reciprocal pronouns follow the same placement rules as reflexive ones: before a conjugated verb (se miran, nos queremos) or attached to an infinitive or a gerund (nos abrazamos, están mirándose). With affirmative commands the pronoun attaches to the end: ¡Mírense! (Look at each other!), ¡Abrazaos! (Hug each other! — vosotros). With negative commands it goes before the verb: No se miren (Do not look at each other). The meaning stays reciprocal — two people doing it to each other — wherever the pronoun sits.', examples: [
+  { id: 'reciprocal-6', title: 'Mírense: reciprocals in commands and infinitives', body: 'Reciprocal pronouns follow the same placement rules as reflexive ones: before a conjugated verb (se miran, nos queremos) or attached to an infinitive or a gerund (quieren verse, están mirándose). With affirmative commands the pronoun attaches to the end: ¡Mírense! (Look at each other!), ¡Abrazaos! (Hug each other! — vosotros). With negative commands it goes before the verb: No se miren (Do not look at each other). The meaning stays reciprocal — two people doing it to each other — wherever the pronoun sits.', examples: [
     { es: 'Nos abrazamos al final.', en: 'We hug each other at the end.' },
     { es: '¡Mírense!', en: 'Look at each other!' },
     { es: 'No se miren así.', en: 'Do not look at each other like that.' },
