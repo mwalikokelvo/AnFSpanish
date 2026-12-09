@@ -2036,7 +2036,7 @@
       { n: 'Adverbs', lessons: 6, intro: 'Words that say how, when or where: muy, bien, mal, hoy, ayer, siempre, nunca. Many adverbs are made from adjectives by adding -mente: rápido → rápidamente.' },
       { n: 'False Cognates', lessons: 6, intro: 'Embarazada does not mean embarrassed — it means pregnant. Éxito is success, not exit. The look-alikes that trip up English speakers, and how to remember them.' },
       { n: 'Verbal Periphrasis', lessons: 6, intro: 'Two-verb phrases: ir a + infinitive for the near future (voy a comer), acabar de + infinitive for “just did” (acabo de comer), and seguir + gerund for “keep doing” (sigo estudiando).' },
-      { n: 'Hay and Haber', lessons: 1, intro: 'Hay means there is and there are — one form for both. Había is the past, habrá the future, haya the subjunctive; haber is also the helper verb of every perfect tense.' }
+      { n: 'Hay and Haber', lessons: 2, intro: 'Hay means there is and there are — one form for both. Había is the past, habrá the future, haya the subjunctive; haber is also the helper verb of every perfect tense.' }
     ]},
     { group: 'Intermediate', topics: [
       { n: 'Gender: Nouns and Pronouns', lessons: 6, intro: 'Beyond -o and -a: nouns ending in -dad, -tad, -ción and -sión are usually feminine; -ma nouns like el problema are masculine. Pronouns have to match too: este libro, esta casa.' },
@@ -2064,10 +2064,10 @@
       { n: 'Tricky Verbs', lessons: 6, intro: 'Llevar vs. traer, pedir vs. preguntar, quedar vs. quedarse, echar — the verbs whose English twin is not what you think.' },
       { n: 'Time Expressions with Hacer', lessons: 6, intro: 'Hace + time: Hace dos años que vivo aquí (I’ve lived here for two years). Hace sol, hace frío — weather runs on hacer too.' },
       { n: 'Speak Real Spanish', lessons: 8, intro: 'Talk the way people actually talk: ten phrases that build whole stories, the shortcuts that make pronunciation click, and a one-hour daily routine. No jargon — just the pieces that get you speaking fast.' },
-      { n: 'Se for Accidents', lessons: 1, intro: 'Se me cayó el vaso — the glass fell, and nobody is to blame. Se + me/te/le/nos/os/les + the verb, agreeing with the thing: the accidents that happen to you.' },
-      { n: 'Verbs of Becoming', lessons: 1, intro: 'Ponerse, hacerse, volverse, quedarse — four verbs for becoming, and each picks a different kind of change: sudden, earned, deep, or final.' },
-      { n: 'Adjective Position', lessons: 1, intro: 'Most adjectives go after the noun, but a few change meaning when they move in front: un gran hombre is a great man, un hombre grande is a big man.' },
-      { n: 'Diminutives and Augmentatives', lessons: 1, intro: '-ito makes things small or dear (casita, abuelita, cafecito); -ón and -ote make them big (grandón, grandote). The ending is often about feeling, not size.' }
+      { n: 'Se for Accidents', lessons: 2, intro: 'Se me cayó el vaso — the glass fell, and nobody is to blame. Se + me/te/le/nos/os/les + the verb, agreeing with the thing: the accidents that happen to you.' },
+      { n: 'Verbs of Becoming', lessons: 2, intro: 'Ponerse, hacerse, volverse, quedarse — four verbs for becoming, and each picks a different kind of change: sudden, earned, deep, or final.' },
+      { n: 'Adjective Position', lessons: 2, intro: 'Most adjectives go after the noun, but a few change meaning when they move in front: un gran hombre is a great man, un hombre grande is a big man.' },
+      { n: 'Diminutives and Augmentatives', lessons: 2, intro: '-ito makes things small or dear (casita, abuelita, cafecito); -ón and -ote make them big (grandón, grandote). The ending is often about feeling, not size.' }
     ]},
     { group: 'Advanced', topics: [
       { n: 'Past Perfect', lessons: 6, intro: 'Había + past participle: what had happened before something else. Ya había comido cuando llegaste.' },
@@ -2089,9 +2089,9 @@
       { n: 'Preterite Progressive', lessons: 6, intro: 'Estuvo + gerund: what was happening, finished. Estuvo hablando una hora.' },
       { n: 'Future Progressive', lessons: 6, intro: 'Estará + gerund: what will be happening. A esta hora mañana estaré volando.' },
       { n: 'Conditional Progressive', lessons: 6, intro: 'Estaría + gerund: what would be happening. Estaría durmiendo si no fuera por el ruido.' },
-      { n: 'Si Clauses', lessons: 1, intro: 'Si + present for real conditions (Si llueve, nos quedamos), si + imperfect subjunctive + conditional for the hypothetical (Si tuviera dinero, viajaría), si + pluperfect subjunctive + conditional perfect for the past that never happened.' },
-      { n: 'Reported Speech', lessons: 1, intro: 'Dice que viene — reporting what people say. Present reporting keeps the tense; past reporting shifts it back: dijo que estaba, dijo que había comido, dijo que vendría.' },
-      { n: 'Starting Verbs', lessons: 1, intro: 'Empezar a just starts; echarse a, romper a and ponerse a burst or settle in: Se echó a llorar (He burst into tears), Me pongo a estudiar (I get down to studying).' }
+      { n: 'Si Clauses', lessons: 2, intro: 'Si + present for real conditions (Si llueve, nos quedamos), si + imperfect subjunctive + conditional for the hypothetical (Si tuviera dinero, viajaría), si + pluperfect subjunctive + conditional perfect for the past that never happened.' },
+      { n: 'Reported Speech', lessons: 2, intro: 'Dice que viene — reporting what people say. Present reporting keeps the tense; past reporting shifts it back: dijo que estaba, dijo que había comido, dijo que vendría.' },
+      { n: 'Starting Verbs', lessons: 2, intro: 'Empezar a just starts; echarse a, romper a and ponerse a burst or settle in: Se echó a llorar (He burst into tears), Me pongo a estudiar (I get down to studying).' }
     ]},
     { group: 'Regional Spanish', topics: [
       { n: 'Mexican', lessons: 6, intro: 'Órale, güey, ¿qué onda? Common words and sounds of Mexico — including the clear “s” and the friendly diminutives.' },

@@ -3269,6 +3269,16 @@ ANF_GRAMMAR_LESSONS['Hay and Haber'] = [
     { q: 'Choose the correct sentence:', options: ['Hay el libro en la mesa.', 'Hay un libro en la mesa.', 'Hay los libros en la mesa.', 'Hay la mesa en el libro.'], a: 1, why: 'Hay takes an indefinite article or a number — un libro, dos libros — never el or la.' },
     { q: '"Hay dos libros en la mesa." — why is hay the same as for one book?', options: ['Because hay never changes for number.', 'Because libros is masculine.', 'Because mesa is singular.', 'Because hay is always plural.'], a: 0, why: 'Hay is invariable: one form for there is and there are.' },
     { q: 'Complete it: "Ayer ___ mucha gente en la plaza."', options: ['hay', 'había', 'habrá', 'haya'], a: 1, why: 'Ayer needs the past: había, the imperfect of hay.' }
+  ] },
+  { id: 'hay-haber-2', title: 'Haber in perfect tenses and hay que', body: 'Haber is the helper verb of every perfect tense: he, has, ha, hemos, habéis, han + past participle for the present perfect (He comido mucho hoy), había + participle for the pluperfect (Había salido antes de que llegaras), habré + participle for the future perfect (Habré terminado mañana), habría + participle for the conditional perfect (Habría venido si hubiera podido), and haya + participle for the present perfect subjunctive (Espero que hayas dormido bien). The participle never changes for gender or number after haber: *He comidas is wrong; say He comido. Then there is hay que + infinitive, the impersonal way to say something must be done: Hay que estudiar todos los días (One must study every day). Unlike tengo que, hay que names nobody: Hay que salir ya means we (anyone) have to leave now. Two fixed phrases use the same hay: Había una vez… opens fairy tales (Once upon a time…), and No hay de qué is a polite reply to gracias.', examples: [
+    { es: 'He comido mucho hoy.', en: 'I have eaten a lot today.' },
+    { es: 'Había salido antes de que llegaras.', en: 'He had left before you arrived.' },
+    { es: 'Hay que estudiar todos los días.', en: 'You have to study every day.' },
+    { es: 'Había una vez un rey muy sabio.', en: 'Once upon a time there was a very wise king.' }
+  ], quiz: [
+    { q: '"Hay que estudiar" means…', options: ['One must study (somebody has to study).', 'There is a book.', 'I studied yesterday.', 'There will be a test.'], a: 0, why: 'Hay que + infinitive is impersonal obligation: it must be done, by whoever.' },
+    { q: 'Which is the pluperfect — "had eaten"?', options: ['He comido.', 'Había comido.', 'Habré comido.', 'Haya comido.'], a: 1, why: 'Había + participle is the pluperfect: había comido, I had eaten.' },
+    { q: '"Había una vez…" opens…', options: ['a shopping list', 'a weather report', 'a question', 'a fairy tale'], a: 3, why: 'Había una vez is the Spanish "Once upon a time" — the classic fairy-tale opening.' }
   ] }
 ];
 
@@ -3282,6 +3292,16 @@ ANF_GRAMMAR_LESSONS['Se for Accidents'] = [
     { q: '"Se me olvidaron las llaves." — why olvidaron (plural)?', options: ['Because the keys are plural, and they are the subject.', 'Because me is plural.', 'Because olvidar is always plural.', 'Because the sentence is in the past.'], a: 0, why: 'The verb agrees with the thing: las llaves is plural, so olvidaron.' },
     { q: 'Choose the correct sentence for "I forgot the book":', options: ['Se me olvidaron el libro.', 'Olvidé me el libro.', 'Se me olvidó el libro.', 'Me se olvidó el libro.'], a: 2, why: 'Se me olvidó el libro — the book is singular, so olvidó, and se comes before me.' },
     { q: '"Se nos acabó el pan." — who ran out of bread?', options: ['We did.', 'They did.', 'He did.', 'Nobody — the bread finished itself.'], a: 0, why: 'Nos is the indirect object: the bread ran out on us — we ran out of bread.' }
+  ] },
+  { id: 'se-accidents-2', title: 'More accidents: perder, quemar, pasar — and se me hace tarde', body: 'The same se pattern covers many more mishaps. Se me perdió el paraguas (I lost my umbrella — literally, it got lost on me), Se te quemó el pan (You burnt the bread), Se me mojó el móvil (My phone got wet), Se nos ensució el coche (Our car got dirty). The verb still agrees with the thing: Se te quemaron las tostadas (the toast is plural, so quemaron). Two handy phrases use the same shape with a different sense: Se me pasó la hora means the time slipped by on me — I missed the time; Se me hace tarde means it is getting late on me — I am running late; Se me hace difícil means I find it difficult. And notice the difference from the reflexive: Me lavo means I wash myself — I did it on purpose. Se me cayó el vaso means it happened to me — nobody did it on purpose.', examples: [
+    { es: 'Se me perdió el paraguas en el autobús.', en: 'I lost my umbrella on the bus.' },
+    { es: 'Se te quemaron las tostadas esta mañana.', en: 'You burnt the toast this morning.' },
+    { es: 'Se me hace tarde, tengo que salir ya.', en: 'I am running late, I have to leave now.' },
+    { es: 'Se nos mojó la ropa con la lluvia.', en: 'Our clothes got wet in the rain.' }
+  ], quiz: [
+    { q: '"Se me perdió el paraguas." — who lost it?', options: ['I did — it got lost on me.', 'The umbrella did.', 'The bus driver did.', 'Nobody knows.'], a: 0, why: 'Me is the person affected: the umbrella got lost on me — I lost it.' },
+    { q: 'Choose the correct sentence for "You burnt the toast" (tostadas is plural):', options: ['Se te quemó las tostadas.', 'Se te quemaron las tostadas.', 'Te quemaste las tostadas.', 'Se me quemaron las tostadas.'], a: 1, why: 'The verb agrees with the thing: las tostadas is plural, so quemaron; te is the person affected.' },
+    { q: '"Se me hace tarde" means…', options: ['It is late in the evening.', 'The afternoon is long.', 'I made it late.', 'I am running late.'], a: 3, why: 'Se me hace tarde — it is getting late on me: I am running late.' }
   ] }
 ];
 
@@ -3295,6 +3315,16 @@ ANF_GRAMMAR_LESSONS['Verbs of Becoming'] = [
     { q: '"Se hizo médico." — why hacerse and not ponerse?', options: ['Because becoming a doctor takes years of effort, and hacerse is for changes that take effort or time.', 'Because médico is a noun.', 'Because ponerse is only for colours.', 'Because hacerse is for sudden changes.'], a: 0, why: 'Hacerse marks a change reached by effort or over time — a profession, a fortune, a belief.' },
     { q: 'Choose the correct sentence for "She went red with embarrassment":', options: ['Se hizo roja de vergüenza.', 'Se volvió roja de vergüenza.', 'Se puso roja de vergüenza.', 'Se quedó roja de vergüenza.'], a: 2, why: 'Ponerse is for sudden, passing changes of state — going red, going pale, falling ill.' },
     { q: '"Se volvió loco." — what does volverse suggest here?', options: ['A deep, lasting change, often for the worse.', 'A change that took years of study.', 'A temporary mood.', 'A new profession.'], a: 0, why: 'Volverse is for radical, usually lasting changes — going mad, turning bitter, becoming unrecognisable.' }
+  ] },
+  { id: 'verbs-becoming-2', title: 'Convertirse en and llegar a ser: becoming over time', body: 'Two more verbs of becoming complete the set. Convertirse en means to turn into — a real transformation into something different, often of identity, form or belief: Con los años, el pueblo se convirtió en una ciudad; El príncipe se convirtió en rana en el cuento; Se convirtió en un símbolo de la ciudad. For religion it takes a, not en: Se convirtió al cristianismo. Llegar a ser means to end up becoming, after time or effort — it looks back at a long road: Después de mucho trabajo, llegó a ser directora del banco; Con práctica, llegó a ser un gran pianista. Compare with hacerse from lesson 1: Se hizo médico names the profession reached by study; Llegó a ser director del hospital names the height reached after years. Ponerse is sudden, hacerse is earned, volverse is deep, quedarse is final — and convertirse en is a transformation, llegar a ser the long road.', examples: [
+    { es: 'Con los años, el pueblo se convirtió en una ciudad.', en: 'Over the years, the village turned into a city.' },
+    { es: 'Después de mucho trabajo, llegó a ser directora del banco.', en: 'After a lot of work, she ended up becoming the director of the bank.' },
+    { es: 'El príncipe se convirtió en rana en el cuento.', en: 'In the story, the prince turned into a frog.' },
+    { es: 'Mi abuelo se convirtió en un gran jardinero tras jubilarse.', en: 'My grandfather became a great gardener after retiring.' }
+  ], quiz: [
+    { q: '"Se convirtió en una ciudad" — what does convertirse en suggest?', options: ['A real transformation into something different.', 'A sudden mood.', 'A new job after study.', 'A temporary state.'], a: 0, why: 'Convertirse en is turning into something different — a village into a city, a prince into a frog.' },
+    { q: 'Choose the correct sentence for "She ended up becoming director":', options: ['Se puso directora.', 'Llegó a ser directora.', 'Se volvió directora.', 'Se quedó directora.'], a: 1, why: 'Llegar a ser is ending up becoming after time or effort — the long road to director.' },
+    { q: 'Complete it: "El agua se convirtió ___ vino."', options: ['a', 'de', 'con', 'en'], a: 3, why: 'Convertirse takes en: convertirse en vino — to turn into wine.' }
   ] }
 ];
 
@@ -3308,6 +3338,16 @@ ANF_GRAMMAR_LESSONS['Adjective Position'] = [
     { q: '"Un gran hombre" means…', options: ['a great man', 'a big man', 'an old man', 'a tall man'], a: 0, why: 'Before the noun, gran is figurative: great. After it, grande is literal size.' },
     { q: 'Choose the sentence that means "an unfortunate man":', options: ['Un hombre pobre.', 'Un pobre hombre.', 'Un hombre grande.', 'Un gran hombre.'], a: 1, why: 'Pobre before the noun means unfortunate; after it, poor in money.' },
     { q: '"Una nueva casa" — what does it mean here?', options: ['A brand-new house.', 'A big house.', 'Another house, a different one.', 'A house for sale.'], a: 2, why: 'Nuevo before the noun means another or different; after the noun (una casa nueva) it means brand-new.' }
+  ] },
+  { id: 'adjective-position-2', title: 'Apocope: buen, mal, gran, primer — and adjectives that only go one way', body: 'Before a masculine singular noun, several adjectives lose their final -o — this is called apocope. Bueno becomes buen (un buen amigo), malo becomes mal (un mal día), grande becomes gran (un gran día), primero becomes primer (el primer día), tercero becomes tercer, alguno becomes algún, ninguno becomes ningún, and santo becomes san (San Juan, San Pedro — though Santo Domingo keeps the full form). The short form exists only before the noun: you can say un buen amigo but never *un amigo buen. Some adjectives only ever go before the noun: mero (mere — un mero trámite, a mere formality), presunto (alleged — el presunto ladrón), supuesto (supposed — un supuesto amigo). Others only ever go after it: colours (una casa blanca), nationalities (un vino español), shapes (una mesa redonda). When two adjectives follow one noun, join them with y, and the one that defines the noun more closely sits nearer to it: una casa grande y blanca.', examples: [
+    { es: 'Es un buen amigo y un mal estudiante.', en: 'He is a good friend and a bad student.' },
+    { es: 'El primer día de clase fue difícil.', en: 'The first day of class was difficult.' },
+    { es: 'Es un mero trámite, no te preocupes.', en: 'It is a mere formality, don\'t worry.' },
+    { es: 'Compré una casa blanca en el pueblo.', en: 'I bought a white house in the village.' }
+  ], quiz: [
+    { q: 'Which is correct?', options: ['un bueno amigo', 'un buen amigo', 'un amigo buen', 'un buen amiga'], a: 1, why: 'Bueno loses its -o before a masculine singular noun: un buen amigo.' },
+    { q: '"El primer día" — why primer and not primero?', options: ['Because primero loses its -o before a masculine singular noun.', 'Because día is feminine.', 'Because primer is plural.', 'Because primero is only for numbers over ten.'], a: 0, why: 'Primero apocopates to primer before a masculine singular noun: el primer día.' },
+    { q: 'Which adjective can only go BEFORE the noun?', options: ['blanco', 'español', 'mero', 'redondo'], a: 2, why: 'Mero only goes before the noun: un mero trámite. Colours, nationalities and shapes go after it.' }
   ] }
 ];
 
@@ -3321,6 +3361,16 @@ ANF_GRAMMAR_LESSONS['Diminutives and Augmentatives'] = [
     { q: '"¿Me das un vasito de agua?" — why vasito and not vaso?', options: ['Because the glass is small.', 'Because the diminutive softens the request and sounds friendly.', 'Because agua is feminine.', 'Because dar needs a diminutive.'], a: 1, why: 'The -ito here is not about size — it makes the request sound warm and polite.' },
     { q: 'What is the diminutive of "café"?', options: ['Caféito.', 'Cafito.', 'Cafecito.', 'Caféto.'], a: 2, why: 'Words ending in -e take -cito: café becomes cafecito.' },
     { q: 'Choose the correct augmentative for "very big":', options: ['Grandito.', 'Grandón.', 'Grandito grande.', 'Grancito.'], a: 1, why: '-ón is an augmentative: grandón means very big (grandote works too).' }
+  ] },
+  { id: 'diminutives-2', title: 'Diminutives on adverbs, regional endings, and the pejorative side', body: 'The -ito ending does not stop at nouns. It softens adverbs and adjectives too: ahora becomes ahorita (right now, in a minute — very common in Mexico), pronto becomes prontito, cerca becomes cerquita, poco becomes poquito, despacio becomes despacito, callado becomes calladito. The ending itself changes by region: -illo in Andalusia (chiquillo, un ratillo), -ico in Aragón and Murcia (poquico, un ratico), -ín in Asturias (pequeñín), -iño in Galicia. And -ito has a pejorative side: -ucho makes things shabby or scrawny (una casucha is a hovel, delgaducho is scrawny), -aco makes them ugly and big (un pajarraco is an ugly big bird), -ejo is dismissive (un animalejo). Two spelling rules from lesson 1 still apply: words ending in -o or -a drop the vowel (libro becomes librito, mesa becomes mesita), and words ending in -z change z to c (lápiz becomes lapicito).', examples: [
+    { es: 'Ven prontito, que la cena está lista.', en: 'Come quickly, dinner is ready.' },
+    { es: 'Espérame un ratito, ahorita vuelvo.', en: 'Wait for me a little while, I will be right back.' },
+    { es: 'Vivían en una casucha al final del pueblo.', en: 'They lived in a hovel at the end of the village.' },
+    { es: 'En Murcia dicen «un poquico de pan».', en: 'In Murcia they say "un poquico de pan" (a little bit of bread).' }
+  ], quiz: [
+    { q: '"Ahorita vuelvo" means…', options: ['I will be right back.', 'I left an hour ago.', 'I never come back.', 'I am coming tomorrow.'], a: 0, why: 'Ahorita is ahora + -ita: right now, in a minute — I will be right back.' },
+    { q: 'What is the diminutive of "lápiz"?', options: ['Lapizito.', 'Lapicito.', 'Lapicillo.', 'Lápizito.'], a: 1, why: 'Words ending in -z change z to c before -ito: lápiz becomes lapicito.' },
+    { q: '"Una casucha" is…', options: ['a dear little house', 'a big house', 'a hovel, a poor little house (pejorative)', 'a new house'], a: 2, why: '-ucho is pejorative: una casucha is a hovel, not a dear little house.' }
   ] }
 ];
 
@@ -3334,6 +3384,16 @@ ANF_GRAMMAR_LESSONS['Si Clauses'] = [
     { q: 'Choose the correct sentence:', options: ['Si lloverá, nos quedamos en casa.', 'Si llueve, nos quedamos en casa.', 'Si llueva, nos quedamos en casa.', 'Si llovió, nos quedamos en casa.'], a: 1, why: 'After si, use the present indicative for real conditions — never the future (*si lloverá) or the subjunctive (si llueva) here.' },
     { q: '"Si tienes hambre, come algo." — what does the main clause use?', options: ['The future', 'An imperative (a command)', 'The past', 'The subjunctive'], a: 1, why: 'Come is an affirmative tú command: real conditions can end in an imperative.' },
     { q: 'Complete it: "Si ___ a tiempo, te espero en la puerta."', options: ['llegarás', 'llegues', 'llegas', 'llegabas'], a: 2, why: 'Si + present indicative (llegas) for a real condition; the future (*llegarás) never follows si.' }
+  ] },
+  { id: 'si-clauses-2', title: 'Hypothetical conditions: si + imperfect subjunctive + conditional', body: 'For things that are not true now — the hypothetical present — Spanish uses si + imperfect subjunctive in the condition and the conditional in the result: Si tuviera dinero, viajaría por el mundo (If I had money, I would travel the world). Si viviera en México, comería tacos cada día. The pattern is fixed: si takes the -ra form (tuviera, fuera, viviera), never the conditional — *Si viajaría is wrong. The classic advice formula is Si yo fuera tú… (If I were you…): Si yo fuera tú, hablaría con el profesor. In the result clause, everyday speech sometimes swaps the conditional for the imperfect indicative — Si tuviera dinero, viajaba por el mundo — which is accepted in conversation, though the conditional is the standard form. And si + imperfect subjunctive can stand alone as a wish: ¡Si tuviera más tiempo! (If only I had more time!)', examples: [
+    { es: 'Si tuviera dinero, viajaría por el mundo.', en: 'If I had money, I would travel the world.' },
+    { es: 'Si yo fuera tú, hablaría con el profesor.', en: 'If I were you, I would talk to the teacher.' },
+    { es: 'Si viviera en México, comería tacos cada día.', en: 'If I lived in Mexico, I would eat tacos every day.' },
+    { es: '¡Si supiera la respuesta!', en: 'If only I knew the answer!' }
+  ], quiz: [
+    { q: 'Complete it: "Si tuviera dinero, ___ por el mundo."', options: ['viajo', 'viajaría', 'viajaré', 'viajara'], a: 1, why: 'Hypothetical condition: si + imperfect subjunctive (tuviera) takes the conditional (viajaría) in the result.' },
+    { q: '"Si yo fuera tú, estudiaría más" is…', options: ['a past fact', 'a command', 'advice about an unreal situation', 'a real condition'], a: 2, why: 'Si yo fuera tú is the advice formula for something that is not true: if I were you.' },
+    { q: 'Which sentence is WRONG?', options: ['Si tuviera tiempo, vendría.', 'Si fuera rico, compraría una casa.', 'Si viviera en Madrid, hablaría español.', 'Si viajaría, vendría.'], a: 3, why: 'Si never takes the conditional: *si viajaría is wrong; say si viajara or si tuviera tiempo.' }
   ] }
 ];
 
@@ -3347,6 +3407,16 @@ ANF_GRAMMAR_LESSONS['Reported Speech'] = [
     { q: '"Dice que está cansado." — why is está in the present?', options: ['Because the reporting verb dice is in the present, so the tense stays the same.', 'Because estar has no past.', 'Because que always takes the present.', 'Because cansado is an adjective.'], a: 0, why: 'With a present reporting verb, the reported clause keeps its tense.' },
     { q: 'Ana says: "Vivo en Madrid." Yesterday she said it. Report it:', options: ['Dijo que vive en Madrid.', 'Dijo que vivía en Madrid.', 'Dijo que vivirá en Madrid.', 'Dijo que viva en Madrid.'], a: 1, why: 'Past reporting verb shifts the present back one step: vivo becomes vivía.' },
     { q: 'Luis says: "Vendré mañana." Report it as past:', options: ['Dijo que viene mañana.', 'Dijo que vendría al día siguiente.', 'Dijo que vendrá mañana.', 'Dijo que venga mañana.'], a: 1, why: 'Future becomes conditional (vendría) and mañana becomes al día siguiente.' }
+  ] },
+  { id: 'reported-speech-2', title: 'Reported questions, orders and promises', body: 'Reporting is not only for statements. For yes/no questions, use preguntar si + the shifted tense: "¿Vienes mañana?" becomes Me preguntó si venía mañana. For wh-questions, keep the question word: "¿Dónde vives?" becomes Me preguntó dónde vivía; "¿Cuándo llegas?" becomes Me preguntó cuándo llegaba. The standard form is preguntar si — not preguntar que si. For orders, use decir or pedir + que + subjunctive: "Cierra la puerta" becomes Me dijo que cerrara la puerta; "Ven aquí" becomes Me pidió que fuera allí. The subjunctive is the same one from the imperative: cerrara, fuera. For promises, prometer keeps the same back-shift as decir: "Vendré a la fiesta" becomes Prometió que vendría a la fiesta (future becomes conditional). The tense shift from lesson 1 applies everywhere: present becomes imperfect, preterite becomes pluperfect, future becomes conditional.', examples: [
+    { es: 'Me preguntó si venía mañana.', en: 'He asked me if I was coming tomorrow.' },
+    { es: 'Me preguntó dónde vivía.', en: 'He asked me where I lived.' },
+    { es: 'El profesor nos dijo que cerráramos la puerta.', en: 'The teacher told us to close the door.' },
+    { es: 'Prometió que vendría a la fiesta.', en: 'He promised he would come to the party.' }
+  ], quiz: [
+    { q: '"¿Vienes mañana?" reported in the past:', options: ['Me preguntó si venía mañana.', 'Me preguntó que si vendría mañana.', 'Me preguntó si viene mañana.', 'Me preguntó venir mañana.'], a: 0, why: 'Yes/no questions report with preguntar si, and the tense shifts back: vienes becomes venía.' },
+    { q: '"Cierra la puerta" reported as an order:', options: ['Me dijo que cierro la puerta.', 'Me dijo que cerrara la puerta.', 'Me dijo que cierras la puerta.', 'Me dijo cerrar la puerta.'], a: 1, why: 'Reported orders use decir que + subjunctive: que cerrara la puerta.' },
+    { q: '"¿Dónde vives?" reported:', options: ['Me preguntó que dónde vivo.', 'Me preguntó si vivía dónde.', 'Me preguntó donde vivir.', 'Me preguntó dónde vivía.'], a: 3, why: 'Wh-questions keep the question word and shift the tense: dónde vivía.' }
   ] }
 ];
 
@@ -3360,5 +3430,15 @@ ANF_GRAMMAR_LESSONS['Starting Verbs'] = [
     { q: 'Choose the correct sentence for "He burst into tears":', options: ['Se echó a llorar.', 'Se empezó llorar.', 'Se puso llorar.', 'Se llevó a llorar.'], a: 0, why: 'Echarse a + infinitive marks a sudden start: se echó a llorar — he burst into tears.' },
     { q: '"Me pongo a estudiar." — what does ponerse a suggest?', options: ['Bursting into tears.', 'Getting down to work with energy.', 'Stopping work.', 'Starting by accident.'], a: 1, why: 'Ponerse a + infinitive is settling in to do something properly: getting down to studying.' },
     { q: '"Rompió a llorar" — how is romper a different from empezar a?', options: ['Romper a is the formal way to burst into something; empezar a is the neutral way to start.', 'Romper a takes the gerund.', 'Romper a is only for laughing.', 'Romper a means to stop.'], a: 0, why: 'Romper a + infinitive is the formal twin of echarse a: a sudden burst, not a neutral start.' }
+  ] },
+  { id: 'starting-verbs-2', title: 'More ways to start: echar a, meterse a, lanzarse a, disponerse a', body: 'Beyond echarse a, romper a and ponerse a, Spanish has four more ways to start. Echar a + infinitive — without se — is the literary way to start moving: Echó a correr (He started running), Echó a andar (He set off walking). Notice the se: echarse a llorar is bursting into tears, but echar a correr is starting to run — the se changes the meaning. Meterse a + infinitive or noun is getting into something, often rashly or unprepared: Se metió a cocinero sin haber estudiado cocina; Se metió a hablar sin saber del tema. Lanzarse a + infinitive is throwing yourself into it: Se lanzó a cantar delante de todo el pueblo. Disponerse a + infinitive is being about to do something: Se disponía a salir cuando sonó el teléfono — he had not left yet, he was just about to.', examples: [
+    { es: 'Al oír el ruido, echó a correr hacia la puerta.', en: 'On hearing the noise, he started running towards the door.' },
+    { es: 'Se metió a cocinero sin haber estudiado cocina.', en: 'He became a cook without having studied cooking.' },
+    { es: 'Se lanzó a cantar delante de todo el pueblo.', en: 'She threw herself into singing in front of the whole village.' },
+    { es: 'Se disponía a salir cuando sonó el teléfono.', en: 'He was about to go out when the phone rang.' }
+  ], quiz: [
+    { q: '"Echó a correr" means…', options: ['He burst into tears.', 'He started running.', 'He stopped running.', 'He ran away forever.'], a: 1, why: 'Echar a + infinitive (no se) is starting to move: echó a correr, he started running.' },
+    { q: 'What is the difference between "echarse a llorar" and "echar a correr"?', options: ['Echarse a (with se) is bursting into tears or laughter; echar a (no se) is starting to run or walk.', 'They mean the same thing.', 'Echar a is only for laughing.', 'Echarse a is only for running.'], a: 0, why: 'The se changes it: echarse a bursts (tears, laughter); echar a starts moving (run, walk).' },
+    { q: '"Se disponía a salir" means…', options: ['He had already left.', 'He refused to go out.', 'He came back home.', 'He was about to go out.'], a: 3, why: 'Disponerse a + infinitive is being about to do something — he had not left yet.' }
   ] }
 ];
