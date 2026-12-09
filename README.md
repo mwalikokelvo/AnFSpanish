@@ -57,7 +57,8 @@ No build step, no dependencies. Static files only.
   + 8 added in content round 12, Dec 8, 2026
   + 8 added in content round 13, Dec 8, 2026
   + 8 added in content round 14, Dec 8, 2026
-  + 8 added in content round 15, Dec 8, 2026) with tap-to-deconstruct verb annotations and
+  + 8 added in content round 15, Dec 8, 2026
+  + 8 added in content round 17, Dec 9, 2026 + 8 added in content round 18, Dec 9, 2026) with tap-to-deconstruct verb annotations and
   cloze items, 12 self-talk prompts with model sentences, and
   present-tense tables for the 19 most common irregular verbs
   (plus traer, caber and satisfacer, content round 11).
@@ -503,8 +504,8 @@ no two specialists touched the same files at once.
   pronunciation Extra Practice items are filled in (tongue-twisters,
   articles, question words, Mexican/Spain regionalisms, rhymes).
 - Real audio: both voices cover the 248 curated words, the top 2,000
-  words (Mexico only) and 152 stories with audio clips (the 8 round-17
-  stories use browser speech synthesis until clips are generated). Other
+  words (Mexico only) and 152 stories with audio clips (the 16 round-17
+  and round-18 stories use browser speech synthesis until clips are generated). Other
   words use browser speech synthesis. The single file has no clips at all (synthesis only); full
   12,000-word audio would be ~355 MB and was not generated.
 - The speaking check's live microphone grading was not verified in headless

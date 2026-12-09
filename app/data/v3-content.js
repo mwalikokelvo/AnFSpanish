@@ -6022,7 +6022,7 @@ var ANF_V3 = {
       ],
       cloze: [
         { s: 'El domingo, Sofía ___ su primera maratón en la ciudad.', a: 'corre', note: 'Correr is regular: corre is the ella form.', tense: 'present' },
-        { s: 'Se ___ a las cinco y desayuna pan con plátano.', a: 'levanta', note: 'Levantarse is reflexive: se levanta — she gets up.', tense: 'present' },
+        { s: 'Se levanta a las cinco y ___ pan con plátano.', a: 'desayuna', note: 'Desayunar is regular: desayuna is the ella form.', tense: 'present' },
         { s: 'En el kilómetro veinte, le ___ las piernas.', a: 'duelen', note: 'Doler is irregular: duele, duelen — her legs hurt.', tense: 'present' },
         { s: 'Cruza la meta y ___ los brazos.', a: 'levanta', note: 'Levantar is regular: levanta is the ella form.', tense: 'present' }
       ],
