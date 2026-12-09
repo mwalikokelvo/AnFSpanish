@@ -6181,7 +6181,7 @@ var ANF_V3 = {
         pone: { inf: 'poner', tense: 'present', person: 'él', note: 'Poner is irregular: pongo, pones, pone.' },
         atornilla: { inf: 'atornillar', tense: 'present', person: 'él', note: 'Regular -ar verb: atornilla is the él form.' },
         viene: { inf: 'venir', tense: 'present', person: 'ella', note: 'Venir is irregular: vengo, vienes, viene.' },
-        queriamos: { inf: 'querer', tense: 'imperfect', person: 'ellos', note: 'Querer in the imperfect: queríamos — we wanted.' }
+        queriamos: { inf: 'querer', tense: 'imperfect', person: 'nosotros', note: 'Querer in the imperfect: queríamos — we wanted.' }
       }
     },
     {
@@ -6236,9 +6236,9 @@ var ANF_V3 = {
       verbs: {
         sale: { inf: 'salir', tense: 'present', person: 'él', note: 'Salir is irregular: salgo, sales, sale.' },
         avanza: { inf: 'avanzar', tense: 'present', person: 'él', note: 'Regular -ar verb: avanza is the él form.' },
-        dice: { inf: 'decir', tense: 'present', person: 'él', note: 'Decir is irregular: digo, dices, dice.' },
+        dice: { inf: 'decir', tense: 'present', person: 'ella', note: 'Decir is irregular: digo, dices, dice.' },
         hay: { inf: 'haber', tense: 'present', person: 'él', note: 'Hay means there is / there are: allí hay elefantes.' },
-        ve: { inf: 'ver', tense: 'present', person: 'ella', note: 'Ver is irregular: veo, ves, ve.' },
+        ve: { inf: 'ver', tense: 'present', person: 'él', note: 'Ver is irregular: veo, ves, ve.' },
         juega: { inf: 'jugar', tense: 'present', person: 'él', note: 'Jugar is stem-changing: u changes to ue (juega).' },
         salpica: { inf: 'salpicar', tense: 'present', person: 'él', note: 'Regular -ar verb: salpica is the él form.' },
         duerme: { inf: 'dormir', tense: 'present', person: 'él', note: 'Dormir is stem-changing: o changes to ue (duerme).' },
@@ -6277,7 +6277,7 @@ var ANF_V3 = {
         mira: { inf: 'mirar', tense: 'present', person: 'ella', note: 'Regular -ar verb: mira is the ella form.' },
         puede: { inf: 'poder', tense: 'present', person: 'ella', note: 'Poder is irregular: puedo, puedes, puede.' },
         creer: { inf: 'creer', tense: 'infinitive', person: '—', note: 'Creer follows puede: no lo puede creer — she cannot believe it.' },
-        parece: { inf: 'parecer', tense: 'present', person: 'ella', note: 'Regular -er verb: parece is the ella form.' },
+        parece: { inf: 'parecer', tense: 'present', person: 'él', note: 'Regular -er verb: parece is the ella form.' },
         dice: { inf: 'decir', tense: 'present', person: 'él', note: 'Decir is irregular: digo, dices, dice.' },
         cruza: { inf: 'cruzar', tense: 'present', person: 'él', note: 'Regular -ar verb: cruza is the él form.' },
         oyen: { inf: 'oír', tense: 'present', person: 'ellos', note: 'Oír is irregular: oigo, oyes, oye, oímos, oís, oyen.' },
