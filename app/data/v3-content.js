@@ -8866,6 +8866,293 @@ var ANF_V3 = {
         vuelve: { inf: 'volver', tense: 'present', person: 'ella', note: 'Volver is stem-changing: o changes to ue (vuelve) — Lucía vuelve.' }
       }
     },
+    {
+      id: 'cesteria', title: 'En el taller de cestería', level: 'Beginner', place: 'Basket weaving workshop',
+      es: 'El sábado, Lucía visita un taller de cestería con su amiga Sara. La cestera Marta abre la puerta y saluda a Lucía. «Bienvenida al taller», dice Marta. «Aquí tejemos cestas con mimbre». Lucía mira las cestas grandes y toca el mimbre suave. «Cada cesta tiene su propio tamaño», explica Marta. Las cestas cuelgan de la pared y brillan al sol. «Cada artesana usa sus manos y mucha paciencia», dice la vecina Ana. Lucía teje una cesta pequeña. «El mimbre necesita agua y paciencia», dice Marta. Marta corta una tira y la pasa por el cesto. «Gracias por la visita», dice Ana. Lucía vuelve a casa con una cesta nueva.',
+      en: 'On Saturday, Lucía visits a basket weaving workshop with her friend Sara. The basket weaver Marta opens the door and greets Lucía. “Welcome to the workshop,” says Marta. “Here we weave baskets with wicker.” Lucía looks at the big baskets and touches the soft wicker. “Each basket has its own size,” explains Marta. The baskets hang on the wall and shine in the sun. “Each craftswoman uses her hands and a lot of patience,” says the neighbour Ana. Lucía weaves a small basket. “The wicker needs water and patience,” says Marta. Marta cuts a strip and passes it through the basket. “Thank you for the visit,” says Ana. Lucía goes home with a new basket.',
+      sentences: [
+        { es: 'El sábado, Lucía visita un taller de cestería con su amiga Sara.', en: 'On Saturday, Lucía visits a basket weaving workshop with her friend Sara.' },
+        { es: 'Lucía mira las cestas grandes y toca el mimbre suave.', en: 'Lucía looks at the big baskets and touches the soft wicker.' },
+        { es: 'Las cestas cuelgan de la pared y brillan al sol.', en: 'The baskets hang on the wall and shine in the sun.' },
+        { es: 'Lucía vuelve a casa con una cesta nueva.', en: 'Lucía goes home with a new basket.' }
+      ],
+      cloze: [
+        { s: 'Lucía ___ un taller de cestería con su amiga Sara.', a: 'visita', note: 'Visitar is regular -ar: visita is the ella form — Lucía visita.', tense: 'present' },
+        { s: 'Cada cesta ___ su propio tamaño.', a: 'tiene', note: 'Tener is irregular: tengo, tienes, tiene — cada cesta tiene.', tense: 'present' },
+        { s: 'Las cestas ___ de la pared y brillan al sol.', a: 'cuelgan', note: 'Colgar is stem-changing: o changes to ue (cuelgan) — las cestas cuelgan.', tense: 'present' },
+        { s: 'Marta ___ una tira y la pasa por el cesto.', a: 'corta', note: 'Cortar is regular -ar: corta is the ella form — Marta corta.', tense: 'present' }
+      ],
+      verbs: {
+        visita: { inf: 'visitar', tense: 'present', person: 'ella', note: 'Regular -ar verb: visita is the ella form — Lucía visita.' },
+        abre: { inf: 'abrir', tense: 'present', person: 'ella', note: 'Regular -ir verb: abre is the ella form — Marta abre.' },
+        saluda: { inf: 'saludar', tense: 'present', person: 'ella', note: 'Regular -ar verb: saluda is the ella form — Marta saluda.' },
+        dice: { inf: 'decir', tense: 'present', person: 'ella', note: 'Decir is irregular: digo, dices, dice — e changes to i; Marta and Ana both use it.' },
+        tejemos: { inf: 'tejer', tense: 'present', person: 'nosotros', note: 'Regular -er verb: tejemos is the nosotros form — aquí tejemos.' },
+        mira: { inf: 'mirar', tense: 'present', person: 'ella', note: 'Regular -ar verb: mira is the ella form — Lucía mira.' },
+        toca: { inf: 'tocar', tense: 'present', person: 'ella', note: 'Regular -ar verb: toca is the ella form — Lucía toca.' },
+        tiene: { inf: 'tener', tense: 'present', person: 'ella', note: 'Tener is irregular: tengo, tienes, tiene — cada cesta tiene.' },
+        explica: { inf: 'explicar', tense: 'present', person: 'ella', note: 'Regular -ar verb: explica is the ella form — Marta explica.' },
+        cuelgan: { inf: 'colgar', tense: 'present', person: 'ellas', note: 'Colgar is stem-changing: o changes to ue (cuelgan) — las cestas cuelgan.' },
+        brillan: { inf: 'brillar', tense: 'present', person: 'ellas', note: 'Regular -ar verb: brillan is the ellas form — las cestas brillan.' },
+        usa: { inf: 'usar', tense: 'present', person: 'ella', note: 'Regular -ar verb: usa is the ella form — cada artesana usa.' },
+        teje: { inf: 'tejer', tense: 'present', person: 'ella', note: 'Regular -er verb: teje is the ella form — Lucía teje.' },
+        necesita: { inf: 'necesitar', tense: 'present', person: 'él', note: 'Regular -ar verb: necesita is the él form — el mimbre necesita.' },
+        corta: { inf: 'cortar', tense: 'present', person: 'ella', note: 'Regular -ar verb: corta is the ella form — Marta corta.' },
+        pasa: { inf: 'pasar', tense: 'present', person: 'ella', note: 'Regular -ar verb: pasa is the ella form — Marta pasa.' },
+        vuelve: { inf: 'volver', tense: 'present', person: 'ella', note: 'Volver is stem-changing: o changes to ue (vuelve) — Lucía vuelve.' }
+      }
+    },
+    {
+      id: 'toneleria', title: 'En la tonelería', level: 'Beginner', place: 'Cooperage',
+      es: 'El domingo, Lucía visita una tonelería con su amiga Sara. El tonelero Andrés abre la puerta y saluda a Lucía. «Bienvenida a la tonelería», dice Andrés. «Aquí hacemos barricas con madera de roble». Lucía mira las barricas grandes y huele la madera fresca. «Cada barrica tiene su propio tamaño», explica Andrés. Los toneleros levantan las duelas y ajustan los aros. «Cada tonelero usa un martillo pesado», dice la vecina Ana. Lucía prueba un vaso de mosto. «La madera necesita fuego y paciencia», dice Andrés. Andrés calienta una duela y la dobla con cuidado. «Gracias por la visita», dice Ana. Lucía vuelve a casa con una barrica pequeña.',
+      en: 'On Sunday, Lucía visits a cooperage with her friend Sara. The cooper Andrés opens the door and greets Lucía. “Welcome to the cooperage,” says Andrés. “Here we make barrels with oak wood.” Lucía looks at the big barrels and smells the fresh wood. “Each barrel has its own size,” explains Andrés. The coopers lift the staves and fit the hoops. “Each cooper uses a heavy hammer,” says the neighbour Ana. Lucía tries a glass of grape must. “The wood needs fire and patience,” says Andrés. Andrés heats a stave and bends it carefully. “Thank you for the visit,” says Ana. Lucía goes home with a small barrel.',
+      sentences: [
+        { es: 'El domingo, Lucía visita una tonelería con su amiga Sara.', en: 'On Sunday, Lucía visits a cooperage with her friend Sara.' },
+        { es: 'Lucía mira las barricas grandes y huele la madera fresca.', en: 'Lucía looks at the big barrels and smells the fresh wood.' },
+        { es: 'Los toneleros levantan las duelas y ajustan los aros.', en: 'The coopers lift the staves and fit the hoops.' },
+        { es: 'Lucía vuelve a casa con una barrica pequeña.', en: 'Lucía goes home with a small barrel.' }
+      ],
+      cloze: [
+        { s: 'Lucía ___ una tonelería con su amiga Sara.', a: 'visita', note: 'Visitar is regular -ar: visita is the ella form — Lucía visita.', tense: 'present' },
+        { s: 'Cada barrica ___ su propio tamaño.', a: 'tiene', note: 'Tener is irregular: tengo, tienes, tiene — cada barrica tiene.', tense: 'present' },
+        { s: 'Los toneleros ___ las duelas y ajustan los aros.', a: 'levantan', note: 'Levantar is regular -ar: levantan is the ellos form — los toneleros levantan.', tense: 'present' },
+        { s: 'Andrés ___ una duela y la dobla con cuidado.', a: 'calienta', note: 'Calentar is stem-changing: e changes to ie (calienta) — Andrés calienta.', tense: 'present' }
+      ],
+      verbs: {
+        visita: { inf: 'visitar', tense: 'present', person: 'ella', note: 'Regular -ar verb: visita is the ella form — Lucía visita.' },
+        abre: { inf: 'abrir', tense: 'present', person: 'él', note: 'Regular -ir verb: abre is the él form — Andrés abre.' },
+        saluda: { inf: 'saludar', tense: 'present', person: 'él', note: 'Regular -ar verb: saluda is the él form — Andrés saluda.' },
+        dice: { inf: 'decir', tense: 'present', person: 'él/ella', note: 'Decir is irregular: digo, dices, dice — e changes to i; Andrés and Ana both use it.' },
+        hacemos: { inf: 'hacer', tense: 'present', person: 'nosotros', note: 'Hacer is irregular: hago, haces, hace — hacemos is the nosotros form.' },
+        mira: { inf: 'mirar', tense: 'present', person: 'ella', note: 'Regular -ar verb: mira is the ella form — Lucía mira.' },
+        huele: { inf: 'oler', tense: 'present', person: 'ella', note: 'Oler adds an h in the present: huelo, hueles, huele — Lucía huele.' },
+        tiene: { inf: 'tener', tense: 'present', person: 'ella', note: 'Tener is irregular: tengo, tienes, tiene — cada barrica tiene.' },
+        explica: { inf: 'explicar', tense: 'present', person: 'él', note: 'Regular -ar verb: explica is the él form — Andrés explica.' },
+        levantan: { inf: 'levantar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: levantan is the ellos form — los toneleros levantan.' },
+        ajustan: { inf: 'ajustar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: ajustan is the ellos form — los toneleros ajustan.' },
+        usa: { inf: 'usar', tense: 'present', person: 'él', note: 'Regular -ar verb: usa is the él form — cada tonelero usa.' },
+        prueba: { inf: 'probar', tense: 'present', person: 'ella', note: 'Probar is stem-changing: o changes to ue (prueba) — Lucía prueba.' },
+        necesita: { inf: 'necesitar', tense: 'present', person: 'ella', note: 'Regular -ar verb: necesita is the ella form — la madera necesita.' },
+        calienta: { inf: 'calentar', tense: 'present', person: 'él', note: 'Calentar is stem-changing: e changes to ie (calienta) — Andrés calienta.' },
+        dobla: { inf: 'doblar', tense: 'present', person: 'él', note: 'Regular -ar verb: dobla is the él form — Andrés dobla.' },
+        vuelve: { inf: 'volver', tense: 'present', person: 'ella', note: 'Volver is stem-changing: o changes to ue (vuelve) — Lucía vuelve.' }
+      }
+    },
+    {
+      id: 'encaje', title: 'En el taller de encaje', level: 'Beginner', place: 'Lace workshop',
+      es: 'El lunes, Lucía visita un taller de encaje con su amiga Sara. La encajera Carmen abre la puerta y saluda a Lucía. «Bienvenida al taller», dice Carmen. «Aquí hacemos encaje con bolillos». Lucía mira los bolillos de madera y toca el encaje fino. «Cada pieza tiene su propio dibujo», explica Carmen. Las encajeras mueven los bolillos y cruzan los hilos. «Cada encajera usa una almohadilla redonda», dice la vecina Ana. Lucía teje un borde sencillo. «El hilo necesita manos tranquilas», dice Carmen. Carmen corta un hilo y anuda el borde. «Gracias por la visita», dice Ana. Lucía vuelve a casa con un pañuelo de encaje.',
+      en: 'On Monday, Lucía visits a lace workshop with her friend Sara. The lacemaker Carmen opens the door and greets Lucía. “Welcome to the workshop,” says Carmen. “Here we make lace with bobbins.” Lucía looks at the wooden bobbins and touches the fine lace. “Each piece has its own pattern,” explains Carmen. The lacemakers move the bobbins and cross the threads. “Each lacemaker uses a round pillow,” says the neighbour Ana. Lucía weaves a simple edge. “The thread needs calm hands,” says Carmen. Carmen cuts a thread and knots the edge. “Thank you for the visit,” says Ana. Lucía goes home with a lace handkerchief.',
+      sentences: [
+        { es: 'El lunes, Lucía visita un taller de encaje con su amiga Sara.', en: 'On Monday, Lucía visits a lace workshop with her friend Sara.' },
+        { es: 'Lucía mira los bolillos de madera y toca el encaje fino.', en: 'Lucía looks at the wooden bobbins and touches the fine lace.' },
+        { es: 'Las encajeras mueven los bolillos y cruzan los hilos.', en: 'The lacemakers move the bobbins and cross the threads.' },
+        { es: 'Lucía vuelve a casa con un pañuelo de encaje.', en: 'Lucía goes home with a lace handkerchief.' }
+      ],
+      cloze: [
+        { s: 'Lucía ___ un taller de encaje con su amiga Sara.', a: 'visita', note: 'Visitar is regular -ar: visita is the ella form — Lucía visita.', tense: 'present' },
+        { s: 'Cada pieza ___ su propio dibujo.', a: 'tiene', note: 'Tener is irregular: tengo, tienes, tiene — cada pieza tiene.', tense: 'present' },
+        { s: 'Las encajeras ___ los bolillos y cruzan los hilos.', a: 'mueven', note: 'Mover is stem-changing: o changes to ue (mueven) — las encajeras mueven.', tense: 'present' },
+        { s: 'Carmen ___ un hilo y anuda el borde.', a: 'corta', note: 'Cortar is regular -ar: corta is the ella form — Carmen corta.', tense: 'present' }
+      ],
+      verbs: {
+        visita: { inf: 'visitar', tense: 'present', person: 'ella', note: 'Regular -ar verb: visita is the ella form — Lucía visita.' },
+        abre: { inf: 'abrir', tense: 'present', person: 'ella', note: 'Regular -ir verb: abre is the ella form — Carmen abre.' },
+        saluda: { inf: 'saludar', tense: 'present', person: 'ella', note: 'Regular -ar verb: saluda is the ella form — Carmen saluda.' },
+        dice: { inf: 'decir', tense: 'present', person: 'ella', note: 'Decir is irregular: digo, dices, dice — e changes to i; Carmen and Ana both use it.' },
+        hacemos: { inf: 'hacer', tense: 'present', person: 'nosotros', note: 'Hacer is irregular: hago, haces, hace — hacemos is the nosotros form.' },
+        mira: { inf: 'mirar', tense: 'present', person: 'ella', note: 'Regular -ar verb: mira is the ella form — Lucía mira.' },
+        toca: { inf: 'tocar', tense: 'present', person: 'ella', note: 'Regular -ar verb: toca is the ella form — Lucía toca.' },
+        tiene: { inf: 'tener', tense: 'present', person: 'ella', note: 'Tener is irregular: tengo, tienes, tiene — cada pieza tiene.' },
+        explica: { inf: 'explicar', tense: 'present', person: 'ella', note: 'Regular -ar verb: explica is the ella form — Carmen explica.' },
+        mueven: { inf: 'mover', tense: 'present', person: 'ellas', note: 'Mover is stem-changing: o changes to ue (mueven) — las encajeras mueven.' },
+        cruzan: { inf: 'cruzar', tense: 'present', person: 'ellas', note: 'Regular -ar verb: cruzan is the ellas form — las encajeras cruzan.' },
+        usa: { inf: 'usar', tense: 'present', person: 'ella', note: 'Regular -ar verb: usa is the ella form — cada encajera usa.' },
+        teje: { inf: 'tejer', tense: 'present', person: 'ella', note: 'Regular -er verb: teje is the ella form — Lucía teje.' },
+        necesita: { inf: 'necesitar', tense: 'present', person: 'él', note: 'Regular -ar verb: necesita is the él form — el hilo necesita.' },
+        corta: { inf: 'cortar', tense: 'present', person: 'ella', note: 'Regular -ar verb: corta is the ella form — Carmen corta.' },
+        anuda: { inf: 'anudar', tense: 'present', person: 'ella', note: 'Regular -ar verb: anuda is the ella form — Carmen anuda.' },
+        vuelve: { inf: 'volver', tense: 'present', person: 'ella', note: 'Volver is stem-changing: o changes to ue (vuelve) — Lucía vuelve.' }
+      }
+    },
+    {
+      id: 'azulejos', title: 'En el taller de azulejos', level: 'Beginner', place: 'Tile workshop',
+      es: 'El martes, Lucía visita un taller de azulejos con su amiga Sara. El azulejero Diego abre la puerta y saluda a Lucía. «Bienvenida al taller», dice Diego. «Aquí pintamos azulejos con colores vivos». Lucía mira los azulejos azules y toca la cerámica lisa. «Cada azulejo tiene su propio dibujo», explica Diego. Los pintores mezclan los colores y pintan las flores. «Cada pintor usa un pincel fino», dice la vecina Ana. Lucía pinta una flor azul. «La cerámica necesita calor y paciencia», dice Diego. Diego mete un azulejo en el horno y cierra la puerta. «Gracias por la visita», dice Ana. Lucía vuelve a casa con un azulejo pintado.',
+      en: 'On Tuesday, Lucía visits a tile workshop with her friend Sara. The tile maker Diego opens the door and greets Lucía. “Welcome to the workshop,” says Diego. “Here we paint tiles with bright colours.” Lucía looks at the blue tiles and touches the smooth ceramic. “Each tile has its own pattern,” explains Diego. The painters mix the colours and paint the flowers. “Each painter uses a fine brush,” says the neighbour Ana. Lucía paints a blue flower. “The ceramic needs heat and patience,” says Diego. Diego puts a tile in the kiln and closes the door. “Thank you for the visit,” says Ana. Lucía goes home with a painted tile.',
+      sentences: [
+        { es: 'El martes, Lucía visita un taller de azulejos con su amiga Sara.', en: 'On Tuesday, Lucía visits a tile workshop with her friend Sara.' },
+        { es: 'Lucía mira los azulejos azules y toca la cerámica lisa.', en: 'Lucía looks at the blue tiles and touches the smooth ceramic.' },
+        { es: 'Los pintores mezclan los colores y pintan las flores.', en: 'The painters mix the colours and paint the flowers.' },
+        { es: 'Lucía vuelve a casa con un azulejo pintado.', en: 'Lucía goes home with a painted tile.' }
+      ],
+      cloze: [
+        { s: 'Lucía ___ un taller de azulejos con su amiga Sara.', a: 'visita', note: 'Visitar is regular -ar: visita is the ella form — Lucía visita.', tense: 'present' },
+        { s: 'Cada azulejo ___ su propio dibujo.', a: 'tiene', note: 'Tener is irregular: tengo, tienes, tiene — cada azulejo tiene.', tense: 'present' },
+        { s: 'Los pintores ___ los colores y pintan las flores.', a: 'mezclan', note: 'Mezclar is regular -ar: mezclan is the ellos form — los pintores mezclan.', tense: 'present' },
+        { s: 'Diego ___ un azulejo en el horno y cierra la puerta.', a: 'mete', note: 'Meter is regular -er: mete is the él form — Diego mete.', tense: 'present' }
+      ],
+      verbs: {
+        visita: { inf: 'visitar', tense: 'present', person: 'ella', note: 'Regular -ar verb: visita is the ella form — Lucía visita.' },
+        abre: { inf: 'abrir', tense: 'present', person: 'él', note: 'Regular -ir verb: abre is the él form — Diego abre.' },
+        saluda: { inf: 'saludar', tense: 'present', person: 'él', note: 'Regular -ar verb: saluda is the él form — Diego saluda.' },
+        dice: { inf: 'decir', tense: 'present', person: 'él/ella', note: 'Decir is irregular: digo, dices, dice — e changes to i; Diego and Ana both use it.' },
+        pintamos: { inf: 'pintar', tense: 'present', person: 'nosotros', note: 'Regular -ar verb: pintamos is the nosotros form — aquí pintamos.' },
+        mira: { inf: 'mirar', tense: 'present', person: 'ella', note: 'Regular -ar verb: mira is the ella form — Lucía mira.' },
+        toca: { inf: 'tocar', tense: 'present', person: 'ella', note: 'Regular -ar verb: toca is the ella form — Lucía toca.' },
+        tiene: { inf: 'tener', tense: 'present', person: 'él', note: 'Tener is irregular: tengo, tienes, tiene — cada azulejo tiene.' },
+        explica: { inf: 'explicar', tense: 'present', person: 'él', note: 'Regular -ar verb: explica is the él form — Diego explica.' },
+        mezclan: { inf: 'mezclar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: mezclan is the ellos form — los pintores mezclan.' },
+        pintan: { inf: 'pintar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: pintan is the ellos form — los pintores pintan.' },
+        usa: { inf: 'usar', tense: 'present', person: 'él', note: 'Regular -ar verb: usa is the él form — cada pintor usa.' },
+        pinta: { inf: 'pintar', tense: 'present', person: 'ella', note: 'Regular -ar verb: pinta is the ella form — Lucía pinta.' },
+        necesita: { inf: 'necesitar', tense: 'present', person: 'ella', note: 'Regular -ar verb: necesita is the ella form — la cerámica necesita.' },
+        mete: { inf: 'meter', tense: 'present', person: 'él', note: 'Regular -er verb: mete is the él form — Diego mete.' },
+        cierra: { inf: 'cerrar', tense: 'present', person: 'él', note: 'Cerrar is stem-changing: e changes to ie (cierra) — Diego cierra.' },
+        vuelve: { inf: 'volver', tense: 'present', person: 'ella', note: 'Volver is stem-changing: o changes to ue (vuelve) — Lucía vuelve.' }
+      }
+    },
+    {
+      id: 'canteria', title: 'En el taller de cantería', level: 'Beginner', place: 'Stone carving workshop',
+      es: 'El miércoles, Lucía visita un taller de cantería con su amiga Sara. El cantero Bruno abre la puerta y saluda a Lucía. «Bienvenida al taller», dice Bruno. «Aquí tallamos piedra para casas viejas». Lucía mira las piedras grandes y toca la piedra fría. «Cada piedra tiene su propio color», explica Bruno. Los canteros levantan las piedras y miden los bloques. «Cada cantero usa un cincel afilado», dice la vecina Ana. Lucía talla una letra sencilla. «La piedra necesita paciencia y fuerza», dice Bruno. Bruno golpea el cincel y la piedra suena. «Gracias por la visita», dice Ana. Lucía vuelve a casa con una piedra pequeña.',
+      en: 'On Wednesday, Lucía visits a stone carving workshop with her friend Sara. The stonemason Bruno opens the door and greets Lucía. “Welcome to the workshop,” says Bruno. “Here we carve stone for old houses.” Lucía looks at the big stones and touches the cold stone. “Each stone has its own colour,” explains Bruno. The stonemasons lift the stones and measure the blocks. “Each stonemason uses a sharp chisel,” says the neighbour Ana. Lucía carves a simple letter. “The stone needs patience and strength,” says Bruno. Bruno strikes the chisel and the stone rings. “Thank you for the visit,” says Ana. Lucía goes home with a small stone.',
+      sentences: [
+        { es: 'El miércoles, Lucía visita un taller de cantería con su amiga Sara.', en: 'On Wednesday, Lucía visits a stone carving workshop with her friend Sara.' },
+        { es: 'Lucía mira las piedras grandes y toca la piedra fría.', en: 'Lucía looks at the big stones and touches the cold stone.' },
+        { es: 'Los canteros levantan las piedras y miden los bloques.', en: 'The stonemasons lift the stones and measure the blocks.' },
+        { es: 'Lucía vuelve a casa con una piedra pequeña.', en: 'Lucía goes home with a small stone.' }
+      ],
+      cloze: [
+        { s: 'Lucía ___ un taller de cantería con su amiga Sara.', a: 'visita', note: 'Visitar is regular -ar: visita is the ella form — Lucía visita.', tense: 'present' },
+        { s: 'Cada piedra ___ su propio color.', a: 'tiene', note: 'Tener is irregular: tengo, tienes, tiene — cada piedra tiene.', tense: 'present' },
+        { s: 'Los canteros ___ las piedras y miden los bloques.', a: 'levantan', note: 'Levantar is regular -ar: levantan is the ellos form — los canteros levantan.', tense: 'present' },
+        { s: 'Bruno ___ el cincel y la piedra suena.', a: 'golpea', note: 'Golpear is regular -ar: golpea is the él form — Bruno golpea.', tense: 'present' }
+      ],
+      verbs: {
+        visita: { inf: 'visitar', tense: 'present', person: 'ella', note: 'Regular -ar verb: visita is the ella form — Lucía visita.' },
+        abre: { inf: 'abrir', tense: 'present', person: 'él', note: 'Regular -ir verb: abre is the él form — Bruno abre.' },
+        saluda: { inf: 'saludar', tense: 'present', person: 'él', note: 'Regular -ar verb: saluda is the él form — Bruno saluda.' },
+        dice: { inf: 'decir', tense: 'present', person: 'él/ella', note: 'Decir is irregular: digo, dices, dice — e changes to i; Bruno and Ana both use it.' },
+        tallamos: { inf: 'tallar', tense: 'present', person: 'nosotros', note: 'Regular -ar verb: tallamos is the nosotros form — aquí tallamos.' },
+        mira: { inf: 'mirar', tense: 'present', person: 'ella', note: 'Regular -ar verb: mira is the ella form — Lucía mira.' },
+        toca: { inf: 'tocar', tense: 'present', person: 'ella', note: 'Regular -ar verb: toca is the ella form — Lucía toca.' },
+        tiene: { inf: 'tener', tense: 'present', person: 'ella', note: 'Tener is irregular: tengo, tienes, tiene — cada piedra tiene.' },
+        explica: { inf: 'explicar', tense: 'present', person: 'él', note: 'Regular -ar verb: explica is the él form — Bruno explica.' },
+        levantan: { inf: 'levantar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: levantan is the ellos form — los canteros levantan.' },
+        miden: { inf: 'medir', tense: 'present', person: 'ellos', note: 'Medir is stem-changing: e changes to i (miden) — los canteros miden.' },
+        usa: { inf: 'usar', tense: 'present', person: 'él', note: 'Regular -ar verb: usa is the él form — cada cantero usa.' },
+        talla: { inf: 'tallar', tense: 'present', person: 'ella', note: 'Regular -ar verb: talla is the ella form — Lucía talla.' },
+        necesita: { inf: 'necesitar', tense: 'present', person: 'ella', note: 'Regular -ar verb: necesita is the ella form — la piedra necesita.' },
+        golpea: { inf: 'golpear', tense: 'present', person: 'él', note: 'Regular -ar verb: golpea is the él form — Bruno golpea.' },
+        suena: { inf: 'sonar', tense: 'present', person: 'ella', note: 'Sonar is stem-changing: o changes to ue (suena) — la piedra suena.' },
+        vuelve: { inf: 'volver', tense: 'present', person: 'ella', note: 'Volver is stem-changing: o changes to ue (vuelve) — Lucía vuelve.' }
+      }
+    },
+    {
+      id: 'abanicos', title: 'En el taller de abanicos', level: 'Beginner', place: 'Fan workshop',
+      es: 'El jueves, Lucía visita un taller de abanicos con su amiga Sara. La abaniquera Rosa abre la puerta y saluda a Lucía. «Bienvenida al taller», dice Rosa. «Aquí hacemos abanicos con tela y madera». Lucía mira los abanicos de colores y toca la tela suave. «Cada abanico tiene su propio dibujo», explica Rosa. Las artesanas cortan la tela y pegan las varillas. «Cada artesana usa unas tijeras pequeñas», dice la vecina Ana. Lucía pinta un abanico rojo. «La tela necesita colores vivos», dice Rosa. Rosa dobla un abanico y lo abre despacio. «Gracias por la visita», dice Ana. Lucía vuelve a casa con un abanico nuevo.',
+      en: 'On Thursday, Lucía visits a fan workshop with her friend Sara. The fan maker Rosa opens the door and greets Lucía. “Welcome to the workshop,” says Rosa. “Here we make fans with cloth and wood.” Lucía looks at the colourful fans and touches the soft cloth. “Each fan has its own pattern,” explains Rosa. The craftswomen cut the cloth and glue the sticks. “Each craftswoman uses small scissors,” says the neighbour Ana. Lucía paints a red fan. “The cloth needs bright colours,” says Rosa. Rosa folds a fan and opens it slowly. “Thank you for the visit,” says Ana. Lucía goes home with a new fan.',
+      sentences: [
+        { es: 'El jueves, Lucía visita un taller de abanicos con su amiga Sara.', en: 'On Thursday, Lucía visits a fan workshop with her friend Sara.' },
+        { es: 'Lucía mira los abanicos de colores y toca la tela suave.', en: 'Lucía looks at the colourful fans and touches the soft cloth.' },
+        { es: 'Las artesanas cortan la tela y pegan las varillas.', en: 'The craftswomen cut the cloth and glue the sticks.' },
+        { es: 'Lucía vuelve a casa con un abanico nuevo.', en: 'Lucía goes home with a new fan.' }
+      ],
+      cloze: [
+        { s: 'Lucía ___ un taller de abanicos con su amiga Sara.', a: 'visita', note: 'Visitar is regular -ar: visita is the ella form — Lucía visita.', tense: 'present' },
+        { s: 'Cada abanico ___ su propio dibujo.', a: 'tiene', note: 'Tener is irregular: tengo, tienes, tiene — cada abanico tiene.', tense: 'present' },
+        { s: 'Las artesanas ___ la tela y pegan las varillas.', a: 'cortan', note: 'Cortar is regular -ar: cortan is the ellas form — las artesanas cortan.', tense: 'present' },
+        { s: 'Rosa ___ un abanico y lo abre despacio.', a: 'dobla', note: 'Doblar is regular -ar: dobla is the ella form — Rosa dobla.', tense: 'present' }
+      ],
+      verbs: {
+        visita: { inf: 'visitar', tense: 'present', person: 'ella', note: 'Regular -ar verb: visita is the ella form — Lucía visita.' },
+        abre: { inf: 'abrir', tense: 'present', person: 'ella', note: 'Regular -ir verb: abre is the ella form — Rosa abre.' },
+        saluda: { inf: 'saludar', tense: 'present', person: 'ella', note: 'Regular -ar verb: saluda is the ella form — Rosa saluda.' },
+        dice: { inf: 'decir', tense: 'present', person: 'ella', note: 'Decir is irregular: digo, dices, dice — e changes to i; Rosa and Ana both use it.' },
+        hacemos: { inf: 'hacer', tense: 'present', person: 'nosotros', note: 'Hacer is irregular: hago, haces, hace — hacemos is the nosotros form.' },
+        mira: { inf: 'mirar', tense: 'present', person: 'ella', note: 'Regular -ar verb: mira is the ella form — Lucía mira.' },
+        toca: { inf: 'tocar', tense: 'present', person: 'ella', note: 'Regular -ar verb: toca is the ella form — Lucía toca.' },
+        tiene: { inf: 'tener', tense: 'present', person: 'él', note: 'Tener is irregular: tengo, tienes, tiene — cada abanico tiene.' },
+        explica: { inf: 'explicar', tense: 'present', person: 'ella', note: 'Regular -ar verb: explica is the ella form — Rosa explica.' },
+        cortan: { inf: 'cortar', tense: 'present', person: 'ellas', note: 'Regular -ar verb: cortan is the ellas form — las artesanas cortan.' },
+        pegan: { inf: 'pegar', tense: 'present', person: 'ellas', note: 'Regular -ar verb: pegan is the ellas form — las artesanas pegan.' },
+        usa: { inf: 'usar', tense: 'present', person: 'ella', note: 'Regular -ar verb: usa is the ella form — cada artesana usa.' },
+        pinta: { inf: 'pintar', tense: 'present', person: 'ella', note: 'Regular -ar verb: pinta is the ella form — Lucía pinta.' },
+        necesita: { inf: 'necesitar', tense: 'present', person: 'ella', note: 'Regular -ar verb: necesita is the ella form — la tela necesita.' },
+        dobla: { inf: 'doblar', tense: 'present', person: 'ella', note: 'Regular -ar verb: dobla is the ella form — Rosa dobla.' },
+        vuelve: { inf: 'volver', tense: 'present', person: 'ella', note: 'Volver is stem-changing: o changes to ue (vuelve) — Lucía vuelve.' }
+      }
+    },
+    {
+      id: 'papel', title: 'En el taller de papel', level: 'Beginner', place: 'Handmade paper workshop',
+      es: 'El viernes, Lucía visita un taller de papel con su amiga Sara. El papelero Tomás abre la puerta y saluda a Lucía. «Bienvenida al taller», dice Tomás. «Aquí hacemos papel con trapos viejos». Lucía mira las hojas blancas y toca el papel grueso. «Cada hoja tiene su propio tamaño», explica Tomás. Los papeleros remueven la pasta y sacan las hojas. «Cada papelero usa un marco de madera», dice la vecina Ana. Lucía escribe su nombre en una hoja. «El papel necesita sol y aire», dice Tomás. Tomás cuelga una hoja y la deja al sol. «Gracias por la visita», dice Ana. Lucía vuelve a casa con cinco hojas nuevas.',
+      en: 'On Friday, Lucía visits a handmade paper workshop with her friend Sara. The papermaker Tomás opens the door and greets Lucía. “Welcome to the workshop,” says Tomás. “Here we make paper with old rags.” Lucía looks at the white sheets and touches the thick paper. “Each sheet has its own size,” explains Tomás. The papermakers stir the pulp and take out the sheets. “Each papermaker uses a wooden frame,” says the neighbour Ana. Lucía writes her name on a sheet. “The paper needs sun and air,” says Tomás. Tomás hangs a sheet and leaves it in the sun. “Thank you for the visit,” says Ana. Lucía goes home with five new sheets.',
+      sentences: [
+        { es: 'El viernes, Lucía visita un taller de papel con su amiga Sara.', en: 'On Friday, Lucía visits a handmade paper workshop with her friend Sara.' },
+        { es: 'Lucía mira las hojas blancas y toca el papel grueso.', en: 'Lucía looks at the white sheets and touches the thick paper.' },
+        { es: 'Los papeleros remueven la pasta y sacan las hojas.', en: 'The papermakers stir the pulp and take out the sheets.' },
+        { es: 'Lucía vuelve a casa con cinco hojas nuevas.', en: 'Lucía goes home with five new sheets.' }
+      ],
+      cloze: [
+        { s: 'Lucía ___ un taller de papel con su amiga Sara.', a: 'visita', note: 'Visitar is regular -ar: visita is the ella form — Lucía visita.', tense: 'present' },
+        { s: 'Cada hoja ___ su propio tamaño.', a: 'tiene', note: 'Tener is irregular: tengo, tienes, tiene — cada hoja tiene.', tense: 'present' },
+        { s: 'Los papeleros ___ la pasta y sacan las hojas.', a: 'remueven', note: 'Remover is stem-changing: o changes to ue (remueven) — los papeleros remueven.', tense: 'present' },
+        { s: 'Tomás ___ una hoja y la deja al sol.', a: 'cuelga', note: 'Colgar is stem-changing: o changes to ue (cuelga) — Tomás cuelga.', tense: 'present' }
+      ],
+      verbs: {
+        visita: { inf: 'visitar', tense: 'present', person: 'ella', note: 'Regular -ar verb: visita is the ella form — Lucía visita.' },
+        abre: { inf: 'abrir', tense: 'present', person: 'él', note: 'Regular -ir verb: abre is the él form — Tomás abre.' },
+        saluda: { inf: 'saludar', tense: 'present', person: 'él', note: 'Regular -ar verb: saluda is the él form — Tomás saluda.' },
+        dice: { inf: 'decir', tense: 'present', person: 'él/ella', note: 'Decir is irregular: digo, dices, dice — e changes to i; Tomás and Ana both use it.' },
+        hacemos: { inf: 'hacer', tense: 'present', person: 'nosotros', note: 'Hacer is irregular: hago, haces, hace — hacemos is the nosotros form.' },
+        mira: { inf: 'mirar', tense: 'present', person: 'ella', note: 'Regular -ar verb: mira is the ella form — Lucía mira.' },
+        toca: { inf: 'tocar', tense: 'present', person: 'ella', note: 'Regular -ar verb: toca is the ella form — Lucía toca.' },
+        tiene: { inf: 'tener', tense: 'present', person: 'ella', note: 'Tener is irregular: tengo, tienes, tiene — cada hoja tiene.' },
+        explica: { inf: 'explicar', tense: 'present', person: 'él', note: 'Regular -ar verb: explica is the él form — Tomás explica.' },
+        remueven: { inf: 'remover', tense: 'present', person: 'ellos', note: 'Remover is stem-changing: o changes to ue (remueven) — los papeleros remueven.' },
+        sacan: { inf: 'sacar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: sacan is the ellos form — los papeleros sacan.' },
+        usa: { inf: 'usar', tense: 'present', person: 'él', note: 'Regular -ar verb: usa is the él form — cada papelero usa.' },
+        escribe: { inf: 'escribir', tense: 'present', person: 'ella', note: 'Regular -ir verb: escribe is the ella form — Lucía escribe.' },
+        necesita: { inf: 'necesitar', tense: 'present', person: 'él', note: 'Regular -ar verb: necesita is the él form — el papel necesita.' },
+        cuelga: { inf: 'colgar', tense: 'present', person: 'él', note: 'Colgar is stem-changing: o changes to ue (cuelga) — Tomás cuelga.' },
+        deja: { inf: 'dejar', tense: 'present', person: 'él', note: 'Regular -ar verb: deja is the él form — Tomás deja.' },
+        vuelve: { inf: 'volver', tense: 'present', person: 'ella', note: 'Volver is stem-changing: o changes to ue (vuelve) — Lucía vuelve.' }
+      }
+    },
+    {
+      id: 'sederia', title: 'En el taller de seda', level: 'Beginner', place: 'Silk workshop',
+      es: 'Por la mañana, Lucía visita un taller de seda con su amiga Sara. La sedera Elena abre la puerta y saluda a Lucía. «Bienvenida al taller», dice Elena. «Aquí tejemos seda con hilos finos». Lucía mira las telas brillantes y toca la seda suave. «Cada tela tiene su propio color», explica Elena. Las tejedoras enrollan los hilos y tejen la seda. «Cada tejedora usa un telar pequeño», dice la vecina Ana. Lucía teje una franja dorada. «La seda necesita manos suaves», dice Elena. Elena corta un hilo y ata el borde. «Gracias por la visita», dice Ana. Lucía vuelve a casa con un pañuelo de seda.',
+      en: 'In the morning, Lucía visits a silk workshop with her friend Sara. The silk weaver Elena opens the door and greets Lucía. “Welcome to the workshop,” says Elena. “Here we weave silk with fine threads.” Lucía looks at the shining fabrics and touches the soft silk. “Each fabric has its own colour,” explains Elena. The weavers roll up the threads and weave the silk. “Each weaver uses a small loom,” says the neighbour Ana. Lucía weaves a golden band. “The silk needs gentle hands,” says Elena. Elena cuts a thread and ties the edge. “Thank you for the visit,” says Ana. Lucía goes home with a silk handkerchief.',
+      sentences: [
+        { es: 'Por la mañana, Lucía visita un taller de seda con su amiga Sara.', en: 'In the morning, Lucía visits a silk workshop with her friend Sara.' },
+        { es: 'Lucía mira las telas brillantes y toca la seda suave.', en: 'Lucía looks at the shining fabrics and touches the soft silk.' },
+        { es: 'Las tejedoras enrollan los hilos y tejen la seda.', en: 'The weavers roll up the threads and weave the silk.' },
+        { es: 'Lucía vuelve a casa con un pañuelo de seda.', en: 'Lucía goes home with a silk handkerchief.' }
+      ],
+      cloze: [
+        { s: 'Lucía ___ un taller de seda con su amiga Sara.', a: 'visita', note: 'Visitar is regular -ar: visita is the ella form — Lucía visita.', tense: 'present' },
+        { s: 'Cada tela ___ su propio color.', a: 'tiene', note: 'Tener is irregular: tengo, tienes, tiene — cada tela tiene.', tense: 'present' },
+        { s: 'Las tejedoras ___ los hilos y tejen la seda.', a: 'enrollan', note: 'Enrollar is regular -ar: enrollan is the ellas form — las tejedoras enrollan.', tense: 'present' },
+        { s: 'Elena ___ un hilo y ata el borde.', a: 'corta', note: 'Cortar is regular -ar: corta is the ella form — Elena corta.', tense: 'present' }
+      ],
+      verbs: {
+        visita: { inf: 'visitar', tense: 'present', person: 'ella', note: 'Regular -ar verb: visita is the ella form — Lucía visita.' },
+        abre: { inf: 'abrir', tense: 'present', person: 'ella', note: 'Regular -ir verb: abre is the ella form — Elena abre.' },
+        saluda: { inf: 'saludar', tense: 'present', person: 'ella', note: 'Regular -ar verb: saluda is the ella form — Elena saluda.' },
+        dice: { inf: 'decir', tense: 'present', person: 'ella', note: 'Decir is irregular: digo, dices, dice — e changes to i; Elena and Ana both use it.' },
+        tejemos: { inf: 'tejer', tense: 'present', person: 'nosotros', note: 'Regular -er verb: tejemos is the nosotros form — aquí tejemos.' },
+        mira: { inf: 'mirar', tense: 'present', person: 'ella', note: 'Regular -ar verb: mira is the ella form — Lucía mira.' },
+        toca: { inf: 'tocar', tense: 'present', person: 'ella', note: 'Regular -ar verb: toca is the ella form — Lucía toca.' },
+        tiene: { inf: 'tener', tense: 'present', person: 'ella', note: 'Tener is irregular: tengo, tienes, tiene — cada tela tiene.' },
+        explica: { inf: 'explicar', tense: 'present', person: 'ella', note: 'Regular -ar verb: explica is the ella form — Elena explica.' },
+        enrollan: { inf: 'enrollar', tense: 'present', person: 'ellas', note: 'Regular -ar verb: enrollan is the ellas form — las tejedoras enrollan.' },
+        tejen: { inf: 'tejer', tense: 'present', person: 'ellas', note: 'Regular -er verb: tejen is the ellas form — las tejedoras tejen.' },
+        usa: { inf: 'usar', tense: 'present', person: 'ella', note: 'Regular -ar verb: usa is the ella form — cada tejedora usa.' },
+        teje: { inf: 'tejer', tense: 'present', person: 'ella', note: 'Regular -er verb: teje is the ella form — Lucía teje.' },
+        necesita: { inf: 'necesitar', tense: 'present', person: 'ella', note: 'Regular -ar verb: necesita is the ella form — la seda necesita.' },
+        corta: { inf: 'cortar', tense: 'present', person: 'ella', note: 'Regular -ar verb: corta is the ella form — Elena corta.' },
+        ata: { inf: 'atar', tense: 'present', person: 'ella', note: 'Regular -ar verb: ata is the ella form — Elena ata.' },
+        vuelve: { inf: 'volver', tense: 'present', person: 'ella', note: 'Volver is stem-changing: o changes to ue (vuelve) — Lucía vuelve.' }
+      }
+    },
   ],
 
   SELF_TALK_PROMPTS: [
