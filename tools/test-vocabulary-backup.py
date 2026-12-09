@@ -1,6 +1,7 @@
 """Run with Python Playwright and Chromium, passing a served app URL or built HTML file URL."""
 import json
 import os
+import re
 import shutil
 import sys
 from playwright.sync_api import sync_playwright, expect
@@ -13,6 +14,7 @@ def exercise(browser, url, mobile):
     source = browser.new_context(**options)
     page = source.new_page()
     page.goto(url)
+    expect(page.locator('#vocab-count')).to_have_text(re.compile(r'[0-9]+ words'), timeout=30000)
     page.locator('[data-view="selftalk"]').click()
     for spanish, english in [('niño', 'child'), ('café', '<b>coffee</b>')]:
         page.locator('[name="gap-es-1"]').fill(spanish)
@@ -45,6 +47,7 @@ def exercise(browser, url, mobile):
         expect(page.get_by_role('status').filter(has_text=status)).to_be_visible()
 
     page.goto(url)
+    expect(page.locator('#vocab-count')).to_have_text(re.compile(r'[0-9]+ words'), timeout=30000)
     open_backup()
     backup = json.loads(data)
     cards = backup['cards']
@@ -59,6 +62,7 @@ def exercise(browser, url, mobile):
     restore(data, 'Restored 2')
     restore(json.dumps(dict(backup, cards=[])).encode(), 'requires an empty')
     page.reload()
+    expect(page.locator('#vocab-count')).to_have_text(re.compile(r'[0-9]+ words'), timeout=30000)
     page.locator('[data-view="review"]').click()
     assert json.loads(stored(page)) == original
     expect(page.locator('#review-stats')).to_have_text('2 words in review · 1 due now · 1 Solid')
