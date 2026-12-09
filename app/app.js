@@ -1105,8 +1105,9 @@
     return out;
   }
 
-  /* v3: example sentences for a word — the curated example first, then
-     Tatoeba sentences; then one sentence from a story that uses the word. */
+  /* Example sentences for a word — the curated example first, then
+     Tatoeba sentences. Story sentences are NOT used here: dictionary
+     examples must be real examples, not lines recycled from our stories. */
   function examplesFor(word) {
     var out = [];
     var ex = state.examples[norm(word)];
@@ -1116,17 +1117,6 @@
       });
     } else if (ex) {
       out.push({ es: ex.es, en: ex.en, src: 'example' });
-    }
-    if (typeof ANF_V3 !== 'undefined' && out.length < 3) {
-      for (var i = 0; i < ANF_V3.STORIES.length && out.length < 3; i++) {
-        var st = ANF_V3.STORIES[i];
-        for (var j = 0; j < st.sentences.length; j++) {
-          if (norm(st.sentences[j].es).indexOf(norm(word)) !== -1) {
-            out.push({ es: st.sentences[j].es, en: st.sentences[j].en, src: 'story' });
-            break;
-          }
-        }
-      }
     }
     return out;
   }
