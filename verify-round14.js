@@ -115,9 +115,11 @@ check(drillForm('satisfacer', 0, 'perfect') === 'he satisfecho', 'satisfacer dri
 check(drillForm('retraer', 0, 'imperative') === 'retranull', 'retranull imperative changed (should be left alone)');
 
 // Drill-perfect person contract (round-13 review follow-up, does not
-// reproduce as a defect): the drill has 5 persons, pi 4 is ellos —
-// 'han hablado' is correct — and conjugate() renders no perfect table.
-check(DRILL_PRONOUNS.length === 5, 'drill person count changed: ' + DRILL_PRONOUNS.length);
+// reproduce as a defect): pi 4 is ellos — 'han hablado' is correct —
+// and conjugate() renders no perfect table. Content round 15 added
+// vosotros as pi 5, so the drill now has 6 persons; pi 4 is still
+// ellos and pi 5 is vosotros ('habéis hablado').
+check(DRILL_PRONOUNS.length === 6, 'drill person count changed: ' + DRILL_PRONOUNS.length);
 check(DRILL_PRONOUNS[4] === 'ellos / ellas / ustedes', 'drill pi 4 is not ellos: ' + DRILL_PRONOUNS[4]);
 check(drillForm('hablar', 4, 'perfect') === 'han hablado', 'drill pi 4 perfect is not han hablado');
 check(!('perfect' in conjugate('hablar')), 'conjugate() gained a perfect key');
