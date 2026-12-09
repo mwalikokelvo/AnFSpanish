@@ -7118,7 +7118,7 @@ var ANF_V3 = {
         rie: { inf: 'reír', tense: 'present', person: 'él', note: 'Reír is stem-changing: e changes to i (ríe) — Luis se ríe.' },
         forma: { inf: 'formar', tense: 'present', person: 'él', note: 'Regular -ar verb: forma is the él form — Luis forma.' },
         vuela: { inf: 'volar', tense: 'present', person: 'él', note: 'Volar is stem-changing: o changes to ue (vuela) — el pájaro vuela.' },
-        haremos: { inf: 'hacer', tense: 'future', person: 'nosotros', note: 'Hacer is irregular in the present (hago), but the future is regular: haremos.' },
+        haremos: { inf: 'hacer', tense: 'future', person: 'nosotros', note: 'Hacer is irregular: hago in the present, and the future stem is har-: haremos.' },
         guarda: { inf: 'guardar', tense: 'present', person: 'él', note: 'Regular -ar verb: guarda is the él form — Luis guarda.' },
         sonrie: { inf: 'sonreír', tense: 'present', person: 'él', note: 'Sonreír is stem-changing: e changes to i (sonríe) — Luis sonríe.' }
       }
