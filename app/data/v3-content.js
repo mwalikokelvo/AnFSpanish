@@ -7520,7 +7520,7 @@ var ANF_V3 = {
       ],
       verbs: {
         abre: { inf: 'abrir', tense: 'present', person: 'ella', note: 'Regular -ir verb: abre is the ella form — Rosa abre.' },
-        esta: { inf: 'estar', tense: 'present', person: 'ella', note: 'Estar is for states and places — el horno está caliente.' },
+        esta: { inf: 'estar', tense: 'present', person: 'él', note: 'Estar is for states and places — el horno está caliente.' },
         huele: { inf: 'oler', tense: 'present', person: 'él', note: 'Oler adds an h in the present: huelo, hueles, huele, huelen — el horno huele.' },
         amasa: { inf: 'amasar', tense: 'present', person: 'ella', note: 'Regular -ar verb: amasa is the ella form — Rosa amasa.' },
         forma: { inf: 'formar', tense: 'present', person: 'ella', note: 'Regular -ar verb: forma is the ella form — Rosa forma.' },
