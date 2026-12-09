@@ -25,19 +25,13 @@ Repo: ad-free Spanish learning web app, live at anf-spanish.vercel.app. The web
 build is static — no local AI in it. Ad-free, no premium upsell (Kelvin's current
 rule, which he can revisit). Dictionary examples must never recycle story sentences.
 
-## Proposed — awaiting Kelvin's approval (not queued yet)
-
-- (Dot's first batch, proposed Dec 9, 2026) Export saved review cards and their
-  schedules as a local backup, restorable into an empty profile without an account.
-  (AnkiDroid backup approach.)
-
 ## Queued
 
 - Content round 30 (next in the established pattern): 8 new topics or top-up
   lessons + 8 stories. Content rounds run one at a time to avoid same-file
   conflicts.
-- Generate story audio for rounds 17–29. Only 152 story audio clips exist; the
-  rounds 17–29 stories fall back to browser speech synthesis.
+- Generate story audio for rounds 16–29. Only 152 story audio clips exist; the
+  rounds 16–29 stories fall back to browser speech synthesis.
 - Street/fast-learning changes (v6: street nuances, faster-learning methods) —
   follow once the v4 dictionary and v5 grammar/audio builds land.
 - CI workflow file (`.github/workflows/ci.yml`): a draft is saved in Kevo's
@@ -46,7 +40,11 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
 
 ## In flight
 
-- None open right now (no open PRs Dec 9, 2026).
+- (Dot's first batch, proposed Dec 9, 2026) Export saved review cards and their
+  schedules as a local backup, restorable into an empty profile without an account.
+  (AnkiDroid backup approach.) In flight as PR #34 (branch
+  `codex/vocabulary-review-backup`, "Back up and restore vocabulary review cards
+  locally"), open Dec 9, 2026.
 
 ## Done recently
 
