@@ -6277,7 +6277,7 @@ var ANF_V3 = {
         mira: { inf: 'mirar', tense: 'present', person: 'ella', note: 'Regular -ar verb: mira is the ella form.' },
         puede: { inf: 'poder', tense: 'present', person: 'ella', note: 'Poder is irregular: puedo, puedes, puede.' },
         creer: { inf: 'creer', tense: 'infinitive', person: '—', note: 'Creer follows puede: no lo puede creer — she cannot believe it.' },
-        parece: { inf: 'parecer', tense: 'present', person: 'él', note: 'Regular -er verb: parece is the ella form.' },
+        parece: { inf: 'parecer', tense: 'present', person: 'él', note: 'Regular -er verb: parece is the él form.' },
         dice: { inf: 'decir', tense: 'present', person: 'él', note: 'Decir is irregular: digo, dices, dice.' },
         cruza: { inf: 'cruzar', tense: 'present', person: 'él', note: 'Regular -ar verb: cruza is the él form.' },
         oyen: { inf: 'oír', tense: 'present', person: 'ellos', note: 'Oír is irregular: oigo, oyes, oye, oímos, oís, oyen.' },
