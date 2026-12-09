@@ -1872,7 +1872,18 @@ ANF_GRAMMAR_LESSONS['Present Perfect'] = [
     { q: 'In Spain, “hoy he comido” is normal because…', options: ['today is still connected to now', 'Spain never uses the preterite', 'paella needs the perfect', 'it is a mistake'], a: 0, why: 'Spain uses the present perfect for today; the day is not finished.' },
     { q: 'In most of Latin America, “hoy comí” is…', options: ['wrong', 'the usual choice', 'only for food', 'the future'], a: 1, why: 'Latin America usually uses the preterite even for today.' },
     { q: 'Which is standard everywhere?', options: ['Hoy he comido', 'Ayer comí', 'Hoy comí en España', 'Esta mañana he comido en México'], a: 1, why: 'Ayer is finished, so everyone uses the preterite.' }
+  ] },
+  { id: 'present-perfect-6', title: 'Lo he visto: pronouns go before haber', body: 'In the present perfect — and every perfect tense — the object pronoun goes before haber, never after the participle: lo he visto (I have seen it), me has llamado (you have called me), se lo he dado (I have given it to him). The participle itself never changes: he comido, hemos comido, han comido — never *hemos comidos*. Agreement happens only when the participle works as an adjective with ser or estar: la puerta está cerrada, las cartas fueron escritas. With haber, the participle is frozen.', examples: [
+    { es: 'Lo he visto tres veces.', en: 'I have seen it three times.' },
+    { es: 'Me has llamado dos veces hoy.', en: 'You have called me twice today.' },
+    { es: 'Se lo he dado a María.', en: 'I have given it to María.' },
+    { es: 'Hemos terminado el trabajo.', en: 'We have finished the work.' }
+  ], quiz: [
+    { q: 'Where does the pronoun go in “I have seen it”?', options: ['He visto lo.', 'Lo he visto.', 'He lo visto.', 'Visto lo he.'], a: 1, why: 'The pronoun goes before haber: lo he visto — never after the participle.' },
+    { q: 'Which is correct?', options: ['Hemos comidos mucho.', 'Hemos comido mucho.', 'Han comidas mucho.', 'He comidas mucho.'], a: 1, why: 'With haber the participle never agrees: hemos comido, han comido.' },
+    { q: '“Se lo he dado a María” means…', options: ['I have given it to María.', 'María has given it to me.', 'I have given María to him.', 'I have seen María.'], a: 0, why: 'Se lo he dado: se (to her) + lo (it) + he dado — I have given it to María.' }
   ] }
+
 ];
 
 ANF_GRAMMAR_LESSONS['Future Perfect'] = [
@@ -1925,7 +1936,18 @@ ANF_GRAMMAR_LESSONS['Future Perfect'] = [
     { q: '“Habré terminado” means…', options: ['I will have finished', 'I have finished', 'I had finished', 'I will finish'], a: 0, why: 'Habré + participle is the future perfect: will have finished.' },
     { q: 'Fill in: “___ leído el libro para el viernes.” (You will have read)', options: ['Habré', 'Habrás', 'Habrá', 'Habremos'], a: 1, why: 'Habrás is the tú form of haber in the future.' },
     { q: 'Which is the correct future perfect?', options: ['Habré hecho la tarea.', 'Habré hacer la tarea.', 'Habré hacido la tarea.', 'He hecho la tarea mañana.'], a: 0, why: 'Habré + the participle hecho (irregular participle of hacer).' }
+  ] },
+  { id: 'future-perfect-6', title: 'Para cuando llegues, ya habré salido', body: 'The future perfect shines in “by the time” sentences: para cuando + the present subjunctive in the time clause, and the future perfect in the main clause. Para cuando llegues, ya habré terminado — by the time you arrive, I will already have finished. The subjunctive marks the arrival as not yet real; the future perfect marks the finishing as done by then. The same frame works with antes de que: antes de que empiece la película, ya habré comprado las palomitas.', examples: [
+    { es: 'Para cuando llegues, ya habré cocinado.', en: 'By the time you arrive, I will already have cooked.' },
+    { es: 'Para cuando salga el sol, habremos llegado.', en: 'By the time the sun rises, we will have arrived.' },
+    { es: 'Antes de que empiece la película, ya habré comprado las palomitas.', en: 'Before the film starts, I will already have bought the popcorn.' },
+    { es: 'Para las diez ya habrás terminado.', en: 'By ten you will already have finished.' }
+  ], quiz: [
+    { q: 'Fill in: “Para cuando ___, ya habré terminado.” (By the time you arrive)', options: ['llegas', 'llegues', 'llegarás', 'llegaste'], a: 1, why: 'Para cuando takes the present subjunctive: llegues — the arrival has not happened yet.' },
+    { q: '“Para cuando salga el sol, habremos llegado” means…', options: ['We arrived before sunrise.', 'By the time the sun rises, we will have arrived.', 'We arrive when the sun sets.', 'The sun will rise after we leave.'], a: 1, why: 'Para cuando + subjunctive sets the moment; the future perfect says we will already have arrived by then.' },
+    { q: 'Which sentence uses the future perfect for a deadline?', options: ['Llegaré mañana.', 'Para las diez ya habrás terminado.', 'Llegas a las diez.', 'Habré llegado ayer.'], a: 1, why: 'Para las diez + ya habrás terminado: finished by ten.' }
   ] }
+
 ];
 
 ANF_GRAMMAR_LESSONS['Impersonal Se and Passive Se'] = [
@@ -1978,7 +2000,18 @@ ANF_GRAMMAR_LESSONS['Impersonal Se and Passive Se'] = [
     { q: 'What does “Se me cayó el vaso” mean?', options: ['I threw the glass', 'I dropped the glass (by accident)', 'The glass is mine', 'I caught the glass'], a: 1, why: 'Se me cayó is the accidental se: it fell from me.' },
     { q: '“Se me olvidó la llave” means…', options: ['I lost the key on purpose', 'I forgot the key', 'I found the key', 'I gave the key away'], a: 1, why: 'Se me olvidó: it slipped my mind.' },
     { q: 'Who is blamed in “Se le rompió el teléfono”?', options: ['nobody — the se takes the blame', 'he is blamed', 'the phone is blamed', 'everyone'], a: 0, why: 'The accidental se softens the blame: it just broke on him.' }
+  ] },
+  { id: 'se-impersonal-6', title: 'Se duerme bien aquí: se with verbs that take no object', body: 'Some verbs take no direct object — vivir, comer, dormir, trabajar — and with them, se can only be impersonal: the verb stays singular and there is nothing for it to agree with. Se vive bien aquí (one lives well here), se come bien en ese restaurante, se duerme poco en verano. Compare the passive se, which needs a thing to agree with: se venden casas (houses are sold). If there is no object at all, there is no passive reading — only the general, impersonal one.', examples: [
+    { es: 'Se vive bien en este pueblo.', en: 'One lives well in this village.' },
+    { es: 'Se come muy bien en ese restaurante.', en: 'You eat very well in that restaurant.' },
+    { es: 'En verano se duerme poco.', en: 'In summer one sleeps little.' },
+    { es: 'Se trabaja mucho en la cosecha.', en: 'People work hard at harvest time.' }
+  ], quiz: [
+    { q: '“Se vive bien aquí” is impersonal because…', options: ['vivir takes no object, so there is nothing to agree with', 'vivir is irregular', 'aquí is plural', 'bien is an adjective'], a: 0, why: 'Vivir takes no direct object, so se can only be impersonal — the verb stays singular.' },
+    { q: 'Which sentence is impersonal se?', options: ['Se venden dos casas.', 'Se come bien en ese restaurante.', 'Se venden casas.', 'Se venden los coches.'], a: 1, why: 'Comer here has no object, so se come is impersonal. The others agree with a plural thing — passive se.' },
+    { q: 'Fill in: “En verano ___ poco.” (One sleeps little.)', options: ['se duerme', 'se duermen', 'se duermo', 'se dormir'], a: 0, why: 'Impersonal se keeps the verb singular: se duerme.' }
   ] }
+
 ];
 
 ANF_GRAMMAR_LESSONS['Passive Voice'] = [
@@ -2031,7 +2064,18 @@ ANF_GRAMMAR_LESSONS['Passive Voice'] = [
     { q: '“La carta fue escrita por mi abuelo” — por names…', options: ['the material', 'the agent (who did it)', 'the place', 'the time'], a: 1, why: 'Por + agent: written by my grandfather.' },
     { q: 'Fill in: “La mesa estaba cubierta ___ polvo.”', options: ['por', 'de', 'con', 'en'], a: 1, why: 'De names the material: cubierta de polvo.' },
     { q: 'Which sentence uses de correctly?', options: ['La carta fue escrita de mi abuelo.', 'La casa fue rodeada por árboles.', 'El coche fue cubierto de nieve.', 'La mesa estaba cubierta por polvo.'], a: 2, why: 'Cubierto de nieve: de for the material that covers it.' }
+  ] },
+  { id: 'passive-6', title: 'Está cerrada: estar + participle is the result', body: 'Ser + participle tells what happened: la puerta fue cerrada (the door was closed — the action). Estar + participle tells the result: la puerta está cerrada (the door is closed — the state now). The participle agrees with the subject in both: la carta está escrita, los coches están vendidos. Spanish uses estar + participle constantly for states — está abierto, está roto, está terminado — where English often uses an adjective.', examples: [
+    { es: 'La puerta está cerrada.', en: 'The door is closed. (It is in the closed state.)' },
+    { es: 'La carta está escrita.', en: 'The letter is written.' },
+    { es: 'El coche está vendido.', en: 'The car is sold.' },
+    { es: 'La casa está construida.', en: 'The house is built. (It stands finished.)' }
+  ], quiz: [
+    { q: '“La puerta fue cerrada” and “la puerta está cerrada” differ because…', options: ['fue is the action, está is the resulting state', 'fue is the state, está is the action', 'they mean exactly the same', 'one is wrong'], a: 0, why: 'Fue cerrada is the event; está cerrada is the state that remains.' },
+    { q: 'Fill in: “El coche ___ vendido.” (The car is sold — the state now.)', options: ['fue', 'está', 'es', 'ha'], a: 1, why: 'The state now takes estar: está vendido. Fue vendido would be the event.' },
+    { q: 'Which sentence describes a state, not an action?', options: ['La casa fue construida en 1990.', 'La carta está escrita.', 'El libro fue escrito por Cervantes.', 'La casa será construida.'], a: 1, why: 'Está escrita describes the finished state. The others are actions in the past or future.' }
   ] }
+
 ];
 
 ANF_GRAMMAR_LESSONS['Relative Pronouns'] = [
@@ -2084,7 +2128,18 @@ ANF_GRAMMAR_LESSONS['Relative Pronouns'] = [
     { q: '“La casa donde vivo” — donde means…', options: ['when', 'where', 'which', 'whose'], a: 1, why: 'Donde is the relative of place: where.' },
     { q: 'Fill in: “Recuerdo el día ___ llegaste.”', options: ['donde', 'cuando', 'que lo', 'cuyo'], a: 1, why: 'Cuando is the relative of time: el día cuando llegaste.' },
     { q: 'Which sentence uses donde correctly?', options: ['La casa cuando vivo es grande.', 'El pueblo donde nací es pequeño.', 'El día donde llegaste fue lunes.', 'La casa que donde vivo es grande.'], a: 1, why: 'Donde links a place: el pueblo donde nací.' }
+  ] },
+  { id: 'relative-6', title: 'El cual, la cual: the formal relative', body: 'El cual, la cual, los cuales and las cuales mean who or which, and they belong to careful, written Spanish. Use them after a preposition — la casa, en la cual viví diez años (the house in which I lived for ten years) — or to pick one thing out of a group: los libros, los cuales compré en Madrid. They agree in gender and number with the noun: el cual, la cual, los cuales, las cuales. In everyday speech, el que does the same job and is far more common.', examples: [
+    { es: 'La casa, en la cual viví diez años, es muy grande.', en: 'The house, in which I lived for ten years, is very big.' },
+    { es: 'El informe, el cual llegó ayer, es importante.', en: 'The report, which arrived yesterday, is important.' },
+    { es: 'La mujer, con la cual trabajo, es de México.', en: 'The woman with whom I work is from Mexico.' },
+    { es: 'Los libros, los cuales compré en Madrid, son caros.', en: 'The books, which I bought in Madrid, are expensive.' }
+  ], quiz: [
+    { q: '“El cual” is used mainly in…', options: ['everyday speech', 'formal, written Spanish', 'commands', 'questions only'], a: 1, why: 'El cual is the formal, written relative; in speech el que is far more common.' },
+    { q: 'Fill in: “La casa, en ___ viví diez años, es muy grande.”', options: ['el cual', 'la cual', 'los cuales', 'lo cual'], a: 1, why: 'La cual agrees with la casa (feminine singular).' },
+    { q: 'Which sentence uses “el cual” correctly?', options: ['El libro el cual leo es bueno.', 'El informe, el cual llegó ayer, es importante.', 'El cual libro es bueno.', 'El informe, la cual llegó ayer, es importante.'], a: 1, why: 'El cual follows a comma as a non-restrictive relative and agrees with el informe.' }
   ] }
+
 ];
 
 ANF_GRAMMAR_LESSONS['Conditional Perfect'] = [
@@ -2137,7 +2192,18 @@ ANF_GRAMMAR_LESSONS['Conditional Perfect'] = [
     { q: 'What is the conditional perfect of “hacer” for yo? (I would have done it.)', options: ['Habría hecho', 'Habría hacido', 'Habría hacer', 'Había hecho'], a: 0, why: 'Hacer has the irregular participle hecho: habría hecho.' },
     { q: 'Fill in: “Habría ___ la verdad.” (I would have told the truth.)', options: ['decido', 'dicho', 'decir', 'dijiste'], a: 1, why: 'Decir has the irregular participle dicho: habría dicho.' },
     { q: 'Which sentence means “I would have set the table”?', options: ['Habría puesto la mesa.', 'Había puesto la mesa.', 'Habré puesto la mesa.', 'He puesto la mesa.'], a: 0, why: 'Only habría puesto is “would have set”; the others are had / will have / have set.' }
+  ] },
+  { id: 'conditional-perfect-6', title: 'Debería haber estudiado: past advice and regret', body: 'To say what someone should have done, use debería haber + participle: debería haber estudiado más (I should have studied more). Podría haber + participle is what could have happened: podría haber venido (he could have come). Tendría que haber + participle is what someone would have had to do: tendría que haber salido antes (I should have left earlier). All three look back at a past that cannot be changed — advice and regret about what is already done.', examples: [
+    { es: 'Debería haber estudiado más.', en: 'I should have studied more.' },
+    { es: 'Podrías haber llamado.', en: 'You could have called.' },
+    { es: 'Tendría que haber salido antes.', en: 'I should have left earlier.' },
+    { es: 'No debería haber comido tanto.', en: 'I should not have eaten so much.' }
+  ], quiz: [
+    { q: '“Debería haber estudiado más” means…', options: ['I should study more tomorrow.', 'I should have studied more.', 'I must study now.', 'I will study more.'], a: 1, why: 'Debería haber + participle looks back: I should have studied (but I did not).' },
+    { q: 'How do you say “You could have called”?', options: ['Podrías llamar.', 'Podrías haber llamado.', 'Puedes haber llamado.', 'Podías llamar.'], a: 1, why: 'Podría + haber + participle: you could have called.' },
+    { q: 'Fill in: “No ___ haber comido tanto.” (I should not have eaten so much.)', options: ['debería', 'debo', 'deberé', 'debía'], a: 0, why: 'Debería haber is the “should have” form; debo and deberé point to now or the future.' }
   ] }
+
 ];
 
 ANF_GRAMMAR_LESSONS['Subjunctive'] = [
@@ -2253,7 +2319,18 @@ ANF_GRAMMAR_LESSONS['More Subjunctive'] = [
     { q: 'Why “hasta que llegues” (subjunctive)?', options: ['It is in the past', 'The arrival has not happened yet', 'It is a habit', 'Hasta always takes the indicative'], a: 1, why: 'Future time clauses take the subjunctive: the event is not real yet.' },
     { q: 'What does “en cuanto puedas” mean?', options: ['as soon as you can', 'because you can', 'although you can', 'if you could'], a: 0, why: 'En cuanto + subjunctive means as soon as.' },
     { q: '“Cuando llegues, hablamos” — the first verb is subjunctive because…', options: ['it is a command', 'the arrival is in the future', 'it is a question', 'llegar is irregular'], a: 1, why: 'Cuando + future takes the subjunctive.' }
+  ] },
+  { id: 'more-subjunctive-6', title: 'Ojalá que llueva: wishes with ojalá', body: 'Ojalá — from the Arabic in šā’ Allāh, “if God wills” — always takes the subjunctive. For a wish about the present or future, use the present subjunctive: ojalá que no llueva mañana (I hope it does not rain tomorrow), ojalá que apruebes el examen. For a wish that is unlikely, use the imperfect subjunctive: ojalá tuviera más tiempo (if only I had more time). For a wish about the past, use the past perfect subjunctive: ojalá que hubiera venido (if only he had come). Que after ojalá is optional: ojalá llueva means the same as ojalá que llueva.', examples: [
+    { es: '¡Ojalá que no llueva mañana!', en: 'I hope it does not rain tomorrow!' },
+    { es: 'Ojalá que apruebes el examen.', en: 'I hope you pass the exam.' },
+    { es: 'Ojalá tuviera más tiempo.', en: 'If only I had more time.' },
+    { es: 'Ojalá que hubiera venido.', en: 'If only he had come.' }
+  ], quiz: [
+    { q: '“Ojalá que apruebes el examen” is a wish about…', options: ['the past', 'the present or future', 'a fact', 'a command'], a: 1, why: 'Ojalá + present subjunctive wishes for something still to come.' },
+    { q: 'Which form expresses an unlikely wish?', options: ['Ojalá que llueva.', 'Ojalá tuviera más tiempo.', 'Ojalá que apruebes.', 'Ojalá que vengas.'], a: 1, why: 'Ojalá + imperfect subjunctive (tuviera) is the unlikely “if only”.' },
+    { q: 'Fill in: “¡Ojalá que no ___ mañana!” (I hope it does not rain tomorrow!)', options: ['llueve', 'lloverá', 'llueva', 'llovió'], a: 2, why: 'Ojalá always takes the subjunctive: llueva.' }
   ] }
+
 ];
 
 ANF_GRAMMAR_LESSONS['Subjunctive vs. Indicative'] = [
@@ -2369,7 +2446,18 @@ ANF_GRAMMAR_LESSONS['Present Perfect Subjunctive'] = [
     { q: '“Sé que has venido” uses the indicative because…', options: ['the coming is a known fact', 'the coming is doubted', 'it is a wish', 'it is in the future'], a: 0, why: 'Sé que states a fact, so the perfect stays indicative: has venido.' },
     { q: 'How do you say “I doubt he has finished”?', options: ['Dudo que ha terminado.', 'Dudo que haya terminado.', 'Dudo que terminará.', 'Dudo que termina.'], a: 1, why: 'Doubt + finished action takes haya + participle.' },
     { q: 'Which sentence is correct? (She has arrived — I know it.)', options: ['Sé que ha llegado.', 'Sé que haya llegado.', 'Dudo que ha llegado.', 'Creo que haya llegado.'], a: 0, why: 'A known fact takes the indicative: sé que ha llegado. Sé que and creo que never take haya; dudo que never takes ha.' }
+  ] },
+  { id: 'pres-perf-subj-6', title: 'Me alegro de que hayas venido: feelings about the past', body: 'Feelings about something already done take the present perfect subjunctive: me alegro de que hayas venido (I am glad you came), es una pena que no hayas podido venir (it is a shame you could not come), qué bien que hayas terminado (how great that you have finished). The trigger is the same as in the present subjunctive — emotion, not fact — and the perfect tense says the action is finished. Compare the present subjunctive for a feeling about now: me alegro de que estés aquí (I am glad you are here).', examples: [
+    { es: 'Me alegro de que hayas venido.', en: 'I am glad you came.' },
+    { es: 'Es una pena que no hayas podido venir.', en: 'It is a shame you could not come.' },
+    { es: 'Qué raro que no haya llamado.', en: 'How strange that he has not called.' },
+    { es: 'Me sorprende que hayas terminado tan rápido.', en: 'It surprises me that you finished so fast.' }
+  ], quiz: [
+    { q: '“Me alegro de que hayas venido” expresses a feeling about…', options: ['something in the future', 'something already done', 'a fact I am sure of', 'a command'], a: 1, why: 'Hayas venido is the perfect subjunctive — the visit already happened, and the feeling is present.' },
+    { q: 'Which sentence uses the present perfect subjunctive after an emotion?', options: ['Me alegro de que estás aquí.', 'Me alegro de que hayas venido.', 'Me alegro de que vienes.', 'Me alegro de que vendrás.'], a: 1, why: 'Emotion + finished action takes hayas venido; the others use the indicative.' },
+    { q: 'Fill in: “Es una pena que no ___ podido venir.” (It is a shame you could not come.)', options: ['has', 'hayas', 'habías', 'habrás'], a: 1, why: 'Es una pena que triggers the subjunctive, and the action is finished: hayas podido.' }
   ] }
+
 ];
 
 ANF_GRAMMAR_LESSONS['Imperfect Subjunctive'] = [
