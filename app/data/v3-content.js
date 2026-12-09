@@ -6516,7 +6516,7 @@ var ANF_V3 = {
         { s: 'La gente ___ y grita de alegría.', a: 'aplaude', note: 'Aplaudir is regular: aplaude is the ella form — la gente is singular.', tense: 'present' }
       ],
       verbs: {
-        es: { inf: 'ser', tense: 'present', person: 'él/ella', note: 'Ser is for what something is: es la noche de San Juan; qué bonito es nuestro muñeco.' },
+        es: { inf: 'ser', tense: 'present', person: 'él/ella', note: 'Ser is for what something is: es la noche de San Juan.' },
         esta: { inf: 'estar', tense: 'present', person: 'ella', note: 'Estar is for states and places: la plaza está llena.' },
         llega: { inf: 'llegar', tense: 'present', person: 'ella', note: 'Regular -ar verb: llega is the ella form.' },
         esperan: { inf: 'esperar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: esperan is the ellos form — los niños esperan.' },
