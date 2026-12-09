@@ -3576,6 +3576,74 @@
     else if (reviewMode === 'cloze') renderCloze(body);
     else renderChain(body);
   }
+  var backupLimit = 10 * 1024 * 1024;
+  function readBackupDeck() {
+    var raw = localStorage.getItem('anf-spanish-fsrs');
+    var deck = raw === null ? {} : JSON.parse(raw);
+    if (!deck || typeof deck !== 'object' || Array.isArray(deck)) throw Error('Unreadable deck');
+    return deck;
+  }
+  function validateBackup(backup) {
+    if (!backup || backup.format !== 'anf-spanish-vocabulary' || backup.version !== 1 ||
+        !Array.isArray(backup.cards)) throw Error('Unsupported backup');
+    var deck = Object.create(null);
+    var fields = ['lemma', 'en', 'state', 'stability', 'difficulty', 'due', 'reps', 'lapses', 'added', 'lastGrade', 'lastReviewed'];
+    backup.cards.forEach(function (entry) {
+      if (!Array.isArray(entry) || entry.length !== 2) throw Error('Invalid entry');
+      var id = entry[0], card = entry[1];
+      if (typeof id !== 'string' || !id || id in Object.prototype || id in deck ||
+          !card || typeof card.lemma !== 'string' || norm(card.lemma) !== id ||
+          typeof card.en !== 'string' || Object.keys(card).some(function (k) { return fields.indexOf(k) < 0; }) ||
+          ['new', 'learning', 'review'].indexOf(card.state) < 0 ||
+          !Number.isFinite(card.stability) || card.stability < 0 ||
+          !Number.isFinite(card.difficulty) || card.difficulty < 1 || card.difficulty > 10 ||
+          !Number.isFinite(card.due) || card.due < 0 ||
+          !Number.isSafeInteger(card.added) || card.added < 0 ||
+          !Number.isSafeInteger(card.reps) || card.reps < 0 ||
+          !Number.isSafeInteger(card.lapses) || card.lapses < 0 || card.lapses > card.reps) throw Error('Invalid card');
+      if (card.reps === 0) {
+        if (card.state !== 'new' || card.stability !== 0 || 'lastGrade' in card || 'lastReviewed' in card) throw Error('Invalid new card');
+      } else if (card.state === 'new' || card.stability === 0 || !Number.isSafeInteger(card.lastReviewed) ||
+          card.lastReviewed < 0 || !Number.isInteger(card.lastGrade) || card.lastGrade < 1 || card.lastGrade > 4) {
+        throw Error('Invalid review history');
+      }
+      deck[id] = card;
+    });
+    return deck;
+  }
+  function bindReviewBackup() {
+    var status = $('review-backup-status'), input = $('review-file');
+    if (!input) return; // A previously cached app shell may still be open.
+    $('review-export').onclick = function () {
+      try {
+        var backup = { format: 'anf-spanish-vocabulary', version: 1, cards: Object.entries(readBackupDeck()) };
+        validateBackup(backup);
+        var file = new Blob([JSON.stringify(backup)], { type: 'application/json' });
+        if (file.size > backupLimit) throw Error('Too large');
+        var link = document.createElement('a');
+        link.href = URL.createObjectURL(file);
+        link.download = 'anf-vocabulary.json';
+        link.click();
+        setTimeout(function () { URL.revokeObjectURL(link.href); }, 30000);
+        status.textContent = 'Exported ' + backup.cards.length + ' vocabulary cards.';
+      } catch (e) { status.textContent = 'Could not export this deck.'; }
+    };
+    $('review-import').onclick = function () { input.click(); };
+    input.onchange = async function () {
+      var file = input.files[0];
+      input.value = '';
+      if (!file) return;
+      try {
+        if (file.size > backupLimit) { status.textContent = 'File exceeds 10 MiB.'; return; }
+        var deck = validateBackup(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer())));
+        if (Object.keys(readBackupDeck()).length) { status.textContent = 'Restore requires an empty vocabulary deck.'; return; }
+        localStorage.setItem('anf-spanish-fsrs', JSON.stringify(deck));
+        reviewSession = null;
+        renderReview();
+        status.textContent = 'Restored ' + Object.keys(deck).length + ' vocabulary cards.';
+      } catch (e) { status.textContent = 'Could not restore this vocabulary backup.'; }
+    };
+  }
   function buildCardQueue() {
     var all = fsrsGet();
     var now = Date.now();
@@ -5270,6 +5338,7 @@
     });
     $('selftalk-rec').addEventListener('click', selfTalkRecordToggle);
     $('gap-save').addEventListener('click', gapLogSave);
+    bindReviewBackup();
     document.querySelectorAll('[data-review-mode]').forEach(function (t) {
       t.addEventListener('click', function () {
         reviewMode = t.getAttribute('data-review-mode');

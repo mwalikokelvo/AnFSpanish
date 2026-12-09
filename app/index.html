@@ -172,6 +172,14 @@
         <button class="tab" data-review-mode="chain" type="button">Chain</button>
       </div>
       <div id="review-body"></div>
+      <details id="review-backup">
+        <summary>Vocabulary card backup</summary>
+        <p>Export your words and review schedules. Restore a backup into an empty vocabulary deck (up to 10 MiB).</p>
+        <button id="review-export" class="btn small" type="button">Export vocabulary cards</button>
+        <button id="review-import" class="btn small" type="button">Restore from file</button>
+        <input id="review-file" type="file" accept=".json,application/json" hidden>
+        <p id="review-backup-status" role="status"></p>
+      </details>
     </div>
     <div class="card">
       <h3>Memory hooks</h3>
