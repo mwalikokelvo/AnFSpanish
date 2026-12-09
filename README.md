@@ -307,6 +307,29 @@ learning (see `~/workspace/research_notes/street-spanish-fast-learning-app-20261
   shadowing player for key sentences, and a log of words the user keeps
   missing.
 
+## Features added in v7 (Dec 9, 2026) — listening dictation
+
+The app trained reading, speaking and recall, but never listening: the
+closest feature, Shadowing, shows the transcript while you speak along,
+so it never tests decoding. New **Listening — dictation** mode (More
+menu):
+
+- Hear a sentence from the stories — real Piper clip when one exists,
+  speech synthesis otherwise — and type exactly what you heard. No
+  transcript, no hints until you check.
+- 5 sentences per round, drawn from the stories at the chosen level
+  (Beginner / Intermediate / Advanced; 608 story sentences across 152
+  stories), 3 listens per sentence, 0.75× / 1× speed.
+- Word-by-word grading reusing `gradeSpoken()`: exact typing is
+  correct, one word off (or ≥80%) is close; accents and case do not
+  matter, but ñ does — *año* typed as *ano* is always wrong, never
+  close. The diff marks each word right / wrong (showing what you
+  typed) / missed, then reveals the transcript and English.
+- Missed words save to Review with one tap (existing FSRS store);
+  round scores persist in localStorage (`anf-spanish-listen`).
+- Verified by `verify-listen.js` (57 checks, incl. ñ cases and seeded
+  round draws) and a headless-Chromium run of the Listen view.
+
 ## Merged build (Dec 7, 2026) — v4 + v5 + v6 in one app
 
 The three builds were merged by hand into this directory (the v4 build):

@@ -4533,6 +4533,183 @@
     });
   }
 
+  /* ----- v6.7: listening dictation ----- */
+  /* The gap the rest of the app never tests: decoding speech. A sentence
+     from the stories is played (real Piper clip when one exists, synthesis
+     otherwise) and the learner types what they heard — the transcript stays
+     hidden until they check. Grading is word-by-word on norm() text, so
+     case and accents do not matter, but ñ does: an ñ-miss (año typed as
+     ano) is always wrong, never "close", via gradeSpoken()/enyeMismatch().
+     Up to 3 plays per sentence, 5 sentences per round, round scores persist
+     in localStorage as 'anf-spanish-listen'. */
+  function listenClean(s) {
+    return norm(s || '').replace(/[¿?¡!.,;:«»""''()]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  /* verdict comes from gradeSpoken() (exact / close / no, ñ-sensitive);
+     words is a positional per-word diff for display: ok / wrong (shows
+     what was typed) / missed, plus any extra typed words. */
+  function gradeListenTyped(typed, expected) {
+    var t = listenClean(typed).split(' ').filter(Boolean);
+    var e = listenClean(expected).split(' ').filter(Boolean);
+    var words = [], i;
+    for (i = 0; i < e.length; i++) {
+      if (t[i] === e[i]) words.push({ w: e[i], state: 'ok' });
+      else if (t[i]) words.push({ w: e[i], state: 'wrong', typed: t[i] });
+      else words.push({ w: e[i], state: 'missed' });
+    }
+    return {
+      verdict: gradeSpoken(typed, expected),
+      words: words,
+      extra: t.slice(e.length),
+      correct: words.filter(function (x) { return x.state === 'ok'; }).length,
+      total: e.length
+    };
+  }
+  /* Every sentence of every story at the level, in story order. */
+  function listenSentences(level) {
+    var out = [];
+    V3.STORIES.forEach(function (st) {
+      if (st.level !== level) return;
+      st.sentences.forEach(function (s) { out.push({ es: s.es, en: s.en, story: st.title, level: st.level }); });
+    });
+    return out;
+  }
+  /* n sentences, shuffled. rand is injectable so tests can fix the draw. */
+  function listenPick(level, n, rand) {
+    var pool = listenSentences(level);
+    var r = rand || Math.random;
+    var i, j, tmp;
+    for (i = pool.length - 1; i > 0; i--) {
+      j = Math.floor(r() * (i + 1));
+      tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+    }
+    return pool.slice(0, Math.min(n, pool.length));
+  }
+  function listenScores() { return storeGet('anf-spanish-listen', { rounds: 0, best: 0, last: 0, total: 5 }); }
+  function listenSaveScore(correct, total) {
+    var s = listenScores();
+    s.rounds++;
+    s.last = correct;
+    s.total = total;
+    s.best = Math.max(s.best || 0, correct);
+    storeSet('anf-spanish-listen', s);
+    return s;
+  }
+  function listenRate() {
+    var r = document.querySelector('input[name="listen-speed"]:checked');
+    return r ? parseFloat(r.value) : 1;
+  }
+  function listenLevel() {
+    var r = document.querySelector('input[name="listen-level"]:checked');
+    return r ? r.value : 'Beginner';
+  }
+  var listenRound = null;
+  function listenStartRound() {
+    var items = listenPick(listenLevel(), 5).map(function (s) {
+      return { es: s.es, en: s.en, story: s.story, plays: 0, graded: null };
+    });
+    listenRound = { items: items, idx: 0, done: false };
+    renderListen();
+  }
+  function renderListen() {
+    var body = $('listen-body');
+    body.innerHTML = '';
+    var scores = listenScores();
+    if (scores.rounds) {
+      body.appendChild(el('p', 'muted small', 'Rounds played: ' + scores.rounds + ' · best round: ' + scores.best + ' of ' + scores.total + ' exact · last round: ' + scores.last + ' of ' + scores.total + '.'));
+    }
+    if (!listenRound) {
+      var start = el('button', 'btn primary', 'Start a round — 5 sentences');
+      start.type = 'button';
+      start.addEventListener('click', listenStartRound);
+      body.appendChild(start);
+      body.appendChild(el('p', 'muted small', 'Sentences come from the stories at the level above, played with the real recorded voice when a clip exists. You get three listens per sentence — use them, then type what you heard.'));
+      return;
+    }
+    if (listenRound.done) {
+      var correct = listenRound.items.filter(function (it) { return it.graded && it.graded.verdict === 'correct'; }).length;
+      var sum = el('div', 'card');
+      sum.appendChild(el('h3', null, 'Round done — ' + correct + ' of ' + listenRound.items.length + ' word-perfect'));
+      sum.appendChild(el('p', null, correct === listenRound.items.length ? 'Perfect round. Your ear is catching everything at this level — try the next one up.' : 'The sentences you missed are worth hearing again: open the story in Stories and shadow the line a few times.'));
+      var again = el('button', 'btn primary', 'New round');
+      again.type = 'button';
+      again.addEventListener('click', listenStartRound);
+      sum.appendChild(again);
+      body.appendChild(sum);
+      return;
+    }
+    var item = listenRound.items[listenRound.idx];
+    var card = el('div', 'card');
+    card.appendChild(el('p', 'kicker', 'Sentence ' + (listenRound.idx + 1) + ' of ' + listenRound.items.length + ' · ' + item.story));
+    var play = el('button', 'btn primary', '▶ Play' + (item.plays ? ' (' + (3 - item.plays) + ' listens left)' : ' (3 listens)'));
+    play.type = 'button';
+    play.disabled = item.plays >= 3;
+    play.addEventListener('click', function () {
+      if (item.plays >= 3) return;
+      item.plays++;
+      speak(item.es, 'es', listenRate());
+      renderListen();
+    });
+    card.appendChild(play);
+    var q = el('div', 'quiz-q');
+    q.appendChild(el('p', null, 'Type what you heard:'));
+    var input = document.createElement('input');
+    input.type = 'text';
+    input.setAttribute('aria-label', 'Type the sentence you heard');
+    input.autocomplete = 'off';
+    q.appendChild(input);
+    card.appendChild(q);
+    var check = el('button', 'btn', 'Check');
+    check.type = 'button';
+    var feedback = el('div');
+    check.addEventListener('click', function () {
+      item.graded = gradeListenTyped(input.value, item.es);
+      renderListen();
+    });
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') check.click(); });
+    card.appendChild(check);
+    if (item.graded) {
+      var g = item.graded;
+      var verdict = el('p', null, g.verdict === 'correct' ? '✓ Word-perfect — you heard every word.' : g.verdict === 'close' ? 'Close — one word off. Listen again and compare.' : 'Not yet — the words below show what you missed.');
+      feedback.appendChild(verdict);
+      var diff = el('p', 'listen-diff');
+      g.words.forEach(function (wd) {
+        var span = el('span', wd.state === 'ok' ? 'w-ok' : wd.state === 'wrong' ? 'w-wrong' : 'w-missed', wd.w);
+        if (wd.state === 'wrong') span.title = 'You typed: ' + wd.typed;
+        diff.appendChild(span);
+        diff.appendChild(document.createTextNode(' '));
+      });
+      g.extra.forEach(function (w) { diff.appendChild(el('span', 'w-extra', w)); diff.appendChild(document.createTextNode(' ')); });
+      feedback.appendChild(diff);
+      feedback.appendChild(el('p', null, item.es));
+      feedback.appendChild(el('p', 'muted small', item.en));
+      var missed = g.words.filter(function (wd) { return wd.state !== 'ok'; }).map(function (wd) { return wd.w; });
+      if (missed.length) {
+        var save = el('button', 'btn small', 'Save missed words to Review (' + missed.length + ')');
+        save.type = 'button';
+        save.addEventListener('click', function () {
+          missed.forEach(function (w) { fsrsAdd(w, ''); });
+          save.textContent = 'Saved to Review ✓';
+          save.disabled = true;
+        });
+        feedback.appendChild(save);
+      }
+      var next = el('button', 'btn primary', listenRound.idx + 1 >= listenRound.items.length ? 'See my score' : 'Next sentence');
+      next.type = 'button';
+      next.addEventListener('click', function () {
+        if (listenRound.idx + 1 >= listenRound.items.length) {
+          listenRound.done = true;
+          var c = listenRound.items.filter(function (it) { return it.graded && it.graded.verdict === 'correct'; }).length;
+          listenSaveScore(c, listenRound.items.length);
+        } else { listenRound.idx++; }
+        renderListen();
+      });
+      feedback.appendChild(next);
+    }
+    card.appendChild(feedback);
+    body.appendChild(card);
+  }
+
   /* ----- v6.6: thinking-method lessons (Language Transfer-style) ----- */
   var thinkLesson = null;
   function thinkProgress() { return storeGet('anf-spanish-thinking', {}); }
@@ -4934,6 +5111,7 @@
     if (name === 'explore') renderToday();
     if (name === 'speak') renderSpeak();
     if (name === 'shadow') renderShadow();
+    if (name === 'listen') renderListen();
     if (name === 'think') renderThink();
     if (name === 'freq') renderFreq();
     if (name === 'street') renderStreet();

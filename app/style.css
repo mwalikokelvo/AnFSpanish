@@ -508,6 +508,11 @@ textarea {
 .script-turn.turn-them { border-left-color: var(--accent); background: var(--accent-tint); }
 .rp-choice { display: block; width: 100%; text-align: left; margin: 6px 0; }
 .shadow-line { padding: 6px 10px; border-radius: 8px; margin: 6px 0; }
+.listen-diff { line-height: 1.9; }
+.listen-diff .w-ok { color: var(--good-ink); }
+.listen-diff .w-wrong { color: var(--bad-ink); text-decoration: underline; font-weight: 700; }
+.listen-diff .w-missed { background: var(--bad-tint); border-radius: 4px; padding: 0 2px; }
+.listen-diff .w-extra { color: var(--bad-ink); text-decoration: line-through; }
 .shadow-line.active { background: var(--blue-tint); outline: 2px solid var(--blue); }
 .freq-row { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .freq-rank { font-weight: 700; color: var(--accent); min-width: 3ch; }
