@@ -2037,8 +2037,8 @@
       { n: 'False Cognates', lessons: 6, intro: 'Embarazada does not mean embarrassed — it means pregnant. Éxito is success, not exit. The look-alikes that trip up English speakers, and how to remember them.' },
       { n: 'Verbal Periphrasis', lessons: 6, intro: 'Two-verb phrases: ir a + infinitive for the near future (voy a comer), acabar de + infinitive for “just did” (acabo de comer), and seguir + gerund for “keep doing” (sigo estudiando).' },
       { n: 'Hay and Haber', lessons: 2, intro: 'Hay means there is and there are — one form for both. Había is the past, habrá the future, haya the subjunctive; haber is also the helper verb of every perfect tense.' },
-      { n: 'The Personal A', lessons: 1, intro: 'The direct object is a person? Put an a in front of it: Veo a María, Conozco a tu hermano. Things never take it — Veo la casa — and neither do tener and haber: Tengo dos hermanos.' },
-      { n: 'Verbs of Motion', lessons: 1, intro: 'Ir and venir, llevar and traer, salir, llegar and volver: six verbs for movement, split into pairs by direction — away from the speaker or towards them.' }
+      { n: 'The Personal A', lessons: 2, intro: 'The direct object is a person? Put an a in front of it: Veo a María, Conozco a tu hermano. Things never take it — Veo la casa — and neither do tener and haber: Tengo dos hermanos.' },
+      { n: 'Verbs of Motion', lessons: 2, intro: 'Ir and venir, llevar and traer, salir, llegar and volver: six verbs for movement, split into pairs by direction — away from the speaker or towards them.' }
     ]},
     { group: 'Intermediate', topics: [
       { n: 'Gender: Nouns and Pronouns', lessons: 6, intro: 'Beyond -o and -a: nouns ending in -dad, -tad, -ción and -sión are usually feminine; -ma nouns like el problema are masculine. Pronouns have to match too: este libro, esta casa.' },
@@ -2070,10 +2070,10 @@
       { n: 'Verbs of Becoming', lessons: 2, intro: 'Ponerse, hacerse, volverse, quedarse — four verbs for becoming, and each picks a different kind of change: sudden, earned, deep, or final.' },
       { n: 'Adjective Position', lessons: 2, intro: 'Most adjectives go after the noun, but a few change meaning when they move in front: un gran hombre is a great man, un hombre grande is a big man.' },
       { n: 'Diminutives and Augmentatives', lessons: 2, intro: '-ito makes things small or dear (casita, abuelita, cafecito); -ón and -ote make them big (grandón, grandote). The ending is often about feeling, not size.' },
-      { n: 'Indefinite Pronouns and Adjectives', lessons: 1, intro: 'Alguien, nadie, algo, nada, alguno, ninguno, cualquiera: the words for unknown people and things — and the double negative that goes with nadie and nada.' },
-      { n: 'Quantifiers', lessons: 1, intro: 'Mucho, poco, bastante, demasiado, tanto, todo, cada: how much of something there is. As adjectives they agree (muchos libros, mucha agua); as adverbs they never change (come mucho).' },
-      { n: 'Expressing Obligation', lessons: 1, intro: 'Tener que, deber, hay que, es necesario: four ways to say somebody has to do something — and the trap, deber de, which means probably, not must.' },
-      { n: 'The Neutral Lo', lessons: 1, intro: 'Lo + adjective makes a noun out of it: lo bueno (the good thing), lo mejor (the best thing), lo antes posible, lo de Juan (Juan’s matter). Lo has no gender and no number.' }
+      { n: 'Indefinite Pronouns and Adjectives', lessons: 2, intro: 'Alguien, nadie, algo, nada, alguno, ninguno, cualquiera: the words for unknown people and things — and the double negative that goes with nadie and nada.' },
+      { n: 'Quantifiers', lessons: 2, intro: 'Mucho, poco, bastante, demasiado, tanto, todo, cada: how much of something there is. As adjectives they agree (muchos libros, mucha agua); as adverbs they never change (come mucho).' },
+      { n: 'Expressing Obligation', lessons: 2, intro: 'Tener que, deber, hay que, es necesario: four ways to say somebody has to do something — and the trap, deber de, which means probably, not must.' },
+      { n: 'The Neutral Lo', lessons: 2, intro: 'Lo + adjective makes a noun out of it: lo bueno (the good thing), lo mejor (the best thing), lo antes posible, lo de Juan (Juan’s matter). Lo has no gender and no number.' }
     ]},
     { group: 'Advanced', topics: [
       { n: 'Past Perfect', lessons: 6, intro: 'Había + past participle: what had happened before something else. Ya había comido cuando llegaste.' },
@@ -2098,8 +2098,8 @@
       { n: 'Si Clauses', lessons: 2, intro: 'Si + present for real conditions (Si llueve, nos quedamos), si + imperfect subjunctive + conditional for the hypothetical (Si tuviera dinero, viajaría), si + pluperfect subjunctive + conditional perfect for the past that never happened.' },
       { n: 'Reported Speech', lessons: 2, intro: 'Dice que viene — reporting what people say. Present reporting keeps the tense; past reporting shifts it back: dijo que estaba, dijo que había comido, dijo que vendría.' },
       { n: 'Starting Verbs', lessons: 2, intro: 'Empezar a just starts; echarse a, romper a and ponerse a burst or settle in: Se echó a llorar (He burst into tears), Me pongo a estudiar (I get down to studying).' },
-      { n: 'Emphasis: Es Que and Cleft Sentences', lessons: 1, intro: 'Es que… (the thing is…), lo que pasa es que…, and the cleft — Fue María quien llamó (It was María who called). How Spanish points at the important part.' },
-      { n: 'Soler: What You Used To Do', lessons: 1, intro: 'Soler + infinitive is usually doing something — suelo desayunar a las siete — and in the imperfect it is used to: De niño, solía jugar en el parque. A verb with no preterite at all.' }
+      { n: 'Emphasis: Es Que and Cleft Sentences', lessons: 2, intro: 'Es que… (the thing is…), lo que pasa es que…, and the cleft — Fue María quien llamó (It was María who called). How Spanish points at the important part.' },
+      { n: 'Soler: What You Used To Do', lessons: 2, intro: 'Soler + infinitive is usually doing something — suelo desayunar a las siete — and in the imperfect it is used to: De niño, solía jugar en el parque. A verb with no preterite at all.' }
     ]},
     { group: 'Regional Spanish', topics: [
       { n: 'Mexican', lessons: 6, intro: 'Órale, güey, ¿qué onda? Common words and sounds of Mexico — including the clear “s” and the friendly diminutives.' },
