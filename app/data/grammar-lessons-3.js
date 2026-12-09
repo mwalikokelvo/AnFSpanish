@@ -3300,7 +3300,7 @@ ANF_GRAMMAR_LESSONS['Se for Accidents'] = [
     { es: 'Se nos mojó la ropa con la lluvia.', en: 'Our clothes got wet in the rain.' }
   ], quiz: [
     { q: '"Se me perdió el paraguas." — who lost it?', options: ['I did — it got lost on me.', 'The umbrella did.', 'The bus driver did.', 'Nobody knows.'], a: 0, why: 'Me is the person affected: the umbrella got lost on me — I lost it.' },
-    { q: 'Choose the correct sentence for "You burnt the toast" (tostadas is plural):', options: ['Se te quemó las tostadas.', 'Se te quemaron las tostadas.', 'Te quemaste las tostadas.', 'Se me quemaron las tostadas.'], a: 1, why: 'The verb agrees with the thing: las tostadas is plural, so quemaron; te is the person affected.' },
+    { q: 'Choose the correct sentence for "You burnt the toast" (tostadas is plural):', options: ['Se te quemó las tostadas.', 'Se te quemaron las tostadas.', 'Se nos quemaron las tostadas.', 'Se me quemaron las tostadas.'], a: 1, why: 'The verb agrees with the thing: las tostadas is plural, so quemaron; te is the person affected.' },
     { q: '"Se me hace tarde" means…', options: ['It is late in the evening.', 'The afternoon is long.', 'I made it late.', 'I am running late.'], a: 3, why: 'Se me hace tarde — it is getting late on me: I am running late.' }
   ] }
 ];
@@ -3453,6 +3453,16 @@ ANF_GRAMMAR_LESSONS['The Personal A'] = [
     { q: 'Which sentence is correct?', options: ['Veo María en la plaza.', 'Veo a María en la plaza.', 'Veo de María en la plaza.', 'Veo con María en la plaza.'], a: 1, why: 'María is a person and the direct object, so she takes the personal a: Veo a María.' },
     { q: 'Why is there no a in “Tengo dos hermanos”?', options: ['Because hermanos is plural.', 'Because tengo is irregular.', 'Because dos is a number.', 'Because tener never takes the personal a.'], a: 3, why: 'Tener and haber never take the personal a: Tengo dos hermanos, Hay tres personas.' },
     { q: 'Complete it: “¿Ves ___ alguien en la puerta?”', options: ['en', 'de', 'a', 'con'], a: 2, why: 'Alguien is a person, so the personal a applies: ¿Ves a alguien?' }
+  ] },
+  { id: 'personal-a-2', title: 'The personal a with pronouns, a quien, and verbs of seeing', body: 'The personal a shows up in three more places. First, with pronouns: when the person is a pronoun, the a stays — Te veo a ti (I see you), Lo conozco a él (I know him), La llamo a ella. Second, with the relative pronoun: a quien means whom — Conozco a la persona a quien buscas (I know the person you are looking for), Es la mujer a quien vi ayer (She is the woman I saw yesterday). The short form is al que / a la que: Vi al que ganó el premio (I saw the one who won the prize). Third, with verbs of seeing and hearing followed by an infinitive: the person doing the infinitive takes a — Vi a María salir de casa (I saw María leave the house), Oí a Pedro cantar (I heard Pedro sing), Escuché a los niños reír (I heard the children laugh). The a also appears before a group of people: Veo a la gente en la plaza (I see the people in the square), Conozco a la familia (I know the family). One last check: the subject never takes a — María ve a Juan (María sees Juan): María, the subject, has no a; Juan, the object, does. And in Voy a ver a María, the two a’s do different jobs: the first is part of ir a + infinitive (going to), the second is the personal a.', examples: [
+    { es: 'Vi a María salir de casa a las ocho.', en: 'I saw María leave the house at eight.' },
+    { es: 'Conozco a la persona a quien buscas.', en: 'I know the person you are looking for.' },
+    { es: 'Te veo a ti, no a tu hermano.', en: 'I see you, not your brother.' },
+    { es: 'Veo a la gente en la plaza todos los días.', en: 'I see the people in the square every day.' }
+  ], quiz: [
+    { q: 'Complete it: “Vi ___ salir de casa.”', options: ['María', 'a María', 'de María', 'con María'], a: 1, why: 'A verb of seeing + a person + an infinitive takes the personal a: Vi a María salir.' },
+    { q: '“La persona a quien llamé” — a quien means…', options: ['who (the subject)', 'whose', 'where', 'whom — the person called'], a: 3, why: 'A quien is the relative whom: the person I called.' },
+    { q: 'Which sentence is correct?', options: ['Voy a ver a María.', 'Voy a ver María.', 'Voy a ver de María.', 'Voy a ver con María.'], a: 0, why: 'Ver takes the personal a with a person: Voy a ver a María (the first a is ir a + infinitive).' }
   ] }
 ];
 
@@ -3466,6 +3476,16 @@ ANF_GRAMMAR_LESSONS['Verbs of Motion'] = [
     { q: 'Your friend is at her house and asks you to go to her. She says…', options: ['Voy a tu casa.', 'Sal de mi casa.', 'Ven a mi casa.', 'Llego a tu casa.'], a: 2, why: 'Venir is movement towards the speaker: Ven a mi casa — come to my house.' },
     { q: 'Complete it: “___ el pan de la panadería cuando vuelvas.” (Bring the bread back with you.)', options: ['Lleva', 'Sale', 'Llega', 'Trae'], a: 3, why: 'Traer is bringing towards the speaker; llevar would take it away.' },
     { q: '“Vuelvo a llamar mañana” means…', options: ['I will call again tomorrow.', 'I am leaving tomorrow.', 'I arrive tomorrow.', 'I will bring the phone tomorrow.'], a: 0, why: 'Volver a + infinitive means doing it again: I will call again tomorrow.' }
+  ] },
+  { id: 'verbs-motion-2', title: 'Motion verbs in motion: ir + gerund, andar, venir de', body: 'Motion verbs also describe how something unfolds. Ir + gerund means gradually, bit by bit: Voy aprendiendo español (I am gradually learning Spanish), El río va creciendo (The river is rising), Va lloviendo cada vez más (It is raining more and more). Compare estar + gerund, which is right now: Estoy comiendo (I am eating right now) is not the same as Voy comiendo (I am eating as I go along). Venir + gerund means something has been going on and continues: Viene diciendo lo mismo desde hace años (He has been saying the same thing for years), Venimos hablando de esto todo el día. Andar + gerund means going around doing it: Anda buscando trabajo (He is going around looking for work), Anda diciendo por ahí que se muda (He goes around saying he is moving). Andar on its own also means to walk or, of a machine, to work: El reloj no anda (The watch does not work), ¿Cómo andas? (How is it going?). Two more: venir de + infinitive means just did — Vengo de comer (I have just eaten), like acabar de; and llevar + a time means having spent that long somewhere — Llevo dos años en esta ciudad (I have been in this city for two years). In Spain, ir a por + a noun means going to fetch it: Voy a por pan (I am going to get bread); in Latin America it is voy por pan.', examples: [
+    { es: 'Voy aprendiendo español poco a poco.', en: 'I am gradually learning Spanish, little by little.' },
+    { es: 'Anda buscando trabajo desde enero.', en: 'He has been going around looking for work since January.' },
+    { es: 'Vengo de comer con mi familia.', en: 'I have just had lunch with my family.' },
+    { es: 'Llevo dos años en esta ciudad.', en: 'I have been in this city for two years.' }
+  ], quiz: [
+    { q: '“Voy aprendiendo español” — ir + gerund means…', options: ['I am learning right now, at this moment.', 'I learned Spanish long ago.', 'I will learn Spanish tomorrow.', 'I am gradually learning, bit by bit.'], a: 3, why: 'Ir + gerund is gradual change: learning bit by bit, not right now (that is estoy aprendiendo).' },
+    { q: 'Complete it: “___ de comer con mi familia.” (I have just eaten…)', options: ['Voy', 'Ando', 'Vengo', 'Salgo'], a: 2, why: 'Venir de + infinitive means just did: Vengo de comer.' },
+    { q: '“Llevo dos años en esta ciudad” means…', options: ['I am taking two years to this city.', 'I have been in this city for two years.', 'I am leaving the city in two years.', 'I carry two years with me.'], a: 1, why: 'Llevar + a time is having spent that long somewhere: two years in this city.' }
   ] }
 ];
 
@@ -3479,6 +3499,16 @@ ANF_GRAMMAR_LESSONS['Indefinite Pronouns and Adjectives'] = [
     { q: 'Choose the correct sentence:', options: ['Vino nadie a la fiesta.', 'Vino no nadie a la fiesta.', 'No vino nadie a la fiesta.', 'Nadie no vino a la fiesta.'], a: 2, why: 'Nadie after the verb needs no before it: No vino nadie.' },
     { q: '“¿Hay algo en la nevera?” — algo means…', options: ['nobody', 'something (anything)', 'nothing', 'anybody'], a: 1, why: 'Algo is something — in a question, anything: is there anything in the fridge?' },
     { q: 'Complete it: “Puedes venir ___ día de la semana.”', options: ['cualquiera', 'cualesquiera', 'cual', 'cualquier'], a: 3, why: 'Cualquiera shortens to cualquier before a singular noun: cualquier día.' }
+  ] },
+  { id: 'indefinite-pronouns-2', title: 'The rest of the indefinite family: todo el mundo, algo de, nadie que', body: 'Beyond alguien and nadie there is a second ring of indefinite words. Todo el mundo means everybody: Todo el mundo vino a la fiesta (Everybody came to the party) — never todos los mundos. Algo de and nada de + a noun, an adjective or an infinitive give a partitive sense: algo de comer (something to eat), algo de dinero (some money), nada de nuevo (nothing new), nada de raro (nothing strange). Alguien más and nadie más mean somebody else and nobody else: ¿Vino alguien más? (Did anyone else come?), Nadie más lo sabe (Nobody else knows it). Otro and otra mean another: ¿Quieres otro café? (Do you want another coffee?), otra vez (again, another time); otros on its own means others: Otros dicen que no. Cada uno is each one: Cada uno paga lo suyo (Each one pays his own share). The sharpest rule is with the subjunctive: when the person or thing is unknown, alguien que, nadie que and cualquiera que take the subjunctive — Busco a alguien que hable francés (I am looking for someone who speaks French), Cualquiera que venga es bienvenido (Whoever comes is welcome). When the person is known, it is the indicative: Conozco a alguien que habla francés (I know someone who speaks French). The same split holds for things: No hay nada que hacer (There is nothing to do).', examples: [
+    { es: 'Todo el mundo vino a la fiesta.', en: 'Everybody came to the party.' },
+    { es: 'Busco a alguien que hable francés.', en: 'I am looking for someone who speaks French.' },
+    { es: '¿Hay algo de comer en la cocina?', en: 'Is there something to eat in the kitchen?' },
+    { es: 'Cada uno paga lo suyo.', en: 'Each one pays his own share.' }
+  ], quiz: [
+    { q: 'Why “Busco a alguien que hable francés” (subjunctive) but “Conozco a alguien que habla francés” (indicative)?', options: ['Because buscar is irregular.', 'Because the person is unknown in the first and known in the second.', 'Because hablar changes meaning.', 'Because the subjunctive always follows alguien.'], a: 1, why: 'An unknown person takes the subjunctive; a known one takes the indicative.' },
+    { q: '“¿Hay algo de comer?” — algo de comer means…', options: ['some food to eat', 'something to drink', 'nothing to eat', 'a meal already eaten'], a: 0, why: 'Algo de + an infinitive is something to do: algo de comer is something to eat.' },
+    { q: '“Todo el mundo vino” means…', options: ['The whole world came.', 'Nobody came.', 'Everybody came.', 'Everyone in the world lives here.'], a: 2, why: 'Todo el mundo is everybody, not the whole world.' }
   ] }
 ];
 
@@ -3492,6 +3522,16 @@ ANF_GRAMMAR_LESSONS['Quantifiers'] = [
     { q: 'Why “muchos libros” but “mucho tiempo”?', options: ['Because libros is feminine.', 'Because mucho never changes.', 'Because the quantifier agrees with the noun: libros is masculine plural, tiempo is masculine singular.', 'Because tiempo is plural.'], a: 2, why: 'As an adjective, mucho agrees in gender and number: muchos libros, mucho tiempo.' },
     { q: 'Choose the correct sentence:', options: ['Es tan bonito.', 'Es tanto bonito.', 'Es tantos bonito.', 'Es tantas bonito.'], a: 0, why: 'Tan goes before an adjective (tan bonito); tanto goes before a noun or a verb.' },
     { q: 'Complete it: “Hay ___ gente en la plaza.”', options: ['tanto', 'tan', 'tantos', 'tanta'], a: 3, why: 'Gente is feminine singular, so the adjective is tanta: tanta gente.' }
+  ] },
+  { id: 'quantifiers-2', title: 'More, less, enough: más, menos, suficiente, la mayoría', body: 'Más and menos do the comparing: más grande (bigger), menos tiempo (less time), and with que for than — Tengo más libros que tú (I have more books than you), menos que ayer. Tanto… como and tan… como do as much / as: tanto dinero como tú (as much money as you), tan alto como yo (as tall as me). Suficiente means enough: No tengo suficiente dinero (I do not have enough money), Es suficiente (That is enough). Bastante can mean enough too (Tengo bastante — I have enough), as well as quite a lot. Demasiado poco is too little: Hay demasiado poco tiempo (There is too little time); poco a poco is little by little. For groups, la mayoría (de) is most (of): la mayoría de la gente (most people), la mayoría de los días; la mitad (de) is half: la mitad del pastel (half the cake). Loose piles of things use un poco de (a little: un poco de agua), un montón de (a load of: un montón de libros) and una pizca de (a pinch of: una pizca de sal). And change over time is cada vez más and cada vez menos: Cada vez hay más gente (There are more and more people), cada vez menos (fewer and fewer). For multiples, el doble is twice as much: el doble de grande (twice as big).', examples: [
+    { es: 'Tengo más libros que tú, pero menos tiempo.', en: 'I have more books than you, but less time.' },
+    { es: 'La mayoría de la gente viene en tren.', en: 'Most people come by train.' },
+    { es: 'Cada vez hay más gente en la ciudad.', en: 'There are more and more people in the city.' },
+    { es: '¿Tienes suficiente dinero para el billete?', en: 'Do you have enough money for the ticket?' }
+  ], quiz: [
+    { q: '“La mayoría de la gente” means…', options: ['a few people', 'half the people', 'most people', 'all the people'], a: 2, why: 'La mayoría (de) is most (of): most people.' },
+    { q: '“Cada vez más” means…', options: ['less and less', 'enough', 'too much', 'more and more'], a: 3, why: 'Cada vez más is more and more over time.' },
+    { q: 'Which is correct for “as much money as you”?', options: ['tanto dinero que tú', 'tan dinero como tú', 'tanto dinero como tú', 'más dinero como tú'], a: 2, why: 'Tanto… como is as much… as; tan goes before adjectives, not nouns.' }
   ] }
 ];
 
@@ -3505,6 +3545,16 @@ ANF_GRAMMAR_LESSONS['Expressing Obligation'] = [
     { q: 'Which sentence is impersonal — it does not say who must do it?', options: ['Tengo que estudiar.', 'Debes estudiar.', 'Hay que estudiar.', 'Debo estudiar.'], a: 2, why: 'Hay que + infinitive is impersonal: it states the obligation without naming anyone.' },
     { q: '“Deben de ser las tres” means…', options: ['It must be three o’clock (probably).', 'They must study at three.', 'They have to be three people.', 'You must arrive at three.'], a: 0, why: 'Deber de + infinitive is supposition, not obligation: it must be (probably) three o’clock.' },
     { q: 'Complete it: “Es necesario que ___ a tiempo.”', options: ['llegar', 'llegas', 'llegarás', 'llegues'], a: 3, why: 'Es necesario que takes the subjunctive: llegues.' }
+  ] },
+  { id: 'obligation-2', title: 'Saying must and should, softly: hace falta, es preciso, sería bueno que', body: 'Obligation has softer voices than tener que. Hace falta + an infinitive or a noun means it is needed: Hace falta estudiar (Studying is needed), Hace falta un coche (A car is needed) — impersonal, like hay que, but gentler. Es preciso and es imprescindible are the formal versions: Es preciso llegar a tiempo (It is essential to arrive on time), Es imprescindible llevar el pasaporte. Se debe + infinitive is the formal impersonal should: Se debe hablar en voz baja (One should speak quietly). Me toca, te toca and le toca + infinitive mean it is my / your / his turn to: Me toca fregar los platos (It is my turn to wash the dishes), Te toca a ti (Your turn). To soften a request, use sería bueno que + subjunctive: Sería bueno que hablaras con el profesor (It would be good if you spoke to the teacher), Sería mejor que vinieras mañana. For prohibition, use está prohibido + infinitive (Está prohibido fumar — Smoking is forbidden) or no se puede + infinitive (No se puede entrar — You cannot go in). One trap: no hay que + infinitive is not a prohibition at all — it means there is no need to: No hay que preocuparse (There is no need to worry). And in instructions, hay que is the plain voice: Hay que mezclar bien (Mix well).', examples: [
+    { es: 'Hace falta estudiar mucho para el examen.', en: 'You need to study a lot for the exam.' },
+    { es: 'Me toca fregar los platos esta noche.', en: 'It is my turn to wash the dishes tonight.' },
+    { es: 'Está prohibido fumar en el hospital.', en: 'Smoking is forbidden in the hospital.' },
+    { es: 'Sería bueno que hablaras con el profesor.', en: 'It would be good if you spoke to the teacher.' }
+  ], quiz: [
+    { q: '“No hay que preocuparse” means…', options: ['You must not worry.', 'There is no need to worry.', 'You have to worry.', 'Worrying is forbidden.'], a: 1, why: 'No hay que + infinitive means there is no need to — not a prohibition.' },
+    { q: '“Me toca fregar los platos” means…', options: ['I must buy plates.', 'The plates are mine.', 'I have to touch the plates.', 'It is my turn to wash the dishes.'], a: 3, why: 'Tocar here is taking a turn: me toca is it is my turn to.' },
+    { q: 'Complete it: “Sería bueno que ___ con el profesor.”', options: ['hablas', 'hablar', 'hables', 'hablarás'], a: 2, why: 'Sería bueno que takes the subjunctive: hables.' }
   ] }
 ];
 
@@ -3518,6 +3568,16 @@ ANF_GRAMMAR_LESSONS['The Neutral Lo'] = [
     { q: '“Lo bueno de este pueblo es la gente” — lo bueno means…', options: ['the good man', 'the good woman', 'very good', 'the good thing (about it)'], a: 3, why: 'Lo + adjective makes a noun: lo bueno is the good thing, the good part.' },
     { q: 'Complete it: “___ mejor del viaje fue la comida.”', options: ['El', 'La', 'Lo', 'Los'], a: 2, why: 'Lo mejor is the best thing — the neutral lo, never el or la.' },
     { q: '“Lo de ayer fue un error” means…', options: ['What happened yesterday was a mistake.', 'Yesterday was the best day.', 'The day yesterday was a mistake.', 'I made a mistake about the day.'], a: 0, why: 'Lo de ayer is what happened yesterday — lo de + a thing sums up the matter.' }
+  ] },
+  { id: 'neutral-lo-2', title: 'Lo que, lo mismo, por lo menos: lo in fixed phrases and what-clauses', body: 'Lo does more work in fixed phrases and in what-clauses. Lo que + a clause means what or that which: Lo que quiero es descansar (What I want is to rest), Lo que dices es verdad (What you say is true). Put it first and it becomes a cleft: Lo que quiero es un café (What I want is a coffee), Lo que pasó fue que llegó tarde. With the subjunctive, lo que means whatever: Haz lo que quieras (Do whatever you want), lo que sea (whatever it is), lo que digas. Lo mismo is the same thing: Lo mismo digo yo (I say the same), Me da lo mismo (It is all the same to me), lo mismo de siempre (the same as always). Lo de menos and lo de más rank what matters: Lo de menos es el precio (The least of it is the price). Lo cual means which: Habló mucho, lo cual me sorprendió (He talked a lot, which surprised me). Then the fixed phrases, learned whole: por lo visto (apparently), por lo menos (at least), por lo tanto (therefore), por lo general (generally), a lo mejor (maybe), por lo pronto (for now). And lo siento (I am sorry) — the lo is the whole situation. Finally, lo + todo and lo + nada: Lo sé todo (I know everything), No sé nada de lo que pasó (I do not know anything about what happened).', examples: [
+    { es: 'Lo que quiero es descansar un rato.', en: 'What I want is to rest for a while.' },
+    { es: 'Me da lo mismo: café o té.', en: 'It is all the same to me: coffee or tea.' },
+    { es: 'Por lo menos llegamos a tiempo.', en: 'At least we arrived on time.' },
+    { es: 'Haz lo que quieras, pero avísame.', en: 'Do whatever you want, but let me know.' }
+  ], quiz: [
+    { q: '“Lo que quiero es descansar” — lo que means…', options: ['the man who', 'the best thing', 'the same', 'what / that which'], a: 3, why: 'Lo que + a clause is what / that which: what I want.' },
+    { q: '“Me da lo mismo” means…', options: ['It gives me the same amount.', 'I give the same to everyone.', 'It is all the same to me.', 'I want the same thing.'], a: 2, why: 'Me da lo mismo is it is all the same to me.' },
+    { q: '“Por lo menos” means…', options: ['at least', 'at most', 'therefore', 'maybe'], a: 0, why: 'Por lo menos is at least; por lo tanto is therefore, a lo mejor is maybe.' }
   ] }
 ];
 
@@ -3529,8 +3589,18 @@ ANF_GRAMMAR_LESSONS['Emphasis: Es Que and Cleft Sentences'] = [
     { es: 'No es que no quiera, es que no tengo tiempo.', en: 'It is not that I do not want to; it is that I have no time.' }
   ], quiz: [
     { q: '“No puedo venir, es que tengo que trabajar” — es que…', options: ['asks a question', 'gives the reason, like “the thing is”', 'means “it is here”', 'is the past of ser'], a: 1, why: 'Es que introduces the reason or excuse: the thing is, I have to work.' },
-    { q: 'Choose the cleft sentence meaning “It was Pedro who came”:', options: ['Pedro vino.', 'Vino Pedro a la fiesta.', 'Fue Pedro quien vino.', 'Es Pedro que vino.'], a: 2, why: 'Fue + the person + quien is the cleft: it was Pedro who came.' },
+    { q: 'Choose the cleft sentence meaning “It was Pedro who came”:', options: ['Pedro vino.', 'Vino Pedro a la fiesta.', 'Fue Pedro quien vino.', 'Fue quien Pedro vino.'], a: 2, why: 'Fue + the person + quien is the cleft: it was Pedro who came.' },
     { q: '“No es que no quiera” — what mood follows no es que?', options: ['The future.', 'The imperative.', 'The infinitive.', 'The subjunctive (quiera).'], a: 3, why: 'No es que takes the subjunctive: no es que no quiera.' }
+  ] },
+  { id: 'es-que-2', title: 'Emphasis without clefts: sí que, lo que quiero es, ¿es que…?', body: 'Clefts are not the only way to point at the important part. Sí que + a verb is a stressed indeed: ¡Sí que llueve! (It really is raining!), Sí que es difícil (It really is hard) — the sí is stressed, not the answering yes. The lo que cleft names the thing first: Lo que quiero es un café (What I want is a coffee), Lo que pasó fue que llegó tarde (What happened was that he arrived late). In questions, ¿Es que…? carries surprise or reproach, never a neutral question: ¿Es que no me oyes? (Can you not hear me?!), ¿Es que no lo sabías? (Did you really not know?). ¡Que + a verb is insistence or an order: ¡Que no! (I said no!), ¡Que sí, que viene! (Yes, he is coming, I tell you!), ¡Que te calles! (Be quiet!). Mismo and propio add emphasis to a person or a thing: Yo mismo lo hice (I did it myself), el mismo día (the very same day), mi propio coche (my own car). And in much of Latin America, fue que… does the job of es que: Fue que no tenía dinero (The thing is, I did not have money).', examples: [
+    { es: '¡Sí que llueve hoy!', en: 'It really is raining today!' },
+    { es: 'Lo que quiero es un café, no un té.', en: 'What I want is a coffee, not a tea.' },
+    { es: '¿Es que no me oyes?', en: 'Can you not hear me?!' },
+    { es: 'Yo mismo lo hice, sin ayuda.', en: 'I did it myself, without help.' }
+  ], quiz: [
+    { q: '“¡Sí que llueve!” means…', options: ['It really is raining!', 'Yes, it rains sometimes.', 'If it rains, yes.', 'It will rain, yes.'], a: 0, why: 'Sí que + a verb is stressed emphasis: it really is raining.' },
+    { q: '“¿Es que no me oyes?” — the speaker is…', options: ['asking a neutral question', 'saying he cannot hear', 'asking for directions', 'surprised or reproaching: “can you not hear me?!”'], a: 3, why: '¿Es que…? in a question carries surprise or reproach, not a neutral question.' },
+    { q: '“Yo mismo lo hice” — mismo means…', options: ['the same as you', 'at the same time', 'myself — I did it on my own', 'my friend'], a: 2, why: 'Mismo after a pronoun is -self: yo mismo is I myself.' }
   ] }
 ];
 
@@ -3544,5 +3614,15 @@ ANF_GRAMMAR_LESSONS['Soler: What You Used To Do'] = [
     { q: '“De niño, solía jugar en el parque” means…', options: ['As a child I played once in the park.', 'As a child I will play in the park.', 'As a child I must play in the park.', 'As a child I used to play in the park.'], a: 3, why: 'Solía + infinitive is the past habit: I used to play in the park.' },
     { q: 'Which form of soler does NOT exist?', options: ['suelo', 'solía', 'solí', 'suelen'], a: 2, why: 'Soler has no preterite: solí is wrong; the past habit is solía (imperfect).' },
     { q: 'Complete it: “¿___ venir a esta biblioteca?” (Do you usually come…)', options: ['Sueles', 'Suelo', 'Suele', 'Solemos'], a: 0, why: 'Tú takes sueles: ¿Sueles venir…?' }
+  ] },
+  { id: 'soler-2', title: 'Soler vs. acostumbrar: habits, customs, and storytelling with solía', body: 'Soler has a near-twin: acostumbrar a + infinitive, to be in the habit of — Acostumbro a desayunar a las siete (I usually have breakfast at seven). Acostumbrar is regular and has a full paradigm, so it goes where soler cannot: Se acostumbró a madrugar (He got used to getting up early). The reflexive acostumbrarse a is getting used to; estar acostumbrado a is being used to, a state, not a habit: Estoy acostumbrado a madrugar (I am used to getting up early), No estoy acostumbrado al frío. Soler also talks about the usual pattern of the weather and the seasons: Suele llover en abril (It usually rains in April), Suele hacer frío en enero, Suele nevar en la montaña. In storytelling, solía opens a scene with a past routine — De niña, solía pasar los veranos en el pueblo (As a girl, she used to spend the summers in the village) — and the preterite breaks it: Solía desayunar a las siete, pero aquel día se levantó a las diez. The trap stays the same: soler has no preterite, so *solió is wrong. For a habit that ended, use solía or the plain imperfect, or dejar de + infinitive (Dejó de fumar — He stopped smoking). For a one-off past event, use the preterite of the main verb: Ayer jugó en el parque (Yesterday he played in the park — once). The subjunctive of soler (suela, suelan) is rare and only appears after expressions like No es normal que suela llegar tarde; in most sentences soler stays in the present or imperfect indicative.', examples: [
+    { es: 'De niña, solía pasar los veranos en el pueblo.', en: 'As a girl, she used to spend the summers in the village.' },
+    { es: 'Estoy acostumbrado a madrugar.', en: 'I am used to getting up early.' },
+    { es: 'Suele llover en abril.', en: 'It usually rains in April.' },
+    { es: 'Solía desayunar a las siete, pero aquel día se levantó a las diez.', en: 'He used to have breakfast at seven, but that day he got up at ten.' }
+  ], quiz: [
+    { q: '“Estoy acostumbrado a madrugar” means…', options: ['I usually get up early.', 'I am used to getting up early.', 'I must get up early.', 'I used to get up early.'], a: 1, why: 'Estar acostumbrado a is being used to — a state, not the habit itself.' },
+    { q: 'Which sentence is WRONG?', options: ['Suelo desayunar a las siete.', 'Solía jugar en el parque.', 'Ayer solió llover todo el día.', 'De niño solía leer mucho.'], a: 2, why: 'Soler has no preterite: solió does not exist; the past habit is solía.' },
+    { q: '“Suele llover en abril” — soler here talks about…', options: ['a usual pattern: it usually rains in April', 'a one-off event last April', 'a future plan to rain', 'an order to rain'], a: 0, why: 'Soler + weather is the usual pattern: it usually rains in April.' }
   ] }
 ];
