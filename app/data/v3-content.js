@@ -7729,6 +7729,293 @@ var ANF_V3 = {
         esta: { inf: 'estar', tense: 'present', person: 'ella', note: 'Estar is for states — la tortilla está rica.' }
       }
     },
+    {
+      id: 'monastery', title: 'En el monasterio', level: 'Beginner', place: 'Monastery',
+      es: 'El sábado por la mañana, Ana visita un monasterio en las montañas con su tía. El hermano Tomás abre la puerta de madera y saluda a Ana. «Bienvenida al monasterio», dice el hermano Tomás. «Aquí vivimos en silencio y en paz». Ana mira el jardín con flores y escucha el canto de los pájaros. «Las campanas suenan a las seis de la mañana», explica el hermano Tomás. Los monjes cantan en la iglesia y rezan en silencio. Ana enciende una vela en la capilla y pide un deseo. «La capilla es el lugar más tranquilo del monasterio», dice la tía de Ana. Ana compra un tarro de miel en la tienda del monasterio. «La miel es de nuestras abejas», dice el abad. Ana vuelve a casa con su tía y con el tarro de miel.',
+      en: 'On Saturday morning, Ana visits a monastery in the mountains with her aunt. Brother Tomás opens the wooden door and greets Ana. “Welcome to the monastery,” says Brother Tomás. “Here we live in silence and in peace.” Ana looks at the garden with flowers and listens to the birdsong. “The bells ring at six in the morning,” explains Brother Tomás. The monks sing in the church and pray in silence. Ana lights a candle in the chapel and makes a wish. “The chapel is the quietest place in the monastery,” says Ana’s aunt. Ana buys a jar of honey in the monastery shop. “The honey is from our bees,” says the abbot. Ana goes home with her aunt and with the jar of honey.',
+      sentences: [
+        { es: 'El sábado por la mañana, Ana visita un monasterio en las montañas con su tía.', en: 'On Saturday morning, Ana visits a monastery in the mountains with her aunt.' },
+        { es: 'Ana mira el jardín con flores y escucha el canto de los pájaros.', en: 'Ana looks at the garden with flowers and listens to the birdsong.' },
+        { es: 'Los monjes cantan en la iglesia y rezan en silencio.', en: 'The monks sing in the church and pray in silence.' },
+        { es: 'Ana vuelve a casa con su tía y con el tarro de miel.', en: 'Ana goes home with her aunt and with the jar of honey.' }
+      ],
+      cloze: [
+        { s: 'Ana ___ un monasterio en las montañas con su tía.', a: 'visita', note: 'Visitar is regular -ar: visita is the ella form — Ana visita.', tense: 'present' },
+        { s: 'El hermano Tomás ___ la puerta de madera y saluda a Ana.', a: 'abre', note: 'Abrir is regular -ir: abre is the él form — el hermano Tomás abre.', tense: 'present' },
+        { s: 'Las campanas ___ a las seis de la mañana.', a: 'suenan', note: 'Sonar is stem-changing: o changes to ue (suenan) — las campanas suenan.', tense: 'present' },
+        { s: 'Ana ___ una vela en la capilla y pide un deseo.', a: 'enciende', note: 'Encender is stem-changing: e changes to ie (enciende) — Ana enciende.', tense: 'present' }
+      ],
+      verbs: {
+        visita: { inf: 'visitar', tense: 'present', person: 'ella', note: 'Regular -ar verb: visita is the ella form — Ana visita.' },
+        abre: { inf: 'abrir', tense: 'present', person: 'él', note: 'Regular -ir verb: abre is the él form — el hermano Tomás abre.' },
+        saluda: { inf: 'saludar', tense: 'present', person: 'él', note: 'Regular -ar verb: saluda is the él form — el hermano Tomás saluda.' },
+        dice: { inf: 'decir', tense: 'present', person: 'él/ella', note: 'Decir is irregular: digo, dices, dice — e changes to i; el hermano Tomás and la tía both use it.' },
+        vivimos: { inf: 'vivir', tense: 'present', person: 'nosotros', note: 'Regular -ir verb: vivimos is the nosotros form — aquí vivimos.' },
+        mira: { inf: 'mirar', tense: 'present', person: 'ella', note: 'Regular -ar verb: mira is the ella form — Ana mira.' },
+        escucha: { inf: 'escuchar', tense: 'present', person: 'ella', note: 'Regular -ar verb: escucha is the ella form — Ana escucha.' },
+        suenan: { inf: 'sonar', tense: 'present', person: 'ellas', note: 'Sonar is stem-changing: o changes to ue (suenan) — las campanas suenan.' },
+        explica: { inf: 'explicar', tense: 'present', person: 'él', note: 'Regular -ar verb: explica is the él form — el hermano Tomás explica.' },
+        cantan: { inf: 'cantar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: cantan is the ellos form — los monjes cantan.' },
+        rezan: { inf: 'rezar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: rezan is the ellos form — los monjes rezan.' },
+        enciende: { inf: 'encender', tense: 'present', person: 'ella', note: 'Encender is stem-changing: e changes to ie (enciende) — Ana enciende.' },
+        pide: { inf: 'pedir', tense: 'present', person: 'ella', note: 'Pedir is stem-changing: e changes to i (pide) — Ana pide.' },
+        es: { inf: 'ser', tense: 'present', person: 'ella', note: 'Ser is totally irregular: es is the ella form — la capilla es.' },
+        compra: { inf: 'comprar', tense: 'present', person: 'ella', note: 'Regular -ar verb: compra is the ella form — Ana compra.' },
+        vuelve: { inf: 'volver', tense: 'present', person: 'ella', note: 'Volver is stem-changing: o changes to ue (vuelve) — Ana vuelve.' }
+      }
+    },
+    {
+      id: 'glasswork', title: 'En el taller de vidrio', level: 'Beginner', place: 'Glass workshop',
+      es: 'El domingo, Diego visita un taller de vidrio con su abuelo. La artesana Marta abre la puerta del taller y saluda a Diego. «Bienvenido al taller de vidrio», dice Marta. «Aquí hacemos vasos y jarrones con vidrio caliente». Marta toma una barra de metal y recoge vidrio del horno. «El horno está muy caliente», dice Marta. «El vidrio se funde a más de mil grados». Diego mira el vidrio brillante y sopla con cuidado. Marta gira la barra y forma un jarrón azul. «El vidrio se enfría muy rápido», explica Marta. Diego toca el jarrón frío y sonríe. «Gracias por la visita», dice el abuelo. Diego vuelve a casa con un vaso de vidrio azul.',
+      en: 'On Sunday, Diego visits a glass workshop with his grandfather. The craftswoman Marta opens the door of the workshop and greets Diego. “Welcome to the glass workshop,” says Marta. “Here we make glasses and vases with hot glass.” Marta takes a metal rod and gathers glass from the furnace. “The furnace is very hot,” says Marta. “The glass melts at more than a thousand degrees.” Diego looks at the shining glass and blows carefully. Marta turns the rod and shapes a blue vase. “The glass cools very quickly,” explains Marta. Diego touches the cold vase and smiles. “Thank you for the visit,” says his grandfather. Diego goes home with a blue glass.',
+      sentences: [
+        { es: 'El domingo, Diego visita un taller de vidrio con su abuelo.', en: 'On Sunday, Diego visits a glass workshop with his grandfather.' },
+        { es: 'Marta toma una barra de metal y recoge vidrio del horno.', en: 'Marta takes a metal rod and gathers glass from the furnace.' },
+        { es: 'Diego mira el vidrio brillante y sopla con cuidado.', en: 'Diego looks at the shining glass and blows carefully.' },
+        { es: 'Diego vuelve a casa con un vaso de vidrio azul.', en: 'Diego goes home with a blue glass.' }
+      ],
+      cloze: [
+        { s: 'Diego ___ un taller de vidrio con su abuelo.', a: 'visita', note: 'Visitar is regular -ar: visita is the él form — Diego visita.', tense: 'present' },
+        { s: 'Marta ___ una barra de metal y recoge vidrio del horno.', a: 'toma', note: 'Tomar is regular -ar: toma is the ella form — Marta toma.', tense: 'present' },
+        { s: 'Diego ___ el vidrio brillante y sopla con cuidado.', a: 'mira', note: 'Mirar is regular: mira is the él form — Diego mira.', tense: 'present' },
+        { s: 'Marta ___ la barra y forma un jarrón azul.', a: 'gira', note: 'Girar is regular -ar: gira is the ella form — Marta gira.', tense: 'present' }
+      ],
+      verbs: {
+        visita: { inf: 'visitar', tense: 'present', person: 'él', note: 'Regular -ar verb: visita is the él form — Diego visita.' },
+        abre: { inf: 'abrir', tense: 'present', person: 'ella', note: 'Regular -ir verb: abre is the ella form — Marta abre.' },
+        saluda: { inf: 'saludar', tense: 'present', person: 'ella', note: 'Regular -ar verb: saluda is the ella form — Marta saluda.' },
+        dice: { inf: 'decir', tense: 'present', person: 'él/ella', note: 'Decir is irregular: digo, dices, dice — e changes to i; Marta and el abuelo both use it.' },
+        hacemos: { inf: 'hacer', tense: 'present', person: 'nosotros', note: 'Hacer is irregular: hago, haces, hace — hacemos is the nosotros form.' },
+        toma: { inf: 'tomar', tense: 'present', person: 'ella', note: 'Regular -ar verb: toma is the ella form — Marta toma.' },
+        recoge: { inf: 'recoger', tense: 'present', person: 'ella', note: 'Recoger is regular -er: recoge is the ella form — Marta recoge.' },
+        esta: { inf: 'estar', tense: 'present', person: 'él', note: 'Estar is irregular: estoy, estás, está — el horno está.' },
+        funde: { inf: 'fundir', tense: 'present', person: 'él', note: 'Regular -ir verb: funde is the él form — el vidrio se funde.' },
+        mira: { inf: 'mirar', tense: 'present', person: 'él', note: 'Regular -ar verb: mira is the él form — Diego mira.' },
+        sopla: { inf: 'soplar', tense: 'present', person: 'él', note: 'Regular -ar verb: sopla is the él form — Diego sopla.' },
+        gira: { inf: 'girar', tense: 'present', person: 'ella', note: 'Regular -ar verb: gira is the ella form — Marta gira.' },
+        forma: { inf: 'formar', tense: 'present', person: 'ella', note: 'Regular -ar verb: forma is the ella form — Marta forma.' },
+        enfria: { inf: 'enfriar', tense: 'present', person: 'él', note: 'Regular -ar verb: enfría is the él form — el vidrio se enfría.' },
+        toca: { inf: 'tocar', tense: 'present', person: 'él', note: 'Regular -ar verb: toca is the él form — Diego toca.' },
+        sonrie: { inf: 'sonreír', tense: 'present', person: 'él', note: 'Sonreír is stem-changing: e changes to i (sonríe) — Diego sonríe.' },
+        vuelve: { inf: 'volver', tense: 'present', person: 'él', note: 'Volver is stem-changing: o changes to ue (vuelve) — Diego vuelve.' }
+      }
+    },
+    {
+      id: 'printshop', title: 'En la imprenta', level: 'Beginner', place: 'Print shop',
+      es: 'El lunes, Lucía visita una imprenta antigua con su clase. El impresor Carlos abre la puerta grande y saluda a los niños. «Bienvenidos a la imprenta», dice Carlos. «Aquí imprimimos libros y carteles desde hace cien años». Lucía mira las letras de metal y toca una plancha. «Cada letra se coloca a mano», explica Carlos. La máquina grande imprime las páginas una a una. «La máquina es de 1920», dice Carlos. «Todavía funciona muy bien». Los niños eligen un cartel y lo imprimen en papel rojo. «El papel huele a tinta», dice Lucía. Carlos regala un cartel a cada niño. «Gracias por la visita», dice la profesora. Lucía vuelve a casa con su cartel rojo.',
+      en: 'On Monday, Lucía visits an old printing house with her class. The printer Carlos opens the big door and greets the children. “Welcome to the printing house,” says Carlos. “Here we have printed books and posters for a hundred years.” Lucía looks at the metal letters and touches a plate. “Each letter is placed by hand,” explains Carlos. The big machine prints the pages one by one. “The machine is from 1920,” says Carlos. “It still works very well.” The children choose a poster and print it on red paper. “The paper smells of ink,” says Lucía. Carlos gives each child a poster. “Thank you for the visit,” says the teacher. Lucía goes home with her red poster.',
+      sentences: [
+        { es: 'El lunes, Lucía visita una imprenta antigua con su clase.', en: 'On Monday, Lucía visits an old printing house with her class.' },
+        { es: 'Lucía mira las letras de metal y toca una plancha.', en: 'Lucía looks at the metal letters and touches a plate.' },
+        { es: 'La máquina grande imprime las páginas una a una.', en: 'The big machine prints the pages one by one.' },
+        { es: 'Lucía vuelve a casa con su cartel rojo.', en: 'Lucía goes home with her red poster.' }
+      ],
+      cloze: [
+        { s: 'Lucía ___ una imprenta antigua con su clase.', a: 'visita', note: 'Visitar is regular -ar: visita is the ella form — Lucía visita.', tense: 'present' },
+        { s: 'La máquina grande ___ las páginas una a una.', a: 'imprime', note: 'Imprimir is regular -ir: imprime is the ella form — la máquina imprime.', tense: 'present' },
+        { s: 'Los niños ___ un cartel y lo imprimen en papel rojo.', a: 'eligen', note: 'Elegir is stem-changing: e changes to i (eligen) — los niños eligen.', tense: 'present' },
+        { s: 'Lucía ___ a casa con su cartel rojo.', a: 'vuelve', note: 'Volver is stem-changing: o changes to ue (vuelve) — Lucía vuelve.', tense: 'present' }
+      ],
+      verbs: {
+        visita: { inf: 'visitar', tense: 'present', person: 'ella', note: 'Regular -ar verb: visita is the ella form — Lucía visita.' },
+        abre: { inf: 'abrir', tense: 'present', person: 'él', note: 'Regular -ir verb: abre is the él form — Carlos abre.' },
+        saluda: { inf: 'saludar', tense: 'present', person: 'él', note: 'Regular -ar verb: saluda is the él form — Carlos saluda.' },
+        dice: { inf: 'decir', tense: 'present', person: 'él/ella', note: 'Decir is irregular: digo, dices, dice — e changes to i; Carlos, Lucía and la profesora all use it.' },
+        imprimimos: { inf: 'imprimir', tense: 'present', person: 'nosotros', note: 'Regular -ir verb: imprimimos is the nosotros form — aquí imprimimos.' },
+        mira: { inf: 'mirar', tense: 'present', person: 'ella', note: 'Regular -ar verb: mira is the ella form — Lucía mira.' },
+        toca: { inf: 'tocar', tense: 'present', person: 'ella', note: 'Regular -ar verb: toca is the ella form — Lucía toca.' },
+        coloca: { inf: 'colocar', tense: 'present', person: 'ella', note: 'Regular -ar verb: coloca is the ella form — cada letra se coloca.' },
+        explica: { inf: 'explicar', tense: 'present', person: 'él', note: 'Regular -ar verb: explica is the él form — Carlos explica.' },
+        imprime: { inf: 'imprimir', tense: 'present', person: 'ella', note: 'Regular -ir verb: imprime is the ella form — la máquina imprime.' },
+        es: { inf: 'ser', tense: 'present', person: 'ella', note: 'Ser is totally irregular: es is the ella form — la máquina es.' },
+        funciona: { inf: 'funcionar', tense: 'present', person: 'ella', note: 'Regular -ar verb: funciona is the ella form — la máquina funciona.' },
+        eligen: { inf: 'elegir', tense: 'present', person: 'ellos', note: 'Elegir is stem-changing: e changes to i (eligen) — los niños eligen.' },
+        imprimen: { inf: 'imprimir', tense: 'present', person: 'ellos', note: 'Regular -ir verb: imprimen is the ellos form — los niños imprimen.' },
+        huele: { inf: 'oler', tense: 'present', person: 'él', note: 'Oler adds an h in the present: huelo, hueles, huele — el papel huele.' },
+        regala: { inf: 'regalar', tense: 'present', person: 'él', note: 'Regular -ar verb: regala is the él form — Carlos regala.' },
+        vuelve: { inf: 'volver', tense: 'present', person: 'ella', note: 'Volver is stem-changing: o changes to ue (vuelve) — Lucía vuelve.' }
+      }
+    },
+    {
+      id: 'almazara', title: 'En la almazara', level: 'Beginner', place: 'Olive oil mill',
+      es: 'El martes, Pedro visita una almazara con su padre. La molinera Carmen abre la puerta y saluda a Pedro. «Bienvenido a la almazara», dice Carmen. «Aquí hacemos aceite de oliva con las aceitunas del pueblo». Pedro mira los olivos desde la ventana y huele el aceite nuevo. «Las aceitunas se recogen en noviembre», explica Carmen. Los trabajadores lavan las aceitunas y las muelen en el molino. «El molino tritura las aceitunas», dice Carmen. «Después, el aceite sale poco a poco». Pedro prueba el aceite con un trozo de pan. «El aceite sabe a hierba fresca», dice Pedro. Carmen llena una botella pequeña para Pedro. «Gracias por la visita», dice el padre. Pedro vuelve a casa con su botella de aceite.',
+      en: 'On Tuesday, Pedro visits an olive oil mill with his father. The miller Carmen opens the door and greets Pedro. “Welcome to the olive oil mill,” says Carmen. “Here we make olive oil with the olives from the village.” Pedro looks at the olive trees from the window and smells the new oil. “The olives are picked in November,” explains Carmen. The workers wash the olives and grind them in the mill. “The mill crushes the olives,” says Carmen. “Afterwards, the oil comes out little by little.” Pedro tastes the oil with a piece of bread. “The oil tastes of fresh grass,” says Pedro. Carmen fills a small bottle for Pedro. “Thank you for the visit,” says his father. Pedro goes home with his bottle of oil.',
+      sentences: [
+        { es: 'El martes, Pedro visita una almazara con su padre.', en: 'On Tuesday, Pedro visits an olive oil mill with his father.' },
+        { es: 'Pedro mira los olivos desde la ventana y huele el aceite nuevo.', en: 'Pedro looks at the olive trees from the window and smells the new oil.' },
+        { es: 'Los trabajadores lavan las aceitunas y las muelen en el molino.', en: 'The workers wash the olives and grind them in the mill.' },
+        { es: 'Pedro vuelve a casa con su botella de aceite.', en: 'Pedro goes home with his bottle of oil.' }
+      ],
+      cloze: [
+        { s: 'Pedro ___ una almazara con su padre.', a: 'visita', note: 'Visitar is regular -ar: visita is the él form — Pedro visita.', tense: 'present' },
+        { s: 'Las aceitunas se ___ en noviembre.', a: 'recogen', note: 'Recoger is regular -er: recogen is the ellas form — las aceitunas se recogen.', tense: 'present' },
+        { s: 'Pedro ___ el aceite con un trozo de pan.', a: 'prueba', note: 'Probar is stem-changing: o changes to ue (prueba) — Pedro prueba.', tense: 'present' },
+        { s: 'Carmen ___ una botella pequeña para Pedro.', a: 'llena', note: 'Llenar is regular -ar: llena is the ella form — Carmen llena.', tense: 'present' }
+      ],
+      verbs: {
+        visita: { inf: 'visitar', tense: 'present', person: 'él', note: 'Regular -ar verb: visita is the él form — Pedro visita.' },
+        abre: { inf: 'abrir', tense: 'present', person: 'ella', note: 'Regular -ir verb: abre is the ella form — Carmen abre.' },
+        saluda: { inf: 'saludar', tense: 'present', person: 'ella', note: 'Regular -ar verb: saluda is the ella form — Carmen saluda.' },
+        dice: { inf: 'decir', tense: 'present', person: 'él/ella', note: 'Decir is irregular: digo, dices, dice — e changes to i; Carmen, Pedro and el padre all use it.' },
+        hacemos: { inf: 'hacer', tense: 'present', person: 'nosotros', note: 'Hacer is irregular: hago, haces, hace — hacemos is the nosotros form.' },
+        mira: { inf: 'mirar', tense: 'present', person: 'él', note: 'Regular -ar verb: mira is the él form — Pedro mira.' },
+        huele: { inf: 'oler', tense: 'present', person: 'él', note: 'Oler adds an h in the present: huelo, hueles, huele — Pedro huele.' },
+        recogen: { inf: 'recoger', tense: 'present', person: 'ellas', note: 'Regular -er verb: recogen is the ellas form — las aceitunas se recogen.' },
+        explica: { inf: 'explicar', tense: 'present', person: 'ella', note: 'Regular -ar verb: explica is the ella form — Carmen explica.' },
+        lavan: { inf: 'lavar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: lavan is the ellos form — los trabajadores lavan.' },
+        muelen: { inf: 'moler', tense: 'present', person: 'ellos', note: 'Moler is stem-changing: o changes to ue (muelen) — los trabajadores muelen.' },
+        tritura: { inf: 'triturar', tense: 'present', person: 'él', note: 'Regular -ar verb: tritura is the él form — el molino tritura.' },
+        sale: { inf: 'salir', tense: 'present', person: 'él', note: 'Salir is irregular: salgo, sales, sale — el aceite sale.' },
+        prueba: { inf: 'probar', tense: 'present', person: 'él', note: 'Probar is stem-changing: o changes to ue (prueba) — Pedro prueba.' },
+        sabe: { inf: 'saber', tense: 'present', person: 'él', note: 'Saber is irregular: sé, sabes, sabe — el aceite sabe.' },
+        llena: { inf: 'llenar', tense: 'present', person: 'ella', note: 'Regular -ar verb: llena is the ella form — Carmen llena.' },
+        vuelve: { inf: 'volver', tense: 'present', person: 'él', note: 'Volver is stem-changing: o changes to ue (vuelve) — Pedro vuelve.' }
+      }
+    },
+    {
+      id: 'radiostudio', title: 'En el estudio de radio', level: 'Beginner', place: 'Radio studio',
+      es: 'El miércoles, Elena visita un estudio de radio con su hermano. El locutor Jorge abre la puerta del estudio y saluda a Elena. «Bienvenida a la radio», dice Jorge. «Aquí hablamos con los oyentes todos los días». Elena mira los micrófonos y toca los auriculares. «Los micrófonos escuchan todo», dice Jorge. «Hay que hablar claro y despacio». El técnico enciende las luces rojas y cuenta hasta tres. «Ya estamos en el aire», dice el técnico. Elena saluda a los oyentes y presenta su canción favorita. «La música suena muy bien en la radio», dice Elena. Jorge regala a Elena una pegatina de la emisora. «Gracias por la visita», dice el hermano de Elena. Elena vuelve a casa con su pegatina y una sonrisa.',
+      en: 'On Wednesday, Elena visits a radio studio with her brother. The presenter Jorge opens the door of the studio and greets Elena. “Welcome to the radio,” says Jorge. “Here we talk to the listeners every day.” Elena looks at the microphones and touches the headphones. “The microphones hear everything,” says Jorge. “You have to speak clearly and slowly.” The technician switches on the red lights and counts to three. “We are on air now,” says the technician. Elena greets the listeners and introduces her favourite song. “The music sounds very good on the radio,” says Elena. Jorge gives Elena a sticker from the station. “Thank you for the visit,” says Elena’s brother. Elena goes home with her sticker and a smile.',
+      sentences: [
+        { es: 'El miércoles, Elena visita un estudio de radio con su hermano.', en: 'On Wednesday, Elena visits a radio studio with her brother.' },
+        { es: 'Elena mira los micrófonos y toca los auriculares.', en: 'Elena looks at the microphones and touches the headphones.' },
+        { es: 'Elena saluda a los oyentes y presenta su canción favorita.', en: 'Elena greets the listeners and introduces her favourite song.' },
+        { es: 'Elena vuelve a casa con su pegatina y una sonrisa.', en: 'Elena goes home with her sticker and a smile.' }
+      ],
+      cloze: [
+        { s: 'Elena ___ un estudio de radio con su hermano.', a: 'visita', note: 'Visitar is regular -ar: visita is the ella form — Elena visita.', tense: 'present' },
+        { s: 'El técnico ___ las luces rojas y cuenta hasta tres.', a: 'enciende', note: 'Encender is stem-changing: e changes to ie (enciende) — el técnico enciende.', tense: 'present' },
+        { s: 'Elena ___ a los oyentes y presenta su canción favorita.', a: 'saluda', note: 'Saludar is regular -ar: saluda is the ella form — Elena saluda.', tense: 'present' },
+        { s: 'La música ___ muy bien en la radio.', a: 'suena', note: 'Sonar is stem-changing: o changes to ue (suena) — la música suena.', tense: 'present' }
+      ],
+      verbs: {
+        visita: { inf: 'visitar', tense: 'present', person: 'ella', note: 'Regular -ar verb: visita is the ella form — Elena visita.' },
+        abre: { inf: 'abrir', tense: 'present', person: 'él', note: 'Regular -ir verb: abre is the él form — Jorge abre.' },
+        saluda: { inf: 'saludar', tense: 'present', person: 'él/ella', note: 'Regular -ar verb: saluda is the él/ella form — Jorge and Elena both use it.' },
+        dice: { inf: 'decir', tense: 'present', person: 'él/ella', note: 'Decir is irregular: digo, dices, dice — e changes to i; Jorge, el técnico and Elena all use it.' },
+        hablamos: { inf: 'hablar', tense: 'present', person: 'nosotros', note: 'Regular -ar verb: hablamos is the nosotros form — aquí hablamos.' },
+        mira: { inf: 'mirar', tense: 'present', person: 'ella', note: 'Regular -ar verb: mira is the ella form — Elena mira.' },
+        toca: { inf: 'tocar', tense: 'present', person: 'ella', note: 'Regular -ar verb: toca is the ella form — Elena toca.' },
+        escuchan: { inf: 'escuchar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: escuchan is the ellos form — los micrófonos escuchan.' },
+        hay: { inf: 'haber', tense: 'present', person: 'impersonal', note: 'Hay means “there is / there are” — it never changes for number.' },
+        enciende: { inf: 'encender', tense: 'present', person: 'él', note: 'Encender is stem-changing: e changes to ie (enciende) — el técnico enciende.' },
+        cuenta: { inf: 'contar', tense: 'present', person: 'él', note: 'Contar is stem-changing: o changes to ue (cuenta) — el técnico cuenta.' },
+        estamos: { inf: 'estar', tense: 'present', person: 'nosotros', note: 'Estar is irregular: estoy, estás, está — estamos is the nosotros form.' },
+        presenta: { inf: 'presentar', tense: 'present', person: 'ella', note: 'Regular -ar verb: presenta is the ella form — Elena presenta.' },
+        suena: { inf: 'sonar', tense: 'present', person: 'ella', note: 'Sonar is stem-changing: o changes to ue (suena) — la música suena.' },
+        regala: { inf: 'regalar', tense: 'present', person: 'él', note: 'Regular -ar verb: regala is the él form — Jorge regala.' },
+        vuelve: { inf: 'volver', tense: 'present', person: 'ella', note: 'Volver is stem-changing: o changes to ue (vuelve) — Elena vuelve.' }
+      }
+    },
+    {
+      id: 'feria-artesania', title: 'En la feria de artesanía', level: 'Beginner', place: 'Craft fair',
+      es: 'El jueves, María visita una feria de artesanía con su madre. El ceramista Pablo abre su puesto y saluda a María. «Bienvenida a la feria», dice Pablo. «Aquí vendemos cosas hechas a mano». María mira los jarrones de cerámica y toca una taza azul. «Cada pieza es única», explica Pablo. «Se hace a mano y con paciencia». La tejedora Rosa muestra un jersey de lana roja. «Tejo con lana de oveja», dice Rosa. «Cada jersey tarda una semana». María prueba un sombrero de paja y se mira en el espejo. «El sombrero te queda muy bien», dice su madre. María compra el sombrero y una taza azul. «Gracias por la visita», dice Pablo. María vuelve a casa con su sombrero nuevo.',
+      en: 'On Thursday, María visits a craft fair with her mother. The potter Pablo opens his stall and greets María. “Welcome to the fair,” says Pablo. “Here we sell things made by hand.” María looks at the ceramic vases and touches a blue cup. “Each piece is unique,” explains Pablo. “It is made by hand and with patience.” The weaver Rosa shows a red wool jumper. “I knit with sheep’s wool,” says Rosa. “Each jumper takes a week.” María tries on a straw hat and looks at herself in the mirror. “The hat suits you very well,” says her mother. María buys the hat and a blue cup. “Thank you for the visit,” says Pablo. María goes home with her new hat.',
+      sentences: [
+        { es: 'El jueves, María visita una feria de artesanía con su madre.', en: 'On Thursday, María visits a craft fair with her mother.' },
+        { es: 'María mira los jarrones de cerámica y toca una taza azul.', en: 'María looks at the ceramic vases and touches a blue cup.' },
+        { es: 'La tejedora Rosa muestra un jersey de lana roja.', en: 'The weaver Rosa shows a red wool jumper.' },
+        { es: 'María vuelve a casa con su sombrero nuevo.', en: 'María goes home with her new hat.' }
+      ],
+      cloze: [
+        { s: 'María ___ una feria de artesanía con su madre.', a: 'visita', note: 'Visitar is regular -ar: visita is the ella form — María visita.', tense: 'present' },
+        { s: 'La tejedora Rosa ___ un jersey de lana roja.', a: 'muestra', note: 'Mostrar is stem-changing: o changes to ue (muestra) — Rosa muestra.', tense: 'present' },
+        { s: 'María ___ un sombrero de paja y se mira en el espejo.', a: 'prueba', note: 'Probar is stem-changing: o changes to ue (prueba) — María prueba.', tense: 'present' },
+        { s: 'María ___ el sombrero y una taza azul.', a: 'compra', note: 'Comprar is regular -ar: compra is the ella form — María compra.', tense: 'present' }
+      ],
+      verbs: {
+        visita: { inf: 'visitar', tense: 'present', person: 'ella', note: 'Regular -ar verb: visita is the ella form — María visita.' },
+        abre: { inf: 'abrir', tense: 'present', person: 'él', note: 'Regular -ir verb: abre is the él form — Pablo abre.' },
+        saluda: { inf: 'saludar', tense: 'present', person: 'él', note: 'Regular -ar verb: saluda is the él form — Pablo saluda.' },
+        dice: { inf: 'decir', tense: 'present', person: 'él/ella', note: 'Decir is irregular: digo, dices, dice — e changes to i; Pablo, Rosa and su madre all use it.' },
+        vendemos: { inf: 'vender', tense: 'present', person: 'nosotros', note: 'Regular -er verb: vendemos is the nosotros form — aquí vendemos.' },
+        mira: { inf: 'mirar', tense: 'present', person: 'ella', note: 'Regular -ar verb: mira is the ella form — María mira.' },
+        toca: { inf: 'tocar', tense: 'present', person: 'ella', note: 'Regular -ar verb: toca is the ella form — María toca.' },
+        es: { inf: 'ser', tense: 'present', person: 'ella', note: 'Ser is totally irregular: es is the ella form — cada pieza es.' },
+        explica: { inf: 'explicar', tense: 'present', person: 'él', note: 'Regular -ar verb: explica is the él form — Pablo explica.' },
+        hace: { inf: 'hacer', tense: 'present', person: 'impersonal', note: 'Hacer is irregular: hago, haces, hace — se hace means it is made.' },
+        muestra: { inf: 'mostrar', tense: 'present', person: 'ella', note: 'Mostrar is stem-changing: o changes to ue (muestra) — Rosa muestra.' },
+        tejo: { inf: 'tejer', tense: 'present', person: 'yo', note: 'Regular -er verb: tejo is the yo form — Rosa teje, yo tejo.' },
+        tarda: { inf: 'tardar', tense: 'present', person: 'él', note: 'Regular -ar verb: tarda is the él form — cada jersey tarda.' },
+        prueba: { inf: 'probar', tense: 'present', person: 'ella', note: 'Probar is stem-changing: o changes to ue (prueba) — María prueba.' },
+        queda: { inf: 'quedar', tense: 'present', person: 'él', note: 'Regular -ar verb: queda is the él form — el sombrero te queda.' },
+        compra: { inf: 'comprar', tense: 'present', person: 'ella', note: 'Regular -ar verb: compra is the ella form — María compra.' },
+        vuelve: { inf: 'volver', tense: 'present', person: 'ella', note: 'Volver is stem-changing: o changes to ue (vuelve) — María vuelve.' }
+      }
+    },
+    {
+      id: 'waterpark', title: 'En el parque acuático', level: 'Beginner', place: 'Water park',
+      es: 'El viernes, Carlos visita un parque acuático con su familia. La monitora Sara abre la puerta y saluda a Carlos. «Bienvenido al parque acuático», dice Sara. «Aquí hay toboganes, piscinas y olas». Carlos mira el tobogán más alto y sube las escaleras. «El tobogán baja muy rápido», dice Sara. «Hay que sentarse y cruzar los brazos». Carlos baja por el tobogán y cae en la piscina. «¡Qué divertido!», grita Carlos. Los niños juegan en la piscina de olas y saltan con las olas. «Las olas llegan cada cinco minutos», explica Sara. Carlos nada hasta el borde y sale del agua. «El sol brilla y el agua está caliente», dice Carlos. Carlos vuelve a casa con su familia y con la toalla mojada.',
+      en: 'On Friday, Carlos visits a water park with his family. The instructor Sara opens the door and greets Carlos. “Welcome to the water park,” says Sara. “Here there are slides, pools and waves.” Carlos looks at the tallest slide and climbs the stairs. “The slide goes down very fast,” says Sara. “You have to sit down and cross your arms.” Carlos goes down the slide and falls into the pool. “How fun!” shouts Carlos. The children play in the wave pool and jump with the waves. “The waves come every five minutes,” explains Sara. Carlos swims to the edge and gets out of the water. “The sun is shining and the water is warm,” says Carlos. Carlos goes home with his family and with the wet towel.',
+      sentences: [
+        { es: 'El viernes, Carlos visita un parque acuático con su familia.', en: 'On Friday, Carlos visits a water park with his family.' },
+        { es: 'Carlos mira el tobogán más alto y sube las escaleras.', en: 'Carlos looks at the tallest slide and climbs the stairs.' },
+        { es: 'Los niños juegan en la piscina de olas y saltan con las olas.', en: 'The children play in the wave pool and jump with the waves.' },
+        { es: 'Carlos vuelve a casa con su familia y con la toalla mojada.', en: 'Carlos goes home with his family and with the wet towel.' }
+      ],
+      cloze: [
+        { s: 'Carlos ___ un parque acuático con su familia.', a: 'visita', note: 'Visitar is regular -ar: visita is the él form — Carlos visita.', tense: 'present' },
+        { s: 'Carlos ___ por el tobogán y cae en la piscina.', a: 'baja', note: 'Bajar is regular -ar: baja is the él form — Carlos baja.', tense: 'present' },
+        { s: 'Los niños ___ en la piscina de olas y saltan con las olas.', a: 'juegan', note: 'Jugar is stem-changing: u changes to ue (juegan) — los niños juegan.', tense: 'present' },
+        { s: 'Carlos ___ hasta el borde y sale del agua.', a: 'nada', note: 'Nadar is regular -ar: nada is the él form — Carlos nada.', tense: 'present' }
+      ],
+      verbs: {
+        visita: { inf: 'visitar', tense: 'present', person: 'él', note: 'Regular -ar verb: visita is the él form — Carlos visita.' },
+        abre: { inf: 'abrir', tense: 'present', person: 'ella', note: 'Regular -ir verb: abre is the ella form — Sara abre.' },
+        saluda: { inf: 'saludar', tense: 'present', person: 'ella', note: 'Regular -ar verb: saluda is the ella form — Sara saluda.' },
+        dice: { inf: 'decir', tense: 'present', person: 'él/ella', note: 'Decir is irregular: digo, dices, dice — e changes to i; Sara and Carlos both use it.' },
+        hay: { inf: 'haber', tense: 'present', person: 'impersonal', note: 'Hay means “there is / there are” — it never changes for number.' },
+        mira: { inf: 'mirar', tense: 'present', person: 'él', note: 'Regular -ar verb: mira is the él form — Carlos mira.' },
+        sube: { inf: 'subir', tense: 'present', person: 'él', note: 'Regular -ar verb: sube is the él form — Carlos sube.' },
+        baja: { inf: 'bajar', tense: 'present', person: 'él', note: 'Regular -ar verb: baja is the él form — Carlos baja and el tobogán baja.' },
+        cae: { inf: 'caer', tense: 'present', person: 'él', note: 'Caer is irregular: caigo, caes, cae — Carlos cae.' },
+        grita: { inf: 'gritar', tense: 'present', person: 'él', note: 'Regular -ar verb: grita is the él form — Carlos grita.' },
+        juegan: { inf: 'jugar', tense: 'present', person: 'ellos', note: 'Jugar is stem-changing: u changes to ue (juegan) — los niños juegan.' },
+        saltan: { inf: 'saltar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: saltan is the ellos form — los niños saltan.' },
+        llegan: { inf: 'llegar', tense: 'present', person: 'ellas', note: 'Regular -ar verb: llegan is the ellas form — las olas llegan.' },
+        explica: { inf: 'explicar', tense: 'present', person: 'ella', note: 'Regular -ar verb: explica is the ella form — Sara explica.' },
+        nada: { inf: 'nadar', tense: 'present', person: 'él', note: 'Regular -ar verb: nada is the él form — Carlos nada.' },
+        sale: { inf: 'salir', tense: 'present', person: 'él', note: 'Salir is irregular: salgo, sales, sale — Carlos sale.' },
+        brilla: { inf: 'brillar', tense: 'present', person: 'él', note: 'Regular -ar verb: brilla is the él form — el sol brilla.' },
+        esta: { inf: 'estar', tense: 'present', person: 'ella', note: 'Estar is irregular: estoy, estás, está — el agua está.' },
+        vuelve: { inf: 'volver', tense: 'present', person: 'él', note: 'Volver is stem-changing: o changes to ue (vuelve) — Carlos vuelve.' }
+      }
+    },
+    {
+      id: 'toyfactory', title: 'En la fábrica de juguetes', level: 'Beginner', place: 'Toy factory',
+      es: 'El sábado, Ana visita una fábrica de juguetes con su tío. El trabajador Luis abre la puerta grande y saluda a Ana. «Bienvenida a la fábrica», dice Luis. «Aquí hacemos muñecas, trenes y pelotas». Ana mira las máquinas grandes y escucha el ruido de la fábrica. «Las máquinas trabajan todo el día», explica Luis. Los trabajadores pintan las muñecas y cosen los vestidos. «Cada muñeca tiene un vestido diferente», dice la jefa Marta. Ana ayuda a pintar una pelota roja. «La pintura seca muy rápido», dice Luis. Ana elige un tren de madera para su hermano. «Gracias por la visita», dice Marta. Ana vuelve a casa con su tren de madera.',
+      en: 'On Saturday, Ana visits a toy factory with her uncle. The worker Luis opens the big door and greets Ana. “Welcome to the factory,” says Luis. “Here we make dolls, trains and balls.” Ana looks at the big machines and listens to the noise of the factory. “The machines work all day,” explains Luis. The workers paint the dolls and sew the dresses. “Each doll has a different dress,” says the boss Marta. Ana helps to paint a red ball. “The paint dries very quickly,” says Luis. Ana chooses a wooden train for her brother. “Thank you for the visit,” says Marta. Ana goes home with her wooden train.',
+      sentences: [
+        { es: 'El sábado, Ana visita una fábrica de juguetes con su tío.', en: 'On Saturday, Ana visits a toy factory with her uncle.' },
+        { es: 'Ana mira las máquinas grandes y escucha el ruido de la fábrica.', en: 'Ana looks at the big machines and listens to the noise of the factory.' },
+        { es: 'Los trabajadores pintan las muñecas y cosen los vestidos.', en: 'The workers paint the dolls and sew the dresses.' },
+        { es: 'Ana vuelve a casa con su tren de madera.', en: 'Ana goes home with her wooden train.' }
+      ],
+      cloze: [
+        { s: 'Ana ___ una fábrica de juguetes con su tío.', a: 'visita', note: 'Visitar is regular -ar: visita is the ella form — Ana visita.', tense: 'present' },
+        { s: 'Las máquinas ___ todo el día.', a: 'trabajan', note: 'Trabajar is regular -ar: trabajan is the ellas form — las máquinas trabajan.', tense: 'present' },
+        { s: 'Ana ___ a pintar una pelota roja.', a: 'ayuda', note: 'Ayudar is regular -ar: ayuda is the ella form — Ana ayuda.', tense: 'present' },
+        { s: 'Ana ___ un tren de madera para su hermano.', a: 'elige', note: 'Elegir is stem-changing: e changes to i (elige) — Ana elige.', tense: 'present' }
+      ],
+      verbs: {
+        visita: { inf: 'visitar', tense: 'present', person: 'ella', note: 'Regular -ar verb: visita is the ella form — Ana visita.' },
+        abre: { inf: 'abrir', tense: 'present', person: 'él', note: 'Regular -ir verb: abre is the él form — Luis abre.' },
+        saluda: { inf: 'saludar', tense: 'present', person: 'él', note: 'Regular -ar verb: saluda is the él form — Luis saluda.' },
+        dice: { inf: 'decir', tense: 'present', person: 'él/ella', note: 'Decir is irregular: digo, dices, dice — e changes to i; Luis and Marta both use it.' },
+        hacemos: { inf: 'hacer', tense: 'present', person: 'nosotros', note: 'Hacer is irregular: hago, haces, hace — hacemos is the nosotros form.' },
+        mira: { inf: 'mirar', tense: 'present', person: 'ella', note: 'Regular -ar verb: mira is the ella form — Ana mira.' },
+        escucha: { inf: 'escuchar', tense: 'present', person: 'ella', note: 'Regular -ar verb: escucha is the ella form — Ana escucha.' },
+        trabajan: { inf: 'trabajar', tense: 'present', person: 'ellas', note: 'Regular -ar verb: trabajan is the ellas form — las máquinas trabajan.' },
+        explica: { inf: 'explicar', tense: 'present', person: 'él', note: 'Regular -ar verb: explica is the él form — Luis explica.' },
+        pintan: { inf: 'pintar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: pintan is the ellos form — los trabajadores pintan.' },
+        cosen: { inf: 'coser', tense: 'present', person: 'ellos', note: 'Regular -er verb: cosen is the ellos form — los trabajadores cosen.' },
+        tiene: { inf: 'tener', tense: 'present', person: 'ella', note: 'Tener is irregular: tengo, tienes, tiene — cada muñeca tiene.' },
+        ayuda: { inf: 'ayudar', tense: 'present', person: 'ella', note: 'Regular -ar verb: ayuda is the ella form — Ana ayuda.' },
+        seca: { inf: 'secar', tense: 'present', person: 'ella', note: 'Regular -ar verb: seca is the ella form — la pintura seca.' },
+        elige: { inf: 'elegir', tense: 'present', person: 'ella', note: 'Elegir is stem-changing: e changes to i (elige) — Ana elige.' },
+        vuelve: { inf: 'volver', tense: 'present', person: 'ella', note: 'Volver is stem-changing: o changes to ue (vuelve) — Ana vuelve.' }
+      }
+    },
   ],
 
   SELF_TALK_PROMPTS: [
