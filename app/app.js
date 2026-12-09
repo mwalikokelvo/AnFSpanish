@@ -2041,7 +2041,8 @@
       { n: 'Verbs of Motion', lessons: 2, intro: 'Ir and venir, llevar and traer, salir, llegar and volver: six verbs for movement, split into pairs by direction — away from the speaker or towards them.' },
       { n: 'Qué vs Cuál', lessons: 2, intro: 'Qué asks what something is (¿Qué es esto? — Es un diccionario); cuál asks which one (¿Cuál es tu libro? — El rojo). Before a noun, only qué goes there: ¿Qué libro lees?' },
       { n: 'Tardar: How Long It Takes', lessons: 2, intro: '¿Cuánto tardas en llegar? Tardar + time + en + infinitive says how long something takes: Tardo diez minutos en llegar, El tren tarda tres horas, Se tarda una hora en preparar la cena.' },
-      { n: 'Dar Expressions: Dar Miedo, Dar Igual', lessons: 2, intro: 'Me da miedo (it scares me), Me da igual (I don’t care), Me da vergüenza (I’m embarrassed) — dar + a noun says how something makes you feel, with the person as the indirect object, just like gustar.' }
+      { n: 'Dar Expressions: Dar Miedo, Dar Igual', lessons: 2, intro: 'Me da miedo (it scares me), Me da igual (I don’t care), Me da vergüenza (I’m embarrassed) — dar + a noun says how something makes you feel, with the person as the indirect object, just like gustar.' },
+      { n: 'Fractions and Percentages', lessons: 1, intro: 'Un tercio, dos tercios, el 50 por ciento: fractions use ordinals (un tercio, un cuarto, un onceavo) and percentages say por ciento — with the verb agreeing either way.' }
     ]},
     { group: 'Intermediate', topics: [
       { n: 'Gender: Nouns and Pronouns', lessons: 6, intro: 'Beyond -o and -a: nouns ending in -dad, -tad, -ción and -sión are usually feminine; -ma nouns like el problema are masculine. Pronouns have to match too: este libro, esta casa.' },
@@ -2084,7 +2085,10 @@
       { n: 'The Verb Quedar: Uses and Meanings', lessons: 2, intro: 'One verb, five jobs: to remain (Quedamos en casa), to be left (Me quedan dos euros), to meet (Quedamos a las tres), to suit (Te queda bien), to be located (¿Dónde queda el hotel?).' },
       { n: 'Estar a Punto De: About To', lessons: 2, intro: 'Estoy a punto de salir — I’m about to leave. Estar a punto de + infinitive is the moment just before something happens.' },
       { n: 'Recordar vs Acordarse', lessons: 2, intro: 'Recuerdo su nombre and Me acuerdo de su nombre mean the same thing — but recordar takes a direct object and acordarse takes de. The same split works for olvidar and olvidarse.' },
-      { n: 'Fillers: Pues, Bueno, O Sea', lessons: 2, intro: 'Pues, bueno, o sea, a ver, vamos, mira — the little words that buy thinking time and make you sound like a real speaker, not a textbook.' }
+      { n: 'Fillers: Pues, Bueno, O Sea', lessons: 2, intro: 'Pues, bueno, o sea, a ver, vamos, mira — the little words that buy thinking time and make you sound like a real speaker, not a textbook.' },
+      { n: 'Verbs of Perception', lessons: 1, intro: 'Lo vi salir (I saw him leave — the whole action) vs Lo vi saliendo (I saw him leaving — in progress). Ver, oír, mirar, escuchar and sentir take the infinitive or the gerund.' },
+      { n: 'The Impersonal Uno', lessons: 1, intro: 'Uno nunca sabe (One never knows) — uno is people in general, including the speaker, always with the third person singular; a woman says una.' },
+      { n: 'The -ra Subjunctive for Politeness', lessons: 1, intro: 'Quisiera un café, por favor — the -ra subjunctive (quisiera, debiera, pudiera) softens a request or a wish into polite form.' }
     ]},
     { group: 'Advanced', topics: [
       { n: 'Past Perfect', lessons: 6, intro: 'Había + past participle: what had happened before something else. Ya había comido cuando llegaste.' },
@@ -2115,7 +2119,11 @@
       { n: 'Leísmo, Laísmo and Loísmo', lessons: 2, intro: 'In Spain, Le vi (I saw him) is accepted leísmo for a masculine person; La dije and Lo dije for the indirect object are not — the indirect object is always le.' },
       { n: 'Concessive Clauses: A Pesar De Que', lessons: 2, intro: 'A pesar de que llueve, salimos; Si bien es caro, vale la pena; Por más que estudio, no apruebo — although, even if, no matter how much.' },
       { n: 'The Historic Present', lessons: 2, intro: 'En 1492, Colón llega a América — the present tense telling a past story, to make it feel alive, as if it is happening now.' },
-      { n: 'The Pretérito Anterior', lessons: 2, intro: 'Hube terminado, hubo llegado — the literary past perfect: an action finished just before another past action, after apenas, en cuanto, tan pronto como.' }
+      { n: 'The Pretérito Anterior', lessons: 2, intro: 'Hube terminado, hubo llegado — the literary past perfect: an action finished just before another past action, after apenas, en cuanto, tan pronto como.' },
+      { n: 'Apposition', lessons: 1, intro: 'El poeta García Lorca, Madrid, capital de España — two nouns side by side, the second explaining the first; commas add extra information, no commas identify.' },
+      { n: 'The Future Subjunctive', lessons: 1, intro: 'Cantare, fuere, viniere — the rarest tense, alive in laws and set phrases: Sea lo que fuere, Adonde fueres, haz lo que vieres.' },
+      { n: 'Tener + Past Participle', lessons: 1, intro: 'Tengo la carta escrita — tener + participle states the result, with the participle agreeing; llevo + participle counts progress so far.' },
+      { n: 'De Modo Que and De Manera Que', lessons: 1, intro: 'De modo que + subjunctive is purpose (so that); de modo que + indicative is result (so). The mood tells you which job it is doing.' }
     ]},
     { group: 'Regional Spanish', topics: [
       { n: 'Mexican', lessons: 6, intro: 'Órale, güey, ¿qué onda? Common words and sounds of Mexico — including the clear “s” and the friendly diminutives.' },
