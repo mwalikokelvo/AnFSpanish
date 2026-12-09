@@ -1151,19 +1151,19 @@
     if (exs.length) {
       var exBox = el('div', 'examples');
       exBox.appendChild(el('p', 'muted small', 'Examples:'));
-      var hasTatoeba = false;
       exs.forEach(function (ex) {
-        if (ex.src === 'tatoeba') hasTatoeba = true;
         var row = el('div', 'example-row');
         row.appendChild(el('p', null, ex.es));
         row.appendChild(el('p', 'muted small', ex.en));
+        /* Every example carries its source, so a line from our own
+           content can never again sit under a Tatoeba credit. */
+        row.appendChild(el('p', 'muted small', ex.src === 'tatoeba' ? 'Tatoeba (CC BY 2.0 FR) — tatoeba.org' : 'Written for this app'));
         var l2 = el('button', 'btn small', 'Listen');
         l2.type = 'button';
         l2.addEventListener('click', function () { speak(ex.es, 'es-ES'); });
         row.appendChild(l2);
         exBox.appendChild(row);
       });
-      if (hasTatoeba) exBox.appendChild(el('p', 'muted small', 'Sentences: Tatoeba (CC BY 2.0 FR) — tatoeba.org'));
       box.appendChild(exBox);
     }
     var srcText = { curated: 'Core vocabulary (written for this app)', wiktionary: 'Wiktionary (CC BY-SA 4.0) — wiktionary.org', freedict: 'FreeDict Spanish–English (GPL-2+)' };
