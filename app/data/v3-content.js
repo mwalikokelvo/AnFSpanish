@@ -6945,8 +6945,280 @@ var ANF_V3 = {
         guardan: { inf: 'guardar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: guardan is the ellos form.' },
         van: { inf: 'ir', tense: 'present', person: 'ellos', note: 'Ir is irregular: voy, vas, va, vamos, van — se van a dormir (they go to bed).' }
       }
-    }
+    },
 
+    {
+      id: 'archery', title: 'Tiro con arco', level: 'Intermediate', place: 'Archery field',
+      es: 'El sábado por la mañana, Marta va al campo de tiro con su hermano Luis. El instructor les enseña el arco y las flechas. «Primero, respira despacio», dice el instructor. Marta coge el arco con la mano izquierda y una flecha con la derecha. Coloca la flecha en la cuerda y apunta a la diana. Respira hondo, suelta la cuerda y la flecha vuela por el aire. La flecha llega a la diana y se clava cerca del centro. «¡Muy bien!», dice el instructor con una sonrisa. Luis tira después y su flecha cae en la hierba. Marta se ríe y le ayuda a buscar la flecha. Al final del día, Marta acierta tres veces en el centro. «Volveré la próxima semana», dice Marta al salir.',
+      en: 'On Saturday morning, Marta goes to the archery field with her brother Luis. The instructor shows them the bow and the arrows. “First, breathe slowly,” says the instructor. Marta takes the bow in her left hand and an arrow in her right. She places the arrow on the string and aims at the target. She breathes deeply, lets go of the string and the arrow flies through the air. The arrow reaches the target and sticks in near the centre. “Very good!” says the instructor with a smile. Luis shoots afterwards and his arrow falls in the grass. Marta laughs and helps him look for the arrow. At the end of the day, Marta hits the centre three times. “I will come back next week,” says Marta as she leaves.',
+      sentences: [
+        { es: 'El sábado por la mañana, Marta va al campo de tiro con su hermano Luis.', en: 'On Saturday morning, Marta goes to the archery field with her brother Luis.' },
+        { es: 'Marta coge el arco con la mano izquierda y una flecha con la derecha.', en: 'Marta takes the bow in her left hand and an arrow in her right.' },
+        { es: 'La flecha llega a la diana y se clava cerca del centro.', en: 'The arrow reaches the target and sticks in near the centre.' },
+        { es: 'Al final del día, Marta acierta tres veces en el centro.', en: 'At the end of the day, Marta hits the centre three times.' }
+      ],
+      cloze: [
+        { s: 'Marta ___ el arco con la mano izquierda.', a: 'coge', note: 'Coger: cojo has a spelling change (g → j), but coge is regular.', tense: 'present' },
+        { s: 'La flecha ___ a la diana y se clava cerca del centro.', a: 'llega', note: 'Llegar is regular -ar: llega is the ella form.', tense: 'present' },
+        { s: 'Luis tira después y su flecha ___ en la hierba.', a: 'cae', note: 'Caer is irregular: caigo, caes, cae…', tense: 'present' },
+        { s: 'Al final del día, Marta ___ tres veces en el centro.', a: 'acierta', note: 'Acertar is stem-changing: e changes to ie (acierta).', tense: 'present' }
+      ],
+      verbs: {
+        va: { inf: 'ir', tense: 'present', person: 'ella', note: 'Ir is irregular: voy, vas, va, vamos, van — Marta va.' },
+        enseña: { inf: 'enseñar', tense: 'present', person: 'él', note: 'Regular -ar verb: enseña is the él form — el instructor enseña.' },
+        dice: { inf: 'decir', tense: 'present', person: 'él/ella', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
+        coge: { inf: 'coger', tense: 'present', person: 'ella', note: 'Coger: cojo has a spelling change (g → j); coge is regular — Marta coge.' },
+        coloca: { inf: 'colocar', tense: 'present', person: 'ella', note: 'Regular -ar verb: coloca is the ella form — Marta coloca.' },
+        apunta: { inf: 'apuntar', tense: 'present', person: 'ella', note: 'Regular -ar verb: apunta is the ella form — Marta apunta.' },
+        suelta: { inf: 'soltar', tense: 'present', person: 'ella', note: 'Soltar is stem-changing: o changes to ue (suelta) — Marta suelta.' },
+        vuela: { inf: 'volar', tense: 'present', person: 'ella', note: 'Volar is stem-changing: o changes to ue (vuela) — la flecha vuela.' },
+        llega: { inf: 'llegar', tense: 'present', person: 'ella', note: 'Regular -ar verb: llega is the ella form — la flecha llega.' },
+        clava: { inf: 'clavar', tense: 'present', person: 'ella', note: 'Regular -ar verb: clava is the ella form — la flecha se clava.' },
+        tira: { inf: 'tirar', tense: 'present', person: 'él', note: 'Regular -ar verb: tira is the él form — Luis tira.' },
+        cae: { inf: 'caer', tense: 'present', person: 'ella', note: 'Caer is irregular: caigo, caes, cae — su flecha cae.' },
+        rie: { inf: 'reír', tense: 'present', person: 'ella', note: 'Reír is stem-changing: e changes to i (ríe) — Marta se ríe.' },
+        ayuda: { inf: 'ayudar', tense: 'present', person: 'ella', note: 'Regular -ar verb: ayuda is the ella form — Marta ayuda.' },
+        acierta: { inf: 'acertar', tense: 'present', person: 'ella', note: 'Acertar is stem-changing: e changes to ie (acierta) — Marta acierta.' },
+        volvere: { inf: 'volver', tense: 'future', person: 'yo', note: 'Volver is stem-changing in the present (vuelvo), but the future is regular: volveré.' }
+      }
+    },
+    {
+      id: 'volleyball', title: 'El partido de voleibol', level: 'Beginner', place: 'Sports centre',
+      es: 'El domingo por la tarde, el equipo de Ana juega un partido de voleibol en el polideportivo. Ana saca primero y la pelota pasa por encima de la red. Su compañera Sara salta y remata con fuerza. El otro equipo devuelve la pelota, pero Ana la recibe con los brazos. «¡Mía!», grita Ana. Sara coloca la pelota y Ana salta otra vez. La pelota cae dentro del campo y el público aplaude. El entrenador sonríe y levanta el pulgar. «¡Un punto más y ganamos!», dice el entrenador. En el último punto, Ana saca con cuidado y la pelota toca la red. La pelota cae al suelo y el árbitro pita el final. El equipo de Ana gana el partido y todos se abrazan.',
+      en: 'On Sunday afternoon, Ana’s team plays a volleyball match at the sports centre. Ana serves first and the ball passes over the net. Her teammate Sara jumps and spikes with force. The other team returns the ball, but Ana receives it with her arms. “Mine!” shouts Ana. Sara sets the ball and Ana jumps again. The ball falls inside the court and the crowd applauds. The coach smiles and raises his thumb. “One more point and we win!” says the coach. On the last point, Ana serves carefully and the ball touches the net. The ball falls to the ground and the referee blows the whistle for the end. Ana’s team wins the match and everyone hugs.',
+      sentences: [
+        { es: 'El domingo por la tarde, el equipo de Ana juega un partido de voleibol en el polideportivo.', en: 'On Sunday afternoon, Ana’s team plays a volleyball match at the sports centre.' },
+        { es: 'Su compañera Sara salta y remata con fuerza.', en: 'Her teammate Sara jumps and spikes with force.' },
+        { es: 'La pelota cae dentro del campo y el público aplaude.', en: 'The ball falls inside the court and the crowd applauds.' },
+        { es: 'El equipo de Ana gana el partido y todos se abrazan.', en: 'Ana’s team wins the match and everyone hugs.' }
+      ],
+      cloze: [
+        { s: 'Ana ___ primero y la pelota pasa por encima de la red.', a: 'saca', note: 'Sacar is regular -ar: saca is the ella form.', tense: 'present' },
+        { s: 'Sara ___ la pelota y Ana salta otra vez.', a: 'coloca', note: 'Colocar is regular -ar: coloca is the ella form.', tense: 'present' },
+        { s: 'El entrenador sonríe y ___ el pulgar.', a: 'levanta', note: 'Levantar is regular -ar: levanta is the él form.', tense: 'present' },
+        { s: 'La pelota ___ al suelo y el árbitro pita el final.', a: 'cae', note: 'Caer is irregular: caigo, caes, cae…', tense: 'present' }
+      ],
+      verbs: {
+        juega: { inf: 'jugar', tense: 'present', person: 'él', note: 'Jugar is stem-changing: u changes to ue (juega) — el equipo juega.' },
+        saca: { inf: 'sacar', tense: 'present', person: 'ella', note: 'Regular -ar verb: saca is the ella form — Ana saca.' },
+        pasa: { inf: 'pasar', tense: 'present', person: 'ella', note: 'Regular -ar verb: pasa is the ella form — la pelota pasa.' },
+        salta: { inf: 'saltar', tense: 'present', person: 'ella', note: 'Regular -ar verb: salta is the ella form — Sara salta.' },
+        remata: { inf: 'rematar', tense: 'present', person: 'ella', note: 'Regular -ar verb: remata is the ella form — Sara remata.' },
+        devuelve: { inf: 'devolver', tense: 'present', person: 'él', note: 'Devolver is stem-changing: o changes to ue (devuelve) — el otro equipo devuelve.' },
+        recibe: { inf: 'recibir', tense: 'present', person: 'ella', note: 'Regular -ir verb: recibe is the ella form — Ana recibe.' },
+        grita: { inf: 'gritar', tense: 'present', person: 'ella', note: 'Regular -ar verb: grita is the ella form — Ana grita.' },
+        coloca: { inf: 'colocar', tense: 'present', person: 'ella', note: 'Regular -ar verb: coloca is the ella form — Sara coloca.' },
+        cae: { inf: 'caer', tense: 'present', person: 'ella', note: 'Caer is irregular: caigo, caes, cae — la pelota cae.' },
+        aplaude: { inf: 'aplaudir', tense: 'present', person: 'él', note: 'Regular -ir verb: aplaude is the él form — el público aplaude.' },
+        sonrie: { inf: 'sonreír', tense: 'present', person: 'él', note: 'Sonreír is stem-changing: e changes to i (sonríe) — el entrenador sonríe.' },
+        levanta: { inf: 'levantar', tense: 'present', person: 'él', note: 'Regular -ar verb: levanta is the él form — el entrenador levanta.' },
+        dice: { inf: 'decir', tense: 'present', person: 'él', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
+        toca: { inf: 'tocar', tense: 'present', person: 'ella', note: 'Regular -ar verb: toca is the ella form — la pelota toca.' },
+        pita: { inf: 'pitar', tense: 'present', person: 'él', note: 'Regular -ar verb: pita is the él form — el árbitro pita.' },
+        gana: { inf: 'ganar', tense: 'present', person: 'él', note: 'Regular -ar verb: gana is the él form — el equipo gana.' },
+        abrazan: { inf: 'abrazar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: abrazan is the ellos form.' }
+      }
+    },
+    {
+      id: 'paragliding', title: 'Volar en parapente', level: 'Intermediate', place: 'Mountain',
+      es: 'El viernes, Pablo sube a la montaña con su instructor para volar en parapente. El instructor revisa las cuerdas y el arnés con cuidado. «Ya puedes correr», dice el instructor. Pablo corre unos pasos y el parapente se abre sobre su cabeza. El viento lo levanta y sus pies dejan el suelo. Desde el aire, Pablo ve el valle, el río y las casas pequeñas. «¡Estoy volando!», grita Pablo de alegría. El instructor vuela a su lado y le hace una señal con la mano. Pablo gira despacio y sigue el viento hacia la playa. Después de veinte minutos, baja poco a poco y aterriza en la arena. «¡Es increíble!», dice Pablo con una sonrisa.',
+      en: 'On Friday, Pablo goes up the mountain with his instructor to go paragliding. The instructor checks the ropes and the harness carefully. “You can run now,” says the instructor. Pablo runs a few steps and the paraglider opens above his head. The wind lifts him and his feet leave the ground. From the air, Pablo sees the valley, the river and the small houses. “I am flying!” shouts Pablo with joy. The instructor flies beside him and makes a sign with his hand. Pablo turns slowly and follows the wind towards the beach. After twenty minutes, he comes down little by little and lands on the sand. “It is amazing!” says Pablo with a smile.',
+      sentences: [
+        { es: 'El viernes, Pablo sube a la montaña con su instructor para volar en parapente.', en: 'On Friday, Pablo goes up the mountain with his instructor to go paragliding.' },
+        { es: 'Pablo corre unos pasos y el parapente se abre sobre su cabeza.', en: 'Pablo runs a few steps and the paraglider opens above his head.' },
+        { es: 'Desde el aire, Pablo ve el valle, el río y las casas pequeñas.', en: 'From the air, Pablo sees the valley, the river and the small houses.' },
+        { es: 'Después de veinte minutos, baja poco a poco y aterriza en la arena.', en: 'After twenty minutes, he comes down little by little and lands on the sand.' }
+      ],
+      cloze: [
+        { s: 'El instructor ___ las cuerdas y el arnés con cuidado.', a: 'revisa', note: 'Revisar is regular -ar: revisa is the él form.', tense: 'present' },
+        { s: 'El viento lo ___ y sus pies dejan el suelo.', a: 'levanta', note: 'Levantar is regular -ar: levanta is the él form.', tense: 'present' },
+        { s: 'Pablo ___ despacio y sigue el viento hacia la playa.', a: 'gira', note: 'Girar is regular -ar: gira is the él form.', tense: 'present' },
+        { s: 'Después de veinte minutos, ___ poco a poco y aterriza en la arena.', a: 'baja', note: 'Bajar is regular -ar: baja is the él form.', tense: 'present' }
+      ],
+      verbs: {
+        sube: { inf: 'subir', tense: 'present', person: 'él', note: 'Regular -ir verb: sube is the él form — Pablo sube.' },
+        revisa: { inf: 'revisar', tense: 'present', person: 'él', note: 'Regular -ar verb: revisa is the él form — el instructor revisa.' },
+        dice: { inf: 'decir', tense: 'present', person: 'él', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
+        corre: { inf: 'correr', tense: 'present', person: 'él', note: 'Regular -er verb: corre is the él form — Pablo corre.' },
+        abre: { inf: 'abrir', tense: 'present', person: 'él', note: 'Regular -ir verb: abre is the él form — el parapente se abre.' },
+        levanta: { inf: 'levantar', tense: 'present', person: 'él', note: 'Regular -ar verb: levanta is the él form — el viento lo levanta.' },
+        dejan: { inf: 'dejar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: dejan is the ellos form — sus pies dejan.' },
+        ve: { inf: 'ver', tense: 'present', person: 'él', note: 'Ver is irregular only in the yo form: veo, ves, ve — Pablo ve.' },
+        estoy: { inf: 'estar', tense: 'present', person: 'yo', note: 'Estar is irregular: estoy, estás, está — estoy volando.' },
+        grita: { inf: 'gritar', tense: 'present', person: 'él', note: 'Regular -ar verb: grita is the él form — Pablo grita.' },
+        vuela: { inf: 'volar', tense: 'present', person: 'él', note: 'Volar is stem-changing: o changes to ue (vuela) — el instructor vuela.' },
+        hace: { inf: 'hacer', tense: 'present', person: 'él', note: 'Hacer is irregular: hago, haces, hace — el instructor hace.' },
+        gira: { inf: 'girar', tense: 'present', person: 'él', note: 'Regular -ar verb: gira is the él form — Pablo gira.' },
+        sigue: { inf: 'seguir', tense: 'present', person: 'él', note: 'Seguir is stem-changing: e changes to i (sigue) — Pablo sigue.' },
+        baja: { inf: 'bajar', tense: 'present', person: 'él', note: 'Regular -ar verb: baja is the él form — Pablo baja.' },
+        aterriza: { inf: 'aterrizar', tense: 'present', person: 'él', note: 'Aterrizar is regular -ar (with a z → c spelling change in the yo form: aterrizo) — Pablo aterriza.' }
+      }
+    },
+    {
+      id: 'whalewatching', title: 'Ver ballenas', level: 'Intermediate', place: 'Sea',
+      es: 'El domingo al amanecer, Sara sube a un barco pequeño para ver ballenas. El capitán saluda a los pasajeros y explica las reglas del viaje. El barco sale del puerto y navega hacia el mar abierto. Sara mira el horizonte con sus prismáticos y espera en silencio. De repente, una ballena salta del agua y cae con un gran ruido. Todos gritan de alegría y sacan fotos con sus teléfonos. «¡Otra vez!», dice el capitán. Una segunda ballena nada junto al barco y mueve la cola despacio. Sara sonríe y escribe todo en su cuaderno. Después de dos horas, el barco vuelve al puerto. «Hoy es el mejor día del verano», dice Sara al bajar del barco.',
+      en: 'On Sunday at dawn, Sara boards a small boat to see whales. The captain greets the passengers and explains the rules of the trip. The boat leaves the port and sails towards the open sea. Sara watches the horizon with her binoculars and waits in silence. Suddenly, a whale jumps out of the water and falls back with a great noise. Everyone shouts with joy and takes photos with their phones. “Again!” says the captain. A second whale swims beside the boat and moves its tail slowly. Sara smiles and writes everything in her notebook. After two hours, the boat returns to the port. “Today is the best day of the summer,” says Sara as she gets off the boat.',
+      sentences: [
+        { es: 'El domingo al amanecer, Sara sube a un barco pequeño para ver ballenas.', en: 'On Sunday at dawn, Sara boards a small boat to see whales.' },
+        { es: 'El barco sale del puerto y navega hacia el mar abierto.', en: 'The boat leaves the port and sails towards the open sea.' },
+        { es: 'De repente, una ballena salta del agua y cae con un gran ruido.', en: 'Suddenly, a whale jumps out of the water and falls back with a great noise.' },
+        { es: 'Después de dos horas, el barco vuelve al puerto.', en: 'After two hours, the boat returns to the port.' }
+      ],
+      cloze: [
+        { s: 'El capitán ___ a los pasajeros y explica las reglas del viaje.', a: 'saluda', note: 'Saludar is regular -ar: saluda is the él form.', tense: 'present' },
+        { s: 'Sara ___ el horizonte con sus prismáticos y espera en silencio.', a: 'mira', note: 'Mirar is regular -ar: mira is the ella form.', tense: 'present' },
+        { s: 'Todos ___ de alegría y sacan fotos con sus teléfonos.', a: 'gritan', note: 'Gritar is regular -ar: gritan is the ellos form.', tense: 'present' },
+        { s: 'Una segunda ballena ___ junto al barco y mueve la cola despacio.', a: 'nada', note: 'Nadar is regular -ar: nada is the ella form.', tense: 'present' }
+      ],
+      verbs: {
+        sube: { inf: 'subir', tense: 'present', person: 'ella', note: 'Regular -ir verb: sube is the ella form — Sara sube.' },
+        saluda: { inf: 'saludar', tense: 'present', person: 'él', note: 'Regular -ar verb: saluda is the él form — el capitán saluda.' },
+        explica: { inf: 'explicar', tense: 'present', person: 'él', note: 'Regular -ar verb: explica is the él form — el capitán explica.' },
+        sale: { inf: 'salir', tense: 'present', person: 'él', note: 'Salir is irregular: salgo, sales, sale — el barco sale.' },
+        navega: { inf: 'navegar', tense: 'present', person: 'él', note: 'Regular -ar verb: navega is the él form — el barco navega.' },
+        mira: { inf: 'mirar', tense: 'present', person: 'ella', note: 'Regular -ar verb: mira is the ella form — Sara mira.' },
+        espera: { inf: 'esperar', tense: 'present', person: 'ella', note: 'Regular -ar verb: espera is the ella form — Sara espera.' },
+        salta: { inf: 'saltar', tense: 'present', person: 'ella', note: 'Regular -ar verb: salta is the ella form — una ballena salta.' },
+        cae: { inf: 'caer', tense: 'present', person: 'ella', note: 'Caer is irregular: caigo, caes, cae — una ballena cae.' },
+        gritan: { inf: 'gritar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: gritan is the ellos form.' },
+        sacan: { inf: 'sacar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: sacan is the ellos form.' },
+        dice: { inf: 'decir', tense: 'present', person: 'él', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
+        nada: { inf: 'nadar', tense: 'present', person: 'ella', note: 'Regular -ar verb: nada is the ella form — una ballena nada.' },
+        mueve: { inf: 'mover', tense: 'present', person: 'ella', note: 'Mover is stem-changing: o changes to ue (mueve) — una ballena mueve.' },
+        sonrie: { inf: 'sonreír', tense: 'present', person: 'ella', note: 'Sonreír is stem-changing: e changes to i (sonríe) — Sara sonríe.' },
+        escribe: { inf: 'escribir', tense: 'present', person: 'ella', note: 'Regular -ir verb: escribe is the ella form — Sara escribe.' },
+        vuelve: { inf: 'volver', tense: 'present', person: 'él', note: 'Volver is stem-changing: o changes to ue (vuelve) — el barco vuelve.' }
+      }
+    },
+    {
+      id: 'origami', title: 'El origami', level: 'Beginner', place: 'Home',
+      es: 'El sábado por la tarde, Luis aprende origami con su abuela. La abuela pone una hoja de papel en la mesa y la dobla por la mitad. «Mira bien», dice la abuela. Luis pliega su hoja con cuidado y sigue los pasos. Primero hace un barco de papel y luego una rana. La rana salta sobre la mesa y Luis se ríe. «Ahora haz un pájaro», dice la abuela. Luis pliega las esquinas y forma las alas del pájaro. Al final, el pájaro de papel vuela de la mesa al suelo. «Muy bien», dice la abuela. «Mañana haremos una grulla juntos», dice la abuela. Luis guarda sus figuras en una caja y sonríe.',
+      en: 'On Saturday afternoon, Luis learns origami with his grandmother. His grandmother puts a sheet of paper on the table and folds it in half. “Watch closely,” says his grandmother. Luis folds his sheet carefully and follows the steps. First he makes a paper boat and then a frog. The frog jumps on the table and Luis laughs. “Now make a bird,” says his grandmother. Luis folds the corners and forms the bird’s wings. In the end, the paper bird flies from the table to the floor. “Very good,” says his grandmother. “Tomorrow we will make a crane together,” says his grandmother. Luis puts his figures away in a box and smiles.',
+      sentences: [
+        { es: 'El sábado por la tarde, Luis aprende origami con su abuela.', en: 'On Saturday afternoon, Luis learns origami with his grandmother.' },
+        { es: 'La abuela pone una hoja de papel en la mesa y la dobla por la mitad.', en: 'His grandmother puts a sheet of paper on the table and folds it in half.' },
+        { es: 'Primero hace un barco de papel y luego una rana.', en: 'First he makes a paper boat and then a frog.' },
+        { es: 'Luis guarda sus figuras en una caja y sonríe.', en: 'Luis puts his figures away in a box and smiles.' }
+      ],
+      cloze: [
+        { s: 'La abuela ___ una hoja de papel en la mesa y la dobla por la mitad.', a: 'pone', note: 'Poner is irregular: pongo, pones, pone…', tense: 'present' },
+        { s: 'Luis ___ su hoja con cuidado y sigue los pasos.', a: 'pliega', note: 'Plegar is stem-changing: e changes to ie (pliega).', tense: 'present' },
+        { s: 'La rana ___ sobre la mesa y Luis se ríe.', a: 'salta', note: 'Saltar is regular -ar: salta is the ella form.', tense: 'present' },
+        { s: 'Luis ___ sus figuras en una caja y sonríe.', a: 'guarda', note: 'Guardar is regular -ar: guarda is the él form.', tense: 'present' }
+      ],
+      verbs: {
+        aprende: { inf: 'aprender', tense: 'present', person: 'él', note: 'Regular -er verb: aprende is the él form — Luis aprende.' },
+        pone: { inf: 'poner', tense: 'present', person: 'ella', note: 'Poner is irregular: pongo, pones, pone — la abuela pone.' },
+        dobla: { inf: 'doblar', tense: 'present', person: 'ella', note: 'Regular -ar verb: dobla is the ella form — la abuela dobla.' },
+        dice: { inf: 'decir', tense: 'present', person: 'ella', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
+        pliega: { inf: 'plegar', tense: 'present', person: 'él', note: 'Plegar is stem-changing: e changes to ie (pliega) — Luis pliega.' },
+        sigue: { inf: 'seguir', tense: 'present', person: 'él', note: 'Seguir is stem-changing: e changes to i (sigue) — Luis sigue.' },
+        hace: { inf: 'hacer', tense: 'present', person: 'él', note: 'Hacer is irregular: hago, haces, hace — Luis hace.' },
+        salta: { inf: 'saltar', tense: 'present', person: 'ella', note: 'Regular -ar verb: salta is the ella form — la rana salta.' },
+        rie: { inf: 'reír', tense: 'present', person: 'él', note: 'Reír is stem-changing: e changes to i (ríe) — Luis se ríe.' },
+        forma: { inf: 'formar', tense: 'present', person: 'él', note: 'Regular -ar verb: forma is the él form — Luis forma.' },
+        vuela: { inf: 'volar', tense: 'present', person: 'él', note: 'Volar is stem-changing: o changes to ue (vuela) — el pájaro vuela.' },
+        haremos: { inf: 'hacer', tense: 'future', person: 'nosotros', note: 'Hacer is irregular in the present (hago), but the future is regular: haremos.' },
+        guarda: { inf: 'guardar', tense: 'present', person: 'él', note: 'Regular -ar verb: guarda is the él form — Luis guarda.' },
+        sonrie: { inf: 'sonreír', tense: 'present', person: 'él', note: 'Sonreír is stem-changing: e changes to i (sonríe) — Luis sonríe.' }
+      }
+    },
+    {
+      id: 'calligraphy', title: 'La caligrafía', level: 'Beginner', place: 'Home',
+      es: 'El lunes por la tarde, Ana practica caligrafía en su casa. Ana abre su cuaderno nuevo y coge un rotulador negro. Escribe su nombre con letras grandes y bonitas. Su hermano Pablo mira el cuaderno y dice: «¡Qué bonito!». Ana escribe las letras del alfabeto una por una. Practica la a, la e y la o con mucho cuidado. «La letra tiene que bailar, no correr», dice su abuela. Ana respira despacio y escribe más despacio. Las letras salen rectas y elegantes. Al final, Ana escribe una tarjeta para su abuela. «Gracias por tu ayuda», escribe Ana en la tarjeta. Su abuela lee la tarjeta y sonríe.',
+      en: 'On Monday afternoon, Ana practises calligraphy at home. Ana opens her new notebook and takes a black felt-tip pen. She writes her name in big, pretty letters. Her brother Pablo looks at the notebook and says: “How pretty!” Ana writes the letters of the alphabet one by one. She practises the a, the e and the o very carefully. “The letter has to dance, not run,” says her grandmother. Ana breathes slowly and writes more slowly. The letters come out straight and elegant. In the end, Ana writes a card for her grandmother. “Thank you for your help,” writes Ana on the card. Her grandmother reads the card and smiles.',
+      sentences: [
+        { es: 'El lunes por la tarde, Ana practica caligrafía en su casa.', en: 'On Monday afternoon, Ana practises calligraphy at home.' },
+        { es: 'Ana abre su cuaderno nuevo y coge un rotulador negro.', en: 'Ana opens her new notebook and takes a black felt-tip pen.' },
+        { es: 'Ana respira despacio y escribe más despacio.', en: 'Ana breathes slowly and writes more slowly.' },
+        { es: 'Su abuela lee la tarjeta y sonríe.', en: 'Her grandmother reads the card and smiles.' }
+      ],
+      cloze: [
+        { s: 'Ana ___ su cuaderno nuevo y coge un rotulador negro.', a: 'abre', note: 'Abrir is regular -ir: abre is the ella form.', tense: 'present' },
+        { s: 'Ana ___ las letras del alfabeto una por una.', a: 'escribe', note: 'Escribir is regular -ir: escribe is the ella form.', tense: 'present' },
+        { s: 'Las letras ___ rectas y elegantes.', a: 'salen', note: 'Salir is irregular: salgo, sales, sale, salen — las letras salen.', tense: 'present' },
+        { s: 'Su abuela ___ la tarjeta y sonríe.', a: 'lee', note: 'Leer is regular -er: lee is the ella form.', tense: 'present' }
+      ],
+      verbs: {
+        practica: { inf: 'practicar', tense: 'present', person: 'ella', note: 'Regular -ar verb: practica is the ella form — Ana practica.' },
+        abre: { inf: 'abrir', tense: 'present', person: 'ella', note: 'Regular -ir verb: abre is the ella form — Ana abre.' },
+        coge: { inf: 'coger', tense: 'present', person: 'ella', note: 'Coger: cojo has a spelling change (g → j); coge is regular — Ana coge.' },
+        escribe: { inf: 'escribir', tense: 'present', person: 'ella', note: 'Regular -ir verb: escribe is the ella form — Ana escribe.' },
+        mira: { inf: 'mirar', tense: 'present', person: 'él', note: 'Regular -ar verb: mira is the él form — Pablo mira.' },
+        dice: { inf: 'decir', tense: 'present', person: 'él/ella', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
+        respira: { inf: 'respirar', tense: 'present', person: 'ella', note: 'Regular -ar verb: respira is the ella form — Ana respira.' },
+        salen: { inf: 'salir', tense: 'present', person: 'ellas', note: 'Salir is irregular: salgo, sales, sale, salen — las letras salen.' },
+        lee: { inf: 'leer', tense: 'present', person: 'ella', note: 'Regular -er verb: lee is the ella form — su abuela lee.' },
+        sonrie: { inf: 'sonreír', tense: 'present', person: 'ella', note: 'Sonreír is stem-changing: e changes to i (sonríe) — su abuela sonríe.' },
+        tiene: { inf: 'tener', tense: 'present', person: 'ella', note: 'Tener is irregular: tengo, tienes, tiene — la letra tiene.' }
+      }
+    },
+    {
+      id: 'treasurehunt', title: 'La búsqueda del tesoro', level: 'Intermediate', place: 'Park',
+      es: 'El sábado, Marta y su hermano Luis juegan a la búsqueda del tesoro en el parque. Su madre esconde un cofre pequeño detrás de un árbol viejo. Marta encuentra la primera pista debajo de una piedra. «El tesoro está cerca del agua», lee Marta. Luis corre hacia el lago y busca entre las flores. Marta sigue las flechas de papel por el camino. «¡Aquí hay otra pista!», grita Luis. Los dos niños cavan en la arena con las manos. De repente, Luis toca algo duro y grita de alegría. Marta abre el cofre y encuentra monedas de chocolate. «¡Somos ricos!», dice Marta con una sonrisa.',
+      en: 'On Saturday, Marta and her brother Luis play a treasure hunt in the park. Their mother hides a small chest behind an old tree. Marta finds the first clue under a stone. “The treasure is near the water,” reads Marta. Luis runs towards the lake and looks among the flowers. Marta follows the paper arrows along the path. “Here is another clue!” shouts Luis. The two children dig in the sand with their hands. Suddenly, Luis touches something hard and shouts with joy. Marta opens the chest and finds chocolate coins. “We are rich!” says Marta with a smile.',
+      sentences: [
+        { es: 'El sábado, Marta y su hermano Luis juegan a la búsqueda del tesoro en el parque.', en: 'On Saturday, Marta and her brother Luis play a treasure hunt in the park.' },
+        { es: 'Marta encuentra la primera pista debajo de una piedra.', en: 'Marta finds the first clue under a stone.' },
+        { es: 'Los dos niños cavan en la arena con las manos.', en: 'The two children dig in the sand with their hands.' },
+        { es: 'Marta abre el cofre y encuentra monedas de chocolate.', en: 'Marta opens the chest and finds chocolate coins.' }
+      ],
+      cloze: [
+        { s: 'Su madre ___ un cofre pequeño detrás de un árbol viejo.', a: 'esconde', note: 'Esconder is regular -er: esconde is the ella form.', tense: 'present' },
+        { s: 'Luis ___ hacia el lago y busca entre las flores.', a: 'corre', note: 'Correr is regular -er: corre is the él form.', tense: 'present' },
+        { s: 'Marta ___ las flechas de papel por el camino.', a: 'sigue', note: 'Seguir is stem-changing: e changes to i (sigue).', tense: 'present' },
+        { s: 'De repente, Luis ___ algo duro y grita de alegría.', a: 'toca', note: 'Tocar is regular -ar: toca is the él form.', tense: 'present' }
+      ],
+      verbs: {
+        juegan: { inf: 'jugar', tense: 'present', person: 'ellos', note: 'Jugar is stem-changing: u changes to ue (juegan) — Marta y Luis juegan.' },
+        esconde: { inf: 'esconder', tense: 'present', person: 'ella', note: 'Regular -er verb: esconde is the ella form — su madre esconde.' },
+        encuentra: { inf: 'encontrar', tense: 'present', person: 'ella', note: 'Encontrar is stem-changing: o changes to ue (encuentra) — Marta encuentra.' },
+        lee: { inf: 'leer', tense: 'present', person: 'ella', note: 'Regular -er verb: lee is the ella form — Marta lee.' },
+        corre: { inf: 'correr', tense: 'present', person: 'él', note: 'Regular -er verb: corre is the él form — Luis corre.' },
+        busca: { inf: 'buscar', tense: 'present', person: 'él', note: 'Regular -ar verb: busca is the él form — Luis busca.' },
+        sigue: { inf: 'seguir', tense: 'present', person: 'ella', note: 'Seguir is stem-changing: e changes to i (sigue) — Marta sigue.' },
+        grita: { inf: 'gritar', tense: 'present', person: 'él', note: 'Regular -ar verb: grita is the él form — Luis grita.' },
+        cavan: { inf: 'cavar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: cavan is the ellos form.' },
+        toca: { inf: 'tocar', tense: 'present', person: 'él', note: 'Regular -ar verb: toca is the él form — Luis toca.' },
+        abre: { inf: 'abrir', tense: 'present', person: 'ella', note: 'Regular -ir verb: abre is the ella form — Marta abre.' },
+        dice: { inf: 'decir', tense: 'present', person: 'ella', note: 'Decir is irregular: digo, dices, dice — e changes to i.' }
+      }
+    },
+    {
+      id: 'languageexchange', title: 'El intercambio de idiomas', level: 'Beginner', place: 'Café',
+      es: 'El jueves por la tarde, Carlos va a una cafetería para un intercambio de idiomas. Allí conoce a Emma, una estudiante de Inglaterra. «Hola, yo hablo español y quiero practicar inglés», dice Carlos. «Y yo hablo inglés y quiero practicar español», dice Emma. Los dos piden un café y se sientan junto a la ventana. Primero hablan en español durante media hora. Carlos ayuda a Emma con los verbos y Emma repite las frases. Después hablan en inglés y Carlos practica la pronunciación. Emma corrige a Carlos con paciencia y los dos se ríen. Al final, se dan los números de teléfono. «Nos vemos el jueves que viene», dice Emma. Carlos vuelve a casa contento y con una amiga nueva.',
+      en: 'On Thursday afternoon, Carlos goes to a café for a language exchange. There he meets Emma, a student from England. “Hello, I speak Spanish and I want to practise English,” says Carlos. “And I speak English and I want to practise Spanish,” says Emma. The two order a coffee and sit down by the window. First they speak in Spanish for half an hour. Carlos helps Emma with the verbs and Emma repeats the sentences. Afterwards they speak in English and Carlos practises the pronunciation. Emma corrects Carlos patiently and the two laugh. In the end, they exchange phone numbers. “See you next Thursday,” says Emma. Carlos goes home happy and with a new friend.',
+      sentences: [
+        { es: 'El jueves por la tarde, Carlos va a una cafetería para un intercambio de idiomas.', en: 'On Thursday afternoon, Carlos goes to a café for a language exchange.' },
+        { es: 'Los dos piden un café y se sientan junto a la ventana.', en: 'The two order a coffee and sit down by the window.' },
+        { es: 'Primero hablan en español durante media hora.', en: 'First they speak in Spanish for half an hour.' },
+        { es: 'Carlos vuelve a casa contento y con una amiga nueva.', en: 'Carlos goes home happy and with a new friend.' }
+      ],
+      cloze: [
+        { s: 'Allí ___ a Emma, una estudiante de Inglaterra.', a: 'conoce', note: 'Conocer is irregular: conozco, conoces, conoce — and people take the personal a.', tense: 'present' },
+        { s: 'Los dos ___ un café y se sientan junto a la ventana.', a: 'piden', note: 'Pedir is stem-changing: e changes to i (piden).', tense: 'present' },
+        { s: 'Carlos ___ a Emma con los verbos y Emma repite las frases.', a: 'ayuda', note: 'Ayudar is regular -ar: ayuda is the él form.', tense: 'present' },
+        { s: 'Emma ___ a Carlos con paciencia y los dos se ríen.', a: 'corrige', note: 'Corregir is stem-changing: e changes to i (corrige).', tense: 'present' }
+      ],
+      verbs: {
+        va: { inf: 'ir', tense: 'present', person: 'él', note: 'Ir is irregular: voy, vas, va, vamos, van — Carlos va.' },
+        conoce: { inf: 'conocer', tense: 'present', person: 'él', note: 'Conocer is irregular: conozco, conoces, conoce — Carlos conoce.' },
+        hablo: { inf: 'hablar', tense: 'present', person: 'yo', note: 'Regular -ar verb: hablo is the yo form.' },
+        quiero: { inf: 'querer', tense: 'present', person: 'yo', note: 'Querer is stem-changing: e changes to ie (quiero).' },
+        dice: { inf: 'decir', tense: 'present', person: 'él/ella', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
+        piden: { inf: 'pedir', tense: 'present', person: 'ellos', note: 'Pedir is stem-changing: e changes to i (piden).' },
+        sientan: { inf: 'sentar', tense: 'present', person: 'ellos', note: 'Sentar is stem-changing: e changes to ie (sientan) — se sientan.' },
+        hablan: { inf: 'hablar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: hablan is the ellos form.' },
+        ayuda: { inf: 'ayudar', tense: 'present', person: 'él', note: 'Regular -ar verb: ayuda is the él form — Carlos ayuda.' },
+        repite: { inf: 'repetir', tense: 'present', person: 'ella', note: 'Repetir is stem-changing: e changes to i (repite) — Emma repite.' },
+        practica: { inf: 'practicar', tense: 'present', person: 'él', note: 'Regular -ar verb: practica is the él form — Carlos practica.' },
+        corrige: { inf: 'corregir', tense: 'present', person: 'ella', note: 'Corregir is stem-changing: e changes to i (corrige) — Emma corrige.' },
+        rien: { inf: 'reír', tense: 'present', person: 'ellos', note: 'Reír is stem-changing: e changes to i (ríen).' },
+        dan: { inf: 'dar', tense: 'present', person: 'ellos', note: 'Dar is irregular: doy, das, da, damos, dan — se dan.' },
+        vemos: { inf: 'ver', tense: 'present', person: 'nosotros', note: 'Ver is irregular only in the yo form: veo, ves, ve, vemos — nos vemos.' },
+        vuelve: { inf: 'volver', tense: 'present', person: 'él', note: 'Volver is stem-changing: o changes to ue (vuelve) — Carlos vuelve.' }
+      }
+    },
   ],
 
   SELF_TALK_PROMPTS: [
