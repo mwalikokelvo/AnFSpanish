@@ -1368,6 +1368,16 @@ ANF_GRAMMAR_LESSONS['Tener Expressions'] = [
     { q: 'What does “tengo sueño” mean?', options: ['I have a dream', 'I am sleepy', 'I am dreaming', 'I have sleep'], a: 1, why: 'Tener sueño is to be sleepy.' },
     { q: 'Fill in: “Tengo ganas ___ salir” (of going out).', options: ['de', 'a', 'en', 'con'], a: 0, why: 'Tener ganas de + infinitive: ganas de salir.' },
     { q: 'What does “tienes suerte” mean?', options: ['you have luck', 'you are lucky', 'you are happy', 'you are rich'], a: 1, why: 'Tener suerte is to be lucky.' }
+  ] },
+  { id: 'tener-expressions-6', title: 'Tener vergüenza, tener celos, tener éxito', body: 'More tener expressions for feelings and states: tener vergüenza (to be embarrassed or ashamed), tener celos (to be jealous), tener éxito (to be successful), tener paciencia (to be patient). The pattern never changes — tener + noun, with no article — even when English uses “to be”.', examples: [
+    { es: 'Tengo vergüenza de cantar en público.', en: 'I am embarrassed to sing in public.' },
+    { es: 'Mi hermano tiene celos de mi bicicleta nueva.', en: 'My brother is jealous of my new bike.' },
+    { es: 'Tiene mucho éxito con su restaurante.', en: 'He is very successful with his restaurant.' },
+    { es: 'Ten paciencia; el tren llega pronto.', en: 'Be patient; the train arrives soon.' }
+  ], quiz: [
+    { q: 'How do you say “I am embarrassed”?', options: ['Soy vergüenza.', 'Estoy vergüenza.', 'Tengo vergüenza.', 'Tengo la vergüenza.'], a: 2, why: 'Embarrassment uses tener vergüenza — tener + noun, no article.' },
+    { q: 'What does “tiene celos” mean?', options: ['he is jealous', 'he is embarrassed', 'he is successful', 'he is patient'], a: 0, why: 'Tener celos is to be jealous.' },
+    { q: 'Fill in: “Ten ___; el tren llega pronto.” (Be patient.)', options: ['paciencia', 'prisa', 'miedo', 'suerte'], a: 0, why: 'Tener paciencia is to be patient.' }
   ] }
 ];
 
@@ -1421,6 +1431,16 @@ ANF_GRAMMAR_LESSONS['Saber vs. Conocer'] = [
     { q: 'Which is correct?', options: ['Conozco que viene mañana.', 'Sé que viene mañana.', 'Conozco a que viene.', 'Sé a María viene.'], a: 1, why: 'Saber takes a que-clause: sé que viene. Conocer never takes que.' },
     { q: 'Fill in: “___ a tu hermano desde hace años.” (I know your brother)', options: ['Sé', 'Conozco', 'Sabes', 'Conoces a que'], a: 1, why: 'People take conocer with the personal a: conozco a tu hermano.' },
     { q: 'Which sentence uses saber correctly?', options: ['Sé Madrid muy bien.', 'Sé a nadar.', 'Sé nadar muy bien.', 'Sé que Madrid.'], a: 2, why: 'Saber + infinitive is for skills: sé nadar. Places take conocer: conozco Madrid.' }
+  ] },
+  { id: 'saber-conocer-6', title: 'Saber in the preterite: “found out”', body: 'In the preterite, saber means “to find out” — the moment of learning something. Supe la noticia ayer means I found out the news yesterday. In the present or imperfect it means ongoing knowing: sé la respuesta (I know the answer), sabía la respuesta (I knew the answer). Like conocer in the preterite (conocí = I met), the tense changes the meaning — saber in the preterite is the instant the knowing starts.', examples: [
+    { es: 'Supe la noticia ayer por la mañana.', en: 'I found out the news yesterday morning.' },
+    { es: '¿Cuándo supiste que venía?', en: 'When did you find out he was coming?' },
+    { es: 'Sabía la respuesta, pero no la dije.', en: 'I knew the answer, but I did not say it.' },
+    { es: 'Lo supe por mi hermano.', en: 'I found it out from my brother.' }
+  ], quiz: [
+    { q: '“Supe la noticia ayer” means…', options: ['I knew the news for a long time', 'I found out the news yesterday', 'I will know the news', 'I know the news now'], a: 1, why: 'Saber in the preterite is the moment of finding out: supe = I found out.' },
+    { q: 'Which sentence means “I knew the answer” (ongoing knowing)?', options: ['Supe la respuesta.', 'Sabía la respuesta.', 'Sé la respuesta mañana.', 'Conocí la respuesta.'], a: 1, why: 'The imperfect sabía is ongoing knowing; the preterite supe is finding out.' },
+    { q: '“¿Cuándo supiste que venía?” asks…', options: ['when did you meet him?', 'when did you find out he was coming?', 'when do you know him?', 'when will you come?'], a: 1, why: 'Supiste is the preterite of saber: when did you find out.' }
   ] }
 ];
 
@@ -1474,6 +1494,16 @@ ANF_GRAMMAR_LESSONS['Verbs Like Gustar'] = [
     { q: 'What does “Me falta tiempo” mean?', options: ['I lack time / I need time', 'Time is late', 'I have extra time', 'I miss the time'], a: 0, why: 'Faltar works like gustar: time is missing to me.' },
     { q: '“Me sobra comida” means…', options: ['I need food', 'I have food left over', 'I like food', 'I cook food'], a: 1, why: 'Sobrar means to be left over: food is left over to me.' },
     { q: 'Which verb means “to seem” in this backwards pattern?', options: ['gustar', 'parecer', 'faltar', 'sobrar'], a: 1, why: 'Me parece: it seems to me.' }
+  ] },
+  { id: 'gustar-6', title: 'A mí me gusta: saying who, clearly', body: 'When you need to say who likes something — or to stress it — put a + the person before the pronoun: a mí me gusta el café, a Juan le gustan los libros, a mis padres les encanta la música. The a-phrase names the person; the pronoun (me, le, les) stays, and the verb still agrees with the thing. Use it when the person is not obvious, or to contrast: a mí me gusta el té, pero a ti te gusta el café. A mí también (me too) and a mí tampoco (me neither) answer likes and dislikes.', examples: [
+    { es: 'A mí me gusta el té, pero a ti te gusta el café.', en: 'I like tea, but you like coffee.' },
+    { es: 'A Juan le gustan los libros de historia.', en: 'Juan likes history books.' },
+    { es: 'A mis padres les encanta la música.', en: 'My parents love music.' },
+    { es: '—Me gusta el cine. —A mí también.', en: '“I like the cinema.” “Me too.”' }
+  ], quiz: [
+    { q: 'How do you say “Juan likes history books”?', options: ['Juan gusta los libros.', 'A Juan le gustan los libros de historia.', 'Juan le gusta los libros.', 'A Juan gusta los libros.'], a: 1, why: 'Name the person with a + name, keep the pronoun, and the verb agrees with the thing: le gustan los libros.' },
+    { q: '“A mí me gusta el té” stresses…', options: ['the tea', 'the person: I (as opposed to someone else)', 'the time', 'the place'], a: 1, why: 'A mí adds emphasis or contrast: I, as opposed to someone else.' },
+    { q: '“—Me gusta el cine. —A mí también.” means…', options: ['I like the cinema too.', 'I do not like the cinema.', 'I like the cinema more.', 'I like the cinema yesterday.'], a: 0, why: 'A mí también is “me too” — agreeing with a like.' }
   ] }
 ];
 
@@ -1527,6 +1557,16 @@ ANF_GRAMMAR_LESSONS['Tricky Verbs'] = [
     { q: 'What does “Nos quedan dos días” mean?', options: ['We stay two days', 'We have two days left', 'We meet in two days', 'We left two days ago'], a: 1, why: 'Quedar means to be left: two days are left to us.' },
     { q: '“Quedamos en el café” means…', options: ['we stay at the café', 'we agreed to meet at the café', 'we leave the café', 'we live at the café'], a: 1, why: 'Quedar en + place means to agree to meet there.' },
     { q: '“La camisa te queda bien” means…', options: ['the shirt is good', 'the shirt suits / fits you', 'the shirt stays well', 'the shirt is yours'], a: 1, why: 'Quedar bien means to suit or fit well.' }
+  ] },
+  { id: 'tricky-verbs-6', title: 'Pasar: to happen, to pass, to spend time', body: 'Pasar is one verb with many jobs, and English splits it into several words. ¿Qué pasa? is what is happening; pasar el tiempo is to spend time; pasar por la tienda is to stop by the shop; pasarlo bien is to have a good time. Learn it by its phrases: qué pasa (what is happening), pasar por (to stop by), pasar el rato (to spend a while), pasarlo bien/mal (to have a good/bad time).', examples: [
+    { es: '¿Qué pasa? ¿Por qué gritas?', en: 'What is happening? Why are you shouting?' },
+    { es: 'Pasamos el día en la playa.', en: 'We spent the day at the beach.' },
+    { es: 'Paso por tu casa a las seis.', en: 'I will stop by your house at six.' },
+    { es: 'Lo pasamos muy bien en la fiesta.', en: 'We had a great time at the party.' }
+  ], quiz: [
+    { q: 'What does “¿Qué pasa?” mean?', options: ['What is passing?', 'What is happening?', 'Where are you going?', 'What time is it?'], a: 1, why: '¿Qué pasa? is “what is happening?” — pasar here means to happen.' },
+    { q: '“Pasamos el día en la playa” means…', options: ['We passed the beach', 'We spent the day at the beach', 'We lost the day', 'We left the beach'], a: 1, why: 'Pasar el día is to spend the day.' },
+    { q: 'How do you say “We had a great time at the party”?', options: ['Lo pasamos muy bien en la fiesta.', 'Pasamos la fiesta muy bien.', 'Lo pasamos la fiesta.', 'Pasamos muy bien la fiesta.'], a: 0, why: 'Pasarlo bien is to have a good time: lo pasamos muy bien.' }
   ] }
 ];
 
@@ -1580,6 +1620,16 @@ ANF_GRAMMAR_LESSONS['Time Expressions with Hacer'] = [
     { q: 'How do you say “I have lived here for two years”?', options: ['Vivo aquí desde hace dos años.', 'Vivo aquí hace dos años.', 'Viví aquí desde dos años.', 'Vivo aquí para dos años.'], a: 0, why: 'Desde hace + time: vivo aquí desde hace dos años.' },
     { q: 'Fill in: “Estudio español ___ enero.” (since January)', options: ['hace', 'desde', 'para', 'en'], a: 1, why: 'Desde + a date or month: desde enero.' },
     { q: 'Which sentence says "I have lived here for two years"?', options: ['Hace dos años que viví aquí.', 'Hace dos años que vivo aquí.', 'Desde hace dos años que viví aquí.', 'Vivo aquí desde hace dos año.'], a: 1, why: 'Hace... que takes the present when the action is still going on: vivo aquí.' }
+  ] },
+  { id: 'hacer-time-6', title: 'Hace mucho tiempo que… and cuánto tiempo hace que…', body: 'To ask how long something has been going on, ask ¿cuánto tiempo hace que…? — ¿cuánto tiempo hace que vives aquí? (how long have you lived here?). The answer uses hace + time + que + present: hace tres años que vivo aquí. To say it has been a long time since something, use hace mucho tiempo que: hace mucho tiempo que no te veo (it has been a long time since I saw you). With a negative, the present still follows: hace dos años que no fumo (I have not smoked for two years).', examples: [
+    { es: '¿Cuánto tiempo hace que vives aquí?', en: 'How long have you lived here?' },
+    { es: 'Hace tres años que vivo aquí.', en: 'I have lived here for three years.' },
+    { es: 'Hace mucho tiempo que no te veo.', en: 'It has been a long time since I saw you.' },
+    { es: 'Hace dos años que no fumo.', en: 'I have not smoked for two years.' }
+  ], quiz: [
+    { q: 'How do you ask “How long have you lived here”?', options: ['¿Cuánto tiempo hace que vives aquí?', '¿Cuánto tiempo vives aquí hace?', '¿Hace cuánto vives aquí tiempo?', '¿Cuánto vives aquí?'], a: 0, why: '¿Cuánto tiempo hace que…? is the question for “how long”.' },
+    { q: '“Hace mucho tiempo que no te veo” means…', options: ['I saw you a long time ago', 'It has been a long time since I saw you', 'I will see you soon', 'I never see you'], a: 1, why: 'Hace mucho tiempo que… says it has been a long time since something.' },
+    { q: 'Fill in: “Hace dos años que no ___.” (I have not smoked for two years.)', options: ['fumo', 'fumé', 'fumaba', 'fumaré'], a: 0, why: 'With hace... que and a negative, the present still follows: hace dos años que no fumo.' }
   ] }
 ];
 
@@ -1633,6 +1683,16 @@ ANF_GRAMMAR_LESSONS['Past Perfect'] = [
     { q: '“Ya había comido” means…', options: ['I have already eaten', 'I had already eaten', 'I will have eaten', 'I am eating now'], a: 1, why: 'Ya + había + participle is the past perfect: had already eaten.' },
     { q: 'Fill in: “Todavía no ___ llegado.” (He had not arrived yet.)', options: ['había', 'he', 'habré', 'hay'], a: 0, why: 'Todavía no + había: todavía no había llegado.' },
     { q: 'Which sentence is correct?', options: ['Nunca había visto el mar.', 'Nunca he visto el mar había.', 'Nunca había ver el mar.', 'Nunca había visto el mar fue.'], a: 0, why: 'Nunca + había + participle: nunca había visto el mar.' }
+  ] },
+  { id: 'past-perfect-6', title: 'Past perfect vs. present perfect: había vs. he', body: 'The present perfect (he comido) and the past perfect (había comido) both use haber + participle — the difference is the time they point to. He comido links the past to now: he comido hoy (I have eaten today). Había comido points to a moment already past: había comido cuando llegaste (I had eaten when you arrived). If the story is happening now, use he; if you are already telling a story in the past, use había.', examples: [
+    { es: 'He comido hoy en casa.', en: 'I have eaten at home today.' },
+    { es: 'Ya había comido cuando llegaste.', en: 'I had already eaten when you arrived.' },
+    { es: 'He visto esa película.', en: 'I have seen that film.' },
+    { es: 'Había visto esa película antes de venir.', en: 'I had seen that film before coming.' }
+  ], quiz: [
+    { q: 'Which sentence links the past to now?', options: ['Había comido cuando llegaste.', 'He comido hoy en casa.', 'Comí ayer.', 'Comía cada día.'], a: 1, why: 'He comido is the present perfect: the past with a link to now.' },
+    { q: '“Había visto esa película antes de venir” means…', options: ['I have seen that film before coming', 'I had seen that film before coming', 'I will see that film', 'I see that film every day'], a: 1, why: 'Había visto is the past perfect: the seeing came before another past moment.' },
+    { q: 'You are telling a story set last year. Which is right for the earlier event?', options: ['he comido', 'había comido', 'como', 'comeré'], a: 1, why: 'Inside a past story, the earlier event goes in the past perfect: había comido.' }
   ] }
 ];
 
@@ -1686,6 +1746,16 @@ ANF_GRAMMAR_LESSONS['Present Participles'] = [
     { q: '“Sigo estudiando” means…', options: ['I keep studying', 'I stopped studying', 'I will study', 'I studied yesterday'], a: 0, why: 'Seguir + gerund means keep doing: sigo estudiando.' },
     { q: 'Fill in: “___ dos horas esperando.” (I have been waiting for two hours.)', options: ['Llevo', 'Voy', 'Sigo', 'Ando'], a: 0, why: 'Llevar + time + gerund: llevo dos horas esperando.' },
     { q: 'Which sentence uses ir + gerund correctly?', options: ['Voy aprendiendo poco a poco.', 'Voy aprender poco a poco.', 'Voy aprendido poco a poco.', 'Voy a aprendiendo poco a poco.'], a: 0, why: 'Ir + gerund: voy aprendiendo — the gerund follows ir directly.' }
+  ] },
+  { id: 'present-participle-6', title: 'Irregular gerunds: yendo, diciendo, viniendo', body: 'A few very common verbs have irregular gerunds you must learn by heart: ir becomes yendo (estoy yendo — I am going), decir becomes diciendo, venir becomes viniendo, poder becomes pudiendo, traer becomes trayendo, caer becomes cayendo. They do not follow the -ando / -iendo rule — saying *iendo, *deciendo or *veniendo is wrong. These are everyday verbs, so their gerunds come up constantly: estoy diciendo la verdad (I am telling the truth), viene trayendo un regalo (he is coming bringing a gift).', examples: [
+    { es: 'Estoy yendo al mercado.', en: 'I am going to the market.' },
+    { es: 'Estoy diciendo la verdad.', en: 'I am telling the truth.' },
+    { es: 'Viene trayendo un regalo.', en: 'He is coming bringing a gift.' },
+    { es: 'El vaso se está cayendo de la mesa.', en: 'The glass is falling off the table.' }
+  ], quiz: [
+    { q: 'What is the gerund of “ir”?', options: ['iendo', 'yendo', 'irando', 'ido'], a: 1, why: 'Ir becomes yendo — *iendo is wrong.' },
+    { q: '“Estoy diciendo la verdad” means…', options: ['I am telling the truth', 'I told the truth', 'I will tell the truth', 'I tell the truth every day'], a: 0, why: 'Estar + diciendo is the present progressive: I am telling.' },
+    { q: 'Which gerund is correct?', options: ['veniendo', 'viniendo', 'venendo', 'venido'], a: 1, why: 'Venir becomes viniendo — *veniendo is wrong.' }
   ] }
 ];
 
@@ -1739,6 +1809,16 @@ ANF_GRAMMAR_LESSONS['Past Participles'] = [
     { q: '“La puerta está abierta” describes…', options: ['the action of opening', 'the result: the door is open now', 'the future', 'a habit'], a: 1, why: 'Estar + participle is the result: the door is open now.' },
     { q: 'Fill in: “Las tiendas ___ cerradas.” (The shops are closed.)', options: ['está', 'están', 'es', 'son'], a: 1, why: 'The participle agrees: las tiendas están cerradas.' },
     { q: 'Which sentence is the passive (the action)?', options: ['La puerta está abierta.', 'Estoy cansado.', 'La puerta fue abierta por María.', 'La tienda está cerrada.'], a: 2, why: 'Ser + participle is the passive action: fue abierta por María.' }
+  ] },
+  { id: 'past-participle-6', title: 'Double participles: freído/frito, imprimido/impreso', body: 'A few verbs have two participles: a regular one and an irregular one. Freír gives freído and frito; imprimir gives imprimido and impreso; proveer gives proveído and provisto. With haber, both forms are correct: he freído / he frito, he imprimido / he impreso — for freír the irregular form is even the more frequent one today. The regular form is the safe default; the irregular form is the usual adjective form: un huevo frito (a fried egg), un libro impreso (a printed book). Bendecir is different: bendito today works only as an adjective — agua bendita (holy water) — not with haber.', examples: [
+    { es: 'He freído las patatas.', en: 'I have fried the potatoes.' },
+    { es: 'Quiero un huevo frito.', en: 'I want a fried egg.' },
+    { es: 'He imprimido el documento.', en: 'I have printed the document.' },
+    { es: 'El libro impreso está en la mesa.', en: 'The printed book is on the table.' }
+  ], quiz: [
+    { q: 'Which is the REGULAR participle of “freír”?', options: ['frito', 'freído', 'fritado', 'frío'], a: 1, why: 'Freír has two participles: the regular freído (the safe default with haber) and the irregular frito — both are correct with haber (he freído / he frito).' },
+    { q: '“Un huevo frito” uses frito because…', options: ['it follows haber', 'it works as an adjective', 'it is the present tense', 'it is the gerund'], a: 1, why: 'As an adjective, the participle takes the irregular form: un huevo frito.' },
+    { q: 'Which pair is a double participle?', options: ['hablado / hablada', 'imprimido / impreso', 'comido / comida', 'vivido / vivida'], a: 1, why: 'Imprimir has two participles: imprimido (with haber) and impreso (as an adjective).' }
   ] }
 ];
 
