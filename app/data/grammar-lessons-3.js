@@ -3626,3 +3626,107 @@ ANF_GRAMMAR_LESSONS['Soler: What You Used To Do'] = [
     { q: '“Suele llover en abril” — soler here talks about…', options: ['a usual pattern: it usually rains in April', 'a one-off event last April', 'a future plan to rain', 'an order to rain'], a: 0, why: 'Soler + weather is the usual pattern: it usually rains in April.' }
   ] }
 ];
+
+ANF_GRAMMAR_LESSONS['Verbs with Prepositions'] = [
+  { id: 'verbs-prepositions-1', title: 'Verbs with prepositions: learn them as a pair', body: 'Many Spanish verbs demand a specific preposition — and it is rarely the one English uses. Pensar en is think about (Pienso en ti — I think about you), soñar con is dream about (Sueño con viajar — I dream about travelling), depender de is depend on (Dependo de mi familia), hablar de is talk about (Hablamos de la fiesta), enamorarse de is fall in love with (Se enamoró de Ana), acostumbrarse a is get used to (Me acostumbro al frío), tratar de is try to (Trato de dormir), aprender a is learn to (Aprende a nadar), ayudar a is help to (Te ayudo a cocinar), casarse con is marry (Se casó con Luis), confiar en is trust (Confío en ti), quejarse de is complain about (Se queja del ruido), olvidarse de is forget to (Me olvidé de llamarte), acordarse de is remember (Me acuerdo de su nombre), dedicarse a is devote oneself to (Se dedica a la música). The preposition belongs to the verb, so learn them as a pair; guessing from English gives *pensar de or *soñar en. One trap: pensar de exists, but only for opinions — ¿Qué piensas de este libro? (What do you think of this book?) — while pensar en is thinking about something or someone.', examples: [
+    { es: 'Pienso en ti todos los días.', en: 'I think about you every day.' },
+    { es: 'Sueño con viajar a Kenia.', en: 'I dream about travelling to Kenya.' },
+    { es: 'Dependo de mi familia.', en: 'I depend on my family.' },
+    { es: 'Me acuerdo de su nombre.', en: 'I remember his name.' }
+  ], quiz: [
+    { q: '“I dream about travelling to Kenya” is…', options: ['Sueño de viajar a Kenia.', 'Sueño con viajar a Kenia.', 'Sueño a viajar a Kenia.', 'Sueño en viajar a Kenia.'], a: 1, why: 'Soñar takes con: Sueño con viajar.' },
+    { q: 'Which is correct for “I think about you every day”?', options: ['Pienso de ti todos los días.', 'Pienso a ti todos los días.', 'Pienso con ti todos los días.', 'Pienso en ti todos los días.'], a: 3, why: 'Pensar takes en for thinking about someone; pensar de is only for opinions (¿Qué piensas de este libro?).' },
+    { q: 'Which verb takes “de” for remembering?', options: ['acordarse', 'pensar', 'soñar', 'casarse'], a: 0, why: 'Acordarse de is remember: Me acuerdo de su nombre. Pensar takes en, soñar takes con, casarse takes con.' }
+  ] }
+];
+
+ANF_GRAMMAR_LESSONS['Qué vs Cuál'] = [
+  { id: 'que-vs-cual-1', title: 'Qué vs. cuál: what it is, or which one?', body: 'Qué asks what something is — its identity or definition. ¿Qué es esto? — Es un diccionario. ¿Qué hora es? — Son las tres. Cuál asks which one — a choice from a set of options. ¿Cuál es tu libro? — El rojo. ¿Cuál prefieres, el té o el café? — Prefiero el café. The hard rule is before a noun: only qué goes there. ¿Qué libro lees? is right; *¿Cuál libro lees? is wrong in standard Spanish — you hear cuál + noun in some regions, but the textbook and the exam want qué. Cuál stands alone, never before a noun: ¿Cuál es tu color favorito? ¿Cuáles son tus favoritas? Fix the split with two questions: ¿Qué quieres? means what do you want, while ¿Cuál quieres? means which one do you want, choosing from the ones in front of you.', examples: [
+    { es: '¿Qué es esto? — Es un diccionario.', en: 'What is this? — It is a dictionary.' },
+    { es: '¿Qué libro lees? — Leo una novela.', en: 'What book are you reading? — I am reading a novel.' },
+    { es: '¿Cuál es tu color favorito? — El azul.', en: 'Which is your favourite colour? — Blue.' },
+    { es: '¿Cuál prefieres, el té o el café? — Prefiero el café.', en: 'Which do you prefer, tea or coffee? — I prefer coffee.' }
+  ], quiz: [
+    { q: '___ es tu libro? (choosing one of several)', options: ['Qué', 'Cuándo', 'Cuál', 'Cómo'], a: 2, why: 'Choosing one of several is cuál: ¿Cuál es tu libro?' },
+    { q: 'Which is correct?', options: ['¿Cuál libro lees?', '¿Qué libro lees?', '¿Qué libros es?', '¿Cuál libros lees?'], a: 1, why: 'Before a noun only qué goes there: ¿Qué libro lees?' },
+    { q: '___ es esto?', options: ['Cuál', 'Quién', 'Cuánto', 'Qué'], a: 3, why: 'Asking what something is takes qué: ¿Qué es esto?' }
+  ] }
+];
+
+ANF_GRAMMAR_LESSONS['Exclamations with Qué and Cuánto'] = [
+  { id: 'exclamations-1', title: 'Exclamations: ¡qué…! and ¡cuánto…!', body: 'Spanish exclaims with qué and cuánto. ¡Qué + adjective or noun! says what a…!: ¡Qué bonito! (How beautiful!), ¡Qué casa tan grande! (What a big house!), ¡Qué suerte! (What luck!), ¡Qué calor hace hoy! (How hot it is today!), ¡Qué bien hablas español! (How well you speak Spanish!). Add tan or más for extra force: ¡Qué día tan bonito! ¡Qué libro más interesante! Cuánto (cuánto, cuánta, cuántos, cuántas) goes with a noun for how much or how many: ¡Cuánto dinero! (So much money!), ¡Cuántas flores! (So many flowers!). Cuánto + a verb says how much you do it: ¡Cuánto te quiero! (How much I love you!), ¡Cuánto has crecido! (How you have grown!). And ¡Cómo + a verb! exclaims about how something happens: ¡Cómo llueve! (How it is raining!), ¡Cómo huele este pan! (How good this bread smells!). The accent on qué, cuánto and cómo stays in exclamations, just as in questions — and the sentence opens with ¡ and closes with !.', examples: [
+    { es: '¡Qué bonito es este pueblo!', en: 'How beautiful this village is!' },
+    { es: '¡Qué calor hace hoy!', en: 'How hot it is today!' },
+    { es: '¡Cuántas flores hay en el jardín!', en: 'How many flowers there are in the garden!' },
+    { es: '¡Cuánto te quiero!', en: 'How much I love you!' }
+  ], quiz: [
+    { q: '___ flores hay en el jardín!', options: ['Qué', 'Cuántas', 'Cómo', 'Cuál'], a: 1, why: 'How many flowers is cuántas + a noun: ¡Cuántas flores!' },
+    { q: '___ bonito es este pueblo!', options: ['Cuánto', 'Cuál', 'Qué', 'Cómo'], a: 2, why: '¡Qué + adjective! is the exclamation: ¡Qué bonito!' },
+    { q: '___ has crecido!', options: ['Cuánto', 'Qué', 'Cuál', 'Quién'], a: 0, why: 'Cuánto + a verb says how much you do it: ¡Cuánto has crecido!' }
+  ] }
+];
+
+ANF_GRAMMAR_LESSONS['Expressing Opinions'] = [
+  { id: 'expressing-opinions-1', title: 'Expressing opinions: creo que, me parece, en mi opinión', body: 'Opinions in Spanish start with a small set of frames. Creo que and pienso que mean I think (that): Creo que el español es un idioma bonito. Me parece que means it seems to me (that): Me parece que la película es muy larga. En mi opinión and a mi parecer mean in my opinion: En mi opinión, el café de Kenia es el mejor. Para mí means for me, in my view: Para mí, es el mejor libro. Opino que is the formal I am of the opinion (that). Agreement and disagreement have their own frames: Estoy de acuerdo (I agree), No estoy de acuerdo contigo (I do not agree with you), Tienes razón (You are right), No tienes razón (You are wrong). One grammar trap: after a positive opinion, the verb stays in the indicative (Creo que es verdad), but after a negative one it goes to the subjunctive: No creo que sea verdad, No pienso que tenga razón, No me parece que sea justo. Asking for an opinion is ¿Qué te parece…? or ¿Qué opinas de…? — and note that opinar takes de, while parecer takes que.', examples: [
+    { es: 'Creo que el español es un idioma bonito.', en: 'I think Spanish is a beautiful language.' },
+    { es: 'Me parece que la película es muy larga.', en: 'It seems to me the film is very long.' },
+    { es: 'En mi opinión, el café de Kenia es el mejor.', en: 'In my opinion, Kenyan coffee is the best.' },
+    { es: 'No estoy de acuerdo contigo.', en: 'I do not agree with you.' }
+  ], quiz: [
+    { q: '“No creo que ___ verdad.” — the verb must be…', options: ['es', 'sea', 'son', 'eres'], a: 1, why: 'After a negative opinion the verb goes to the subjunctive: No creo que sea verdad.' },
+    { q: 'Which means “In my opinion”?', options: ['En mi opinión', 'En mi acuerdo', 'A mi parece', 'Para yo'], a: 0, why: 'En mi opinión is in my opinion; a mi parecer is the other frame.' },
+    { q: 'Which is the correct way to disagree?', options: ['No estoy acuerdo contigo.', 'No soy de acuerdo contigo.', 'No estoy de acuerdo contigo.', 'No estoy de acuerdo conmigo.'], a: 2, why: 'The frame is estar de acuerdo: No estoy de acuerdo contigo.' }
+  ] }
+];
+
+ANF_GRAMMAR_LESSONS['Causative Hacer'] = [
+  { id: 'causative-hacer-1', title: 'Causative hacer: making someone do something', body: 'Hacer + infinitive means making or causing someone to do something: La película me hizo llorar (The film made me cry), El profesor nos hizo repetir la frase (The teacher made us repeat the sentence), Su chiste me hizo reír mucho (His joke made me laugh a lot). The person who is made to act is the object of hacer: me, te, lo/la, nos, os, los/las when the infinitive has no object of its own — Me hizo esperar (He made me wait). When the infinitive has its own direct object, the person moves to the indirect object: Le hizo limpiar la casa (He made him clean the house — la casa is the direct object, so the person is le). The past is the preterite of hacer: hizo, hiciste, hizo — El ruido me hizo despertar (The noise woke me up). Hacer also takes a que-clause with the subjunctive when the caused action is a full clause: Hizo que su hijo estudiara más (He made his son study more), Hizo que viniera a casa. Its cousins are dejar + infinitive (let: Me dejó salir — He let me go out) and mandar + infinitive (order: Me mandó esperar — He ordered me to wait). Do not confuse causative hacer with hacerse, which means to become: Se hizo médico (He became a doctor).', examples: [
+    { es: 'La película me hizo llorar.', en: 'The film made me cry.' },
+    { es: 'El profesor nos hizo repetir la frase.', en: 'The teacher made us repeat the sentence.' },
+    { es: 'Su chiste me hizo reír mucho.', en: 'His joke made me laugh a lot.' },
+    { es: 'Hizo que su hijo estudiara más.', en: 'He made his son study more.' }
+  ], quiz: [
+    { q: '“La película me ___ llorar.”', options: ['hizo', 'hace', 'hago', 'hacen'], a: 0, why: 'The film is singular and the action is past: La película me hizo llorar.' },
+    { q: 'Which is correct for “He made his son study more”?', options: ['Hizo que su hijo estudia más.', 'Hizo su hijo estudia más.', 'Hizo que su hijo estudiara más.', 'Hizo que su hijo estudiaba más.'], a: 2, why: 'Hacer que takes the subjunctive: Hizo que su hijo estudiara más.' },
+    { q: '“Su chiste me hizo ___ mucho.”', options: ['río', 'reí', 'riendo', 'reír'], a: 3, why: 'Causative hacer takes the infinitive: me hizo reír.' }
+  ] }
+];
+
+ANF_GRAMMAR_LESSONS['The Verb Quedar: Uses and Meanings'] = [
+  { id: 'quedar-1', title: 'Quedar: to remain, to be left, to meet, to suit', body: 'Quedar is one verb with five jobs, and the meaning comes from the construction. To remain or stay: Quedamos en casa (We stayed home), Queda poco tiempo (Little time remains). To be left over — with the thing as the subject and the person as the indirect object, like gustar: Me quedan dos euros (I have two euros left), Nos queda pan (We have bread left), ¿Cuánto queda? (How much is left?). To agree on a meeting: Quedamos a las tres en la plaza (We are meeting at three in the square), ¿Quedamos mañana? (Shall we meet tomorrow?). To suit or fit: Te queda bien ese vestido (That dress suits you), Me queda grande (It is too big for me), Te quedan bien los zapatos. To be located: ¿Dónde queda el hotel? (Where is the hotel?), Queda lejos de aquí (It is far from here), La estación queda cerca. And quedar + adjective for how something turned out: La foto quedó bien (The photo came out well), La sopa quedó salada (The soup came out salty). Its reflexive, quedarse, is staying on purpose or ending up in a state: Me quedo en casa (I am staying home), Se quedó dormido (He fell asleep), Me quedé sin dinero (I ran out of money).', examples: [
+    { es: 'Quedamos a las tres en la plaza.', en: 'We are meeting at three in the square.' },
+    { es: 'Me quedan dos euros.', en: 'I have two euros left.' },
+    { es: 'Te queda muy bien ese vestido.', en: 'That dress suits you very well.' },
+    { es: '¿Dónde queda el museo?', en: 'Where is the museum?' }
+  ], quiz: [
+    { q: '“___ a las tres en la plaza.” (We are meeting…)', options: ['Quedamos', 'Quedáis', 'Quedo', 'Quedan'], a: 0, why: 'We are meeting is quedamos: Quedamos a las tres.' },
+    { q: '“Me ___ dos euros.” (I have two euros left.)', options: ['queda', 'quedan', 'quedo', 'quedas'], a: 1, why: 'Dos euros is plural, so the verb agrees with it: Me quedan dos euros.' },
+    { q: '“Te queda bien ese vestido” means…', options: ['That dress is too big for you.', 'That dress is left behind.', 'That dress stays at home.', 'That dress suits you.'], a: 3, why: 'Quedar bien is to suit: Te queda bien ese vestido — That dress suits you.' }
+  ] }
+];
+
+ANF_GRAMMAR_LESSONS['Future of Probability'] = [
+  { id: 'future-probability-1', title: 'The future of probability: guessing about now', body: 'The future tense does more than talk about tomorrow — it also guesses about the present. Serán las tres means it must be about three o’clock; the speaker is looking at the light, not at a clock, and is not sure. Estará en casa means he is probably at home — no contesta el teléfono, so the speaker guesses. Tendrá unos veinte años means he must be about twenty. ¿Dónde estarán mis llaves? means where can my keys be? The future softens the guess: it says probably, not certainly. The same trick works for the past with the conditional: Serían las tres cuando llegó (It must have been about three when he arrived), Estaría cansado (He was probably tired). Use it when you are estimating — age, time, place, reason — and keep the plain present for what you know: Son las tres means it is three o’clock, for certain.', examples: [
+    { es: 'Serán las tres.', en: 'It must be about three o’clock.' },
+    { es: 'Estará en casa; no contesta el teléfono.', en: 'He is probably at home; he is not answering the phone.' },
+    { es: 'Tendrá unos veinte años.', en: 'He must be about twenty years old.' },
+    { es: '¿Dónde estarán mis llaves?', en: 'Where can my keys be?' }
+  ], quiz: [
+    { q: '“Serán las tres” most likely means…', options: ['It will be three o’clock tomorrow.', 'It must be about three o’clock now.', 'It was three o’clock yesterday.', 'It is exactly three o’clock.'], a: 1, why: 'The future of probability guesses about the present: Serán las tres — it must be about three now.' },
+    { q: 'Which sentence guesses about the present?', options: ['Mañana viajaré.', 'Ayer viajé.', 'Estará en casa.', 'Estoy en casa.'], a: 2, why: 'Estará en casa is a guess (probably at home); Estoy en casa states a fact.' },
+    { q: '“Tendrá unos veinte años” means…', options: ['He will turn twenty tomorrow.', 'He was twenty last year.', 'He is exactly twenty.', 'He must be about twenty.'], a: 3, why: 'Tendrá + unos + age is an estimate: he must be about twenty.' }
+  ] }
+];
+
+ANF_GRAMMAR_LESSONS['Leísmo, Laísmo and Loísmo'] = [
+  { id: 'leismo-1', title: 'Leísmo, laísmo and loísmo: le, la and lo in Spain', body: 'In most of Spain, le replaces lo as the direct object for a masculine person: Le vi ayer en la plaza (I saw him yesterday in the square). This is leísmo, and the RAE accepts it for a masculine singular person — leísmo de persona. It never applies to women (La vi — I saw her) or to things (Lo compré — I bought it), and Latin America generally keeps lo for every masculine direct object. Laísmo is the mirror error: using la for the indirect object of a woman — *La dije que viniera instead of Le dije que viniera (I told her to come). It is common in parts of central Spain, but it is not accepted in standard Spanish: the indirect object is always le, whoever receives it. Loísmo is the rarer twin: using lo for the indirect object — *Lo dije que viniera instead of Le dije. Also not accepted. The rule of thumb: direct object — lo for a man or a thing, la for a woman, le for a man only in Spain; indirect object — always le, never la or lo.', examples: [
+    { es: 'Le vi ayer en la plaza.', en: 'I saw him yesterday in the square. (leísmo, accepted in Spain)' },
+    { es: 'Le dije que viniera.', en: 'I told him/her to come. (standard indirect object)' },
+    { es: 'La vi ayer en la plaza.', en: 'I saw her yesterday in the square. (standard; la is the direct object)' },
+    { es: 'Lo vi ayer en la plaza.', en: 'I saw him yesterday in the square. (standard; lo is the direct object)' }
+  ], quiz: [
+    { q: '“Le vi ayer” (in Spain, about a man) — le is…', options: ['wrong — it must be Lo vi', 'laísmo', 'accepted leísmo for a masculine person', 'loísmo'], a: 2, why: 'Le for a masculine person as direct object is leísmo, accepted by the RAE for a masculine singular person.' },
+    { q: 'Which is WRONG in standard Spanish?', options: ['La dije que viniera.', 'Le dije que viniera.', 'Lo vi ayer.', 'La vi ayer.'], a: 0, why: 'La cannot be an indirect object: La dije is laísmo; the standard form is Le dije que viniera.' },
+    { q: 'Laísmo is…', options: ['using le for a masculine direct object', 'using la for an indirect object — not accepted', 'using lo for an indirect object', 'using le for a feminine direct object'], a: 1, why: 'Laísmo is using la where the indirect object le belongs, and it is not accepted in standard Spanish.' }
+  ] }
+];
