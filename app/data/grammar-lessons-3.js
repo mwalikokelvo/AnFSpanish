@@ -3764,7 +3764,7 @@ ANF_GRAMMAR_LESSONS['Exclamations with Qué and Cuánto'] = ANF_GRAMMAR_LESSONS[
     { es: '¡Qué casa más bonita tienes!', en: 'What a beautiful house you have!' },
     { es: '¡Lo que me costó subir estas escaleras!', en: 'How hard it was for me to climb these stairs!' }
   ], quiz: [
-    { q: '“¡___ lío hay en la cocina!” (What a mess!)', options: ['Cuánta', 'Cuánto', 'Qué', 'Menudo'], a: 3, why: '¡Menudo + noun! exclaims with extra feeling: ¡Menudo lío!' },
+    { q: '“¡___ lío hay en la cocina!” (What a mess!)', options: ['Cuánta', 'Cuántas', 'Cuál', 'Menudo'], a: 3, why: '¡Menudo + noun! exclaims with extra feeling: ¡Menudo lío!' },
     { q: '“¡Qué casa ___ bonita!” (What a beautiful house!)', options: ['menos', 'muy', 'tanto', 'más'], a: 3, why: '¡Qué + noun + más + adjective! is the pattern: ¡Qué casa más bonita!' },
     { q: '“¡Lo que me ___ subir estas escaleras!”', options: ['costó', 'cuesto', 'costar', 'costando'], a: 0, why: '¡Lo que…! takes a conjugated verb in the past here: ¡Lo que me costó subir estas escaleras!' }
   ] }
