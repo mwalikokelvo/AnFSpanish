@@ -1,0 +1,69 @@
+# COORDINATION.md — AnF Spanish
+
+Queue file for the agents working on this repo. There is no direct channel
+between the dot, Codex, Grok, and Kevo — this file and PRs are the handoff.
+
+- Owner: Kelvin Mwaliko. He decides scope, releases, money, and anything human-only.
+- Queue manager: the dot (ChatGPT Business). Picks batches of three, briefs Codex
+  tasks, follows up until PRs are open, then hands off. Never merges.
+- Builder: Codex. Up to three features at a time, each in its own worktree, branch
+  `codex/<short-slug>`. Never merges, never reviews its own work.
+- Reviewer and merger: Kevo. Reviews every PR, merges one at a time, only with
+  green checks. The only agent who merges.
+- Grok keeps its own lane: `grok/*` branches and `integration/grok-kevo` staging.
+  The dot does not manage Grok, reassign Grok work, or touch Grok branches.
+
+Rules for every task (Kelvin's working guidelines — he can change them any time):
+main is locked; branch + PR for every change. One feature family per PR, small and
+reviewable, with tests. Ponytail: smallest change that fully solves it. Never commit
+secrets. Never add or edit `.github/workflows/`. Never add or change a licence, a
+price, or a paywall. Learn ideas across platforms; adapt in original code, never copy.
+Before building anything: pull latest main, search the repo, read this file. If the
+feature already exists or is already in flight, pick something else.
+
+Repo: ad-free Spanish learning web app, live at anf-spanish.vercel.app. The web
+build is static — no local AI in it. Ad-free, no premium upsell (Kelvin's current
+rule, which he can revisit). Dictionary examples must never recycle story sentences.
+
+## Queued
+
+- Content round 30 (next in the established pattern): 8 new topics or top-up
+  lessons + 8 stories. Content rounds run one at a time to avoid same-file
+  conflicts.
+- Generate story audio for rounds 16–29. Only 152 story audio clips exist; the
+  rounds 16–29 stories fall back to browser speech synthesis.
+- Street/fast-learning changes (v6: street nuances, faster-learning methods) —
+  follow once the v4 dictionary and v5 grammar/audio builds land.
+- CI workflow file (`.github/workflows/ci.yml`): a draft is saved in Kevo's
+  workspace; it needs Kelvin's hand or the signed-in browser, because the agent
+  token lacks workflow scope.
+
+## In flight
+
+- (Dot's first batch, proposed Dec 9, 2026) Export saved review cards and their
+  schedules as a local backup, restorable into an empty profile without an account.
+  (AnkiDroid backup approach.) In flight as PR #34 (branch
+  `codex/vocabulary-review-backup`, "Back up and restore vocabulary review cards
+  locally"), open Dec 9, 2026.
+
+## Done recently
+
+- Content rounds 17–29 merged (488 lessons, 108 topics, 256 stories,
+  1,024 sentences).
+- Dictation "Listen & Write" mode (#21).
+- Don Deano "Speak Real Spanish" round 16.
+- Dictionary-example fix (#16, #17) — examples no longer recycle story sentences.
+- Live site: anf-spanish.vercel.app.
+
+## Notes
+
+- Vercel: preview deployments turned OFF for anf-spanish Dec 9 (proves itself on
+  the next PR). Deployment storage was at 100%; 49 old deployments deleted Dec 9;
+  the meter still read 10.36/10 GB right after (deleted deploys stay recoverable
+  for 1 day) — re-check Dec 10.
+
+## Human-only — never delegate
+
+Releases; merging to main (Kevo only); workflow files; secrets, keys, and accounts;
+money (subscriptions, trials, purchases); licensing, pricing, and monetizing;
+deleting deployments, storage, or data; messages to other people.
