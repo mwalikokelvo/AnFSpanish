@@ -6390,6 +6390,283 @@ var ANF_V3 = {
         he: { inf: 'haber', tense: 'present', person: 'yo', note: 'He visto is the present perfect of ver: I have seen.' }
       }
     }
+,
+    {
+      id: 'tennis', title: 'El partido de tenis', level: 'Beginner', place: 'Tennis court',
+      es: 'El sábado por la mañana, Ana juega al tenis con su amiga Lucía. El partido empieza a las diez en el club. Ana saca primero y la pelota vuela por encima de la red. Lucía corre y devuelve la pelota con fuerza. «¡Buen golpe!», dice Ana. El partido es muy igualado y las dos juegan muy bien. En el segundo set, Ana gana tres juegos seguidos. Lucía no se rinde y gana el siguiente juego. El público aplaude cada punto bueno. Al final, Ana gana el partido por seis a cuatro. Las dos amigas se abrazan en la red. «Ha sido un partido muy bueno», dice Lucía. Después, beben agua y descansan a la sombra.',
+      en: 'On Saturday morning, Ana plays tennis with her friend Lucía. The match starts at ten at the club. Ana serves first and the ball flies over the net. Lucía runs and returns the ball hard. “Good shot!” says Ana. The match is very even and both play very well. In the second set, Ana wins three games in a row. Lucía does not give up and wins the next game. The crowd applauds every good point. In the end, Ana wins the match six to four. The two friends hug at the net. “It has been a very good match,” says Lucía. Afterwards, they drink water and rest in the shade.',
+      sentences: [
+        { es: 'El sábado por la mañana, Ana juega al tenis con su amiga Lucía.', en: 'On Saturday morning, Ana plays tennis with her friend Lucía.' },
+        { es: 'Ana saca primero y la pelota vuela por encima de la red.', en: 'Ana serves first and the ball flies over the net.' },
+        { es: 'En el segundo set, Ana gana tres juegos seguidos.', en: 'In the second set, Ana wins three games in a row.' },
+        { es: 'Al final, Ana gana el partido por seis a cuatro.', en: 'In the end, Ana wins the match six to four.' }
+      ],
+      cloze: [
+        { s: 'Ana ___ al tenis con su amiga Lucía.', a: 'juega', note: 'Jugar is stem-changing: o changes to ue (juega).', tense: 'present' },
+        { s: 'Ana ___ primero y la pelota vuela por encima de la red.', a: 'saca', note: 'Sacar is regular: saca is the ella form.', tense: 'present' },
+        { s: 'Lucía ___ y devuelve la pelota con fuerza.', a: 'corre', note: 'Correr is regular: corre is the ella form.', tense: 'present' },
+        { s: 'Las dos amigas se ___ en la red.', a: 'abrazan', note: 'Abrazar is regular: abrazan is the ellas form.', tense: 'present' }
+      ],
+      verbs: {
+        juega: { inf: 'jugar', tense: 'present', person: 'ella', note: 'Jugar is stem-changing: o changes to ue (juega).' },
+        empieza: { inf: 'empezar', tense: 'present', person: 'él', note: 'Empezar is stem-changing: e changes to ie (empieza) — el partido empieza.' },
+        saca: { inf: 'sacar', tense: 'present', person: 'ella', note: 'Regular -ar verb: saca is the ella form.' },
+        vuela: { inf: 'volar', tense: 'present', person: 'ella', note: 'Volar is stem-changing: o changes to ue (vuela) — la pelota vuela.' },
+        corre: { inf: 'correr', tense: 'present', person: 'ella', note: 'Regular -er verb: corre is the ella form.' },
+        devuelve: { inf: 'devolver', tense: 'present', person: 'ella', note: 'Devolver is stem-changing: o changes to ue (devuelve).' },
+        dice: { inf: 'decir', tense: 'present', person: 'ella', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
+        es: { inf: 'ser', tense: 'present', person: 'él', note: 'Ser is for what something is: el partido es igualado.' },
+        juegan: { inf: 'jugar', tense: 'present', person: 'ellas', note: 'Jugar: juegan is the ellas form.' },
+        gana: { inf: 'ganar', tense: 'present', person: 'ella', note: 'Regular -ar verb: gana is the ella form.' },
+        rinde: { inf: 'rendirse', tense: 'present', person: 'ella', note: 'Rendirse is stem-changing: e changes to i (se rinde) — no se rinde means she does not give up.' },
+        aplaude: { inf: 'aplaudir', tense: 'present', person: 'él', note: 'Regular -ir verb: aplaude is the él form — el público aplaude.' },
+        abrazan: { inf: 'abrazar', tense: 'present', person: 'ellas', note: 'Regular -ar verb: abrazan is the ellas form.' },
+        ha: { inf: 'haber', tense: 'present', person: 'ella', note: 'Ha sido is the present perfect of ser: it has been.' },
+        beben: { inf: 'beber', tense: 'present', person: 'ellas', note: 'Regular -er verb: beben is the ellas form.' },
+        descansan: { inf: 'descansar', tense: 'present', person: 'ellas', note: 'Regular -ar verb: descansan is the ellas form.' }
+      }
+    },
+    {
+      id: 'rowing', title: 'Remando en el lago', level: 'Intermediate', place: 'Lake',
+      es: 'El domingo, Carlos rema en el lago con su hermano Pablo. Los dos suben a una barca de remos por la mañana. Carlos toma los remos y empieza a remar despacio. La barca se mueve por el agua tranquila. «Rema más fuerte», dice Pablo. Carlos sonríe y rema con más fuerza. El sol brilla y el agua brilla también. Pasan junto a unos patos que nadan cerca de la orilla. «Mira, hay patos», dice Carlos. Pablo saca una foto con su teléfono. Después de una hora, los dos están cansados. Vuelven a la orilla y atan la barca al muelle. «Mañana remamos otra vez», dice Pablo.',
+      en: 'On Sunday, Carlos rows on the lake with his brother Pablo. The two of them get into a rowing boat in the morning. Carlos takes the oars and starts to row slowly. The boat moves over the calm water. “Row harder,” says Pablo. Carlos smiles and rows harder. The sun shines and the water shines too. They pass some ducks swimming near the shore. “Look, there are ducks,” says Carlos. Pablo takes a photo with his phone. After an hour, the two of them are tired. They return to the shore and tie the boat to the dock. “Tomorrow we row again,” says Pablo.',
+      sentences: [
+        { es: 'El domingo, Carlos rema en el lago con su hermano Pablo.', en: 'On Sunday, Carlos rows on the lake with his brother Pablo.' },
+        { es: 'Carlos toma los remos y empieza a remar despacio.', en: 'Carlos takes the oars and starts to row slowly.' },
+        { es: 'Pasan junto a unos patos que nadan cerca de la orilla.', en: 'They pass some ducks swimming near the shore.' },
+        { es: 'Vuelven a la orilla y atan la barca al muelle.', en: 'They return to the shore and tie the boat to the dock.' }
+      ],
+      cloze: [
+        { s: 'Carlos ___ en el lago con su hermano Pablo.', a: 'rema', note: 'Remar is regular: rema is the él form.', tense: 'present' },
+        { s: 'La barca se ___ por el agua tranquila.', a: 'mueve', note: 'Mover is stem-changing: o changes to ue (se mueve).', tense: 'present' },
+        { s: 'El sol ___ y el agua brilla también.', a: 'brilla', note: 'Brillar is regular: brilla is the él form — el sol brilla.', tense: 'present' },
+        { s: 'Los dos ___ a la orilla y atan la barca al muelle.', a: 'vuelven', note: 'Volver is stem-changing: o changes to ue (vuelven).', tense: 'present' }
+      ],
+      verbs: {
+        rema: { inf: 'remar', tense: 'present', person: 'él', note: 'Regular -ar verb: rema is the él form — Carlos rema; the same form is the tú imperative in “Rema más fuerte”.' },
+        suben: { inf: 'subir', tense: 'present', person: 'ellos', note: 'Regular -ir verb: suben is the ellos form.' },
+        toma: { inf: 'tomar', tense: 'present', person: 'él', note: 'Regular -ar verb: toma is the él form.' },
+        empieza: { inf: 'empezar', tense: 'present', person: 'él', note: 'Empezar is stem-changing: e changes to ie (empieza).' },
+        remar: { inf: 'remar', tense: 'infinitive', person: '—', note: 'Empieza a remar — empezar a + infinitive means to start doing something.' },
+        mueve: { inf: 'mover', tense: 'present', person: 'ella', note: 'Mover is stem-changing: o changes to ue — la barca se mueve.' },
+        dice: { inf: 'decir', tense: 'present', person: 'él', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
+        sonrie: { inf: 'sonreír', tense: 'present', person: 'él', note: 'Sonreír is stem-changing: e changes to í (sonríe).' },
+        brilla: { inf: 'brillar', tense: 'present', person: 'él/ella', note: 'Regular -ar verb: brilla is the él form — el sol brilla; el agua brilla.' },
+        pasan: { inf: 'pasar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: pasan is the ellos form.' },
+        nadan: { inf: 'nadar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: nadan is the ellos form — los patos nadan.' },
+        hay: { inf: 'haber', tense: 'present', person: 'impersonal', note: 'Hay means “there is / there are” — it never changes for number.' },
+        saca: { inf: 'sacar', tense: 'present', person: 'él', note: 'Regular -ar verb: saca is the él form.' },
+        estan: { inf: 'estar', tense: 'present', person: 'ellos', note: 'Estar is for states: están cansados — they are tired.' },
+        vuelven: { inf: 'volver', tense: 'present', person: 'ellos', note: 'Volver is stem-changing: o changes to ue (vuelven).' },
+        atan: { inf: 'atar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: atan is the ellos form.' },
+        remamos: { inf: 'remar', tense: 'present', person: 'nosotros', note: 'Regular -ar verb: remamos is the nosotros form — mañana remamos.' }
+      }
+    },
+    {
+      id: 'brewery', title: 'La fábrica de cerveza', level: 'Intermediate', place: 'Brewery',
+      es: 'El viernes, Marta visita una fábrica de cerveza con su clase. Un trabajador recibe al grupo y explica cómo se hace la cerveza. «Primero, la cebada se convierte en malta», dice el trabajador. Marta mira las máquinas grandes y los tanques de metal. «El agua es muy importante», explica el trabajador. «Sin agua buena, no hay cerveza buena». Después, el grupo huele el lúpulo y prueba la malta. «Huele muy bien», dice Marta. El trabajador muestra las botellas y ofrece una visita a la sala de embotellado. Marta compra una botella para su abuelo. Al final, el grupo sale de la fábrica y vuelve a casa. «Hoy he aprendido mucho», dice Marta.',
+      en: 'On Friday, Marta visits a beer brewery with her class. A worker welcomes the group and explains how beer is made. “First, the barley becomes malt,” says the worker. Marta looks at the big machines and the metal tanks. “Water is very important,” explains the worker. “Without good water, there is no good beer.” Afterwards, the group smells the hops and tastes the malt. “It smells very good,” says Marta. The worker shows them the bottles and offers a visit to the bottling room. Marta buys a bottle for her grandfather. In the end, the group leaves the factory and returns home. “Today I have learned a lot,” says Marta.',
+      sentences: [
+        { es: 'El viernes, Marta visita una fábrica de cerveza con su clase.', en: 'On Friday, Marta visits a beer brewery with her class.' },
+        { es: '«Primero, la cebada se convierte en malta», dice el trabajador.', en: '“First, the barley becomes malt,” says the worker.' },
+        { es: 'Después, el grupo huele el lúpulo y prueba la malta.', en: 'Afterwards, the group smells the hops and tastes the malt.' },
+        { es: 'Al final, el grupo sale de la fábrica y vuelve a casa.', en: 'In the end, the group leaves the factory and returns home.' }
+      ],
+      cloze: [
+        { s: 'Marta ___ una fábrica de cerveza con su clase.', a: 'visita', note: 'Visitar is regular: visita is the ella form.', tense: 'present' },
+        { s: 'Un trabajador ___ al grupo y explica cómo se hace la cerveza.', a: 'recibe', note: 'Recibir is regular: recibe is the él form.', tense: 'present' },
+        { s: 'El grupo ___ el lúpulo y prueba la malta.', a: 'huele', note: 'Oler adds an h in the present: huelo, hueles, huele.', tense: 'present' },
+        { s: 'Marta ___ una botella para su abuelo.', a: 'compra', note: 'Comprar is regular: compra is the ella form.', tense: 'present' }
+      ],
+      verbs: {
+        visita: { inf: 'visitar', tense: 'present', person: 'ella', note: 'Regular -ar verb: visita is the ella form.' },
+        recibe: { inf: 'recibir', tense: 'present', person: 'él', note: 'Regular -ir verb: recibe is the él form.' },
+        explica: { inf: 'explicar', tense: 'present', person: 'él', note: 'Regular -ar verb: explica is the él form.' },
+        hace: { inf: 'hacer', tense: 'present', person: 'ella', note: 'Hacer is a yo-go verb: hago, haces, hace — se hace means it is made.' },
+        convierte: { inf: 'convertir', tense: 'present', person: 'ella', note: 'Convertir is stem-changing: e changes to ie (se convierte) — la cebada se convierte en malta.' },
+        mira: { inf: 'mirar', tense: 'present', person: 'ella', note: 'Regular -ar verb: mira is the ella form.' },
+        es: { inf: 'ser', tense: 'present', person: 'ella', note: 'Ser is for what something is: el agua es importante.' },
+        hay: { inf: 'haber', tense: 'present', person: 'impersonal', note: 'Hay means “there is / there are” — it never changes for number.' },
+        huele: { inf: 'oler', tense: 'present', person: 'él/ella', note: 'Oler adds an h in the present: huelo, hueles, huele, huelen.' },
+        prueba: { inf: 'probar', tense: 'present', person: 'él', note: 'Probar is stem-changing: o changes to ue (prueba) — el grupo prueba.' },
+        dice: { inf: 'decir', tense: 'present', person: 'él/ella', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
+        muestra: { inf: 'mostrar', tense: 'present', person: 'él', note: 'Mostrar is stem-changing: o changes to ue (muestra).' },
+        ofrece: { inf: 'ofrecer', tense: 'present', person: 'él', note: 'Ofrecer is a -cer verb: ofrezco, ofreces, ofrece.' },
+        compra: { inf: 'comprar', tense: 'present', person: 'ella', note: 'Regular -ar verb: compra is the ella form.' },
+        sale: { inf: 'salir', tense: 'present', person: 'él', note: 'Salir is a yo-go verb: salgo, sales, sale — el grupo sale.' },
+        vuelve: { inf: 'volver', tense: 'present', person: 'él', note: 'Volver is stem-changing: o changes to ue (vuelve) — el grupo vuelve.' },
+        he: { inf: 'haber', tense: 'present', person: 'yo', note: 'He aprendido is the present perfect: I have learned.' },
+        aprendido: { inf: 'aprender', tense: 'past participle', person: '—', note: 'Aprendido is the past participle of aprender: he aprendido — I have learned.' }
+      }
+    },
+    {
+      id: 'fireworks', title: 'Los fuegos artificiales', level: 'Beginner', place: 'Town square',
+      es: 'Es la noche de San Juan y la plaza está llena de gente. Lucía llega con su familia a las diez de la noche. Los niños esperan los fuegos artificiales con ilusión. De repente, el cielo se ilumina de colores. «¡Mira, mamá!», dice Lucía. Un cohete sube y explota en el cielo. La gente aplaude y grita de alegría. Otro cohete dibuja una estrella roja en el cielo. Lucía mira las luces con los ojos muy abiertos. «¡Qué bonito!», dice su hermano. Al final, todos aplauden y vuelven a casa contentos. «Ha sido la mejor noche del año», dice Lucía.',
+      en: 'It is the night of San Juan and the square is full of people. Lucía arrives with her family at ten at night. The children wait for the fireworks with excitement. Suddenly, the sky lights up with colours. “Look, Mum!” says Lucía. A rocket goes up and bursts in the sky. The people applaud and shout with joy. Another rocket draws a red star in the sky. Lucía watches the lights with her eyes wide open. “How beautiful!” says her brother. In the end, everyone applauds and returns home happy. “It has been the best night of the year,” says Lucía.',
+      sentences: [
+        { es: 'Es la noche de San Juan y la plaza está llena de gente.', en: 'It is the night of San Juan and the square is full of people.' },
+        { es: 'De repente, el cielo se ilumina de colores.', en: 'Suddenly, the sky lights up with colours.' },
+        { es: 'Un cohete sube y explota en el cielo.', en: 'A rocket goes up and bursts in the sky.' },
+        { es: 'Al final, todos aplauden y vuelven a casa contentos.', en: 'In the end, everyone applauds and returns home happy.' }
+      ],
+      cloze: [
+        { s: 'Lucía ___ con su familia a las diez de la noche.', a: 'llega', note: 'Llegar is regular: llega is the ella form.', tense: 'present' },
+        { s: 'Los niños ___ los fuegos artificiales con ilusión.', a: 'esperan', note: 'Esperar is regular: esperan is the ellos form.', tense: 'present' },
+        { s: 'Un cohete ___ y explota en el cielo.', a: 'sube', note: 'Subir is regular: sube is the él form.', tense: 'present' },
+        { s: 'La gente ___ y grita de alegría.', a: 'aplaude', note: 'Aplaudir is regular: aplaude is the ella form — la gente is singular.', tense: 'present' }
+      ],
+      verbs: {
+        es: { inf: 'ser', tense: 'present', person: 'él/ella', note: 'Ser is for what something is: es la noche de San Juan.' },
+        esta: { inf: 'estar', tense: 'present', person: 'ella', note: 'Estar is for states and places: la plaza está llena.' },
+        llega: { inf: 'llegar', tense: 'present', person: 'ella', note: 'Regular -ar verb: llega is the ella form.' },
+        esperan: { inf: 'esperar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: esperan is the ellos form — los niños esperan.' },
+        ilumina: { inf: 'iluminar', tense: 'present', person: 'él', note: 'Regular -ar verb: ilumina is the él form — el cielo se ilumina.' },
+        mira: { inf: 'mirar', tense: 'present', person: 'ella', note: 'Regular -ar verb: mira is the ella form — Lucía mira; the same form is the tú imperative in “¡Mira, mamá!”.' },
+        dice: { inf: 'decir', tense: 'present', person: 'él/ella', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
+        sube: { inf: 'subir', tense: 'present', person: 'él', note: 'Regular -ir verb: sube is the él form — un cohete sube.' },
+        explota: { inf: 'explotar', tense: 'present', person: 'él', note: 'Regular -ar verb: explota is the él form.' },
+        aplaude: { inf: 'aplaudir', tense: 'present', person: 'ella', note: 'Regular -ir verb: aplaude is the ella form — la gente aplaude.' },
+        grita: { inf: 'gritar', tense: 'present', person: 'ella', note: 'Regular -ar verb: grita is the ella form — la gente grita.' },
+        dibuja: { inf: 'dibujar', tense: 'present', person: 'él', note: 'Regular -ar verb: dibuja is the él form — otro cohete dibuja.' },
+        aplauden: { inf: 'aplaudir', tense: 'present', person: 'ellos', note: 'Regular -ir verb: aplauden is the ellos form — todos aplauden.' },
+        vuelven: { inf: 'volver', tense: 'present', person: 'ellos', note: 'Volver is stem-changing: o changes to ue (vuelven).' },
+        ha: { inf: 'haber', tense: 'present', person: 'ella', note: 'Ha sido is the present perfect of ser: it has been.' },
+        sido: { inf: 'ser', tense: 'past participle', person: '—', note: 'Sido is the past participle of ser: ha sido — it has been.' }
+      }
+    },
+    {
+      id: 'parade', title: 'El desfile', level: 'Beginner', place: 'Main street',
+      es: 'El domingo por la mañana hay un desfile en la calle principal. María sale de casa con su hijo pequeño. La calle está llena de música y de colores. Primero pasan los músicos con tambores y trompetas. Después vienen los gigantes y los cabezudos. Los niños ríen y señalan a los gigantes. «¡Mira qué grande!», dice el niño. María compra un globo rojo para su hijo. La banda toca una canción alegre y la gente baila. Al final del desfile pasan las carrozas con flores. María y su hijo vuelven a casa contentos. «Ha sido un día muy divertido», dice María.',
+      en: 'On Sunday morning there is a parade on the main street. María leaves home with her little son. The street is full of music and colour. First come the musicians with drums and trumpets. Then come the giants and the big-heads. The children laugh and point at the giants. “Look how big!” says the boy. María buys a red balloon for her son. The band plays a cheerful song and the people dance. At the end of the parade come the floats with flowers. María and her son return home happy. “It has been a very fun day,” says María.',
+      sentences: [
+        { es: 'El domingo por la mañana hay un desfile en la calle principal.', en: 'On Sunday morning there is a parade on the main street.' },
+        { es: 'Primero pasan los músicos con tambores y trompetas.', en: 'First come the musicians with drums and trumpets.' },
+        { es: 'María compra un globo rojo para su hijo.', en: 'María buys a red balloon for her son.' },
+        { es: 'María y su hijo vuelven a casa contentos.', en: 'María and her son return home happy.' }
+      ],
+      cloze: [
+        { s: 'María ___ de casa con su hijo pequeño.', a: 'sale', note: 'Salir is a yo-go verb: salgo, sales, sale.', tense: 'present' },
+        { s: 'Primero ___ los músicos con tambores y trompetas.', a: 'pasan', note: 'Pasar is regular: pasan is the ellos form.', tense: 'present' },
+        { s: 'Los niños ___ y señalan a los gigantes.', a: 'ríen', note: 'Reír is stem-changing: e changes to í (ríen).', tense: 'present' },
+        { s: 'La banda ___ una canción alegre y la gente baila.', a: 'toca', note: 'Tocar is regular: toca is the ella form — la banda toca.', tense: 'present' }
+      ],
+      verbs: {
+        hay: { inf: 'haber', tense: 'present', person: 'impersonal', note: 'Hay means “there is / there are” — it never changes for number.' },
+        sale: { inf: 'salir', tense: 'present', person: 'ella', note: 'Salir is a yo-go verb: salgo, sales, sale.' },
+        esta: { inf: 'estar', tense: 'present', person: 'ella', note: 'Estar is for states and places: la calle está llena.' },
+        pasan: { inf: 'pasar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: pasan is the ellos form.' },
+        vienen: { inf: 'venir', tense: 'present', person: 'ellos', note: 'Venir is irregular: vengo, vienes, viene, venimos, vienen.' },
+        rien: { inf: 'reír', tense: 'present', person: 'ellos', note: 'Reír is stem-changing: e changes to í (ríen).' },
+        señalan: { inf: 'señalar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: señalan is the ellos form.' },
+        mira: { inf: 'mirar', tense: 'imperative', person: 'tú', note: 'Mira is the tú imperative of mirar: “¡Mira qué grande!” — look how big!' },
+        dice: { inf: 'decir', tense: 'present', person: 'él/ella', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
+        compra: { inf: 'comprar', tense: 'present', person: 'ella', note: 'Regular -ar verb: compra is the ella form.' },
+        toca: { inf: 'tocar', tense: 'present', person: 'ella', note: 'Regular -ar verb: toca is the ella form — la banda toca.' },
+        baila: { inf: 'bailar', tense: 'present', person: 'ella', note: 'Regular -ar verb: baila is the ella form — la gente baila.' },
+        vuelven: { inf: 'volver', tense: 'present', person: 'ellos', note: 'Volver is stem-changing: o changes to ue (vuelven).' },
+        ha: { inf: 'haber', tense: 'present', person: 'ella', note: 'Ha sido is the present perfect of ser: it has been.' },
+        sido: { inf: 'ser', tense: 'past participle', person: '—', note: 'Sido is the past participle of ser: ha sido — it has been.' }
+      }
+    },
+    {
+      id: 'treehouse', title: 'La casa del árbol', level: 'Beginner', place: 'Garden',
+      es: 'En el jardín de su abuela hay un árbol muy grande. El sábado, Diego construye una casa en el árbol con su padre. Primero, clavan unas tablas en el tronco. Diego sube por una escalera de cuerda con un martillo. «Ten cuidado», dice su padre. Diego pone el suelo y su padre pone el tejado. Por la tarde, la casa ya tiene una ventana pequeña. Diego sube sus libros y una linterna. «Esta es mi casa secreta», dice Diego. Su hermana sube también y los dos meriendan en la casa. Cuando cae el sol, bajan por la escalera. «Mañana volvemos», dice Diego.',
+      en: 'In his grandmother’s garden there is a very big tree. On Saturday, Diego builds a house in the tree with his father. First, they nail some boards to the trunk. Diego climbs up a rope ladder with a hammer. “Be careful,” says his father. Diego puts in the floor and his father puts on the roof. In the afternoon, the house already has a small window. Diego takes up his books and a torch. “This is my secret house,” says Diego. His sister climbs up too and the two of them have a snack in the house. When the sun sets, they climb down the ladder. “Tomorrow we come back,” says Diego.',
+      sentences: [
+        { es: 'En el jardín de su abuela hay un árbol muy grande.', en: 'In his grandmother’s garden there is a very big tree.' },
+        { es: 'El sábado, Diego construye una casa en el árbol con su padre.', en: 'On Saturday, Diego builds a house in the tree with his father.' },
+        { es: 'Diego sube por una escalera de cuerda con un martillo.', en: 'Diego climbs up a rope ladder with a hammer.' },
+        { es: 'Cuando cae el sol, bajan por la escalera.', en: 'When the sun sets, they climb down the ladder.' }
+      ],
+      cloze: [
+        { s: 'Diego ___ una casa en el árbol con su padre.', a: 'construye', note: 'Construir is a -uir verb: construyo, construyes, construye — the y appears in the stem.', tense: 'present' },
+        { s: 'Primero, ___ unas tablas en el tronco.', a: 'clavan', note: 'Clavar is regular: clavan is the ellos form.', tense: 'present' },
+        { s: 'Por la tarde, la casa ya ___ una ventana pequeña.', a: 'tiene', note: 'Tener is a yo-go verb: tengo, tienes, tiene.', tense: 'present' },
+        { s: 'Cuando ___ el sol, bajan por la escalera.', a: 'cae', note: 'Caer is irregular in yo: caigo; cae is the él form.', tense: 'present' }
+      ],
+      verbs: {
+        hay: { inf: 'haber', tense: 'present', person: 'impersonal', note: 'Hay means “there is / there are” — it never changes for number.' },
+        construye: { inf: 'construir', tense: 'present', person: 'él', note: 'Construir is a -uir verb: construyo, construyes, construye.' },
+        clavan: { inf: 'clavar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: clavan is the ellos form — Diego y su padre clavan.' },
+        sube: { inf: 'subir', tense: 'present', person: 'él/ella', note: 'Regular -ir verb: sube is the él form — Diego sube; su hermana sube.' },
+        ten: { inf: 'tener', tense: 'imperative', person: 'tú', note: 'Ten is the tú imperative of tener: “¡Ten cuidado!” — be careful!' },
+        dice: { inf: 'decir', tense: 'present', person: 'él', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
+        pone: { inf: 'poner', tense: 'present', person: 'él', note: 'Poner is a yo-go verb: pongo, pones, pone.' },
+        tiene: { inf: 'tener', tense: 'present', person: 'ella', note: 'Tener is a yo-go verb: tengo, tienes, tiene — la casa tiene una ventana.' },
+        es: { inf: 'ser', tense: 'present', person: 'ella', note: 'Ser is for what something is: esta es mi casa secreta.' },
+        meriendan: { inf: 'merendar', tense: 'present', person: 'ellos', note: 'Merendar is stem-changing: e changes to ie (meriendan).' },
+        cae: { inf: 'caer', tense: 'present', person: 'él', note: 'Caer is irregular in yo: caigo; cae is the él form — el sol cae.' },
+        bajan: { inf: 'bajar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: bajan is the ellos form.' },
+        volvemos: { inf: 'volver', tense: 'present', person: 'nosotros', note: 'Volver is stem-changing: o changes to ue (volvemos).' }
+      }
+    },
+    {
+      id: 'snowman', title: 'El muñeco de nieve', level: 'Beginner', place: 'Snowy garden',
+      es: 'Es invierno y nieva en el pueblo. Por la mañana, los niños salen al jardín con guantes y bufandas. Primero, hacen una bola grande de nieve. Después, ponen otra bola encima para el cuerpo. «Ahora falta la cabeza», dice Ana. Los niños hacen una bola pequeña y la ponen arriba. Ponen dos piedras negras para los ojos. «La nariz es una zanahoria», dice Carlos. Ponen una bufanda roja alrededor del cuello. «¡Qué bonito es nuestro muñeco!», dice Ana. Por la tarde, el sol sale y el muñeco empieza a derretirse. «Mañana hacemos otro», dice Carlos.',
+      en: 'It is winter and it is snowing in the village. In the morning, the children go out into the garden with gloves and scarves. First, they make a big ball of snow. Then, they put another ball on top for the body. “Now the head is missing,” says Ana. The children make a small ball and put it on top. They put two black stones for the eyes. “The nose is a carrot,” says Carlos. They put a red scarf around the neck. “How beautiful our snowman is!” says Ana. In the afternoon, the sun comes out and the snowman starts to melt. “Tomorrow we make another one,” says Carlos.',
+      sentences: [
+        { es: 'Es invierno y nieva en el pueblo.', en: 'It is winter and it is snowing in the village.' },
+        { es: 'Primero, hacen una bola grande de nieve.', en: 'First, they make a big ball of snow.' },
+        { es: 'Ponen dos piedras negras para los ojos.', en: 'They put two black stones for the eyes.' },
+        { es: 'Por la tarde, el sol sale y el muñeco empieza a derretirse.', en: 'In the afternoon, the sun comes out and the snowman starts to melt.' }
+      ],
+      cloze: [
+        { s: 'Los niños ___ al jardín con guantes y bufandas.', a: 'salen', note: 'Salir is a yo-go verb: salgo, sales, sale, salimos, salen.', tense: 'present' },
+        { s: 'Primero, ___ una bola grande de nieve.', a: 'hacen', note: 'Hacer is a yo-go verb: hago, haces, hace, hacemos, hacen.', tense: 'present' },
+        { s: 'Después, ___ otra bola encima para el cuerpo.', a: 'ponen', note: 'Poner is a yo-go verb: pongo, pones, pone, ponemos, ponen.', tense: 'present' },
+        { s: '«La nariz ___ una zanahoria», dice Carlos.', a: 'es', note: 'Ser is for what something is: la nariz es una zanahoria.', tense: 'present' }
+      ],
+      verbs: {
+        es: { inf: 'ser', tense: 'present', person: 'él/ella', note: 'Ser is for what something is: es invierno; la nariz es una zanahoria.' },
+        nieva: { inf: 'nevar', tense: 'present', person: 'impersonal', note: 'Nevar is a weather verb: nieva — it is snowing; it only takes third-person forms.' },
+        salen: { inf: 'salir', tense: 'present', person: 'ellos', note: 'Salir is a yo-go verb: salgo, sales, sale, salimos, salen.' },
+        hacen: { inf: 'hacer', tense: 'present', person: 'ellos', note: 'Hacer is a yo-go verb: hago, haces, hace, hacemos, hacen.' },
+        ponen: { inf: 'poner', tense: 'present', person: 'ellos', note: 'Poner is a yo-go verb: pongo, pones, pone, ponemos, ponen.' },
+        falta: { inf: 'faltar', tense: 'present', person: 'ella', note: 'Regular -ar verb: falta is the ella form — falta la cabeza.' },
+        dice: { inf: 'decir', tense: 'present', person: 'él/ella', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
+        sale: { inf: 'salir', tense: 'present', person: 'él', note: 'Salir is a yo-go verb: salgo, sales, sale — el sol sale.' },
+        empieza: { inf: 'empezar', tense: 'present', person: 'él', note: 'Empezar is stem-changing: e changes to ie (empieza) — el muñeco empieza a derretirse.' },
+        derretirse: { inf: 'derretirse', tense: 'infinitive', person: '—', note: 'Derretirse is stem-changing: e changes to i (se derrite) — empieza a derretirse means starts to melt.' },
+        hacemos: { inf: 'hacer', tense: 'present', person: 'nosotros', note: 'Hacer: hacemos is the nosotros form — mañana hacemos otro.' }
+      }
+    },
+    {
+      id: 'stargazing', title: 'Mirando las estrellas', level: 'Intermediate', place: 'Countryside',
+      es: 'El viernes por la noche, Elena va al campo con su telescopio. El cielo está despejado y no hay nubes. Elena monta el telescopio en una colina. «Primero buscamos la Luna», dice Elena a su hermano. Su hermano mira por el telescopio y ve los cráteres de la Luna. «¡Se ven las montañas!», dice su hermano. Después, Elena busca la estrella Polar. «La estrella Polar siempre está en el norte», explica Elena. Los dos cuentan las estrellas fugaces que cruzan el cielo. «He visto tres», dice su hermano. Cuando llega la medianoche, recogen el telescopio. «Mañana miramos Saturno», dice Elena.',
+      en: 'On Friday night, Elena goes to the countryside with her telescope. The sky is clear and there are no clouds. Elena sets up the telescope on a hill. “First we look for the Moon,” Elena says to her brother. Her brother looks through the telescope and sees the craters of the Moon. “You can see the mountains!” says her brother. Afterwards, Elena looks for the Pole Star. “The Pole Star is always in the north,” explains Elena. The two of them count the shooting stars crossing the sky. “I have seen three,” says her brother. When midnight comes, they pack up the telescope. “Tomorrow we look at Saturn,” says Elena.',
+      sentences: [
+        { es: 'El viernes por la noche, Elena va al campo con su telescopio.', en: 'On Friday night, Elena goes to the countryside with her telescope.' },
+        { es: 'Elena monta el telescopio en una colina.', en: 'Elena sets up the telescope on a hill.' },
+        { es: 'Su hermano mira por el telescopio y ve los cráteres de la Luna.', en: 'Her brother looks through the telescope and sees the craters of the Moon.' },
+        { es: 'Cuando llega la medianoche, recogen el telescopio.', en: 'When midnight comes, they pack up the telescope.' }
+      ],
+      cloze: [
+        { s: 'Elena ___ al campo con su telescopio.', a: 'va', note: 'Ir is irregular: voy, vas, va, vamos, van.', tense: 'present' },
+        { s: 'Elena ___ el telescopio en una colina.', a: 'monta', note: 'Montar is regular: monta is the ella form.', tense: 'present' },
+        { s: 'Su hermano ___ por el telescopio y ve los cráteres de la Luna.', a: 'mira', note: 'Mirar is regular: mira is the él form.', tense: 'present' },
+        { s: 'Los dos ___ las estrellas fugaces que cruzan el cielo.', a: 'cuentan', note: 'Contar is stem-changing: o changes to ue (cuentan).', tense: 'present' }
+      ],
+      verbs: {
+        va: { inf: 'ir', tense: 'present', person: 'ella', note: 'Ir is irregular: voy, vas, va, vamos, van.' },
+        esta: { inf: 'estar', tense: 'present', person: 'él/ella', note: 'Estar is for states: el cielo está despejado; la estrella está en el norte.' },
+        hay: { inf: 'haber', tense: 'present', person: 'impersonal', note: 'Hay means “there is / there are” — it never changes for number.' },
+        monta: { inf: 'montar', tense: 'present', person: 'ella', note: 'Regular -ar verb: monta is the ella form.' },
+        buscamos: { inf: 'buscar', tense: 'present', person: 'nosotros', note: 'Regular -ar verb: buscamos is the nosotros form.' },
+        dice: { inf: 'decir', tense: 'present', person: 'él/ella', note: 'Decir is irregular: digo, dices, dice — e changes to i.' },
+        mira: { inf: 'mirar', tense: 'present', person: 'él', note: 'Regular -ar verb: mira is the él form.' },
+        ve: { inf: 'ver', tense: 'present', person: 'él', note: 'Ver is irregular only in yo: veo. Ve is the él form.' },
+        ven: { inf: 'ver', tense: 'present', person: 'ellos', note: 'Ver: ven is the ellos form — se ven las montañas (the mountains can be seen).' },
+        busca: { inf: 'buscar', tense: 'present', person: 'ella', note: 'Regular -ar verb: busca is the ella form.' },
+        explica: { inf: 'explicar', tense: 'present', person: 'ella', note: 'Regular -ar verb: explica is the ella form.' },
+        cuentan: { inf: 'contar', tense: 'present', person: 'ellos', note: 'Contar is stem-changing: o changes to ue (cuentan).' },
+        cruzan: { inf: 'cruzar', tense: 'present', person: 'ellas', note: 'Regular -ar verb: cruzan is the ellas form — las estrellas cruzan el cielo.' },
+        he: { inf: 'haber', tense: 'present', person: 'yo', note: 'He visto is the present perfect of ver: I have seen.' },
+        visto: { inf: 'ver', tense: 'past participle', person: '—', note: 'Visto is the past participle of ver: he visto — I have seen.' },
+        llega: { inf: 'llegar', tense: 'present', person: 'ella', note: 'Regular -ar verb: llega is the ella form — la medianoche llega.' },
+        recogen: { inf: 'recoger', tense: 'present', person: 'ellos', note: 'Recoger is a -ger verb: recojo, recoges, recoge, recogemos, recogen.' },
+        miramos: { inf: 'mirar', tense: 'present', person: 'nosotros', note: 'Regular -ar verb: miramos is the nosotros form — mañana miramos Saturno.' }
+      }
+    }
   ],
 
   SELF_TALK_PROMPTS: [
