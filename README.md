@@ -44,7 +44,7 @@ No build step, no dependencies. Static files only.
 - `data/curated-core.json` — original core vocabulary list (248 words).
 - `data/example-sentences.json` — one original example sentence (Spanish +
   English) per curated word (v3).
-- `app/data/v3-content.js` — v3 content data: 152 original micro-stories (6
+- `app/data/v3-content.js` — v3 content data: 160 original micro-stories (6
   v3 + 10 added Dec 7, 2026 + 8 added in round 2 + 8 added in round 3 + 8
   added in content round 1 + 8 added in content round 2 + 8 added in
   content round 3 + 8 added in content round 4 + 8 added in content
@@ -74,7 +74,7 @@ No build step, no dependencies. Static files only.
   packs, and the SM-2/streak/shadowing/gap-log data.
 - `app/data/freq-rank.json` — top 1,000 most frequent Spanish words with
   ranks, for the frequency deck (v6).
-- `app/data/grammar-lessons-1/2/3.js` — 384 real grammar lessons (304 after
+- `app/data/grammar-lessons-1/2/3.js` — 392 real grammar lessons (304 after
   the Dec 7 round 2 gap-fill + 8 added in content round 7, Dec 8, 2026
   + 8 added in content round 8, Dec 8, 2026
   + 8 added in content round 9, Dec 8, 2026
@@ -84,7 +84,8 @@ No build step, no dependencies. Static files only.
   + 8 added in content round 13, Dec 8, 2026
   + 8 added in content round 14, Dec 8, 2026
   + 8 added in content round 15, Dec 8, 2026
-  + 8 added in content round 16, Dec 8, 2026;
+  + 8 added in content round 16, Dec 8, 2026
+  + 8 added in content round 17, Dec 9, 2026;
   every topic exactly matches its declared `lessons:` count; zero topics
   short, zero topics intro-only), each with an
   explanation, examples, and a 3-question quiz.
@@ -473,13 +474,14 @@ no two specialists touched the same files at once.
   preterite, imperfect, future, conditional, imperfect subjunctive). -eír
   verbs (reír, freír) are genuinely irregular and
   out of scope for the drill's regular rules.
-- Grammar lessons are real (384 lessons, all 68 topics, every topic at
+- Grammar lessons are real (392 lessons, all 68 topics, every topic at
   its declared count) and all 48 Learn levels are open; all 12
   pronunciation Extra Practice items are filled in (tongue-twisters,
   articles, question words, Mexican/Spain regionalisms, rhymes).
 - Real audio: both voices cover the 248 curated words, the top 2,000
-  words (Mexico only) and all 152 stories. Other words use browser speech
-  synthesis. The single file has no clips at all (synthesis only); full
+  words (Mexico only) and 152 stories with audio clips (the 8 round-17
+  stories use browser speech synthesis until clips are generated). Other
+  words use browser speech synthesis. The single file has no clips at all (synthesis only); full
   12,000-word audio would be ~355 MB and was not generated.
 - The speaking check's live microphone grading was not verified in headless
   Chromium (no mic) — it needs a real browser test. Its ñ rule (a ñ miss
