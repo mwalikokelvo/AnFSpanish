@@ -1810,13 +1810,13 @@ ANF_GRAMMAR_LESSONS['Past Participles'] = [
     { q: 'Fill in: “Las tiendas ___ cerradas.” (The shops are closed.)', options: ['está', 'están', 'es', 'son'], a: 1, why: 'The participle agrees: las tiendas están cerradas.' },
     { q: 'Which sentence is the passive (the action)?', options: ['La puerta está abierta.', 'Estoy cansado.', 'La puerta fue abierta por María.', 'La tienda está cerrada.'], a: 2, why: 'Ser + participle is the passive action: fue abierta por María.' }
   ] },
-  { id: 'past-participle-6', title: 'Double participles: freído/frito, imprimido/impreso', body: 'A few verbs have two participles: a regular one and an irregular one. Freír gives freído and frito; imprimir gives imprimido and impreso; proveer gives proveído and provisto; bendecir gives bendecido and bendito. With haber, use the regular form: he freído, he imprimido. As an adjective, use the irregular one: un huevo frito (a fried egg), un libro impreso (a printed book), agua bendita (holy water). The irregular form never follows haber: *he frito is wrong.', examples: [
+  { id: 'past-participle-6', title: 'Double participles: freído/frito, imprimido/impreso', body: 'A few verbs have two participles: a regular one and an irregular one. Freír gives freído and frito; imprimir gives imprimido and impreso; proveer gives proveído and provisto. With haber, both forms are correct: he freído / he frito, he imprimido / he impreso — for freír the irregular form is even the more frequent one today. The regular form is the safe default; the irregular form is the usual adjective form: un huevo frito (a fried egg), un libro impreso (a printed book). Bendecir is different: bendito today works only as an adjective — agua bendita (holy water) — not with haber.', examples: [
     { es: 'He freído las patatas.', en: 'I have fried the potatoes.' },
     { es: 'Quiero un huevo frito.', en: 'I want a fried egg.' },
     { es: 'He imprimido el documento.', en: 'I have printed the document.' },
     { es: 'El libro impreso está en la mesa.', en: 'The printed book is on the table.' }
   ], quiz: [
-    { q: 'Which is correct with haber?', options: ['He frito las patatas.', 'He freído las patatas.', 'He fritado las patatas.', 'He frío las patatas.'], a: 1, why: 'With haber, use the regular participle: he freído. Frito works only as an adjective.' },
+    { q: 'Which is the REGULAR participle of “freír”?', options: ['frito', 'freído', 'fritado', 'frío'], a: 1, why: 'Freír has two participles: the regular freído (the safe default with haber) and the irregular frito — both are correct with haber (he freído / he frito).' },
     { q: '“Un huevo frito” uses frito because…', options: ['it follows haber', 'it works as an adjective', 'it is the present tense', 'it is the gerund'], a: 1, why: 'As an adjective, the participle takes the irregular form: un huevo frito.' },
     { q: 'Which pair is a double participle?', options: ['hablado / hablada', 'imprimido / impreso', 'comido / comida', 'vivido / vivida'], a: 1, why: 'Imprimir has two participles: imprimido (with haber) and impreso (as an adjective).' }
   ] }
