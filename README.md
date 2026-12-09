@@ -74,7 +74,7 @@ No build step, no dependencies. Static files only.
   packs, and the SM-2/streak/shadowing/gap-log data.
 - `app/data/freq-rank.json` — top 1,000 most frequent Spanish words with
   ranks, for the frequency deck (v6).
-- `app/data/grammar-lessons-1/2/3.js` — 368 real grammar lessons (304 after
+- `app/data/grammar-lessons-1/2/3.js` — 376 real grammar lessons (304 after
   the Dec 7 round 2 gap-fill + 8 added in content round 7, Dec 8, 2026
   + 8 added in content round 8, Dec 8, 2026
   + 8 added in content round 9, Dec 8, 2026
@@ -82,7 +82,8 @@ No build step, no dependencies. Static files only.
   + 8 added in content round 11, Dec 8, 2026
   + 8 added in content round 12, Dec 8, 2026
   + 8 added in content round 13, Dec 8, 2026
-  + 8 added in content round 14, Dec 8, 2026;
+  + 8 added in content round 14, Dec 8, 2026
+  + 8 added in content round 15, Dec 8, 2026;
   every topic exactly matches its declared `lessons:` count; zero topics
   short, zero topics intro-only), each with an
   explanation, examples, and a 3-question quiz.
@@ -471,7 +472,7 @@ no two specialists touched the same files at once.
   preterite, imperfect, future, conditional, imperfect subjunctive). -eír
   verbs (reír, freír) are genuinely irregular and
   out of scope for the drill's regular rules.
-- Grammar lessons are real (368 lessons, all 67 topics, every topic at
+- Grammar lessons are real (376 lessons, all 67 topics, every topic at
   its declared count) and all 48 Learn levels are open; all 12
   pronunciation Extra Practice items are filled in (tongue-twisters,
   articles, question words, Mexican/Spain regionalisms, rhymes).
