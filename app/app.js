@@ -2061,7 +2061,8 @@
       { n: 'Saber vs. Conocer', lessons: 5, intro: 'Both mean “to know”. Saber is for facts and skills (sé nadar — I know how to swim); conocer is for people and places (conozco Madrid).' },
       { n: 'Verbs Like Gustar', lessons: 5, intro: 'Me gusta, me encanta, me duele: verbs where the thing is the subject and the person is the indirect object. Me gusta el café — literally, “the coffee pleases me”.' },
       { n: 'Tricky Verbs', lessons: 5, intro: 'Llevar vs. traer, pedir vs. preguntar, quedar vs. quedarse, echar — the verbs whose English twin is not what you think.' },
-      { n: 'Time Expressions with Hacer', lessons: 5, intro: 'Hace + time: Hace dos años que vivo aquí (I’ve lived here for two years). Hace sol, hace frío — weather runs on hacer too.' }
+      { n: 'Time Expressions with Hacer', lessons: 5, intro: 'Hace + time: Hace dos años que vivo aquí (I’ve lived here for two years). Hace sol, hace frío — weather runs on hacer too.' },
+      { n: 'Speak Real Spanish', lessons: 8, intro: 'Talk the way people actually talk: ten phrases that build whole stories, the shortcuts that make pronunciation click, and a one-hour daily routine. No jargon — just the pieces that get you speaking fast.' },
     ]},
     { group: 'Advanced', topics: [
       { n: 'Past Perfect', lessons: 5, intro: 'Había + past participle: what had happened before something else. Ya había comido cuando llegaste.' },

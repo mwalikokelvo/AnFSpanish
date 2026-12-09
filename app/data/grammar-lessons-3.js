@@ -2927,3 +2927,86 @@ ANF_GRAMMAR_LESSONS['Panamanian'] = [
     { q: 'Which sentence is about the Canal?', options: ['Muchos barcos cruzan el mar.', 'Muchos barcos cruzan el Canal.', 'Muchos coches cruzan el Canal.', 'Muchos barcos cruzan el río.'], a: 1, why: 'Only “Muchos barcos cruzan el Canal” has both barcos and el Canal; the others change the vehicle or the place.' }
   ] }
 ];
+
+ANF_GRAMMAR_LESSONS['Speak Real Spanish'] = [
+  { id: 'speak-real-1', title: 'Ten phrases that tell a whole story', body: 'You do not need a hundred verbs to start speaking. Ten ready-made phrases carry the past, the present and the future, and they snap together into a real story. The ten are: fui a (I went to), estaba (I was), iba a (I was going to), había (there was), voy a (I am going to), hay (there is), acabo de (I have just), estoy a punto de (I am about to), me gustaría (I would like) and habrá (there will be). Learn them as whole chunks, then tell your own day with them: yesterday, today, tomorrow.', examples: [
+    { es: 'Fui a comprar pan por la mañana.', en: 'I went to buy bread in the morning.' },
+    { es: 'En el mercado había flores de todos los colores.', en: 'In the market there were flowers of all colours.' },
+    { es: 'Voy a llamar a mi madre esta noche.', en: 'I am going to call my mother tonight.' },
+    { es: 'Acabo de terminar el trabajo.', en: 'I have just finished work.' }
+  ], quiz: [
+    { q: 'Which phrase means “I went to”?', options: ['Voy a', 'Fui a', 'Había', 'Hay'], a: 1, why: 'Fui a is the past of ir — “I went to”. Voy a is “I am going to”.' },
+    { q: 'Fill in: “___ de terminar el trabajo.” (I have just finished work.)', options: ['Voy', 'Había', 'Acabo', 'Estoy'], a: 2, why: 'Acabo de + infinitive means “I have just…”.' },
+    { q: '“Mañana me gustaría cocinar paella” means…', options: ['Yesterday I cooked paella.', 'Tomorrow I would like to cook paella.', 'I am cooking paella now.', 'There will be paella.'], a: 1, why: 'Me gustaría is “I would like”; mañana is tomorrow.' }
+  ] },
+  { id: 'speak-real-2', title: 'Three words for past, present and future: estaba, estoy, estaré', body: 'One verb, three endings, and you can place any action in time. Estaba is yesterday, estoy is today, estaré is tomorrow. Add what you were doing — working, learning, travelling — and you are already telling people about your life.', examples: [
+    { es: 'Ayer estaba trabajando.', en: 'Yesterday I was working.' },
+    { es: 'Hoy estoy aprendiendo español.', en: 'Today I am learning Spanish.' },
+    { es: 'Mañana estaré viajando.', en: 'Tomorrow I will be travelling.' },
+    { es: 'Ayer estaba en casa y hoy estoy en la escuela.', en: 'Yesterday I was at home and today I am at school.' }
+  ], quiz: [
+    { q: 'Which word puts an action in the past?', options: ['Estoy', 'Estaré', 'Estaba', 'Estás'], a: 2, why: 'Estaba is the imperfect of estar — yesterday. Estoy is now, estaré is tomorrow.' },
+    { q: '“Mañana estaré viajando” means…', options: ['Yesterday I travelled.', 'Tomorrow I will be travelling.', 'Today I am travelling.', 'I travel every day.'], a: 1, why: 'Estaré is the future of estar; mañana is tomorrow.' },
+    { q: 'Fill in: “Hoy ___ aprendiendo español.” (Today I am learning Spanish.)', options: ['estaba', 'estaré', 'estoy', 'estuve'], a: 2, why: 'Hoy (today) needs the present: estoy.' }
+  ] },
+  { id: 'speak-real-3', title: 'Say -ing without learning a new tense', body: 'English -ing has a Spanish twin you can build in seconds: drop the verb ending and add -ando for -ar verbs, -iendo for -er and -ir verbs. Caminar becomes caminando, comer becomes comiendo, abrir becomes abriendo. Put estoy in front and you are describing what is happening right now. The full progressive — including stem-changing gerunds like durmiendo and pidiendo — lives in the Present Progressive topic; this is the 60-second version.', examples: [
+    { es: 'Estoy caminando por el parque.', en: 'I am walking in the park.' },
+    { es: 'Estamos comiendo en casa.', en: 'We are eating at home.' },
+    { es: 'Estoy abriendo la puerta.', en: 'I am opening the door.' },
+    { es: 'Estoy escribiendo una carta.', en: 'I am writing a letter.' }
+  ], quiz: [
+    { q: 'How do you make the -ing form of “caminar”?', options: ['caminado', 'caminando', 'camino', 'caminaré'], a: 1, why: '-ar verbs take -ando: caminando. -ado is the past participle.' },
+    { q: '“Estamos comiendo” means…', options: ['We ate.', 'We are eating.', 'We will eat.', 'We eat every day.'], a: 1, why: 'Estamos + comiendo is the present progressive: we are eating right now.' },
+    { q: 'Which ending makes the -ing form of an -ir verb like “abrir”?', options: ['-ando', '-iendo', '-ado', '-ito'], a: 1, why: '-er and -ir verbs take -iendo: abriendo. -ar verbs take -ando.' }
+  ] },
+  { id: 'speak-real-4', title: 'Seven reading rules: sound out any Spanish word', body: 'Spanish is spelled almost exactly as it sounds, and seven shortcuts unlock it. The letter H is silent. J sounds like the English H. LL sounds like Y. Ñ sounds like NY. G before E or I sounds like H, but before A, O or U it is hard. And V sounds like B, especially at the start of a word. Read hermano, jamón, pollo, niño, gente, gato and vamos with these rules and they come out right. One exception: in Argentina and Uruguay, LL sounds more like SH — the Argentine topic covers that.', examples: [
+    { es: 'La hache es silenciosa: hermano, hola.', en: 'H is silent: hermano (brother), hola (hello).' },
+    { es: 'La jota suena como la hache inglesa: jamón, jugar.', en: 'J sounds like the English H: jamón (ham), jugar (to play).' },
+    { es: 'La elle suena como la ye: pollo, calle.', en: 'LL sounds like Y: pollo (chicken), calle (street).' },
+    { es: 'La uve suena como la be: vamos, vino.', en: 'V sounds like B: vamos (we go), vino (wine).' }
+  ], quiz: [
+    { q: 'How do you pronounce the H in “hermano”?', options: ['Like the English H', 'It is silent', 'Like the Spanish J', 'Like the letter K'], a: 1, why: 'H is silent in Spanish: hermano sounds like “ermano”.' },
+    { q: '“Pollo” sounds like…', options: ['“pol-lo”', '“po-yo”', '“po-sho”', '“po-llo” with a hard L'], a: 1, why: 'LL sounds like Y in most of the Spanish-speaking world: pollo is “po-yo”. (Argentina and Uruguay say it more like “po-sho”.)' },
+    { q: 'How does G sound before E or I, as in “gente”?', options: ['Hard, like in “gato”', 'Like the English H', 'Silent', 'Like the letter Y'], a: 1, why: 'G before E or I sounds like H: gente is “hente”. Before A, O or U it is hard: gato.' }
+  ] },
+  { id: 'speak-real-5', title: 'Stop sounding like a beginner', body: 'Textbook Spanish is polite and correct — and it marks you as a learner the moment you open your mouth. Natives ask for a repeat with a short “¿Cómo?” or “¿Qué dijiste?”, not with a full sentence. Say “Perdón, no te oí” when you did not hear, and answer “¿Qué?” with a rising voice when you are surprised. Short and direct is not rude in Spanish — it is natural.', examples: [
+    { es: '¿Cómo?', en: 'Sorry? / What? (Short and natural.)' },
+    { es: '¿Qué dijiste?', en: 'What did you say?' },
+    { es: 'Perdón, no te oí.', en: 'Sorry, I did not hear you.' },
+    { es: '¿Qué? No entiendo.', en: 'What? I do not understand.' }
+  ], quiz: [
+    { q: 'A friend says something and you did not hear it. What sounds most natural?', options: ['¿Puedes repetir, por favor?', '¿Cómo?', '¿Puede usted repetirlo, por favor?', 'Disculpe, ¿podría repetir?'], a: 1, why: 'With friends, a short “¿Cómo?” is what natives say. The long polite versions mark you as a learner.' },
+    { q: '“Perdón, no te oí” means…', options: ['Sorry, I did not hear you.', 'Sorry, I did not see you.', 'Sorry, I do not understand.', 'Sorry, I am late.'], a: 0, why: 'No te oí is “I did not hear you” — oír is to hear.' },
+    { q: 'Why do short replies sound more natural in Spanish?', options: ['They are always more polite.', 'Natives use short, direct replies with people they know.', 'Long sentences are wrong.', 'Spanish has no polite forms.'], a: 1, why: 'Short and direct is normal between people who know each other — it is natural, not rude.' }
+  ] },
+  { id: 'speak-real-6', title: 'The one-hour day: four 15-minute blocks', body: 'You do not need five hours a day. One hour, split into four 15-minute blocks, covers reading, writing, listening and speaking. First, write a short diary in Spanish about your day — without Google Translate. Then correct your own mistakes with Google Translate. Then read the diary out loud — that is your speaking practice. Finally, watch Spanish TV with Spanish subtitles only, and look up the words you do not know.', examples: [
+    { es: 'Hoy escribo mi diario en español.', en: 'Today I write my diary in Spanish.' },
+    { es: 'Corrijo mis errores con el traductor.', en: 'I correct my mistakes with the translator.' },
+    { es: 'Leo mi diario en voz alta.', en: 'I read my diary out loud.' },
+    { es: 'Veo la tele en español con subtítulos en español.', en: 'I watch TV in Spanish with Spanish subtitles.' }
+  ], quiz: [
+    { q: 'What is the first 15-minute block?', options: ['Watching TV', 'Writing a diary in Spanish', 'Reading out loud', 'Correcting mistakes'], a: 1, why: 'First you write — without Google Translate. Correcting comes second.' },
+    { q: 'What do you do in the third block?', options: ['Watch TV', 'Write the diary', 'Read the diary out loud', 'Look up words'], a: 2, why: 'Reading your diary out loud is the speaking practice.' },
+    { q: 'When you watch TV, which subtitles should you use?', options: ['English subtitles', 'Spanish subtitles', 'No subtitles', 'Subtitles in your own language'], a: 1, why: 'Spanish subtitles only — you hear Spanish and read Spanish at the same time.' }
+  ] },
+  { id: 'speak-real-7', title: 'Learn words from your own life', body: 'Do not memorise word lists you will never use. After any conversation in English, translate the whole conversation into Spanish — without help. The words you cannot say are exactly the words you need: look up only those. Then take each verb and say it for every person — yo, tú, él, nosotros, vosotros, ellos. And learn nouns in groups that belong together, like the beach: la arena, el mar, el sol, la ola, la toalla.', examples: [
+    { es: 'Ayer hablé con mi amigo en inglés.', en: 'Yesterday I talked with my friend in English.' },
+    { es: 'Ahora traduzco la conversación al español.', en: 'Now I translate the conversation into Spanish.' },
+    { es: 'Yo corro, tú corres, él corre, nosotros corremos, vosotros corréis, ellos corren.', en: 'I run, you run, he runs, we run, you all run, they run. (One verb, every person.)' },
+    { es: 'La arena, el mar, el sol, la ola, la toalla.', en: 'The sand, the sea, the sun, the wave, the towel. (Nouns that belong together.)' }
+  ], quiz: [
+    { q: 'After a conversation in English, what should you do first?', options: ['Look up every word in the dictionary', 'Translate the whole conversation into Spanish without help', 'Write down only the easy words', 'Forget the conversation'], a: 1, why: 'Translate it yourself first — the words you cannot say are exactly the ones you need to learn.' },
+    { q: 'What do you do with a verb you have just learned?', options: ['Learn only the yo form', 'Say it for every person: yo, tú, él, nosotros, vosotros, ellos', 'Never use it', 'Only write it down'], a: 1, why: 'Conjugate the verb across all pronouns — that is how it becomes automatic.' },
+    { q: 'Why learn nouns in groups like “la arena, el mar, el sol”?', options: ['They all start with the same letter.', 'Words that belong together are easier to remember.', 'They are all masculine.', 'Groups are shorter than lists.'], a: 1, why: 'Nouns that belong together stick together in memory — a beach set is easier than random words.' }
+  ] },
+  { id: 'speak-real-8', title: 'The 60-second gender test', body: 'You do not need the full rule every time. The fast test: if a word ends in -a, guess feminine (la casa, la mesa, la cerveza); if it ends in anything else, guess masculine (el perro, el árbol, el pastel). You will be right most of the time. Then learn the famous exceptions by heart: el problema, el tema, el clima and el idioma end in -a but are masculine; el día ends in -a and is masculine; la mano ends in -o but is feminine; and el agua is feminine, but takes el in the singular. The full rule lives in the Gender: Nouns and Pronouns topic — this is the shortcut.', examples: [
+    { es: 'La casa es grande y el perro es pequeño.', en: 'The house is big and the dog is small.' },
+    { es: 'El problema es difícil.', en: 'The problem is difficult.' },
+    { es: 'El día es largo y la mano es pequeña.', en: 'The day is long and the hand is small.' },
+    { es: 'El agua está fría.', en: 'The water is cold. (Agua is feminine — el agua fría.)' }
+  ], quiz: [
+    { q: 'A new word ends in -a. What is your fast guess?', options: ['Masculine', 'Feminine', 'Plural', 'It has no gender'], a: 1, why: 'Words ending in -a are usually feminine: la casa, la mesa.' },
+    { q: 'Which of these ends in -a but is masculine?', options: ['La casa', 'El problema', 'La mesa', 'La cerveza'], a: 1, why: 'El problema — -ma words like problema, tema, clima and idioma are masculine.' },
+    { q: '“El agua está fría” — why “fría” and not “frío”?', options: ['Because agua is feminine, so the adjective is feminine too.', 'Because agua is plural.', 'Because el is masculine.', 'Because está needs a feminine adjective.'], a: 0, why: 'Agua is feminine — it only takes el in the singular. The adjective agrees with the noun: el agua fría.' }
+  ] }
+];
