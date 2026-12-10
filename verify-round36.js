@@ -32,5 +32,5 @@ check(l6 && l6.examples.length >= 4 && l6.quiz.length === 5, 'lesson shape');
 check(l6 && /guion/.test(l6.body) && /truhan/.test(l6.body) && /hui/.test(l6.body) && /solo/.test(l6.body), 'lesson covers guion, truhan, hui, solo');
 (l6 ? l6.quiz : []).forEach(q => check(q.options.length === 4 && q.a >= 0 && q.a < 4 && q.why, 'lesson quiz: ' + q.q));
 check(/Dudas de Uso: Usage Doubts', lessons: 7/.test(rd('app/app.js')), 'app.js declares 6 lessons');
-check(rd('app/sw.js').includes('anf-spanish-v42'), 'cache v42');
+check(rd('app/sw.js').includes('anf-spanish-v43'), 'cache v43');
 console.log(n + ' checks, ' + fail + ' failed'); process.exit(fail ? 1 : 0);

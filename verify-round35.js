@@ -24,5 +24,5 @@ check(L && L.length === 7 && l5, 'usage-doubts-5 present, 7 lessons');
 check(l5 && l5.examples.length >= 4 && l5.quiz.length === 3, 'lesson shape');
 (l5 ? l5.quiz : []).forEach(q => check(q.options.length === 4 && q.a >= 0 && q.a < 4 && q.why, 'lesson quiz: ' + q.q));
 check(/Dudas de Uso: Usage Doubts', lessons: 7/.test(rd('app/app.js')), 'app.js declares 6 lessons');
-check(rd('app/sw.js').includes('anf-spanish-v42'), 'cache v42');
+check(rd('app/sw.js').includes('anf-spanish-v43'), 'cache v43');
 console.log(n + ' checks, ' + fail + ' failed'); process.exit(fail ? 1 : 0);

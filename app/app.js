@@ -1839,7 +1839,11 @@
         var subjStem = (compPrefix + basePres[0]).slice(0, -1);
         subjunctive = ['a', 'as', 'a', 'amos', 'áis', 'an'].map(function (e) { return subjStem + e; });
       }
-      if (COMP_FUT_STEMS[compBase]) { futureBase = compPrefix + COMP_FUT_STEMS[compBase]; condBase = compPrefix + COMP_FUT_STEMS[compBase]; }
+      /* Bendecir / maldecir keep the regular future and conditional
+         (bendeciré, bendeciría — RAE DPD). Gerunds follow the base
+         (conviniendo, prediciendo, bendiciendo), not conveniendo. */
+      if (COMP_FUT_STEMS[compBase] && v !== 'bendecir' && v !== 'maldecir') { futureBase = compPrefix + COMP_FUT_STEMS[compBase]; condBase = compPrefix + COMP_FUT_STEMS[compBase]; }
+      if (ANF_V3.IRREGULAR[compBase].gerund) gerund = compPrefix + ANF_V3.IRREGULAR[compBase].gerund;
     }
     /* Imperfect subjunctive (-ra forms only; the -se forms are not
        shown): built on the 3rd-person plural preterite minus -ron — the
@@ -2640,15 +2644,16 @@
        (atraeré, atraería), so only hacer is overridden here. Content
        round 16 adds the tener/poner/venir/decir compounds, same
        pattern (detendré, compondré, convendré, prediré). */
+    /* Bendecir / maldecir keep the regular future / conditional (bendeciré). */
     var COMP_FUT_STEMS = { hacer: 'har', tener: 'tendr', poner: 'pondr', venir: 'vendr', decir: 'dir' };
     if (tense === 'future') {
       var csF = compoundIrregStem(v);
-      if (COMP_FUT_STEMS[csF]) return v.slice(0, -csF.length) + COMP_FUT_STEMS[csF] + ['é', 'ás', 'á', 'emos', 'éis', 'án'][idx];
+      if (COMP_FUT_STEMS[csF] && v !== 'bendecir' && v !== 'maldecir') return v.slice(0, -csF.length) + COMP_FUT_STEMS[csF] + ['é', 'ás', 'á', 'emos', 'éis', 'án'][idx];
       return v + ['é', 'ás', 'á', 'emos', 'éis', 'án'][idx];
     }
     if (tense === 'conditional') {
       var csC = compoundIrregStem(v);
-      if (COMP_FUT_STEMS[csC]) return v.slice(0, -csC.length) + COMP_FUT_STEMS[csC] + ['ía', 'ías', 'ía', 'íamos', 'íais', 'ían'][idx];
+      if (COMP_FUT_STEMS[csC] && v !== 'bendecir' && v !== 'maldecir') return v.slice(0, -csC.length) + COMP_FUT_STEMS[csC] + ['ía', 'ías', 'ía', 'íamos', 'íais', 'ían'][idx];
       return v + ['ía', 'ías', 'ía', 'íamos', 'íais', 'ían'][idx];
     }
     if (tense === 'subjunctive') {

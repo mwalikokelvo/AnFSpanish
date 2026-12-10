@@ -101,7 +101,7 @@ const COMP = {
     conditional: ['convendría', 'convendrías', 'convendría', 'convendríamos', 'convendríais', 'convendrían'],
     subjunctive: ['convenga', 'convengas', 'convenga', 'convengamos', 'convengáis', 'convengan'],
     imperative: ['—', 'convén', 'convenga', 'convengamos', 'convenid', 'convengan'],
-    gerund: 'conveniendo', participle: 'convenido',
+    gerund: 'conviniendo', participle: 'convenido',
   },
   predecir: {
     present: ['predigo', 'predices', 'predice', 'predecimos', 'predecís', 'predicen'],
@@ -109,21 +109,22 @@ const COMP = {
     subjunctive: ['prediga', 'predigas', 'prediga', 'predigamos', 'predigáis', 'predigan'],
     imperative: ['—', 'predice', 'prediga', 'predigamos', 'predecid', 'predigan'],
     preterite: ['predije', 'predijiste', 'predijo', 'predijimos', 'predijisteis', 'predijeron'],
-    gerund: 'predeciendo', participle: 'predicho',
+    gerund: 'prediciendo', participle: 'predicho',
   },
   contradecir: {
     present: ['contradigo', 'contradices', 'contradice', 'contradecimos', 'contradecís', 'contradicen'],
     subjunctive: ['contradiga', 'contradigas', 'contradiga', 'contradigamos', 'contradigáis', 'contradigan'],
-    gerund: 'contradeciendo', participle: 'contradicho',
+    gerund: 'contradiciendo', participle: 'contradicho',
   },
   bendecir: {
     present: ['bendigo', 'bendices', 'bendice', 'bendecimos', 'bendecís', 'bendicen'],
-    future: ['bendiré', 'bendirás', 'bendirá', 'bendiremos', 'bendiréis', 'bendirán'],
+    future: ['bendeciré', 'bendecirás', 'bendecirá', 'bendeciremos', 'bendeciréis', 'bendecirán'],
+    conditional: ['bendeciría', 'bendecirías', 'bendeciría', 'bendeciríamos', 'bendeciríais', 'bendecirían'],
     subjunctive: ['bendiga', 'bendigas', 'bendiga', 'bendigamos', 'bendigáis', 'bendigan'],
     imperative: ['—', 'bendice', 'bendiga', 'bendigamos', 'bendecid', 'bendigan'],
-    gerund: 'bendeciendo', participle: 'bendecido',
+    gerund: 'bendiciendo', participle: 'bendecido',
   },
-  maldecir: { participle: 'maldecido', present: ['maldigo', 'maldices', 'maldice', 'maldecimos', 'maldecís', 'maldicen'] },
+  maldecir: { participle: 'maldecido', future: ['maldeciré', 'maldecirás', 'maldecirá', 'maldeciremos', 'maldeciréis', 'maldecirán'], gerund: 'maldiciendo', present: ['maldigo', 'maldices', 'maldice', 'maldecimos', 'maldecís', 'maldicen'] },
 };
 for (const v of Object.keys(COMP)) {
   const want = COMP[v];
