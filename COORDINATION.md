@@ -25,6 +25,16 @@ Repo: ad-free Spanish learning web app, live at anf-spanish.vercel.app. The web
 build is static — no local AI in it. Ad-free, no premium upsell (Kelvin's current
 rule, which he can revisit). Dictionary examples must never recycle story sentences.
 
+## Proposed
+
+- "Dudas de uso" mini-lessons: short cards on the usage doubts native speakers
+  themselves get wrong or argue about (e.g. "a por", leísmo, "deber" vs "deber de",
+  "haber" plural), each explained in our own words from RAE and FundéuRAE guidance,
+  with a tiny quiz. Teaches Spanish as it is really spoken and corrected, not only
+  textbook rules. Why: FundéuRAE publishes 250+ such recommendations a year and is
+  about to name its 2026 palabra del año; a code search found no usage-doubt content
+  in the app. (Grok Competitor Watch, Dec 9, 2026.)
+
 ## Queued
 
 - CI workflow file (`.github/workflows/ci.yml`): a draft is saved in Kevo's
