@@ -16,7 +16,7 @@ const storyText = new Set(); ANF_V3.STORIES.forEach(st => st.sentences.forEach(s
 const dictText = fs.existsSync(ROOT + '/app/data/dict-examples.json') ? norm(rd('app/data/dict-examples.json')) : '';
 
 // dictation sets
-check(ANF_DICTATION.length === 6, '6 sets');
+check(ANF_DICTATION.length >= 6, 'at least 6 sets');
 const seen = new Set();
 ANF_DICTATION.forEach(set => {
   check(set.sentences.length >= 10, set.id + ' has >=10 sentences');
@@ -38,19 +38,19 @@ check(p.length === 5 && new Set(p.map(x => x.es)).size === 5, 'round of 5 distin
 
 // Dudas de uso
 const D = ANF_GRAMMAR_LESSONS['Dudas de Uso: Usage Doubts'];
-check(D && D.length === 5, '5 usage-doubt lessons');
+check(D && D.length === 6, '6 usage-doubt lessons');
 (D || []).forEach(l => {
-  check(l.examples.length >= 4 && l.quiz.length === 3, l.id + ' shape');
+  check(l.examples.length >= 4 && l.quiz.length >= 3, l.id + ' shape');
   l.quiz.forEach(q => check(q.options.length === 4 && q.a >= 0 && q.a < 4 && q.why, l.id + ' quiz ok: ' + q.q));
   l.examples.forEach(e => check(!storyText.has(norm(e.es)), l.id + ' example not a story sentence'));
 });
-check(/Dudas de Uso: Usage Doubts', lessons: 5/.test(app), 'topic registered in app.js with lessons: 5');
+check(/Dudas de Uso: Usage Doubts', lessons: 6/.test(app), 'topic registered in app.js with lessons: 6');
 
 // Colombia pack
 const C = ANF_V6.STREET.filter(p => p.id === 'colombia')[0];
 check(C && C.items.length === 10 && C.quiz.length === 5, 'colombia pack 10 items + 5 quiz');
 (C ? C.quiz : []).forEach(q => check(q.o.length === 4 && q.a >= 0 && q.a < 4 && q.w, 'colombia quiz ok'));
-check(ANF_V6.STREET.length === 16, '16 street packs');
+check(ANF_V6.STREET.length === 17, '17 street packs');
 check(rd('app/sw.js').includes('data/dictation-sets.js') && rd('app/index.html').includes('dictation-sets.js'), 'dictation data cached and loaded');
 console.log(fail ? fail + ' FAILED of ' + n : 'ALL PASS (' + n + ' checks)');
 process.exit(fail ? 1 : 0);

@@ -719,6 +719,29 @@ var ANF_V6 = {
         { q: "«Estar de baja» in Spain means…", o: ["to be on sick leave", "to be fired", "to be on holiday", "to be late"], a: 0, w: "Estar de baja is to be off work because of illness." },
         { q: "The extra December payment called «aguinaldo» is typical of…", o: ["Mexico and Argentina", "Spain only", "Nowhere", "Only Mexico City"], a: 0, w: "Aguinaldo is the year-end bonus in Mexico and Argentina; Spain says paga extra." }
       ]
+    },
+    {
+      id: "health", title: "At the doctor and the pharmacy — Spain, Mexico, Argentina",
+      intro: "Words you need when you feel unwell. The medical vocabulary is shared; the names for appointments, emergency rooms and colds change from country to country.",
+      items: [
+        { es: "la farmacia de guardia / de 24 horas / de turno", en: "the late-night pharmacy", note: "Spain: «farmacia de guardia». Mexico: «farmacia de 24 horas» (several chains stay open all night). Argentina: «farmacia de turno», the one on duty that night." },
+        { es: "la receta", en: "the prescription", note: "Used in all three countries. «¿Se vende sin receta?» (Is it sold without a prescription?) is a question you will use at any counter." },
+        { es: "la cita / el turno", en: "the appointment", note: "Spain and Mexico: «pedir cita». Argentina: «sacar un turno». «Cita» in Argentina sounds more like a date." },
+        { es: "urgencias / la guardia", en: "the emergency room", note: "Spain and Mexico: «urgencias» («ir a urgencias»). Argentina: «la guardia» (a hospital or clinic emergency room)." },
+        { es: "me duele la cabeza / tengo dolor de cabeza", en: "I have a headache", note: "«Me duele...» works in all three countries with any body part: «me duele la garganta», «me duele el estómago»." },
+        { es: "el resfriado / la gripa / el resfrío", en: "the cold", note: "Spain: «un resfriado» or «un catarro». Mexico: «la gripa» is the everyday word. Argentina: «un resfrío». Everyone understands «resfriado»." },
+        { es: "estoy constipado / estoy resfriado", en: "I have a cold (Spain) — careful", note: "In Spain «estar constipado» means to have a cold. In Mexico and Argentina «constipado» is usually linked to constipation, so say «estoy resfriado» or «tengo gripa / un resfrío» there." },
+        { es: "la pastilla / el comprimido / la tableta", en: "the pill, the tablet", note: "«Pastilla» is understood in all three. «Comprimido» is the word on the box in Spain and Argentina. In Mexico the box often says «tabletas»." },
+        { es: "¿Cada cuántas horas la tomo?", en: "How often do I take it?", note: "Works in all three countries. The answer you will hear: «cada ocho horas» (every eight hours), «dos veces al día» (twice a day), «con las comidas» (with meals)." },
+        { es: "la Seguridad Social / el IMSS / la obra social", en: "health coverage", note: "Spain: «la Seguridad Social» and the «tarjeta sanitaria». Mexico: «el IMSS» is the social security health service for workers. Argentina: «la obra social» (or «la prepaga» for private cover)." }
+      ],
+      quiz: [
+        { q: "In Argentina, «sacar un turno» means…", o: ["to book an appointment", "to take a taxi", "to leave early", "to pick up a medicine"], a: 0, w: "Turno is the Argentine word for an appointment; Spain and Mexico say cita." },
+        { q: "Where is «la guardia» the usual word for the emergency room?", o: ["Argentina", "Spain", "Mexico", "all three equally"], a: 0, w: "In Argentina it is la guardia; Spain and Mexico say urgencias." },
+        { q: "In Mexico, «tengo gripa» means…", o: ["I have a cold", "I am hungry", "I am tired", "I have a prescription"], a: 0, w: "La gripa is the everyday word for a cold in Mexico." },
+        { q: "Why is «estoy constipado» risky outside Spain?", o: ["It can suggest constipation", "It means «I am cold»", "It is not a word", "It means «I am tired»"], a: 0, w: "In Spain it means to have a cold; elsewhere it is often linked to constipation." },
+        { q: "«La obra social» is health coverage in…", o: ["Argentina", "Spain only", "nowhere", "Mexico only"], a: 0, w: "La obra social is the Argentine term; Spain says Seguridad Social and Mexico often says IMSS." }
+      ]
     }
 
   ]

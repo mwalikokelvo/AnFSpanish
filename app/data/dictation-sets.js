@@ -87,6 +87,21 @@ var ANF_DICTATION = [
     { r: 'all', es: 'Me gusta el color, pero es muy caro.', en: 'I like the colour, but it is very expensive.' },
     { r: 'all', es: 'Me lo llevo, gracias.', en: 'I will take it, thank you.' },
     { r: 'all', es: '¿Puedo cambiarlo si no me sirve?', en: 'Can I exchange it if it does not fit?' }
+  ] },
+  { id: 'minpairs', title: 'Minimal pairs (r/rr, n/ñ, stress)', sentences: [
+    { r: 'all', es: 'Quiero salir, pero el perro está enfermo.', en: 'I want to go out, but the dog is ill.' },
+    { r: 'all', es: 'Corro cada mañana por el parque.', en: 'I run every morning in the park.' },
+    { r: 'all', es: 'El caballo tira de un carro viejo.', en: 'The horse pulls an old cart.' },
+    { r: 'all', es: 'El pan está muy caro hoy.', en: 'The bread is very expensive today.' },
+    { r: 'all', es: 'Mi abuelo tiene canas y pesca con una caña.', en: 'My grandfather has grey hair and fishes with a rod.' },
+    { r: 'all', es: 'Tengo una uña rota.', en: 'I have a broken nail.' },
+    { r: 'all', es: 'Voy a comprar una pala para el jardín.', en: 'I am going to buy a spade for the garden.' },
+    { r: 'all', es: 'Mi papá habló con el médico.', en: 'My dad spoke with the doctor.' },
+    { r: 'all', es: 'Hoy hablo yo; ayer habló ella.', en: 'Today I speak; yesterday she spoke.' },
+    { r: 'all', es: 'Te preparo un té con limón.', en: 'I will make you a lemon tea.' },
+    { r: 'all', es: 'Ella canta bien, y anoche cantó en el teatro.', en: 'She sings well, and last night she sang in the theatre.' },
+    { r: 'es', es: 'Mi tío vive en una casa del pueblo y le gusta la caza.', en: 'My uncle lives in a house in the village and likes hunting.' },
+    { r: 'la', es: 'Mi tío vive en una casa del pueblo y tiene un perro.', en: 'My uncle lives in a house in the village and has a dog.' }
   ] }
 
 ];

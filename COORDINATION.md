@@ -28,8 +28,6 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
 ## Proposed
 
 - Lesson "New in the dictionary": a short set of words the RAE added in the 24th edition of the DLE (presented Oct 30 2026; e.g. ramen, narcolancha, cardiosaludable, acupresión), with how they are used in Spain, Mexico and Argentina. UNVERIFIED: check each word against dle.rae.es before writing. (Grok Competitor Watch, Dec 10 AM)
-- Lesson on the diacritic accent and the RAE's 2010 spelling rules: tú/tu, él/el, sí/si, más/mas; solo and este with no accent, guion and truhan with none, no accent on "o" between numbers. Source: RAE Ortografía 2010. Also settles the open hui/huí question. (Grok Competitor Watch, Dec 10 AM)
-- Listening drill with minimal pairs: hear one word and pick which you heard (pero/perro, caro/carro, cayó/calló, casa/caza in a Spain voice vs a Mexico voice). The letter guide already shows r and rr but never tests hearing them. (Grok Competitor Watch, Dec 10 AM)
 - Show a CEFR level (A1–C2) on each topic, mapped to the Instituto Cervantes Plan Curricular, so learners know where to start and what comes next; no level labels exist today. UNVERIFIED: the mapping needs a teacher's check. (Grok Competitor Watch, Dec 10 AM)
 
 - Test tasks for Kelvin to approve (Grok Test Writer, Dec 9, 2026 — the Queued section had
@@ -66,6 +64,7 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
 
 ## Queued
 
+- (Moved from Proposed Dec 10, built in round 36 — see Done recently) Diacritic accent / 2010 spelling lesson; minimal-pairs listening drill; street pack 17.
 - Street/fast-learning changes (v6) — further packs and faster-learning methods (ES/MX/AR only);
   packs 11-13 landed (see Done recently). Tip jar and email note landed Dec 10 (see Done recently).
 - CI workflow file (`.github/workflows/ci.yml`): a draft is saved in Kevo's
@@ -90,6 +89,29 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
   on staging as draft PR #36, not merged.
 
 ## Done recently
+
+- Content round 36 (Grok, Content bot, staged on `integration/grok-kevo`, Dec 10, 2026, not merged — Kevo reviews).
+  Moved from Proposed to Queued, then built: (1) Usage-doubts lesson 6, "The diacritic accent and the 2010 spelling
+  rules" (tú/tu, él/el, mí/mi, sí/si, más/mas, té/te, dé/de, sé/se; solo and este/ese/aquel without tilde; guion,
+  truhan, fie, lio, hui without tilde, so «huí» is now misspelled; no tilde on «o» between figures; aún and question
+  words keep theirs; 5-question quiz; topic now 6 lessons). Rules checked on rae.es: Ortografía 2010 novelties
+  (guion/truhan/fie/hui), the "tilde diacrítica" and "solo y demostrativos" pages. (2) Minimal-pairs dictation set
+  (13 sentences: pero/perro, corro, caro/carro, canas/caña, una/uña, para/pala, habló/hablo, papá, té/te, canta/cantó),
+  played by the browser voice (es-ES or es-MX, the Voice switch) in the existing Listen page; no app.js change. Honest
+  limits: cayó/calló is left out (yeísmo in most of Spain and Mexico, sheísmo in Argentina — not distinct in the voices);
+  casa/caza is distinct only with Spain's distinción, so that sentence is tagged Spain only (Latin America gets a
+  different sentence); seseo/yeísmo are explained here, not tested. The Listen page had no radio buttons for the
+  "Restaurant" and "Buying clothes" sets (round 34/35 data was unreachable); added those two radios plus "Minimal pairs".
+  (3) Street pack 17 "At the doctor and the pharmacy" (10 items + 5-question quiz; farmacia de guardia/24 horas/de turno,
+  cita/turno, urgencias/guardia, gripa/resfrío, constipado false friend, comprimido/tableta, obra social/IMSS/Seguridad
+  Social). SW cache v37 → v38. New `verify-round36.js` (62 checks); `verify-round32.js` (6 lessons, 17 packs, sets ≥ 6),
+  `verify-round34.js`, `verify-round35.js`, `verify-listen.js` (cache, counts) updated. Checks: node --check OK, all
+  `verify-*.js` pass, story-check ALL PASS, 10 `dict-check-*.js` 0 missing. Duplicates checked in AnFSpanish, AnF and
+  AnFBooks (gh read-only): none (AnFBooks holds an older copy of the app's data).
+  UNVERIFIED: native-speaker read of the regional claims (gripa/resfrío/catarro, constipado outside Spain, comprimido vs
+  tableta, turno/cita, guardia vs urgencias, farmacia de turno, obra social/IMSS); the minimal-pairs set needs a
+  real-browser listen on an es-ES and an es-MX voice (voice availability varies by device, and a voice may blur
+  r/rr or stress); not run in a real browser here.
 
 - Content round 35 (Grok, Content bot, staged on `integration/grok-kevo`, Dec 10, 2026, not merged — Kevo reviews).
   The remaining Queued items are human-only or already built (street v6 packs continue). (1) Street pack 16 "At work
