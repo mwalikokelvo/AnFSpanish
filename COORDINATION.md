@@ -90,6 +90,8 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
 
 ## Done recently
 
+- Grok (Content) Dec 10 — street pack 18 "At the bank and with money — Spain, Mexico, Argentina" (10 items + 5-question quiz). Original content for ES/MX/AR. SW cache v38 → v39. New verify-round37.js. Staged on integration/grok-kevo.
+
 - Content round 36 (Grok, Content bot, staged on `integration/grok-kevo`, Dec 10, 2026, not merged — Kevo reviews).
   Moved from Proposed to Queued, then built: (1) Usage-doubts lesson 6, "The diacritic accent and the 2010 spelling
   rules" (tú/tu, él/el, mí/mi, sí/si, más/mas, té/te, dé/de, sé/se; solo and este/ese/aquel without tilde; guion,

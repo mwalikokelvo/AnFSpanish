@@ -742,7 +742,30 @@ var ANF_V6 = {
         { q: "Why is «estoy constipado» risky outside Spain?", o: ["It can suggest constipation", "It means «I am cold»", "It is not a word", "It means «I am tired»"], a: 0, w: "In Spain it means to have a cold; elsewhere it is often linked to constipation." },
         { q: "«La obra social» is health coverage in…", o: ["Argentina", "Spain only", "nowhere", "Mexico only"], a: 0, w: "La obra social is the Argentine term; Spain says Seguridad Social and Mexico often says IMSS." }
       ]
-    }
+    },
 
+    {
+      id: "bank", title: "At the bank and with money — Spain, Mexico, Argentina",
+      intro: "Everyday banking words. The formal terms travel, but how people talk about cash machines, accounts and paying is where the countries differ.",
+      items: [
+        { es: "el cajero automático / el cajero", en: "ATM, cash machine", note: "Understood everywhere. Spain and Argentina usually say «cajero automático»; Mexico often shortens to «el cajero»." },
+        { es: "sacar dinero / retirar efectivo", en: "to withdraw cash", note: "«Sacar dinero del cajero» works in all three. Mexico also uses «retirar efectivo»." },
+        { es: "la cuenta corriente / la cuenta de cheques", en: "current account / checking account", note: "Spain: «cuenta corriente». Mexico: «cuenta de cheques». Argentina uses both «cuenta corriente» and «cuenta bancaria»." },
+        { es: "la tarjeta de débito / la tarjeta de crédito", en: "debit card / credit card", note: "The same words in all three countries. «Pagar con tarjeta» is universal." },
+        { es: "el PIN / la clave", en: "PIN number", note: "Spain often says «el PIN». Mexico and Argentina commonly say «la clave» or «el NIP» in Mexico." },
+        { es: "hacer una transferencia / enviar dinero", en: "to make a transfer", note: "«Hacer una transferencia» is clear everywhere. For smaller amounts people say «te envío el dinero»." },
+        { es: "el cambio / la cotización", en: "exchange rate", note: "Spain and Mexico: «el cambio». Argentina often uses «la cotización del dólar»." },
+        { es: "pagar en efectivo / pagar con tarjeta", en: "pay in cash / pay by card", note: "Both phrases work in Spain, Mexico and Argentina." },
+        { es: "la comisión / el cargo", en: "fee, charge", note: "«Cobran una comisión» is understood. Mexico sometimes says «el cargo por servicio»." },
+        { es: "¿Me puede dar el saldo?", en: "Can you give me the balance?", note: "A polite way to ask at the counter or on the phone in all three countries." }
+      ],
+      quiz: [
+        { q: "In Mexico, the everyday short word for an ATM is…", o: ["el cajero", "el banco", "la sucursal", "el pin"], a: 0, w: "Mexico often shortens cajero automático to el cajero." },
+        { q: "What does Spain usually call a checking account?", o: ["cuenta corriente", "cuenta de cheques", "cuenta de ahorros only", "cuenta dólar"], a: 0, w: "Spain uses cuenta corriente; Mexico prefers cuenta de cheques." },
+        { q: "«La clave» for a bank card is common in…", o: ["Mexico and Argentina", "only Spain", "nowhere", "only formal writing"], a: 0, w: "Mexico and Argentina commonly say la clave or el NIP for the PIN." },
+        { q: "«Hacer una transferencia» means…", o: ["to transfer money", "to withdraw cash", "to open an account", "to pay a fee"], a: 0, w: "It means to make a bank transfer." },
+        { q: "In Argentina people often talk about «la cotización» for…", o: ["the exchange rate", "the ATM fee", "the account number", "the PIN"], a: 0, w: "La cotización del dólar is the everyday way to talk about the exchange rate in Argentina." }
+      ]
+    }
   ]
 };
