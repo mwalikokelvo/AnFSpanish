@@ -347,6 +347,23 @@ menu):
 - Verified by `verify-listen.js` (57 checks, incl. ñ cases and seeded
   round draws) and a headless-Chromium run of the Listen view.
 
+## Features added in v8 (Dec 9, 2026) — vocabulary card backup (PR #34)
+
+- **Review → Vocabulary card backup** downloads your saved review cards and
+  their schedules as a versioned local JSON file, and restores it into an
+  empty vocabulary store (for example on another device) without restarting
+  the review schedule. No account, nothing leaves the device.
+- The whole file is checked before anything is written (malformed,
+  unsupported, duplicate-ID, partly invalid and oversized files are refused;
+  limit 10 MiB), a store that already has cards is never overwritten, and the
+  deck is committed with one write. Text in a gloss is shown as text.
+- Only vocabulary review cards are backed up. Prompted-recall SM-2, lessons,
+  streaks, dictionary data and third-party formats are not.
+- Verified by `tools/test-vocabulary-backup.py` in headless desktop and
+  390 px mobile Chromium on the served app and the single-file build.
+  UNVERIFIED: physical devices, native mobile file pickers, Safari, Firefox
+  and the deployed site.
+
 ## Merged build (Dec 7, 2026) — v4 + v5 + v6 in one app
 
 The three builds were merged by hand into this directory (the v4 build):
