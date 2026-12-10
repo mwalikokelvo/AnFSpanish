@@ -17,5 +17,5 @@ check(new Set(ANF_V6.STREET.map(p => p.id)).size === ANF_V6.STREET.length, 'uniq
 const D = ANF_DICTATION.filter(s => s.id === 'restaurant')[0];
 check(D && D.sentences.length === 12, 'restaurant set has 12 sentences');
 (D ? D.sentences : []).forEach(s => check(/^(all|es|la)$/.test(s.r) && s.es && s.en, 'sentence ok: ' + s.es));
-check(rd('app/sw.js').includes('anf-spanish-v35'), 'cache v35');
+check(rd('app/sw.js').includes('anf-spanish-v36'), 'cache v36');
 console.log(n + ' checks, ' + fail + ' failed'); process.exit(fail ? 1 : 0);
