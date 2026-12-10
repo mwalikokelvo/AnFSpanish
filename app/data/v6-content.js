@@ -558,6 +558,52 @@ var ANF_V6 = {
         { q: "«¡Qué padre!» in Mexico means…", o: ["What a father!", "How cool!", "How sad!", "How expensive!"], a: 1, w: "Qué padre is Mexico's «how cool!» — padre here has nothing to do with fathers." },
         { q: "Which of these is the safe, soft way to say «No way!» in Mexico?", o: ["No mames", "No manches", "Chingados", "Pinche"], a: 1, w: "No manches is the soft version. No mames is vulgar." }
       ]
+    },
+    {
+      id: "spain", title: "Spain — everyday street Spanish",
+      intro: "The words you hear on every Spanish street, bar and group chat. Spain's everyday talk is quick and friendly: these ten are safe to use with people your own age and with anyone who speaks to you first in an informal way.",
+      items: [
+        { es: "tío / tía", en: "mate, guy / girl (to a friend)", note: "Between friends it works like «mate» or «dude»: «Tío, no me lo creo.» It is also the ordinary word for uncle — the context tells you. Skip it with strangers and older people." },
+        { es: "chaval / chavala", en: "kid, young person", note: "Spain. «Unos chavales juegan al fútbol en la plaza.» Friendly for teenagers and young adults." },
+        { es: "un mogollón (de)", en: "loads (of), a huge amount", note: "«Hoy tengo un mogollón de cosas que hacer.» Colloquial; works with people and things." },
+        { es: "quedar", en: "to arrange to meet", note: "«¿Quedamos a las ocho?» — «Shall we meet at eight?» Do not mix it up with quedarse (to stay)." },
+        { es: "¡Venga!", en: "Come on! / OK, then / right, bye", note: "A very Spanish all-purpose word: urging («¡Venga, que llegamos tarde!»), agreeing, or closing a call («Venga, hasta luego»)." },
+        { es: "¡Qué va!", en: "No way! / Not at all!", note: "Strong, friendly denial: «—¿Te molesta la música? —¡Qué va!»" },
+        { es: "estar hecho polvo", en: "to be exhausted or very down", note: "«Estoy hecho polvo después de la mudanza.» Hecho polvo literally means «turned to dust»; a woman says «hecha polvo»." },
+        { es: "pasar de", en: "not to care about, to skip", note: "«Paso de ir al cine hoy.» Informal. Saying «Paso de ti» to a person sounds rude." },
+        { es: "majo / maja", en: "nice, kind (of a person)", note: "«Tu vecina es muy maja.» A warm, everyday compliment for a person's character." },
+        { es: "ni idea", en: "no idea", note: "«—¿Dónde está Marta? —Ni idea.» Short and neutral; «yo qué sé» is stronger and can sound abrupt." }
+      ],
+      quiz: [
+        { q: "A friend in Spain asks «¿Quedamos a las ocho?» What is she suggesting?", o: ["Shall we meet at eight?", "Shall we stay until eight?", "Are we late for eight?", "Did we finish at eight?"], a: 0, w: "Quedar is to arrange to meet. Quedarse is the verb for staying." },
+        { q: "«—¿Te molesta la música? —¡Qué va!» means…", o: ["Yes, a lot", "Not at all", "Maybe later", "What is it?"], a: 1, w: "¡Qué va! is a friendly «not at all» or «no way»." },
+        { q: "«Estoy hecho polvo» means…", o: ["I am covered in dust", "I am exhausted", "I am very rich", "I am lost"], a: 1, w: "Hecho polvo is the everyday way to say you are wiped out." },
+        { q: "Which word is a friendly way to call a friend in Spain?", o: ["tío", "señor", "usted", "estimado"], a: 0, w: "Tío is the informal «mate / dude» between friends. The others are formal." },
+        { q: "«Paso de ir al cine» means…", o: ["I am going past the cinema", "I would love to go to the cinema", "I do not feel like going to the cinema", "I went to the cinema"], a: 2, w: "Pasar de is informal for «I will skip it, I am not interested»." }
+      ]
+    },
+    {
+      id: "rioplatense", title: "Argentina and Uruguay — the Río de la Plata",
+      intro: "Argentine and Uruguayan Spanish has its own rhythm, its own vos forms and a lot of everyday words you will not find in Spain. These ten are the common ones. The words come from the Academies' dictionaries of Spanish and of Americanisms (DLE, DAMER).",
+      items: [
+        { es: "che", en: "hey, mate (to get attention, or showing surprise)", note: "Argentina and Uruguay. «Che, ¿venís?» The Academy's dictionary lists it for Argentina, Bolivia, Paraguay and Uruguay." },
+        { es: "el laburo / laburar", en: "job / to work", note: "Argentina and Uruguay, from Italian. «Mañana tengo laburo temprano.» Informal; in writing use trabajo." },
+        { es: "el bondi", en: "the bus (city bus)", note: "Argentina, Paraguay and Uruguay. «Perdí el bondi.» In Buenos Aires you will also see and hear colectivo." },
+        { es: "pibe / piba", en: "kid, young guy / girl", note: "Argentina and Uruguay. «Es un pibe muy simpático.» In Spain the same idea is chaval / chavala." },
+        { es: "la guita", en: "money, cash", note: "Everyday informal word for money: «No tengo guita este mes.»" },
+        { es: "la fiaca", en: "laziness, can't-be-bothered feeling", note: "Argentina. «Hoy tengo fiaca.» In Uruguay the same word can also mean hunger." },
+        { es: "morfar", en: "to eat", note: "Argentina and Uruguay, informal. «¿Vamos a morfar algo?» Friendly among friends." },
+        { es: "trucho", en: "fake, forged", note: "Argentina and Uruguay. «Es un billete trucho.» Used for anything counterfeit or not genuine." },
+        { es: "los pochoclos", en: "popcorn", note: "Argentina. «Compramos pochoclos para la película.» Other countries say palomitas, cotufas or crispetas." },
+        { es: "el mate: «gracias»", en: "thanks = I do not want any more", note: "When you share mate, saying «gracias» tells the server you are finished. If you want another round, just hand the mate back and wait." }
+      ],
+      quiz: [
+        { q: "Which word means «job» in Argentina and Uruguay?", o: ["laburo", "pochoclo", "trucho", "fiaca"], a: 0, w: "Laburo is the everyday word for work or a job there; laburar is the verb." },
+        { q: "«Hoy tengo fiaca» means…", o: ["I have a fever", "I feel lazy today", "I am very rich", "I am in a hurry"], a: 1, w: "Fiaca is laziness — that can't-be-bothered feeling." },
+        { q: "Which word is the Argentine word for popcorn?", o: ["palomitas", "pochoclos", "cotufas", "crispetas"], a: 1, w: "Pochoclos is Argentina's. Palomitas is the general word, cotufas is Venezuela, crispetas is Colombia." },
+        { q: "In an Argentine mate circle, you say «gracias» when…", o: ["you want more", "you do not want any more", "you want to leave", "you love it"], a: 1, w: "Saying gracias signals that you are finished with the mate." },
+        { q: "A «billete trucho» is…", o: ["a very old note", "a new note", "a fake note", "a large note"], a: 2, w: "Trucho means fake or forged." }
+      ]
     }
   ]
 };

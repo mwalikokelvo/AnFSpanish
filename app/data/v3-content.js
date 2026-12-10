@@ -9153,6 +9153,308 @@ var ANF_V3 = {
         vuelve: { inf: 'volver', tense: 'present', person: 'ella', note: 'Volver is stem-changing: o changes to ue (vuelve) — Lucía vuelve.' }
       }
     },
+    {
+      id: 'tapeo', title: 'De tapas por Granada', level: 'Beginner', place: 'Tapas bars, Granada',
+      es: 'El sábado por la noche, Lucía y su amigo Pablo salen a tapear por el centro de Granada. En el primer bar, Pablo pide dos cañas. «Con cada bebida viene una tapa gratis», explica Pablo. El camarero trae unas aceitunas y un poco de jamón. Lucía prueba el jamón y sonríe. «Está buenísimo», dice Lucía. En el segundo bar, el camarero sirve una tapa de tortilla caliente. La gente habla alto y se ríe junto a la barra. Los dos amigos comen de pie porque no hay mesas libres. «Ahora pido yo la siguiente ronda», dice Lucía. Lucía paga la cuenta y deja unas monedas encima de la barra. Después caminan despacio hacia el tercer bar.',
+      en: 'On Saturday night, Lucía and her friend Pablo go out for tapas around the centre of Granada. In the first bar, Pablo orders two small beers. “With every drink comes a free tapa,” explains Pablo. The waiter brings some olives and a little ham. Lucía tries the ham and smiles. “It is delicious,” says Lucía. In the second bar, the waiter serves a tapa of warm omelette. People talk loudly and laugh by the bar. The two friends eat standing up because there are no free tables. “Now I will order the next round,” says Lucía. Lucía pays the bill and leaves a few coins on the bar. Afterwards they walk slowly towards the third bar.',
+      sentences: [
+        { es: 'El sábado por la noche, Lucía y su amigo Pablo salen a tapear por el centro de Granada.', en: 'On Saturday night, Lucía and her friend Pablo go out for tapas around the centre of Granada.' },
+        { es: 'Lucía prueba el jamón y sonríe.', en: 'Lucía tries the ham and smiles.' },
+        { es: 'Los dos amigos comen de pie porque no hay mesas libres.', en: 'The two friends eat standing up because there are no free tables.' },
+        { es: 'Después caminan despacio hacia el tercer bar.', en: 'Afterwards they walk slowly towards the third bar.' }
+      ],
+      cloze: [
+        { s: 'El sábado por la noche, Lucía y su amigo Pablo ___ a tapear por el centro de Granada.', a: 'salen', note: 'Salir is irregular: salgo, sales, sale — Lucía y Pablo salen.', tense: 'present' },
+        { s: 'El camarero ___ unas aceitunas y un poco de jamón.', a: 'trae', note: 'Traer is irregular: traigo, traes, trae — el camarero trae.', tense: 'present' },
+        { s: 'En el segundo bar, el camarero ___ una tapa de tortilla caliente.', a: 'sirve', note: 'Servir is stem-changing: e changes to i (sirve) — el camarero sirve.', tense: 'present' },
+        { s: 'Lucía ___ la cuenta y deja unas monedas encima de la barra.', a: 'paga', note: 'Regular -ar verb: paga is the ella form — Lucía paga.', tense: 'present' }
+      ],
+      verbs: {
+        salen: { inf: 'salir', tense: 'present', person: 'ellos', note: 'Salir is irregular: salgo, sales, sale — Lucía y Pablo salen.' },
+        pide: { inf: 'pedir', tense: 'present', person: 'él', note: 'Pedir is stem-changing: e changes to i (pide) — Pablo pide.' },
+        viene: { inf: 'venir', tense: 'present', person: 'ella', note: 'Venir is irregular: vengo, vienes, viene — una tapa viene con cada bebida.' },
+        explica: { inf: 'explicar', tense: 'present', person: 'él', note: 'Regular -ar verb: explica is the él form — Pablo explica.' },
+        trae: { inf: 'traer', tense: 'present', person: 'él', note: 'Traer is irregular: traigo, traes, trae — el camarero trae.' },
+        prueba: { inf: 'probar', tense: 'present', person: 'ella', note: 'Probar is stem-changing: o changes to ue (prueba) — Lucía prueba.' },
+        sonrie: { inf: 'sonreír', tense: 'present', person: 'ella', note: 'Sonreír is stem-changing: e changes to i (sonríe) — Lucía sonríe.' },
+        dice: { inf: 'decir', tense: 'present', person: 'ella', note: 'Decir is irregular: digo, dices, dice — Lucía dice.' },
+        sirve: { inf: 'servir', tense: 'present', person: 'él', note: 'Servir is stem-changing: e changes to i (sirve) — el camarero sirve.' },
+        habla: { inf: 'hablar', tense: 'present', person: 'ella', note: 'Regular -ar verb: habla is the ella form — la gente habla.' },
+        rie: { inf: 'reírse', tense: 'present', person: 'ella', note: 'Reírse is irregular: me río, te ríes, se ríe — la gente se ríe.' },
+        comen: { inf: 'comer', tense: 'present', person: 'ellos', note: 'Regular -er verb: comen is the ellos form — los dos amigos comen.' },
+        hay: { inf: 'haber', tense: 'present', person: 'impersonal', note: 'Hay is the impersonal form of haber — there is, there are; it never changes for plural.' },
+        pido: { inf: 'pedir', tense: 'present', person: 'yo', note: 'Pedir is stem-changing: e changes to i (pido) — yo pido.' },
+        paga: { inf: 'pagar', tense: 'present', person: 'ella', note: 'Regular -ar verb: paga is the ella form — Lucía paga.' },
+        deja: { inf: 'dejar', tense: 'present', person: 'ella', note: 'Regular -ar verb: deja is the ella form — Lucía deja.' },
+        caminan: { inf: 'caminar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: caminan is the ellos form — los amigos caminan.' }
+      }
+    },
+    {
+      id: 'churreria', title: 'Churros con chocolate', level: 'Beginner', place: 'Churrería, Madrid',
+      es: 'El domingo por la mañana, Lucía y su abuelo Tomás van a una churrería del barrio. Delante del local hay una cola larga de vecinos. Dentro, el churrero fríe la masa en aceite caliente y la corta con unas tijeras. «¿Cuántas porciones quieren?», pregunta la dependienta. «Media docena de churros y dos chocolates», responde Tomás. Lucía se sienta en una mesa pequeña junto a la ventana. El chocolate está muy espeso y huele muy bien. Tomás moja un churro en la taza y se lo come despacio. «Vengo aquí cada domingo», cuenta el abuelo. Lucía bebe un poco de chocolate y dice que está riquísimo. Al salir, la dependienta les da una bolsa de papel con más churros. Los dos vuelven a casa por la calle, contentos y con las manos calientes.',
+      en: 'On Sunday morning, Lucía and her grandfather Tomás go to a churro shop in the neighbourhood. In front of the shop there is a long queue of neighbours. Inside, the churro maker fries the dough in hot oil and cuts it with scissors. “How many portions do you want?” asks the shop assistant. “Half a dozen churros and two hot chocolates,” answers Tomás. Lucía sits at a small table next to the window. The chocolate is very thick and smells very good. Tomás dips a churro in the cup and eats it slowly. “I come here every Sunday,” says the grandfather. Lucía drinks a little chocolate and says it is delicious. On leaving, the shop assistant gives them a paper bag with more churros. The two walk home along the street, happy and with warm hands.',
+      sentences: [
+        { es: 'Delante del local hay una cola larga de vecinos.', en: 'In front of the shop there is a long queue of neighbours.' },
+        { es: 'Lucía se sienta en una mesa pequeña junto a la ventana.', en: 'Lucía sits at a small table next to the window.' },
+        { es: 'Lucía bebe un poco de chocolate y dice que está riquísimo.', en: 'Lucía drinks a little chocolate and says it is delicious.' },
+        { es: 'Los dos vuelven a casa por la calle, contentos y con las manos calientes.', en: 'The two walk home along the street, happy and with warm hands.' }
+      ],
+      cloze: [
+        { s: 'Delante del local ___ una cola larga de vecinos.', a: 'hay', note: 'Hay is the impersonal form of haber — there is, there are.', tense: 'present' },
+        { s: 'Dentro, el churrero ___ la masa en aceite caliente y la corta con unas tijeras.', a: 'fríe', note: 'Freír is stem-changing: e changes to í (fríe) — el churrero fríe.', tense: 'present' },
+        { s: 'Lucía se ___ en una mesa pequeña junto a la ventana.', a: 'sienta', note: 'Sentarse is stem-changing: e changes to ie (se sienta) — Lucía se sienta.', tense: 'present' },
+        { s: 'Los dos ___ a casa por la calle, contentos y con las manos calientes.', a: 'vuelven', note: 'Volver is stem-changing: o changes to ue (vuelven) — los dos vuelven.', tense: 'present' }
+      ],
+      verbs: {
+        van: { inf: 'ir', tense: 'present', person: 'ellos', note: 'Ir is irregular: voy, vas, va, vamos, van — Lucía y Tomás van.' },
+        hay: { inf: 'haber', tense: 'present', person: 'impersonal', note: 'Hay is the impersonal form of haber — there is, there are.' },
+        frie: { inf: 'freír', tense: 'present', person: 'él', note: 'Freír is stem-changing: e changes to í (fríe) — el churrero fríe.' },
+        corta: { inf: 'cortar', tense: 'present', person: 'él', note: 'Regular -ar verb: corta is the él form — el churrero corta.' },
+        quieren: { inf: 'querer', tense: 'present', person: 'ellos', note: 'Querer is stem-changing: e changes to ie (quieren) — ¿cuántas porciones quieren?' },
+        pregunta: { inf: 'preguntar', tense: 'present', person: 'ella', note: 'Regular -ar verb: pregunta is the ella form — la dependienta pregunta.' },
+        responde: { inf: 'responder', tense: 'present', person: 'él', note: 'Regular -er verb: responde is the él form — Tomás responde.' },
+        sienta: { inf: 'sentarse', tense: 'present', person: 'ella', note: 'Sentarse is stem-changing: e changes to ie (se sienta) — Lucía se sienta.' },
+        esta: { inf: 'estar', tense: 'present', person: 'él', note: 'Estar is irregular: estoy, estás, está — el chocolate está espeso.' },
+        huele: { inf: 'oler', tense: 'present', person: 'él', note: 'Oler is stem-changing: o changes to hue (huele) — el chocolate huele.' },
+        moja: { inf: 'mojar', tense: 'present', person: 'él', note: 'Regular -ar verb: moja is the él form — Tomás moja.' },
+        come: { inf: 'comer', tense: 'present', person: 'él', note: 'Regular -er verb: come is the él form — Tomás come.' },
+        vengo: { inf: 'venir', tense: 'present', person: 'yo', note: 'Venir is irregular: vengo, vienes, viene — yo vengo.' },
+        cuenta: { inf: 'contar', tense: 'present', person: 'él', note: 'Contar is stem-changing: o changes to ue (cuenta) — el abuelo cuenta.' },
+        bebe: { inf: 'beber', tense: 'present', person: 'ella', note: 'Regular -er verb: bebe is the ella form — Lucía bebe.' },
+        da: { inf: 'dar', tense: 'present', person: 'ella', note: 'Dar is irregular: doy, das, da — la dependienta da.' },
+        vuelven: { inf: 'volver', tense: 'present', person: 'ellos', note: 'Volver is stem-changing: o changes to ue (vuelven) — los dos vuelven.' }
+      }
+    },
+    {
+      id: 'taqueria', title: 'Tacos al pastor', level: 'Beginner', place: 'Taquería, Mexico City',
+      es: 'Es viernes por la noche y Diego tiene mucha hambre. Su amiga Camila lo lleva a una taquería famosa en la Ciudad de México. El taquero corta la carne al pastor y pone un trozo de piña encima. «¿Cuántos tacos van a querer?», pregunta el taquero. «Yo quiero cuatro, con todo», responde Diego. Camila pide dos tacos de suadero y un refresco. En la mesa hay limones, cebolla y varias salsas. Diego prueba la salsa verde y abre mucho los ojos. «¡Qué picante está!», dice Diego, y toma un vaso de agua. Camila se ríe y le pasa una servilleta. Después de comer, los dos pagan en efectivo y le dan las gracias al taquero. Salen de la taquería muy contentos y con la barriga llena.',
+      en: 'It is Friday night and Diego is very hungry. His friend Camila takes him to a famous taco shop in Mexico City. The taquero cuts the al pastor meat and puts a piece of pineapple on top. “How many tacos are you going to want?” asks the taquero. “I want four, with everything,” answers Diego. Camila orders two suadero tacos and a soft drink. On the table there are limes, onion and several salsas. Diego tries the green salsa and opens his eyes wide. “How spicy it is!” says Diego, and takes a glass of water. Camila laughs and hands him a napkin. After eating, the two pay in cash and thank the taquero. They leave the taco shop very happy and with full stomachs.',
+      sentences: [
+        { es: 'Su amiga Camila lo lleva a una taquería famosa en la Ciudad de México.', en: 'His friend Camila takes him to a famous taco shop in Mexico City.' },
+        { es: 'El taquero corta la carne al pastor y pone un trozo de piña encima.', en: 'The taquero cuts the al pastor meat and puts a piece of pineapple on top.' },
+        { es: 'Diego prueba la salsa verde y abre mucho los ojos.', en: 'Diego tries the green salsa and opens his eyes wide.' },
+        { es: 'Salen de la taquería muy contentos y con la barriga llena.', en: 'They leave the taco shop very happy and with full stomachs.' }
+      ],
+      cloze: [
+        { s: 'Es viernes por la noche y Diego ___ mucha hambre.', a: 'tiene', note: 'Tener is irregular: tengo, tienes, tiene — Diego tiene hambre.', tense: 'present' },
+        { s: 'Su amiga Camila lo ___ a una taquería famosa en la Ciudad de México.', a: 'lleva', note: 'Regular -ar verb: lleva is the ella form — Camila lleva.', tense: 'present' },
+        { s: 'Camila ___ dos tacos de suadero y un refresco.', a: 'pide', note: 'Pedir is stem-changing: e changes to i (pide) — Camila pide.', tense: 'present' },
+        { s: 'Después de comer, los dos ___ en efectivo y le dan las gracias al taquero.', a: 'pagan', note: 'Regular -ar verb: pagan is the ellos form — los dos pagan.', tense: 'present' }
+      ],
+      verbs: {
+        es: { inf: 'ser', tense: 'present', person: 'él', note: 'Ser is irregular: soy, eres, es — es viernes.' },
+        tiene: { inf: 'tener', tense: 'present', person: 'él', note: 'Tener is irregular: tengo, tienes, tiene — Diego tiene hambre.' },
+        lleva: { inf: 'llevar', tense: 'present', person: 'ella', note: 'Regular -ar verb: lleva is the ella form — Camila lleva.' },
+        corta: { inf: 'cortar', tense: 'present', person: 'él', note: 'Regular -ar verb: corta is the él form — el taquero corta.' },
+        pone: { inf: 'poner', tense: 'present', person: 'él', note: 'Poner is irregular: pongo, pones, pone — el taquero pone.' },
+        van: { inf: 'ir', tense: 'present', person: 'ustedes', note: 'Ir is irregular: voy, vas, va, vamos, van — ustedes van a querer (near future).' },
+        pregunta: { inf: 'preguntar', tense: 'present', person: 'él', note: 'Regular -ar verb: pregunta is the él form — el taquero pregunta.' },
+        quiero: { inf: 'querer', tense: 'present', person: 'yo', note: 'Querer is stem-changing: e changes to ie (quiero) — yo quiero.' },
+        responde: { inf: 'responder', tense: 'present', person: 'él', note: 'Regular -er verb: responde is the él form — Diego responde.' },
+        pide: { inf: 'pedir', tense: 'present', person: 'ella', note: 'Pedir is stem-changing: e changes to i (pide) — Camila pide.' },
+        hay: { inf: 'haber', tense: 'present', person: 'impersonal', note: 'Hay is the impersonal form of haber — there is, there are.' },
+        prueba: { inf: 'probar', tense: 'present', person: 'él', note: 'Probar is stem-changing: o changes to ue (prueba) — Diego prueba.' },
+        abre: { inf: 'abrir', tense: 'present', person: 'él', note: 'Regular -ir verb: abre is the él form — Diego abre.' },
+        dice: { inf: 'decir', tense: 'present', person: 'él', note: 'Decir is irregular: digo, dices, dice — Diego dice.' },
+        toma: { inf: 'tomar', tense: 'present', person: 'él', note: 'Regular -ar verb: toma is the él form — Diego toma.' },
+        pasa: { inf: 'pasar', tense: 'present', person: 'ella', note: 'Regular -ar verb: pasa is the ella form — Camila pasa.' },
+        pagan: { inf: 'pagar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: pagan is the ellos form — los dos pagan.' },
+        dan: { inf: 'dar', tense: 'present', person: 'ellos', note: 'Dar is irregular: doy, das, da, damos, dan — los dos dan las gracias.' },
+        salen: { inf: 'salir', tense: 'present', person: 'ellos', note: 'Salir is irregular: salgo, sales, sale — los dos salen.' }
+      }
+    },
+    {
+      id: 'tianguis', title: 'El tianguis de los sábados', level: 'Beginner', place: 'Street market, Mexico',
+      es: 'Todos los sábados, doña Rosa monta su puesto en el tianguis de su colonia. Pone una lona azul contra el sol y coloca las frutas en cajas. Vende mangos, aguacates, limones y chiles de muchas clases. «¿A cómo está el kilo de mango?», pregunta un cliente. «A treinta pesos, joven», responde doña Rosa. El cliente pide un kilo y medio. Doña Rosa pesa el mango en una báscula vieja y lo guarda en una bolsa. «Le doy un limoncito de pilón», dice ella. Al lado, un hombre vende tacos de canasta y un niño compra dos. A mediodía hace mucho calor y la gente busca la sombra. Doña Rosa recoge las cajas y cuenta el dinero. Cuando termina, está cansada pero contenta, porque casi todo está vendido.',
+      en: 'Every Saturday, doña Rosa sets up her stall at the open-air market in her neighbourhood. She puts up a blue tarp against the sun and arranges the fruit in crates. She sells mangoes, avocados, limes and chillies of many kinds. “How much is a kilo of mango?” asks a customer. “Thirty pesos, young man,” answers doña Rosa. The customer asks for a kilo and a half. Doña Rosa weighs the mango on an old scale and puts it in a bag. “I will give you a little lime as a bonus,” she says. Next door, a man sells basket tacos and a boy buys two. At noon it is very hot and people look for shade. Doña Rosa collects the crates and counts the money. When she finishes, she is tired but happy, because almost everything is sold.',
+      sentences: [
+        { es: 'Todos los sábados, doña Rosa monta su puesto en el tianguis de su colonia.', en: 'Every Saturday, doña Rosa sets up her stall at the open-air market in her neighbourhood.' },
+        { es: 'Pone una lona azul contra el sol y coloca las frutas en cajas.', en: 'She puts up a blue tarp against the sun and arranges the fruit in crates.' },
+        { es: 'Vende mangos, aguacates, limones y chiles de muchas clases.', en: 'She sells mangoes, avocados, limes and chillies of many kinds.' },
+        { es: 'Doña Rosa recoge las cajas y cuenta el dinero.', en: 'Doña Rosa collects the crates and counts the money.' }
+      ],
+      cloze: [
+        { s: 'Todos los sábados, doña Rosa ___ su puesto en el tianguis de su colonia.', a: 'monta', note: 'Regular -ar verb: monta is the ella form — doña Rosa monta.', tense: 'present' },
+        { s: 'Al lado, un hombre ___ tacos de canasta y un niño compra dos.', a: 'vende', note: 'Regular -er verb: vende is the él form — un hombre vende.', tense: 'present' },
+        { s: 'Doña Rosa ___ el mango en una báscula vieja y lo guarda en una bolsa.', a: 'pesa', note: 'Regular -ar verb: pesa is the ella form — doña Rosa pesa.', tense: 'present' },
+        { s: 'A mediodía hace mucho calor y la gente ___ la sombra.', a: 'busca', note: 'Regular -ar verb: busca is the ella form — la gente busca.', tense: 'present' }
+      ],
+      verbs: {
+        monta: { inf: 'montar', tense: 'present', person: 'ella', note: 'Regular -ar verb: monta is the ella form — doña Rosa monta.' },
+        pone: { inf: 'poner', tense: 'present', person: 'ella', note: 'Poner is irregular: pongo, pones, pone — doña Rosa pone.' },
+        coloca: { inf: 'colocar', tense: 'present', person: 'ella', note: 'Regular -ar verb: coloca is the ella form — doña Rosa coloca.' },
+        vende: { inf: 'vender', tense: 'present', person: 'ella', note: 'Regular -er verb: vende is the ella form — doña Rosa vende.' },
+        esta: { inf: 'estar', tense: 'present', person: 'él', note: 'Estar is irregular: estoy, estás, está — el kilo está a treinta pesos.' },
+        pregunta: { inf: 'preguntar', tense: 'present', person: 'él', note: 'Regular -ar verb: pregunta is the él form — el cliente pregunta.' },
+        responde: { inf: 'responder', tense: 'present', person: 'ella', note: 'Regular -er verb: responde is the ella form — doña Rosa responde.' },
+        pide: { inf: 'pedir', tense: 'present', person: 'él', note: 'Pedir is stem-changing: e changes to i (pide) — el cliente pide.' },
+        pesa: { inf: 'pesar', tense: 'present', person: 'ella', note: 'Regular -ar verb: pesa is the ella form — doña Rosa pesa.' },
+        guarda: { inf: 'guardar', tense: 'present', person: 'ella', note: 'Regular -ar verb: guarda is the ella form — doña Rosa guarda.' },
+        doy: { inf: 'dar', tense: 'present', person: 'yo', note: 'Dar is irregular: doy, das, da — yo doy.' },
+        dice: { inf: 'decir', tense: 'present', person: 'ella', note: 'Decir is irregular: digo, dices, dice — ella dice.' },
+        compra: { inf: 'comprar', tense: 'present', person: 'él', note: 'Regular -ar verb: compra is the él form — un niño compra.' },
+        hace: { inf: 'hacer', tense: 'present', person: 'él', note: 'Hacer is irregular: hago, haces, hace — hace calor (it is hot).' },
+        busca: { inf: 'buscar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: busca is the ellos form — la gente busca.' },
+        recoge: { inf: 'recoger', tense: 'present', person: 'ella', note: 'Regular -er verb: recoge is the ella form — doña Rosa recoge.' },
+        cuenta: { inf: 'contar', tense: 'present', person: 'ella', note: 'Contar is stem-changing: o changes to ue (cuenta) — doña Rosa cuenta.' },
+        termina: { inf: 'terminar', tense: 'present', person: 'ella', note: 'Regular -ar verb: termina is the ella form — doña Rosa termina.' }
+      }
+    },
+    {
+      id: 'estanco', title: 'Un sello en el estanco', level: 'Beginner', place: 'Estanco (tobacconist and post shop), Spain',
+      es: 'Álvaro necesita un sello para enviar una carta a su tía en Valencia. Entra en un estanco que está cerca de su casa. Detrás del mostrador, la estanquera lee el periódico. «Buenos días, ¿cuánto cuesta un sello para España?», pregunta Álvaro. «Depende del peso de la carta», contesta la estanquera. Ella pesa el sobre en una báscula pequeña. «Con este sello, la carta llega a cualquier ciudad de España», dice ella. Álvaro paga con una moneda y guarda el sello en la cartera. Antes de salir, mira los sobres y compra un paquete. En la calle escribe la dirección con letra clara y pega el sello. Cruza la calle y echa la carta en el buzón amarillo. Ahora solo tiene que esperar la respuesta de su tía.',
+      en: 'Álvaro needs a stamp to send a letter to his aunt in Valencia. He goes into an estanco that is near his house. Behind the counter, the shopkeeper reads the newspaper. “Good morning, how much is a stamp for Spain?” asks Álvaro. “It depends on the weight of the letter,” answers the shopkeeper. She weighs the envelope on a small scale. “With this stamp, the letter reaches any city in Spain,” she says. Álvaro pays with a coin and puts the stamp in his wallet. Before leaving, he looks at the envelopes and buys a pack. In the street he writes the address in clear handwriting and sticks on the stamp. He crosses the street and drops the letter in the yellow postbox. Now he only has to wait for his aunt’s reply.',
+      sentences: [
+        { es: 'Álvaro necesita un sello para enviar una carta a su tía en Valencia.', en: 'Álvaro needs a stamp to send a letter to his aunt in Valencia.' },
+        { es: 'Entra en un estanco que está cerca de su casa.', en: 'He goes into an estanco that is near his house.' },
+        { es: 'Ella pesa el sobre en una báscula pequeña.', en: 'She weighs the envelope on a small scale.' },
+        { es: 'Cruza la calle y echa la carta en el buzón amarillo.', en: 'He crosses the street and drops the letter in the yellow postbox.' }
+      ],
+      cloze: [
+        { s: 'Álvaro ___ un sello para enviar una carta a su tía en Valencia.', a: 'necesita', note: 'Regular -ar verb: necesita is the él form — Álvaro necesita.', tense: 'present' },
+        { s: 'Antes de salir, mira los sobres y ___ un paquete.', a: 'compra', note: 'Regular -ar verb: compra is the él form — Álvaro compra.', tense: 'present' },
+        { s: 'Detrás del mostrador, la estanquera ___ el periódico.', a: 'lee', note: 'Leer is regular in the present: leo, lees, lee — la estanquera lee.', tense: 'present' },
+        { s: 'En la calle ___ la dirección con letra clara y pega el sello.', a: 'escribe', note: 'Regular -ir verb: escribe is the él form — Álvaro escribe.', tense: 'present' }
+      ],
+      verbs: {
+        necesita: { inf: 'necesitar', tense: 'present', person: 'él', note: 'Regular -ar verb: necesita is the él form — Álvaro necesita.' },
+        entra: { inf: 'entrar', tense: 'present', person: 'él', note: 'Regular -ar verb: entra is the él form — Álvaro entra.' },
+        esta: { inf: 'estar', tense: 'present', person: 'él', note: 'Estar is irregular: estoy, estás, está — el estanco está cerca.' },
+        lee: { inf: 'leer', tense: 'present', person: 'ella', note: 'Regular -er verb: lee is the ella form — la estanquera lee.' },
+        cuesta: { inf: 'costar', tense: 'present', person: 'él', note: 'Costar is stem-changing: o changes to ue (cuesta) — un sello cuesta.' },
+        pregunta: { inf: 'preguntar', tense: 'present', person: 'él', note: 'Regular -ar verb: pregunta is the él form — Álvaro pregunta.' },
+        depende: { inf: 'depender', tense: 'present', person: 'él', note: 'Regular -er verb: depende is the él form — el precio depende.' },
+        contesta: { inf: 'contestar', tense: 'present', person: 'ella', note: 'Regular -ar verb: contesta is the ella form — la estanquera contesta.' },
+        pesa: { inf: 'pesar', tense: 'present', person: 'ella', note: 'Regular -ar verb: pesa is the ella form — la estanquera pesa.' },
+        llega: { inf: 'llegar', tense: 'present', person: 'ella', note: 'Regular -ar verb: llega is the ella form — la carta llega.' },
+        dice: { inf: 'decir', tense: 'present', person: 'ella', note: 'Decir is irregular: digo, dices, dice — ella dice.' },
+        paga: { inf: 'pagar', tense: 'present', person: 'él', note: 'Regular -ar verb: paga is the él form — Álvaro paga.' },
+        guarda: { inf: 'guardar', tense: 'present', person: 'él', note: 'Regular -ar verb: guarda is the él form — Álvaro guarda.' },
+        mira: { inf: 'mirar', tense: 'present', person: 'él', note: 'Regular -ar verb: mira is the él form — Álvaro mira.' },
+        compra: { inf: 'comprar', tense: 'present', person: 'él', note: 'Regular -ar verb: compra is the él form — Álvaro compra.' },
+        escribe: { inf: 'escribir', tense: 'present', person: 'él', note: 'Regular -ir verb: escribe is the él form — Álvaro escribe.' },
+        pega: { inf: 'pegar', tense: 'present', person: 'él', note: 'Regular -ar verb: pega is the él form — Álvaro pega.' },
+        cruza: { inf: 'cruzar', tense: 'present', person: 'él', note: 'Regular -ar verb: cruza is the él form — Álvaro cruza.' },
+        echa: { inf: 'echar', tense: 'present', person: 'él', note: 'Regular -ar verb: echa is the él form — Álvaro echa.' },
+        tiene: { inf: 'tener', tense: 'present', person: 'él', note: 'Tener is irregular: tengo, tienes, tiene — tiene que esperar (has to wait).' }
+      }
+    },
+    {
+      id: 'horchateria', title: 'Horchata en Valencia', level: 'Beginner', place: 'Horchatería, Valencia',
+      es: 'En verano, Lucía y su prima Clara visitan Valencia. Hace mucho calor, así que entran en una horchatería del centro. La horchata es una bebida fría y blanca que se hace con chufas. El camarero trae dos vasos grandes y una bandeja de fartons. «Los fartons son perfectos para mojar en la horchata», explica Clara. Lucía moja uno en el vaso y lo prueba. «Es dulce y muy fresca», dice Lucía. Clara le cuenta que la chufa crece en la huerta valenciana. En la mesa de al lado, unos niños beben horchata con una pajita. El ventilador del techo gira despacio sobre las mesas. Las dos primas hablan, se ríen y piden otro vaso. Cuando salen a la calle, ya no sienten tanto calor.',
+      en: 'In summer, Lucía and her cousin Clara visit Valencia. It is very hot, so they go into a horchata shop in the centre. Horchata is a cold white drink that is made from tiger nuts. The waiter brings two large glasses and a tray of fartons. “Fartons are perfect for dipping in the horchata,” explains Clara. Lucía dips one in the glass and tries it. “It is sweet and very fresh,” says Lucía. Clara tells her that the tiger nut grows in the Valencian market garden. At the next table, some children drink horchata with a straw. The ceiling fan turns slowly above the tables. The two cousins chat, laugh and order another glass. When they go out into the street, they no longer feel so hot.',
+      sentences: [
+        { es: 'En verano, Lucía y su prima Clara visitan Valencia.', en: 'In summer, Lucía and her cousin Clara visit Valencia.' },
+        { es: 'El camarero trae dos vasos grandes y una bandeja de fartons.', en: 'The waiter brings two large glasses and a tray of fartons.' },
+        { es: 'Lucía moja uno en el vaso y lo prueba.', en: 'Lucía dips one in the glass and tries it.' },
+        { es: 'El ventilador del techo gira despacio sobre las mesas.', en: 'The ceiling fan turns slowly above the tables.' }
+      ],
+      cloze: [
+        { s: 'En verano, Lucía y su prima Clara ___ Valencia.', a: 'visitan', note: 'Regular -ar verb: visitan is the ellas form — Lucía y Clara visitan.', tense: 'present' },
+        { s: 'El camarero ___ dos vasos grandes y una bandeja de fartons.', a: 'trae', note: 'Traer is irregular: traigo, traes, trae — el camarero trae.', tense: 'present' },
+        { s: 'Clara le cuenta que la chufa ___ en la huerta valenciana.', a: 'crece', note: 'Crecer is regular in the present except yo: crezco, creces, crece — la chufa crece.', tense: 'present' },
+        { s: 'En la mesa de al lado, unos niños ___ horchata con una pajita.', a: 'beben', note: 'Regular -er verb: beben is the ellos form — unos niños beben.', tense: 'present' }
+      ],
+      verbs: {
+        visitan: { inf: 'visitar', tense: 'present', person: 'ellas', note: 'Regular -ar verb: visitan is the ellas form — Lucía y Clara visitan.' },
+        hace: { inf: 'hacer', tense: 'present', person: 'él', note: 'Hacer is irregular: hago, haces, hace — hace calor (it is hot); se hace con chufas means it is made from tiger nuts.' },
+        entran: { inf: 'entrar', tense: 'present', person: 'ellas', note: 'Regular -ar verb: entran is the ellas form — las primas entran.' },
+        es: { inf: 'ser', tense: 'present', person: 'ella', note: 'Ser is irregular: soy, eres, es — la horchata es.' },
+        trae: { inf: 'traer', tense: 'present', person: 'él', note: 'Traer is irregular: traigo, traes, trae — el camarero trae.' },
+        son: { inf: 'ser', tense: 'present', person: 'ellos', note: 'Ser is irregular: soy, eres, es, somos, son — los fartons son.' },
+        explica: { inf: 'explicar', tense: 'present', person: 'ella', note: 'Regular -ar verb: explica is the ella form — Clara explica.' },
+        moja: { inf: 'mojar', tense: 'present', person: 'ella', note: 'Regular -ar verb: moja is the ella form — Lucía moja.' },
+        prueba: { inf: 'probar', tense: 'present', person: 'ella', note: 'Probar is stem-changing: o changes to ue (prueba) — Lucía prueba.' },
+        dice: { inf: 'decir', tense: 'present', person: 'ella', note: 'Decir is irregular: digo, dices, dice — Lucía dice.' },
+        cuenta: { inf: 'contar', tense: 'present', person: 'ella', note: 'Contar is stem-changing: o changes to ue (cuenta) — Clara cuenta.' },
+        crece: { inf: 'crecer', tense: 'present', person: 'ella', note: 'Crecer is regular in the present except yo: crezco, creces, crece — la chufa crece.' },
+        beben: { inf: 'beber', tense: 'present', person: 'ellos', note: 'Regular -er verb: beben is the ellos form — unos niños beben.' },
+        gira: { inf: 'girar', tense: 'present', person: 'él', note: 'Regular -ar verb: gira is the él form — el ventilador gira.' },
+        hablan: { inf: 'hablar', tense: 'present', person: 'ellas', note: 'Regular -ar verb: hablan is the ellas form — las primas hablan.' },
+        rien: { inf: 'reírse', tense: 'present', person: 'ellas', note: 'Reírse is irregular: me río, te ríes, se ríe, se ríen — las primas se ríen.' },
+        piden: { inf: 'pedir', tense: 'present', person: 'ellas', note: 'Pedir is stem-changing: e changes to i (piden) — las primas piden.' },
+        salen: { inf: 'salir', tense: 'present', person: 'ellas', note: 'Salir is irregular: salgo, sales, sale — las primas salen.' },
+        sienten: { inf: 'sentir', tense: 'present', person: 'ellas', note: 'Sentir is stem-changing: e changes to ie (sienten) — las primas sienten.' }
+      }
+    },
+    {
+      id: 'sobremesa', title: 'La sobremesa del domingo', level: 'Intermediate', place: 'Family lunch, Spain',
+      es: 'El domingo, la familia de Lucía come en casa de los abuelos. Después del postre, nadie se levanta de la mesa. En España esto se llama la sobremesa: el rato de conversación después de comer. El abuelo sirve el café y la abuela saca unos dulces de la cocina. Los primos hablan del colegio y los tíos comentan las noticias. «¿Alguien quiere más café?», pregunta el abuelo. «Yo no, gracias, pero me quedo un rato más», contesta la tía Elena. Nadie tiene prisa, porque el domingo es para estar juntos. Lucía escucha una historia de cuando su madre era pequeña. Las horas pasan y fuera ya empieza a oscurecer. «¡Qué tarde se ha hecho!», dice el abuelo al mirar el reloj. Entonces todos recogen la mesa entre risas.',
+      en: 'On Sunday, Lucía’s family has lunch at her grandparents’ house. After dessert, nobody gets up from the table. In Spain this is called the sobremesa: the stretch of conversation after eating. The grandfather serves the coffee and the grandmother brings out some sweets from the kitchen. The cousins talk about school and the uncles and aunts discuss the news. “Does anyone want more coffee?” asks the grandfather. “Not me, thanks, but I will stay a while longer,” answers Aunt Elena. Nobody is in a hurry, because Sunday is for being together. Lucía listens to a story from when her mother was little. The hours go by and outside it is already starting to get dark. “How late it has got!” says the grandfather, looking at the clock. Then everyone clears the table, laughing.',
+      sentences: [
+        { es: 'El domingo, la familia de Lucía come en casa de los abuelos.', en: 'On Sunday, Lucía’s family has lunch at her grandparents’ house.' },
+        { es: 'Después del postre, nadie se levanta de la mesa.', en: 'After dessert, nobody gets up from the table.' },
+        { es: 'El abuelo sirve el café y la abuela saca unos dulces de la cocina.', en: 'The grandfather serves the coffee and the grandmother brings out some sweets from the kitchen.' },
+        { es: 'Entonces todos recogen la mesa entre risas.', en: 'Then everyone clears the table, laughing.' }
+      ],
+      cloze: [
+        { s: 'El domingo, la familia de Lucía ___ en casa de los abuelos.', a: 'come', note: 'Regular -er verb: come is the ella form — la familia come.', tense: 'present' },
+        { s: 'Después del postre, nadie se ___ de la mesa.', a: 'levanta', note: 'Levantarse is reflexive: se levanta — nadie se levanta.', tense: 'present' },
+        { s: 'El abuelo ___ el café y la abuela saca unos dulces de la cocina.', a: 'sirve', note: 'Servir is stem-changing: e changes to i (sirve) — el abuelo sirve.', tense: 'present' },
+        { s: 'Lucía escucha una historia de cuando su madre ___ pequeña.', a: 'era', note: 'Ser in the imperfect: era, eras, era — su madre era pequeña.', tense: 'imperfect' }
+      ],
+      verbs: {
+        come: { inf: 'comer', tense: 'present', person: 'ella', note: 'Regular -er verb: come is the ella form — la familia come.' },
+        levanta: { inf: 'levantarse', tense: 'present', person: 'él', note: 'Levantarse is reflexive: me levanto, te levantas, se levanta — nadie se levanta.' },
+        llama: { inf: 'llamarse', tense: 'present', person: 'ella', note: 'Se llama is the impersonal se: esto se llama la sobremesa (this is called the sobremesa).' },
+        sirve: { inf: 'servir', tense: 'present', person: 'él', note: 'Servir is stem-changing: e changes to i (sirve) — el abuelo sirve.' },
+        saca: { inf: 'sacar', tense: 'present', person: 'ella', note: 'Regular -ar verb: saca is the ella form — la abuela saca.' },
+        hablan: { inf: 'hablar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: hablan is the ellos form — los primos hablan.' },
+        comentan: { inf: 'comentar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: comentan is the ellos form — los tíos comentan.' },
+        quiere: { inf: 'querer', tense: 'present', person: 'él', note: 'Querer is stem-changing: e changes to ie (quiere) — alguien quiere.' },
+        pregunta: { inf: 'preguntar', tense: 'present', person: 'él', note: 'Regular -ar verb: pregunta is the él form — el abuelo pregunta.' },
+        quedo: { inf: 'quedarse', tense: 'present', person: 'yo', note: 'Quedarse is reflexive: me quedo — yo me quedo un rato más.' },
+        contesta: { inf: 'contestar', tense: 'present', person: 'ella', note: 'Regular -ar verb: contesta is the ella form — la tía Elena contesta.' },
+        tiene: { inf: 'tener', tense: 'present', person: 'él', note: 'Tener is irregular: tengo, tienes, tiene — nadie tiene prisa.' },
+        es: { inf: 'ser', tense: 'present', person: 'él', note: 'Ser is irregular: soy, eres, es — el domingo es.' },
+        escucha: { inf: 'escuchar', tense: 'present', person: 'ella', note: 'Regular -ar verb: escucha is the ella form — Lucía escucha.' },
+        era: { inf: 'ser', tense: 'imperfect', person: 'ella', note: 'Ser in the imperfect: era, eras, era — su madre era pequeña.' },
+        pasan: { inf: 'pasar', tense: 'present', person: 'ellas', note: 'Regular -ar verb: pasan is the ellas form — las horas pasan.' },
+        empieza: { inf: 'empezar', tense: 'present', person: 'él', note: 'Empezar is stem-changing: e changes to ie (empieza) — empieza a oscurecer.' },
+        ha: { inf: 'hacerse', tense: 'present perfect', person: 'él', note: 'Se ha hecho is the present perfect of hacerse — it has become: ¡qué tarde se ha hecho!' },
+        dice: { inf: 'decir', tense: 'present', person: 'él', note: 'Decir is irregular: digo, dices, dice — el abuelo dice.' },
+        recogen: { inf: 'recoger', tense: 'present', person: 'ellos', note: 'Regular -er verb: recogen is the ellos form — todos recogen.' }
+      }
+    },
+    {
+      id: 'mate', title: 'Mate en el parque', level: 'Beginner', place: 'Park, Buenos Aires',
+      es: 'Es una tarde de domingo y Mateo y su amiga Julia se sientan en un banco del parque en Buenos Aires. Mateo trae un termo con agua caliente y un mate de calabaza. Pone la yerba en el mate y vierte un poco de agua. «¿Querés un mate?», pregunta Mateo. «Sí, gracias», contesta Julia, y toma la bombilla. Julia toma el mate y se lo devuelve a Mateo. «Ojo: si decís gracias, significa que no querés más», avisa Mateo. «Entonces no digo gracias, ¡quiero otro!», responde Julia. Mateo llena el mate otra vez y se lo pasa. Cerca de ellos, unos chicos juegan al fútbol y una señora pasea con su perro. El cielo se pone naranja y el aire refresca. Los dos amigos charlan y toman mate hasta que se hace de noche.',
+      en: 'It is a Sunday afternoon and Mateo and his friend Julia sit on a bench in the park in Buenos Aires. Mateo brings a thermos with hot water and a gourd mate cup. He puts the yerba in the mate and pours in a little water. “Do you want a mate?” asks Mateo. “Yes, thanks,” answers Julia, and takes the metal straw. Julia drinks the mate and hands it back to Mateo. “Careful: if you say thanks, it means you do not want any more,” warns Mateo. “Then I will not say thanks, I want another!” answers Julia. Mateo fills the mate again and passes it to her. Near them, some boys play football and a woman walks her dog. The sky turns orange and the air cools. The two friends chat and drink mate until night falls.',
+      sentences: [
+        { es: 'Es una tarde de domingo y Mateo y su amiga Julia se sientan en un banco del parque en Buenos Aires.', en: 'It is a Sunday afternoon and Mateo and his friend Julia sit on a bench in the park in Buenos Aires.' },
+        { es: 'Mateo trae un termo con agua caliente y un mate de calabaza.', en: 'Mateo brings a thermos with hot water and a gourd mate cup.' },
+        { es: 'Julia toma el mate y se lo devuelve a Mateo.', en: 'Julia drinks the mate and hands it back to Mateo.' },
+        { es: 'Cerca de ellos, unos chicos juegan al fútbol y una señora pasea con su perro.', en: 'Near them, some boys play football and a woman walks her dog.' }
+      ],
+      cloze: [
+        { s: 'Mateo ___ un termo con agua caliente y un mate de calabaza.', a: 'trae', note: 'Traer is irregular: traigo, traes, trae — Mateo trae.', tense: 'present' },
+        { s: 'Mateo ___ el mate otra vez y se lo pasa.', a: 'llena', note: 'Regular -ar verb: llena is the él form — Mateo llena.', tense: 'present' },
+        { s: 'Julia ___ el mate y se lo devuelve a Mateo.', a: 'toma', note: 'Regular -ar verb: toma is the ella form — Julia toma.', tense: 'present' },
+        { s: 'Cerca de ellos, unos chicos ___ al fútbol y una señora pasea con su perro.', a: 'juegan', note: 'Jugar is stem-changing: u changes to ue (juegan) — unos chicos juegan.', tense: 'present' }
+      ],
+      verbs: {
+        es: { inf: 'ser', tense: 'present', person: 'ella', note: 'Ser is irregular: soy, eres, es — es una tarde de domingo.' },
+        sientan: { inf: 'sentarse', tense: 'present', person: 'ellos', note: 'Sentarse is stem-changing: e changes to ie (se sientan) — Mateo y Julia se sientan.' },
+        trae: { inf: 'traer', tense: 'present', person: 'él', note: 'Traer is irregular: traigo, traes, trae — Mateo trae.' },
+        pone: { inf: 'poner', tense: 'present', person: 'él', note: 'Poner is irregular: pongo, pones, pone — Mateo pone.' },
+        vierte: { inf: 'verter', tense: 'present', person: 'él', note: 'Verter is stem-changing: e changes to ie (vierte) — Mateo vierte.' },
+        queres: { inf: 'querer', tense: 'present', person: 'vos', note: 'In Argentina, vos replaces tú: querés is the vos form of querer (vos querés).' },
+        pregunta: { inf: 'preguntar', tense: 'present', person: 'él', note: 'Regular -ar verb: pregunta is the él form — Mateo pregunta.' },
+        contesta: { inf: 'contestar', tense: 'present', person: 'ella', note: 'Regular -ar verb: contesta is the ella form — Julia contesta.' },
+        toma: { inf: 'tomar', tense: 'present', person: 'ella', note: 'Regular -ar verb: toma is the ella form — Julia toma.' },
+        devuelve: { inf: 'devolver', tense: 'present', person: 'ella', note: 'Devolver is stem-changing: o changes to ue (devuelve) — Julia devuelve.' },
+        decis: { inf: 'decir', tense: 'present', person: 'vos', note: 'In Argentina, vos decís is the vos form of decir (tú dices in other regions).' },
+        significa: { inf: 'significar', tense: 'present', person: 'él', note: 'Regular -ar verb: significa is the él form — eso significa.' },
+        avisa: { inf: 'avisar', tense: 'present', person: 'él', note: 'Regular -ar verb: avisa is the él form — Mateo avisa.' },
+        digo: { inf: 'decir', tense: 'present', person: 'yo', note: 'Decir is irregular: digo, dices, dice — yo digo.' },
+        responde: { inf: 'responder', tense: 'present', person: 'ella', note: 'Regular -er verb: responde is the ella form — Julia responde.' },
+        llena: { inf: 'llenar', tense: 'present', person: 'él', note: 'Regular -ar verb: llena is the él form — Mateo llena.' },
+        juegan: { inf: 'jugar', tense: 'present', person: 'ellos', note: 'Jugar is stem-changing: u changes to ue (juegan) — unos chicos juegan.' },
+        pasea: { inf: 'pasear', tense: 'present', person: 'ella', note: 'Regular -ar verb: pasea is the ella form — una señora pasea.' },
+        charlan: { inf: 'charlar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: charlan is the ellos form — los amigos charlan.' },
+        toman: { inf: 'tomar', tense: 'present', person: 'ellos', note: 'Regular -ar verb: toman is the ellos form — los amigos toman.' }
+      }
+    },
   ],
 
   SELF_TALK_PROMPTS: [

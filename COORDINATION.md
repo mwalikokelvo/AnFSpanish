@@ -67,17 +67,19 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
   `codex/vocabulary-review-backup`, "Back up and restore vocabulary review cards
   locally"), open Dec 9, 2026.
 
-- (Grok, Dec 9, 2026, branch `integration/grok-kevo`) Content round 30: 8 top-up
-  grammar lessons (lesson 3 for the first 8 two-lesson topics in GRAMMAR order)
-  + 8 stories (tapas, churrería, taquería, tianguis, estanco, horchatería,
-  sobremesa, mate). In flight.
-- (Grok, Dec 9, 2026, branch `integration/grok-kevo`) Story audio for every story
-  that has none (rounds 16–30), both voices. In flight.
-- (Grok, Dec 9, 2026, branch `integration/grok-kevo`) Street/fast-learning follow-up:
-  new street packs for the v6 street-Spanish section. In flight.
-
 ## Done recently
 
+- Content round 30 (Grok, staged on `integration/grok-kevo`, Dec 9, 2026, not merged —
+  Kevo reviews): lesson 3 for 8 two-lesson topics (Hay and Haber, The Personal A, Verbs
+  of Motion, Qué vs Cuál, Tardar, Dar Expressions, Fractions and Percentages, Se for
+  Accidents; 496 lessons) + 8 stories (tapeo, churrería, taquería, tianguis, estanco,
+  horchatería, sobremesa, mate; 264 stories).
+- Story audio for rounds 16–30 (Grok, staged): all 112 stories that had no clips now
+  have them in both voices (3,204 clips per voice, manifests merged, ffprobe
+  duration > 0 on all 2,698 new files). Adds ~106 MB to `app/audio/` — see the Vercel
+  storage note before merging. Generator: `gen-story-audio-missing.py`.
+- Street packs for v6 (Grok, staged): Spain everyday street Spanish and
+  Argentina/Uruguay (Río de la Plata), 10 items + 5-question quiz each (11 packs).
 - Content rounds 17–29 merged (488 lessons, 108 topics, 256 stories,
   1,024 sentences).
 - Dictation "Listen & Write" mode (#21).
@@ -91,6 +93,21 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
   the next PR). Deployment storage was at 100%; 49 old deployments deleted Dec 9;
   the meter still read 10.36/10 GB right after (deleted deploys stay recoverable
   for 1 day) — re-check Dec 10.
+
+- UNVERIFIED (Grok, Dec 9, 2026) — needs a real person to listen or read: the 2,698
+  new story clips (ffprobe only proves they are non-empty, not that they sound right;
+  spot-check tianguis, pochoclo and farton, and the voseo forms querés / decís read
+  by the es_MX voice in the `mate` story); native-speaker read of the new lessons,
+  stories and street packs. Automated checks passed, and a headless Chromium smoke
+  run confirmed the new stories open, their clips return 200, and the new packs and
+  lessons render. No real audio playback was heard.
+- Vercel storage: the round 30 audio adds ~106 MB per deployment, and deployment
+  storage was at 100% (see above). Kelvin should decide before this merges.
+- Pre-existing, found by Grok: main's `verify-listen.js` asserted service-worker cache
+  v29 while `app/sw.js` was already v30 (PR #34 bumped it), so it failed on main. Fixed
+  on the staging branch (both now v31).
+- Ambiguity: "three repos" is not named in this file or the README. Grok checked
+  mwalikokelvo/AnF, AnFBooks and AnFSpanish for duplicates; none has overlapping content.
 
 ## Human-only — never delegate
 
