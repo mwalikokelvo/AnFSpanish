@@ -44,6 +44,8 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
      `verify-*.js` scripts) and reports pass/fail counts, so each run has a single suite to
      confirm green. No workflow file.
   Bookkeeping: PR #34 is merged on main (eed77fa) but is still listed under In flight.
+  Update Dec 9: items 1 and 2 were queued and are now done (see Done recently); items 3 and 4
+  are still open proposals. (Grok, Test Writer)
 
 ## Queued
 
@@ -61,12 +63,21 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
 
 ## In flight
 
-- Conjugation fix + drill: the -uir preterite and the tener/poner/venir/decir
-  compounds (approved by Kelvin, Dec 9, 2026). Taken by Grok Test Writer Dec 9, 2026 on
-  `integration/grok-kevo`: failing checks first, then the smallest conjugator fix. (Grok, Test Writer)
-
 ## Done recently
 
+- Conjugation fix + drill (Grok Test Writer, staged on `integration/grok-kevo` at 88a7b24,
+  Dec 9, 2026, not merged — Kevo reviews; approved by Kelvin Dec 9). New `verify-round31.js`
+  (598 checks; 345 failed before the fix). `preteriteEndings()`: construiste / construimos /
+  construisteis, same for huir, destruir, incluir. tener/poner/venir/decir compounds now follow
+  the base verb like hacer/traer: detengo / detendré / detenga / detén, compuesto, supuesto,
+  predicho, convendré, conviniendo — in `conjugate()`, `drillForm()` and `drillParticiple()`.
+  Wrong forms pinned in `verify-round15.js` and HANDOFF.md corrected; SW cache v31 → v32.
+  Before/after sweep of 109 verbs: only the 21 intended verbs changed. Full suite green: all 10
+  `verify-*.js` (round10 332/0, round11 178/0, round12 156/0, round13 58/0, round14 112/0,
+  round15 546/0, round31 598/0, impSubj 241/0, listen 57/0, examples-no-story PASS),
+  `tools/story-check.js` ALL PASS, 10 `dict-check-*.js` 0 missing, `verify-mx-audio.py` PASS,
+  `tools/test-vocabulary-backup.py` PASS desktop + mobile (headless Chromium), plus a headless
+  conjugator-UI smoke (detener / componer / predecir / construir tables, 0 page errors). (Grok, Test Writer)
 - Vocabulary review-card backup and restore, PR #34 (branch
   `codex/vocabulary-review-backup`), merged on main (eed77fa) Dec 9, 2026.
 - Content round 30 (Grok, staged on `integration/grok-kevo`, Dec 9, 2026, not merged —
@@ -108,6 +119,23 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
   on the staging branch (both now v31).
 - Ambiguity: "three repos" is not named in this file or the README. Grok checked
   mwalikokelvo/AnF, AnFBooks and AnFSpanish for duplicates; none has overlapping content.
+
+## Needs attention (Grok Test Writer, Dec 9, 2026)
+
+- UNVERIFIED: the round-31 conjugator forms are checked against hand-written tables and a
+  headless browser only — a native speaker / teacher should skim the detener, componer,
+  convenir and predecir tables in the live conjugator once the branch is deployed.
+- Open questions, not changed this round (pre-existing): (a) decir compounds keep the
+  regular future the app already served (predeciré, contradeciré, desdeciré); predeciré and
+  bendeciré are standard, but desdecir / contradecir are usually given as desdiré /
+  contradiré — Kelvin to decide. (b) Under the RAE 2010 spelling rules huir's yo preterite and
+  vosotros present are written hui / huis (no accent); the app serves huí / huís.
+  (c) The conjugator still labels compounds like detener "Regular -er verb".
+- Still pre-existing (HANDOFF.md): -uir / -eír present and subjunctive y-insertion is missing
+  (construo / construa for construyo / construya; oír → oo, oáis). Proposed as a next test task.
+- Test-runner note: `tools/test-vocabulary-backup.py` needs Python Playwright; on the Grok box
+  it ran with `CHROMIUM=<installed chrome-headless-shell>` because the venv's Playwright expects
+  a newer browser build.
 
 ## Human-only — never delegate
 
