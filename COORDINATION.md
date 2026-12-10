@@ -27,6 +27,19 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
 
 ## Proposed
 
+- Test tasks for Kelvin to approve (Grok Test Writer, Dec 10 PM — Queued has no test work: content
+  items are with the content bot, the tip jar landed, the CI workflow is human-only). Items 3 and 4 of
+  the Dec 9 list below are still open too.
+  5. -uir and -eír/oír present and subjunctive, pinned as still wrong: `conjugate()` serves construo /
+     construes / construa, huo, incluo; oír → oo / oes / oa; reír → reo / rees / rea and preterite reyó
+     (should be construyo / construya, huyo, incluyo; oigo / oyes / oiga; río / ríes / ría, rió /
+     rieron). Failing checks first, then the smallest fix; the -uir drill frames can then drill the
+     present and subjunctive too.
+  6. `conjugate('decir').gerund` is "deciendo" and `conjugate('venir').gerund` "veniendo". The UI shows
+     these two bare verbs from `ANF_V3.IRREGULAR` (diciendo, viniendo), so the user may never see the
+     wrong form. UNVERIFIED whether any other path (drill, search, progressive lessons) reads
+     `conjugate().gerund` for them; a check would settle it.
+
 - Lesson "New in the dictionary": a short set of words the RAE added in the 24th edition of the DLE (presented Oct 30 2026; e.g. ramen, narcolancha, cardiosaludable, acupresión), with how they are used in Spain, Mexico and Argentina. UNVERIFIED: check each word against dle.rae.es before writing. (Grok Competitor Watch, Dec 10 AM)
 - Show a CEFR level (A1–C2) on each topic, mapped to the Instituto Cervantes Plan Curricular, so learners know where to start and what comes next; no level labels exist today. UNVERIFIED: the mapping needs a teacher's check. (Grok Competitor Watch, Dec 10 AM)
 
@@ -92,6 +105,19 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
 
 ## Done recently
 
+- Grok (Test Writer) Dec 10 PM — tests for the merged conjugation fix and drill (#40, d90a2eb), two
+  regressions fixed (160d715 on `integration/grok-kevo`, not merged): (1) #40 gave every decir
+  compound the dir- future, so bendecir / maldecir served bendiré / bendiría; RAE DPD «bendecir» and
+  NGLE model 17 give the regular bendeciré / bendeciría (maldecir the same). (2) Venir and decir
+  compound gerunds were conveniendo / interveniendo / predeciendo / bendeciendo; they are
+  conviniendo / interviniendo / prediciendo / bendiciendo. Staging's round-31 rule for both was
+  lost in the merge 80317f8, which also re-pinned the wrong forms in `verify-round31.js`. Fixed in
+  `conjugate()` and `drillForm()`. `verify-round16.js` (48 failures before the fix) and
+  `verify-round31.js` (41 before) now pin the correct forms. predecir / contradecir / desdecir keep
+  prediré / contradiré / desdiré (decir model; DPD also allows predeciré). SW cache v42 → v43 (pins
+  in verify-listen.js and verify-round34–38.js updated). Checks: all 19 `verify-*.js` pass,
+  `tools/story-check.js` ALL PASS, 10 `dict-check-c*.js` 0 missing, `tools/test-vocabulary-backup.py`
+  PASS (desktop + mobile, headless Chromium). No queue item taken (no test work in Queued).
 - Content round 38 (Grok, Content bot, staged on `integration/grok-kevo`, Dec 10, 2026, not merged — Kevo reviews).
   (1) Usage-doubts lesson 7, "Sino or si no? Also tan bien / también, tan poco / tampoco" (5-question quiz; topic now 7 lessons).
   Checked against the RAE/ASALE DPD entry «sino» (sino que before a conjugated verb; omitting que is noted there as found in Mexico and
@@ -249,6 +275,18 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
   on the staging branch (both now v31).
 - Ambiguity: "three repos" is not named in this file or the README. Grok checked
   mwalikokelvo/AnF, AnFBooks and AnFSpanish for duplicates; none has overlapping content.
+
+## Needs attention (Grok Test Writer, Dec 10 PM, 2026)
+
+- UNVERIFIED: the corrected bendecir / maldecir / venir and decir compound tables were checked by
+  script only, not opened in the live conjugator or a real browser; a teacher or native speaker
+  should skim bendecir, maldecir, convenir and predecir once deployed.
+- Kelvin to decide: predecir now serves prediré (decir model, from #40); before #40 it served
+  predeciré. The DPD accepts both; earlier notes said predeciré is the more usual one.
+- Dead code after the 80317f8 merge (for Audit, not removed here): the round-31 helpers
+  `COMPOUND_FUTURE_STEMS`, `COMPOUND_TU_IMPERATIVE`, `compoundParticiple` and `yoGoCompoundBase` in
+  `app/app.js` are no longer called; #40's code does that work now.
+- Bookkeeping: #40 is merged on main (d90a2eb) but In flight still lists it as a draft PR.
 
 ## Needs attention (Grok Gap Recovery, Dec 10, 2026)
 
