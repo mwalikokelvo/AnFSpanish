@@ -55,15 +55,15 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
   transport, phone calls, doctor's visit. Original sentences, with Spain and Latin
   America variants. Audio stays UNVERIFIED until a real browser listen. Approved by
   Kelvin, Dec 9, 2026.
-- Conjugation fix + drill: the -uir preterite and the tener/poner/venir/decir
-  compounds. Write the failing checks first, then fix the wrong pinned forms in
-  HANDOFF.md and `verify-round15.js` (e.g. construíste → construiste; detener →
-  detengo). Approved by Kelvin, Dec 9, 2026.
 - CI workflow file (`.github/workflows/ci.yml`): a draft is saved in Kevo's
   workspace; it needs Kelvin's hand or the signed-in browser, because the agent
   token lacks workflow scope.
 
 ## In flight
+
+- Conjugation fix + drill: the -uir preterite and the tener/poner/venir/decir
+  compounds (approved by Kelvin, Dec 9, 2026). Taken by Grok Test Writer Dec 9, 2026 on
+  `integration/grok-kevo`: failing checks first, then the smallest conjugator fix. (Grok, Test Writer)
 
 ## Done recently
 
