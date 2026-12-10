@@ -790,6 +790,30 @@ var ANF_V6 = {
         { q: "«Me he perdido» is more typical of…", o: ["Spain", "Mexico only", "Argentina only", "formal writing"], a: 0, w: "Spain uses me he perdido; Mexico and Argentina often say estoy perdido." },
         { q: "«¿Cuánto es el billete?» asks for…", o: ["the ticket price", "the next stop", "the driver's name", "the timetable"], a: 0, w: "It asks how much the ticket costs." }
       ]
+    },
+
+    {
+      id: "home", title: "At home and with family — Spain, Mexico, Argentina",
+      intro: "The words for house, family and everyday home life. Most are shared; a few regional habits appear.",
+      items: [
+        { es: "la casa / el piso / el departamento", en: "the house / the apartment", note: "Casa is universal. Spain says piso for an apartment; Mexico and Argentina say departamento." },
+        { es: "la familia", en: "the family", note: "The same word everywhere. «Mi familia» works in Spain, Mexico and Argentina." },
+        { es: "mamá / papá / mamá y papá", en: "mum / dad", note: "Mamá and papá are used in all three countries. Spain also uses madre and padre more in formal settings." },
+        { es: "los hermanos / las hermanas", en: "brothers / sisters", note: "Universal. «Mis hermanos» can mean brothers and sisters together." },
+        { es: "el abuelo / la abuela", en: "grandfather / grandmother", note: "The same in Spain, Mexico and Argentina. Affectionate short forms: abuelito, abuelita." },
+        { es: "estoy en casa", en: "I am at home", note: "Works everywhere. Spain sometimes says «estoy en casa» or «estoy en el piso»." },
+        { es: "voy a casa", en: "I am going home", note: "Clear in all three countries." },
+        { es: "la cocina / el salón / la sala", en: "the kitchen / the living room", note: "Cocina is shared. Spain says salón or comedor; Mexico and Argentina often say sala." },
+        { es: "el dormitorio / la habitación / el cuarto", en: "the bedroom", note: "Spain: dormitorio or habitación. Mexico and Argentina commonly use cuarto or recámara (Mexico)." },
+        { es: "¿Vives solo o con tu familia?", en: "Do you live alone or with your family?", note: "A natural question in all three countries." }
+      ],
+      quiz: [
+        { q: "In Spain an apartment is usually called…", o: ["un piso", "un departamento", "una casa only", "un cuarto"], a: 0, w: "Spain uses piso; Mexico and Argentina use departamento." },
+        { q: "«La sala» for the living room is common in…", o: ["Mexico and Argentina", "only Spain", "nowhere", "formal writing"], a: 0, w: "Mexico and Argentina often say sala; Spain prefers salón." },
+        { q: "«Voy a casa» means…", o: ["I am going home", "I live alone", "the house is big", "I am cooking"], a: 0, w: "It means I am going home." },
+        { q: "Mamá and papá are used…", o: ["in all three countries", "only in Spain", "only with children", "never with adults"], a: 0, w: "Mamá and papá are everyday words in Spain, Mexico and Argentina." },
+        { q: "In Mexico a bedroom is often called…", o: ["el cuarto or la recámara", "only el piso", "el salón", "la cocina"], a: 0, w: "Mexico commonly uses cuarto or recámara for the bedroom." }
+      ]
     }
   ]
 };
