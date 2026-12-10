@@ -145,5 +145,19 @@ var ANF_DICTATION = [
     { r: 'all', es: 'Quiero una mesa para dos, por favor.', en: 'I want a table for two, please.' },
     { r: 'all', es: 'La cuenta está mal, me han cobrado de más.', en: 'The bill is wrong, they have overcharged me.' }
   ] }
+  ,{ id: 'conjugation-practice', title: 'Conjugation practice in conversation', sentences: [
+    { r: 'all', es: 'Yo voy al mercado todos los días.', en: 'I go to the market every day.' },
+    { r: 'all', es: 'Ayer fui al cine con mis amigos.', en: 'Yesterday I went to the cinema with my friends.' },
+    { r: 'all', es: 'Mañana iré a visitar a mi abuela.', en: 'Tomorrow I will go to visit my grandmother.' },
+    { r: 'all', es: 'Si tuviera tiempo, iría más a menudo.', en: 'If I had time, I would go more often.' },
+    { r: 'all', es: 'Ella tiene tres hermanos.', en: 'She has three brothers.' },
+    { r: 'all', es: 'Ayer tuvo un examen importante.', en: 'Yesterday she had an important exam.' },
+    { r: 'all', es: 'El año que viene tendrá vacaciones.', en: 'Next year she will have holidays.' },
+    { r: 'all', es: 'Si tuviera dinero, tendría un coche nuevo.', en: 'If she had money, she would have a new car.' },
+    { r: 'all', es: 'Nosotros somos de España.', en: 'We are from Spain.' },
+    { r: 'all', es: 'El verano pasado fuimos a México.', en: 'Last summer we went to Mexico.' },
+    { r: 'all', es: 'El próximo año seremos vecinos.', en: 'Next year we will be neighbours.' },
+    { r: 'all', es: 'Si fuéramos ricos, seríamos felices.', en: 'If we were rich, we would be happy.' }
+  ] }
 
 ];
