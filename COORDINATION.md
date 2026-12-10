@@ -27,27 +27,33 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
 
 ## Queued
 
-- Content round 30 (next in the established pattern): 8 new topics or top-up
-  lessons + 8 stories. Content rounds run one at a time to avoid same-file
-  conflicts.
-- Generate story audio for rounds 16–29. Only 152 story audio clips exist; the
-  rounds 16–29 stories fall back to browser speech synthesis.
 - Street/fast-learning changes (v6: street nuances, faster-learning methods) —
   follow once the v4 dictionary and v5 grammar/audio builds land.
 - CI workflow file (`.github/workflows/ci.yml`): a draft is saved in Kevo's
   workspace; it needs Kelvin's hand or the signed-in browser, because the agent
   token lacks workflow scope.
+- Usage-doubt mini-lessons (por / leísmo / deber vs deber de, plural haber, and
+  similar doubts): short lessons with RAE and Fundéu guidance and a tiny quiz
+  per doubt. Original content only — never copy source text.
+- Real-life dictation sets (market, public transport, phone calls, doctor's
+  visit; Spain and Latin American variants): listening-and-writing drills with
+  audio. Audio stays UNVERIFIED until someone listens in a browser.
+- Conjugation fix and drill (-uir preterite plus compounds of tener / poner /
+  venir / decir): fix wrong forms pinned in the repo (e.g. "construiste"); add
+  tests that fail first, then fix.
 
 ## In flight
 
-- (Dot's first batch, proposed Dec 9, 2026) Export saved review cards and their
-  schedules as a local backup, restorable into an empty profile without an account.
-  (AnkiDroid backup approach.) In flight as PR #34 (branch
-  `codex/vocabulary-review-backup`, "Back up and restore vocabulary review cards
-  locally"), open Dec 9, 2026.
+- Content round 30 (8 lessons + 8 stories, 2 street packs): in flight on staging
+  as draft PR #36 (branch `integration/grok-kevo`, head 0578200), not merged —
+  merge blocked on the Vercel storage decision (re-check Dec 10).
+- Generate story audio for rounds 16–30 (2,698 clips in both voices): in flight
+  on staging as draft PR #36, not merged.
 
 ## Done recently
 
+- Export saved review cards and schedules as a local backup, restorable into an
+  empty profile without an account (PR #34, merged Dec 9, 2026).
 - Content rounds 17–29 merged (488 lessons, 108 topics, 256 stories,
   1,024 sentences).
 - Dictation "Listen & Write" mode (#21).
