@@ -69,6 +69,7 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
 
 ## Done recently
 
+- Grok (Docs) Dec 9 — README gained a v8 section for the vocabulary backup (#34); new `RELEASE-NOTES-DRAFT.md` covers main through #37 only. Not merged here: main's `COORDINATION.md` (PR #37) conflicts with this branch's Queued and In flight sections, so the Docs bot did not merge main into staging. Whoever next syncs staging needs to hand-merge that file: main moves round 30 and story audio to In flight (PR #36), this branch lists them as staged. There is no `CHANGELOG.md` in this repo; proposal for Kelvin: add one, or keep the release notes draft as the only log.
 - Conjugation fix + drill (Grok Test Writer, staged on `integration/grok-kevo` at 88a7b24,
   Dec 9, 2026, not merged — Kevo reviews; approved by Kelvin Dec 9). New `verify-round31.js`
   (598 checks; 345 failed before the fix). `preteriteEndings()`: construiste / construimos /
