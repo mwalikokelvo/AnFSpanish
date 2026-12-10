@@ -117,5 +117,19 @@ var ANF_DICTATION = [
     { r: 'all', es: 'No sé la clave, la he olvidado.', en: 'I do not know the PIN, I have forgotten it.' },
     { r: 'all', es: 'Necesito una factura a mi nombre.', en: 'I need an invoice in my name.' }
   ] }
+  ,{ id: 'street-fillers', title: 'Street fillers and casual talk', sentences: [
+    { r: 'all', es: 'O sea, no me digas que ya se acabó el partido.', en: 'I mean, do not tell me the match is already over.' },
+    { r: 'es', es: 'Tío, eso está de puta madre, de verdad.', en: 'Mate, that is freaking great, really.' },
+    { r: 'la', es: 'Güey, eso está chingón, en serio.', en: 'Dude, that is awesome, seriously.' },
+    { r: 'all', es: 'A ver, espera un momento que lo pienso.', en: 'Let me see, wait a moment while I think about it.' },
+    { r: 'es', es: 'Vale, vale, ya lo pillo.', en: 'OK, OK, I get it now.' },
+    { r: 'la', es: 'Órale, ya lo entendí.', en: 'Alright, I got it now.' },
+    { r: 'all', es: 'Pues mira, no sé qué decirte.', en: 'Well look, I do not know what to tell you.' },
+    { r: 'es', es: 'Joder, se me ha olvidado la llave.', en: 'Damn, I have forgotten the key.' },
+    { r: 'la', es: 'Chale, se me olvidó la llave.', en: 'Darn, I forgot the key.' },
+    { r: 'all', es: 'Bueno, entonces nos vemos luego.', en: 'Well, then we will see each other later.' },
+    { r: 'es', es: 'Flipante, no me lo puedo creer.', en: 'Amazing, I cannot believe it.' },
+    { r: 'la', es: 'Increíble, no lo puedo creer.', en: 'Incredible, I cannot believe it.' }
+  ] }
 
 ];
