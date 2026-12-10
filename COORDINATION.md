@@ -288,6 +288,15 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
   `app/app.js` are no longer called; #40's code does that work now.
 - Bookkeeping: #40 is merged on main (d90a2eb) but In flight still lists it as a draft PR.
 
+## Needs attention (Grok Gap Recovery, Dec 10 PM, 2026)
+
+- Nothing built here this run: still no `grok/*` branches (nothing stranded), and Queued has no item
+  an agent can take (content is with the content bot; the CI workflow file is human-only). Proposed
+  here is test tasks awaiting Kelvin's approval (items 3–6) and two content ideas that first need
+  checking against dle.rae.es / a teacher (DLE 24th-edition words, CEFR levels), so none was built.
+  This run wired the staged seek/snooze voice commands into AnF and finished the feedback item in
+  AnFBooks instead.
+
 ## Needs attention (Grok Gap Recovery, Dec 10, 2026)
 
 - Nothing built here this run: this repo has no `grok/*` branches, so nothing is stranded. The Gap
