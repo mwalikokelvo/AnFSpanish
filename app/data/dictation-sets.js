@@ -131,5 +131,19 @@ var ANF_DICTATION = [
     { r: 'es', es: 'Flipante, no me lo puedo creer.', en: 'Amazing, I cannot believe it.' },
     { r: 'la', es: 'Increíble, no lo puedo creer.', en: 'Incredible, I cannot believe it.' }
   ] }
+  ,{ id: 'food-restaurants', title: 'Food and restaurants', sentences: [
+    { r: 'all', es: 'Quisiera ver la carta, por favor.', en: 'I would like to see the menu, please.' },
+    { r: 'es', es: 'Ponme un café con leche, por favor.', en: 'Give me a coffee with milk, please.' },
+    { r: 'la', es: 'Regálame un café con leche, por favor.', en: 'Give me a coffee with milk, please.' },
+    { r: 'all', es: 'Este plato está muy rico.', en: 'This dish is very tasty.' },
+    { r: 'es', es: '¿Me traes la cuenta, por favor?', en: 'Could you bring me the bill, please?' },
+    { r: 'la', es: '¿Me trae la cuenta, por favor?', en: 'Could you bring me the bill, please?' },
+    { r: 'all', es: 'No como carne, soy vegetariano.', en: 'I do not eat meat, I am vegetarian.' },
+    { r: 'all', es: '¿Tienen opciones sin gluten?', en: 'Do you have gluten-free options?' },
+    { r: 'es', es: 'La tortilla de patatas está deliciosa.', en: 'The potato omelette is delicious.' },
+    { r: 'la', es: 'La tortilla de papas está deliciosa.', en: 'The potato omelette is delicious.' },
+    { r: 'all', es: 'Quiero una mesa para dos, por favor.', en: 'I want a table for two, please.' },
+    { r: 'all', es: 'La cuenta está mal, me han cobrado de más.', en: 'The bill is wrong, they have overcharged me.' }
+  ] }
 
 ];
