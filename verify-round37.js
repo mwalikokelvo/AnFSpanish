@@ -10,6 +10,6 @@ const P = ANF_V6.STREET.filter(p => p.id === 'bank')[0];
 check(P && P.items.length === 10 && P.quiz.length === 5, 'bank 10 items + 5 quiz');
 (P ? P.items : []).forEach(i => check(i.es && i.en && i.note, 'item: ' + i.es));
 (P ? P.quiz : []).forEach(q => check(q.o.length === 4 && q.a >= 0 && q.a < 4 && q.w, 'quiz: ' + q.q));
-check(ANF_V6.STREET.length === 18 && new Set(ANF_V6.STREET.map(p => p.id)).size === 18, '18 unique street packs');
-check(rd('app/sw.js').includes('anf-spanish-v39'), 'cache v39');
+check(ANF_V6.STREET.length === 19 && new Set(ANF_V6.STREET.map(p => p.id)).size === 19, '19 unique street packs');
+check(rd('app/sw.js').includes('anf-spanish-v40'), 'cache v40');
 console.log(n + ' checks, ' + fail + ' failed'); process.exit(fail ? 1 : 0);

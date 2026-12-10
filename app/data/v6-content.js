@@ -766,6 +766,30 @@ var ANF_V6 = {
         { q: "«Hacer una transferencia» means…", o: ["to transfer money", "to withdraw cash", "to open an account", "to pay a fee"], a: 0, w: "It means to make a bank transfer." },
         { q: "In Argentina people often talk about «la cotización» for…", o: ["the exchange rate", "the ATM fee", "the account number", "the PIN"], a: 0, w: "La cotización del dólar is the everyday way to talk about the exchange rate in Argentina." }
       ]
+    },
+
+    {
+      id: "transport", title: "Public transport — bus, metro, taxi — Spain, Mexico, Argentina",
+      intro: "Getting around town. The vehicle names change more than the questions you ask.",
+      items: [
+        { es: "el autobús / el bus / el camión / el colectivo", en: "the bus", note: "Spain: autobús or bus. Mexico: camión or microbús. Argentina: colectivo or bondi. Everyone understands «el bus»." },
+        { es: "el metro / el subte", en: "the underground / subway", note: "Spain and Mexico: el metro. Argentina: el subte (from subterráneo)." },
+        { es: "la parada / la estación", en: "the stop / the station", note: "«La parada del bus» works everywhere. Metro stations are «estación» in all three." },
+        { es: "¿Cuánto es el billete?", en: "How much is the ticket?", note: "Clear in Spain, Mexico and Argentina. Argentina may also say «¿Cuánto sale el boleto?»" },
+        { es: "un billete sencillo / un viaje", en: "a single ticket", note: "Spain often says «billete sencillo». Mexico and Argentina commonly use «un viaje» or «un boleto»." },
+        { es: "el taxi / el remis", en: "the taxi", note: "Taxi is universal. In Argentina «remis» is a pre-booked private car that is cheaper than a street taxi." },
+        { es: "¿Puede parar aquí, por favor?", en: "Can you stop here, please?", note: "Works with bus drivers and taxi drivers in all three countries." },
+        { es: "a la derecha / a la izquierda / todo recto", en: "right / left / straight ahead", note: "The same direction words everywhere." },
+        { es: "¿Está lejos?", en: "Is it far?", note: "A useful short question when asking for directions." },
+        { es: "me he perdido / estoy perdido", en: "I am lost", note: "Spain prefers «me he perdido»; Mexico and Argentina often say «estoy perdido»." }
+      ],
+      quiz: [
+        { q: "In Argentina the city bus is often called…", o: ["el colectivo", "el camión", "el autobús only", "el metro"], a: 0, w: "Argentina uses colectivo or bondi; Mexico uses camión." },
+        { q: "What is the Argentine word for the subway?", o: ["el subte", "el metro only", "el tren", "el bondi"], a: 0, w: "Argentina says el subte; Spain and Mexico say el metro." },
+        { q: "«Remis» in Argentina means…", o: ["a pre-booked private car", "a bus stop", "a metro line", "a taxi rank"], a: 0, w: "A remis is a private car you book in advance, cheaper than a street taxi." },
+        { q: "«Me he perdido» is more typical of…", o: ["Spain", "Mexico only", "Argentina only", "formal writing"], a: 0, w: "Spain uses me he perdido; Mexico and Argentina often say estoy perdido." },
+        { q: "«¿Cuánto es el billete?» asks for…", o: ["the ticket price", "the next stop", "the driver's name", "the timetable"], a: 0, w: "It asks how much the ticket costs." }
+      ]
     }
   ]
 };
