@@ -73,6 +73,20 @@ var ANF_DICTATION = [
     { r: 'all', es: '¿Se puede pagar con tarjeta?', en: 'Can I pay by card?' },
     { r: 'all', es: 'Pedimos la cuenta y dejamos propina.', en: 'We ask for the bill and leave a tip.' },
     { r: 'all', es: 'Gracias, estuvo todo muy bien.', en: 'Thank you, everything was very good.' }
+  ] },
+  { id: 'clothes', title: 'Buying clothes', sentences: [
+    { r: 'all', es: 'Estoy buscando una camiseta negra.', en: 'I am looking for a black T-shirt.' },
+    { r: 'all', es: '¿Me la puedo probar?', en: 'Can I try it on?' },
+    { r: 'all', es: '¿Dónde están los probadores?', en: 'Where are the fitting rooms?' },
+    { r: 'es', es: 'Busco una chaqueta de lana para el invierno.', en: 'I am looking for a wool jacket for the winter.' },
+    { r: 'la', es: 'Busco un saco de lana para el invierno.', en: 'I am looking for a wool jacket for the winter.' },
+    { r: 'all', es: 'Me queda un poco grande.', en: 'It is a little big on me.' },
+    { r: 'all', es: '¿Lo tiene en una talla más pequeña?', en: 'Do you have it in a smaller size?' },
+    { r: 'es', es: 'Hoy están de rebajas los pantalones.', en: 'The trousers are on sale today.' },
+    { r: 'la', es: 'Hoy están de oferta los pantalones.', en: 'The trousers are on offer today.' },
+    { r: 'all', es: 'Me gusta el color, pero es muy caro.', en: 'I like the colour, but it is very expensive.' },
+    { r: 'all', es: 'Me lo llevo, gracias.', en: 'I will take it, thank you.' },
+    { r: 'all', es: '¿Puedo cambiarlo si no me sirve?', en: 'Can I exchange it if it does not fit?' }
   ] }
 
 ];

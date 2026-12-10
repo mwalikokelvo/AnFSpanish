@@ -69,6 +69,11 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
 
 ## In flight
 
+- Content round 35 (Grok, Content bot, staged on `integration/grok-kevo`, Dec 10, 2026): (1) street pack 16
+  "At work and the office — Spain, Mexico, Argentina" (10 items + 5-question quiz). (2) Dictation set
+  "Buying clothes" (12 sentences, all/es/la tags). (3) Usage-doubts lesson 5, "Porque, por qué, porqué, por que"
+  (3-question quiz; topic now 5 lessons). Not merged — Kevo reviews.
+
 - Conjugation fix and drill (-uir preterite plus compounds of tener / poner /
   venir / decir): in flight as draft PR #40 (branch
   `kevo/conjugation-uir-drill`, head cae6e4a), not merged — the coordinator
@@ -80,6 +85,22 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
   on staging as draft PR #36, not merged.
 
 ## Done recently
+
+- Content round 35 (Grok, Content bot, staged on `integration/grok-kevo`, Dec 10, 2026, not merged — Kevo reviews).
+  The remaining Queued items are human-only or already built (street v6 packs continue). (1) Street pack 16 "At work
+  and the office" (chamba/laburo/curro, sueldo/nómina/quincena, aguinaldo, junta, baja/incapacidad/licencia,
+  home office, despidos). (2) Dictation set "Buying clothes" (12 sentences, all/es/la). (3) Usage-doubts lesson 5
+  (porque / por qué / porqué / por que). Only Spain, Mexico and Argentina. SW cache v36 → v37. New `verify-round35.js`
+  (40 checks); `verify-round32.js` (sets 6, lessons 5, packs 16), `verify-listen.js` and `verify-round34.js` (cache)
+  updated. Staging merged with main first: main's PR #40 conjugation code (`verify-round16.js`) kept for the
+  conflicted `app.js` hunks; `verify-round31.js` expectations aligned to it (HANDOFF.md kept both sections,
+  COORDINATION.md Queued taken from staging). Checks: node --check OK, all `verify-*.js` pass, story-check ALL PASS,
+  10 `dict-check-*.js` 0 missing. Duplicates checked in AnFSpanish, AnF and AnFBooks: none.
+  UNVERIFIED: native-speaker read of the regional claims (chamba/laburo/curro, quincena, aguinaldo vs paga extra,
+  incapacidad vs licencia vs baja, "me corrieron", saco/chaqueta, rebajas/oferta); dictation set is browser speech and
+  needs a real-browser listen. OPEN for the reviewer: main's PR #40 gives conveniendo / predeciendo / bendeciendo and
+  bendiré for the gerunds and futures of venir/decir compounds; RAE-style forms would be conviniendo, prediciendo,
+  bendiciendo, bendeciré. Not changed here (pinned in `verify-round16.js`).
 
 - Grok (Test Writer) Dec 10 — tests for the staged feedback + tip jar work (round 33, cef9368,
   6a01b39), staged on `integration/grok-kevo`, not merged. New `verify-feedback.js` (14 checks):

@@ -4323,5 +4323,15 @@ ANF_GRAMMAR_LESSONS['Dudas de Uso: Usage Doubts'] = [
     { q: 'Which sentence is correct?', options: ['Pienso de que es tarde.', 'Pienso que es tarde.', 'Pienso de eso que es tarde.', 'Pienso en que es tarde ya.'], a: 1, why: 'Pensar que needs no de. Pienso de que is dequeísmo.' },
     { q: 'Which sentence is correct?', options: ['Me alegro que vengas.', 'Me alegro vengas.', 'Me alegro de que vengas.', 'Me alegro por que vengas.'], a: 2, why: 'Alegrarse de needs its de: Me alegro de que vengas. Dropping it is queísmo.' },
     { q: 'The test «replace the clause with eso» shows that…', options: ['every verb takes de', 'darse cuenta takes de: me di cuenta de eso', 'creer takes de', 'decir takes de'], a: 1, why: 'Me di cuenta de eso works, so the clause version needs de que. Creo eso, digo eso have no de.' }
+  ] },
+  { id: 'usage-doubts-5', title: 'Porque, por qué, porqué, por que: four spellings', body: 'The Academies\' spelling guide separates four look-alikes. «Porque» is one word, unstressed, and gives a reason: «No salí porque llovía». «Por qué» is two words, with an accent on qué, for questions and exclamations, direct or indirect: «¿Por qué lloras?», «No sé por qué lloras». «Porqué» is a noun meaning the reason, with an article and a plural: «el porqué», «los porqués»: «Dime el porqué de tu enfado». «Por que» is two words with no accent: the preposition por plus the relative que, as in «el motivo por que (por el que) vine», or por plus the conjunction que after a verb that asks for por: «Luchó por que todos tuvieran voz». Quick test: if you can put «el motivo» or «la razón» in front, you probably need «por qué» in a question, or «porqué» as a noun; if the sentence answers a question with a reason, write «porque».', examples: [
+    { es: '¿Por qué no vienes con nosotros?', en: 'Why are you not coming with us?' },
+    { es: 'Me quedo en casa porque estoy cansada.', en: 'I am staying home because I am tired.' },
+    { es: 'Quiero saber el porqué de tu decisión.', en: 'I want to know the reason for your decision.' },
+    { es: 'Esta es la razón por la que llegué tarde.', en: 'This is the reason why I arrived late.' }
+  ], quiz: [
+    { q: 'Which sentence is correct?', options: ['Por qué llegas tarde, pregunta ella.', '¿Por qué llegas tarde?', '¿Porque llegas tarde?', '¿Porqué llegas tarde?'], a: 1, why: 'A direct question uses por qué: two words, with an accent on qué.' },
+    { q: 'Fill in: «No fui al cine ___ estaba enfermo.»', options: ['por qué', 'porqué', 'porque', 'por que'], a: 2, why: 'The sentence gives a reason, so one word and no accent: porque.' },
+    { q: '«Nadie conoce el ___ de su silencio.» (the reason for)', options: ['porque', 'por qué', 'por que', 'porqué'], a: 3, why: 'After el, the word is a noun: el porqué, plural los porqués.' }
   ] }
 ];

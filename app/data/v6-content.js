@@ -696,6 +696,29 @@ var ANF_V6 = {
         { q: "«Jajaja» is…", o: ["a laugh", "a cry", "a greeting", "a question"], a: 0, w: "In Spanish the laugh is written with a j: jajaja." },
         { q: "Someone says «perdón por llegar tarde». A kind reply is…", o: ["No pasa nada", "Te quiero mucho", "Nos vemos mañana", "Me quedé sin batería"], a: 0, w: "No pasa nada tells them it is no problem." }
       ]
+    },
+    {
+      id: "work", title: "At work and the office — Spain, Mexico, Argentina",
+      intro: "Everyday words for the workplace. The formal words (jefe, reunión, sueldo) travel well; the slang for «job» and «pay» is where each country has its own habit.",
+      items: [
+        { es: "el trabajo / la chamba / el laburo / el curro", en: "work, a job (informal)", note: "Informal words for work: Mexico «la chamba» (chambear), Argentina «el laburo» (laburar), Spain «el curro» (currar). «El trabajo» is neutral and safe everywhere." },
+        { es: "el jefe / la jefa", en: "the boss", note: "Used in all three countries. In Spain people also call a friendly stranger «jefe», but at work it simply means the boss." },
+        { es: "el sueldo / la nómina / la quincena", en: "salary, pay", note: "«El sueldo» is understood everywhere. In Spain «la nómina» is both the payslip and the monthly pay. In Mexico «la quincena» is the pay that comes every two weeks." },
+        { es: "el aguinaldo", en: "end-of-year bonus (Mexico, Argentina)", note: "In Mexico and Argentina «el aguinaldo» is an extra payment due in December. In Spain the similar idea is «la paga extra»." },
+        { es: "la reunión / la junta", en: "the meeting", note: "«Reunión» is used in all three. In Mexico «la junta» is also very common: «Estoy en una junta»." },
+        { es: "los compañeros de trabajo", en: "co-workers", note: "«Compañero» is the neutral word. «Colega» is also heard in Spain and Argentina. Among friends in Argentina you may hear «compañero de laburo»." },
+        { es: "el currículum / el CV", en: "résumé, CV", note: "Said «el ce uve» or written «CV» in all three countries. «Mandar el currículum» is how you apply." },
+        { es: "estar de baja / la incapacidad / la licencia", en: "to be on sick leave", note: "Spain: «estar de baja». Mexico: «tener incapacidad» (from the doctor or social security). Argentina: «estar de licencia» (por enfermedad)." },
+        { es: "el teletrabajo / el home office", en: "working from home", note: "Spain: «teletrabajar» is the usual word. In Mexico and Argentina «home office» is very common, said with the English words." },
+        { es: "me despidieron / me echaron / me corrieron", en: "I was fired", note: "«Despedir» is the neutral word in all three. «Me echaron» is common in Spain and Argentina; in Mexico «me corrieron» is a casual way to say it." }
+      ],
+      quiz: [
+        { q: "In Argentina, «el laburo» means…", o: ["the job, work", "the lunch break", "the boss", "the office"], a: 0, w: "Laburo is the informal Argentine word for work." },
+        { q: "In Mexico, «la quincena» is…", o: ["the pay received every two weeks", "a holiday week", "a type of contract", "a monthly report"], a: 0, w: "La quincena is the fortnightly pay period." },
+        { q: "Which word is Mexican for «a work meeting» in casual speech?", o: ["la junta", "la baja", "el curro", "la nómina"], a: 0, w: "Junta is very common in Mexico; reunión works everywhere." },
+        { q: "«Estar de baja» in Spain means…", o: ["to be on sick leave", "to be fired", "to be on holiday", "to be late"], a: 0, w: "Estar de baja is to be off work because of illness." },
+        { q: "The extra December payment called «aguinaldo» is typical of…", o: ["Mexico and Argentina", "Spain only", "Nowhere", "Only Mexico City"], a: 0, w: "Aguinaldo is the year-end bonus in Mexico and Argentina; Spain says paga extra." }
+      ]
     }
 
   ]
