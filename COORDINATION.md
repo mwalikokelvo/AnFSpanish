@@ -27,13 +27,6 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
 
 ## Queued
 
-- Content round 30 (next in the established pattern): 8 new topics or top-up
-  lessons + 8 stories. Content rounds run one at a time to avoid same-file
-  conflicts.
-- Generate story audio for rounds 16–29. Only 152 story audio clips exist; the
-  rounds 16–29 stories fall back to browser speech synthesis.
-- Street/fast-learning changes (v6: street nuances, faster-learning methods) —
-  follow once the v4 dictionary and v5 grammar/audio builds land.
 - CI workflow file (`.github/workflows/ci.yml`): a draft is saved in Kevo's
   workspace; it needs Kelvin's hand or the signed-in browser, because the agent
   token lacks workflow scope.
@@ -45,6 +38,15 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
   (AnkiDroid backup approach.) In flight as PR #34 (branch
   `codex/vocabulary-review-backup`, "Back up and restore vocabulary review cards
   locally"), open Dec 9, 2026.
+
+- (Grok, Dec 9, 2026, branch `integration/grok-kevo`) Content round 30: 8 top-up
+  grammar lessons (lesson 3 for the first 8 two-lesson topics in GRAMMAR order)
+  + 8 stories (tapas, churrería, taquería, tianguis, estanco, horchatería,
+  sobremesa, mate). In flight.
+- (Grok, Dec 9, 2026, branch `integration/grok-kevo`) Story audio for every story
+  that has none (rounds 16–30), both voices. In flight.
+- (Grok, Dec 9, 2026, branch `integration/grok-kevo`) Street/fast-learning follow-up:
+  new street packs for the v6 street-Spanish section. In flight.
 
 ## Done recently
 
