@@ -57,15 +57,24 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
   transport, phone calls, doctor's visit. Original sentences, with Spain and Latin
   America variants. Audio stays UNVERIFIED until a real browser listen. Approved by
   Kelvin, Dec 9, 2026.
+- Street/fast-learning changes (v6: street nuances, faster-learning methods) —
+  follow once the v4 dictionary and v5 grammar/audio builds land.
 - CI workflow file (`.github/workflows/ci.yml`): a draft is saved in Kevo's
   workspace; it needs Kelvin's hand or the signed-in browser, because the agent
   token lacks workflow scope.
 
 ## In flight
 
+- Grok (Content bot, Dec 9, 2026) taking Queued items 1–3 on `integration/grok-kevo`: "Dudas de uso"
+  mini-lessons; real-life dictation sets; street/fast-learning pack.
 - Weekly audit and cleanup pass (Grok, Audit and Cleanup, Dec 9, 2026): scanning for duplicate
   features, dead code, unused files and unlanded `grok/*` branches; findings go to
   `AUDIT-REPORT.md` on `integration/grok-kevo`. No branch is deleted.
+- Content round 30 (8 lessons + 8 stories, 2 street packs): in flight on staging
+  as draft PR #36 (branch `integration/grok-kevo`, head 0578200), not merged —
+  merge blocked on the Vercel storage decision (re-check Dec 10).
+- Generate story audio for rounds 16–30 (2,698 clips in both voices): in flight
+  on staging as draft PR #36, not merged.
 
 ## Done recently
 
