@@ -25,39 +25,31 @@ Repo: ad-free Spanish learning web app, live at anf-spanish.vercel.app. The web
 build is static — no local AI in it. Ad-free, no premium upsell (Kelvin's current
 rule, which he can revisit). Dictionary examples must never recycle story sentences.
 
-## Proposed
-
-- Test tasks for Kelvin to approve (Grok Test Writer, Dec 9, 2026 — the Queued section had
-  no test work it could take: round 30, story audio and street packs are In flight with the
-  content bot, and the CI workflow file is human-only):
-  1. -uir preterite over-accenting (HANDOFF.md, pinned as-is in `verify-round15.js`):
-     construíste/construímos/construísteis should be construiste/construimos/construisteis,
-     same for huir. Reproduce with a failing check, then fix `preteriteEndings()`.
-  2. tener/poner/venir/decir compounds (HANDOFF.md, pinned as wrong): detener → detengo /
-     detendré / detenga, componer → compuesto, suponer → supuesto, predecir → predicho.
-     Failing checks first, then the smallest conjugator fix.
-  3. Vocabulary backup (#34, merged Dec 9) edge cases in `tools/test-vocabulary-backup.py`:
-     a malformed or non-JSON file is refused with a message and leaves the store untouched;
-     restore into a profile that already has cards (merge or refuse, as designed);
-     schedules survive a round trip unchanged.
-  4. One command that runs every existing check (`tools/story-check.js` plus the
-     `verify-*.js` scripts) and reports pass/fail counts, so each run has a single suite to
-     confirm green. No workflow file.
-  Bookkeeping: PR #34 is merged on main (eed77fa) but is still listed under In flight.
-  Update Dec 9: items 1 and 2 were queued and are now done (see Done recently); items 3 and 4
-  are still open proposals. (Grok, Test Writer)
-
 ## Queued
 
+- In-app feedback + tip jar (Kelvin, Dec 9): report an issue and suggest a feature from inside
+  the app — pre-filled GitHub issue (separate bug and suggestion templates) with an email
+  fallback for users without GitHub; plus a voluntary "Buy me a coffee" tip link. Tip
+  platform/link TBD by Kelvin (Buy Me a Coffee vs Ko-fi vs GitHub Sponsors). Voluntary
+  donation only — apps stay free and ad-free, nothing locked behind it.
+
+- Street/fast-learning changes (v6: street nuances, faster-learning methods) —
+  follow once the v4 dictionary and v5 grammar/audio builds land.
 - CI workflow file (`.github/workflows/ci.yml`): a draft is saved in Kevo's
   workspace; it needs Kelvin's hand or the signed-in browser, because the agent
   token lacks workflow scope.
+- Usage-doubt mini-lessons (por / leísmo / deber vs deber de, plural haber, and
+  similar doubts): short lessons with RAE and Fundéu guidance and a tiny quiz
+  per doubt. Original content only — never copy source text.
+- Real-life dictation sets (market, public transport, phone calls, doctor's
+  visit; Spain and Latin American variants): listening-and-writing drills with
+  audio. Audio stays UNVERIFIED until someone listens in a browser.
+- Conjugation fix and drill (-uir preterite plus compounds of tener / poner /
+  venir / decir): fix wrong forms pinned in the repo (e.g. "construiste"); add
+  tests that fail first, then fix.
 
 ## In flight
 
-- Weekly audit and cleanup pass (Grok, Audit and Cleanup, Dec 9, 2026): scanning for duplicate
-  features, dead code, unused files and unlanded `grok/*` branches; findings go to
-  `AUDIT-REPORT.md` on `integration/grok-kevo`. No branch is deleted.
 - Content round 30 (8 lessons + 8 stories, 2 street packs): in flight on staging
   as draft PR #36 (branch `integration/grok-kevo`, head 0578200), not merged —
   merge blocked on the Vercel storage decision (re-check Dec 10).
@@ -66,42 +58,8 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
 
 ## Done recently
 
-- Content round 32 (Grok, Content bot, staged on `integration/grok-kevo`, Dec 9, 2026, not merged — Kevo
-  reviews): Queued items 1–3. (1) New topic "Dudas de Uso: Usage Doubts", 4 lessons (ir a por, deber vs
-  deber de, plural haber, dequeísmo/queísmo; leísmo already has its own topic, not duplicated), 3-question
-  quiz each. (2) Real-life dictation sets in Listen & Write — market, transport, phone calls, doctor, 12
-  sentences each, Spain/Latin America wording tags, new `app/data/dictation-sets.js`, set + wording choosers
-  on the Listen page; sets are read by browser speech (no recorded clips). (3) Street pack 12: Colombia, 10
-  items + 5-question quiz. SW cache v32 → v33. New `verify-round32.js` (258 checks). Checked repos AnF, AnFBooks
-  and AnFSpanish for duplicates: none. Suite: all `verify-*.js` pass, `tools/story-check.js` ALL PASS,
-  `node --check` OK, 10 `dict-check-*.js` 0 missing. `verify-mx-audio.py` not finished (slow; no audio changed).
-- Grok (Docs) Dec 9 — README gained a v8 section for the vocabulary backup (#34); new `RELEASE-NOTES-DRAFT.md` covers main through #37 only. Not merged here: main's `COORDINATION.md` (PR #37) conflicts with this branch's Queued and In flight sections, so the Docs bot did not merge main into staging. Whoever next syncs staging needs to hand-merge that file: main moves round 30 and story audio to In flight (PR #36), this branch lists them as staged. There is no `CHANGELOG.md` in this repo; proposal for Kelvin: add one, or keep the release notes draft as the only log.
-- Conjugation fix + drill (Grok Test Writer, staged on `integration/grok-kevo` at 88a7b24,
-  Dec 9, 2026, not merged — Kevo reviews; approved by Kelvin Dec 9). New `verify-round31.js`
-  (598 checks; 345 failed before the fix). `preteriteEndings()`: construiste / construimos /
-  construisteis, same for huir, destruir, incluir. tener/poner/venir/decir compounds now follow
-  the base verb like hacer/traer: detengo / detendré / detenga / detén, compuesto, supuesto,
-  predicho, convendré, conviniendo — in `conjugate()`, `drillForm()` and `drillParticiple()`.
-  Wrong forms pinned in `verify-round15.js` and HANDOFF.md corrected; SW cache v31 → v32.
-  Before/after sweep of 109 verbs: only the 21 intended verbs changed. Full suite green: all 10
-  `verify-*.js` (round10 332/0, round11 178/0, round12 156/0, round13 58/0, round14 112/0,
-  round15 546/0, round31 598/0, impSubj 241/0, listen 57/0, examples-no-story PASS),
-  `tools/story-check.js` ALL PASS, 10 `dict-check-*.js` 0 missing, `verify-mx-audio.py` PASS,
-  `tools/test-vocabulary-backup.py` PASS desktop + mobile (headless Chromium), plus a headless
-  conjugator-UI smoke (detener / componer / predecir / construir tables, 0 page errors). (Grok, Test Writer)
-- Vocabulary review-card backup and restore, PR #34 (branch
-  `codex/vocabulary-review-backup`), merged on main (eed77fa) Dec 9, 2026.
-- Content round 30 (Grok, staged on `integration/grok-kevo`, Dec 9, 2026, not merged —
-  Kevo reviews): lesson 3 for 8 two-lesson topics (Hay and Haber, The Personal A, Verbs
-  of Motion, Qué vs Cuál, Tardar, Dar Expressions, Fractions and Percentages, Se for
-  Accidents; 496 lessons) + 8 stories (tapeo, churrería, taquería, tianguis, estanco,
-  horchatería, sobremesa, mate; 264 stories).
-- Story audio for rounds 16–30 (Grok, staged): all 112 stories that had no clips now
-  have them in both voices (3,204 clips per voice, manifests merged, ffprobe
-  duration > 0 on all 2,698 new files). Adds ~106 MB to `app/audio/` — see the Vercel
-  storage note before merging. Generator: `gen-story-audio-missing.py`.
-- Street packs for v6 (Grok, staged): Spain everyday street Spanish and
-  Argentina/Uruguay (Río de la Plata), 10 items + 5-question quiz each (11 packs).
+- Export saved review cards and schedules as a local backup, restorable into an
+  empty profile without an account (PR #34, merged Dec 9, 2026).
 - Content rounds 17–29 merged (488 lessons, 108 topics, 256 stories,
   1,024 sentences).
 - Dictation "Listen & Write" mode (#21).
@@ -115,48 +73,6 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
   the next PR). Deployment storage was at 100%; 49 old deployments deleted Dec 9;
   the meter still read 10.36/10 GB right after (deleted deploys stay recoverable
   for 1 day) — re-check Dec 10.
-
-- UNVERIFIED (Grok, Dec 9, 2026) — needs a real person to listen or read: the 2,698
-  new story clips (ffprobe only proves they are non-empty, not that they sound right;
-  spot-check tianguis, pochoclo and farton, and the voseo forms querés / decís read
-  by the es_MX voice in the `mate` story); native-speaker read of the new lessons,
-  stories and street packs. Automated checks passed, and a headless Chromium smoke
-  run confirmed the new stories open, their clips return 200, and the new packs and
-  lessons render. No real audio playback was heard.
-- Vercel storage: the round 30 audio adds ~106 MB per deployment, and deployment
-  storage was at 100% (see above). Kelvin should decide before this merges.
-- Pre-existing, found by Grok: main's `verify-listen.js` asserted service-worker cache
-  v29 while `app/sw.js` was already v30 (PR #34 bumped it), so it failed on main. Fixed
-  on the staging branch (both now v31).
-- Ambiguity: "three repos" is not named in this file or the README. Grok checked
-  mwalikokelvo/AnF, AnFBooks and AnFSpanish for duplicates; none has overlapping content.
-
-## Needs attention (Grok Test Writer, Dec 9, 2026)
-
-- UNVERIFIED: the round-31 conjugator forms are checked against hand-written tables and a
-  headless browser only — a native speaker / teacher should skim the detener, componer,
-  convenir and predecir tables in the live conjugator once the branch is deployed.
-- Open questions, not changed this round (pre-existing): (a) decir compounds keep the
-  regular future the app already served (predeciré, contradeciré, desdeciré); predeciré and
-  bendeciré are standard, but desdecir / contradecir are usually given as desdiré /
-  contradiré — Kelvin to decide. (b) Under the RAE 2010 spelling rules huir's yo preterite and
-  vosotros present are written hui / huis (no accent); the app serves huí / huís.
-  (c) The conjugator still labels compounds like detener "Regular -er verb".
-- Still pre-existing (HANDOFF.md): -uir / -eír present and subjunctive y-insertion is missing
-  (construo / construa for construyo / construya; oír → oo, oáis). Proposed as a next test task.
-- Test-runner note: `tools/test-vocabulary-backup.py` needs Python Playwright; on the Grok box
-  it ran with `CHROMIUM=<installed chrome-headless-shell>` because the venv's Playwright expects
-  a newer browser build.
-
-## Needs attention (Grok Content bot, Dec 9, 2026)
-
-- UNVERIFIED: the new dictation sentences have no recorded clips; browser speech reads them. Someone must
-  listen in a real browser (es-ES and es-MX voices) to confirm they sound natural and the Spain / Latin
-  America wording choice behaves. Not played in this run (no browser audio here).
-- UNVERIFIED: the Listen page set/wording selector and the new lessons and Colombia pack were not loaded in
-  a real browser; only data and logic checks ran. A native-speaker read of the Colombia pack (parce, de una,
-  sumercé, ¿me regala…?) and of the four usage-doubt lessons is still needed.
-- Dictionary examples untouched; none of the new sentences reuse story sentences (checked by script).
 
 ## Human-only — never delegate
 
