@@ -8,7 +8,7 @@
 //     sentences at the chosen level; a seeded rand fixes the draw so the
 //     pick is testable, and no sentence repeats inside one round.
 //   - No regressions: the view, the More-menu item, the showView hook,
-//     the diff CSS classes and the v32 service-worker cache all exist.
+//     the diff CSS classes and the v33 service-worker cache all exist.
 // Usage: node verify-listen.js <repo-root>
 const fs = require('fs');
 const ROOT = process.argv[2];
@@ -123,7 +123,7 @@ check(css.indexOf('.listen-diff .w-ok') !== -1, 'diff ok style missing');
 check(css.indexOf('.listen-diff .w-wrong') !== -1, 'diff wrong style missing');
 check(css.indexOf('.listen-diff .w-missed') !== -1, 'diff missed style missing');
 check(css.indexOf('.listen-diff .w-extra') !== -1, 'diff extra style missing');
-check(sw.indexOf("anf-spanish-v32") !== -1, 'service worker cache not bumped to v32');
+check(sw.indexOf("anf-spanish-v33") !== -1, 'service worker cache not bumped to v33');
 
 // --- no regressions: the helpers the listen code reuses are untouched ---
 eq(norm('año'), 'año', 'norm() stopped keeping ñ');

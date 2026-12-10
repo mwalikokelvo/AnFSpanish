@@ -604,6 +604,29 @@ var ANF_V6 = {
         { q: "In an Argentine mate circle, you say «gracias» when…", o: ["you want more", "you do not want any more", "you want to leave", "you love it"], a: 1, w: "Saying gracias signals that you are finished with the mate." },
         { q: "A «billete trucho» is…", o: ["a very old note", "a new note", "a fake note", "a large note"], a: 2, w: "Trucho means fake or forged." }
       ]
+    },
+    {
+      id: "colombia", title: "Colombia — everyday street Spanish",
+      intro: "Colombian Spanish is known for its clear, polite sound and a warm, friendly set of everyday words. These ten are the common ones, checked against the Academies' dictionaries (DLE, DAMER) and ordinary Colombian usage; the register notes say where each one fits.",
+      items: [
+        { es: "parce / parcero", en: "mate, buddy", note: "Colombia, especially Medellín and Antioquia. «Parce, ¿qué más?» Friendly between friends of any age; not for a boss or a stranger." },
+        { es: "bacano / bacana", en: "great, cool", note: "Colombia. «Esa película estuvo muy bacana.» Positive and informal. In Mexico the word for cool is chido." },
+        { es: "la vaina", en: "the thing, the stuff", note: "Colombia and the Caribbean. «¿Y esta vaina para qué sirve?» A handy word for anything you cannot name. It can also mean a nuisance, and it is blunt in formal settings." },
+        { es: "un tinto", en: "a small black coffee", note: "In Colombia «un tinto» is coffee, not red wine. «¿Nos tomamos un tinto?» Ask for «un café con leche» if you want milk." },
+        { es: "de una", en: "right away, sure, let's do it", note: "Colombia and Ecuador. «—¿Vamos al cine? —¡De una!» Agreeing at once and with enthusiasm." },
+        { es: "¡Pilas!", en: "Watch out! Be alert!", note: "Colombia and Ecuador. «¡Pilas con el escalón!» From the sense of being sharp and charged. Also used as advice: «Hay que estar pilas»." },
+        { es: "rumbear", en: "to go out partying, to dance", note: "Colombia, Venezuela and the Caribbean. «Este sábado vamos a rumbear.» Rumba here is a party night out." },
+        { es: "¿Me regala…?", en: "Could you give me…? (a polite request)", note: "In Colombia «regalar» is used when asking for service, not only for presents: «¿Me regala un vaso de agua?» It is polite, not a request for something free." },
+        { es: "a la orden", en: "at your service, how can I help?", note: "A shop or street seller says «A la orden» to greet you. Reply with what you want: «Buenas, quiero dos empanadas»." },
+        { es: "sumercé", en: "you (very polite, warm)", note: "Used in Boyacá, Cundinamarca and around Bogotá, from «su merced». «¿Cómo está sumercé?» It can sound affectionate to older people. Visitors do better with usted." }
+      ],
+      quiz: [
+        { q: "«¿Nos tomamos un tinto?» is an invitation to…", o: ["drink red wine", "have a small black coffee", "have a cold beer", "eat dinner"], a: 1, w: "In Colombia, un tinto is a small black coffee." },
+        { q: "Which word means «great, cool» in Colombia?", o: ["bacano", "chido", "copado", "guay"], a: 0, w: "Bacano is Colombian. Chido is Mexican, copado is Argentine, and guay is Spain's." },
+        { q: "«—¿Vamos al cine? —¡De una!» means…", o: ["No way", "Maybe later", "Sure, let's go", "Only one ticket"], a: 2, w: "De una agrees immediately and gladly." },
+        { q: "A seller says «A la orden». You should…", o: ["pay at once", "say what you would like", "say goodbye", "ask for a receipt"], a: 1, w: "A la orden is a greeting that means how can I help: answer with your request." },
+        { q: "«¡Pilas con el escalón!» means…", o: ["Look out for the step!", "Take the stairs!", "Charge the battery!", "Jump the step!"], a: 0, w: "Pilas is a warning to stay alert; here, mind the step." }
+      ]
     }
   ]
 };

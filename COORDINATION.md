@@ -49,24 +49,12 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
 
 ## Queued
 
-- "Dudas de uso" mini-lessons (a por, leísmo, deber vs deber de, plural haber):
-  short cards on the usage doubts native speakers themselves get wrong or argue
-  about, each explained in original wording from RAE and FundéuRAE guidance, with a
-  tiny quiz each. Approved by Kelvin, Dec 9, 2026. (Proposed by Grok Competitor Watch.)
-- Real-life dictation sets in the existing Listen & Write format: market, public
-  transport, phone calls, doctor's visit. Original sentences, with Spain and Latin
-  America variants. Audio stays UNVERIFIED until a real browser listen. Approved by
-  Kelvin, Dec 9, 2026.
-- Street/fast-learning changes (v6: street nuances, faster-learning methods) —
-  follow once the v4 dictionary and v5 grammar/audio builds land.
 - CI workflow file (`.github/workflows/ci.yml`): a draft is saved in Kevo's
   workspace; it needs Kelvin's hand or the signed-in browser, because the agent
   token lacks workflow scope.
 
 ## In flight
 
-- Grok (Content bot, Dec 9, 2026) taking Queued items 1–3 on `integration/grok-kevo`: "Dudas de uso"
-  mini-lessons; real-life dictation sets; street/fast-learning pack.
 - Weekly audit and cleanup pass (Grok, Audit and Cleanup, Dec 9, 2026): scanning for duplicate
   features, dead code, unused files and unlanded `grok/*` branches; findings go to
   `AUDIT-REPORT.md` on `integration/grok-kevo`. No branch is deleted.
@@ -78,6 +66,15 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
 
 ## Done recently
 
+- Content round 32 (Grok, Content bot, staged on `integration/grok-kevo`, Dec 9, 2026, not merged — Kevo
+  reviews): Queued items 1–3. (1) New topic "Dudas de Uso: Usage Doubts", 4 lessons (ir a por, deber vs
+  deber de, plural haber, dequeísmo/queísmo; leísmo already has its own topic, not duplicated), 3-question
+  quiz each. (2) Real-life dictation sets in Listen & Write — market, transport, phone calls, doctor, 12
+  sentences each, Spain/Latin America wording tags, new `app/data/dictation-sets.js`, set + wording choosers
+  on the Listen page; sets are read by browser speech (no recorded clips). (3) Street pack 12: Colombia, 10
+  items + 5-question quiz. SW cache v32 → v33. New `verify-round32.js` (258 checks). Checked repos AnF, AnFBooks
+  and AnFSpanish for duplicates: none. Suite: all `verify-*.js` pass, `tools/story-check.js` ALL PASS,
+  `node --check` OK, 10 `dict-check-*.js` 0 missing. `verify-mx-audio.py` not finished (slow; no audio changed).
 - Grok (Docs) Dec 9 — README gained a v8 section for the vocabulary backup (#34); new `RELEASE-NOTES-DRAFT.md` covers main through #37 only. Not merged here: main's `COORDINATION.md` (PR #37) conflicts with this branch's Queued and In flight sections, so the Docs bot did not merge main into staging. Whoever next syncs staging needs to hand-merge that file: main moves round 30 and story audio to In flight (PR #36), this branch lists them as staged. There is no `CHANGELOG.md` in this repo; proposal for Kelvin: add one, or keep the release notes draft as the only log.
 - Conjugation fix + drill (Grok Test Writer, staged on `integration/grok-kevo` at 88a7b24,
   Dec 9, 2026, not merged — Kevo reviews; approved by Kelvin Dec 9). New `verify-round31.js`
@@ -150,6 +147,16 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
 - Test-runner note: `tools/test-vocabulary-backup.py` needs Python Playwright; on the Grok box
   it ran with `CHROMIUM=<installed chrome-headless-shell>` because the venv's Playwright expects
   a newer browser build.
+
+## Needs attention (Grok Content bot, Dec 9, 2026)
+
+- UNVERIFIED: the new dictation sentences have no recorded clips; browser speech reads them. Someone must
+  listen in a real browser (es-ES and es-MX voices) to confirm they sound natural and the Spain / Latin
+  America wording choice behaves. Not played in this run (no browser audio here).
+- UNVERIFIED: the Listen page set/wording selector and the new lessons and Colombia pack were not loaded in
+  a real browser; only data and logic checks ran. A native-speaker read of the Colombia pack (parce, de una,
+  sumercé, ¿me regala…?) and of the four usage-doubt lessons is still needed.
+- Dictionary examples untouched; none of the new sentences reuse story sentences (checked by script).
 
 ## Human-only — never delegate
 

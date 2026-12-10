@@ -4282,3 +4282,46 @@ ANF_GRAMMAR_LESSONS['De Modo Que and De Manera Que'] = [
     { q: '“Para que” is used for…', options: ['a result that already happened', 'a past habit', 'a direct order', 'a purpose — what you want to happen'], a: 3, why: 'Para que is purpose only, always with the subjunctive: so that. A result takes así que or de modo que + indicative.' }
   ] }
 ];
+
+ANF_GRAMMAR_LESSONS['Dudas de Uso: Usage Doubts'] = [
+  { id: 'usage-doubts-1', title: 'Voy a por pan: when «a por» is right', body: 'In Spain you will hear and read «Voy a por pan» (I\'m going to get some bread). It is the preposition a, which the verb of motion asks for, followed by por, which means «in search of»: ir a por, venir a por, bajar a por. The Academies accept it as normal usage in Spain. In Latin America the same idea is usually «Voy por pan», without the a, and that is just as correct there. Do not confuse it with other jobs of por: «Voy por la calle» means I walk along the street, and «Voy por ti» can mean I am coming to pick you up. The a por form is not used for a purpose with an infinitive: for that, use a or para («Voy a comprar pan»).', examples: [
+    { es: 'Bajo a por el periódico y vuelvo enseguida.', en: 'I am going down to get the newspaper and I will be right back.' },
+    { es: 'Mañana vamos a por los niños al colegio.', en: 'Tomorrow we are going to pick the kids up from school.' },
+    { es: 'Voy por agua a la cocina.', en: 'I am going to the kitchen to get some water. (the usual way in Latin America)' },
+    { es: 'Paseamos por la orilla del río.', en: 'We walked along the river bank.' }
+  ], quiz: [
+    { q: '«Voy a por pan» means…', options: ['I am going past the bread.', 'I am going to get some bread.', 'I was going to buy bread.', 'I go with bread.'], a: 1, why: 'Ir a por is going in search of something. It is the usual form in Spain; Latin America says ir por.' },
+    { q: 'Which sentence is about going to fetch a person?', options: ['Bajo por la escalera.', 'Paso a por ti a las ocho.', 'Hablo por teléfono.', 'Camino por el parque.'], a: 1, why: 'Pasar a por alguien is collecting someone. The other sentences use por for a route or a means, not for a purpose.' },
+    { q: 'With «a por», the second word por stands for…', options: ['because of', 'in search of', 'through', 'in exchange for'], a: 1, why: 'After a verb of motion, a por states what you go to get: in search of.' }
+  ] },
+  { id: 'usage-doubts-2', title: 'Deber and deber de: obligation or guess?', body: 'Traditional guidance splits these two. Deber plus an infinitive is duty: «Debes descansar» (You must rest). Deber de plus an infinitive is a guess: «Deben de ser las tres» (It must be about three). The Academies\' usage guide notes that careful writers keep the two apart, and that using deber de for a duty («Debes de estudiar más») is the error to avoid. They also admit that plain deber is often used for guesses in real speech, so you will meet both. A safe rule for you: write deber de only when you are guessing, and use deber, or tener que, for duty. A negative guess keeps de: «No debe de estar en casa» (He is probably not at home), whereas «No debe estar en casa» says he is not allowed to be there.', examples: [
+    { es: 'Debes llamar a tu abuela esta tarde.', en: 'You should call your grandmother this afternoon.' },
+    { es: 'Deben de ser más de las nueve.', en: 'It must be after nine.' },
+    { es: 'No debe de haber llegado todavía.', en: 'He has probably not arrived yet.' },
+    { es: 'No debes cruzar con el semáforo en rojo.', en: 'You must not cross on a red light.' }
+  ], quiz: [
+    { q: '«Deben de ser las tres» means…', options: ['They have to be three.', 'It must be about three.', 'They owe three.', 'They ought to leave at three.'], a: 1, why: 'Deber de + infinitive is a probable guess: it must be about three.' },
+    { q: 'Which sentence gives an obligation?', options: ['Debe de estar cansado.', 'Debes estudiar más.', 'Deben de salir ya.', 'Debe de llover.'], a: 1, why: 'Debes + infinitive is duty. The other three use deber de, which guesses.' },
+    { q: '«No debe de estar en casa» says…', options: ['He is not allowed to be home.', 'He probably is not home.', 'He should not leave home.', 'He owes nothing at home.'], a: 1, why: 'With de, the negative stays a guess: he is probably not home. Without de it would be a prohibition.' }
+  ] },
+  { id: 'usage-doubts-3', title: 'Habían muchos problemas? The one-form verb haber', body: 'When haber means «there is / there are», it has no subject, so it never agrees with the thing you count: «Hay dos problemas», «Había dos problemas», «Hubo dos problemas», «Habrá dos problemas». It stays in the singular third person. The widespread slip is the plural, as in «Habían dos problemas» or «Hubieron fiestas». The same word as a helper is different: «Los niños habían llegado» (The kids had arrived) agrees with los niños, because there it has a subject. Quick test: if you can replace the verb with hay, había or hubo for «there is», use the one-form verb; if it sits before a participle, it agrees. The old «habemos» for «we are» (habemos tres) is not standard — say somos tres.', examples: [
+    { es: 'Hubo tres accidentes en la autopista.', en: 'There were three accidents on the motorway.' },
+    { es: 'Mañana habrá muchos invitados.', en: 'Tomorrow there will be many guests.' },
+    { es: 'Las chicas ya habían salido.', en: 'The girls had already left.' },
+    { es: 'Somos cuatro en la mesa.', en: 'There are four of us at the table.' }
+  ], quiz: [
+    { q: 'Which sentence is standard?', options: ['Habían muchos coches.', 'Habían muchos coches parados.', 'Había muchos coches.', 'Hubieron muchos coches.'], a: 2, why: 'Impersonal haber stays singular: Había muchos coches. The plural forms are common but not accepted.' },
+    { q: '«Las chicas ya habían salido» uses haber…', options: ['as «there is»', 'as a helper, so it agrees with las chicas', 'incorrectly', 'as a command'], a: 1, why: 'Before a participle, haber is a helper and agrees with its subject: las chicas habían.' },
+    { q: 'Which sentence is standard for «we are three»?', options: ['Habemos tres.', 'Hay tres de nosotros.', 'Somos tres.', 'Estamos tres hay.'], a: 2, why: 'Somos tres is the standard way; habemos is not.' }
+  ] },
+  { id: 'usage-doubts-4', title: 'Dequeísmo and queísmo: «de que» or «que»?', body: 'Two opposite slips come from the same small word. Dequeísmo adds a de that is not needed: «Pienso de que tiene razón». Queísmo drops a de that the verb or phrase needs: «Me alegro que vengas», «Me di cuenta que era tarde». The Academies call both inaccuracies in careful speech. A simple test: turn the que-clause into eso. If «Me alegro de eso» works, you need de que: «Me alegro de que vengas». If «Pienso eso» works with no de, you need plain que: «Pienso que tiene razón». Remember a few pairs: darse cuenta de que, acordarse de que, estar seguro de que, but decir que, creer que, pensar que, saber que.', examples: [
+    { es: 'Me alegro de que vengas a la cena.', en: 'I am glad you are coming to the dinner.' },
+    { es: 'Pienso que tienes razón.', en: 'I think you are right.' },
+    { es: 'Me di cuenta de que era tarde.', en: 'I realised that it was late.' },
+    { es: 'Estoy seguro de que llegará a tiempo.', en: 'I am sure he will arrive on time.' }
+  ], quiz: [
+    { q: 'Which sentence is correct?', options: ['Pienso de que es tarde.', 'Pienso que es tarde.', 'Pienso de eso que es tarde.', 'Pienso en que es tarde ya.'], a: 1, why: 'Pensar que needs no de. Pienso de que is dequeísmo.' },
+    { q: 'Which sentence is correct?', options: ['Me alegro que vengas.', 'Me alegro vengas.', 'Me alegro de que vengas.', 'Me alegro por que vengas.'], a: 2, why: 'Alegrarse de needs its de: Me alegro de que vengas. Dropping it is queísmo.' },
+    { q: 'The test «replace the clause with eso» shows that…', options: ['every verb takes de', 'darse cuenta takes de: me di cuenta de eso', 'creer takes de', 'decir takes de'], a: 1, why: 'Me di cuenta de eso works, so the clause version needs de que. Creo eso, digo eso have no de.' }
+  ] }
+];

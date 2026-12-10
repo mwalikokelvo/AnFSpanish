@@ -2156,7 +2156,8 @@
       { n: 'Apposition', lessons: 2, intro: 'El poeta García Lorca, Madrid, capital de España — two nouns side by side, the second explaining the first; commas add extra information, no commas identify.' },
       { n: 'The Future Subjunctive', lessons: 2, intro: 'Cantare, fuere, viniere — the rarest tense, alive in laws and set phrases: Sea lo que fuere, Adonde fueres, haz lo que vieres.' },
       { n: 'Tener + Past Participle', lessons: 2, intro: 'Tengo la carta escrita — tener + participle states the result, with the participle agreeing; llevo + participle counts progress so far.' },
-      { n: 'De Modo Que and De Manera Que', lessons: 2, intro: 'De modo que + subjunctive is purpose (so that); de modo que + indicative is result (so). The mood tells you which job it is doing.' }
+      { n: 'De Modo Que and De Manera Que', lessons: 2, intro: 'De modo que + subjunctive is purpose (so that); de modo que + indicative is result (so). The mood tells you which job it is doing.' },
+      { n: 'Dudas de Uso: Usage Doubts', lessons: 4, intro: 'The small doubts even native speakers argue about: ir a por, deber vs deber de, plural haber (habían), and dequeísmo — each with the Academies’ advice and a three-question quiz.' }
     ]},
     { group: 'Regional Spanish', topics: [
       { n: 'Mexican', lessons: 6, intro: 'Órale, güey, ¿qué onda? Common words and sounds of Mexico — including the clear “s” and the friendly diminutives.' },
@@ -4715,8 +4716,7 @@
     return out;
   }
   /* n sentences, shuffled. rand is injectable so tests can fix the draw. */
-  function listenPick(level, n, rand) {
-    var pool = listenSentences(level);
+  function listenShuffleTake(pool, n, rand) {
     var r = rand || Math.random;
     var i, j, tmp;
     for (i = pool.length - 1; i > 0; i--) {
@@ -4724,6 +4724,22 @@
       tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
     }
     return pool.slice(0, Math.min(n, pool.length));
+  }
+  function listenPick(level, n, rand) {
+    return listenShuffleTake(listenSentences(level), n, rand);
+  }
+  /* Real-life sets (data/dictation-sets.js): region 'all' keeps every
+     sentence; 'es' or 'la' keeps that wording plus the shared sentences. */
+  function listenSetSentences(setId, region) {
+    var out = [];
+    (typeof ANF_DICTATION !== 'undefined' ? ANF_DICTATION : []).forEach(function (set) {
+      if (set.id !== setId) return;
+      set.sentences.forEach(function (s) {
+        if (region && region !== 'all' && s.r !== 'all' && s.r !== region) return;
+        out.push({ es: s.es, en: s.en, story: set.title + (s.r === 'es' ? ' · Spain' : s.r === 'la' ? ' · Latin America' : '') });
+      });
+    });
+    return out;
   }
   function listenScores() { return storeGet('anf-spanish-listen', { rounds: 0, best: 0, last: 0, total: 5 }); }
   function listenSaveScore(correct, total) {
@@ -4739,13 +4755,23 @@
     var r = document.querySelector('input[name="listen-speed"]:checked');
     return r ? parseFloat(r.value) : 1;
   }
+  function listenSetChoice() {
+    var r = document.querySelector('input[name="listen-set"]:checked');
+    return r ? r.value : 'stories';
+  }
+  function listenRegion() {
+    var r = document.querySelector('input[name="listen-region"]:checked');
+    return r ? r.value : 'all';
+  }
   function listenLevel() {
     var r = document.querySelector('input[name="listen-level"]:checked');
     return r ? r.value : 'Beginner';
   }
   var listenRound = null;
   function listenStartRound() {
-    var items = listenPick(listenLevel(), 5).map(function (s) {
+    var setId = listenSetChoice();
+    var picked = setId === 'stories' ? listenPick(listenLevel(), 5) : listenShuffleTake(listenSetSentences(setId, listenRegion()), 5);
+    var items = picked.map(function (s) {
       return { es: s.es, en: s.en, story: s.story, plays: 0, graded: null };
     });
     listenRound = { items: items, idx: 0, done: false };
