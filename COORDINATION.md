@@ -47,6 +47,18 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
   Update Dec 9: items 1 and 2 were queued and are now done (see Done recently); items 3 and 4
   are still open proposals. (Grok, Test Writer)
 
+- Audit and Cleanup follow-ups (Grok, Dec 9, 2026; details in `AUDIT-REPORT.md` on
+  `integration/grok-kevo`). These need Kelvin's OK before anything is deleted:
+  1. 20 near-identical `gen-story-audio-*.py` copies at the repo root: keep
+     `gen-story-audio-missing.py`; archive or remove the per-round copies.
+  2. 10 `dict-check-c*.js` copies of one check: replace them with one `dict-check.js <lessons>`,
+     and fold it into the single run-every-check command (Test Writer item 4).
+     Note: `verify-*.js` need the repo root as their argument (`node verify-round31.js .`), and
+     `tools/story-check.js` needs `app/data/v3-content.js`.
+  3. Stale cycle-25 artifacts `conj-before.json`, `conj-after.json`, `conj-dump.js`,
+     `diff-conj.js`: archive or remove.
+  4. Small: `tryLemma()` is defined twice in `app/app.js`; hoist it next time `app.js` changes.
+
 ## Queued
 
 - CI workflow file (`.github/workflows/ci.yml`): a draft is saved in Kevo's
@@ -55,9 +67,6 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
 
 ## In flight
 
-- Weekly audit and cleanup pass (Grok, Audit and Cleanup, Dec 9, 2026): scanning for duplicate
-  features, dead code, unused files and unlanded `grok/*` branches; findings go to
-  `AUDIT-REPORT.md` on `integration/grok-kevo`. No branch is deleted.
 - Content round 30 (8 lessons + 8 stories, 2 street packs): in flight on staging
   as draft PR #36 (branch `integration/grok-kevo`, head 0578200), not merged —
   merge blocked on the Vercel storage decision (re-check Dec 10).
@@ -66,6 +75,9 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
 
 ## Done recently
 
+- Grok (Audit and Cleanup) Dec 9 — weekly audit written to `AUDIT-REPORT.md` on
+  `integration/grok-kevo`, with follow-ups under Proposed. No code cleanups landed; all were
+  proposed. There are no `grok/*` branches here. Full check suite green on `340540b`. No branch deleted.
 - Content round 32 (Grok, Content bot, staged on `integration/grok-kevo`, Dec 9, 2026, not merged — Kevo
   reviews): Queued items 1–3. (1) New topic "Dudas de Uso: Usage Doubts", 4 lessons (ir a por, deber vs
   deber de, plural haber, dequeísmo/queísmo; leísmo already has its own topic, not duplicated), 3-question
