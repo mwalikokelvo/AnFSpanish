@@ -1577,8 +1577,15 @@
      leyendo; creer → creyó; oír → oyó; construir → construyó).
      Verbs in -eír (reír, freír) change the stem itself instead and are
      irregular — not covered here. Verbs in -guir are excluded too: the
-     u is silent (seguir → seguí, seguiste), not a stem vowel. */
+     u is silent (seguir → seguí, seguiste), not a stem vowel.
+     Round 31: -uir verbs (construir, huir) keep the y in the 3rd person
+     but their u + i is a diphthong, not a hiatus, so only yo takes the
+     accent: construiste, construimos, construisteis (not construíste) —
+     the same u exclusion round 14 applied to participles. */
   function preteriteEndings(type, stem, verb) {
+    if (type === 'ir' && /u$/.test(stem) && verb.slice(-4) !== 'guir') {
+      return ['í', 'iste', 'yó', 'imos', 'isteis', 'yeron'];
+    }
     if ((type === 'er' || type === 'ir') && /[aeiouáéíóú]$/.test(stem) && verb.slice(-3) !== 'eír' && verb.slice(-4) !== 'guir') {
       return ['í', 'íste', 'yó', 'ímos', 'ísteis', 'yeron'];
     }
@@ -1686,6 +1693,31 @@
      not satisf- + hice, so it is excluded here and stays nulled for
      the imperfect subjunctive below. */
   var COMPOUND_IRREG_STEMS = ['tener', 'poner', 'venir', 'decir', 'hacer', 'traer', 'andar'];
+  /* Round 31: compounds of the yo-go bases follow the base verb outside
+     the preterite too (round 12 did this for hacer / traer only):
+     prefix + base present (detengo, compongo, convengo, predigo),
+     subjunctive from the base yo stem (detenga), the short future /
+     conditional stem (detendré, compondría, convendré; decir compounds
+     keep the regular future / conditional they already had: predeciré,
+     bendeciré),
+     the accented tú imperative (detén, compón, convén; decir compounds
+     take the él present: predice, bendice), prefix + base participle
+     (compuesto, predicho — bendecir / maldecir keep bendecido /
+     maldecido) and gerund (conviniendo, prediciendo). Andar compounds
+     stay on the regular derivation (desando). */
+  var YO_GO_COMPOUND_BASES = ['tener', 'poner', 'venir', 'decir', 'hacer', 'traer'];
+  var COMPOUND_FUTURE_STEMS = { hacer: 'har', tener: 'tendr', poner: 'pondr', venir: 'vendr' };
+  var COMPOUND_TU_IMPERATIVE = { hacer: 'haz', tener: 'tén', poner: 'pón', venir: 'vén' };
+  function yoGoCompoundBase(v) {
+    var s = compoundIrregStem(v);
+    return (s && YO_GO_COMPOUND_BASES.indexOf(s) >= 0) ? s : null;
+  }
+  function compoundParticiple(v) {
+    var s = yoGoCompoundBase(v);
+    if (!s || v === 'bendecir' || v === 'maldecir') return null;
+    if (typeof ANF_V3 === 'undefined' || !ANF_V3.IRREGULAR[s] || !ANF_V3.IRREGULAR[s].participle) return null;
+    return v.slice(0, -s.length) + ANF_V3.IRREGULAR[s].participle;
+  }
   function compoundIrregStem(v) {
     if (v === 'satisfacer') return null;
     for (var i = 0; i < COMPOUND_IRREG_STEMS.length; i++) {
@@ -1779,11 +1811,12 @@
        right via the round-10 compound preterite rule above, and
        traer compounds keep their regular future (atraeré). The
        imperative below is built from present/subjunctive, so it
-       follows automatically. Only hacer/traer compounds are
-       touched — tener/poner/venir/decir/andar compounds keep their
-       existing derivation. */
+       follows automatically. Round 31 extends this to the
+       tener/poner/venir/decir compounds (see YO_GO_COMPOUND_BASES);
+       andar compounds keep their existing derivation. */
     var compBase = compoundIrregStem(v);
-    if ((compBase === 'hacer' || compBase === 'traer') && typeof ANF_V3 !== 'undefined' && ANF_V3.IRREGULAR[compBase]) {
+    var yoGoBase = yoGoCompoundBase(v);
+    if (yoGoBase && typeof ANF_V3 !== 'undefined' && ANF_V3.IRREGULAR[compBase]) {
       var compPrefix = v.slice(0, -compBase.length);
       var basePres = ANF_V3.IRREGULAR[compBase].present;
       present = basePres.map(function (f) { return compPrefix + f; });
@@ -1796,7 +1829,8 @@
         var subjStem = (compPrefix + basePres[0]).slice(0, -1);
         subjunctive = ['a', 'as', 'a', 'amos', 'áis', 'an'].map(function (e) { return subjStem + e; });
       }
-      if (compBase === 'hacer') { futureBase = compPrefix + 'har'; condBase = compPrefix + 'har'; }
+      if (COMPOUND_FUTURE_STEMS[compBase]) { futureBase = compPrefix + COMPOUND_FUTURE_STEMS[compBase]; condBase = futureBase; }
+      if (ANF_V3.IRREGULAR[compBase].gerund) gerund = compPrefix + ANF_V3.IRREGULAR[compBase].gerund;
     }
     /* Imperfect subjunctive (-ra forms only; the -se forms are not
        shown): built on the 3rd-person plural preterite minus -ron — the
@@ -1846,8 +1880,9 @@
          haz (prefix + haz); traer compounds keep the regular tú form
          (atrae), which is already right. */
       if (!sc) {
-        if (compBase === 'hacer' && i === 1) return v.slice(0, -compBase.length) + 'haz';
-        if ((compBase === 'hacer' || compBase === 'traer') && (i === 2 || i === 3 || i === 5)) return subjunctive[i];
+        if (yoGoBase && i === 1 && COMPOUND_TU_IMPERATIVE[compBase]) return v.slice(0, -compBase.length) + COMPOUND_TU_IMPERATIVE[compBase];
+        if (yoGoBase && i === 1 && compBase === 'decir') return present[2];
+        if (yoGoBase && (i === 2 || i === 3 || i === 5)) return subjunctive[i];
         return adjStem(stem, e, v) + e;
       }
       /* The usted / nosotros / ustedes forms come from the subjunctive
@@ -1873,9 +1908,7 @@
        for those verbs (deshecho, atraído). */
     var participle = ((type === 'er' || type === 'ir') && /[aeioáéíó]$/.test(stem))
       ? stem + 'ído' : stem + E.participle;
-    if ((compBase === 'hacer' || compBase === 'traer') && typeof ANF_V3 !== 'undefined' && ANF_V3.IRREGULAR[compBase] && ANF_V3.IRREGULAR[compBase].participle) {
-      participle = v.slice(0, -compBase.length) + ANF_V3.IRREGULAR[compBase].participle;
-    }
+    if (compoundParticiple(v)) participle = compoundParticiple(v);
     return {
       verb: v, type: type, stem: stem,
       stemChange: scLabel,
@@ -2485,10 +2518,7 @@
        participle (deshecho, atraído) — the derivation below gives
        deshacido, and atraído only by accident of the vowel-accent
        rule. Same source as the bare verbs (ANF_V3.IRREGULAR). */
-    var cs = compoundIrregStem(v);
-    if ((cs === 'hacer' || cs === 'traer') && typeof ANF_V3 !== 'undefined' && ANF_V3.IRREGULAR[cs] && ANF_V3.IRREGULAR[cs].participle) {
-      return v.slice(0, -cs.length) + ANF_V3.IRREGULAR[cs].participle;
-    }
+    if (compoundParticiple(v)) return compoundParticiple(v); /* round 31: all yo-go compounds */
     var type = v.slice(-2) === 'ar' ? 'ar' : (v.slice(-2) === 'er' ? 'er' : 'ir');
     var stem = v.slice(0, -2);
     /* -er / -ir verbs whose stem ends in a vowel carry the accent on the
@@ -2536,10 +2566,10 @@
       var v0 = norm(verb);
       /* Content round 12: hacer/traer compounds take prefix + base
          present (deshago, atraigo) — the regular derivation below
-         gives deshazco / atrao. Only these two bases: the other
-         compound stems keep their existing derivation. */
+         gives deshazco / atrao. Round 31: tener/poner/venir/decir
+         compounds too (detengo, compongo, convengo, predigo). */
       var csP = compoundIrregStem(v0);
-      if ((csP === 'hacer' || csP === 'traer') && IRREG_PRESENT[csP]) return v0.slice(0, -csP.length) + IRREG_PRESENT[csP][idx];
+      if (yoGoCompoundBase(v0) && IRREG_PRESENT[csP]) return v0.slice(0, -csP.length) + IRREG_PRESENT[csP][idx];
       var sc = STEM_CHANGE[v0];
       var type0 = sc ? sc.type : (v0.slice(-2) === 'ar' ? 'ar' : (v0.slice(-2) === 'er' ? 'er' : 'ir'));
       var stem0 = v0.slice(0, -2);
@@ -2565,15 +2595,17 @@
     /* Content round 12: hacer compounds take the short future /
        conditional stem (desharé, desharía), not the full infinitive
        (deshaceré). Traer compounds keep the regular future/conditional
-       (atraeré, atraería), so only hacer is overridden here. */
+       (atraeré, atraería), so only hacer is overridden here.
+       Round 31: tener/poner/venir compounds take their short stem
+       too (detendré, compondría, convendré) — COMPOUND_FUTURE_STEMS. */
     if (tense === 'future') {
       var csF = compoundIrregStem(v);
-      if (csF === 'hacer') return v.slice(0, -csF.length) + 'har' + ['é', 'ás', 'á', 'emos', 'éis', 'án'][idx];
+      if (COMPOUND_FUTURE_STEMS[csF]) return v.slice(0, -csF.length) + COMPOUND_FUTURE_STEMS[csF] + ['é', 'ás', 'á', 'emos', 'éis', 'án'][idx];
       return v + ['é', 'ás', 'á', 'emos', 'éis', 'án'][idx];
     }
     if (tense === 'conditional') {
       var csC = compoundIrregStem(v);
-      if (csC === 'hacer') return v.slice(0, -csC.length) + 'har' + ['ía', 'ías', 'ía', 'íamos', 'íais', 'ían'][idx];
+      if (COMPOUND_FUTURE_STEMS[csC]) return v.slice(0, -csC.length) + COMPOUND_FUTURE_STEMS[csC] + ['ía', 'ías', 'ía', 'íamos', 'íais', 'ían'][idx];
       return v + ['ía', 'ías', 'ía', 'íamos', 'íais', 'ían'][idx];
     }
     if (tense === 'subjunctive') {
@@ -2583,7 +2615,7 @@
          deshazca / atraa. Bare hacer/traer never reach here (their
          IRREG_TENSES entry returns null above, so they are skipped). */
       var csS = compoundIrregStem(v);
-      if (csS === 'hacer' || csS === 'traer') {
+      if (yoGoCompoundBase(v)) {
         var yoS = IRREG_PRESENT[csS] && IRREG_PRESENT[csS][0];
         if (yoS) return v.slice(0, -csS.length) + yoS.slice(0, -1) + ENDINGS[type].subjunctive[idx];
       }
