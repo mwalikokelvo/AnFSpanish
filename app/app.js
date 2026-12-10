@@ -1578,7 +1578,7 @@
      Verbs in -eír (reír, freír) change the stem itself instead and are
      irregular — not covered here. Verbs in -guir are excluded too: the
      u is silent (seguir → seguí, seguiste), not a stem vowel.
-     Round 31: -uir verbs (construir, huir) keep the y in the 3rd person
+     Round 31: -uir verbs (construir, huir) keep the y in the 3rd person and use unaccented iste forms
      but their u + i is a diphthong, not a hiatus, so only yo takes the
      accent: construiste, construimos, construisteis (not construíste) —
      the same u exclusion round 14 applied to participles. */
