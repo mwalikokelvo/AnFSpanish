@@ -27,14 +27,6 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
 
 ## Proposed
 
-- "Dudas de uso" mini-lessons: short cards on the usage doubts native speakers
-  themselves get wrong or argue about (e.g. "a por", leísmo, "deber" vs "deber de",
-  "haber" plural), each explained in our own words from RAE and FundéuRAE guidance,
-  with a tiny quiz. Teaches Spanish as it is really spoken and corrected, not only
-  textbook rules. Why: FundéuRAE publishes 250+ such recommendations a year and is
-  about to name its 2026 palabra del año; a code search found no usage-doubt content
-  in the app. (Grok Competitor Watch, Dec 9, 2026.)
-
 - Test tasks for Kelvin to approve (Grok Test Writer, Dec 9, 2026 — the Queued section had
   no test work it could take: round 30, story audio and street packs are In flight with the
   content bot, and the CI workflow file is human-only):
@@ -55,20 +47,28 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
 
 ## Queued
 
+- "Dudas de uso" mini-lessons (a por, leísmo, deber vs deber de, plural haber):
+  short cards on the usage doubts native speakers themselves get wrong or argue
+  about, each explained in original wording from RAE and FundéuRAE guidance, with a
+  tiny quiz each. Approved by Kelvin, Dec 9, 2026. (Proposed by Grok Competitor Watch.)
+- Real-life dictation sets in the existing Listen & Write format: market, public
+  transport, phone calls, doctor's visit. Original sentences, with Spain and Latin
+  America variants. Audio stays UNVERIFIED until a real browser listen. Approved by
+  Kelvin, Dec 9, 2026.
+- Conjugation fix + drill: the -uir preterite and the tener/poner/venir/decir
+  compounds. Write the failing checks first, then fix the wrong pinned forms in
+  HANDOFF.md and `verify-round15.js` (e.g. construíste → construiste; detener →
+  detengo). Approved by Kelvin, Dec 9, 2026.
 - CI workflow file (`.github/workflows/ci.yml`): a draft is saved in Kevo's
   workspace; it needs Kelvin's hand or the signed-in browser, because the agent
   token lacks workflow scope.
 
 ## In flight
 
-- (Dot's first batch, proposed Dec 9, 2026) Export saved review cards and their
-  schedules as a local backup, restorable into an empty profile without an account.
-  (AnkiDroid backup approach.) In flight as PR #34 (branch
-  `codex/vocabulary-review-backup`, "Back up and restore vocabulary review cards
-  locally"), open Dec 9, 2026.
-
 ## Done recently
 
+- Vocabulary review-card backup and restore, PR #34 (branch
+  `codex/vocabulary-review-backup`), merged on main (eed77fa) Dec 9, 2026.
 - Content round 30 (Grok, staged on `integration/grok-kevo`, Dec 9, 2026, not merged —
   Kevo reviews): lesson 3 for 8 two-lesson topics (Hay and Haber, The Personal A, Verbs
   of Motion, Qué vs Cuál, Tardar, Dar Expressions, Fractions and Percentages, Se for
