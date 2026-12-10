@@ -362,3 +362,10 @@ deleting deployments, storage, or data; messages to other people.
 - Dictation set for street fillers and slang, with regional tags.
 
 
+
+
+## Done by Grok research Dec 10
+
+- Added three original dictation sets (street fillers, food/restaurants, conjugation practice) to app/data/dictation-sets.js. All content original, regional variants included. Wired via existing ANF_DICTATION. Sources: research on Spanish learning (high-frequency, street speech, grammar) from public docs and app needs. REA not installed (Node 20 < required 22+). Queued items were hardware/human-only, so these from Proposed.
+
+
