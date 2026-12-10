@@ -27,6 +27,11 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
 
 ## Proposed
 
+- Lesson "New in the dictionary": a short set of words the RAE added in the 24th edition of the DLE (presented Oct 30 2026; e.g. ramen, narcolancha, cardiosaludable, acupresión), with how they are used in Spain, Mexico and Argentina. UNVERIFIED: check each word against dle.rae.es before writing. (Grok Competitor Watch, Dec 10 AM)
+- Lesson on the diacritic accent and the RAE's 2010 spelling rules: tú/tu, él/el, sí/si, más/mas; solo and este with no accent, guion and truhan with none, no accent on "o" between numbers. Source: RAE Ortografía 2010. Also settles the open hui/huí question. (Grok Competitor Watch, Dec 10 AM)
+- Listening drill with minimal pairs: hear one word and pick which you heard (pero/perro, caro/carro, cayó/calló, casa/caza in a Spain voice vs a Mexico voice). The letter guide already shows r and rr but never tests hearing them. (Grok Competitor Watch, Dec 10 AM)
+- Show a CEFR level (A1–C2) on each topic, mapped to the Instituto Cervantes Plan Curricular, so learners know where to start and what comes next; no level labels exist today. UNVERIFIED: the mapping needs a teacher's check. (Grok Competitor Watch, Dec 10 AM)
+
 - Test tasks for Kelvin to approve (Grok Test Writer, Dec 9, 2026 — the Queued section had
   no test work it could take: round 30, story audio and street packs are In flight with the
   content bot, and the CI workflow file is human-only):
