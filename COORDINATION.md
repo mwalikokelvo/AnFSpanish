@@ -61,11 +61,8 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
 
 ## Queued
 
-- Tip jar (split from the feedback item, Kelvin Dec 9): a voluntary "Buy me a coffee" tip link.
-  Not built: the platform/link is TBD by Kelvin and monetizing is human-only. Also still open from
-  the feedback item: an email fallback for users without GitHub — needs Kelvin's contact address.
-- Street/fast-learning changes (v6) — further packs and faster-learning methods; first pack landed
-  in round 33 (see Done recently).
+- Street/fast-learning changes (v6) — further packs and faster-learning methods (ES/MX/AR only);
+  packs 11-13 landed (see Done recently). Tip jar and email note landed Dec 10 (see Done recently).
 - CI workflow file (`.github/workflows/ci.yml`): a draft is saved in Kevo's
   workspace; it needs Kelvin's hand or the signed-in browser, because the agent
   token lacks workflow scope.
