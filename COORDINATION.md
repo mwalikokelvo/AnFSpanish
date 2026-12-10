@@ -32,8 +32,8 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
   the Dec 9 list below are still open too.
   5. -uir and -eír/oír present and subjunctive, pinned as still wrong: `conjugate()` serves construo /
      construes / construa, huo, incluo; oír → oo / oes / oa; reír → reo / rees / rea and preterite reyó
-     (should be construyo / construya, huyo, incluyo; oigo / oyes / oiga; río / ríes / ría, rió /
-     rieron). Failing checks first, then the smallest fix; the -uir drill frames can then drill the
+     (should be construyo / construya, huyo, incluyo; oigo / oyes / oiga; río / ríes / ría, rio /
+     rieron — rio with no accent under the 2010 spelling rules, like the open hui / huis question). Failing checks first, then the smallest fix; the -uir drill frames can then drill the
      present and subjunctive too.
   6. `conjugate('decir').gerund` is "deciendo" and `conjugate('venir').gerund` "veniendo". The UI shows
      these two bare verbs from `ANF_V3.IRREGULAR` (diciendo, viniendo), so the user may never see the
