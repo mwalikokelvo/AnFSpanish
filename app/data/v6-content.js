@@ -650,6 +650,53 @@ var ANF_V6 = {
         { q: "In Buenos Aires someone says «Dale». It means…", o: ["Give it to him", "OK, all right", "Wait a minute", "No way"], a: 1, w: "Dale is the everyday Argentine «OK, sure»." },
         { q: "Which word means «flat, apartment» in Spain?", o: ["piso", "depa", "colectivo", "jugo"], a: 0, w: "Piso is Spain's word; Mexico and Argentina say departamento." }
       ]
+    },
+    {
+      id: "eating-out", title: "Eating out — Spain, Mexico, Argentina",
+      intro: "Restaurant words that change at the border. Spain, Mexico and Argentina all share the basics; these are the places where the waiter may say something you did not expect.",
+      items: [
+        { es: "la cuenta", en: "the bill", note: "Ask for «la cuenta, por favor» in Spain, Mexico and Argentina alike. In all three, «¿me cobra, por favor?» also works." },
+        { es: "la propina", en: "the tip", note: "In Mexico and Argentina a tip of about ten percent is expected and often not included. In Spain it is smaller and more optional: people often just round up." },
+        { es: "tapas / botanas / picada", en: "snacks to share", note: "Spain: «unas tapas» or «raciones». Mexico: «botanas» come with drinks. Argentina: «una picada» is a board of cold cuts and cheese." },
+        { es: "el menú del día", en: "set-price lunch (Spain)", note: "In Spain «el menú del día» is a cheap fixed lunch with starter, main and dessert. In Mexico the similar thing is «la comida corrida»; in Argentina, «el menú ejecutivo»." },
+        { es: "mesero / camarero / mozo", en: "waiter", note: "Mexico: «mesero». Spain: «camarero». Argentina: «mozo». To call them, «perdón» or «disculpe» works everywhere." },
+        { es: "para llevar", en: "to take away", note: "«¿Es para llevar o para tomar aquí?» is heard in all three." },
+        { es: "caña / chela / cerveza tirada", en: "a glass of draught beer", note: "Spain: «una caña». Mexico: «una chela» (informal) or «una cerveza». Argentina: «un chopp» is a draught beer." },
+        { es: "tomar algo", en: "to have a drink", note: "«¿Tomamos algo?» is a friendly invitation in all three countries. It does not have to mean alcohol." },
+        { es: "sobremesa", en: "talking at the table after eating", note: "In all three cultures people stay and talk after the meal. Do not rush: asking for the bill straight away can feel abrupt." },
+        { es: "¿Qué me recomienda?", en: "What do you recommend?", note: "A polite way to ask. In Argentina you may hear «¿Qué me recomendás?» with the vos form among friends." }
+      ],
+      quiz: [
+        { q: "In Argentina, who brings you your food?", o: ["el mozo", "el mesero", "el camarero de mesa", "el chela"], a: 0, w: "Mozo is the common Argentine word; mesero is Mexican and camarero is Spain's." },
+        { q: "A «picada» in Buenos Aires is…", o: ["a bill", "a board of cold cuts and cheese to share", "a spicy sauce", "a type of beer"], a: 1, w: "Picada is a shared board of cold cuts, cheese and olives." },
+        { q: "Which is a cheap fixed-price lunch in Spain?", o: ["la propina", "la picada", "el menú del día", "la sobremesa"], a: 2, w: "Menú del día: starter, main course, dessert and a drink at a set price." },
+        { q: "«¿Tomamos algo?» means…", o: ["Shall we go home?", "Shall we have a drink?", "Shall we pay?", "Shall we cook?"], a: 1, w: "It is an easy invitation to go for a drink or a coffee." },
+        { q: "In Spain, a «caña» is…", o: ["a small glass of draught beer", "a sugar cane", "a fishing rod", "a plate of ham"], a: 0, w: "Una caña is a small draught beer in Spain." }
+      ]
+    },
+    {
+      id: "messaging", title: "Texting and everyday chat — Spain, Mexico, Argentina",
+      intro: "Short, relaxed phrases you will see in messages and hear between friends. Learn the one for your country, and recognise the others.",
+      items: [
+        { es: "q / xq / tqm", en: "que / porque / te quiero mucho", note: "Common texting shortcuts in Spanish: «q» for que, «xq» for porque, «tqm» for te quiero mucho. Used in all three countries, among friends." },
+        { es: "jaja / jeje", en: "haha", note: "Spanish laughs with a j, because j sounds like English h: «jajaja». Some people write «jajajaja» for a big laugh." },
+        { es: "¿Qué onda? / ¿Qué tal? / ¿Todo bien?", en: "what's up?", note: "Mexico: «¿Qué onda?». Spain: «¿Qué tal?» or «¿Cómo andas?». Argentina: «¿Todo bien?» or «¿Cómo andás?»." },
+        { es: "nos vemos", en: "see you", note: "Used to say goodbye in all three countries, often with a time: «Nos vemos mañana»." },
+        { es: "avísame / avisame", en: "let me know", note: "Spain and Mexico: «avísame». Argentina with vos: «avisame» (no accent). Both are imperatives." },
+        { es: "me quedé sin batería", en: "my battery died", note: "Very common excuse when a message goes unanswered. Same in all three countries." },
+        { es: "te mando un audio", en: "I will send you a voice note", note: "Voice notes are very common in all three countries, especially in Argentina and Mexico where friends send long ones." },
+        { es: "escríbeme / escribime", en: "message me", note: "Spain and Mexico: «escríbeme» or «mándame un mensaje». Argentina, with vos: «escribime» or «mandame un mensaje»." },
+        { es: "en un rato", en: "in a while", note: "A relaxed way to say you will do something soon, without a precise time. Used in Spain, Mexico and Argentina." },
+        { es: "no pasa nada", en: "it's no problem", note: "The standard reply to «perdón» or when someone apologizes for being late. Used across all three." }
+      ],
+      quiz: [
+        { q: "«tqm» in a text means…", o: ["te quiero mucho", "te quedo mal", "tengo que marcharme", "todo queda mañana"], a: 0, w: "Tqm is the shortcut for te quiero mucho." },
+        { q: "Which greeting is most typical of Mexico?", o: ["¿Qué onda?", "¿Todo bien, che?", "¿Qué hay, tío?", "¿Cómo andás?"], a: 0, w: "Qué onda is the classic Mexican «what's up?»." },
+        { q: "Argentina: how do you tell a friend «let me know»?", o: ["Avisame", "Avísame", "Avisa", "Avisadme"], a: 0, w: "With vos the imperative is «avisame»." },
+        { q: "«Jajaja» is…", o: ["a laugh", "a cry", "a greeting", "a question"], a: 0, w: "In Spanish the laugh is written with a j: jajaja." },
+        { q: "Someone says «perdón por llegar tarde». A kind reply is…", o: ["No pasa nada", "Te quiero mucho", "Nos vemos mañana", "Me quedé sin batería"], a: 0, w: "No pasa nada tells them it is no problem." }
+      ]
     }
+
   ]
 };

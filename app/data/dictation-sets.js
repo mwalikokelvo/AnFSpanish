@@ -59,5 +59,20 @@ var ANF_DICTATION = [
     { r: 'la', es: '¿Tiene la cita agendada?', en: 'Do you have an appointment booked?' },
     { r: 'all', es: 'Me torcí el tobillo jugando al fútbol.', en: 'I twisted my ankle playing football.' },
     { r: 'all', es: 'Le recomiendo reposo y beber mucha agua.', en: 'I recommend rest and drinking plenty of water.' }
+  ] },
+  { id: 'restaurant', title: 'At the restaurant', sentences: [
+    { r: 'all', es: 'Una mesa para dos, por favor.', en: 'A table for two, please.' },
+    { r: 'all', es: '¿Me trae la carta, por favor?', en: 'Could you bring me the menu, please?' },
+    { r: 'es', es: '¿Qué va a tomar de beber?', en: 'What would you like to drink?' },
+    { r: 'la', es: '¿Qué le sirvo de tomar?', en: 'What can I serve you to drink?' },
+    { r: 'all', es: 'Yo quiero la carne con papas.', en: 'I would like the meat with potatoes.' },
+    { r: 'all', es: 'Para mí, una ensalada y agua sin gas.', en: 'For me, a salad and still water.' },
+    { r: 'all', es: '¿Tiene algo sin gluten?', en: 'Do you have anything gluten free?' },
+    { r: 'all', es: 'La comida estaba muy rica.', en: 'The food was very good.' },
+    { r: 'all', es: '¿Nos trae la cuenta cuando pueda?', en: 'Could you bring us the bill when you can?' },
+    { r: 'all', es: '¿Se puede pagar con tarjeta?', en: 'Can I pay by card?' },
+    { r: 'all', es: 'Pedimos la cuenta y dejamos propina.', en: 'We ask for the bill and leave a tip.' },
+    { r: 'all', es: 'Gracias, estuvo todo muy bien.', en: 'Thank you, everything was very good.' }
   ] }
+
 ];

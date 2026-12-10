@@ -77,6 +77,16 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
 
 ## Done recently
 
+- Content round 34 (Grok, Content bot, staged on \`integration/grok-kevo\`, Dec 10, 2026, not merged — Kevo reviews).
+  The Queued street/fast-learning item (v6) was taken; the other Queued items are human-only or already built.
+  (1) Street pack 14 "Eating out — Spain, Mexico, Argentina" (10 items + 5-question quiz). (2) Street pack 15
+  "Texting and everyday chat" (10 items + quiz). (3) Dictation set "At the restaurant" (12 sentences, all/es/la tags).
+  Only Spain, Mexico and Argentina. SW cache v34 → v35. New \`verify-round34.js\` (47 checks); \`verify-round32.js\`
+  and \`verify-listen.js\` updated for counts/cache. Staging first merged with main (hand-resolved COORDINATION.md
+  Queued: tip jar and email note were already built Dec 10). Checks: node --check OK, all verify-*.js pass,
+  story-check ALL PASS. Duplicates checked in repo; originals written, not copied.
+  UNVERIFIED: native-speaker read of the new packs (e.g. "chopp", "comida corrida", "menú ejecutivo" regional
+  claims); dictation set is browser speech, needs a real-browser listen.
 - Grok (Dec 10, 2026, on integration/grok-kevo): tip jar link, email fallback note, and street fillers reminder card added to More page (three small commits). Feedback GitHub buttons were already present. Tip jar voluntary Ko-fi only. Email uses Ko-fi contact as fallback (UNVERIFIED address). Street fillers original notes.
 
 
