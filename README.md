@@ -154,8 +154,9 @@ No build step, no dependencies. Static files only.
 - **Conjugation Drill** (More menu): present-tense settings (categories,
   pronouns, length 5/10/15/20) and fill-in-the-blank sentence questions
   with the infinitive as a hint, Check button, and a final score. Covers
-  34 verbs: regular AR/ER/IR, 10 stem-changing, and 6 irregular
-  (ser, estar, ir, haber, saber, tener).
+  40 verbs: regular AR/ER/IR, 10 stem-changing, and 10 irregular
+  (ser, estar, ir, haber, saber, tener, detener, componer, suponer,
+  predecir).
 - **Pronunciation** (More menu): 6 sections — Common Sounds (all 28
   letters with sound + examples + listen), Tricky Pairs (14 pairs),
   Diphthongs and Hiatuses, Syllables and Stress (real stress rules and

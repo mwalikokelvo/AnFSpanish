@@ -227,9 +227,10 @@ in the app.
 - Questions: fill-in-the-blank in a sentence with the infinitive as a
   hint, and a Check button.
 - Clone approach: same setup (present tense first; other tenses marked
-  coming soon), 34 verbs (regular AR/ER/IR, 10 stem-changing, 6
-  irregular: ser, estar, ir, haber, saber, tener), each with original
-  sentence frames; answers checked accent-insensitively; score at the end.
+  coming soon), 40 verbs (regular AR/ER/IR, 10 stem-changing, 10
+  irregular: ser, estar, ir, haber, saber, tener, detener, componer,
+  suponer, predecir), each with original sentence frames; answers
+  checked accent-insensitively; score at the end.
 
 ### Pronunciation
 - Sections: Common Sounds (Pronunciation of A–Z, 0/3 lessons each),

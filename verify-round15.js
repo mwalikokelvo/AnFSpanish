@@ -35,11 +35,11 @@
 //     should be construya; huir -> huáis, should be huyáis): the
 //     y-insertion is missing in drillForm() and conjugate() alike.
 //   tener/poner/venir/decir compounds outside preterite/impSubjunctive
-//     (detener -> deteno/deteneré/detenería/detena, should be
-//     detengo/detendré/detendría/detenga; componer -> componido,
-//     should be compuesto): the round-12 compound rule covers only
-//     hacer/traer. A few cells are pinned below as UNCHANGED (wrong,
-//     pre-existing), not as correct.
+//     were wrong pre-existing (detener -> deteno/deteneré/detenería/
+//     detena, should be detengo/detendré/detendría/detenga; componer ->
+//     componido, should be compuesto): the round-12 compound rule
+//     covered only hacer/traer. Fixed in content round 16; the pins
+//     below now assert the correct forms.
 // drillForm imperative pi 0 stays 'retranull' (stem + null, unreachable).
 // Usage: node verify-round15.js <repo-root>
 const fs = require('fs');
@@ -120,19 +120,16 @@ for (const v of Object.keys(FULL9)) {
 // is missing pre-existing (oír -> oáis, reír -> reáis, construir ->
 // construáis, huir -> huáis). impSubjunctive is null for -eír verbs by
 // design (their preterite stem is irregular); oír derives it right.
-// Preterite of -uir verbs is OVER-ACCENTED pre-existing (construísteis
-// for construisteis, huísteis for huisteis — the same missing -u
-// exclusion round 14 applied to participles, but in preteriteEndings();
-// wrong for every person, not just vosotros, in drillForm() and
-// conjugate() alike); pinned here as-is, not as correct, until a later
-// round extends the exclusion. -guir verbs (seguir) are unaffected:
+// Preterite of -uir verbs is fixed in content round 16 (construisteis,
+// huisteis — the -u exclusion round 14 applied to participles, now
+// extended to preteriteEndings()); -guir verbs (seguir) are unaffected:
 // their u is silent, so seguisteis is right.
 const PARTIAL = {
   'oír': ['oís', 'oísteis', 'oíais', 'oiréis', 'oiríais', 'habéis oído', 'oyerais', 'oíd'],
   'reír': ['reís', 'reísteis', 'reíais', 'reiréis', 'reiríais', 'habéis reído', null, 'reíd'],
   'freír': ['freís', 'freísteis', 'freíais', 'freiréis', 'freiríais', 'habéis freído', null, 'freíd'],
-  construir: ['construís', 'construísteis', 'construíais', 'construiréis', 'construiríais', 'habéis construido', 'construyerais', 'construid'],
-  huir: ['huís', 'huísteis', 'huíais', 'huiréis', 'huiríais', 'habéis huido', 'huyerais', 'huid'],
+  construir: ['construís', 'construisteis', 'construíais', 'construiréis', 'construiríais', 'habéis construido', 'construyerais', 'construid'],
+  huir: ['huís', 'huisteis', 'huíais', 'huiréis', 'huiríais', 'habéis huido', 'huyerais', 'huid'],
 };
 const PTENSES = ['present', 'preterite', 'imperfect', 'future', 'conditional', 'perfect', 'impSubjunctive', 'imperative'];
 for (const v of Object.keys(PARTIAL)) {
@@ -180,22 +177,23 @@ for (const v of Object.keys(SWEEP)) {
 }
 
 // detener: the tenses drillForm gets right for vosotros. Future,
-// conditional and subjunctive are WRONG pre-existing (deteneréis /
-// deteneríais / detenáis for detendréis / detendríais / detengáis —
-// the round-12 compound rule covers only hacer/traer, and it is wrong
-// for every person, not just vosotros); pinned below as UNCHANGED.
+// conditional and subjunctive are fixed in content round 16
+// (detendréis / detendríais / detengáis — the round-12 compound rule
+// now covers tener/poner/venir/decir, not just hacer/traer); correct
+// for every person, not just vosotros, in drillForm() and conjugate()
+// alike.
 check(drillForm('detener', 5, 'present') === 'detenéis', 'detener vosotros present');
 check(drillForm('detener', 5, 'preterite') === 'detuvisteis', 'detener vosotros preterite');
 check(drillForm('detener', 5, 'imperfect') === 'deteníais', 'detener vosotros imperfect');
 check(drillForm('detener', 5, 'perfect') === 'habéis detenido', 'detener vosotros perfect');
 check(drillForm('detener', 5, 'impSubjunctive') === 'detuvierais', 'detener vosotros impSubjunctive');
 check(drillForm('detener', 5, 'imperative') === 'detened', 'detener vosotros imperative');
-check(drillForm('detener', 5, 'future') === 'deteneréis', 'detener vosotros future moved (pre-existing wrong form, should stay pinned until the compound rule is extended)');
-check(drillForm('detener', 5, 'conditional') === 'deteneríais', 'detener vosotros conditional moved (pre-existing wrong form)');
-check(drillForm('detener', 5, 'subjunctive') === 'detenáis', 'detener vosotros subjunctive moved (pre-existing wrong form)');
-check(drillForm('componer', 5, 'perfect') === 'habéis componido', 'componer vosotros perfect moved (pre-existing wrong form: compuesto)');
-check(drillForm('suponer', 5, 'perfect') === 'habéis suponido', 'suponer vosotros perfect moved (pre-existing wrong form: supuesto)');
-check(drillForm('predecir', 5, 'perfect') === 'habéis predecido', 'predecir vosotros perfect moved (pre-existing wrong form: predicho)');
+check(drillForm('detener', 5, 'future') === 'detendréis', 'detener vosotros future');
+check(drillForm('detener', 5, 'conditional') === 'detendríais', 'detener vosotros conditional');
+check(drillForm('detener', 5, 'subjunctive') === 'detengáis', 'detener vosotros subjunctive');
+check(drillForm('componer', 5, 'perfect') === 'habéis compuesto', 'componer vosotros perfect');
+check(drillForm('suponer', 5, 'perfect') === 'habéis supuesto', 'suponer vosotros perfect');
+check(drillForm('predecir', 5, 'perfect') === 'habéis predicho', 'predecir vosotros perfect');
 
 // Person contract: 6 persons now, pi 4 still ellos, pi 5 vosotros.
 check(DRILL_PRONOUNS.length === 6, 'drill person count is not 6: ' + DRILL_PRONOUNS.length);
@@ -212,13 +210,14 @@ check([0, 1, 2, 3, 4, 5].every(pi => drillForm('satisfacer', pi, 'impSubjunctive
 // drillForm imperative garbage: unreachable, pre-existing, untouched.
 check(drillForm('retraer', 0, 'imperative') === 'retranull', 'retranull imperative changed (should be left alone)');
 
-// Drill frames: one vosotros frame per verb (34), 230 frames total;
+// Drill frames: one vosotros frame per verb (40 — 34 round-15 verbs plus
+// the 6 round-16 verbs), 272 frames total (was 230);
 // haber's vosotros frame is t-listed like its other frames.
-check(DRILL_VERBS.length === 34, 'DRILL_VERBS count changed: ' + DRILL_VERBS.length);
+check(DRILL_VERBS.length === 40, 'DRILL_VERBS count changed: ' + DRILL_VERBS.length);
 const vosFrames = DRILL_VERBS.reduce((a, vb) => a + vb.frames.filter(f => f.p === 5).length, 0);
-check(vosFrames === 34, 'vosotros frames: ' + vosFrames + ' (want 34)');
+check(vosFrames === 40, 'vosotros frames: ' + vosFrames + ' (want 40)');
 check(DRILL_VERBS.every(vb => vb.frames.some(f => f.p === 5)), 'a verb has no vosotros frame');
-check(DRILL_VERBS.reduce((a, vb) => a + vb.frames.length, 0) === 230, 'total drill frames is not 230');
+check(DRILL_VERBS.reduce((a, vb) => a + vb.frames.length, 0) === 272, 'total drill frames is not 272');
 const haberVos = DRILL_VERBS.find(vb => vb.v === 'haber').frames.find(f => f.p === 5);
 check(!!haberVos && JSON.stringify(haberVos.t) === JSON.stringify(['present', 'imperfect', 'future']), 'haber vosotros frame t-list wrong: ' + JSON.stringify(haberVos && haberVos.t));
 check(DRILL_VERBS.every(vb => vb.frames.filter(f => f.p === 5).every(f => f.s.indexOf('Vosotros') === 0 || f.s.indexOf('Vosotros ya') === 0)), 'a vosotros frame lacks the Vosotros subject');
