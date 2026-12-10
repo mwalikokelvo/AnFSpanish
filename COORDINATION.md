@@ -177,6 +177,13 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
 - Ambiguity: "three repos" is not named in this file or the README. Grok checked
   mwalikokelvo/AnF, AnFBooks and AnFSpanish for duplicates; none has overlapping content.
 
+## Needs attention (Grok Gap Recovery, Dec 10, 2026)
+
+- Nothing built here this run: this repo has no `grok/*` branches, so nothing is stranded. The Gap
+  Recovery run took a Proposed item in AnFBooks (tag shortcut row). Open here: Proposed test items 3
+  (vocabulary backup edge cases) and 4 (one command that runs every check) — candidates for a later
+  run once Kelvin approves them.
+
 ## Needs attention (Grok Test Writer, Dec 10, 2026)
 
 - The email fallback has no address in the app; it relies on the Ko-fi page showing one.
