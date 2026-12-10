@@ -61,6 +61,11 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
 
 ## Queued
 
+- Tip jar (split from the feedback item, Kelvin Dec 9): a voluntary "Buy me a coffee" tip link.
+  Not built: the platform/link is TBD by Kelvin and monetizing is human-only. Also still open from
+  the feedback item: an email fallback for users without GitHub — needs Kelvin's contact address.
+- Street/fast-learning changes (v6) — further packs and faster-learning methods; first pack landed
+  in round 33 (see Done recently).
 - CI workflow file (`.github/workflows/ci.yml`): a draft is saved in Kevo's
   workspace; it needs Kelvin's hand or the signed-in browser, because the agent
   token lacks workflow scope.
@@ -75,6 +80,15 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
 
 ## Done recently
 
+- Round 33 (Grok, Content bot, staged on `integration/grok-kevo`, Dec 9, 2026, not merged — Kevo reviews).
+  Queued items taken: (1) In-app feedback — "Report a problem" and "Suggest a feature" buttons on the
+  More page open pre-filled GitHub issues (`.github/ISSUE_TEMPLATE/bug.md`, `suggestion.md`; no workflow
+  files). Email fallback and tip jar NOT built (see Queued). (2) Street/fast-learning: new street pack 13
+  "Same thing, three countries — Spain, Mexico, Argentina" (10 items + 5-question quiz: móvil/celular,
+  piso/departamento, coger, camión/colectivo, vale/dale/órale, pasta/lana/plata, ahorita…).
+  (3) CI workflow file skipped: human-only (needs Kelvin's hand). SW cache v33 → v34. New
+  `verify-round33.js` (20 checks); `verify-round32.js` and `verify-listen.js` updated for pack count and cache.
+  Duplicates checked in AnF, AnFBooks, AnFSpanish: none. Spanish content is ES/MX/AR only.
 - Grok (Audit and Cleanup) Dec 9 — weekly audit written to `AUDIT-REPORT.md` on
   `integration/grok-kevo`, with follow-ups under Proposed. No code cleanups landed; all were
   proposed. There are no `grok/*` branches here. Full check suite green on `340540b`. No branch deleted.
@@ -123,6 +137,7 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
 
 ## Notes
 
+- Regional focus (Kelvin, Dec 9, 2026): all new stories, lessons, street packs, dictation sentences and variant tags cover only Spain, Mexico and Argentina (Río de la Plata) Spanish; no new content for other countries. Existing content (e.g. the round 32 Colombia pack) is left as is.
 - Vercel: preview deployments turned OFF for anf-spanish Dec 9 (proves itself on
   the next PR). Deployment storage was at 100%; 49 old deployments deleted Dec 9;
   the meter still read 10.36/10 GB right after (deleted deploys stay recoverable
@@ -169,6 +184,13 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
   a real browser; only data and logic checks ran. A native-speaker read of the Colombia pack (parce, de una,
   sumercé, ¿me regala…?) and of the four usage-doubt lessons is still needed.
 - Dictionary examples untouched; none of the new sentences reuse story sentences (checked by script).
+
+## Needs attention (Grok Content bot, round 33, Dec 9, 2026)
+
+- UNVERIFIED: the feedback buttons were not clicked in a real browser (links checked by script only) and the
+  GitHub issue templates were not confirmed to appear in the issue chooser until merged to the default branch
+  (templates are only read from main). The new street pack needs a native-speaker read (camión for buses in
+  Mexico, bondi/colectivo, ahorita) and was not loaded in a real browser.
 
 ## Human-only — never delegate
 

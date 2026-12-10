@@ -627,6 +627,29 @@ var ANF_V6 = {
         { q: "A seller says «A la orden». You should…", o: ["pay at once", "say what you would like", "say goodbye", "ask for a receipt"], a: 1, w: "A la orden is a greeting that means how can I help: answer with your request." },
         { q: "«¡Pilas con el escalón!» means…", o: ["Look out for the step!", "Take the stairs!", "Charge the battery!", "Jump the step!"], a: 0, w: "Pilas is a warning to stay alert; here, mind the step." }
       ]
+    },
+    {
+      id: "same-thing", title: "Same thing, three countries — Spain, Mexico, Argentina",
+      intro: "One idea, three everyday words. Learn the pair for the country you will be in first, then recognise the others. These are ordinary words in each place, not slang, and all appear in the Academies' dictionaries (DLE, DAMER).",
+      items: [
+        { es: "móvil / celular", en: "mobile phone", note: "Spain says «móvil»: «Se me ha olvidado el móvil.» Mexico and Argentina say «celular»: «Dejé el celular en casa.»" },
+        { es: "ordenador / computadora", en: "computer", note: "Spain: «ordenador». Mexico and Argentina: «computadora» (also «compu» in speech)." },
+        { es: "coche / carro / auto", en: "car", note: "Spain says «coche», Argentina says «auto», and Mexico mostly says «carro» (you will hear «coche» and «auto» there too)." },
+        { es: "piso / departamento", en: "flat, apartment", note: "Spain: «un piso». Mexico and Argentina: «un departamento»; in Mexico friends also say «depa». «Busco un piso» in Madrid, «busco un departamento» in Buenos Aires or Mexico City." },
+        { es: "zumo / jugo", en: "fruit juice", note: "Spain: «un zumo de naranja». Mexico and Argentina: «un jugo de naranja»." },
+        { es: "autobús / camión / colectivo", en: "bus", note: "Spain: «autobús». In Mexico, «camión» is a common word for a city bus. In Buenos Aires, «colectivo» is the city bus, and «bondi» is the friendly word for it." },
+        { es: "vale / dale / órale", en: "OK, all right", note: "Spain: «Vale, quedamos a las ocho.» Argentina: «Dale, nos vemos.» Mexico: «Órale» or «va» for agreeing: «Va, nos vemos allá.»" },
+        { es: "dinero: pasta / lana / plata", en: "money (informal)", note: "Informal words: «pasta» in Spain, «lana» in Mexico, «plata» in Argentina. «Dinero» is the neutral word everywhere." },
+        { es: "coger", en: "to take, to catch (Spain only)", note: "In Spain «coger el autobús» is perfectly normal. In Mexico and Argentina «coger» is vulgar, so use «tomar» or «agarrar»: «Voy a tomar el colectivo»." },
+        { es: "ahorita / ahora mismo", en: "right now, in a moment", note: "In Mexico «ahorita» can mean right now or in a little while, so listen to the tone. Spain says «ahora mismo» for right now, and Argentina says «ya» or «ahora»." }
+      ],
+      quiz: [
+        { q: "You want to say «mobile phone» in Argentina. Which word fits best?", o: ["móvil", "celular", "ordenador", "jugo"], a: 1, w: "Argentina and Mexico say celular; móvil is Spain's word." },
+        { q: "A friend in Mexico City says «Ya voy a tomar el camión». What is she doing?", o: ["Taking a truck to work", "Taking the bus", "Taking a taxi", "Driving her car"], a: 1, w: "In Mexico, camión is a common word for a city bus." },
+        { q: "Which sentence is perfectly normal in Spain but should be avoided in Mexico and Argentina?", o: ["Voy a coger el autobús.", "Voy a tomar el autobús.", "Voy a esperar el autobús.", "Voy a perder el autobús."], a: 0, w: "«Coger» is ordinary in Spain, but vulgar in Mexico and Argentina, where tomar or agarrar are used." },
+        { q: "In Buenos Aires someone says «Dale». It means…", o: ["Give it to him", "OK, all right", "Wait a minute", "No way"], a: 1, w: "Dale is the everyday Argentine «OK, sure»." },
+        { q: "Which word means «flat, apartment» in Spain?", o: ["piso", "depa", "colectivo", "jugo"], a: 0, w: "Piso is Spain's word; Mexico and Argentina say departamento." }
+      ]
     }
   ]
 };
