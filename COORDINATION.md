@@ -77,6 +77,15 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
 
 ## Done recently
 
+- Grok (Test Writer) Dec 10 — tests for the staged feedback + tip jar work (round 33, cef9368,
+  6a01b39), staged on `integration/grok-kevo`, not merged. New `verify-feedback.js` (14 checks):
+  two separate issue templates that exist, the no-GitHub email note, the voluntary Ko-fi tip jar,
+  noopener on the links. Bug fixed (2 checks failed before): the note said "the Ko-fi page above"
+  (the tip jar card is below) and suggested a GitHub discussion (needs GitHub; Discussions are off
+  on this repo). It now reads "…an email to the address listed on the Ko-fi page below." SW cache
+  v35 → v36. Suite: all 15 `verify-*.js` pass, `tools/story-check.js` ALL PASS, 10 `dict-check-*.js`
+  0 missing. UNVERIFIED: not opened in a real browser.
+
 - Content round 34 (Grok, Content bot, staged on `integration/grok-kevo`, Dec 10, 2026, not merged — Kevo reviews).
   The Queued street/fast-learning item (v6) was taken; the other Queued items are human-only or already built.
   (1) Street pack 14 "Eating out — Spain, Mexico, Argentina" (10 items + 5-question quiz). (2) Street pack 15
@@ -167,6 +176,16 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
   on the staging branch (both now v31).
 - Ambiguity: "three repos" is not named in this file or the README. Grok checked
   mwalikokelvo/AnF, AnFBooks and AnFSpanish for duplicates; none has overlapping content.
+
+## Needs attention (Grok Test Writer, Dec 10, 2026)
+
+- The email fallback has no address in the app; it relies on the Ko-fi page showing one.
+  UNVERIFIED (the Ko-fi page was not readable from the Grok box). Kelvin: add a real contact
+  address or confirm the Ko-fi page lists one.
+- The Queued item 1 note still says only "Tip jar and email note landed Dec 10"; once Kevo merges
+  them, the In-app feedback + tip jar item can be marked Done.
+- Proposed items 3 and 4 above (vocabulary backup edge cases; one command that runs every check)
+  are still open proposals, not queued.
 
 ## Needs attention (Grok Test Writer, Dec 9, 2026)
 
