@@ -353,3 +353,12 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
 Releases; merging to main (Kevo only); workflow files; secrets, keys, and accounts;
 money (subscriptions, trials, purchases); licensing, pricing, and monetizing;
 deleting deployments, storage, or data; messages to other people.
+
+
+## Proposed by Grok research Dec 10
+
+- Street pack 22: food and restaurants, Spain/Mexico/Argentina variants, original content.
+- Conjugation drill for irregulars beyond current -uir fixes.
+- Dictation set for street fillers and slang, with regional tags.
+
+
