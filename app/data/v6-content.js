@@ -815,5 +815,29 @@ var ANF_V6 = {
         { q: "In Mexico a bedroom is often called…", o: ["el cuarto or la recámara", "only el piso", "el salón", "la cocina"], a: 0, w: "Mexico commonly uses cuarto or recámara for the bedroom." }
       ]
     }
+    ,{
+      id: "weather", title: "Weather and small talk — Spain, Mexico, Argentina",
+      intro: "Weather is the safest way to start a conversation in any of the three countries. The core phrases are shared; a few words for heat, cold and rain are local.",
+      items: [
+        { es: "Hace calor / hace frío", en: "It is hot / it is cold", note: "Weather uses «hacer» in all three countries: «hace sol», «hace viento», «hace mucho calor». For people you say «tengo calor» / «tengo frío», never «soy»." },
+        { es: "¡Qué calor!", en: "It is so hot!", note: "The easiest way to open a chat at a bus stop. Add «hoy» or «hoy más que ayer»: it works everywhere." },
+        { es: "Está lloviendo / está nublado", en: "It is raining / it is cloudy", note: "Estar for the state of the sky right now. Spain also says «está chispeando» for a light drizzle; «lloviznar» is understood everywhere." },
+        { es: "el chubasco / el aguacero / el chaparrón", en: "a rain shower, a downpour", note: "Spain: «chubasco» and «chaparrón» are common in forecasts. Mexico: «aguacero» is a heavy rain, and the afternoon storms of the rainy season are «tormentas». Argentina: «chaparrón» and «tormenta»." },
+        { es: "el bochorno / el calor húmedo / la humedad", en: "muggy heat", note: "«Bochorno» is the Spanish word for sticky heat. In Buenos Aires summer people simply say «hay mucha humedad». «Calor seco» is dry heat." },
+        { es: "la sensación térmica", en: "the «feels like» temperature", note: "Used by forecasts in Spain, Mexico and Argentina: «La sensación térmica es de treinta y cinco grados»." },
+        { es: "grados centígrados / grados Celsius", en: "degrees centigrade / Celsius", note: "All three countries use Celsius: «Estamos a veinte grados»." },
+        { es: "¿Qué tal el tiempo por tu zona?", en: "How is the weather where you are?", note: "«El tiempo» means both weather and time; context settles it. Argentines may ask «¿Cómo está el clima?»; in Spain «clima» is more the climate in general." },
+        { es: "Se viene el frío / se acerca el invierno", en: "Cold weather is coming", note: "«Se viene» is common in Argentina and Mexico for something approaching. Spain says «viene el frío» or «se acerca el invierno»." },
+        { es: "Mañana va a hacer buen día", en: "Tomorrow will be a nice day", note: "«Ir a + infinitive» is the usual future in speech in all three countries. «Buen día» is also a daytime greeting in Argentina." }
+      ],
+      quiz: [
+        { q: "To say you feel hot, you say…", o: ["tengo calor", "soy calor", "estoy calor", "hago calor"], a: 0, w: "People use tener for feeling hot or cold; hacer is for the weather." },
+        { q: "Which word means a sudden downpour in Spain?", o: ["chaparrón", "bochorno", "sensación", "centígrado"], a: 0, w: "Chaparrón and chubasco are the usual forecast words." },
+        { q: "«Bochorno» means…", o: ["sticky, muggy heat", "a cold wind", "a rain shower", "a clear sky"], a: 0, w: "Bochorno is heavy, humid heat." },
+        { q: "All three countries measure temperature in…", o: ["Celsius", "Fahrenheit", "Kelvin", "no scale"], a: 0, w: "Spain, Mexico and Argentina use grados centígrados / Celsius." },
+        { q: "«La sensación térmica» is…", o: ["the feels-like temperature", "the rainy season", "the weather forecast", "a thermometer"], a: 0, w: "It is the temperature as the body feels it." }
+      ]
+    }
+
   ]
 };

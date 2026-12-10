@@ -4347,4 +4347,17 @@ ANF_GRAMMAR_LESSONS['Dudas de Uso: Usage Doubts'] = [
     { q: 'Fill in: «No sé ___ vienes o no.» (the word for «if / whether»)', options: ['sí', 'si', 'sí,', 'sì'], a: 1, why: '«Si» meaning «if / whether» is the weak word and has no accent. «Sí» is only for «yes» or «himself».' },
     { q: 'How should «3 o 4 días» be written?', options: ['3 ó 4 días', '3 ò 4 días', '3 o 4 días', '3 ô 4 días'], a: 2, why: 'The 2010 rules remove the old accent on «o» between figures; there is little risk of mistaking it for a zero.' }
   ] }
+  ,{ id: 'usage-doubts-7', title: 'Sino or si no? Also tan bien / también, tan poco / tampoco', body: 'These pairs sound the same and are written differently. «Sino» is one word, unstressed, and it corrects something you have just denied: «No quiero té, sino café» (I do not want tea but coffee). When the second part has its own conjugated verb, the Academies’ advice today is «sino que»: «No lo compró, sino que lo vendió.» You will hear and read «sino» without «que» in parts of Latin America, Mexico and the Río de la Plata among them, but the Academies advise against it in careful writing. «Si no» is two words: the condition «if» plus «no», and the «no» is stressed: «Si no llegas a las ocho, empezamos sin ti» (If you do not arrive by eight, we start without you). A quick test: if you can swap it for «en caso de que no» or add a comma and say «if not», it is two words. «No solo… sino (también)…» always uses the one-word form. The same split applies to «también» (also: «Yo también voy») against «tan bien» (so well: «Canta tan bien que todos callan»), and «tampoco» (neither: «Yo tampoco») against «tan poco» (so little: «Come tan poco que está delgado»). The advice is the same in Spain, Mexico and Argentina.', examples: [
+    { es: 'No vamos a Sevilla, sino a Granada.', en: 'We are not going to Seville but to Granada.' },
+    { es: 'No lo perdí, sino que me lo robaron.', en: 'I did not lose it; it was stolen from me.' },
+    { es: 'Si no hay sitio en el autobús, esperamos el siguiente.', en: 'If there is no room on the bus, we wait for the next one.' },
+    { es: 'No solo cocina bien, sino también canta.', en: 'She not only cooks well, she also sings.' },
+    { es: 'Ella no vino y yo tampoco; come tan poco que casi no sale.', en: 'She did not come and neither did I; she eats so little she hardly goes out.' }
+  ], quiz: [
+    { q: 'Fill in: «No estudia medicina, ___ derecho.»', options: ['si no', 'sino', 'sino que', 'si no que'], a: 1, why: 'It replaces what was denied (medicina) with a noun, so one word: sino.' },
+    { q: 'Fill in: «___ llueve, vamos a la playa.» (if it does not rain)', options: ['Sino', 'Si no', 'Sino que', 'Tan poco'], a: 1, why: 'This is a condition: si + no, two words, with a stressed no.' },
+    { q: 'Which is the careful choice when a conjugated verb follows? «No llamó, ___ me escribió.»', options: ['sino', 'si no', 'sino que', 'si no que'], a: 2, why: 'With a new conjugated verb the Academies advise sino que.' },
+    { q: 'Which sentence is spelled correctly?', options: ['Yo tan bien quiero ir.', 'Ella canta también que todos aplauden.', 'Yo también quiero ir.', 'Yo tan poco quiero ir.'], a: 2, why: '«También» (also) is one word; «tan bien» is only for «so well».' },
+    { q: '«Él no come carne y yo ___.» (neither)', options: ['tan poco', 'tampoco', 'también', 'tan bien'], a: 1, why: 'Neither is tampoco, one word. «Tan poco» means «so little».' }
+  ] }
 ];

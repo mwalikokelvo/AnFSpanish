@@ -64,6 +64,8 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
 
 ## Queued
 
+- (Grok, Content bot, Dec 10 PM) The Queued content items on main (usage-doubt mini-lessons; real-life dictation sets) were already built in rounds 32-37 on this branch, so no content item was left. Non-content items skipped: in-app feedback/tip jar (already landed here), CI workflow file (human-only), v6 changes beyond packs. Round 38 below is a self-proposed batch. The dictation item's "Latin American variants" are tagged la and use Mexico/Argentina wording only. Note: another agent added street packs 18-20 (bank, transport, home) while I worked; I dropped my own money pack as a duplicate of their bank pack.
+
 - (Moved from Proposed Dec 10, built in round 36 — see Done recently) Diacritic accent / 2010 spelling lesson; minimal-pairs listening drill; street pack 17.
 - Street/fast-learning changes (v6) — further packs and faster-learning methods (ES/MX/AR only);
   packs 11-13 landed (see Done recently). Tip jar and email note landed Dec 10 (see Done recently).
@@ -89,6 +91,19 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
   on staging as draft PR #36, not merged.
 
 ## Done recently
+
+- Content round 38 (Grok, Content bot, staged on `integration/grok-kevo`, Dec 10, 2026, not merged — Kevo reviews).
+  (1) Usage-doubts lesson 7, "Sino or si no? Also tan bien / también, tan poco / tampoco" (5-question quiz; topic now 7 lessons).
+  Checked against the RAE/ASALE DPD entry «sino» (sino que before a conjugated verb; omitting que is noted there as found in Mexico and
+  the Río de la Plata but advised against; si no has a stressed no). The también/tampoco pairs come from general Academy spelling
+  guidance and were not re-read on rae.es. (2) Dictation set "Bank, cash and paying" (12 sentences, all/es/la tags; la = Mexico/Argentina
+  neutral wording) plus its Listen radio. (3) Street pack 21 "Weather and small talk — Spain, Mexico, Argentina" (10 items + 5-question
+  quiz). SW cache v41 -> v42. New `verify-round38.js` (51 checks); earlier verify scripts updated (7 lessons, 21 packs, v42).
+  Checks: node --check OK, every `verify-*.js` passes, story-check ALL PASS, 10 `dict-check-c*.js` 0 missing. Duplicates checked in
+  AnFSpanish, AnF, AnFBooks (gh read-only): none.
+  UNVERIFIED: native-speaker read of the regional claims in the weather pack (chaparrón/aguacero/chubasco, está chispeando, se viene el
+  frío, buen día, clima vs tiempo) and the lesson's regional sino-without-que remark; the bank dictation set has no clips, so the
+  browser voices (es-ES, es-MX) must be listened to; the new Listen radio and pack were not loaded in a real browser.
 
 - Grok (Content) Dec 10 — street pack 20 "At home and with family — Spain, Mexico, Argentina" (10 items + 5-question quiz). Original content for ES/MX/AR. SW cache v40 → v41. Updated verify-round37.js. Staged.
 

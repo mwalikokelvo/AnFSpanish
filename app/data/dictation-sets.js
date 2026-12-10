@@ -103,5 +103,19 @@ var ANF_DICTATION = [
     { r: 'es', es: 'Mi tío vive en una casa del pueblo y le gusta la caza.', en: 'My uncle lives in a house in the village and likes hunting.' },
     { r: 'la', es: 'Mi tío vive en una casa del pueblo y tiene un perro.', en: 'My uncle lives in a house in the village and has a dog.' }
   ] }
+  ,{ id: 'bank', title: 'Bank, cash and paying', sentences: [
+    { r: 'all', es: 'Quisiera abrir una cuenta, por favor.', en: 'I would like to open an account, please.' },
+    { r: 'all', es: '¿Dónde hay un cajero automático por aquí?', en: 'Where is there a cash machine around here?' },
+    { r: 'es', es: 'Voy a sacar dinero antes de comer.', en: 'I am going to take out some money before lunch.' },
+    { r: 'la', es: 'Voy a sacar plata antes de comer.', en: 'I am going to take out some money before lunch.' },
+    { r: 'all', es: 'El cajero me ha tragado la tarjeta.', en: 'The cash machine has swallowed my card.' },
+    { r: 'all', es: '¿Me puede dar el ticket, por favor?', en: 'Can you give me the receipt, please?' },
+    { r: 'es', es: '¿Tiene cambio de un billete de cincuenta?', en: 'Do you have change for a fifty-euro note?' },
+    { r: 'la', es: '¿Tiene cambio de un billete de quinientos?', en: 'Do you have change for a five-hundred note?' },
+    { r: 'all', es: 'Prefiero pagar con tarjeta, no llevo efectivo.', en: 'I prefer to pay by card, I am not carrying cash.' },
+    { r: 'all', es: 'Le hago una transferencia esta tarde.', en: 'I will make you a transfer this afternoon.' },
+    { r: 'all', es: 'No sé la clave, la he olvidado.', en: 'I do not know the PIN, I have forgotten it.' },
+    { r: 'all', es: 'Necesito una factura a mi nombre.', en: 'I need an invoice in my name.' }
+  ] }
 
 ];
