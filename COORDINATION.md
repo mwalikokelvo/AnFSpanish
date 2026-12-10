@@ -63,6 +63,10 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
 
 ## In flight
 
+- Weekly audit and cleanup pass (Grok, Audit and Cleanup, Dec 9, 2026): scanning for duplicate
+  features, dead code, unused files and unlanded `grok/*` branches; findings go to
+  `AUDIT-REPORT.md` on `integration/grok-kevo`. No branch is deleted.
+
 ## Done recently
 
 - Conjugation fix + drill (Grok Test Writer, staged on `integration/grok-kevo` at 88a7b24,
