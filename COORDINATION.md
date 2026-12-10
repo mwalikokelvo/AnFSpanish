@@ -69,6 +69,10 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
 
 ## In flight
 
+- Conjugation fix and drill (-uir preterite plus compounds of tener / poner /
+  venir / decir): in flight as draft PR #40 (branch
+  `kevo/conjugation-uir-drill`, head cae6e4a), not merged — the coordinator
+  merges after independent review.
 - Content round 30 (8 lessons + 8 stories, 2 street packs): in flight on staging
   as draft PR #36 (branch `integration/grok-kevo`, head 0578200), not merged —
   merge blocked on the Vercel storage decision (re-check Dec 10).

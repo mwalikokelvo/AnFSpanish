@@ -1578,15 +1578,18 @@
      Verbs in -eír (reír, freír) change the stem itself instead and are
      irregular — not covered here. Verbs in -guir are excluded too: the
      u is silent (seguir → seguí, seguiste), not a stem vowel.
-     Round 31: -uir verbs (construir, huir) keep the y in the 3rd person and use unaccented iste forms
-     but their u + i is a diphthong, not a hiatus, so only yo takes the
-     accent: construiste, construimos, construisteis (not construíste) —
-     the same u exclusion round 14 applied to participles. */
+     Content round 16: -uir verbs are excluded from the accent as well
+     — the stem-final u + i is a diphthong, not a hiatus, so tú /
+     nosotros / vosotros take no accent (construiste, construimos,
+     construisteis; huiste, huimos, huisteis), the same -u exclusion
+     round 14 applied to participles. Yo and 3rd person keep the
+     vowel-stem endings (construí, construyó, construyeron). */
   function preteriteEndings(type, stem, verb) {
     if (type === 'ir' && /u$/.test(stem) && verb.slice(-4) !== 'guir') {
       return ['í', 'iste', 'yó', 'imos', 'isteis', 'yeron'];
     }
     if ((type === 'er' || type === 'ir') && /[aeiouáéíóú]$/.test(stem) && verb.slice(-3) !== 'eír' && verb.slice(-4) !== 'guir') {
+      if (verb.slice(-3) === 'uir') return ['í', 'iste', 'yó', 'imos', 'isteis', 'yeron'];
       return ['í', 'íste', 'yó', 'ímos', 'ísteis', 'yeron'];
     }
     return ENDINGS[type].preterite;
@@ -1804,19 +1807,24 @@
     /* Content round 12: compounds of hacer / traer take prefix +
        base present/subjunctive/future/conditional — the regular
        derivation gets them wrong (deshazco, deshazca, deshaceré;
-       atrao, atraa). The base tables come from ANF_V3.IRREGULAR
-       (hago/traigo, traiga; hacer's subjunctive is built from its
-       yo stem, hag-, the same way renderConjugation does it for
-       hacer/decir). Preterite and imperfect subjunctive are already
-       right via the round-10 compound preterite rule above, and
-       traer compounds keep their regular future (atraeré). The
-       imperative below is built from present/subjunctive, so it
-       follows automatically. Round 31 extends this to the
-       tener/poner/venir/decir compounds (see YO_GO_COMPOUND_BASES);
-       andar compounds keep their existing derivation. */
+       atrao, atraa). Content round 16 extends the same rule to the
+       compounds of tener / poner / venir / decir (deteno, deteneré,
+       detenería, detena for detengo, detendré, detendría, detenga;
+       compono for compongo; predeco for predigo). The base tables
+       come from ANF_V3.IRREGULAR (hago/traigo, traiga; tener's
+       subjunctive is tenga). Poner/venir/decir carry no subjunctive
+       table, so theirs is built from the yo stem (pongo -> pong-,
+       vengo -> veng-, digo -> dig-) + -a endings, the same fallback
+       hacer uses. Future/conditional take the short stems (hacer
+       har-, tener tendr-, poner pondr-, venir vendr-, decir dir-).
+       Preterite and imperfect subjunctive are already right via the
+       round-10 compound preterite rule above, and traer compounds
+       keep their regular future (atraeré). The imperative below is
+       built from present/subjunctive, so it follows automatically.
+       Andar compounds keep their existing derivation. */
     var compBase = compoundIrregStem(v);
-    var yoGoBase = yoGoCompoundBase(v);
-    if (yoGoBase && typeof ANF_V3 !== 'undefined' && ANF_V3.IRREGULAR[compBase]) {
+    var COMP_FUT_STEMS = { hacer: 'har', tener: 'tendr', poner: 'pondr', venir: 'vendr', decir: 'dir' };
+    if ((compBase === 'hacer' || compBase === 'traer' || compBase === 'tener' || compBase === 'poner' || compBase === 'venir' || compBase === 'decir') && typeof ANF_V3 !== 'undefined' && ANF_V3.IRREGULAR[compBase]) {
       var compPrefix = v.slice(0, -compBase.length);
       var basePres = ANF_V3.IRREGULAR[compBase].present;
       present = basePres.map(function (f) { return compPrefix + f; });
@@ -1824,13 +1832,14 @@
       if (baseSubj) {
         subjunctive = baseSubj.map(function (f) { return compPrefix + f; });
       } else {
-        /* hacer carries no subjunctive table: stem from the yo form
-           (hago -> hag-) + -a endings, as renderConjugation does. */
+        /* hacer / poner / venir / decir carry no subjunctive table:
+           stem from the yo form (hago -> hag-, pongo -> pong-,
+           vengo -> veng-, digo -> dig-) + -a endings, as
+           renderConjugation does. */
         var subjStem = (compPrefix + basePres[0]).slice(0, -1);
         subjunctive = ['a', 'as', 'a', 'amos', 'áis', 'an'].map(function (e) { return subjStem + e; });
       }
-      if (COMPOUND_FUTURE_STEMS[compBase]) { futureBase = compPrefix + COMPOUND_FUTURE_STEMS[compBase]; condBase = futureBase; }
-      if (ANF_V3.IRREGULAR[compBase].gerund) gerund = compPrefix + ANF_V3.IRREGULAR[compBase].gerund;
+      if (COMP_FUT_STEMS[compBase]) { futureBase = compPrefix + COMP_FUT_STEMS[compBase]; condBase = compPrefix + COMP_FUT_STEMS[compBase]; }
     }
     /* Imperfect subjunctive (-ra forms only; the -se forms are not
        shown): built on the 3rd-person plural preterite minus -ron — the
@@ -1878,11 +1887,20 @@
          stem-changers do below — the regular derivation gives deshazca
          / atraa there. The tú form of hacer compounds is the irregular
          haz (prefix + haz); traer compounds keep the regular tú form
-         (atrae), which is already right. */
+         (atrae), which is already right. Content round 16 extends the
+         same routing to the tener/poner/venir/decir compounds: their
+         usted/nosotros/ustedes forms come from the fixed subjunctive
+         (detenga, componga, convenga, prediga), and their tú form is
+         prefix + tén/pón/vén (detén, compón, convén) — except decir
+         compounds, whose tú imperative is the él present form
+         (predice, bendice), like stem-changers below. */
       if (!sc) {
-        if (yoGoBase && i === 1 && COMPOUND_TU_IMPERATIVE[compBase]) return v.slice(0, -compBase.length) + COMPOUND_TU_IMPERATIVE[compBase];
-        if (yoGoBase && i === 1 && compBase === 'decir') return present[2];
-        if (yoGoBase && (i === 2 || i === 3 || i === 5)) return subjunctive[i];
+        if (compBase === 'hacer' && i === 1) return v.slice(0, -compBase.length) + 'haz';
+        if (compBase === 'tener' && i === 1) return v.slice(0, -compBase.length) + 'tén';
+        if (compBase === 'poner' && i === 1) return v.slice(0, -compBase.length) + 'pón';
+        if (compBase === 'venir' && i === 1) return v.slice(0, -compBase.length) + 'vén';
+        if (compBase === 'decir' && i === 1) return present[2];
+        if ((compBase === 'hacer' || compBase === 'traer' || compBase === 'tener' || compBase === 'poner' || compBase === 'venir' || compBase === 'decir') && (i === 2 || i === 3 || i === 5)) return subjunctive[i];
         return adjStem(stem, e, v) + e;
       }
       /* The usted / nosotros / ustedes forms come from the subjunctive
@@ -1896,8 +1914,16 @@
        participle (deshecho, atraído) — the regular derivation gives
        deshacido / atraido (no accent). The base participle comes from
        ANF_V3.IRREGULAR (hecho/traído), the same source the bare verbs
-       are served from in the UI. Only these two bases: other compounds
-       keep the regular derivation. */
+       are served from in the UI. Content round 16 adds the poner/decir
+       compounds (compuesto, predicho — the regular derivation gives
+       componido / predecido). Bendecir and maldecir are the exception:
+       they follow decir everywhere else, but their participle is
+       regular (bendecido, maldecido — bendito/maldito live only as
+       adjectives, never in the perfect), so they keep the regular
+       derivation. Tener/venir compounds keep the regular derivation
+       too: their participles are regular (detenido, convenido).
+       Only these bases: other compounds keep the regular
+       derivation. */
     /* Content round 14: -er / -ir verbs whose stem ends in a vowel
        carry the accent on the participle ending (leer -> leído,
        creer -> creído, caer -> caído, oír -> oído) — the same
@@ -1908,7 +1934,9 @@
        for those verbs (deshecho, atraído). */
     var participle = ((type === 'er' || type === 'ir') && /[aeioáéíó]$/.test(stem))
       ? stem + 'ído' : stem + E.participle;
-    if (compoundParticiple(v)) participle = compoundParticiple(v);
+    if ((compBase === 'hacer' || compBase === 'traer' || compBase === 'poner' || (compBase === 'decir' && v !== 'bendecir' && v !== 'maldecir')) && typeof ANF_V3 !== 'undefined' && ANF_V3.IRREGULAR[compBase] && ANF_V3.IRREGULAR[compBase].participle) {
+      participle = v.slice(0, -compBase.length) + ANF_V3.IRREGULAR[compBase].participle;
+    }
     return {
       verb: v, type: type, stem: stem,
       stemChange: scLabel,
@@ -2518,8 +2546,18 @@
     /* Content round 13: hacer/traer compounds take prefix + base
        participle (deshecho, atraído) — the derivation below gives
        deshacido, and atraído only by accident of the vowel-accent
-       rule. Same source as the bare verbs (ANF_V3.IRREGULAR). */
-    if (compoundParticiple(v)) return compoundParticiple(v); /* round 31: all yo-go compounds */
+       rule. Same source as the bare verbs (ANF_V3.IRREGULAR).
+       Content round 16 adds the poner/decir compounds (compuesto,
+       predicho — the derivation below gives componido / predecido).
+       Bendecir/maldecir are the exception: their participle is
+       regular (bendecido, maldecido — bendito/maldito live only as
+       adjectives), so they keep the regular derivation. Tener/venir
+       compounds keep the regular derivation: their participles are
+       regular (detenido, convenido). */
+    var cs = compoundIrregStem(v);
+    if ((cs === 'hacer' || cs === 'traer' || cs === 'poner' || (cs === 'decir' && v !== 'bendecir' && v !== 'maldecir')) && typeof ANF_V3 !== 'undefined' && ANF_V3.IRREGULAR[cs] && ANF_V3.IRREGULAR[cs].participle) {
+      return v.slice(0, -cs.length) + ANF_V3.IRREGULAR[cs].participle;
+    }
     var type = v.slice(-2) === 'ar' ? 'ar' : (v.slice(-2) === 'er' ? 'er' : 'ir');
     var stem = v.slice(0, -2);
     /* -er / -ir verbs whose stem ends in a vowel carry the accent on the
@@ -2567,10 +2605,13 @@
       var v0 = norm(verb);
       /* Content round 12: hacer/traer compounds take prefix + base
          present (deshago, atraigo) — the regular derivation below
-         gives deshazco / atrao. Round 31: tener/poner/venir/decir
-         compounds too (detengo, compongo, convengo, predigo). */
+         gives deshazco / atrao. Content round 16 extends the same
+         rule to the tener/poner/venir/decir compounds (detengo,
+         compongo, convengo, predigo — the regular derivation gives
+         deteno / compono / conveno / predeco). Only these six bases:
+         the other compound stems keep their existing derivation. */
       var csP = compoundIrregStem(v0);
-      if (yoGoCompoundBase(v0) && IRREG_PRESENT[csP]) return v0.slice(0, -csP.length) + IRREG_PRESENT[csP][idx];
+      if ((csP === 'hacer' || csP === 'traer' || csP === 'tener' || csP === 'poner' || csP === 'venir' || csP === 'decir') && IRREG_PRESENT[csP]) return v0.slice(0, -csP.length) + IRREG_PRESENT[csP][idx];
       var sc = STEM_CHANGE[v0];
       var type0 = sc ? sc.type : (v0.slice(-2) === 'ar' ? 'ar' : (v0.slice(-2) === 'er' ? 'er' : 'ir'));
       var stem0 = v0.slice(0, -2);
@@ -2596,17 +2637,18 @@
     /* Content round 12: hacer compounds take the short future /
        conditional stem (desharé, desharía), not the full infinitive
        (deshaceré). Traer compounds keep the regular future/conditional
-       (atraeré, atraería), so only hacer is overridden here.
-       Round 31: tener/poner/venir compounds take their short stem
-       too (detendré, compondría, convendré) — COMPOUND_FUTURE_STEMS. */
+       (atraeré, atraería), so only hacer is overridden here. Content
+       round 16 adds the tener/poner/venir/decir compounds, same
+       pattern (detendré, compondré, convendré, prediré). */
+    var COMP_FUT_STEMS = { hacer: 'har', tener: 'tendr', poner: 'pondr', venir: 'vendr', decir: 'dir' };
     if (tense === 'future') {
       var csF = compoundIrregStem(v);
-      if (COMPOUND_FUTURE_STEMS[csF]) return v.slice(0, -csF.length) + COMPOUND_FUTURE_STEMS[csF] + ['é', 'ás', 'á', 'emos', 'éis', 'án'][idx];
+      if (COMP_FUT_STEMS[csF]) return v.slice(0, -csF.length) + COMP_FUT_STEMS[csF] + ['é', 'ás', 'á', 'emos', 'éis', 'án'][idx];
       return v + ['é', 'ás', 'á', 'emos', 'éis', 'án'][idx];
     }
     if (tense === 'conditional') {
       var csC = compoundIrregStem(v);
-      if (COMPOUND_FUTURE_STEMS[csC]) return v.slice(0, -csC.length) + COMPOUND_FUTURE_STEMS[csC] + ['ía', 'ías', 'ía', 'íamos', 'íais', 'ían'][idx];
+      if (COMP_FUT_STEMS[csC]) return v.slice(0, -csC.length) + COMP_FUT_STEMS[csC] + ['ía', 'ías', 'ía', 'íamos', 'íais', 'ían'][idx];
       return v + ['ía', 'ías', 'ía', 'íamos', 'íais', 'ían'][idx];
     }
     if (tense === 'subjunctive') {
@@ -2614,9 +2656,14 @@
          subjunctive, built from the base yo form (hago -> hag-,
          traigo -> traig-) + -a endings — the derivation below gives
          deshazca / atraa. Bare hacer/traer never reach here (their
-         IRREG_TENSES entry returns null above, so they are skipped). */
+         IRREG_TENSES entry returns null above, so they are skipped).
+         Content round 16 extends the same rule to the tener/poner/
+         venir/decir compounds (tengo -> teng-, pongo -> pong-,
+         vengo -> veng-, digo -> dig-: detenga, componga, convenga,
+         prediga — the derivation below gives detena / compona /
+         convena / predeca). */
       var csS = compoundIrregStem(v);
-      if (yoGoCompoundBase(v)) {
+      if (csS === 'hacer' || csS === 'traer' || csS === 'tener' || csS === 'poner' || csS === 'venir' || csS === 'decir') {
         var yoS = IRREG_PRESENT[csS] && IRREG_PRESENT[csS][0];
         if (yoS) return v.slice(0, -csS.length) + yoS.slice(0, -1) + ENDINGS[type].subjunctive[idx];
       }
@@ -2716,7 +2763,21 @@
     { v: 'ir', cat: 'irreg', frames: [{ p: 3, s: 'Nosotros ___ (ir) a la playa mañana.', t: ['present', 'future'] }, { p: 2, s: 'Ella ___ (ir) al mercado.' }, { p: 3, s: 'Nosotros ___ (ir) a la playa si hiciera sol.', t: ['conditional'] }, { p: 3, s: 'Nosotros ___ (ir) a Madrid dos veces este año.', t: ['perfect'] }, { p: 3, s: 'Si nosotros ___ (ir) a la playa, nadaríamos.', t: ['impSubjunctive'] }, { p: 5, s: 'Vosotros ___ (ir) a la playa con vuestros amigos.' } ] },
     { v: 'haber', cat: 'irreg', frames: [{ p: 0, s: 'Yo ya ___ (haber) terminado.', t: ['present', 'imperfect', 'future'] }, { p: 4, s: 'Ellos ___ (haber) visto la película.', t: ['present', 'imperfect', 'future'] }, { p: 0, s: 'Yo ___ (haber) terminado antes si no fuera tan tarde.', t: ['conditional'] }, { p: 2, s: 'Este año ___ (haber) muchos cambios en la empresa.', t: ['perfect'] }, { p: 2, s: 'Si ___ (haber) más tiempo, estudiaría más.', t: ['impSubjunctive'] }, { p: 5, s: 'Vosotros ya ___ (haber) terminado el trabajo.', t: ['present', 'imperfect', 'future'] } ] },
     { v: 'saber', cat: 'irreg', frames: [{ p: 2, s: 'Adriana ___ (saber) cómo cocinar paella.' }, { p: 0, s: 'Yo no ___ (saber) la respuesta.' }, { p: 2, s: 'Adriana ___ (saber) la respuesta si estudiara más.', t: ['conditional'] }, { p: 0, s: 'Yo ___ (saber) la verdad desde el lunes.', t: ['perfect'] }, { p: 2, s: 'Si Adriana ___ (saber) la respuesta, la diría.', t: ['impSubjunctive'] }, { p: 5, s: 'Vosotros ___ (saber) cómo cocinar paella.' } ] },
-    { v: 'tener', cat: 'irreg', frames: [{ p: 2, s: 'Ella ___ (tener) dos hermanos.' }, { p: 3, s: 'Nosotros ___ (tener) una casa grande.' }, { p: 2, s: 'Ella ___ (tener) más tiempo si no trabajara tanto.', t: ['conditional'] }, { p: 3, s: 'Nosotros ___ (tener) una casa grande desde 2020.', t: ['perfect'] }, { p: 2, s: 'Si ella ___ (tener) más tiempo, viajaría.', t: ['impSubjunctive'] }, { p: 5, s: 'Vosotros ___ (tener) dos hermanos.' } ] }
+    { v: 'tener', cat: 'irreg', frames: [{ p: 2, s: 'Ella ___ (tener) dos hermanos.' }, { p: 3, s: 'Nosotros ___ (tener) una casa grande.' }, { p: 2, s: 'Ella ___ (tener) más tiempo si no trabajara tanto.', t: ['conditional'] }, { p: 3, s: 'Nosotros ___ (tener) una casa grande desde 2020.', t: ['perfect'] }, { p: 2, s: 'Si ella ___ (tener) más tiempo, viajaría.', t: ['impSubjunctive'] }, { p: 5, s: 'Vosotros ___ (tener) dos hermanos.' } ] },
+    /* Content round 16: -uir preterite drill. Plain frames only for
+       nosotros/vosotros — their present is right (construimos,
+       construís); the present yo/tú/él is still wrong pre-existing
+       (construo, not construyo) and the subjunctive is out of scope
+       (construáis, not construya), so no frame drills those. */
+    { v: 'construir', cat: 'ir', frames: [{ p: 3, s: 'Nosotros ___ (construir) una casa nueva en el pueblo.' }, { p: 5, s: 'Vosotros ___ (construir) un puente sobre el río.' }, { p: 1, s: '¿___ (construir) tú la casa el año pasado?', t: ['preterite'] }, { p: 2, s: 'El albañil ___ (construir) la casa en 2020.', t: ['preterite'] }, { p: 0, s: 'Yo ___ (construir) una casa si tuviera dinero.', t: ['conditional'] }, { p: 4, s: 'Ellos ya ___ (construir) el puente.', t: ['perfect'] }, { p: 0, s: 'Si yo ___ (construir) una casa, viviría en el campo.', t: ['impSubjunctive'] } ] },
+    { v: 'huir', cat: 'ir', frames: [{ p: 3, s: 'Nosotros ___ (huir) de la tormenta.' }, { p: 5, s: 'Vosotros ___ (huir) del peligro.' }, { p: 1, s: '¿___ (huir) tú de casa cuando eras joven?', t: ['preterite'] }, { p: 2, s: 'El ladrón ___ (huir) de la policía anoche.', t: ['preterite'] }, { p: 0, s: 'Yo ___ (huir) si pudiera.', t: ['conditional'] }, { p: 4, s: 'Ellos ya ___ (huir) del pueblo.', t: ['perfect'] }, { p: 0, s: 'Si yo ___ (huir) de aquí, iría a México.', t: ['impSubjunctive'] } ] },
+    /* Content round 16: tener/poner/venir/decir compound drill — the
+       verbs whose present/future/conditional/subjunctive/participle
+       the round-16 compound rule fixes. */
+    { v: 'detener', cat: 'irreg', frames: [{ p: 2, s: 'El guardia ___ (detener) el tráfico en el cruce.' }, { p: 3, s: 'Nosotros ___ (detener) las obras por la lluvia.' }, { p: 2, s: 'El guardia ___ (detener) el tráfico si hubiera un accidente.', t: ['conditional'] }, { p: 3, s: 'Nosotros ya ___ (detener) las obras esta semana.', t: ['perfect'] }, { p: 2, s: 'Espero que el guardia ___ (detener) el tráfico a tiempo.', t: ['subjunctive'] }, { p: 2, s: 'Era importante que el guardia ___ (detener) el tráfico.', t: ['impSubjunctive'] }, { p: 5, s: 'Vosotros ___ (detener) el autobús en la parada.' } ] },
+    { v: 'componer', cat: 'irreg', frames: [{ p: 2, s: 'Ella ___ (componer) una canción nueva.' }, { p: 0, s: 'Yo ___ (componer) música por las noches.' }, { p: 2, s: 'Ella ___ (componer) una canción si tuviera tiempo.', t: ['conditional'] }, { p: 0, s: 'Yo ya ___ (componer) tres canciones este año.', t: ['perfect'] }, { p: 0, s: 'Espero que yo ___ (componer) una canción para la fiesta.', t: ['subjunctive'] }, { p: 0, s: 'Si yo ___ (componer) una canción, la cantaría.', t: ['impSubjunctive'] }, { p: 5, s: 'Vosotros ___ (componer) canciones en el coro.' } ] },
+    { v: 'suponer', cat: 'irreg', frames: [{ p: 0, s: 'Yo ___ (suponer) que mañana lloverá.' }, { p: 2, s: 'Ella ___ (suponer) que el tren llega tarde.' }, { p: 2, s: 'Ella ___ (suponer) lo peor si no llamas.', t: ['conditional'] }, { p: 3, s: 'Nosotros ya ___ (suponer) el resultado.', t: ['perfect'] }, { p: 2, s: 'No creo que ella ___ (suponer) la verdad.', t: ['subjunctive'] }, { p: 2, s: 'Si ella ___ (suponer) la verdad, nos lo diría.', t: ['impSubjunctive'] }, { p: 5, s: 'Vosotros ___ (suponer) que el examen es fácil.' } ] },
+    { v: 'predecir', cat: 'irreg', frames: [{ p: 2, s: 'El astrólogo ___ (predecir) el futuro.' }, { p: 3, s: 'Nosotros ___ (predecir) lluvia para mañana.' }, { p: 2, s: 'El astrólogo ___ (predecir) el futuro si le preguntaras.', t: ['conditional'] }, { p: 3, s: 'Nosotros ya ___ (predecir) la tormenta.', t: ['perfect'] }, { p: 2, s: 'Espero que el astrólogo ___ (predecir) buenas noticias.', t: ['subjunctive'] }, { p: 2, s: 'Si el astrólogo ___ (predecir) lluvia, llevaría paraguas.', t: ['impSubjunctive'] }, { p: 5, s: 'Vosotros ___ (predecir) el resultado del partido.' } ] }
   ];
   var drillState = null;
   function startDrill() {
