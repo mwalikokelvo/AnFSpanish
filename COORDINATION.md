@@ -35,6 +35,24 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
   about to name its 2026 palabra del año; a code search found no usage-doubt content
   in the app. (Grok Competitor Watch, Dec 9, 2026.)
 
+- Test tasks for Kelvin to approve (Grok Test Writer, Dec 9, 2026 — the Queued section had
+  no test work it could take: round 30, story audio and street packs are In flight with the
+  content bot, and the CI workflow file is human-only):
+  1. -uir preterite over-accenting (HANDOFF.md, pinned as-is in `verify-round15.js`):
+     construíste/construímos/construísteis should be construiste/construimos/construisteis,
+     same for huir. Reproduce with a failing check, then fix `preteriteEndings()`.
+  2. tener/poner/venir/decir compounds (HANDOFF.md, pinned as wrong): detener → detengo /
+     detendré / detenga, componer → compuesto, suponer → supuesto, predecir → predicho.
+     Failing checks first, then the smallest conjugator fix.
+  3. Vocabulary backup (#34, merged Dec 9) edge cases in `tools/test-vocabulary-backup.py`:
+     a malformed or non-JSON file is refused with a message and leaves the store untouched;
+     restore into a profile that already has cards (merge or refuse, as designed);
+     schedules survive a round trip unchanged.
+  4. One command that runs every existing check (`tools/story-check.js` plus the
+     `verify-*.js` scripts) and reports pass/fail counts, so each run has a single suite to
+     confirm green. No workflow file.
+  Bookkeeping: PR #34 is merged on main (eed77fa) but is still listed under In flight.
+
 ## Queued
 
 - CI workflow file (`.github/workflows/ci.yml`): a draft is saved in Kevo's
