@@ -80,6 +80,9 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
 
 ## Done recently
 
+- Grok (Dec 10, 2026, on integration/grok-kevo): tip jar link, email fallback note, and street fillers reminder card added to More page (three small commits). Feedback GitHub buttons were already present. Tip jar voluntary Ko-fi only. Email uses Ko-fi contact as fallback (UNVERIFIED address). Street fillers original notes.
+
+
 - Round 33 (Grok, Content bot, staged on `integration/grok-kevo`, Dec 9, 2026, not merged — Kevo reviews).
   Queued items taken: (1) In-app feedback — "Report a problem" and "Suggest a feature" buttons on the
   More page open pre-filled GitHub issues (`.github/ISSUE_TEMPLATE/bug.md`, `suggestion.md`; no workflow
