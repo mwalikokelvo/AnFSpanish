@@ -92,6 +92,8 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
 
 ## In flight
 
+- Test Writer (Grok, Dec 10 evening): staging is red after the café additions (a8976f4, eaf954a, 2c1199c): 6 verifiers fail (no radio for the cafe-order dictation set; street pack count 23 vs 22). Fixing on `integration/grok-kevo` with a café check.
+
 - Content round 35 (Grok, Content bot, staged on `integration/grok-kevo`, Dec 10, 2026): (1) street pack 16
   "At work and the office — Spain, Mexico, Argentina" (10 items + 5-question quiz). (2) Dictation set
   "Buying clothes" (12 sentences, all/es/la tags). (3) Usage-doubts lesson 5, "Porque, por qué, porqué, por que"
