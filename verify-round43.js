@@ -46,5 +46,42 @@ check(l12 && /hecho/.test(l12.body) && /echo/.test(l12.body), 'lesson covers hec
 (l12 ? l12.examples : []).forEach(e => check(!storyText.has(norm(e.es)), 'lesson example not a story sentence: ' + e.es));
 check(/Usage Doubts', lessons: 12/.test(rd('app/app.js')), 'app.js declares 12 lessons');
 check(rd('app/sw.js').includes('anf-spanish-v48'), 'cache v48');
+// Added by Test Writer (Dec 11 AM): pin what round 43 teaches, so a later edit cannot swap an answer or reuse a story sentence.
+const key = (want, opts, a) => check(opts[a] === want[1], 'answer text: ' + want[0] + ' => ' + opts[a]);
+const packAnswers = [
+  ['In Mexico and Argentina, a train ticket is usually…', 'el boleto'],
+  ['In Spain, a train ticket is…', 'el billete'],
+  ['«¿De qué andén sale?» asks…', 'which platform it leaves from'],
+  ['In Argentina, the ticket office is often called…', 'la boletería'],
+  ['In Mexico, a return ticket can be called…', 'un boleto de viaje redondo'],
+];
+for (const want of packAnswers) {
+  const q = P && P.quiz.find(x => x.q === want[0]);
+  check(!!q, 'pack quiz question present: ' + want[0]);
+  if (q) key(want, q.o, q.a);
+}
+const lessonAnswers = [
+  ['Which word is the yo form of echar?', 'echo'],
+  ['«¿Has ___ los deberes?» Which spelling fits?', 'hecho'],
+  ['«Te ___ de menos.» Which spelling fits?', 'echo'],
+  ['Which sentence is spelled correctly?', 'De hecho, ya lo sabía.'],
+  ['Why are echo and hecho often confused in writing?', 'They sound the same because the h is silent'],
+];
+for (const want of lessonAnswers) {
+  const q = l12 && l12.quiz.find(x => x.q === want[0]);
+  check(!!q, 'lesson quiz question present: ' + want[0]);
+  if (q) key(want, q.options, q.a);
+}
+// Dictation sentences and street-pack items must not recycle story sentences either (loosely: one contained in the other).
+const storyList = [...storyText];
+const containsStory = t => { const k = norm(t); return storyList.some(x => x === k || (k.split(' ').length > 3 && x.split(' ').length > 3 && (x.includes(k) || k.includes(x)))); };
+(D ? D.sentences : []).forEach(s => check(!containsStory(s.es), 'dictation sentence not a story sentence: ' + s.es));
+(P ? P.items : []).forEach(i => i.es.split(' / ').forEach(part => check(!containsStory(part), 'pack item not a story sentence: ' + part)));
+// Regional pairs: the Spain line and the Latin America line say the same thing.
+const pairs = [['Llamo por el anuncio del piso.', 'Llamo por el anuncio del departamento.'], ['¿Cuánto es el alquiler al mes?', '¿Cuánto es el alquiler por mes?'], ['¿Cuánto hay que pagar de fianza?', '¿Cuánto hay que dejar de depósito?']];
+for (const [es, la] of pairs) {
+  check(D && D.sentences.some(s => s.r === 'es' && s.es === es), 'Spain wording: ' + es);
+  check(D && D.sentences.some(s => s.r === 'la' && s.es === la), 'Mexico/Argentina wording: ' + la);
+}
 console.log(n + ' checks, ' + fail + ' fail');
 process.exit(fail ? 1 : 0);
