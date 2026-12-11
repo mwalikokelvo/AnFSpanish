@@ -11,6 +11,9 @@ ANF_USAGE_DOUBTS.forEach(d => {
   check(d.id && d.title && d.body && d.examples && d.quiz, 'well-formed: ' + d.id);
   check(d.quiz.every(q => q.o && q.o.length === 4 && q.a >= 0 && q.a < 4 && q.w), 'quiz ok: ' + d.id);
 });
+// Each mini-lesson appears once: a repeated id shows the same topic as two cards.
+const ids = ANF_USAGE_DOUBTS.map(d => d.id);
+check(new Set(ids).size === ids.length, 'usage-doubt ids are unique: ' + ids.join(', '));
 const html = rd('app/index.html');
 check(/usage-doubts\.js/.test(html), 'script included');
 check(/usage-doubts-list/.test(html), 'list container in html');
