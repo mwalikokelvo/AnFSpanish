@@ -204,5 +204,21 @@ var ANF_DICTATION = [
     {"r": "all", "es": "Perdón, creo que me perdí.", "en": "Sorry, I think I got lost."},
     {"r": "all", "es": "¿Hay una parada de autobús por aquí?", "en": "Is there a bus stop around here?"},
     {"r": "all", "es": "Muchas gracias, muy amable.", "en": "Thank you very much, that's very kind."}
+  ] },
+
+  { id: "beach", title: "At the beach", sentences: [
+    { r: "all", es: "¿Dónde está la playa más cercana?", en: "Where is the nearest beach?" },
+    { r: "all", es: "El agua está fría hoy.", en: "The water is cold today." },
+    { r: "all", es: "¿Me prestas la crema solar?", en: "Can I borrow the sunscreen?" },
+    { r: "es", es: "Pásame la toalla, por favor.", en: "Pass me the towel, please." },
+    { r: "la", es: "Pásame la toalla, porfa.", en: "Pass me the towel, please." },
+    { r: "all", es: "Vamos a nadar un rato.", en: "Let’s swim for a while." },
+    { r: "all", es: "Cuidado con las medusas.", en: "Watch out for the jellyfish." },
+    { r: "all", es: "El castillo de arena quedó muy bien.", en: "The sandcastle turned out very well." },
+    { r: "all", es: "¿A qué hora se pone el sol?", en: "What time does the sun set?" },
+    { r: "all", es: "Hoy hace un día perfecto para la playa.", en: "Today is a perfect day for the beach." },
+    { r: "all", es: "No olvides el sombrero.", en: "Don’t forget the hat." },
+    { r: "all", es: "Nos vemos en la orilla.", en: "See you at the water’s edge." }
   ] }
+
 ];
