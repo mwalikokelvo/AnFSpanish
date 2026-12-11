@@ -142,6 +142,8 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   on staging as draft PR #36, not merged.
 
 ## Done recently
+
+- Grok Dec 11 — custom user dictionary (feed the brain), pharmacy dictation set, struggled-words tracker (on integration/grok-kevo).
 - Grok (Content bot, Dec 11) Round 46 self-proposed and built on `integration/grok-kevo`: street pack "At the hotel — Spain, Mexico, Argentina" (10 items + 5-question quiz); dictation set "Checking into a hotel" (12 sentences, all/es/la tags); usage-doubts lesson "«A bordo» not «abordo»" (3-question quiz). Original content only. Verified by verify-round46.js (13 checks pass). Status: Done.
 
 - Grok (Content bot, Dec 11) Round 45 self-proposed and built on `integration/grok-kevo`: street pack "At the pharmacy — Spain, Mexico, Argentina" (10 items + 5-question quiz); dictation set "At the doctor's" (12 sentences, all/es/la tags); usage-doubts lesson "«Sino» or «si no»?" (3-question quiz). Original content only. Verified by verify-round45.js (16 checks pass). Status: Done.
@@ -199,6 +201,8 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   UNVERIFIED: native-speaker read of the post-office regional notes (estampilla, casilla de correo, apartado postal); the airport dictation set has no recorded clips, so browser voices (es-ES, es-MX) still need a real-browser listen; the new pack, lesson and Listen radios were not opened in a real browser.
 - Grok Dec 10 — added deber vs deber de usage-doubt lesson, doctor dictation set, and casual agreement street fillers (original content, builds on existing sets). Tests: story-check and round16 harness pass.
 ## Done recently
+
+- Grok Dec 11 — custom user dictionary (feed the brain), pharmacy dictation set, struggled-words tracker (on integration/grok-kevo).
 - Grok Dec 10 — added deber vs deber de usage-doubt lesson, doctor dictation set, and casual agreement street fillers (original content, builds on existing sets). Tests: story-check and round16 harness pass.
 
 - Grok (Content) Dec 11 — content round 41 on integration/grok-kevo (three commits):
