@@ -5543,4 +5543,37 @@
     });
   }
   renderUsageDoubts();
+}
+  /* ---------- Street fillers ---------- */
+  var FILLERS = (typeof ANF_STREET_FILLERS !== "undefined") ? ANF_STREET_FILLERS : [];
+  function renderStreetFillers() {
+    var wrap = $("street-fillers-list");
+    if (!wrap) return;
+    wrap.innerHTML = "";
+    FILLERS.forEach(function (d) {
+      var card = el("div", "topic");
+      card.appendChild(el("h4", null, d.title));
+      var body = el("div", "tbody");
+      body.hidden = true;
+      body.appendChild(el("p", null, d.body));
+      d.examples.forEach(function (ex) {
+        var row = el("div", "listen-row");
+        row.appendChild(el("span", "w", ex.es));
+        row.appendChild(el("span", "t", "— " + ex.en));
+        body.appendChild(row);
+      });
+      var quizBtn = el("button", "btn small", "Quiz");
+      quizBtn.type = "button";
+      quizBtn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        showUsageQuiz(body, d); // reuse the quiz renderer
+      });
+      body.appendChild(quizBtn);
+      body.appendChild(el("div", "lesson-detail"));
+      card.appendChild(body);
+      card.addEventListener("click", function () { body.hidden = !body.hidden; });
+      wrap.appendChild(card);
+    });
+  }
+  renderStreetFillers();
 })();
