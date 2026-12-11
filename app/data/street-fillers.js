@@ -28,4 +28,20 @@ var ANF_STREET_FILLERS = [
       { q: 'What does “dale” usually mean in Argentina?', o: ['stop', 'go on / ok', 'I don’t know', 'thank you'], a: 1, w: 'Dale is the everyday “ok, do it” or “go ahead”.' }
     ]
   }
+,
+  {
+    id: 'slang-agree',
+    title: 'Agreeing casually',
+    body: 'Casual agreement keeps chat moving. Vale (Spain) or Ok / Dale (Latin America) for “ok”. Claro or Por supuesto for “of course”. No pasa nada softens a small problem. These are recognition-first; use the ones that match the region you are learning.',
+    examples: [
+      { es: 'Vale, nos vemos luego.', en: 'Ok, see you later. (Spain)' },
+      { es: 'Dale, perfecto.', en: 'Ok, perfect. (Latin America)' },
+      { es: 'Claro que sí.', en: 'Of course.' },
+      { es: 'No pasa nada.', en: 'No problem / It is fine.' }
+    ],
+    quiz: [
+      { q: 'Which is more common in Spain for “ok”?', options: ['dale', 'vale', 'okey', 'bueno'], a: 1, why: 'Vale is the everyday Spanish “ok” or “alright”.' },
+      { q: '“No pasa nada” is used to…', options: ['start a fight', 'soften a small issue', 'ask a question', 'say goodbye'], a: 1, why: 'It means “it is nothing” or “no big deal”.' }
+    ]
+  }
 ];
