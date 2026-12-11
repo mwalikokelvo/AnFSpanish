@@ -382,5 +382,71 @@ var ANF_DICTATION = [
         "en": "Is there a quiet room to study in?"
       }
     ]
+  },
+  {
+    id: 'doctor',
+    title: 'At the doctor\'s',
+    sentences: [
+      {
+        "r": "all",
+        "es": "Buenos días, tengo cita con el doctor García.",
+        "en": "Good morning, I have an appointment with Dr García."
+      },
+      {
+        "r": "all",
+        "es": "Me duele la garganta desde ayer.",
+        "en": "My throat has been sore since yesterday."
+      },
+      {
+        "r": "all",
+        "es": "¿Puede mirarme la garganta, por favor?",
+        "en": "Could you look at my throat, please?"
+      },
+      {
+        "r": "es",
+        "es": "Tengo fiebre y me siento débil.",
+        "en": "I have a fever and I feel weak."
+      },
+      {
+        "r": "la",
+        "es": "Tengo calentura y me siento débil.",
+        "en": "I have a fever and I feel weak. (Latin America often says calentura.)"
+      },
+      {
+        "r": "all",
+        "es": "¿Necesito algún análisis?",
+        "en": "Do I need any tests?"
+      },
+      {
+        "r": "all",
+        "es": "¿Me puede recetar algo para el dolor?",
+        "en": "Can you prescribe something for the pain?"
+      },
+      {
+        "r": "all",
+        "es": "¿Cuántos días debo guardar reposo?",
+        "en": "How many days should I rest?"
+      },
+      {
+        "r": "all",
+        "es": "¿Tengo que volver para una revisión?",
+        "en": "Do I need to come back for a check-up?"
+      },
+      {
+        "r": "all",
+        "es": "Gracias, doctor. ¿Dónde puedo comprar la medicina?",
+        "en": "Thank you, doctor. Where can I buy the medicine?"
+      },
+      {
+        "r": "all",
+        "es": "¿La receta es válida en cualquier farmacia?",
+        "en": "Is the prescription valid at any pharmacy?"
+      },
+      {
+        "r": "all",
+        "es": "Hasta luego y que se mejore.",
+        "en": "Goodbye and get well soon."
+      }
+    ]
   }
 ];
