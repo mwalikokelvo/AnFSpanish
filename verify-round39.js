@@ -1,0 +1,31 @@
+// Round 39: street pack 22 (plans), dictation set hotel-stay, usage-doubts lesson 8 (leísmo).
+// Usage: node verify-round39.js <repo-root>
+const fs = require('fs');
+const ROOT = process.argv[2];
+const rd = f => fs.readFileSync(ROOT + '/' + f, 'utf8');
+eval(rd('app/data/v6-content.js'));
+eval(rd('app/data/dictation-sets.js').replace('var ANF_DICTATION', 'global.ANF_DICTATION'));
+global.ANF_GRAMMAR_LESSONS = {};
+eval(rd('app/data/grammar-lessons-3.js'));
+let fail = 0, n = 0;
+const check = (ok, m) => { n++; if (!ok) { fail++; console.log('FAIL ' + m); } };
+const P = ANF_V6.STREET.filter(p => p.id === 'plans')[0];
+check(P && P.items.length === 10 && P.quiz.length === 5, 'plans 10 items + 5 quiz');
+(P ? P.items : []).forEach(i => check(i.es && i.en && i.note, 'item: ' + i.es));
+(P ? P.quiz : []).forEach(q => check(q.o.length === 4 && q.a >= 0 && q.a < 4 && q.w, 'quiz: ' + q.q));
+check(ANF_V6.STREET.length === 22 && new Set(ANF_V6.STREET.map(p => p.id)).size === 22, '22 unique street packs');
+const D = ANF_DICTATION.filter(s => s.id === 'hotel-stay')[0];
+check(D && D.sentences.length === 12, 'hotel-stay has 12 sentences');
+(D ? D.sentences : []).forEach(s => check(/^(all|es|la)$/.test(s.r) && s.es && s.en, 'sentence ok: ' + s.es));
+['all', 'es', 'la'].forEach(r => check(D && D.sentences.some(s => s.r === r), 'tag used: ' + r));
+const html = rd('app/index.html');
+ANF_DICTATION.forEach(s => check(html.includes('name="listen-set" value="' + s.id + '"'), 'every set has a radio: ' + s.id));
+const L = ANF_GRAMMAR_LESSONS['Dudas de Uso: Usage Doubts'];
+const l8 = L && L.filter(l => l.id === 'usage-doubts-8')[0];
+check(L && L.length === 8 && l8, 'usage-doubts-8 present, 8 lessons');
+check(l8 && l8.examples.length >= 4 && l8.quiz.length === 5, 'lesson shape');
+check(l8 && /leísmo/i.test(l8.body) && /laísmo/i.test(l8.body) && /loísmo/i.test(l8.body), 'lesson covers leísmo, laísmo, loísmo');
+(l8 ? l8.quiz : []).forEach(q => check(q.options.length === 4 && q.a >= 0 && q.a < 4 && q.why, 'lesson quiz: ' + q.q));
+check(/Usage Doubts', lessons: 8/.test(rd('app/app.js')), 'app.js declares 8 lessons');
+check(rd('app/sw.js').includes('anf-spanish-v44'), 'cache v44');
+console.log(n + ' checks, ' + fail + ' failed'); process.exit(fail ? 1 : 0);

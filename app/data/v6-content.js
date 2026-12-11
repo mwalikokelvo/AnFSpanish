@@ -839,5 +839,28 @@ var ANF_V6 = {
       ]
     }
 
+    ,{
+      id: "plans", title: "Going out and making plans — Spain, Mexico, Argentina",
+      intro: "Arranging to meet friends is the heart of social life in all three countries. The skeleton is shared; the verbs for meeting, joining in and feeling lazy change by country.",
+      items: [
+        { es: "¿Quedamos el sábado?", en: "Shall we meet on Saturday?", note: "«Quedar» (to arrange to meet) is everyday Spanish in Spain. In Mexico «¿Nos vemos el sábado?» is just as common, and in Argentina «¿Nos juntamos el sábado?». All three are understood everywhere." },
+        { es: "¿A qué hora y dónde nos vemos?", en: "What time and where do we meet?", note: "Works in all three countries; it settles the two facts that matter. Argentines often say «¿A qué hora nos juntamos?»." },
+        { es: "¿Te apuntas? / ¿Te late? / ¿Te copás?", en: "Are you in? Do you fancy it?", note: "Three local ways to ask if someone joins a plan. «Apuntarse» is Spain; «¿Te late?» is Mexican (does it appeal to you); «¿Te copás?» is Río de la Plata, with voseo (copar, to get into it). Answer «¡Me apunto!», «¡Va!» or «¡Dale!»." },
+        { es: "¡Dale! / ¡Va! / ¡Vale!", en: "OK! Sure!", note: "The word for agreeing: «dale» in Argentina, «va» or «sale» in Mexico, «vale» in Spain. Mexicans and Argentines understand «vale» but do not use it much." },
+        { es: "Avísame cuando llegues", en: "Let me know when you arrive", note: "Spain and Mexico: «avísame». Argentina uses the vos command: «avisame». Same verb, only the stress moves." },
+        { es: "Ya voy para allá / ya estoy llegando", en: "I'm on my way / I'm almost there", note: "Handy because everyone is a little late. In Mexico «ahorita voy» can mean anything from now to later; do not count on a minute. In Spain «ahora voy» is the usual form." },
+        { es: "Salir de tapas / ir de antro / ir a un boliche", en: "To go out for tapas / clubbing", note: "«Ir de tapas» or «salir de copas» is Spain; «antro» is a Mexican club; «boliche» is the Argentine nightclub (in Spain it means a bowling alley or a small business). All three use «salir a tomar algo»." },
+        { es: "Me da pereza / flojera / fiaca", en: "I can't be bothered", note: "Spain: «me da pereza». Mexico: «me da flojera». Argentina: «tengo fiaca». «Pereza» is understood everywhere." },
+        { es: "Me dejó plantado", en: "He stood me up", note: "«Dejar plantado» is understood in all three countries; in Mexico «me dio un plantón» is also heard. It is the verb to learn when a friend does not turn up." },
+        { es: "Dividimos la cuenta / pagamos a escote", en: "Let's split the bill", note: "«Dividir la cuenta» works everywhere. «A escote» (each pays an equal share) is the Spanish expression recorded in the Academy dictionary and common in Spain. In Argentina you may hear «a la americana» for each paying their own; a native-speaker check is wanted." }
+      ],
+      quiz: [
+        { q: "In Spain, «¿Quedamos el sábado?» means…", o: ["shall we meet on Saturday?", "are we staying until Saturday?", "is there anything left on Saturday?", "shall we leave on Saturday?"], a: 0, w: "Quedar is to arrange to meet." },
+        { q: "Which phrase is the Mexican way to ask «do you fancy it?»", o: ["¿Te late?", "¿Te copás?", "¿Te apuntas?", "¿Te toca?"], a: 0, w: "«¿Te late?» is Mexican; «te copás» is Argentine and «te apuntas» Spanish." },
+        { q: "«Boliche» in Argentina is…", o: ["a nightclub", "a bowling ball", "a bus", "a bakery"], a: 0, w: "In Argentina a boliche is a nightclub." },
+        { q: "How do you say «I can't be bothered» in Mexico?", o: ["me da flojera", "me da fiaca", "me da cuenta", "me da escote"], a: 0, w: "Flojera is the Mexican word; fiaca is Argentine." },
+        { q: "«Me dejó plantado» means…", o: ["he stood me up", "he left me a plant", "he planted a tree", "he left me his keys"], a: 0, w: "Dejar plantado is to leave someone waiting." }
+      ]
+    }
   ]
 };

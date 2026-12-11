@@ -157,7 +157,23 @@ var ANF_DICTATION = [
     { r: 'all', es: 'Nosotros somos de España.', en: 'We are from Spain.' },
     { r: 'all', es: 'El verano pasado fuimos a México.', en: 'Last summer we went to Mexico.' },
     { r: 'all', es: 'El próximo año seremos vecinos.', en: 'Next year we will be neighbours.' },
-    { r: 'all', es: 'Si fuéramos ricos, seríamos felices.', en: 'If we were rich, we would be happy.' }
+    { r: 'all', es: 'Si fuéramos ricos, seríamos felices.', en: 'If we were rich, we would be happy.' },
+    { r: 'es', es: 'Vosotros sois de Sevilla, ¿verdad?', en: 'You (plural) are from Seville, right?' },
+    { r: 'la', es: 'Ustedes son de Rosario, ¿verdad?', en: 'You (plural) are from Rosario, right?' }
+  ] }
+  ,{ id: 'hotel-stay', title: 'At the hotel', sentences: [
+    { r: 'all', es: 'Tengo una reserva a nombre de Mwaliko.', en: 'I have a booking in the name of Mwaliko.' },
+    { r: 'all', es: '¿A qué hora es el desayuno?', en: 'What time is breakfast?' },
+    { r: 'es', es: '¿Me puede dar la llave de la habitación, por favor?', en: 'Could you give me the room key, please?' },
+    { r: 'la', es: '¿Me puede dar la llave del cuarto, por favor?', en: 'Could you give me the room key, please?' },
+    { r: 'all', es: 'La habitación doble tiene vistas al mar.', en: 'The double room has a sea view.' },
+    { r: 'all', es: 'El aire acondicionado no funciona.', en: 'The air conditioning does not work.' },
+    { r: 'es', es: 'Necesito que me pongan una toalla más.', en: 'I need you to bring me one more towel.' },
+    { r: 'la', es: 'Necesito que me traigan una toalla más.', en: 'I need you to bring me one more towel.' },
+    { r: 'all', es: '¿Hay wifi gratis en todo el hotel?', en: 'Is there free wifi throughout the hotel?' },
+    { r: 'all', es: 'Salimos mañana por la mañana; ¿a qué hora hay que dejar la habitación?', en: 'We leave tomorrow morning; what time do we have to check out?' },
+    { r: 'es', es: '¿Podría guardarme las maletas hasta las cinco?', en: 'Could you keep my cases until five?' },
+    { r: 'la', es: '¿Podría guardarme las valijas hasta las cinco?', en: 'Could you keep my suitcases until five? (valija: Mexico and Argentina)' }
   ] }
 
 ];

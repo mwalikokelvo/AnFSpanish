@@ -4360,4 +4360,17 @@ ANF_GRAMMAR_LESSONS['Dudas de Uso: Usage Doubts'] = [
     { q: 'Which sentence is spelled correctly?', options: ['Yo tan bien quiero ir.', 'Ella canta también que todos aplauden.', 'Yo también quiero ir.', 'Yo tan poco quiero ir.'], a: 2, why: '«También» (also) is one word; «tan bien» is only for «so well».' },
     { q: '«Él no come carne y yo ___.» (neither)', options: ['tan poco', 'tampoco', 'también', 'tan bien'], a: 1, why: 'Neither is tampoco, one word. «Tan poco» means «so little».' }
   ] }
+  ,{ id: 'usage-doubts-8', title: 'Leísmo: «lo vi» or «le vi»? Laísmo and loísmo', body: 'With a direct object that is a person, the pronoun is lo (masculine) or la (feminine): «A Juan lo vi ayer», «A María la conozco». The indirect object is le/les: «Le di el libro». Leísmo means using le for a masculine person as a direct object: «A Juan le vi ayer». The Academies (DPD, NGLE) accept this only for a masculine singular person, and it is common in much of Spain; they advise lo for things («El libro lo compré»), and for plural persons they advise los. Laísmo («La dije la verdad», la for an indirect object) and loísmo («Lo di un libro») are not accepted in the standard language. In Mexico and Argentina speakers use lo and la as the grammar says, so «lo vi» is safe in all three countries and you will not be wrong. A quick test: replace the pronoun with the noun: if you would say «vi a Juan», it is a direct object (lo); if you would say «di el libro a Juan», it is indirect (le). Verbs like ayudar, llamar, ver take a direct object; dar, decir, escribir, preguntar take an indirect one.', examples: [
+    { es: 'A Pedro lo vi en el mercado.', en: 'I saw Pedro at the market.' },
+    { es: 'A tu hermana la llamé anoche.', en: 'I called your sister last night.' },
+    { es: 'A ella le dije la verdad.', en: 'I told her the truth.' },
+    { es: 'Al jefe le escribí un correo.', en: 'I wrote the boss an email.' },
+    { es: 'El coche lo compró mi tío.', en: 'My uncle bought the car.' }
+  ], quiz: [
+    { q: 'Which is the safest form in all three countries? «A Luis ___ vi en la calle.»', options: ['la', 'lo', 'les', 'las'], a: 1, why: 'Direct object, masculine person: lo is correct everywhere; le is only tolerated (mostly Spain).' },
+    { q: 'Complete: «A mi madre ___ dije que llegaba tarde.»', options: ['la', 'lo', 'le', 'las'], a: 2, why: 'Dije is followed by an indirect object, so le.' },
+    { q: 'Which sentence is not accepted in standard Spanish?', options: ['A Ana la vi ayer.', 'A Ana le di el libro.', 'A Ana la di el libro.', 'A Ana la llamé.'], a: 2, why: '«La di» uses la for an indirect object: laísmo.' },
+    { q: 'Which pronoun for a thing? «El libro ___ compré ayer.»', options: ['le', 'lo', 'les', 'la'], a: 1, why: 'A masculine thing as direct object takes lo; le for things is not advised.' },
+    { q: 'Leísmo accepted by the Academies is…', options: ['le for a masculine singular person as direct object', 'le for any object', 'la for indirect objects', 'lo for indirect objects'], a: 0, why: 'Only the masculine singular person case is accepted.' }
+  ] }
 ];
