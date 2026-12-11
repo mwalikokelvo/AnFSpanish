@@ -61,4 +61,20 @@ var ANF_USAGE_DOUBTS = [
     ]
   }
 
+
+  ,{
+    id: "a-bordo",
+    title: "«A bordo» not «abordo»",
+    body: "A bordo (two words) means “on board” a ship, plane or train: subimos a bordo (we go on board). Abordo is a form of the verb abordar (to board, to approach): abordo el tema (I approach the subject) or el barco aborda (the ship boards). Never write abordo when you mean “on board”; that is always a bordo. FundéuRAE has recommended the two-word form for the location sense.",
+    examples: [
+      { es: "Los pasajeros subieron a bordo.", en: "The passengers went on board." },
+      { es: "Abordo el problema mañana.", en: "I will approach the problem tomorrow." }
+    ],
+    quiz: [
+      { q: "On board a plane is…", o: ["a bordo", "abordo", "a bordo de", "abordar"], a: 0, w: "A bordo is two words for the location." },
+      { q: "«Abordo el tema» means…", o: ["I approach the subject", "I go on board the subject", "the subject is on board", "I board the topic"], a: 0, w: "Abordo is the yo form of abordar." },
+      { q: "Which is correct for “we are on board”?", o: ["Estamos a bordo", "Estamos abordo", "Estamos a bordo de", "Estamos abordamos"], a: 0, w: "Always a bordo for the place." }
+    ]
+  }
+
 ];
