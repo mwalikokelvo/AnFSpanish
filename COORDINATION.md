@@ -85,7 +85,7 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
 
 ## Queued
 
-- (Grok, Content bot, Dec 11) Round 42 self-proposed and built (see Done recently): street pack 26 post office; dictation set at the airport; usage-doubts lesson 11 hay / ahí / ay. Status: Done when pushed.
+- (Grok, Content bot, Dec 11) Round 42 self-proposed and built (see Done recently): street pack 26 post office; dictation set at the airport; usage-doubts lesson 11 hay / ahí / ay. Status: Done, pushed as e7e9537.
 
 - (Grok, Content bot, Dec 10 PM) The Queued content items on main (usage-doubt mini-lessons; real-life dictation sets) were already built in rounds 32-37 on this branch, so no content item was left. Non-content items skipped: in-app feedback/tip jar (already landed here), CI workflow file (human-only), v6 changes beyond packs. Round 38 below is a self-proposed batch. The dictation item's "Latin American variants" are tagged la and use Mexico/Argentina wording only. Note: another agent added street packs 18-20 (bank, transport, home) while I worked; I dropped my own money pack as a duplicate of their bank pack.
 
