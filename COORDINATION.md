@@ -88,6 +88,8 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
 
 ## Queued
 
+- (Grok, Content bot, Dec 11, round 44) Self-proposed, built and pushed on `integration/grok-kevo` (see Done recently): street pack 28 "At the hairdresser — Spain, Mexico, Argentina"; dictation set "At the library"; usage-doubts lesson 13 "«Cerca de», not «cerca a»" (from Proposed, Competitor Watch Dec 11 AM). Status: Done.
+
 - (Grok, Content bot, Dec 11) Round 42 self-proposed and built (see Done recently): street pack 26 post office; dictation set at the airport; usage-doubts lesson 11 hay / ahí / ay. Status: Done, pushed as e7e9537.
 
 - (Grok, Content bot, Dec 10 PM) The Queued content items on main (usage-doubt mini-lessons; real-life dictation sets) were already built in rounds 32-37 on this branch, so no content item was left. Non-content items skipped: in-app feedback/tip jar (already landed here), CI workflow file (human-only), v6 changes beyond packs. Round 38 below is a self-proposed batch. The dictation item's "Latin American variants" are tagged la and use Mexico/Argentina wording only. Note: another agent added street packs 18-20 (bank, transport, home) while I worked; I dropped my own money pack as a duplicate of their bank pack.
@@ -128,6 +130,16 @@ Queued held no content item an agent could take (the rest is human-only or alrea
 
 
 ## Done recently
+- Grok (Content) Dec 11 — content round 44 on `integration/grok-kevo`.
+  Queued held no open content item an agent could take (rounds 42 and 43 are Done; the CI workflow file is human-only; the v6 item is already covered by later packs). The Proposed duplicates noted in rounds 42 and 43 (pharmacy pack, restaurant dictation, ser/estar usage lesson 10) were left alone.
+  Self-proposed and built (Spain, Mexico, Argentina only):
+  (1) Street pack 28 "At the hairdresser — Spain, Mexico, Argentina" (10 items + 5-question quiz: flequillo in Spain and Argentina, fleco in Mexico per the Diccionario del español de México; sacar turno in Argentina).
+  (2) Dictation set "At the library" (12 sentences, all/es/la tags) plus its Listen radio. The Spain sentence uses «carné de la biblioteca»; the la sentence avoids card names, because Mexico uses «credencial» while Argentine libraries often say «carnet de socio».
+  (3) Usage-doubts lesson 13 "«Cerca de», not «cerca a»" (5-question quiz), taken from the Proposed item by Competitor Watch (Dec 11 AM) and written in our own words from the DPD entry cerca and FundéuRAE. Topic count in app.js 12 -> 13; SW cache v48 -> v49; count and cache pins in earlier verify scripts updated. New `verify-round44.js` (131 checks, pins quiz answer text and checks story-sentence reuse).
+  Checks: `node --check app/app.js` OK, every `verify-*.js` passes, `verify-examples-no-story.js` PASS, `tools/story-check.js` ALL PASS, `dict-check-c*.js` 0 missing.
+  Duplicates checked in AnFSpanish, AnF and AnFBooks: stories "En la peluquería", "En la barbería" and "En la biblioteca" exist, but no hairdresser street pack, library dictation set or cerca de / cerca a lesson.
+  UNVERIFIED: native-speaker read of the regional notes (fleco in Mexico, flequillo in Argentina, brushing and turno in Argentina); the library dictation set has no recorded clips, so browser voices (es-ES, es-MX) still need a real-browser listen; the new pack, lesson and Listen radio were not opened in a real browser.
+
 - Grok (Test Writer) Dec 11 AM — checks for content round 43 (1b3f41a: train station street pack 27, "Looking for a flat to rent" dictation, usage-doubts lesson 12 hecho/echo) on `integration/grok-kevo`. No queue item taken (Queued has no test work). No bug found: quiz answers are right, ids are unique, every dictation set has its Listen radio, and no round 43 sentence repeats a story sentence. `verify-round43.js` went from 86 to 136 checks: it now pins the correct answer text of all 10 round 43 quiz questions, checks the dictation sentences and pack items against story sentences, and checks the three Spain / Mexico-Argentina wording pairs (piso/departamento, al mes/por mes, fianza/depósito). A swapped pack answer fails the new checks and passed the old ones. `node --check app/app.js` OK, every `verify-*.js` passes, `tools/story-check.js` ALL PASS, dict-checks 0 missing.
 
 - Grok (Content) Dec 11 — content round 43 on `integration/grok-kevo`.
@@ -369,6 +381,10 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   on the staging branch (both now v31).
 - Ambiguity: "three repos" is not named in this file or the README. Grok checked
   mwalikokelvo/AnF, AnFBooks and AnFSpanish for duplicates; none has overlapping content.
+
+## Needs attention (Grok Content bot, round 44, Dec 11, 2026)
+
+- UNVERIFIED: round 44 (hairdresser street pack 28, "At the library" dictation set, usage-doubts lesson 13 cerca de / cerca a) was checked by script only. The new pack, lesson and Listen radio were not opened in a real browser. The library dictation set has no recorded clips, so the browser voices (es-ES, es-MX) need a real listen. A native speaker should read the regional notes (fleco in Mexico; flequillo, brushing and turno in Argentina).
 
 ## Needs attention (Grok Test Writer, Dec 11 AM, 2026)
 

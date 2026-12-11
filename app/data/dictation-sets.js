@@ -316,5 +316,71 @@ var ANF_DICTATION = [
         "en": "From when can I move in?"
       }
     ]
+  },
+  {
+    "id": "library",
+    "title": "At the library",
+    "sentences": [
+      {
+        "r": "all",
+        "es": "¿A qué hora abre la biblioteca?",
+        "en": "What time does the library open?"
+      },
+      {
+        "r": "all",
+        "es": "Busco un libro sobre la historia de México.",
+        "en": "I'm looking for a book about the history of Mexico."
+      },
+      {
+        "r": "es",
+        "es": "Quiero hacerme el carné de la biblioteca.",
+        "en": "I want to get a library card."
+      },
+      {
+        "r": "la",
+        "es": "¿Qué necesito para sacar libros de la biblioteca?",
+        "en": "What do I need to borrow books from the library?"
+      },
+      {
+        "r": "all",
+        "es": "¿Necesito traer algún documento?",
+        "en": "Do I need to bring any ID?"
+      },
+      {
+        "r": "all",
+        "es": "¿Cuántos libros puedo llevarme a casa?",
+        "en": "How many books can I take home?"
+      },
+      {
+        "r": "all",
+        "es": "Quisiera llevarme estos dos libros prestados.",
+        "en": "I would like to borrow these two books."
+      },
+      {
+        "r": "all",
+        "es": "¿Cuál es la fecha de devolución?",
+        "en": "What is the due date?"
+      },
+      {
+        "r": "all",
+        "es": "¿Puedo renovar el préstamo por internet?",
+        "en": "Can I renew the loan online?"
+      },
+      {
+        "r": "all",
+        "es": "Vengo a devolver estos libros.",
+        "en": "I've come to return these books."
+      },
+      {
+        "r": "all",
+        "es": "Lo siento, los devuelvo con dos días de retraso.",
+        "en": "Sorry, I'm returning them two days late."
+      },
+      {
+        "r": "all",
+        "es": "¿Hay una sala tranquila para estudiar?",
+        "en": "Is there a quiet room to study in?"
+      }
+    ]
   }
 ];

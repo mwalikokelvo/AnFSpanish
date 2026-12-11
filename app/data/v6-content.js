@@ -1071,6 +1071,120 @@ var ANF_V6 = {
           "w": "Viaje redondo is the Mexican way to say a round trip."
         }
       ]
+    },
+    {
+      "id": "hairdresser",
+      "title": "At the hairdresser — Spain, Mexico, Argentina",
+      "intro": "A haircut is easy to ask for, but you get a better result if you say how much to take off and where you want the length. A few words change by country, above all the hair that falls over the forehead.",
+      "items": [
+        {
+          "es": "¿Dónde hay una peluquería por aquí?",
+          "en": "Where is there a hairdresser's near here?",
+          "note": "«La peluquería» is understood in Spain, Mexico and Argentina. In Mexico many people also say «el salón de belleza» or «la estética»."
+        },
+        {
+          "es": "Quisiera cortarme el pelo, por favor.",
+          "en": "I would like a haircut, please.",
+          "note": "«Cortarse el pelo» is the everyday phrase in all three countries. «Quisiera» keeps the request polite."
+        },
+        {
+          "es": "¿Necesito cita?",
+          "en": "Do I need an appointment?",
+          "note": "«Cita» works everywhere. In Argentina you will also hear «¿Hay que sacar turno?», because a booked slot there is often «un turno»."
+        },
+        {
+          "es": "Solo las puntas, por favor.",
+          "en": "Just the ends, please.",
+          "note": "The simplest way to ask for a trim. The verb is «despuntar»: «¿Me despunta un poco?»."
+        },
+        {
+          "es": "Un poco más corto por detrás, por favor.",
+          "en": "A bit shorter at the back, please.",
+          "note": "«Por detrás» is at the back; «por delante» is at the front and «a los lados» is at the sides."
+        },
+        {
+          "es": "¿Me corta el flequillo? / ¿Me corta el fleco?",
+          "en": "Could you trim my fringe?",
+          "note": "Spain and Argentina: el flequillo. Mexico: el fleco, the word the Diccionario del español de México gives for the hair cut short over the forehead."
+        },
+        {
+          "es": "Quiero que me llegue a los hombros.",
+          "en": "I want it to reach my shoulders.",
+          "note": "Describing the length on your body is clear in every country, even when the name of a style is not."
+        },
+        {
+          "es": "¿Me lo lava antes de cortarlo?",
+          "en": "Could you wash it before cutting it?",
+          "note": "«Lo» refers to «el pelo». Many salons wash the hair before the cut as a matter of course."
+        },
+        {
+          "es": "¿Me hace un secado, por favor?",
+          "en": "Could you blow-dry it, please?",
+          "note": "«El secado» is the blow-dry. In Argentina salons often call a blow-dry with a round brush «el brushing»."
+        },
+        {
+          "es": "¿Cuánto le debo?",
+          "en": "How much do I owe you?",
+          "note": "A natural way to ask for the price at the end, with «usted», in Spain, Mexico and Argentina."
+        }
+      ],
+      "quiz": [
+        {
+          "q": "In Mexico, the hair cut short over the forehead is…",
+          "o": [
+            "el fleco",
+            "el flequillo",
+            "las puntas",
+            "el secado"
+          ],
+          "a": 0,
+          "w": "Mexico says el fleco; Spain and Argentina say el flequillo."
+        },
+        {
+          "q": "In Spain and Argentina, the fringe is…",
+          "o": [
+            "el flequillo",
+            "el fleco",
+            "el turno",
+            "la estética"
+          ],
+          "a": 0,
+          "w": "Flequillo is the usual word in Spain and Argentina."
+        },
+        {
+          "q": "«Solo las puntas, por favor» asks for…",
+          "o": [
+            "a trim of the ends only",
+            "a very short cut",
+            "a hair colour",
+            "a blow-dry"
+          ],
+          "a": 0,
+          "w": "Las puntas are the ends of the hair."
+        },
+        {
+          "q": "In Argentina, booking a slot at the hairdresser's is often…",
+          "o": [
+            "sacar turno",
+            "sacar fleco",
+            "sacar puntas",
+            "sacar secado"
+          ],
+          "a": 0,
+          "w": "In Argentina an appointment is often un turno."
+        },
+        {
+          "q": "«¿Cuánto le debo?» means…",
+          "o": [
+            "How much do I owe you?",
+            "How long will it take?",
+            "Do I need an appointment?",
+            "Can you wash it?"
+          ],
+          "a": 0,
+          "w": "Deber here means to owe."
+        }
+      ]
     }
   ]
 };

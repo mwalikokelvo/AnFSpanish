@@ -19,7 +19,7 @@ check(P && P.items.length === 10 && P.quiz.length === 5, 'train-station 10 items
 (P ? P.items : []).forEach(i => check(i.es && i.en && i.note, 'item: ' + i.es));
 (P ? P.quiz : []).forEach(q => check(q.o.length === 4 && q.a >= 0 && q.a < 4 && q.w, 'quiz: ' + q.q));
 check(/Spain, Mexico, Argentina/.test(P ? P.title : ''), 'train station pack names the three regions');
-check(ANF_V6.STREET.length === 27 && new Set(ANF_V6.STREET.map(p => p.id)).size === 27, '27 unique street packs');
+check(ANF_V6.STREET.length === 28 && new Set(ANF_V6.STREET.map(p => p.id)).size === 28, '27 unique street packs');
 check(!/Colombia|Chile|Peru|Perú/.test(P ? JSON.stringify(P) : ''), 'train station pack stays within Spain, Mexico, Argentina');
 
 const D = ANF_DICTATION.filter(s => s.id === 'renting-flat')[0];
@@ -38,14 +38,14 @@ ANF_DICTATION.forEach(s => check(html.includes('name="listen-set" value="' + s.i
 
 const L = ANF_GRAMMAR_LESSONS['Dudas de Uso: Usage Doubts'];
 const l12 = L && L.filter(l => l.id === 'usage-doubts-12')[0];
-check(L && L.length === 12 && l12, 'usage-doubts-12 present, 12 lessons');
+check(L && L.length === 13 && l12, 'usage-doubts-12 present, 12 lessons');
 check(new Set((L || []).map(l => l.id)).size === (L || []).length, 'usage-doubt lesson ids unique');
 check(l12 && l12.examples.length >= 4 && l12.quiz.length === 5, 'lesson shape');
 check(l12 && /hecho/.test(l12.body) && /echo/.test(l12.body), 'lesson covers hecho and echo');
 (l12 ? l12.quiz : []).forEach(q => check(q.options.length === 4 && q.a >= 0 && q.a < 4 && q.why, 'lesson quiz: ' + q.q));
 (l12 ? l12.examples : []).forEach(e => check(!storyText.has(norm(e.es)), 'lesson example not a story sentence: ' + e.es));
-check(/Usage Doubts', lessons: 12/.test(rd('app/app.js')), 'app.js declares 12 lessons');
-check(rd('app/sw.js').includes('anf-spanish-v48'), 'cache v48');
+check(/Usage Doubts', lessons: 13/.test(rd('app/app.js')), 'app.js declares 12 lessons');
+check(rd('app/sw.js').includes('anf-spanish-v49'), 'cache v48');
 // Added by Test Writer (Dec 11 AM): pin what round 43 teaches, so a later edit cannot swap an answer or reuse a story sentence.
 const key = (want, opts, a) => check(opts[a] === want[1], 'answer text: ' + want[0] + ' => ' + opts[a]);
 const packAnswers = [
