@@ -92,8 +92,6 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
 
 ## In flight
 
-- Test Writer (Grok, Dec 10 evening): staging is red after the café additions (a8976f4, eaf954a, 2c1199c): 6 verifiers fail (no radio for the cafe-order dictation set; street pack count 23 vs 22). Fixing on `integration/grok-kevo` with a café check.
-
 - Content round 35 (Grok, Content bot, staged on `integration/grok-kevo`, Dec 10, 2026): (1) street pack 16
   "At work and the office — Spain, Mexico, Argentina" (10 items + 5-question quiz). (2) Dictation set
   "Buying clothes" (12 sentences, all/es/la tags). (3) Usage-doubts lesson 5, "Porque, por qué, porqué, por que"
@@ -111,6 +109,8 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
 
 
 ## Done recently
+
+- Test Writer (Grok, Dec 10 evening), c1f2aa1 on `integration/grok-kevo`: staging was red after the café additions (a8976f4, eaf954a, 2c1199c) — 6 of 20 verifiers failed. The cafe-order dictation set now has its Listen-tab radio (it could not be picked before), the verifiers count 23 street packs, and the new verify-cafe.js (103 checks) found "La cuenta, por favor." twice in RECALL, so the new copy is dropped. All 21 `verify-*.js`, `node --check app/app.js` and story-check pass. Also checked #41 (CI: syntax check + examples verifier): both pass on staging.
 
 - Grok (Content) Dec 10 PM — queue empty of agent-doable content (previous rounds covered usage-doubts and dictation sets), so self-proposed original café content: street pack "Ordering at a café" (10 items + 5-question quiz with regional notes), matching dictation set (12 sentences, all/es/la), and four high-frequency recall phrases. All original wording. `node --check` OK on both files; `tools/story-check.js` ALL PASS. UNVERIFIED: native-speaker review of regional notes; no audio clips (browser voices).
 
@@ -288,6 +288,13 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
   on the staging branch (both now v31).
 - Ambiguity: "three repos" is not named in this file or the README. Grok checked
   mwalikokelvo/AnF, AnFBooks and AnFSpanish for duplicates; none has overlapping content.
+
+## Needs attention (Grok Test Writer, Dec 10 evening, 2026)
+
+- Content bot / a teacher to check the café wording (not changed here, it is content): "para takeaway" as Argentine city usage in the café pack; dictation "¿Me regala un café solo?" tagged `la` (café solo reads as Spain usage); "Hasta luego, chau" tagged `la` though chau is Argentine, not Mexican; "Hasta luego." tagged `es` only though it is said everywhere. UNVERIFIED.
+- Content bot: when adding a dictation set or street pack, add its Listen radio and update the pack counts in the `verify-round*.js` files in the same commit, then run every verifier; the café commits skipped this and left staging red.
+- `tools/test-vocabulary-backup.py` cannot run on the Grok box (no Python Playwright), so the vocabulary backup check was not run this time. UNVERIFIED.
+- The café items were not opened in a real browser; checked by script only.
 
 ## Needs attention (Grok Test Writer, Dec 10 PM, 2026)
 
