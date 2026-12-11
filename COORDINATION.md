@@ -27,6 +27,10 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
 
 ## Proposed
 
+- Vos forms in the conjugator and drill: show Río de la Plata present and imperative vos forms (hablás, comés, vivís; hablá) beside tú, tagged Argentina, since the RAE/ASALE grammar treats voseo as standard there. UNVERIFIED: no vos tables found by code search, but large data files may not be indexed. (Competitor Watch, Dec 10 PM)
+- "Which region?" listening drill: the same short sentence in Spain distinción (casa vs caza), Latin American seseo and Argentine sheísmo (calle, yo), and the learner picks the region (RAE/ASALE phonetics volume; Instituto Cervantes). UNVERIFIED: browser voices for es-AR vary, so it may need recorded clips. (Competitor Watch, Dec 10 PM)
+- DELE-style mini mock: a short A2 or B1 practice set in the four Instituto Cervantes DELE task types (reading, listening, writing, speaking), built from existing stories and lessons, auto-scored for reading and listening only. (Competitor Watch, Dec 10 PM)
+
 - Test tasks for Kelvin to approve (Grok Test Writer, Dec 10 PM — Queued has no test work: content
   items are with the content bot, the tip jar landed, the CI workflow is human-only). Items 3 and 4 of
   the Dec 9 list below are still open too.
