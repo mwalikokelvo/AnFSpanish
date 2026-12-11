@@ -862,5 +862,29 @@ var ANF_V6 = {
         { q: "«Me dejó plantado» means…", o: ["he stood me up", "he left me a plant", "he planted a tree", "he left me his keys"], a: 0, w: "Dejar plantado is to leave someone waiting." }
       ]
     }
+
+    ,{
+      id: "cafe", title: "Ordering at a café — Spain, Mexico, Argentina",
+      intro: "A café is an easy place to practise everyday speech. The order itself is almost the same in all three countries; a few words for the cup size and the bill change.",
+      items: [
+        { es: "Un café con leche, por favor", en: "A coffee with milk, please", note: "The standard order in Spain. In Mexico people often say «un café con leche» or «un latte»; in Argentina «un café con leche» is clear." },
+        { es: "Un cortado / un café cortado", en: "A small coffee with a dash of milk", note: "Spain: cortado is very common. Mexico and Argentina understand it, but may say «café con un poco de leche»." },
+        { es: "Un americano / un café americano", en: "An Americano", note: "Understood everywhere. In Spain it is often just «un café solo» for black coffee." },
+        { es: "Para llevar / para aquí", en: "To take away / to drink here", note: "Spain and Mexico use «para llevar». Argentina often says «para llevar» or «para takeaway» in cities." },
+        { es: "La cuenta, por favor", en: "The bill, please", note: "Universal. In some parts of Mexico people also say «la nota»." },
+        { es: "¿Me puede traer un vaso de agua?", en: "Could you bring me a glass of water?", note: "Polite form works in all three countries. Spain may drop the «me» in very casual speech." },
+        { es: "Está muy rico / está delicioso", en: "It is very good / delicious", note: "«Rico» is everyday in Spain and Latin America. «Delicioso» is a little more formal but fine everywhere." },
+        { es: "No, gracias, estoy bien", en: "No thank you, I am fine", note: "A polite way to refuse a second coffee. Works in Spain, Mexico and Argentina." },
+        { es: "¿Aceptan tarjeta?", en: "Do you accept cards?", note: "Clear everywhere. In Spain «tarjeta» is normal; Mexico and Argentina also say «tarjeta de crédito» or «débito»." },
+        { es: "Hasta luego, gracias", en: "See you later, thanks", note: "A friendly close. Argentina may add «chau»; Spain and Mexico stick with «hasta luego» or «gracias»." }
+      ],
+      quiz: [
+        { q: "In Spain a small coffee with a little milk is often called…", o: ["un cortado", "un americano", "un vaso", "un piso"], a: 0, w: "Cortado is the everyday word in Spain." },
+        { q: "«Para llevar» means…", o: ["to take away", "to drink here", "the bill", "with milk"], a: 0, w: "It means to take away." },
+        { q: "«La cuenta» is…", o: ["the bill", "the coffee", "the table", "the water"], a: 0, w: "La cuenta is the bill." },
+        { q: "«Está muy rico» is a natural way to say…", o: ["it is very good", "it is cold", "I am full", "I want the bill"], a: 0, w: "It means it is very good." },
+        { q: "A polite way to ask for water is…", o: ["¿Me puede traer un vaso de agua?", "Agua ahora", "Dame agua", "Quiero agua ya"], a: 0, w: "The polite form works everywhere." }
+      ]
+    }
   ]
 };
