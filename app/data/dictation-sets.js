@@ -176,4 +176,19 @@ var ANF_DICTATION = [
     { r: 'la', es: '¿Podría guardarme las valijas hasta las cinco?', en: 'Could you keep my suitcases until five? (valija: Mexico and Argentina)' }
   ] }
 
+
+  ,{ id: 'cafe-order', title: 'Ordering at a café', sentences: [
+    { r: 'all', es: 'Un café con leche, por favor.', en: 'A coffee with milk, please.' },
+    { r: 'es', es: 'Un cortado, para llevar.', en: 'A small coffee with milk, to take away.' },
+    { r: 'la', es: 'Un café con un poco de leche, para llevar.', en: 'A coffee with a little milk, to take away.' },
+    { r: 'all', es: '¿Me puede traer un vaso de agua?', en: 'Could you bring me a glass of water?' },
+    { r: 'all', es: 'La cuenta, por favor.', en: 'The bill, please.' },
+    { r: 'es', es: '¿Me pones un café solo?', en: 'Could you give me a black coffee?' },
+    { r: 'la', es: '¿Me regala un café solo?', en: 'Could you give me a black coffee?' },
+    { r: 'all', es: 'Está muy rico, gracias.', en: 'It is very good, thank you.' },
+    { r: 'all', es: '¿Aceptan tarjeta?', en: 'Do you accept cards?' },
+    { r: 'all', es: 'No, gracias, estoy bien.', en: 'No thank you, I am fine.' },
+    { r: 'es', es: 'Hasta luego.', en: 'See you later.' },
+    { r: 'la', es: 'Hasta luego, chau.', en: 'See you later, bye.' }
+  ] }
 ];
