@@ -1185,6 +1185,95 @@ var ANF_V6 = {
           "w": "Deber here means to owe."
         }
       ]
+    },
+    {
+      "id": "pharmacy",
+      "title": "At the pharmacy — Spain, Mexico, Argentina",
+      "intro": "You need medicine or advice for a minor problem. The pharmacist can recommend something over the counter or tell you when to see a doctor. Words differ a little by country: Spain says la farmacia and el medicamento; Mexico and Argentina also say la farmacia, and Mexico often says la medicina for the drug itself. Bring the box or the name if you have it.",
+      "items": [
+        {
+          "es": "¿Dónde está la farmacia más cercana?",
+          "en": "Where is the nearest pharmacy?",
+          "note": "Farmacia is the everyday word in Spain, Mexico and Argentina."
+        },
+        {
+          "es": "Necesito algo para el dolor de cabeza.",
+          "en": "I need something for a headache.",
+          "note": "A simple request; the pharmacist will ask more if needed."
+        },
+        {
+          "es": "¿Me puede dar algo sin receta?",
+          "en": "Can you give me something without a prescription?",
+          "note": "Receta is the prescription in all three countries."
+        },
+        {
+          "es": "Tengo alergia a la penicilina.",
+          "en": "I am allergic to penicillin.",
+          "note": "Say this early so the pharmacist avoids that family of drugs."
+        },
+        {
+          "es": "¿Cómo se toma esto?",
+          "en": "How do I take this?",
+          "note": "Ask for the dose and how often; the box also has instructions."
+        },
+        {
+          "es": "¿Tiene algún efecto secundario?",
+          "en": "Does it have any side effects?",
+          "note": "Efecto secundario is the standard term everywhere."
+        },
+        {
+          "es": "¿Es para niños o solo para adultos?",
+          "en": "Is it for children or only for adults?",
+          "note": "Important if you are buying for someone else."
+        },
+        {
+          "es": "¿Puedo tomarlo con el estómago vacío?",
+          "en": "Can I take it on an empty stomach?",
+          "note": "Some medicines need food; ask before you leave."
+        },
+        {
+          "es": "¿Cuánto cuesta la caja?",
+          "en": "How much does the box cost?",
+          "note": "Caja is the box or package of the medicine."
+        },
+        {
+          "es": "Gracias, me llevo esta.",
+          "en": "Thanks, I will take this one.",
+          "note": "A clear close; you can also ask if there is a generic version."
+        }
+      ],
+      "quiz": [
+        {
+          "q": "In Spain, Mexico and Argentina the place that sells medicine is…",
+          "o": ["la farmacia", "el hospital", "la clínica", "el consultorio"],
+          "a": 0,
+          "w": "Farmacia is the pharmacy in all three."
+        },
+        {
+          "q": "A written order from the doctor is…",
+          "o": ["la receta", "el medicamento", "la caja", "el efecto"],
+          "a": 0,
+          "w": "Receta means prescription."
+        },
+        {
+          "q": "«¿Me puede dar algo sin receta?» asks for…",
+          "o": ["something over the counter", "a hospital appointment", "a cheaper brand", "a refund"],
+          "a": 0,
+          "w": "Sin receta means without a prescription."
+        },
+        {
+          "q": "Side effects are…",
+          "o": ["efectos secundarios", "recetas", "cajas", "alergias"],
+          "a": 0,
+          "w": "Efectos secundarios is the usual phrase."
+        },
+        {
+          "q": "«¿Cómo se toma esto?» means…",
+          "o": ["How do I take this?", "How much does it cost?", "Where is the pharmacy?", "Is it for children?"],
+          "a": 0,
+          "w": "Tomar here means to take the medicine."
+        }
+      ]
     }
   ]
 };
