@@ -45,4 +45,20 @@ var ANF_USAGE_DOUBTS = [
       { q: '“___ terminar el trabajo hoy” (obligation) — which?', o: ['Debo', 'Debo de', 'both', 'neither'], a: 0, w: 'Obligation uses deber without de.' }
     ]
   }
+,
+  {
+    id: 'deber-de',
+    title: 'Deber vs deber de',
+    body: 'Deber + infinitive expresses obligation: you must or should do something. Deber de + infinitive expresses probability or supposition: it is likely that. The “de” is the clue for guessing. In everyday speech many people drop the distinction, but the careful form keeps it.',
+    examples: [
+      { es: 'Debo estudiar esta noche.', en: 'I must study tonight (obligation).' },
+      { es: 'Debe de ser tarde.', en: 'It must be late (probability).' },
+      { es: 'Deben llegar a las ocho.', en: 'They should arrive at eight (obligation).' },
+      { es: 'Deben de estar en casa.', en: 'They are probably at home (supposition).' }
+    ],
+    quiz: [
+      { q: 'Which expresses probability?', options: ['Debo salir', 'Debe de salir', 'Debo de salir', 'Debe salir de'], a: 1, why: 'Deber de signals a guess or likelihood.' },
+      { q: '“You must finish the report” is obligation. Which fits?', options: ['Debes de terminar el informe', 'Debes terminar el informe', 'Debe de terminar', 'Debes de el informe'], a: 1, why: 'Obligation uses deber without de.' }
+    ]
+  }
 ];
