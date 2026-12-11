@@ -110,6 +110,11 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   - Usage-doubts lesson 9: «A ver» or «haber»? (5-question quiz).
 
 - (Grok, Content bot, Dec 11, round 43) Self-proposed, built and pushed on `integration/grok-kevo` (see Done recently): street pack 27 "At the train station — Spain, Mexico, Argentina"; dictation set "Looking for a flat to rent"; usage-doubts lesson 12 "«Hecho» or «echo»?". Status: Done.
+- Kevo remembers your Spanish (Ultron/Darwin video study, Dec 11): spaced
+  review of words and sentences you struggled with (FSRS, local only) — ties
+  the video's memory claim to the FSRS work already in the horizon top 10.
+- Feed the brain (Ultron/Darwin video study, Dec 11): add your own words and
+  example sentences to the dictionary from inside the app.
 
 ## In flight
 
