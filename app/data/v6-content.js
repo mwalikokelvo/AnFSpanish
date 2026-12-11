@@ -889,6 +889,27 @@ var ANF_V6 = {
         { q: "«Está muy rico» is a natural way to say…", o: ["it is very good", "it is cold", "I am full", "I want the bill"], a: 0, w: "It means it is very good." },
         { q: "A polite way to ask for water is…", o: ["¿Me puede traer un vaso de agua?", "Agua ahora", "Dame agua", "Quiero agua ya"], a: 0, w: "The polite form works everywhere." }
       ]
+    },
+    { id: "supermarket", title: "At the supermarket — Spain, Mexico, Argentina", intro: "Shopping for food uses a handful of everyday words, and a few of them change from country to country: the trolley, the checkout and the way you ask for something at the counter.",
+      items: [
+      {"es": "¿Dónde están los carritos? / ¿Dónde están los changuitos?", "en": "Where are the shopping trolleys?", "note": "Spain and Mexico: el carrito (Spain also says el carro). Argentina: el changuito, or el chango, which the DLE marks as Argentine for this cart."},
+      {"es": "¿Me dice dónde está la leche, por favor?", "en": "Could you tell me where the milk is, please?", "note": "Polite and clear in all three countries. With a shop assistant you know, Spain often uses the tú form: «¿Me dices dónde está la leche?»."},
+      {"es": "¿A cuánto está el kilo de tomates?", "en": "How much is a kilo of tomatoes?", "note": "Common everywhere. In Spain you may also hear «¿A cómo están los tomates?», and in Mexico «¿A cómo el kilo?»."},
+      {"es": "¿Me pone medio kilo de queso, por favor?", "en": "Could you give me half a kilo of cheese, please?", "note": "At the deli counter, «¿me pone…?» is very typical in Spain. In Mexico and Argentina «¿me da…?» is the usual polite request."},
+      {"es": "¿Me da una bolsa, por favor?", "en": "Can I have a bag, please?", "note": "Understood everywhere. In Mexico the shopping is el mandado, so a sturdy reusable bag is often la bolsa del mandado."},
+      {"es": "¿La bolsa se cobra?", "en": "Do you charge for the bag?", "note": "Useful because many supermarkets now charge for bags. The answer is often «Sí, cuesta…» followed by the price."},
+      {"es": "¿Dónde pago? / ¿Dónde está la caja?", "en": "Where do I pay? / Where is the checkout?", "note": "La caja is the checkout in all three countries. «¿Dónde pago?» is a short, natural question anywhere."},
+      {"es": "¿Puedo pagar con tarjeta?", "en": "Can I pay by card?", "note": "Clear in Spain, Mexico and Argentina. At many checkouts you will hear «¿Efectivo o tarjeta?» (cash or card?)."},
+      {"es": "Esto está en oferta, ¿verdad?", "en": "This is on offer, isn't it?", "note": "Oferta works in all three. Spain also says «estar de oferta» or «en promoción»; Mexico and Argentina use «promoción» too."},
+      {"es": "¿Me da el ticket, por favor?", "en": "Could you give me the receipt, please?", "note": "El ticket is the usual word for the till receipt in Spain and is widely used in Mexico and Argentina; el recibo is also understood."}
+      ],
+      quiz: [
+      {"q": "In Argentina, the shopping trolley is commonly called…", "o": ["el changuito", "el mandado", "la caja", "el ticket"], "a": 0, "w": "Changuito (or chango) is the Argentine word for the supermarket trolley."},
+      {"q": "At a deli counter in Spain, a typical way to ask for half a kilo of cheese is…", "o": ["¿Me pone medio kilo de queso?", "¿Dónde pago?", "¿La bolsa se cobra?", "Esto está en oferta"], "a": 0, "w": "«¿Me pone…?» is the usual counter request in Spain."},
+      {"q": "«La caja» in a supermarket is…", "o": ["the checkout", "the bag", "the trolley", "the shelf"], "a": 0, "w": "La caja is where you pay."},
+      {"q": "In Mexico, the grocery shopping is often called…", "o": ["el mandado", "el changuito", "la oferta", "el carro"], "a": 0, "w": "Hacer el mandado is to do the grocery shopping in Mexico."},
+      {"q": "«¿Puedo pagar con tarjeta?» means…", "o": ["Can I pay by card?", "Where is the milk?", "Is this on offer?", "Can I have a bag?"], "a": 0, "w": "Tarjeta is a bank card."}
+      ]
     }
   ]
 };

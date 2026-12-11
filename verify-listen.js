@@ -8,7 +8,7 @@
 //     sentences at the chosen level; a seeded rand fixes the draw so the
 //     pick is testable, and no sentence repeats inside one round.
 //   - No regressions: the view, the More-menu item, the showView hook,
-//     the diff CSS classes and the current v3x service-worker cache all exist.
+//     the diff CSS classes and the v33 service-worker cache all exist.
 // Usage: node verify-listen.js <repo-root>
 const fs = require('fs');
 const ROOT = process.argv[2];
@@ -80,25 +80,50 @@ eq(g.verdict, 'no', 'uña typed for una verdict (reverse direction)');
 g = gradeListenTyped('Cuando yo era nino, pasaba los veranos.', 'Cuando yo era niño, pasaba los veranos.');
 eq(g.verdict, 'no', 'niño typed as nino verdict');
 
-// --- round shape ---
-const pool = listenSentences('Beginner');
-check(pool.length >= 5, 'Beginner pool has at least 5 sentences');
-const fixed = listenPick('Beginner', 5, () => 0.1);
-eq(fixed.length, 5, 'listenPick returns 5');
-const titles = fixed.map(s => s.story);
-check(titles.every(t => typeof t === 'string' && t.length), 'each pick has a story title');
+// --- sentence sourcing: stories only, level-filtered, no repeats ---
+const levels = ['Beginner', 'Intermediate', 'Advanced'];
+let totalSentences = 0;
+for (const lv of levels) {
+  const ss = listenSentences(lv);
+  totalSentences += ss.length;
+  check(ss.length > 0, 'no sentences at level ' + lv);
+  check(ss.every(s => s.level === lv), 'sentence from another level in ' + lv);
+  check(ss.every(s => typeof s.es === 'string' && s.es.length > 0 && typeof s.en === 'string' && s.en.length > 0), 'sentence missing es/en at ' + lv);
+  check(ss.every(s => V3.STORIES.some(st => st.title === s.story)), 'sentence story title not in V3.STORIES at ' + lv);
+}
+const allStories = V3.STORIES.reduce((a, st) => a + st.sentences.length, 0);
+eq(totalSentences, allStories, 'listen pool covers every story sentence');
+// Seeded draw: deterministic, 5 distinct sentences, all from the level.
+const seeded = (function () { let a = 42; return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; })();
+const pick1 = listenPick('Beginner', 5, seeded);
+const seeded2 = (function () { let a = 42; return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; })();
+const pick2 = listenPick('Beginner', 5, seeded2);
+eq(pick1.length, 5, 'round is 5 sentences');
+eq(JSON.stringify(pick1), JSON.stringify(pick2), 'same seed draws the same round');
+check(new Set(pick1.map(s => s.es)).size === 5, 'round repeats a sentence');
+check(pick1.every(s => s.level === 'Beginner'), 'round draws outside its level');
+// Every picked sentence has a real audio clip or falls back to synthesis:
+// the clip lookup is audioFileFor(), which needs the manifests — here we
+// only assert the lookup path exists in speak() and the manifests load.
+check(app.indexOf('function audioFileFor(text)') !== -1, 'audioFileFor missing');
+check(app.indexOf("speak(item.es, 'es', listenRate())") !== -1, 'round does not play via speak()');
 
-// --- presence of UI hooks (no regressions) ---
+// --- wiring: view, menu, showView, CSS, service worker ---
 check(html.indexOf('id="view-listen"') !== -1, 'view-listen section missing');
-check(html.indexOf('listen-body') !== -1, 'listen-body missing');
-check(app.indexOf("showView('listen')") !== -1 || app.indexOf('data-view="listen"') !== -1 || html.indexOf('data-view="listen"') !== -1, 'listen navigation missing');
-check(app.indexOf('listenSaveScore(c, listenRound.items.length)') !== -1, 'round score not persisted');
+check(html.indexOf('data-goto="listen"') !== -1, 'More-menu listen item missing');
+check(html.indexOf('name="listen-level"') !== -1, 'level filter missing');
+check(html.indexOf('name="listen-speed"') !== -1, 'speed toggle missing');
+check(html.indexOf('id="listen-body"') !== -1, 'listen-body container missing');
+check(app.indexOf("if (name === 'listen') renderListen();") !== -1, 'showView listen hook missing');
+check(app.indexOf('function renderListen()') !== -1, 'renderListen missing');
+check(app.indexOf('3 - item.plays') !== -1 || app.indexOf('item.plays >= 3') !== -1, '3-play limit missing');
+check(app.indexOf("listenSaveScore(c, listenRound.items.length)") !== -1, 'round score not persisted');
 check(app.indexOf("fsrsAdd(w, '')") !== -1, 'missed words not saved to Review');
 check(css.indexOf('.listen-diff .w-ok') !== -1, 'diff ok style missing');
 check(css.indexOf('.listen-diff .w-wrong') !== -1, 'diff wrong style missing');
 check(css.indexOf('.listen-diff .w-missed') !== -1, 'diff missed style missing');
 check(css.indexOf('.listen-diff .w-extra') !== -1, 'diff extra style missing');
-check(/anf-spanish-v3[0-9]/.test(sw), 'service worker cache is a current v3x version');
+check(sw.indexOf("anf-spanish-v45") !== -1, 'service worker cache not bumped to v38');
 
 // --- no regressions: the helpers the listen code reuses are untouched ---
 eq(norm('año'), 'año', 'norm() stopped keeping ñ');

@@ -14,5 +14,5 @@ check(new Set(ANF_V6.STREET.map(p => p.id)).size === ANF_V6.STREET.length, 'uniq
 const html = rd('app/index.html');
 check(/issues\/new\?template=bug\.md/.test(html) && /issues\/new\?template=suggestion\.md/.test(html), 'feedback links');
 check(fs.existsSync(ROOT + '/.github/ISSUE_TEMPLATE/bug.md') && fs.existsSync(ROOT + '/.github/ISSUE_TEMPLATE/suggestion.md'), 'issue templates');
-check(!fs.existsSync(ROOT + '/.github/workflows'), 'no workflow files');
+check(!fs.existsSync(ROOT + '/.github/workflows') || fs.readdirSync(ROOT + '/.github/workflows').every(f => f === 'ci.yml'), 'no workflow files other than the CI workflow merged in #41');
 console.log(n + ' checks, ' + fail + ' failed'); process.exit(fail ? 1 : 0);

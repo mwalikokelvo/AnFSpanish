@@ -190,5 +190,19 @@ var ANF_DICTATION = [
     { r: 'all', es: 'No, gracias, estoy bien.', en: 'No thank you, I am fine.' },
     { r: 'es', es: 'Hasta luego.', en: 'See you later.' },
     { r: 'la', es: 'Hasta luego, chau.', en: 'See you later, bye.' }
+  ] },
+  { id: "directions", title: "Asking for directions", sentences: [
+    {"r": "all", "es": "Disculpe, ¿cómo llego a la estación?", "en": "Excuse me, how do I get to the station?"},
+    {"r": "all", "es": "¿Está lejos de aquí?", "en": "Is it far from here?"},
+    {"r": "all", "es": "Está a cinco minutos a pie.", "en": "It is five minutes away on foot."},
+    {"r": "es", "es": "Sigue todo recto hasta el semáforo.", "en": "Go straight on until the traffic lights."},
+    {"r": "la", "es": "Sigue derecho hasta el semáforo.", "en": "Go straight on until the traffic lights."},
+    {"r": "es", "es": "En la esquina, gira a la derecha.", "en": "At the corner, turn right."},
+    {"r": "la", "es": "En la esquina, da vuelta a la derecha.", "en": "At the corner, turn right."},
+    {"r": "all", "es": "La farmacia está al lado del banco.", "en": "The pharmacy is next to the bank."},
+    {"r": "all", "es": "Cruza la calle y sigue adelante.", "en": "Cross the street and keep going."},
+    {"r": "all", "es": "Perdón, creo que me perdí.", "en": "Sorry, I think I got lost."},
+    {"r": "all", "es": "¿Hay una parada de autobús por aquí?", "en": "Is there a bus stop around here?"},
+    {"r": "all", "es": "Muchas gracias, muy amable.", "en": "Thank you very much, that's very kind."}
   ] }
 ];
