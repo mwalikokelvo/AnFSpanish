@@ -26,6 +26,9 @@ build is static — no local AI in it. Ad-free, no premium upsell (Kelvin's curr
 rule, which he can revisit). Dictionary examples must never recycle story sentences.
 
 ## Proposed
+- Usage-doubts lesson: «cerca de», not «cerca a», for something near in place, time or amount, in our own words from FundéuRAE's recommendation of Dec 11 2026, with a short quiz. (Competitor Watch, Dec 11 AM)
+- Usage-doubts lesson: «a bordo» (on board) is written as two words, while «abordo» is a form of abordar; in our own words from FundéuRAE's recommendation of Dec 4 2026, with a short quiz. (Competitor Watch, Dec 11 AM)
+- Accent hints in dictation: after checking, point out words that were right except for a missing or extra accent (esta/está, hablo/habló), without changing the score, since dictation grading ignores accents today. (Competitor Watch, Dec 11 AM)
 
 - Street pack 25: At the pharmacy — Spain, Mexico, Argentina (10 items + quiz). Original content. Why: high-frequency everyday speech.
 - Dictation set: Ordering food at a restaurant (12 sentences, all/es/la). Why: real-life practice.
