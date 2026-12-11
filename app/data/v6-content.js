@@ -7,6 +7,11 @@
 var ANF_V6 = {
 
   RECALL: [
+
+    { en: "A coffee with milk, please.", es: "Un café con leche, por favor.", t: "food" },
+    { en: "To take away.", es: "Para llevar.", t: "food" },
+    { en: "The bill, please.", es: "La cuenta, por favor.", t: "food" },
+    { en: "It is very good.", es: "Está muy rico.", t: "food" },
     { en: "Hello, how are you?", es: "Hola, ¿cómo estás?", t: "greetings" },
     { en: "Good morning.", es: "Buenos días.", t: "greetings" },
     { en: "My name is Carlos.", es: "Me llamo Carlos.", t: "greetings" },
