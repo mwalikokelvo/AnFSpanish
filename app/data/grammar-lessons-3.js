@@ -4400,4 +4400,18 @@ ANF_GRAMMAR_LESSONS['Dudas de Uso: Usage Doubts'] = [
     {"q": "“___ las dos de la tarde.” — which?", "options": ["Es", "Está", "Son", "Están"], "a": 2, "why": "Time of day uses ser (son)."},
     {"q": "“La puerta ___ abierta.” — which?", "options": ["es", "está", "both", "neither"], "a": 1, "why": "Result of an action or current state uses estar."}
   ] }
+
+,
+  { id: "usage-doubts-11", title: "Hay, ahí or ay? Three words that sound alike", body: "«Hay», «ahí» and «¡ay!» sound the same in most Spanish, including Spain, Mexico and Argentina, so they are easy to mix up in writing. They do different jobs. «Hay» is a form of the verb haber and means «there is» or «there are»: «Hay una carta en el buzón». It does not change for plural: «Hay dos paquetes», not «hayn». «Ahí» is an adverb of place, near the listener or at a point already mentioned: «Deja el paquete ahí», «Ahí está la oficina de correos». It carries an accent on the í. «¡Ay!» is an interjection of pain, surprise or worry: «¡Ay, se me cayó el sobre!». A quick test: if you mean «there is / there are», write «hay»; if you can point and mean «there», write «ahí»; if it is a cry or reaction, write «¡ay!». Do not write «hay» for the place word: «Hay lo dejo» is a spelling mistake for «Ahí lo dejo».", examples: [
+    { es: "Hay una cola larga en correos.", en: "There is a long queue at the post office." },
+    { es: "El buzón está ahí, junto a la puerta.", en: "The postbox is there, next to the door." },
+    { es: "¡Ay! Me olvidé las estampillas.", en: "Oh! I forgot the stamps." },
+    { es: "Ahí hay tres cartas para ti.", en: "There are three letters for you there." }
+  ], quiz: [
+    { q: "Which word means «there is / there are»?", options: ["hay", "ahí", "ay", "haya"], a: 0, why: "Hay is the impersonal form of haber." },
+    { q: "Which word is the adverb of place?", options: ["ahí", "hay", "ay", "hoy"], a: 0, why: "Ahí points to a place." },
+    { q: "«¡___ , qué susto!» Which spelling fits?", options: ["Ay", "Hay", "Ahí", "Ahi"], a: 0, why: "Ay is the interjection." },
+    { q: "Which sentence is spelled correctly?", options: ["Ahí lo dejo.", "Hay lo dejo.", "Ay lo dejo.", "Ahi lo dejo."], a: 0, why: "The place word is ahí, with h and an accent." },
+    { q: "Why are hay, ahí and ay often confused in writing?", options: ["They sound the same", "They mean the same", "All three are verbs", "All three are interjections"], a: 0, why: "They are homophones, but each has its own job." }
+  ] }
 ];

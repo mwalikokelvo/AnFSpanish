@@ -40,8 +40,8 @@ var ANF_STREET_FILLERS = [
       { es: 'No pasa nada.', en: 'No problem / It is fine.' }
     ],
     quiz: [
-      { q: 'Which is more common in Spain for “ok”?', options: ['dale', 'vale', 'okey', 'bueno'], a: 1, why: 'Vale is the everyday Spanish “ok” or “alright”.' },
-      { q: '“No pasa nada” is used to…', options: ['start a fight', 'soften a small issue', 'ask a question', 'say goodbye'], a: 1, why: 'It means “it is nothing” or “no big deal”.' }
+      { q: 'Which is more common in Spain for “ok”?', o: ['dale', 'vale', 'okey', 'bueno'], a: 1, w: 'Vale is the everyday Spanish “ok” or “alright”.' },
+      { q: '“No pasa nada” is used to…', o: ['start a fight', 'soften a small issue', 'ask a question', 'say goodbye'], a: 1, w: 'It means “it is nothing” or “no big deal”.' }
     ]
   }
 ];

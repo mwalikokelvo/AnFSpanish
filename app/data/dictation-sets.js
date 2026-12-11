@@ -222,12 +222,33 @@ var ANF_DICTATION = [
   ] }
 
 ,
-  { id: 'doctor', title: 'At the doctor\'s', sentences: [
+  { id: 'doctor-visit', title: 'At the doctor\'s', sentences: [
     { r: 'all', es: 'Me duele la cabeza desde ayer.', en: 'My head has been hurting since yesterday.' },
     { r: 'all', es: '¿Tiene fiebre?', en: 'Do you have a fever?' },
     { r: 'es', es: 'Tome esta pastilla cada ocho horas.', en: 'Take this pill every eight hours.' },
-    { r: 'la', es: 'Tome esta pastilla cada ocho horas.', en: 'Take this pill every eight hours.' },
+    { r: 'la', es: 'Tómese esta pastilla cada ocho horas.', en: 'Take this pill every eight hours.' },
     { r: 'all', es: '¿Necesito receta para esto?', en: 'Do I need a prescription for this?' },
-    { r: 'all', es: 'Vuelva si no se siente mejor.', en: 'Come back if you do not feel better.' }
+    { r: 'all', es: 'Vuelva si no se siente mejor.', en: 'Come back if you do not feel better.' },
+    { r: 'all', es: '¿Puede describir el dolor?', en: 'Can you describe the pain?' },
+    { r: 'all', es: 'Me siento mareado desde esta mañana.', en: 'I have felt dizzy since this morning.' },
+    { r: 'all', es: 'Voy a escucharle el pecho.', en: 'I am going to listen to your chest.' },
+    { r: 'es', es: 'Pida cita en el centro de salud.', en: 'Book an appointment at the health centre.' },
+    { r: 'la', es: 'Pida una cita en el centro de salud.', en: 'Ask for an appointment at the health centre.' },
+    { r: 'all', es: 'Descanse y beba mucha agua.', en: 'Rest and drink plenty of water.' }
   ] },
+
+  { id: "airport", title: "At the airport", sentences: [
+    { r: "all", es: "Disculpe, ¿dónde está el mostrador de información?", en: "Excuse me, where is the information desk?" },
+    { r: "all", es: "Mi vuelo sale a las siete y media.", en: "My flight leaves at half past seven." },
+    { r: "all", es: "¿A qué hora empieza el embarque?", en: "What time does boarding start?" },
+    { r: "es", es: "Aquí tiene mi tarjeta de embarque y el pasaporte.", en: "Here is my boarding pass and my passport." },
+    { r: "la", es: "Aquí tiene mi pasaporte, por favor.", en: "Here is my passport, please." },
+    { r: "all", es: "Llevo solo equipaje de mano.", en: "I only have hand luggage." },
+    { r: "all", es: "El vuelo tiene un retraso de una hora.", en: "The flight is delayed by one hour." },
+    { r: "all", es: "¿Dónde recojo las maletas?", en: "Where do I collect the suitcases?" },
+    { r: "es", es: "Quiero facturar esta maleta.", en: "I want to check in this suitcase." },
+    { r: "la", es: "Quiero dejar esta maleta en el mostrador.", en: "I want to leave this suitcase at the desk." },
+    { r: "all", es: "¿Cuál es la puerta de embarque?", en: "Which is the boarding gate?" },
+    { r: "all", es: "Perdí la conexión y necesito ayuda.", en: "I missed the connection and I need help." }
+  ] }
 ];

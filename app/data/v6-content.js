@@ -934,5 +934,29 @@ var ANF_V6 = {
         { q: "A sandcastle is…", o: ["el castillo de arena", "la crema solar", "la gorra", "el mar"], a: 0, w: "Castillo de arena is a sandcastle." }
       ]
     }
+
+    ,{
+      id: "post-office", title: "At the post office — Spain, Mexico, Argentina",
+      intro: "Sending a letter or a parcel uses a small set of counter phrases. The office is correos everywhere, but the postage stamp and a few service names change between Spain and Latin America.",
+      items: [
+        { es: "¿Dónde está la oficina de correos?", en: "Where is the post office?", note: "Clear in Spain, Mexico and Argentina. People also say simply «correos»: «Voy a correos»." },
+        { es: "Quiero enviar este paquete, por favor.", en: "I would like to send this parcel, please.", note: "Enviar and mandar both work in all three countries. «Paquete» is the usual word for a parcel." },
+        { es: "¿Cuánto cuesta mandar esta carta?", en: "How much does it cost to send this letter?", note: "A natural counter question anywhere. «Carta» is a letter; «postal» is a postcard." },
+        { es: "¿Me da un sello, por favor? / ¿Me da una estampilla, por favor?", en: "Can I have a stamp, please?", note: "Spain: el sello. Mexico and Argentina: la estampilla, which the DLE marks for those countries as the postage stamp. «Sello» is still understood in Latin America." },
+        { es: "Quiero enviarlo certificado.", en: "I want to send it registered.", note: "«Certificado» is the registered service in Spain, Mexico and Argentina. You usually get a receipt as proof." },
+        { es: "¿Cuánto tarda en llegar?", en: "How long does it take to arrive?", note: "Useful for letters and parcels. The clerk may answer with days: «Tarda tres o cuatro días»." },
+        { es: "¿Me puede pesar este paquete?", en: "Could you weigh this parcel for me?", note: "Polite with «usted», fine at the counter in all three countries." },
+        { es: "El código postal es…", en: "The postcode is…", note: "«Código postal» is the standard term in Spain, Mexico and Argentina." },
+        { es: "Vengo a recoger un paquete.", en: "I have come to pick up a parcel.", note: "Bring ID. In Spain the clerk may ask for «el DNI»; in Mexico and Argentina, «una identificación» or «el documento»." },
+        { es: "¿Tienen un buzón aquí?", en: "Is there a postbox here?", note: "«Buzón» is the postbox in all three. A PO box is «apartado de correos» in Spain, «apartado postal» in Mexico, and «casilla de correo» in Argentina." }
+      ],
+      quiz: [
+        { q: "In Mexico and Argentina, a postage stamp is commonly called…", o: ["la estampilla", "el buzón", "el paquete", "el código postal"], a: 0, w: "Estampilla is the postage stamp in Mexico and Argentina; Spain says el sello." },
+        { q: "In Spain, a postage stamp is…", o: ["el sello", "la estampilla", "la casilla", "el apartado"], a: 0, w: "Spain uses el sello for a postage stamp." },
+        { q: "«Quiero enviarlo certificado» means…", o: ["I want to send it registered", "I want to weigh it", "I want a stamp", "I want to pick it up"], a: 0, w: "Certificado is registered post." },
+        { q: "In Argentina, a PO box is usually…", o: ["una casilla de correo", "un apartado de correos", "un buzón", "un sello"], a: 0, w: "Argentina uses casilla de correo; Spain uses apartado de correos." },
+        { q: "«¿Cuánto tarda en llegar?» asks…", o: ["how long it takes to arrive", "how much it costs", "where the postbox is", "whether it is registered"], a: 0, w: "Tardar means to take time." }
+      ]
+    }
   ]
 };

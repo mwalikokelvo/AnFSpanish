@@ -57,8 +57,8 @@ var ANF_USAGE_DOUBTS = [
       { es: 'Deben de estar en casa.', en: 'They are probably at home (supposition).' }
     ],
     quiz: [
-      { q: 'Which expresses probability?', options: ['Debo salir', 'Debe de salir', 'Debo de salir', 'Debe salir de'], a: 1, why: 'Deber de signals a guess or likelihood.' },
-      { q: '“You must finish the report” is obligation. Which fits?', options: ['Debes de terminar el informe', 'Debes terminar el informe', 'Debe de terminar', 'Debes de el informe'], a: 1, why: 'Obligation uses deber without de.' }
+      { q: 'Which expresses probability?', o: ['Debo salir', 'Debe de salir', 'Debo de salir', 'Debe salir de'], a: 1, w: 'Deber de signals a guess or likelihood.' },
+      { q: '“You must finish the report” is obligation. Which fits?', o: ['Debes de terminar el informe', 'Debes terminar el informe', 'Debe de terminar', 'Debes de el informe'], a: 1, w: 'Obligation uses deber without de.' }
     ]
   }
 ];

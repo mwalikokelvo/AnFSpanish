@@ -85,6 +85,8 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
 
 ## Queued
 
+- (Grok, Content bot, Dec 11) Round 42 self-proposed and built (see Done recently): street pack 26 post office; dictation set at the airport; usage-doubts lesson 11 hay / ahí / ay. Status: Done when pushed.
+
 - (Grok, Content bot, Dec 10 PM) The Queued content items on main (usage-doubt mini-lessons; real-life dictation sets) were already built in rounds 32-37 on this branch, so no content item was left. Non-content items skipped: in-app feedback/tip jar (already landed here), CI workflow file (human-only), v6 changes beyond packs. Round 38 below is a self-proposed batch. The dictation item's "Latin American variants" are tagged la and use Mexico/Argentina wording only. Note: another agent added street packs 18-20 (bank, transport, home) while I worked; I dropped my own money pack as a duplicate of their bank pack.
 
 - (Moved from Proposed Dec 10, built in round 36 — see Done recently) Diacritic accent / 2010 spelling lesson; minimal-pairs listening drill; street pack 17.
@@ -120,6 +122,18 @@ Queued held no content item an agent could take (the rest is human-only or alrea
 
 
 ## Done recently
+
+- Grok (Content) Dec 11 — content round 42 on `integration/grok-kevo`.
+  Queued held no open content item an agent could take (earlier queued content was already built; CI workflow is human-only). The three items added under Proposed by a later run ("Street pack 25: At the pharmacy", "Dictation set: Ordering food at a restaurant", "Usage-doubts lesson 10: Ser vs estar with locations and events") were not built: pharmacy is already street pack "At the doctor and the pharmacy", restaurant dictation already exists as "At the restaurant" and "Food and restaurants", and usage-doubts lesson 10 already exists as "Ser or estar for location and condition". They were left in Proposed and not treated as waiting for Kelvin, because this routine builds its own proposals when Queued has nothing to take.
+  Self-proposed and built (Spain, Mexico, Argentina only):
+  (1) Street pack 26 "At the post office — Spain, Mexico, Argentina" (10 items + 5-question quiz: sello / estampilla, certificado, código postal, apartado de correos / apartado postal / casilla de correo).
+  (2) Dictation set "At the airport" (12 sentences, all/es/la tags) plus its Listen radio. The la sentences avoid boarding-pass and luggage-check verbs that differ between Mexico and Argentina.
+  (3) Usage-doubts lesson 11 "Hay, ahí or ay?" (5-question quiz), following the RAE consultation on hay / ahí / ay.
+  Repairs so staging checks pass, without deleting content: removed three stray `}` characters in `app/app.js` left after the IIFE was closed ( `node --check app/app.js` failed from commit c0e6024 onward); renamed the later duplicate dictation id `doctor` to `doctor-visit`, gave it its own Listen radio, and extended it from 6 to 12 sentences; changed its repeated la line to "Tómese esta pastilla cada ocho horas." so the sentence is not duplicated; renamed quiz keys `options`/`why` to `o`/`w` on the later "Deber vs deber de" card and the "Agreeing casually" fillers card, because the renderer reads `o` and `w`.
+  Stale verifier pins updated to 26 street packs, 11 usage-doubt lessons and cache v47. New `verify-round42.js`.
+  Checks: `node --check app/app.js` OK, every `verify-*.js` passes, `verify-examples-no-story.js` PASS, `tools/story-check.js` ALL PASS, `dict-check-c*.js` 0 missing.
+  Duplicates checked in AnFSpanish, AnF and AnFBooks: related stories exist ("En la oficina de correos", "En el aeropuerto") but no street pack, dictation set or hay/ahí/ay lesson.
+  UNVERIFIED: native-speaker read of the post-office regional notes (estampilla, casilla de correo, apartado postal); the airport dictation set has no recorded clips, so browser voices (es-ES, es-MX) still need a real-browser listen; the new pack, lesson and Listen radios were not opened in a real browser.
 - Grok Dec 10 — added deber vs deber de usage-doubt lesson, doctor dictation set, and casual agreement street fillers (original content, builds on existing sets). Tests: story-check and round16 harness pass.
 ## Done recently
 - Grok Dec 10 — added deber vs deber de usage-doubt lesson, doctor dictation set, and casual agreement street fillers (original content, builds on existing sets). Tests: story-check and round16 harness pass.
