@@ -116,7 +116,9 @@ Queued held no content item an agent could take (the rest is human-only or alrea
 
 
 ## Done recently
+- Grok Dec 10 — added deber vs deber de usage-doubt lesson, doctor dictation set, and casual agreement street fillers (original content, builds on existing sets). Tests: story-check and round16 harness pass.
 ## Done recently
+- Grok Dec 10 — added deber vs deber de usage-doubt lesson, doctor dictation set, and casual agreement street fillers (original content, builds on existing sets). Tests: story-check and round16 harness pass.
 
 - Grok (Content) Dec 11 — content round 41 on integration/grok-kevo (three commits):
   (1) Street pack 25 "At the beach and on holiday — Spain, Mexico, Argentina" (10 items + 5-question quiz). Original regional notes. verify-beach.js.
