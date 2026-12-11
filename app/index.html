@@ -366,7 +366,29 @@
       <h3>Buy me a coffee</h3>
       <p>AnF Spanish is free and ad-free. If it helps you learn, a voluntary tip is welcome — nothing is locked behind it.</p>
       <p><a class="btn small" id="tip-jar" target="_blank" rel="noopener" href="https://ko-fi.com/alwaysnforever1">Tip on Ko-fi</a></p>
+    
+    
+    <div class="card" id="struggled-card">
+      <h3>Words you struggled with</h3>
+      <p>Sentences and words you missed in dictation or quizzes appear here for extra review. Local only.</p>
+      <div id="struggled-list"></div>
+      <button type="button" class="btn small" id="clear-struggled">Clear list</button>
     </div>
+
+    <div class="card" id="user-dict-card">
+      <h3>Add your own words</h3>
+      <p>Feed the dictionary with words you meet in real life. They stay on this device only.</p>
+      <form id="add-word-form">
+        <label>Spanish <input id="user-es" type="text" maxlength="80" required></label>
+        <label>English <input id="user-en" type="text" maxlength="80" required></label>
+        <label>Example (Spanish, optional) <input id="user-ex-es" type="text" maxlength="200"></label>
+        <label>Example (English, optional) <input id="user-ex-en" type="text" maxlength="200"></label>
+        <button type="submit" class="btn small">Save word</button>
+      </form>
+      <p id="user-dict-status" class="muted small"></p>
+      <div id="user-dict-list"></div>
+    </div>
+
     <div class="card" id="street-fillers-card">
       <h3>Street fillers to notice</h3>
       <p>Listen for these in everyday speech (original notes): <em>o sea</em> (I mean), <em>tipo</em> (like), <em>bueno</em> (well), <em>pues</em> (well/so). Regional: Mexico uses <em>órale</em> and <em>ándale</em> more; Spain <em>vale</em> and <em>tío</em>.</p>
@@ -528,6 +550,7 @@
         <label class="check"><input type="radio" name="listen-set" value="doctor"> Doctor</label>
         <label class="check"><input type="radio" name="listen-set" value="doctor-visit"> Doctor visit</label>
         <label class="check"><input type="radio" name="listen-set" value="doctor-checkup"> At the doctor: a check-up</label>
+        <label class="check"><input type="radio" name="listen-set" value="pharmacy"> Pharmacy</label>
         <label class="check"><input type="radio" name="listen-set" value="hotel-checkin"> Checking into a hotel</label>
         <label class="check"><input type="radio" name="listen-set" value="restaurant"> Restaurant</label>
         <label class="check"><input type="radio" name="listen-set" value="clothes"> Buying clothes</label>

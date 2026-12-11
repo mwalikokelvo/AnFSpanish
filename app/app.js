@@ -4895,7 +4895,7 @@
     check.type = 'button';
     var feedback = el('div');
     check.addEventListener('click', function () {
-      item.graded = gradeListenTyped(input.value, item.es);
+      item.graded = gradeListenTyped(input.value, item.es); if (item.graded.verdict !== "correct") recordStruggle(item.es, "dictation");
       renderListen();
     });
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') check.click(); });
@@ -5491,6 +5491,103 @@
     }
     loadData();
   });
+
+
+  /* ---------- Struggled words (Kevo remembers) ---------- */
+  function struggledGet() { return storeGet("anf-spanish-struggled", []); }
+  function struggledSet(list) { storeSet("anf-spanish-struggled", list); }
+  function recordStruggle(text, type) {
+    var list = struggledGet();
+    var key = norm(text);
+    if (!list.some(function (s) { return norm(s.text) === key; })) {
+      list.unshift({ text: text, type: type || "dictation", at: Date.now() });
+      if (list.length > 50) list = list.slice(0, 50);
+      struggledSet(list);
+    }
+  }
+  function renderStruggled() {
+    var elist = $("struggled-list");
+    if (!elist) return;
+    var list = struggledGet();
+    elist.innerHTML = "";
+    if (!list.length) {
+      elist.appendChild(el("p", "muted small", "Nothing yet — miss a sentence and it will appear here."));
+      return;
+    }
+    list.slice(0, 20).forEach(function (s) {
+      var row = el("div", "listen-row");
+      row.appendChild(el("span", "w", s.text));
+      row.appendChild(el("span", "t muted small", " (" + (s.type || "") + ")"));
+      elist.appendChild(row);
+    });
+  }
+  function initStruggled() {
+    var btn = $("clear-struggled");
+    if (btn) btn.addEventListener("click", function () {
+      struggledSet([]);
+      renderStruggled();
+    });
+    renderStruggled();
+  }
+
+  /* ---------- Custom user dictionary (feed the brain) ---------- */
+  function userDictGet() { return storeGet("anf-spanish-user-dict", []); }
+  function userDictSet(list) { storeSet("anf-spanish-user-dict", list); }
+  function addUserWord(es, en, exEs, exEn) {
+    var list = userDictGet();
+    var key = norm(es);
+    var existing = list.find(function (w) { return norm(w.es) === key; });
+    if (existing) {
+      existing.en = en;
+      if (exEs) existing.exEs = exEs;
+      if (exEn) existing.exEn = exEn;
+    } else {
+      list.push({ es: es, en: en, exEs: exEs || "", exEn: exEn || "" });
+    }
+    userDictSet(list);
+    return true;
+  }
+  function renderUserDict() {
+    var listEl = $("user-dict-list");
+    var status = $("user-dict-status");
+    if (!listEl) return;
+    var list = userDictGet();
+    listEl.innerHTML = "";
+    if (!list.length) {
+      listEl.appendChild(el("p", "muted small", "No custom words yet."));
+      return;
+    }
+    list.forEach(function (w) {
+      var row = el("div", "listen-row");
+      row.appendChild(el("span", "w", w.es));
+      row.appendChild(el("span", "t", " — " + w.en));
+      if (w.exEs) row.appendChild(el("span", "muted small", " (" + w.exEs + ")"));
+      listEl.appendChild(row);
+    });
+  }
+  function initUserDict() {
+    var form = $("add-word-form");
+    if (!form) return;
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var es = $("user-es").value.trim();
+      var en = $("user-en").value.trim();
+      if (!es || !en) return;
+      addUserWord(es, en, $("user-ex-es").value.trim(), $("user-ex-en").value.trim());
+      $("user-dict-status").textContent = "Saved “" + es + "”.";
+      form.reset();
+      renderUserDict();
+    });
+    renderUserDict();
+  }
+  // Hook into lookup: check user dict first
+  var origLookupSpanish = lookupSpanish;
+  lookupSpanish = function (q) {
+    var user = userDictGet().find(function (w) { return norm(w.es) === norm(q); });
+    if (user) return { es: user.es, en: user.en, examples: user.exEs ? [{es: user.exEs, en: user.exEn}] : [], user: true };
+    return origLookupSpanish(q);
+  };
+
   /* ---------- Usage-doubt mini-lessons ---------- */
   var USAGE = (typeof ANF_USAGE_DOUBTS !== "undefined") ? ANF_USAGE_DOUBTS : [];
   function renderUsageDoubts() {
@@ -5542,6 +5639,8 @@
     });
   }
   renderUsageDoubts();
+  initUserDict();
+  initStruggled();
   /* ---------- Street fillers ---------- */
   var FILLERS = (typeof ANF_STREET_FILLERS !== "undefined") ? ANF_STREET_FILLERS : [];
   function renderStreetFillers() {
