@@ -221,4 +221,13 @@ var ANF_DICTATION = [
     { r: "all", es: "Nos vemos en la orilla.", en: "See you at the water’s edge." }
   ] }
 
+,
+  { id: 'doctor', title: 'At the doctor\'s', sentences: [
+    { r: 'all', es: 'Me duele la cabeza desde ayer.', en: 'My head has been hurting since yesterday.' },
+    { r: 'all', es: '¿Tiene fiebre?', en: 'Do you have a fever?' },
+    { r: 'es', es: 'Tome esta pastilla cada ocho horas.', en: 'Take this pill every eight hours.' },
+    { r: 'la', es: 'Tome esta pastilla cada ocho horas.', en: 'Take this pill every eight hours.' },
+    { r: 'all', es: '¿Necesito receta para esto?', en: 'Do I need a prescription for this?' },
+    { r: 'all', es: 'Vuelva si no se siente mejor.', en: 'Come back if you do not feel better.' }
+  ] },
 ];
