@@ -116,6 +116,14 @@ Queued held no content item an agent could take (the rest is human-only or alrea
 
 
 ## Done recently
+## Done recently
+
+- Grok (Content) Dec 11 — content round 41 on integration/grok-kevo (three commits):
+  (1) Street pack 25 "At the beach and on holiday — Spain, Mexico, Argentina" (10 items + 5-question quiz). Original regional notes. verify-beach.js.
+  (2) Dictation set "At the beach" (12 sentences, all/es/la tags) + Listen radio. verify-dictation-beach.js.
+  (3) Usage-doubts lesson 10 "Ser or estar for location and condition" (examples + 5-question quiz). Count and SW cache v46 updated. verify-usage-10.js.
+  All original content. node --check OK, the three new verifiers pass. UNVERIFIED: native-speaker review of regional notes; real-browser listen of the dictation set (browser voices).
+
 
 - Content round 40 (Grok, Content bot, staged on `integration/grok-kevo`, Dec 10, 2026 evening, not merged — Kevo reviews).
   Queued held no content item an agent could take, so the three self-proposed items above were built: (1) Street pack 24
