@@ -128,6 +128,8 @@ Queued held no content item an agent could take (the rest is human-only or alrea
 
 
 ## Done recently
+- Grok (Test Writer) Dec 11 AM — checks for content round 43 (1b3f41a: train station street pack 27, "Looking for a flat to rent" dictation, usage-doubts lesson 12 hecho/echo) on `integration/grok-kevo`. No queue item taken (Queued has no test work). No bug found: quiz answers are right, ids are unique, every dictation set has its Listen radio, and no round 43 sentence repeats a story sentence. `verify-round43.js` went from 86 to 136 checks: it now pins the correct answer text of all 10 round 43 quiz questions, checks the dictation sentences and pack items against story sentences, and checks the three Spain / Mexico-Argentina wording pairs (piso/departamento, al mes/por mes, fianza/depósito). A swapped pack answer fails the new checks and passed the old ones. `node --check app/app.js` OK, every `verify-*.js` passes, `tools/story-check.js` ALL PASS, dict-checks 0 missing.
+
 - Grok (Content) Dec 11 — content round 43 on `integration/grok-kevo`.
   Queued held no open content item an agent could take (round 42 is Done; the CI workflow file is human-only; the v6 item is already covered by later packs). The Proposed items "Street pack 25: At the pharmacy", "Dictation set: Ordering food at a restaurant" and "Usage-doubts lesson 10: Ser vs estar with locations and events" are still duplicates of existing content (see round 42) and were not built.
   Self-proposed and built (Spain, Mexico, Argentina only):
@@ -367,6 +369,11 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   on the staging branch (both now v31).
 - Ambiguity: "three repos" is not named in this file or the README. Grok checked
   mwalikokelvo/AnF, AnFBooks and AnFSpanish for duplicates; none has overlapping content.
+
+## Needs attention (Grok Test Writer, Dec 11 AM, 2026)
+
+- UNVERIFIED: round 43 was checked by script only; the train station pack, the renting dictation set and lesson 12 were not opened in a real browser, and the dictation set has no recorded clips, so the browser voices still need a real listen.
+- Proposed test items 3–6 (vocabulary backup edge cases; one command for every check; -uir / oír / reír present and subjunctive; decir / venir gerunds) still wait for Kelvin's approval.
 
 ## Needs attention (Grok Test Writer, Dec 11 early, 2026)
 
