@@ -1275,5 +1275,31 @@ var ANF_V6 = {
         }
       ]
     }
+
+    ,{
+      id: "hotel",
+      title: "At the hotel — Spain, Mexico, Argentina",
+      intro: "You arrive at a hotel and need to check in, ask about the room or the breakfast. Spain, Mexico and Argentina all use el hotel and la habitación. Spain often says el desayuno for breakfast; Mexico and Argentina say the same. Confirm the nights and the price before you hand over a card.",
+      items: [
+        { es: "Tengo una reserva a nombre de García.", en: "I have a reservation under the name García.", note: "Reserva is the booking in all three countries." },
+        { es: "¿A qué hora es el check-in?", en: "What time is check-in?", note: "Check-in is understood everywhere; Spain may also say la entrada." },
+        { es: "¿La habitación tiene wifi?", en: "Does the room have wifi?", note: "Wifi is the same word; some places say conexión inalámbrica." },
+        { es: "¿Hasta qué hora está el desayuno?", en: "Until what time is breakfast served?", note: "Desayuno is breakfast in Spain, Mexico and Argentina." },
+        { es: "Necesito una habitación con dos camas.", en: "I need a room with two beds.", note: "Habitación is the room; cama is the bed." },
+        { es: "¿Puedo dejar el equipaje antes del check-in?", en: "Can I leave my luggage before check-in?", note: "Equipaje is luggage; Spain sometimes says maletas." },
+        { es: "¿Hay una caja fuerte en la habitación?", en: "Is there a safe in the room?", note: "Caja fuerte is the room safe." },
+        { es: "¿A qué hora es el check-out?", en: "What time is check-out?", note: "Check-out is widely used; Spain may say la salida." },
+        { es: "El aire acondicionado no funciona.", en: "The air conditioning is not working.", note: "Aire acondicionado is the usual phrase." },
+        { es: "¿Me puede dar la llave, por favor?", en: "Can you give me the key, please?", note: "Llave is the key; some hotels use a card." }
+      ],
+      quiz: [
+        { q: "A booking is a…", o: ["reserva", "habitación", "desayuno", "equipaje"], a: 0, w: "Reserva is the reservation." },
+        { q: "Breakfast is…", o: ["el desayuno", "la cena", "el almuerzo", "la merienda"], a: 0, w: "Desayuno is breakfast." },
+        { q: "«¿La habitación tiene wifi?» asks about…", o: ["internet in the room", "the price of the room", "the view", "the bathroom"], a: 0, w: "Wifi means wireless internet." },
+        { q: "Luggage is…", o: ["el equipaje", "la llave", "el check-in", "el hotel"], a: 0, w: "Equipaje is luggage." },
+        { q: "Check-out time is…", o: ["when you must leave", "when you arrive", "breakfast time", "the price"], a: 0, w: "Check-out is the departure time." }
+      ]
+    }
+
   ]
 };
