@@ -105,7 +105,6 @@ Queued held no content item an agent could take (the rest is human-only or alrea
 ## In flight
 
 
-- Test Writer (Grok, Dec 11 early): checks for content rounds 40-42 and the later usage-doubt, street-filler and word-of-the-day additions.
 
 - Content round 35 (Grok, Content bot, staged on `integration/grok-kevo`, Dec 10, 2026): (1) street pack 16
   "At work and the office — Spain, Mexico, Argentina" (10 items + 5-question quiz). (2) Dictation set
@@ -124,6 +123,16 @@ Queued held no content item an agent could take (the rest is human-only or alrea
 
 
 ## Done recently
+- Grok (Test Writer) Dec 11 early — checks for content rounds 40–42 and the later usage-doubt mini-lessons,
+  street-filler cards and word of the day on `integration/grok-kevo`. No queue item taken (Queued has no test work).
+  Staging was green before the change (all `verify-*.js`, story-check, dict-checks). One bug reproduced with a
+  failing check, then fixed (7a34cbe): the "Usage doubts" card on the grammar page listed "deber vs deber de" twice
+  (ids `deber-de`, `deber-de`), added by 83106ef beside the earlier "Deber or deber de?" from c0e6024. The later
+  duplicate card is removed and the earlier, fuller one kept. `verify-usage-doubts.js` now fails on repeated ids
+  (failed before, passes after: 11 checks, 0 failed). All dictation sets have their Listen radio and no dictation
+  sentence is repeated across sets.
+  Checks: `node --check app/app.js` OK, every `verify-*.js` passes, `tools/story-check.js` ALL PASS, dict-checks 0 missing.
+
 
 - Grok (Content) Dec 11 — content round 42 on `integration/grok-kevo`.
   Queued held no open content item an agent could take (earlier queued content was already built; CI workflow is human-only). The three items added under Proposed by a later run ("Street pack 25: At the pharmacy", "Dictation set: Ordering food at a restaurant", "Usage-doubts lesson 10: Ser vs estar with locations and events") were not built: pharmacy is already street pack "At the doctor and the pharmacy", restaurant dictation already exists as "At the restaurant" and "Food and restaurants", and usage-doubts lesson 10 already exists as "Ser or estar for location and condition". They were left in Proposed and not treated as waiting for Kelvin, because this routine builds its own proposals when Queued has nothing to take.
@@ -343,6 +352,18 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   on the staging branch (both now v31).
 - Ambiguity: "three repos" is not named in this file or the README. Grok checked
   mwalikokelvo/AnF, AnFBooks and AnFSpanish for duplicates; none has overlapping content.
+
+## Needs attention (Grok Test Writer, Dec 11 early, 2026)
+
+- Content overlap for the content bot / Kelvin: the new "Usage doubts" cards repeat topics that already have
+  lessons: "Por or para?" (grammar topic "Por vs. Para"), "Leísmo, loísmo and laísmo" (usage-doubts lesson 8 and
+  topic "Leísmo, Laísmo and Loísmo"), "Deber or deber de?" (usage-doubts lesson 2). The "Street fillers" cards
+  overlap the topic "Fillers: Pues, Bueno, O Sea". Nothing removed beyond the exact duplicate; decide whether the
+  cards should stay.
+- The word-of-the-day "I know this" button is not saved; it resets when the page reloads. Not changed.
+- UNVERIFIED: the Usage doubts and Street fillers cards were checked by script only, not opened in a real browser.
+- Proposed test items 3–6 (vocabulary backup edge cases; one command for every check; -uir / oír / reír present and
+  subjunctive; decir / venir gerunds) still wait for Kelvin's approval.
 
 ## Needs attention (Grok Test Writer, Dec 10 evening, 2026)
 
