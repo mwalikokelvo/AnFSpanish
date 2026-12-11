@@ -5576,4 +5576,26 @@
     });
   }
   renderStreetFillers();
+}
+  /* ---------- Daily high-frequency word ---------- */
+  var DAILY = (typeof ANF_DAILY_WORDS !== "undefined") ? ANF_DAILY_WORDS : [];
+  function renderDailyWord() {
+    var body = $("daily-word-body");
+    if (!body || !DAILY.length) return;
+    var day = todayKey();
+    var idx = daySeed(day) % DAILY.length;
+    var w = DAILY[idx];
+    body.innerHTML = "";
+    body.appendChild(el("h4", null, w.es + " — " + w.en));
+    body.appendChild(el("p", null, w.example));
+    body.appendChild(el("p", "muted small", w.exEn));
+    var known = el("button", "btn small", "I know this");
+    known.type = "button";
+    known.addEventListener("click", function () {
+      known.textContent = "Known ✓";
+      known.disabled = true;
+    });
+    body.appendChild(known);
+  }
+  renderDailyWord();
 })();
