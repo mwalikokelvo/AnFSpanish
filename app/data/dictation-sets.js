@@ -449,4 +449,24 @@ var ANF_DICTATION = [
       }
     ]
   }
+
+  ,{
+    id: "hotel-checkin",
+    title: "Checking into a hotel",
+    sentences: [
+      { r: "all", es: "Tengo una reserva para dos noches.", en: "I have a reservation for two nights." },
+      { r: "all", es: "¿Puedo ver la habitación antes?", en: "Can I see the room first?" },
+      { r: "es", es: "¿A qué hora se sirve el desayuno?", en: "What time is breakfast served?" },
+      { r: "la", es: "¿Hasta qué hora está el desayuno?", en: "Until what time is breakfast available?" },
+      { r: "all", es: "La habitación está en el tercer piso.", en: "The room is on the third floor." },
+      { r: "all", es: "¿Hay wifi gratis en el hotel?", en: "Is there free wifi in the hotel?" },
+      { r: "all", es: "Necesito una habitación tranquila.", en: "I need a quiet room." },
+      { r: "all", es: "¿Dónde está el ascensor?", en: "Where is the lift?" },
+      { r: "all", es: "El check-out es a las once.", en: "Check-out is at eleven." },
+      { r: "all", es: "¿Puedo pagar con tarjeta?", en: "Can I pay by card?" },
+      { r: "es", es: "¿Me da la llave de la habitación, por favor?", en: "Can you give me the room key, please?" },
+      { r: "la", es: "¿Me puede dar la llave, por favor?", en: "Can you give me the key, please?" }
+    ]
+  }
+
 ];
