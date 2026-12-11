@@ -535,4 +535,24 @@ var ANF_DICTATION = [
     ]
   }
 
+,
+  {
+    id: "pharmacy",
+    title: "At the pharmacy",
+    sentences: [
+      { r: "all", es: "Necesito algo para el dolor de cabeza.", en: "I need something for a headache." },
+      { r: "all", es: "¿Tiene paracetamol sin receta?", en: "Do you have paracetamol without a prescription?" },
+      { r: "es", es: "¿Me puede dar el jarabe para la tos?", en: "Can you give me the cough syrup?" },
+      { r: "la", es: "¿Me puede dar el jarabe para la tos, por favor?", en: "Can you give me the cough syrup, please?" },
+      { r: "all", es: "Tengo alergia a la penicilina.", en: "I am allergic to penicillin." },
+      { r: "all", es: "¿Cuántas veces al día lo tomo?", en: "How many times a day do I take it?" },
+      { r: "all", es: "El medicamento es para mi hijo.", en: "The medicine is for my son." },
+      { r: "all", es: "¿Tiene algo más barato?", en: "Do you have anything cheaper?" },
+      { r: "all", es: "¿Necesito receta para esto?", en: "Do I need a prescription for this?" },
+      { r: "all", es: "Me duele la garganta desde ayer.", en: "My throat has been sore since yesterday." },
+      { r: "all", es: "¿Dónde está el termómetro?", en: "Where is the thermometer?" },
+      { r: "all", es: "Gracias, eso es todo.", en: "Thanks, that is all." }
+    ]
+  }
+
 ];
