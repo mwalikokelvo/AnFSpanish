@@ -2189,7 +2189,7 @@
       { n: 'The Future Subjunctive', lessons: 2, intro: 'Cantare, fuere, viniere — the rarest tense, alive in laws and set phrases: Sea lo que fuere, Adonde fueres, haz lo que vieres.' },
       { n: 'Tener + Past Participle', lessons: 2, intro: 'Tengo la carta escrita — tener + participle states the result, with the participle agreeing; llevo + participle counts progress so far.' },
       { n: 'De Modo Que and De Manera Que', lessons: 2, intro: 'De modo que + subjunctive is purpose (so that); de modo que + indicative is result (so). The mood tells you which job it is doing.' },
-      { n: 'Dudas de Uso: Usage Doubts', lessons: 9, intro: 'The small doubts even native speakers argue about: ir a por, deber vs deber de, plural haber (habían), dequeísmo, sino / si no, porque / por qué / porqué / por que, the diacritic accent (tú/tu, sí/si, solo, guion), leísmo (lo vi / le vi), and a ver / haber — each with the Academies’ advice and a three-question quiz.' }
+      { n: 'Dudas de Uso: Usage Doubts', lessons: 10, intro: 'The small doubts even native speakers argue about: ir a por, deber vs deber de, plural haber (habían), dequeísmo, sino / si no, porque / por qué / porqué / por que, the diacritic accent (tú/tu, sí/si, solo, guion), leísmo (lo vi / le vi), and a ver / haber — each with the Academies’ advice and a three-question quiz.' }
     ]},
     { group: 'Regional Spanish', topics: [
       { n: 'Mexican', lessons: 6, intro: 'Órale, güey, ¿qué onda? Common words and sounds of Mexico — including the clear “s” and the friendly diminutives.' },

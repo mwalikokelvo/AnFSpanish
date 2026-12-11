@@ -4386,4 +4386,18 @@ ANF_GRAMMAR_LESSONS['Dudas de Uso: Usage Doubts'] = [
     {"q": "In «A ver, ¿dónde dejaste el coche?», «a ver» is used to…", "options": ["get the listener's attention before a question", "form a compound tense", "say goodbye", "give an order to look away"], "a": 0, "why": "In speech, «a ver» often prepares the listener before a question or request."},
     {"q": "Why are «a ver» and «haber» often confused?", "options": ["They sound the same", "They mean the same", "Both are nouns", "Both need a past participle"], "a": 0, "why": "They are homophones, but their meanings and uses are different."}
   ] }
+,
+
+  { id: "usage-doubts-10", title: "Ser or estar for location and condition", body: "Ser and estar both translate to “to be”, but they describe different kinds of reality. Use ser for identity, origin, material, time and permanent or defining traits: Soy mexicano (I am Mexican), Es de madera (It is made of wood), Son las tres (It is three o’clock). Use estar for location, temporary condition, result of a change and progressive forms: Estoy en Madrid (I am in Madrid), Está cansado (He is tired), La puerta está abierta (The door is open), Está lloviendo (It is raining). A place that is a defining characteristic of something can take ser (La oficina es en el centro = the office is [located, as a fact] in the centre), but everyday speech prefers estar for location. The same adjective can change meaning: Es listo (he is clever) vs Está listo (he is ready). The distinction is taught the same way in Spain, Mexico and Argentina.", examples: [
+    {"es": "Soy de Argentina.", "en": "I am from Argentina."},
+    {"es": "Estoy en la playa.", "en": "I am at the beach."},
+    {"es": "El café está frío.", "en": "The coffee is cold."},
+    {"es": "La reunión es a las diez.", "en": "The meeting is at ten."}
+  ], quiz: [
+    {"q": "Which fits: “La estación ___ cerca de aquí.” (location)", "options": ["es", "está", "both", "neither"], "a": 1, "why": "Everyday location uses estar."},
+    {"q": "Which fits: “María ___ doctora.” (identity)", "options": ["es", "está", "both", "neither"], "a": 0, "why": "Profession and identity use ser."},
+    {"q": "“El agua ___ fría” (right now) — which?", "options": ["es", "está", "both", "neither"], "a": 1, "why": "Temporary condition uses estar."},
+    {"q": "“___ las dos de la tarde.” — which?", "options": ["Es", "Está", "Son", "Están"], "a": 2, "why": "Time of day uses ser (son)."},
+    {"q": "“La puerta ___ abierta.” — which?", "options": ["es", "está", "both", "neither"], "a": 1, "why": "Result of an action or current state uses estar."}
+  ] }
 ];
