@@ -17,7 +17,7 @@ if (P) {
   P.quiz.forEach((q, i) => check(q.a >= 0 && q.a < q.o.length, 'pharmacy quiz ' + i + ' answer in range'));
 }
 
-const D = ANF_DICTATION.filter(s => s.id === 'doctor')[0];
+const D = ANF_DICTATION.filter(s => s.id === 'doctor-checkup')[0];
 check(!!D, 'doctor dictation exists');
 check(D && D.sentences && D.sentences.length === 12, 'doctor has 12 sentences');
 if (D) {

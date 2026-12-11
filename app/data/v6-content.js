@@ -1274,6 +1274,120 @@ var ANF_V6 = {
           "w": "Tomar here means to take the medicine."
         }
       ]
+    },
+    {
+      "id": "gym",
+      "title": "At the gym — Spain, Mexico, Argentina",
+      "intro": "Joining a gym means asking about fees, classes and the changing room. The basics are shared, but the sign-up fee, the monthly payment and the locker each have a different everyday word depending on the country.",
+      "items": [
+        {
+          "es": "¿Cuánto cuesta apuntarse al gimnasio? / ¿Cuánto cuesta inscribirse?",
+          "en": "How much does it cost to join the gym?",
+          "note": "Spain: «apuntarse». Mexico: «inscribirse». In Argentina you will hear «anotarse» and «inscribirse»."
+        },
+        {
+          "es": "¿Cuánto es la cuota mensual? / ¿Cuánto es la mensualidad?",
+          "en": "How much is the monthly fee?",
+          "note": "«Cuota» is the usual word in Spain and Argentina; in Mexico people more often say «la mensualidad»."
+        },
+        {
+          "es": "¿Hay que pagar matrícula?",
+          "en": "Is there a sign-up fee?",
+          "note": "In Spain «la matrícula» is a one-off payment when you join. In Mexico the same idea is often «la inscripción»."
+        },
+        {
+          "es": "¿Puedo hacer una clase de prueba?",
+          "en": "Can I try a class?",
+          "note": "A trial class, often free, is a good way to see the place. Understood in all three countries."
+        },
+        {
+          "es": "¿A qué hora abren por la mañana?",
+          "en": "What time do you open in the morning?",
+          "note": "Opening times change a lot, so ask before you plan your week."
+        },
+        {
+          "es": "¿Dónde están los vestuarios? / ¿Dónde están los vestidores?",
+          "en": "Where are the changing rooms?",
+          "note": "Spain and Argentina: «los vestuarios». Mexico: «los vestidores»."
+        },
+        {
+          "es": "¿Hay taquillas? / ¿Hay casilleros?",
+          "en": "Are there lockers?",
+          "note": "Spain: «la taquilla». Mexico and Argentina: «el casillero»; in Mexico «el locker» is also common."
+        },
+        {
+          "es": "¿Tengo que traer candado?",
+          "en": "Do I have to bring a padlock?",
+          "note": "Many gyms expect you to bring your own «candado». The question is natural everywhere."
+        },
+        {
+          "es": "¿Qué clases hay por la tarde?",
+          "en": "What classes do you have in the afternoon?",
+          "note": "Typical answers: «spinning», «pilates», «yoga». Those names are the same in all three countries."
+        },
+        {
+          "es": "¿Puedo darme de baja cuando quiera? / ¿Puedo cancelar cuando quiera?",
+          "en": "Can I cancel whenever I want?",
+          "note": "«Darse de baja» is to cancel a membership in Spain and Argentina. In Mexico «cancelar la membresía» is the everyday phrase."
+        }
+      ],
+      "quiz": [
+        {
+          "q": "In Mexico, the changing rooms at a gym are often called…",
+          "o": [
+            "los vestidores",
+            "las taquillas",
+            "los candados",
+            "las cuotas"
+          ],
+          "a": 0,
+          "w": "Mexico says vestidores; Spain and Argentina say vestuarios."
+        },
+        {
+          "q": "In Spain, a gym locker is usually…",
+          "o": [
+            "una taquilla",
+            "un candado",
+            "una matrícula",
+            "un vestidor"
+          ],
+          "a": 0,
+          "w": "Taquilla in Spain; casillero in Mexico and Argentina."
+        },
+        {
+          "q": "In Mexico, the monthly payment at a gym is often called…",
+          "o": [
+            "la mensualidad",
+            "la taquilla",
+            "el casillero",
+            "la baja"
+          ],
+          "a": 0,
+          "w": "Spain and Argentina say la cuota; Mexico often says la mensualidad."
+        },
+        {
+          "q": "«¿Puedo hacer una clase de prueba?» asks about…",
+          "o": [
+            "trying a class first",
+            "buying a locker",
+            "a medical test",
+            "closing time"
+          ],
+          "a": 0,
+          "w": "A clase de prueba is a trial class."
+        },
+        {
+          "q": "«¿Puedo darme de baja cuando quiera?» means…",
+          "o": [
+            "Can I cancel whenever I want?",
+            "Can I come whenever I want?",
+            "Can I pay later?",
+            "Can I bring a friend?"
+          ],
+          "a": 0,
+          "w": "Darse de baja is to cancel a membership."
+        }
+      ]
     }
 
     ,{

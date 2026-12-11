@@ -22,7 +22,7 @@ check(P && P.items.length === 10 && P.quiz.length === 5, 'hairdresser 10 items +
 (P ? P.items : []).forEach(i => check(i.es && i.en && i.note, 'item: ' + i.es));
 (P ? P.quiz : []).forEach(q => check(q.o.length === 4 && q.a >= 0 && q.a < 4 && q.w, 'quiz: ' + q.q));
 check(/Spain, Mexico, Argentina/.test(P ? P.title : ''), 'hairdresser pack names the three regions');
-check(ANF_V6.STREET.length === 28 && new Set(ANF_V6.STREET.map(p => p.id)).size === 28, '28 unique street packs');
+check(ANF_V6.STREET.length === 31 && new Set(ANF_V6.STREET.map(p => p.id)).size === 31, '28 unique street packs');
 check(!/Colombia|Chile|Peru|Perú|chasquilla|cerquillo/.test(P ? JSON.stringify(P) : ''), 'hairdresser pack stays within Spain, Mexico, Argentina');
 (P ? P.items : []).forEach(i => i.es.split(' / ').forEach(part => check(!containsStory(part), 'pack item not a story sentence: ' + part)));
 const packAnswers = [
@@ -58,7 +58,7 @@ ANF_DICTATION.forEach(s => check(html.includes('name="listen-set" value="' + s.i
 
 const L = ANF_GRAMMAR_LESSONS['Dudas de Uso: Usage Doubts'];
 const l13 = L && L.filter(l => l.id === 'usage-doubts-13')[0];
-check(L && L.length === 13 && l13, 'usage-doubts-13 present, 13 lessons');
+check(L && L.length === 14 && l13, 'usage-doubts-13 present, 13 lessons');
 check(new Set((L || []).map(l => l.id)).size === (L || []).length, 'usage-doubt lesson ids unique');
 check(l13 && l13.examples.length >= 4 && l13.quiz.length === 5, 'lesson shape');
 check(l13 && /cerca de/.test(l13.body) && /cerca a/.test(l13.body) && /cercano a/.test(l13.body), 'lesson covers cerca de, cerca a and cercano a');
@@ -76,7 +76,7 @@ for (const want of lessonAnswers) {
   check(!!q, 'lesson quiz question present: ' + want[0]);
   if (q) key(want, q.options, q.a);
 }
-check(/Usage Doubts', lessons: 13/.test(rd('app/app.js')), 'app.js declares 13 lessons');
-check(rd('app/sw.js').includes('anf-spanish-v49'), 'cache v49');
+check(/Usage Doubts', lessons: 14/.test(rd('app/app.js')), 'app.js declares 13 lessons');
+check(rd('app/sw.js').includes('anf-spanish-v50'), 'cache v49');
 console.log(n + ' checks, ' + fail + ' fail');
 process.exit(fail ? 1 : 0);

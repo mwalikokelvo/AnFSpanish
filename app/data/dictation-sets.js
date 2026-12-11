@@ -384,8 +384,8 @@ var ANF_DICTATION = [
     ]
   },
   {
-    id: 'doctor',
-    title: 'At the doctor\'s',
+    id: 'doctor-checkup',
+    title: 'At the doctor\'s: a check-up',
     sentences: [
       {
         "r": "all",
@@ -394,8 +394,8 @@ var ANF_DICTATION = [
       },
       {
         "r": "all",
-        "es": "Me duele la garganta desde ayer.",
-        "en": "My throat has been sore since yesterday."
+        "es": "Me duele la garganta desde hace dos días.",
+        "en": "My throat has been sore for two days."
       },
       {
         "r": "all",
@@ -446,6 +446,72 @@ var ANF_DICTATION = [
         "r": "all",
         "es": "Hasta luego y que se mejore.",
         "en": "Goodbye and get well soon."
+      }
+    ]
+  },
+  {
+    "id": "supermarket",
+    "title": "At the supermarket",
+    "sentences": [
+      {
+        "r": "all",
+        "es": "¿Dónde están los yogures?",
+        "en": "Where are the yoghurts?"
+      },
+      {
+        "r": "all",
+        "es": "Necesito una docena de huevos y un litro de leche.",
+        "en": "I need a dozen eggs and a litre of milk."
+      },
+      {
+        "r": "all",
+        "es": "¿Esta oferta es solo para hoy?",
+        "en": "Is this offer only for today?"
+      },
+      {
+        "r": "es",
+        "es": "Cojo un carro y empiezo por la fruta.",
+        "en": "I take a trolley and start with the fruit."
+      },
+      {
+        "r": "la",
+        "es": "Agarro las bolsas y empiezo por la verdura.",
+        "en": "I grab the bags and start with the vegetables."
+      },
+      {
+        "r": "all",
+        "es": "Estos tomates no están muy maduros.",
+        "en": "These tomatoes are not very ripe."
+      },
+      {
+        "r": "all",
+        "es": "¿Hay mucha cola en las cajas?",
+        "en": "Is there a long queue at the checkouts?"
+      },
+      {
+        "r": "all",
+        "es": "¿Aceptan pago con móvil?",
+        "en": "Do you accept payment by phone?"
+      },
+      {
+        "r": "all",
+        "es": "Me quedo con el recibo, gracias.",
+        "en": "I will keep the receipt, thanks."
+      },
+      {
+        "r": "all",
+        "es": "¿Tiene cambio de cincuenta?",
+        "en": "Do you have change for fifty?"
+      },
+      {
+        "r": "es",
+        "es": "Me he dejado la lista de la compra en casa.",
+        "en": "I've left the shopping list at home."
+      },
+      {
+        "r": "la",
+        "es": "Se me olvidó la lista del súper en la casa.",
+        "en": "I forgot the supermarket list at home."
       }
     ]
   }
