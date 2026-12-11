@@ -44,6 +44,11 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
 - Real-life dictation sets (market, public transport, phone calls, doctor's
   visit; Spain and Latin American variants): listening-and-writing drills with
   audio. Audio stays UNVERIFIED until someone listens in a browser.
+- Kevo remembers your Spanish (Ultron/Darwin video study, Dec 11): spaced
+  review of words and sentences you struggled with (FSRS, local only) — ties
+  the video's memory claim to the FSRS work already in the horizon top 10.
+- Feed the brain (Ultron/Darwin video study, Dec 11): add your own words and
+  example sentences to the dictionary from inside the app.
 
 ## In flight
 
