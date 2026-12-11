@@ -910,6 +910,29 @@ var ANF_V6 = {
       {"q": "In Mexico, the grocery shopping is often called…", "o": ["el mandado", "el changuito", "la oferta", "el carro"], "a": 0, "w": "Hacer el mandado is to do the grocery shopping in Mexico."},
       {"q": "«¿Puedo pagar con tarjeta?» means…", "o": ["Can I pay by card?", "Where is the milk?", "Is this on offer?", "Can I have a bag?"], "a": 0, "w": "Tarjeta is a bank card."}
       ]
+    },
+    {
+      id: "beach", title: "At the beach and on holiday — Spain, Mexico, Argentina",
+      intro: "A day at the beach or a short holiday uses a small set of words that work in all three countries, with a few local names for sunscreen, the towel and the way you say you are on vacation.",
+      items: [
+        { es: "la playa", en: "the beach", note: "The same word everywhere. «Ir a la playa» is to go to the beach." },
+        { es: "el mar / el océano", en: "the sea / the ocean", note: "«El mar» is the everyday word. On the Pacific or Atlantic coast people also say «el océano»." },
+        { es: "tomar el sol / asolearse", en: "to sunbathe", note: "Spain and Mexico: tomar el sol. Argentina: asolearse is also common." },
+        { es: "la toalla", en: "the towel", note: "Understood everywhere. On the beach it is «la toalla de playa»." },
+        { es: "la crema solar / el protector solar / el bloqueador", en: "sunscreen", note: "Spain: crema solar or protector solar. Mexico: bloqueador or protector solar. Argentina: protector solar or filtro solar." },
+        { es: "el sombrero / la gorra", en: "hat / cap", note: "Sombrero is a wide hat; gorra is a baseball-style cap. Both are used in all three countries." },
+        { es: "nadar / bañarse en el mar", en: "to swim / to bathe in the sea", note: "Nadar is to swim. Bañarse is to go into the water for a dip; in some places it can also mean to shower." },
+        { es: "el castillo de arena", en: "sandcastle", note: "A children’s beach activity, said the same way in Spain, Mexico and Argentina." },
+        { es: "las vacaciones", en: "holiday / vacation", note: "Vacaciones is plural and works everywhere. «Estar de vacaciones» is to be on holiday." },
+        { es: "el hotel / el apartamento / el departamento", en: "hotel / apartment", note: "Hotel is the same. Spain and Mexico: apartamento. Argentina: departamento for an apartment." }
+      ],
+      quiz: [
+        { q: "In Mexico, sunscreen is often called…", o: ["el bloqueador", "el changuito", "la toalla", "el mar"], a: 0, w: "Bloqueador is the common Mexican word for sunscreen." },
+        { q: "«Tomar el sol» means…", o: ["to sunbathe", "to swim", "to build a sandcastle", "to book a hotel"], a: 0, w: "It means to lie in the sun." },
+        { q: "In Argentina an apartment is usually…", o: ["el departamento", "el apartamento", "la playa", "el sombrero"], a: 0, w: "Departamento is the Argentine word." },
+        { q: "«Estar de vacaciones» means…", o: ["to be on holiday", "to be at the beach", "to have a towel", "to swim"], a: 0, w: "It means you are on vacation." },
+        { q: "A sandcastle is…", o: ["el castillo de arena", "la crema solar", "la gorra", "el mar"], a: 0, w: "Castillo de arena is a sandcastle." }
+      ]
     }
   ]
 };
