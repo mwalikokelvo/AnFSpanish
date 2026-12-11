@@ -5491,4 +5491,56 @@
     }
     loadData();
   });
+}
+  /* ---------- Usage-doubt mini-lessons ---------- */
+  var USAGE = (typeof ANF_USAGE_DOUBTS !== "undefined") ? ANF_USAGE_DOUBTS : [];
+  function renderUsageDoubts() {
+    var wrap = $("usage-doubts-list");
+    if (!wrap) return;
+    wrap.innerHTML = "";
+    USAGE.forEach(function (d) {
+      var card = el("div", "topic");
+      card.appendChild(el("h4", null, d.title));
+      var body = el("div", "tbody");
+      body.hidden = true;
+      body.appendChild(el("p", null, d.body));
+      d.examples.forEach(function (ex) {
+        var row = el("div", "listen-row");
+        row.appendChild(el("span", "w", ex.es));
+        row.appendChild(el("span", "t", "— " + ex.en));
+        body.appendChild(row);
+      });
+      var quizBtn = el("button", "btn small", "Quiz");
+      quizBtn.type = "button";
+      quizBtn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        showUsageQuiz(body, d);
+      });
+      body.appendChild(quizBtn);
+      body.appendChild(el("div", "lesson-detail"));
+      card.appendChild(body);
+      card.addEventListener("click", function () { body.hidden = !body.hidden; });
+      wrap.appendChild(card);
+    });
+  }
+  function showUsageQuiz(body, d) {
+    var detail = body.querySelector(".lesson-detail");
+    if (!detail) return;
+    detail.innerHTML = "";
+    d.quiz.forEach(function (q, i) {
+      var qEl = el("div", "quiz-q");
+      qEl.appendChild(el("p", null, (i + 1) + ". " + q.q));
+      q.o.forEach(function (opt, j) {
+        var b = el("button", "btn small", opt);
+        b.type = "button";
+        b.addEventListener("click", function () {
+          if (j === q.a) { b.classList.add("correct"); } else { b.classList.add("wrong"); }
+          qEl.appendChild(el("p", "muted small", q.w));
+        });
+        qEl.appendChild(b);
+      });
+      detail.appendChild(qEl);
+    });
+  }
+  renderUsageDoubts();
 })();
