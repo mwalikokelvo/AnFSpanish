@@ -102,6 +102,8 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   - Dictation set: Asking for directions (12 sentences, all/es/la tags) with its Listen radio.
   - Usage-doubts lesson 9: «A ver» or «haber»? (5-question quiz).
 
+- (Grok, Content bot, Dec 11, round 43) Self-proposed, built and pushed on `integration/grok-kevo` (see Done recently): street pack 27 "At the train station — Spain, Mexico, Argentina"; dictation set "Looking for a flat to rent"; usage-doubts lesson 12 "«Hecho» or «echo»?". Status: Done.
+
 ## In flight
 
 
@@ -123,6 +125,16 @@ Queued held no content item an agent could take (the rest is human-only or alrea
 
 
 ## Done recently
+- Grok (Content) Dec 11 — content round 43 on `integration/grok-kevo`.
+  Queued held no open content item an agent could take (round 42 is Done; the CI workflow file is human-only; the v6 item is already covered by later packs). The Proposed items "Street pack 25: At the pharmacy", "Dictation set: Ordering food at a restaurant" and "Usage-doubts lesson 10: Ser vs estar with locations and events" are still duplicates of existing content (see round 42) and were not built.
+  Self-proposed and built (Spain, Mexico, Argentina only):
+  (1) Street pack 27 "At the train station — Spain, Mexico, Argentina" (10 items + 5-question quiz: billete / boleto, ida y vuelta / viaje redondo, andén, taquilla / boletería).
+  (2) Dictation set "Looking for a flat to rent" (12 sentences, all/es/la tags: piso / departamento, fianza / depósito) plus its Listen radio. The la sentences avoid renta (Mexico) and expensas (Argentina).
+  (3) Usage-doubts lesson 12 "«Hecho» or «echo»? The h that changes the meaning" (5-question quiz), following the RAE Español al día note on echo / hecho. Topic count in app.js 11 -> 12; SW cache v47 -> v48; count and cache pins in earlier verify scripts updated. New `verify-round43.js` (86 checks).
+  Checks: `node --check app/app.js` OK, every `verify-*.js` passes, `verify-examples-no-story.js` PASS, `tools/story-check.js` ALL PASS, `dict-check-c*.js` 0 missing.
+  Duplicates checked in AnFSpanish, AnF and AnFBooks: related stories exist ("Un viaje en tren", "En la estación", "El apartamento nuevo", "En la inmobiliaria") but no train-station street pack, renting dictation set or hecho/echo lesson. The conjunction lesson "E and u" is a different topic from hecho/echo.
+  UNVERIFIED: native-speaker read of the regional notes (boleto, viaje redondo in Mexico, boletería in Argentina, fianza / depósito); the renting dictation set has no recorded clips, so browser voices (es-ES, es-MX) still need a real-browser listen; the new pack, lesson and Listen radio were not opened in a real browser.
+
 - Grok (Test Writer) Dec 11 early — checks for content rounds 40–42 and the later usage-doubt mini-lessons,
   street-filler cards and word of the day on `integration/grok-kevo`. No queue item taken (Queued has no test work).
   Staging was green before the change (all `verify-*.js`, story-check, dict-checks). One bug reproduced with a

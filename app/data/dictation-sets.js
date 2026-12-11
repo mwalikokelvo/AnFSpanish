@@ -250,5 +250,71 @@ var ANF_DICTATION = [
     { r: "la", es: "Quiero dejar esta maleta en el mostrador.", en: "I want to leave this suitcase at the desk." },
     { r: "all", es: "¿Cuál es la puerta de embarque?", en: "Which is the boarding gate?" },
     { r: "all", es: "Perdí la conexión y necesito ayuda.", en: "I missed the connection and I need help." }
-  ] }
+  ] },
+  {
+    "id": "renting-flat",
+    "title": "Looking for a flat to rent",
+    "sentences": [
+      {
+        "r": "la",
+        "es": "Llamo por el anuncio del departamento.",
+        "en": "I'm calling about the flat in the advert."
+      },
+      {
+        "r": "es",
+        "es": "Llamo por el anuncio del piso.",
+        "en": "I'm calling about the flat in the advert."
+      },
+      {
+        "r": "all",
+        "es": "¿Sigue disponible?",
+        "en": "Is it still available?"
+      },
+      {
+        "r": "all",
+        "es": "¿Puedo visitarlo el sábado por la mañana?",
+        "en": "Can I see it on Saturday morning?"
+      },
+      {
+        "r": "la",
+        "es": "¿Cuánto es el alquiler por mes?",
+        "en": "How much is the rent per month?"
+      },
+      {
+        "r": "es",
+        "es": "¿Cuánto es el alquiler al mes?",
+        "en": "How much is the rent per month?"
+      },
+      {
+        "r": "all",
+        "es": "¿Cuántas habitaciones tiene?",
+        "en": "How many bedrooms does it have?"
+      },
+      {
+        "r": "all",
+        "es": "¿Los gastos están incluidos en el precio?",
+        "en": "Are the bills included in the price?"
+      },
+      {
+        "r": "es",
+        "es": "¿Cuánto hay que pagar de fianza?",
+        "en": "How much deposit do I have to pay?"
+      },
+      {
+        "r": "la",
+        "es": "¿Cuánto hay que dejar de depósito?",
+        "en": "How much deposit do I have to leave?"
+      },
+      {
+        "r": "all",
+        "es": "¿Aceptan mascotas?",
+        "en": "Do you allow pets?"
+      },
+      {
+        "r": "all",
+        "es": "¿Desde cuándo se puede entrar a vivir?",
+        "en": "From when can I move in?"
+      }
+    ]
+  }
 ];

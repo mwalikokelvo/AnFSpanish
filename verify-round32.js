@@ -38,19 +38,19 @@ check(p.length === 5 && new Set(p.map(x => x.es)).size === 5, 'round of 5 distin
 
 // Dudas de uso
 const D = ANF_GRAMMAR_LESSONS['Dudas de Uso: Usage Doubts'];
-check(D && D.length === 11, '8 usage-doubt lessons');
+check(D && D.length === 12, '8 usage-doubt lessons');
 (D || []).forEach(l => {
   check(l.examples.length >= 4 && l.quiz.length >= 3, l.id + ' shape');
   l.quiz.forEach(q => check(q.options.length === 4 && q.a >= 0 && q.a < 4 && q.why, l.id + ' quiz ok: ' + q.q));
   l.examples.forEach(e => check(!storyText.has(norm(e.es)), l.id + ' example not a story sentence'));
 });
-check(/Dudas de Uso: Usage Doubts', lessons: 11/.test(app), 'topic registered in app.js with lessons: 6');
+check(/Dudas de Uso: Usage Doubts', lessons: 12/.test(app), 'topic registered in app.js with lessons: 6');
 
 // Colombia pack
 const C = ANF_V6.STREET.filter(p => p.id === 'colombia')[0];
 check(C && C.items.length === 10 && C.quiz.length === 5, 'colombia pack 10 items + 5 quiz');
 (C ? C.quiz : []).forEach(q => check(q.o.length === 4 && q.a >= 0 && q.a < 4 && q.w, 'colombia quiz ok'));
-check(ANF_V6.STREET.length === 26, '24 street packs');
+check(ANF_V6.STREET.length === 27, '24 street packs');
 check(rd('app/sw.js').includes('data/dictation-sets.js') && rd('app/index.html').includes('dictation-sets.js'), 'dictation data cached and loaded');
 console.log(fail ? fail + ' FAILED of ' + n : 'ALL PASS (' + n + ' checks)');
 process.exit(fail ? 1 : 0);

@@ -957,6 +957,120 @@ var ANF_V6 = {
         { q: "In Argentina, a PO box is usually…", o: ["una casilla de correo", "un apartado de correos", "un buzón", "un sello"], a: 0, w: "Argentina uses casilla de correo; Spain uses apartado de correos." },
         { q: "«¿Cuánto tarda en llegar?» asks…", o: ["how long it takes to arrive", "how much it costs", "where the postbox is", "whether it is registered"], a: 0, w: "Tardar means to take time." }
       ]
+    },
+    {
+      "id": "train-station",
+      "title": "At the train station — Spain, Mexico, Argentina",
+      "intro": "Long-distance and commuter trains share a small set of station phrases. The ticket is the word that changes most: Spain says el billete, while Mexico and Argentina usually say el boleto.",
+      "items": [
+        {
+          "es": "¿Dónde está la estación de tren?",
+          "en": "Where is the train station?",
+          "note": "Clear in Spain, Mexico and Argentina. In a big city people often add the station name, as in «la estación de Atocha»."
+        },
+        {
+          "es": "Un billete a Córdoba, por favor. / Un boleto a Córdoba, por favor.",
+          "en": "A ticket to Córdoba, please.",
+          "note": "Spain: el billete. Mexico and Argentina: el boleto, the travel ticket in the DLE entry boleto."
+        },
+        {
+          "es": "¿De ida o de ida y vuelta?",
+          "en": "One way or return?",
+          "note": "«Ida y vuelta» is understood in all three countries. In Mexico a return ticket is also «un boleto de viaje redondo»."
+        },
+        {
+          "es": "¿A qué hora sale el próximo tren?",
+          "en": "What time does the next train leave?",
+          "note": "A natural question at the ticket window anywhere. The answer often names the platform too."
+        },
+        {
+          "es": "¿De qué andén sale?",
+          "en": "Which platform does it leave from?",
+          "note": "«El andén» is the platform beside the track in Spain, Mexico and Argentina. The track itself is «la vía»."
+        },
+        {
+          "es": "¿Es este el tren a Rosario?",
+          "en": "Is this the train to Rosario?",
+          "note": "Useful when two trains leave close together. The staff may point you to another platform."
+        },
+        {
+          "es": "¿El tren para en todas las estaciones?",
+          "en": "Does the train stop at every station?",
+          "note": "Helps you tell a slow regional train from a fast one. «Parar» is to stop."
+        },
+        {
+          "es": "¿Dónde está la taquilla? / ¿Dónde está la boletería?",
+          "en": "Where is the ticket office?",
+          "note": "Spain and Mexico: la taquilla. Argentina: la boletería, which the DLE lists alongside taquilla for a ticket office."
+        },
+        {
+          "es": "El tren lleva veinte minutos de retraso.",
+          "en": "The train is twenty minutes late.",
+          "note": "«Llevar retraso» is the usual way to say a train is running late."
+        },
+        {
+          "es": "Disculpe, ¿este asiento está libre?",
+          "en": "Excuse me, is this seat free?",
+          "note": "Polite with usted, fine on board in all three countries. Many trains sell numbered seats, shown on the ticket."
+        }
+      ],
+      "quiz": [
+        {
+          "q": "In Mexico and Argentina, a train ticket is usually…",
+          "o": [
+            "el boleto",
+            "el andén",
+            "la vía",
+            "el retraso"
+          ],
+          "a": 0,
+          "w": "Mexico and Argentina say el boleto; Spain says el billete."
+        },
+        {
+          "q": "In Spain, a train ticket is…",
+          "o": [
+            "el billete",
+            "el boleto de viaje redondo",
+            "la boletería",
+            "el pasaje only"
+          ],
+          "a": 0,
+          "w": "Spain uses el billete for a travel ticket."
+        },
+        {
+          "q": "«¿De qué andén sale?» asks…",
+          "o": [
+            "which platform it leaves from",
+            "how much the ticket costs",
+            "whether the train is late",
+            "where the ticket office is"
+          ],
+          "a": 0,
+          "w": "El andén is the platform."
+        },
+        {
+          "q": "In Argentina, the ticket office is often called…",
+          "o": [
+            "la boletería",
+            "el andén",
+            "la vía",
+            "el pasaje"
+          ],
+          "a": 0,
+          "w": "Argentina commonly says la boletería; Spain and Mexico say la taquilla."
+        },
+        {
+          "q": "In Mexico, a return ticket can be called…",
+          "o": [
+            "un boleto de viaje redondo",
+            "un andén",
+            "una taquilla",
+            "un retraso"
+          ],
+          "a": 0,
+          "w": "Viaje redondo is the Mexican way to say a round trip."
+        }
+      ]
     }
   ]
 };
