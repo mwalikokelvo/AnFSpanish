@@ -1019,7 +1019,10 @@
       return { tense: tense, person: hits.length === 1 ? hits[0] : null };
     }
     if (f === stem + E.gerund) return { tense: 'gerund', person: null };
-    var part = [E.participle, E.participle + 'a', E.participle + 'os', E.participle + 'as'];
+    /* Agreement replaces the participle's final vowel: hablado → hablada,
+       hablados, habladas (never "adoa"). Masculine singular is unchanged. */
+    var pstem = E.participle.slice(0, -1);
+    var part = [E.participle, pstem + 'a', pstem + 'os', pstem + 'as'];
     for (var p = 0; p < part.length; p++) { if (f === stem + part[p]) return { tense: 'participle', person: null }; }
     /* Future / conditional are built on the full infinitive, not the stem. */
     if (f.slice(0, inf.length) === inf) {
@@ -1064,8 +1067,10 @@
         }
       });
       if (found) return;
-      // Gerund / participle (incl. feminine/plural participle).
-      [E.gerund, E.participle, E.participle + 'a', E.participle + 'os', E.participle + 'as'].forEach(function (suf) {
+      // Gerund / participle (incl. feminine/plural participle: agreement
+      // replaces the final vowel, hablado → hablada, never "adoa").
+      var pstem = E.participle.slice(0, -1);
+      [E.gerund, E.participle, pstem + 'a', pstem + 'os', pstem + 'as'].forEach(function (suf) {
         if (found) return;
         if (nq.length > suf.length + 1 && nq.slice(-suf.length) === suf) {
           found = tryLemma(nq.slice(0, -suf.length) + t);
@@ -3525,6 +3530,7 @@
     var ann = (story && story.verbs) ? story.verbs[norm(w)] : null;
     if (ann) {
       info.verb = { inf: ann.inf, tense: ann.tense, person: ann.person || null, note: ann.note || '' };
+      info.annotated = true;
       var ae = lookupSpanish(ann.inf);
       if (ae) { info.en = ae.en; info.pos = 'verb'; }
       return info;
@@ -3540,15 +3546,22 @@
     return info;
   }
   function sentenceBreakdown(s, story) {
-    var words = [], mainVerb = null;
+    /* The main verb is the first verb from a story verb note when the
+       sentence has one, otherwise the first verb found — a name that only
+       looks like a verb (Lucía → lucir) must not beat the story's own
+       verb (fueron, annotated). */
+    var words = [], mainVerb = null, noteVerb = null;
     (s.es || '').split(/\s+/).forEach(function (tok) {
       var m = tok.match(/^([^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]*)([A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)([^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]*)$/);
       if (!m) return;
       var info = sentenceWordInfo(m[2], story);
       words.push(info);
-      if (!mainVerb && info.verb) mainVerb = info;
+      if (info.verb) {
+        if (!mainVerb) mainVerb = info;
+        if (info.annotated && !noteVerb) noteVerb = info;
+      }
     });
-    return { words: words, mainVerb: mainVerb };
+    return { words: words, mainVerb: noteVerb || mainVerb };
   }
   /* Toggle the breakdown panel under one key sentence in the story reader.
      The panel shows the main verb first (infinitive, tense, person, note),
