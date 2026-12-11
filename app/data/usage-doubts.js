@@ -44,6 +44,21 @@ var ANF_USAGE_DOUBTS = [
       { q: '“He ___ estar en casa” (I think he is at home) — which?', o: ['debe', 'debe de', 'both equally clear', 'neither'], a: 1, w: 'Debe de signals probability.' },
       { q: '“___ terminar el trabajo hoy” (obligation) — which?', o: ['Debo', 'Debo de', 'both', 'neither'], a: 0, w: 'Obligation uses deber without de.' }
     ]
+  },
+  {
+    id: 'sino-si-no',
+    title: '«Sino» or «si no»?',
+    body: 'Sino (one word) means “but rather” or “except” after a negative: No quiero café, sino té (I do not want coffee, but rather tea). Si no (two words) means “if not”: Si no llueve, salimos (If it does not rain, we go out). The single word sino never starts a sentence that means “if not”; that is always si no. A quick check: if you can replace the phrase with “but rather”, write sino; if you can replace it with “if not”, write si no.',
+    examples: [
+      { es: 'No es grande, sino pequeño.', en: 'It is not big, but rather small.' },
+      { es: 'Si no vienes, te llamo.', en: 'If you do not come, I will call you.' },
+      { es: 'No lo hizo él, sino ella.', en: 'He did not do it, but rather she did.' }
+    ],
+    quiz: [
+      { q: 'Which fits: “No quiero agua, ___ zumo”?', o: ['sino', 'si no', 'both', 'neither'], a: 0, w: 'Sino means “but rather” after a negative.' },
+      { q: 'Which fits: “___ estudias, no apruebas”?', o: ['Sino', 'Si no', 'both', 'neither'], a: 1, w: 'Si no means “if not”.' },
+      { q: '“No es rojo, ___ azul” — which?', o: ['sino', 'si no', 'both', 'neither'], a: 0, w: 'But rather = sino.' }
+    ]
   }
 
 ];

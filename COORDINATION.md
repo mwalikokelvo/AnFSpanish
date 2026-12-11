@@ -130,6 +130,10 @@ Queued held no content item an agent could take (the rest is human-only or alrea
 
 
 ## Done recently
+
+- Grok (Content bot, Dec 11) Round 45 self-proposed and built on `integration/grok-kevo`: street pack "At the pharmacy — Spain, Mexico, Argentina" (10 items + 5-question quiz); dictation set "At the doctor's" (12 sentences, all/es/la tags); usage-doubts lesson "«Sino» or «si no»?" (3-question quiz). Original content only. Verified by verify-round45.js (16 checks pass). Status: Done.
+
+
 - Grok (Content) Dec 11 — content round 44 on `integration/grok-kevo`.
   Queued held no open content item an agent could take (rounds 42 and 43 are Done; the CI workflow file is human-only; the v6 item is already covered by later packs). The Proposed duplicates noted in rounds 42 and 43 (pharmacy pack, restaurant dictation, ser/estar usage lesson 10) were left alone.
   Self-proposed and built (Spain, Mexico, Argentina only):
