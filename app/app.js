@@ -3416,7 +3416,7 @@
     if (!ann && !entry) {
       body.appendChild(el('p', null, 'Not in the offline dictionary — try the online translation from Explore.'));
     }
-    if (!ann && entry && /^(ar|er|ir)$/.test(norm(entry.es).slice(-2)) && entry.es.length > 2) {
+    if (!ann && entry && !found.formOf && entry.pos && entry.pos.split(', ').indexOf('verb') !== -1 && /^(ar|er|ir)$/.test(norm(entry.es).slice(-2)) && entry.es.length > 2) {
       body.appendChild(el('p', 'muted small', 'This is the dictionary form (infinitive) of the verb.'));
     }
     if (!ann && found && found.also && found.also.length) {
@@ -3430,8 +3430,8 @@
         body.appendChild(p);
       });
     }
-    if (entry) recordLookup(w);
-    var exs = entry ? examplesFor(entry.es) : [];
+    if (ann || entry) recordLookup(ann ? ann.inf : w);
+    var exs = ann ? examplesFor(ann.inf) : (entry ? examplesFor(entry.es) : []);
     if (exs.length) {
       exs.forEach(function (ex) {
         body.appendChild(el('p', null, ex.es));
@@ -3463,8 +3463,11 @@
     body.appendChild(saveHook);
     /* save to review — saves the dictionary lemma, not the tapped form,
        so a conjugated story word reviews as its infinitive. */
-    var saveLemma = entry ? entry.es : w;
-    var saveEn = entry ? entry.en : '';
+    /* When the story annotation exists it is authoritative (fueron is ser
+       here, even if the lemmatizer would pick ir) — save that infinitive. */
+    var annEntry = ann ? lookupSpanish(ann.inf) : null;
+    var saveLemma = ann ? ann.inf : (entry ? entry.es : w);
+    var saveEn = ann ? (annEntry ? annEntry.en : '') : (entry ? entry.en : '');
     var save = el('button', 'btn primary', 'Save to Review');
     save.type = 'button';
     if (fsrsGet()[norm(saveLemma)]) {
