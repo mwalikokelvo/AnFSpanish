@@ -1,0 +1,130 @@
+/* AnF Spanish — usage-doubt mini-lessons. All original content written for this app.
+   Covers common doubts with short explanations and quizzes. No source text copied. */
+var ANF_USAGE_DOUBTS = [
+  {
+    id: 'por-para',
+    title: 'Por or para?',
+    body: 'Por and para both translate to “for” or “by” in English, but they point in different directions. Use por when you talk about the cause, the route, the exchange or the agent in a passive: Gracias por la ayuda (Thanks for the help), Pasé por el parque (I went through the park), Lo compré por diez euros (I bought it for ten euros), Fue escrito por Cervantes. Use para when you talk about the goal, the recipient, the deadline or the destination: Estudio para aprender (I study in order to learn), Este regalo es para ti (This gift is for you), Lo necesito para el viernes (I need it by Friday), Salgo para Madrid (I am leaving for Madrid). A quick test: if you can replace the word with “because of” or “through”, it is usually por; if you can replace it with “in order to” or “meant for”, it is usually para.',
+    examples: [
+      { es: 'Gracias por tu paciencia.', en: 'Thanks for your patience.' },
+      { es: 'Este libro es para mi hermana.', en: 'This book is for my sister.' },
+      { es: 'Caminé por la playa.', en: 'I walked along the beach.' },
+      { es: 'Salimos para el aeropuerto a las seis.', en: 'We left for the airport at six.' }
+    ],
+    quiz: [
+      { q: 'Which fits: “Estudio ___ el examen”?', o: ['por', 'para', 'both', 'neither'], a: 1, w: 'Para indicates the purpose: I study in order to (pass) the exam.' },
+      { q: 'Which fits: “Lo hice ___ ti”?', o: ['por', 'para', 'both', 'neither'], a: 0, w: 'Por here means “because of you” or “for your sake”.' },
+      { q: '“El tren pasa ___ Barcelona” — which preposition?', o: ['por', 'para', 'both', 'neither'], a: 0, w: 'Por shows the route: the train goes through Barcelona.' }
+    ]
+  },
+  {
+    id: 'leismo',
+    title: 'Leísmo, loísmo and laísmo',
+    body: 'In standard Spanish the direct object is lo / la / los / las and the indirect object is le / les. Leísmo is the habit of using le for a masculine person direct object: Le vi ayer instead of Lo vi ayer. The Real Academia accepts leísmo for a singular masculine person, but rejects it for things and for feminine or plural. Loísmo and laísmo (using lo / la for the indirect object) are considered incorrect everywhere. So: Vi a Juan → Lo vi. Di el libro a Juan → Le di el libro. Never *La di el libro a María; it is Le di el libro a María. In much of Spain you will hear le for people; in Latin America lo is preferred for the direct object.',
+    examples: [
+      { es: 'Lo vi en el mercado. (standard)', en: 'I saw him at the market.' },
+      { es: 'Le di las llaves. (indirect)', en: 'I gave him the keys.' },
+      { es: 'Le vi ayer. (accepted leísmo, Spain)', en: 'I saw him yesterday.' }
+    ],
+    quiz: [
+      { q: 'Standard form for “I saw her”?', o: ['Le vi', 'La vi', 'Lo vi', 'Les vi'], a: 1, w: 'Direct object feminine singular is la.' },
+      { q: 'Is “La dije la verdad” correct?', o: ['yes', 'no, it is leísmo', 'no, it is laísmo', 'only in Spain'], a: 2, w: 'Laísmo uses la for the indirect object; the correct form is Le dije la verdad.' }
+    ]
+  },
+  {
+    id: 'deber-de',
+    title: 'Deber or deber de?',
+    body: 'Deber + infinitive expresses obligation: Debo estudiar (I must study). Deber de + infinitive expresses probability or supposition: Debe de estar cansado (He must be tired — I suppose). In practice many speakers drop the de even for probability, and the Academia accepts both, but the distinction is still taught and still useful. If you mean “have to”, never add de. If you mean “probably”, the de is the clearer choice.',
+    examples: [
+      { es: 'Debo llamar a mi madre.', en: 'I have to call my mother.' },
+      { es: 'Debe de ser tarde.', en: 'It must be late (I think).' },
+      { es: 'No debes gritar.', en: 'You must not shout.' }
+    ],
+    quiz: [
+      { q: '“He ___ estar en casa” (I think he is at home) — which?', o: ['debe', 'debe de', 'both equally clear', 'neither'], a: 1, w: 'Debe de signals probability.' },
+      { q: '“___ terminar el trabajo hoy” (obligation) — which?', o: ['Debo', 'Debo de', 'both', 'neither'], a: 0, w: 'Obligation uses deber without de.' }
+    ]
+  },
+  {
+    id: 'sino-si-no',
+    title: '«Sino» or «si no»?',
+    body: 'Sino (one word) means “but rather” or “except” after a negative: No quiero café, sino té (I do not want coffee, but rather tea). Si no (two words) means “if not”: Si no llueve, salimos (If it does not rain, we go out). The single word sino never starts a sentence that means “if not”; that is always si no. A quick check: if you can replace the phrase with “but rather”, write sino; if you can replace it with “if not”, write si no.',
+    examples: [
+      { es: 'No es grande, sino pequeño.', en: 'It is not big, but rather small.' },
+      { es: 'Si no vienes, te llamo.', en: 'If you do not come, I will call you.' },
+      { es: 'No lo hizo él, sino ella.', en: 'He did not do it, but rather she did.' }
+    ],
+    quiz: [
+      { q: 'Which fits: “No quiero agua, ___ zumo”?', o: ['sino', 'si no', 'both', 'neither'], a: 0, w: 'Sino means “but rather” after a negative.' },
+      { q: 'Which fits: “___ estudias, no apruebas”?', o: ['Sino', 'Si no', 'both', 'neither'], a: 1, w: 'Si no means “if not”.' },
+      { q: '“No es rojo, ___ azul” — which?', o: ['sino', 'si no', 'both', 'neither'], a: 0, w: 'But rather = sino.' }
+    ]
+  }
+
+
+  ,{
+    id: "a-bordo",
+    title: "«A bordo» not «abordo»",
+    body: "A bordo (two words) means “on board” a ship, plane or train: subimos a bordo (we go on board). Abordo is a form of the verb abordar (to board, to approach): abordo el tema (I approach the subject) or el barco aborda (the ship boards). Never write abordo when you mean “on board”; that is always a bordo. FundéuRAE has recommended the two-word form for the location sense.",
+    examples: [
+      { es: "Los pasajeros subieron a bordo.", en: "The passengers went on board." },
+      { es: "Abordo el problema mañana.", en: "I will approach the problem tomorrow." }
+    ],
+    quiz: [
+      { q: "On board a plane is…", o: ["a bordo", "abordo", "a bordo de", "abordar"], a: 0, w: "A bordo is two words for the location." },
+      { q: "«Abordo el tema» means…", o: ["I approach the subject", "I go on board the subject", "the subject is on board", "I board the topic"], a: 0, w: "Abordo is the yo form of abordar." },
+      { q: "Which is correct for “we are on board”?", o: ["Estamos a bordo", "Estamos abordo", "Estamos a bordo de", "Estamos abordamos"], a: 0, w: "Always a bordo for the place." }
+    ]
+  }
+  ,{
+    id: 'asimismo',
+    title: "«Asimismo», «así mismo» and «a sí mismo»",
+    body: "Three spellings sound almost the same, but they do different jobs. «Asimismo» in one word is an adverb meaning also or likewise: «Se subió el precio del billete; asimismo, cambiaron los horarios». The Diccionario panhispánico de dudas also accepts «así mismo» in two words with that meaning, although the one-word form is preferred. «Así mismo» in two words can also mean in this very way, with «mismo» stressing «así»: «Hazlo así mismo, como te enseñé». «A sí mismo» (three words) is the reflexive: to oneself, with «a» and «sí» marking the same person as the subject: «Se habla a sí mismo en el coche». A quick test: if you can replace it with «también», write «asimismo»; if you can replace it with «a él mismo» or «a ella misma», write «a sí mismo». The same advice holds in Spain, Mexico and Argentina. This lesson is explained in our own words from the dictionary's guidance.",
+    examples: [
+      { es: "El museo abre los lunes; asimismo, ofrece visitas guiadas.", en: "The museum opens on Mondays; it also offers guided tours." },
+      { es: "Hazlo así mismo, tal como te lo mostré.", en: "Do it just like this, the way I showed you." },
+      { es: "Mi abuela se cuida a sí misma desde hace años.", en: "My grandmother has looked after herself for years." },
+      { es: "Compró pan y asimismo un poco de queso.", en: "He bought bread and also a little cheese." }
+    ],
+    quiz: [
+      { q: "Which word means «also» and is preferred in one word?", o: ["asimismo", "a sí mismo", "así mismo siempre", "a simismo"], a: 0, w: "Asimismo is the preferred one-word adverb for also." },
+      { q: "«Se habla ___ en el espejo.» Which fits?", o: ["a sí mismo", "asimismo", "a simismo", "así mismos"], a: 0, w: "A sí mismo is reflexive: the same person speaks and is spoken to." },
+      { q: "«Hazlo ___ y saldrá bien», meaning in this very way.", o: ["así mismo", "a sí mismo", "asimismos", "a si mismo"], a: 0, w: "Así mismo (two words) can stress «así» in the sense in this very way." }
+    ]
+  }
+
+
+  ,{
+    id: "porque",
+    title: "«Por qué», «porque», «porqué» and «por que»",
+    body: "These four forms look almost the same but do different jobs. «Por qué» (two words, with accent) is the question form: why. Use it in direct and indirect questions: ¿Por qué llegaste tarde? No sé por qué llegaste tarde. «Porque» (one word, no accent) is the answer: because. Llegué tarde porque perdí el autobús. «Porqué» (one word, with accent) is a noun meaning the reason: el porqué de tu retraso. It is less common in speech. «Por que» (two words, no accent) is rarer; it appears when «por» belongs to a verb that takes por and «que» starts a relative clause: el motivo por que (or por el que) te llamé. A quick test: if you can replace the words with «why», write «por qué»; if you can replace them with «because», write «porque». The same advice holds in Spain, Mexico and Argentina. This lesson is written in our own words from the standard guidance.",
+    examples: [
+      { es: "¿Por qué no viniste ayer?", en: "Why did you not come yesterday?" },
+      { es: "No vine porque estaba enfermo.", en: "I did not come because I was ill." },
+      { es: "Nadie entiende el porqué de su decisión.", en: "Nobody understands the reason for his decision." },
+      { es: "Esa es la razón por que (por la que) llamé.", en: "That is the reason why I called." }
+    ],
+    quiz: [
+      { q: "Which form asks «why»?", o: ["por qué", "porque", "porqué", "por que"], a: 0, w: "Por qué is the interrogative why." },
+      { q: "Which form means «because»?", o: ["porque", "por qué", "porqué", "por que"], a: 0, w: "Porque answers with because." },
+      { q: "«El ___ de su enojo» meaning the reason for his anger.", o: ["porqué", "por qué", "porque", "por que"], a: 0, w: "Porqué is the noun the reason." }
+    ]
+  }
+  ,{
+    id: 'sobre-todo',
+    title: "«Sobre todo» or «sobretodo»?",
+    body: "Written as two words, «sobre todo» means above all or especially: «Me gusta el campo, sobre todo en otoño». It is a fixed phrase and it is what you want almost every time. Written as one word, «sobretodo» is a noun for a loose coat worn over other clothes, a sort of overcoat: «Se puso el sobretodo y salió». It is a rare word today, so a one-word «sobretodo» in the sense of especially is a spelling mistake. A quick test: if you can swap it for «especialmente» or «principalmente», write two words; if you mean a coat, one word. The same holds in Spain, Mexico and Argentina. The related «sobre todo, no te olvides» (above all, do not forget) also stays in two words.",
+    examples: [
+      { es: "Me encanta viajar, sobre todo en tren.", en: "I love travelling, especially by train." },
+      { es: "Estudia mucho, sobre todo antes de los exámenes.", en: "She studies a lot, above all before exams." },
+      { es: "Hacía frío y mi abuelo sacó el viejo sobretodo.", en: "It was cold and my grandfather took out his old overcoat." },
+      { es: "Sobre todo, lleguen a tiempo.", en: "Above all, arrive on time." }
+    ],
+    quiz: [
+      { q: "Which spelling means «especially»?", o: ["sobre todo", "sobretodo", "sobre-todo", "sobretodos"], a: 0, w: "Two words: sobre todo means above all or especially." },
+      { q: "«Se puso el ___ porque llovía.» Meaning a coat:", o: ["sobretodo", "sobre todo", "sobre-tó", "sobretodo,"], a: 0, w: "One word, sobretodo, is an overcoat." },
+      { q: "Quick test: can you swap it for «especialmente»?", o: ["Then write sobre todo", "Then write sobretodo", "Then write sobre-todo", "Then it has no accent"], a: 0, w: "If especialmente fits, it is the two-word phrase." }
+    ]
+  }
+
+];

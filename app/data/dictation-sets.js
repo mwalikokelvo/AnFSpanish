@@ -1,0 +1,710 @@
+/* AnF Spanish — real-life dictation sets for Listen & Write. All original,
+   written for this app. r: 'all' = same everywhere; 'es' = Spain wording;
+   'la' = Latin American wording (vocabulary after the RAE/ASALE usage
+   notes: billete/boleto, patatas/papas, ponme/regálame). No recorded clips:
+   the browser voice reads these. */
+var ANF_DICTATION = [
+  { id: 'market', title: 'At the market', sentences: [
+    { r: 'all', es: '¿A cuánto está el kilo de tomates?', en: 'How much is a kilo of tomatoes?' },
+    { r: 'es', es: 'Póngame medio kilo de patatas, por favor.', en: 'Give me half a kilo of potatoes, please.' },
+    { r: 'la', es: 'Deme medio kilo de papas, por favor.', en: 'Give me half a kilo of potatoes, please.' },
+    { r: 'all', es: 'Este aguacate todavía está muy duro.', en: 'This avocado is still very hard.' },
+    { r: 'all', es: '¿Me lo puede pesar otra vez?', en: 'Can you weigh it again for me?' },
+    { r: 'all', es: '¿Tiene algo más barato?', en: 'Do you have anything cheaper?' },
+    { r: 'es', es: '¿Me pones una bolsa, por favor?', en: 'Could you give me a bag, please?' },
+    { r: 'la', es: '¿Me regala una bolsa, por favor?', en: 'Could you give me a bag, please?' },
+    { r: 'all', es: '¿Aceptan tarjeta o solo efectivo?', en: 'Do you take cards or only cash?' },
+    { r: 'all', es: 'Quédese con el cambio.', en: 'Keep the change.' },
+    { r: 'all', es: 'Hoy las cerezas están de oferta.', en: 'The cherries are on offer today.' },
+    { r: 'all', es: 'Cierran a las dos y media, así que voy rápido.', en: 'They close at half past two, so I am going quickly.' }
+  ] },
+  { id: 'transport', title: 'Public transport', sentences: [
+    { r: 'all', es: '¿Qué línea va al aeropuerto?', en: 'Which line goes to the airport?' },
+    { r: 'es', es: 'Necesito un billete de ida y vuelta para Sevilla.', en: 'I need a return ticket to Seville.' },
+    { r: 'la', es: 'Necesito un boleto de ida y vuelta para Lima.', en: 'I need a return ticket to Lima.' },
+    { r: 'es', es: 'Perdone, ¿esta parada es la del museo?', en: 'Excuse me, is this the stop for the museum?' },
+    { r: 'la', es: 'Disculpe, ¿esta parada es la del museo?', en: 'Excuse me, is this the stop for the museum?' },
+    { r: 'all', es: 'El metro lleva diez minutos de retraso.', en: 'The metro is ten minutes late.' },
+    { r: 'all', es: 'Tienes que hacer transbordo en la próxima estación.', en: 'You have to change trains at the next station.' },
+    { r: 'all', es: 'El tren sale por la vía tres.', en: 'The train leaves from platform three.' },
+    { r: 'all', es: '¿Dónde puedo comprar una tarjeta recargable?', en: 'Where can I buy a rechargeable card?' },
+    { r: 'all', es: 'Voy a bajar en la próxima, ¿me deja pasar?', en: 'I am getting off at the next one, may I get past?' },
+    { r: 'es', es: '¿Cuánto cuesta un taxi hasta el centro?', en: 'How much is a taxi to the centre?' },
+    { r: 'la', es: '¿Cuánto cobran por un taxi hasta el centro?', en: 'How much do they charge for a taxi to the centre?' }
+  ] },
+  { id: 'phone', title: 'Phone calls', sentences: [
+    { r: 'es', es: 'Dígame, ¿en qué puedo ayudarle?', en: 'Hello, how can I help you?' },
+    { r: 'la', es: 'Bueno, ¿quién habla, por favor?', en: 'Hello, who is speaking, please?' },
+    { r: 'all', es: 'Buenos días, ¿puedo hablar con la señora Ruiz?', en: 'Good morning, may I speak to Mrs Ruiz?' },
+    { r: 'all', es: 'Un momento, no cuelgue, por favor.', en: 'One moment, please do not hang up.' },
+    { r: 'all', es: 'Se corta, ¿me oye bien?', en: 'You are breaking up, can you hear me?' },
+    { r: 'all', es: '¿Puede repetir el número más despacio?', en: 'Can you repeat the number more slowly?' },
+    { r: 'all', es: 'Le devuelvo la llamada en diez minutos.', en: 'I will call you back in ten minutes.' },
+    { r: 'es', es: 'Se ha equivocado de número.', en: 'You have the wrong number.' },
+    { r: 'la', es: 'Se equivocó de número.', en: 'You have the wrong number.' },
+    { r: 'all', es: 'Quería pedir una cita para el jueves.', en: 'I would like to make an appointment for Thursday.' },
+    { r: 'all', es: 'Te llamo luego, me queda poca batería.', en: 'I will call you later, my battery is low.' },
+    { r: 'all', es: 'Le dejo mi número por si acaso.', en: 'I will leave you my number, just in case.' }
+  ] },
+  { id: 'doctor', title: 'At the doctor\'s', sentences: [
+    { r: 'all', es: 'Me duele la garganta desde ayer.', en: 'My throat has hurt since yesterday.' },
+    { r: 'all', es: 'Tengo fiebre y mucha tos.', en: 'I have a fever and a bad cough.' },
+    { r: 'all', es: '¿Desde cuándo tiene estos síntomas?', en: 'Since when have you had these symptoms?' },
+    { r: 'all', es: 'Soy alérgico a la penicilina.', en: 'I am allergic to penicillin.' },
+    { r: 'all', es: 'Respire hondo y suelte el aire despacio.', en: 'Breathe in deeply and let the air out slowly.' },
+    { r: 'all', es: 'Le voy a tomar la tensión.', en: 'I am going to take your blood pressure.' },
+    { r: 'all', es: 'Tome una pastilla cada ocho horas.', en: 'Take one pill every eight hours.' },
+    { r: 'all', es: 'Necesito una receta para este medicamento.', en: 'I need a prescription for this medicine.' },
+    { r: 'es', es: '¿Tiene cita previa?', en: 'Do you have an appointment?' },
+    { r: 'la', es: '¿Tiene la cita agendada?', en: 'Do you have an appointment booked?' },
+    { r: 'all', es: 'Me torcí el tobillo jugando al fútbol.', en: 'I twisted my ankle playing football.' },
+    { r: 'all', es: 'Le recomiendo reposo y beber mucha agua.', en: 'I recommend rest and drinking plenty of water.' }
+  ] },
+  { id: 'restaurant', title: 'At the restaurant', sentences: [
+    { r: 'all', es: 'Una mesa para dos, por favor.', en: 'A table for two, please.' },
+    { r: 'all', es: '¿Me trae la carta, por favor?', en: 'Could you bring me the menu, please?' },
+    { r: 'es', es: '¿Qué va a tomar de beber?', en: 'What would you like to drink?' },
+    { r: 'la', es: '¿Qué le sirvo de tomar?', en: 'What can I serve you to drink?' },
+    { r: 'all', es: 'Yo quiero la carne con papas.', en: 'I would like the meat with potatoes.' },
+    { r: 'all', es: 'Para mí, una ensalada y agua sin gas.', en: 'For me, a salad and still water.' },
+    { r: 'all', es: '¿Tiene algo sin gluten?', en: 'Do you have anything gluten free?' },
+    { r: 'all', es: 'La comida estaba muy rica.', en: 'The food was very good.' },
+    { r: 'all', es: '¿Nos trae la cuenta cuando pueda?', en: 'Could you bring us the bill when you can?' },
+    { r: 'all', es: '¿Se puede pagar con tarjeta?', en: 'Can I pay by card?' },
+    { r: 'all', es: 'Pedimos la cuenta y dejamos propina.', en: 'We ask for the bill and leave a tip.' },
+    { r: 'all', es: 'Gracias, estuvo todo muy bien.', en: 'Thank you, everything was very good.' }
+  ] },
+  { id: 'clothes', title: 'Buying clothes', sentences: [
+    { r: 'all', es: 'Estoy buscando una camiseta negra.', en: 'I am looking for a black T-shirt.' },
+    { r: 'all', es: '¿Me la puedo probar?', en: 'Can I try it on?' },
+    { r: 'all', es: '¿Dónde están los probadores?', en: 'Where are the fitting rooms?' },
+    { r: 'es', es: 'Busco una chaqueta de lana para el invierno.', en: 'I am looking for a wool jacket for the winter.' },
+    { r: 'la', es: 'Busco un saco de lana para el invierno.', en: 'I am looking for a wool jacket for the winter.' },
+    { r: 'all', es: 'Me queda un poco grande.', en: 'It is a little big on me.' },
+    { r: 'all', es: '¿Lo tiene en una talla más pequeña?', en: 'Do you have it in a smaller size?' },
+    { r: 'es', es: 'Hoy están de rebajas los pantalones.', en: 'The trousers are on sale today.' },
+    { r: 'la', es: 'Hoy están de oferta los pantalones.', en: 'The trousers are on offer today.' },
+    { r: 'all', es: 'Me gusta el color, pero es muy caro.', en: 'I like the colour, but it is very expensive.' },
+    { r: 'all', es: 'Me lo llevo, gracias.', en: 'I will take it, thank you.' },
+    { r: 'all', es: '¿Puedo cambiarlo si no me sirve?', en: 'Can I exchange it if it does not fit?' }
+  ] },
+  { id: 'minpairs', title: 'Minimal pairs (r/rr, n/ñ, stress)', sentences: [
+    { r: 'all', es: 'Quiero salir, pero el perro está enfermo.', en: 'I want to go out, but the dog is ill.' },
+    { r: 'all', es: 'Corro cada mañana por el parque.', en: 'I run every morning in the park.' },
+    { r: 'all', es: 'El caballo tira de un carro viejo.', en: 'The horse pulls an old cart.' },
+    { r: 'all', es: 'El pan está muy caro hoy.', en: 'The bread is very expensive today.' },
+    { r: 'all', es: 'Mi abuelo tiene canas y pesca con una caña.', en: 'My grandfather has grey hair and fishes with a rod.' },
+    { r: 'all', es: 'Tengo una uña rota.', en: 'I have a broken nail.' },
+    { r: 'all', es: 'Voy a comprar una pala para el jardín.', en: 'I am going to buy a spade for the garden.' },
+    { r: 'all', es: 'Mi papá habló con el médico.', en: 'My dad spoke with the doctor.' },
+    { r: 'all', es: 'Hoy hablo yo; ayer habló ella.', en: 'Today I speak; yesterday she spoke.' },
+    { r: 'all', es: 'Te preparo un té con limón.', en: 'I will make you a lemon tea.' },
+    { r: 'all', es: 'Ella canta bien, y anoche cantó en el teatro.', en: 'She sings well, and last night she sang in the theatre.' },
+    { r: 'es', es: 'Mi tío vive en una casa del pueblo y le gusta la caza.', en: 'My uncle lives in a house in the village and likes hunting.' },
+    { r: 'la', es: 'Mi tío vive en una casa del pueblo y tiene un perro.', en: 'My uncle lives in a house in the village and has a dog.' }
+  ] }
+  ,{ id: 'bank', title: 'Bank, cash and paying', sentences: [
+    { r: 'all', es: 'Quisiera abrir una cuenta, por favor.', en: 'I would like to open an account, please.' },
+    { r: 'all', es: '¿Dónde hay un cajero automático por aquí?', en: 'Where is there a cash machine around here?' },
+    { r: 'es', es: 'Voy a sacar dinero antes de comer.', en: 'I am going to take out some money before lunch.' },
+    { r: 'la', es: 'Voy a sacar plata antes de comer.', en: 'I am going to take out some money before lunch.' },
+    { r: 'all', es: 'El cajero me ha tragado la tarjeta.', en: 'The cash machine has swallowed my card.' },
+    { r: 'all', es: '¿Me puede dar el ticket, por favor?', en: 'Can you give me the receipt, please?' },
+    { r: 'es', es: '¿Tiene cambio de un billete de cincuenta?', en: 'Do you have change for a fifty-euro note?' },
+    { r: 'la', es: '¿Tiene cambio de un billete de quinientos?', en: 'Do you have change for a five-hundred note?' },
+    { r: 'all', es: 'Prefiero pagar con tarjeta, no llevo efectivo.', en: 'I prefer to pay by card, I am not carrying cash.' },
+    { r: 'all', es: 'Le hago una transferencia esta tarde.', en: 'I will make you a transfer this afternoon.' },
+    { r: 'all', es: 'No sé la clave, la he olvidado.', en: 'I do not know the PIN, I have forgotten it.' },
+    { r: 'all', es: 'Necesito una factura a mi nombre.', en: 'I need an invoice in my name.' }
+  ] }
+  ,{ id: 'street-fillers', title: 'Street fillers and casual talk', sentences: [
+    { r: 'all', es: 'O sea, no me digas que ya se acabó el partido.', en: 'I mean, do not tell me the match is already over.' },
+    { r: 'es', es: 'Tío, eso está de puta madre, de verdad.', en: 'Mate, that is freaking great, really.' },
+    { r: 'la', es: 'Güey, eso está chingón, en serio.', en: 'Dude, that is awesome, seriously.' },
+    { r: 'all', es: 'A ver, espera un momento que lo pienso.', en: 'Let me see, wait a moment while I think about it.' },
+    { r: 'es', es: 'Vale, vale, ya lo pillo.', en: 'OK, OK, I get it now.' },
+    { r: 'la', es: 'Órale, ya lo entendí.', en: 'Alright, I got it now.' },
+    { r: 'all', es: 'Pues mira, no sé qué decirte.', en: 'Well look, I do not know what to tell you.' },
+    { r: 'es', es: 'Joder, se me ha olvidado la llave.', en: 'Damn, I have forgotten the key.' },
+    { r: 'la', es: 'Chale, se me olvidó la llave.', en: 'Darn, I forgot the key.' },
+    { r: 'all', es: 'Bueno, entonces nos vemos luego.', en: 'Well, then we will see each other later.' },
+    { r: 'es', es: 'Flipante, no me lo puedo creer.', en: 'Amazing, I cannot believe it.' },
+    { r: 'la', es: 'Increíble, no lo puedo creer.', en: 'Incredible, I cannot believe it.' }
+  ] }
+  ,{ id: 'food-restaurants', title: 'Food and restaurants', sentences: [
+    { r: 'all', es: 'Quisiera ver la carta, por favor.', en: 'I would like to see the menu, please.' },
+    { r: 'es', es: 'Ponme un café con leche, por favor.', en: 'Give me a coffee with milk, please.' },
+    { r: 'la', es: 'Regálame un café con leche, por favor.', en: 'Give me a coffee with milk, please.' },
+    { r: 'all', es: 'Este plato está muy rico.', en: 'This dish is very tasty.' },
+    { r: 'es', es: '¿Me traes la cuenta, por favor?', en: 'Could you bring me the bill, please?' },
+    { r: 'la', es: '¿Me trae la cuenta, por favor?', en: 'Could you bring me the bill, please?' },
+    { r: 'all', es: 'No como carne, soy vegetariano.', en: 'I do not eat meat, I am vegetarian.' },
+    { r: 'all', es: '¿Tienen opciones sin gluten?', en: 'Do you have gluten-free options?' },
+    { r: 'es', es: 'La tortilla de patatas está deliciosa.', en: 'The potato omelette is delicious.' },
+    { r: 'la', es: 'La tortilla de papas está deliciosa.', en: 'The potato omelette is delicious.' },
+    { r: 'all', es: 'Quiero una mesa para dos, por favor.', en: 'I want a table for two, please.' },
+    { r: 'all', es: 'La cuenta está mal, me han cobrado de más.', en: 'The bill is wrong, they have overcharged me.' }
+  ] }
+  ,{ id: 'conjugation-practice', title: 'Conjugation practice in conversation', sentences: [
+    { r: 'all', es: 'Yo voy al mercado todos los días.', en: 'I go to the market every day.' },
+    { r: 'all', es: 'Ayer fui al cine con mis amigos.', en: 'Yesterday I went to the cinema with my friends.' },
+    { r: 'all', es: 'Mañana iré a visitar a mi abuela.', en: 'Tomorrow I will go to visit my grandmother.' },
+    { r: 'all', es: 'Si tuviera tiempo, iría más a menudo.', en: 'If I had time, I would go more often.' },
+    { r: 'all', es: 'Ella tiene tres hermanos.', en: 'She has three brothers.' },
+    { r: 'all', es: 'Ayer tuvo un examen importante.', en: 'Yesterday she had an important exam.' },
+    { r: 'all', es: 'El año que viene tendrá vacaciones.', en: 'Next year she will have holidays.' },
+    { r: 'all', es: 'Si tuviera dinero, tendría un coche nuevo.', en: 'If she had money, she would have a new car.' },
+    { r: 'all', es: 'Nosotros somos de España.', en: 'We are from Spain.' },
+    { r: 'all', es: 'El verano pasado fuimos a México.', en: 'Last summer we went to Mexico.' },
+    { r: 'all', es: 'El próximo año seremos vecinos.', en: 'Next year we will be neighbours.' },
+    { r: 'all', es: 'Si fuéramos ricos, seríamos felices.', en: 'If we were rich, we would be happy.' },
+    { r: 'es', es: 'Vosotros sois de Sevilla, ¿verdad?', en: 'You (plural) are from Seville, right?' },
+    { r: 'la', es: 'Ustedes son de Rosario, ¿verdad?', en: 'You (plural) are from Rosario, right?' }
+  ] }
+  ,{ id: 'hotel-stay', title: 'At the hotel', sentences: [
+    { r: 'all', es: 'Tengo una reserva a nombre de Mwaliko.', en: 'I have a booking in the name of Mwaliko.' },
+    { r: 'all', es: '¿A qué hora es el desayuno?', en: 'What time is breakfast?' },
+    { r: 'es', es: '¿Me puede dar la llave de la habitación, por favor?', en: 'Could you give me the room key, please?' },
+    { r: 'la', es: '¿Me puede dar la llave del cuarto, por favor?', en: 'Could you give me the room key, please?' },
+    { r: 'all', es: 'La habitación doble tiene vistas al mar.', en: 'The double room has a sea view.' },
+    { r: 'all', es: 'El aire acondicionado no funciona.', en: 'The air conditioning does not work.' },
+    { r: 'es', es: 'Necesito que me pongan una toalla más.', en: 'I need you to bring me one more towel.' },
+    { r: 'la', es: 'Necesito que me traigan una toalla más.', en: 'I need you to bring me one more towel.' },
+    { r: 'all', es: '¿Hay wifi gratis en todo el hotel?', en: 'Is there free wifi throughout the hotel?' },
+    { r: 'all', es: 'Salimos mañana por la mañana; ¿a qué hora hay que dejar la habitación?', en: 'We leave tomorrow morning; what time do we have to check out?' },
+    { r: 'es', es: '¿Podría guardarme las maletas hasta las cinco?', en: 'Could you keep my cases until five?' },
+    { r: 'la', es: '¿Podría guardarme las valijas hasta las cinco?', en: 'Could you keep my suitcases until five? (valija: Mexico and Argentina)' }
+  ] }
+
+
+  ,{ id: 'cafe-order', title: 'Ordering at a café', sentences: [
+    { r: 'all', es: 'Un café con leche, por favor.', en: 'A coffee with milk, please.' },
+    { r: 'es', es: 'Un cortado, para llevar.', en: 'A small coffee with milk, to take away.' },
+    { r: 'la', es: 'Un café con un poco de leche, para llevar.', en: 'A coffee with a little milk, to take away.' },
+    { r: 'all', es: '¿Me puede traer un vaso de agua?', en: 'Could you bring me a glass of water?' },
+    { r: 'all', es: 'La cuenta, por favor.', en: 'The bill, please.' },
+    { r: 'es', es: '¿Me pones un café solo?', en: 'Could you give me a black coffee?' },
+    { r: 'la', es: '¿Me regala un café solo?', en: 'Could you give me a black coffee?' },
+    { r: 'all', es: 'Está muy rico, gracias.', en: 'It is very good, thank you.' },
+    { r: 'all', es: '¿Aceptan tarjeta?', en: 'Do you accept cards?' },
+    { r: 'all', es: 'No, gracias, estoy bien.', en: 'No thank you, I am fine.' },
+    { r: 'es', es: 'Hasta luego.', en: 'See you later.' },
+    { r: 'la', es: 'Hasta luego, chau.', en: 'See you later, bye.' }
+  ] },
+  { id: "directions", title: "Asking for directions", sentences: [
+    {"r": "all", "es": "Disculpe, ¿cómo llego a la estación?", "en": "Excuse me, how do I get to the station?"},
+    {"r": "all", "es": "¿Está lejos de aquí?", "en": "Is it far from here?"},
+    {"r": "all", "es": "Está a cinco minutos a pie.", "en": "It is five minutes away on foot."},
+    {"r": "es", "es": "Sigue todo recto hasta el semáforo.", "en": "Go straight on until the traffic lights."},
+    {"r": "la", "es": "Sigue derecho hasta el semáforo.", "en": "Go straight on until the traffic lights."},
+    {"r": "es", "es": "En la esquina, gira a la derecha.", "en": "At the corner, turn right."},
+    {"r": "la", "es": "En la esquina, da vuelta a la derecha.", "en": "At the corner, turn right."},
+    {"r": "all", "es": "La farmacia está al lado del banco.", "en": "The pharmacy is next to the bank."},
+    {"r": "all", "es": "Cruza la calle y sigue adelante.", "en": "Cross the street and keep going."},
+    {"r": "all", "es": "Perdón, creo que me perdí.", "en": "Sorry, I think I got lost."},
+    {"r": "all", "es": "¿Hay una parada de autobús por aquí?", "en": "Is there a bus stop around here?"},
+    {"r": "all", "es": "Muchas gracias, muy amable.", "en": "Thank you very much, that's very kind."}
+  ] },
+
+  { id: "beach", title: "At the beach", sentences: [
+    { r: "all", es: "¿Dónde está la playa más cercana?", en: "Where is the nearest beach?" },
+    { r: "all", es: "El agua está fría hoy.", en: "The water is cold today." },
+    { r: "all", es: "¿Me prestas la crema solar?", en: "Can I borrow the sunscreen?" },
+    { r: "es", es: "Pásame la toalla, por favor.", en: "Pass me the towel, please." },
+    { r: "la", es: "Pásame la toalla, porfa.", en: "Pass me the towel, please." },
+    { r: "all", es: "Vamos a nadar un rato.", en: "Let’s swim for a while." },
+    { r: "all", es: "Cuidado con las medusas.", en: "Watch out for the jellyfish." },
+    { r: "all", es: "El castillo de arena quedó muy bien.", en: "The sandcastle turned out very well." },
+    { r: "all", es: "¿A qué hora se pone el sol?", en: "What time does the sun set?" },
+    { r: "all", es: "Hoy hace un día perfecto para la playa.", en: "Today is a perfect day for the beach." },
+    { r: "all", es: "No olvides el sombrero.", en: "Don’t forget the hat." },
+    { r: "all", es: "Nos vemos en la orilla.", en: "See you at the water’s edge." }
+  ] }
+
+,
+  { id: 'doctor-visit', title: 'At the doctor\'s', sentences: [
+    { r: 'all', es: 'Me duele la cabeza desde ayer.', en: 'My head has been hurting since yesterday.' },
+    { r: 'all', es: '¿Tiene fiebre?', en: 'Do you have a fever?' },
+    { r: 'es', es: 'Tome esta pastilla cada ocho horas.', en: 'Take this pill every eight hours.' },
+    { r: 'la', es: 'Tómese esta pastilla cada ocho horas.', en: 'Take this pill every eight hours.' },
+    { r: 'all', es: '¿Necesito receta para esto?', en: 'Do I need a prescription for this?' },
+    { r: 'all', es: 'Vuelva si no se siente mejor.', en: 'Come back if you do not feel better.' },
+    { r: 'all', es: '¿Puede describir el dolor?', en: 'Can you describe the pain?' },
+    { r: 'all', es: 'Me siento mareado desde esta mañana.', en: 'I have felt dizzy since this morning.' },
+    { r: 'all', es: 'Voy a escucharle el pecho.', en: 'I am going to listen to your chest.' },
+    { r: 'es', es: 'Pida cita en el centro de salud.', en: 'Book an appointment at the health centre.' },
+    { r: 'la', es: 'Pida una cita en el centro de salud.', en: 'Ask for an appointment at the health centre.' },
+    { r: 'all', es: 'Descanse y beba mucha agua.', en: 'Rest and drink plenty of water.' }
+  ] },
+
+  { id: "airport", title: "At the airport", sentences: [
+    { r: "all", es: "Disculpe, ¿dónde está el mostrador de información?", en: "Excuse me, where is the information desk?" },
+    { r: "all", es: "Mi vuelo sale a las siete y media.", en: "My flight leaves at half past seven." },
+    { r: "all", es: "¿A qué hora empieza el embarque?", en: "What time does boarding start?" },
+    { r: "es", es: "Aquí tiene mi tarjeta de embarque y el pasaporte.", en: "Here is my boarding pass and my passport." },
+    { r: "la", es: "Aquí tiene mi pasaporte, por favor.", en: "Here is my passport, please." },
+    { r: "all", es: "Llevo solo equipaje de mano.", en: "I only have hand luggage." },
+    { r: "all", es: "El vuelo tiene un retraso de una hora.", en: "The flight is delayed by one hour." },
+    { r: "all", es: "¿Dónde recojo las maletas?", en: "Where do I collect the suitcases?" },
+    { r: "es", es: "Quiero facturar esta maleta.", en: "I want to check in this suitcase." },
+    { r: "la", es: "Quiero dejar esta maleta en el mostrador.", en: "I want to leave this suitcase at the desk." },
+    { r: "all", es: "¿Cuál es la puerta de embarque?", en: "Which is the boarding gate?" },
+    { r: "all", es: "Perdí la conexión y necesito ayuda.", en: "I missed the connection and I need help." }
+  ] },
+  {
+    "id": "renting-flat",
+    "title": "Looking for a flat to rent",
+    "sentences": [
+      {
+        "r": "la",
+        "es": "Llamo por el anuncio del departamento.",
+        "en": "I'm calling about the flat in the advert."
+      },
+      {
+        "r": "es",
+        "es": "Llamo por el anuncio del piso.",
+        "en": "I'm calling about the flat in the advert."
+      },
+      {
+        "r": "all",
+        "es": "¿Sigue disponible?",
+        "en": "Is it still available?"
+      },
+      {
+        "r": "all",
+        "es": "¿Puedo visitarlo el sábado por la mañana?",
+        "en": "Can I see it on Saturday morning?"
+      },
+      {
+        "r": "la",
+        "es": "¿Cuánto es el alquiler por mes?",
+        "en": "How much is the rent per month?"
+      },
+      {
+        "r": "es",
+        "es": "¿Cuánto es el alquiler al mes?",
+        "en": "How much is the rent per month?"
+      },
+      {
+        "r": "all",
+        "es": "¿Cuántas habitaciones tiene?",
+        "en": "How many bedrooms does it have?"
+      },
+      {
+        "r": "all",
+        "es": "¿Los gastos están incluidos en el precio?",
+        "en": "Are the bills included in the price?"
+      },
+      {
+        "r": "es",
+        "es": "¿Cuánto hay que pagar de fianza?",
+        "en": "How much deposit do I have to pay?"
+      },
+      {
+        "r": "la",
+        "es": "¿Cuánto hay que dejar de depósito?",
+        "en": "How much deposit do I have to leave?"
+      },
+      {
+        "r": "all",
+        "es": "¿Aceptan mascotas?",
+        "en": "Do you allow pets?"
+      },
+      {
+        "r": "all",
+        "es": "¿Desde cuándo se puede entrar a vivir?",
+        "en": "From when can I move in?"
+      }
+    ]
+  },
+  {
+    "id": "library",
+    "title": "At the library",
+    "sentences": [
+      {
+        "r": "all",
+        "es": "¿A qué hora abre la biblioteca?",
+        "en": "What time does the library open?"
+      },
+      {
+        "r": "all",
+        "es": "Busco un libro sobre la historia de México.",
+        "en": "I'm looking for a book about the history of Mexico."
+      },
+      {
+        "r": "es",
+        "es": "Quiero hacerme el carné de la biblioteca.",
+        "en": "I want to get a library card."
+      },
+      {
+        "r": "la",
+        "es": "¿Qué necesito para sacar libros de la biblioteca?",
+        "en": "What do I need to borrow books from the library?"
+      },
+      {
+        "r": "all",
+        "es": "¿Necesito traer algún documento?",
+        "en": "Do I need to bring any ID?"
+      },
+      {
+        "r": "all",
+        "es": "¿Cuántos libros puedo llevarme a casa?",
+        "en": "How many books can I take home?"
+      },
+      {
+        "r": "all",
+        "es": "Quisiera llevarme estos dos libros prestados.",
+        "en": "I would like to borrow these two books."
+      },
+      {
+        "r": "all",
+        "es": "¿Cuál es la fecha de devolución?",
+        "en": "What is the due date?"
+      },
+      {
+        "r": "all",
+        "es": "¿Puedo renovar el préstamo por internet?",
+        "en": "Can I renew the loan online?"
+      },
+      {
+        "r": "all",
+        "es": "Vengo a devolver estos libros.",
+        "en": "I've come to return these books."
+      },
+      {
+        "r": "all",
+        "es": "Lo siento, los devuelvo con dos días de retraso.",
+        "en": "Sorry, I'm returning them two days late."
+      },
+      {
+        "r": "all",
+        "es": "¿Hay una sala tranquila para estudiar?",
+        "en": "Is there a quiet room to study in?"
+      }
+    ]
+  },
+  {
+    id: 'doctor-checkup',
+    title: 'At the doctor\'s: a check-up',
+    sentences: [
+      {
+        "r": "all",
+        "es": "Buenos días, tengo cita con el doctor García.",
+        "en": "Good morning, I have an appointment with Dr García."
+      },
+      {
+        "r": "all",
+        "es": "Me duele la garganta desde hace dos días.",
+        "en": "My throat has been sore for two days."
+      },
+      {
+        "r": "all",
+        "es": "¿Puede mirarme la garganta, por favor?",
+        "en": "Could you look at my throat, please?"
+      },
+      {
+        "r": "es",
+        "es": "Tengo fiebre y me siento débil.",
+        "en": "I have a fever and I feel weak."
+      },
+      {
+        "r": "la",
+        "es": "Tengo calentura y me siento débil.",
+        "en": "I have a fever and I feel weak. (Latin America often says calentura.)"
+      },
+      {
+        "r": "all",
+        "es": "¿Necesito algún análisis?",
+        "en": "Do I need any tests?"
+      },
+      {
+        "r": "all",
+        "es": "¿Me puede recetar algo para el dolor?",
+        "en": "Can you prescribe something for the pain?"
+      },
+      {
+        "r": "all",
+        "es": "¿Cuántos días debo guardar reposo?",
+        "en": "How many days should I rest?"
+      },
+      {
+        "r": "all",
+        "es": "¿Tengo que volver para una revisión?",
+        "en": "Do I need to come back for a check-up?"
+      },
+      {
+        "r": "all",
+        "es": "Gracias, doctor. ¿Dónde puedo comprar la medicina?",
+        "en": "Thank you, doctor. Where can I buy the medicine?"
+      },
+      {
+        "r": "all",
+        "es": "¿La receta es válida en cualquier farmacia?",
+        "en": "Is the prescription valid at any pharmacy?"
+      },
+      {
+        "r": "all",
+        "es": "Hasta luego y que se mejore.",
+        "en": "Goodbye and get well soon."
+      }
+    ]
+  },
+  {
+    "id": "supermarket",
+    "title": "At the supermarket",
+    "sentences": [
+      {
+        "r": "all",
+        "es": "¿Dónde están los yogures?",
+        "en": "Where are the yoghurts?"
+      },
+      {
+        "r": "all",
+        "es": "Necesito una docena de huevos y un litro de leche.",
+        "en": "I need a dozen eggs and a litre of milk."
+      },
+      {
+        "r": "all",
+        "es": "¿Esta oferta es solo para hoy?",
+        "en": "Is this offer only for today?"
+      },
+      {
+        "r": "es",
+        "es": "Cojo un carro y empiezo por la fruta.",
+        "en": "I take a trolley and start with the fruit."
+      },
+      {
+        "r": "la",
+        "es": "Agarro las bolsas y empiezo por la verdura.",
+        "en": "I grab the bags and start with the vegetables."
+      },
+      {
+        "r": "all",
+        "es": "Estos tomates no están muy maduros.",
+        "en": "These tomatoes are not very ripe."
+      },
+      {
+        "r": "all",
+        "es": "¿Hay mucha cola en las cajas?",
+        "en": "Is there a long queue at the checkouts?"
+      },
+      {
+        "r": "all",
+        "es": "¿Aceptan pago con móvil?",
+        "en": "Do you accept payment by phone?"
+      },
+      {
+        "r": "all",
+        "es": "Me quedo con el recibo, gracias.",
+        "en": "I will keep the receipt, thanks."
+      },
+      {
+        "r": "all",
+        "es": "¿Tiene cambio de cincuenta?",
+        "en": "Do you have change for fifty?"
+      },
+      {
+        "r": "es",
+        "es": "Me he dejado la lista de la compra en casa.",
+        "en": "I've left the shopping list at home."
+      },
+      {
+        "r": "la",
+        "es": "Se me olvidó la lista del súper en la casa.",
+        "en": "I forgot the supermarket list at home."
+      }
+    ]
+  }
+
+  ,{
+    id: "hotel-checkin",
+    title: "Checking into a hotel",
+    sentences: [
+      { r: "all", es: "Tengo una reserva para dos noches.", en: "I have a reservation for two nights." },
+      { r: "all", es: "¿Puedo ver la habitación antes?", en: "Can I see the room first?" },
+      { r: "es", es: "¿A qué hora se sirve el desayuno?", en: "What time is breakfast served?" },
+      { r: "la", es: "¿Hasta qué hora está el desayuno?", en: "Until what time is breakfast available?" },
+      { r: "all", es: "La habitación está en el tercer piso.", en: "The room is on the third floor." },
+      { r: "all", es: "¿Hay wifi gratis en el hotel?", en: "Is there free wifi in the hotel?" },
+      { r: "all", es: "Necesito una habitación tranquila.", en: "I need a quiet room." },
+      { r: "all", es: "¿Dónde está el ascensor?", en: "Where is the lift?" },
+      { r: "all", es: "El check-out es a las once.", en: "Check-out is at eleven." },
+      { r: "all", es: "¿Puedo pagar con tarjeta?", en: "Can I pay by card?" },
+      { r: "es", es: "¿Me da la llave de la habitación, por favor?", en: "Can you give me the room key, please?" },
+      { r: "la", es: "¿Me puede dar la llave, por favor?", en: "Can you give me the key, please?" }
+    ]
+  }
+
+,
+  {
+    id: "pharmacy",
+    title: "At the pharmacy",
+    sentences: [
+      { r: "all", es: "Necesito algo para el dolor de cabeza.", en: "I need something for a headache." },
+      { r: "all", es: "¿Tiene paracetamol sin receta?", en: "Do you have paracetamol without a prescription?" },
+      { r: "es", es: "¿Me puede dar el jarabe para la tos?", en: "Can you give me the cough syrup?" },
+      { r: "la", es: "¿Me puede dar el jarabe para la tos, por favor?", en: "Can you give me the cough syrup, please?" },
+      { r: "all", es: "Tengo alergia a la penicilina.", en: "I am allergic to penicillin." },
+      { r: "all", es: "¿Cuántas veces al día lo tomo?", en: "How many times a day do I take it?" },
+      { r: "all", es: "El medicamento es para mi hijo.", en: "The medicine is for my son." },
+      { r: "all", es: "¿Hay una versión genérica más económica?", en: "Is there a cheaper generic version?" },
+      { r: "all", es: "¿Hace falta receta para estas pastillas?", en: "Do I need a prescription for these pills?" },
+      { r: "all", es: "Llevo dos días con tos seca.", en: "I have had a dry cough for two days." },
+      { r: "all", es: "¿Dónde está el termómetro?", en: "Where is the thermometer?" },
+      { r: "all", es: "Gracias, eso es todo.", en: "Thanks, that is all." }
+    ]
+  }
+,
+  {
+    "id": "petrol-station",
+    "title": "At the petrol station",
+    "sentences": [
+      {
+        "r": "all",
+        "es": "Buenas tardes, quisiera llenar el depósito.",
+        "en": "Good afternoon, I would like to fill the tank."
+      },
+      {
+        "r": "es",
+        "es": "¿Me pone treinta euros de gasolina sin plomo?",
+        "en": "Can you put in thirty euros of unleaded petrol?"
+      },
+      {
+        "r": "la",
+        "es": "Cargame quinientos pesos de nafta, por favor.",
+        "en": "Put in five hundred pesos of petrol, please."
+      },
+      {
+        "r": "la",
+        "es": "Lléneme el tanque con magna, por favor.",
+        "en": "Fill the tank with regular, please."
+      },
+      {
+        "r": "all",
+        "es": "¿Puede revisar la presión de las llantas?",
+        "en": "Can you check the tyre pressure?"
+      },
+      {
+        "r": "es",
+        "es": "¿Me mira el aceite y el agua, por favor?",
+        "en": "Can you check the oil and the water, please?"
+      },
+      {
+        "r": "all",
+        "es": "El coche gasta mucho en carretera.",
+        "en": "The car uses a lot of fuel on the motorway."
+      },
+      {
+        "r": "all",
+        "es": "¿Tiene un baño que pueda usar?",
+        "en": "Do you have a toilet I can use?"
+      },
+      {
+        "r": "la",
+        "es": "¿Puedo pagar con tarjeta o solo en efectivo?",
+        "en": "Can I pay by card or only in cash?"
+      },
+      {
+        "r": "es",
+        "es": "¿Dónde está el surtidor de diésel?",
+        "en": "Where is the diesel pump?"
+      },
+      {
+        "r": "all",
+        "es": "Necesito un recibo, por favor.",
+        "en": "I need a receipt, please."
+      },
+      {
+        "r": "all",
+        "es": "Gracias, ya puedo seguir el viaje.",
+        "en": "Thanks, I can carry on with my trip now."
+      }
+    ]
+  }
+
+  ,{
+    id: "restaurant-order",
+    title: "Ordering at a restaurant",
+    sentences: [
+      { r: "all", es: "¿Tienen mesa para cuatro en la terraza?", en: "Do you have a table for four on the terrace?" },
+      { r: "all", es: "¿Me puede traer la carta?", en: "Can you bring me the menu?" },
+      { r: "es", es: "De primero, una sopa del día.", en: "For the first course, the soup of the day." },
+      { r: "la", es: "De entrada, una sopa del día.", en: "For the starter, the soup of the day." },
+      { r: "all", es: "¿El pescado es fresco?", en: "Is the fish fresh?" },
+      { r: "all", es: "Sin picante, por favor.", en: "Not spicy, please." },
+      { r: "es", es: "De segundo, el pollo asado.", en: "For the main course, the roast chicken." },
+      { r: "la", es: "De plato principal, el pollo asado.", en: "For the main dish, the roast chicken." },
+      { r: "all", es: "¿Me puede traer más pan?", en: "Can you bring more bread?" },
+      { r: "all", es: "¿Me cobra cuando tenga un momento?", en: "Could you take payment when you have a moment?" },
+      { r: "all", es: "¿Puedo pagar con tarjeta aquí en la mesa?", en: "Can I pay by card here at the table?" },
+      { r: "all", es: "Estaba muy rico, gracias.", en: "It was very good, thank you." }
+    ]
+  }
+,
+  {
+    "id": "hairdresser-visit",
+    "title": "At the hairdresser",
+    "sentences": [
+      {
+        "r": "all",
+        "es": "Buenos días, tengo cita a las diez.",
+        "en": "Good morning, I have an appointment at ten."
+      },
+      {
+        "r": "es",
+        "es": "¿Me puede cortar el flequillo y igualar las puntas?",
+        "en": "Can you cut my fringe and even up the ends?"
+      },
+      {
+        "r": "la",
+        "es": "Quiero un corte, pero sin cortar mucho el largo.",
+        "en": "I want a haircut, but without taking much off the length."
+      },
+      {
+        "r": "la",
+        "es": "¿Me puede emparejar el fleco, por favor?",
+        "en": "Can you trim my fringe evenly, please?"
+      },
+      {
+        "r": "all",
+        "es": "Prefiero que me lo corte con tijera.",
+        "en": "I prefer that you cut it with scissors."
+      },
+      {
+        "r": "es",
+        "es": "¿Me hace un degradado por los lados?",
+        "en": "Can you fade it on the sides?"
+      },
+      {
+        "r": "all",
+        "es": "Me lavo el pelo yo en casa, no hace falta champú.",
+        "en": "I wash my hair at home, so there is no need for shampoo."
+      },
+      {
+        "r": "la",
+        "es": "¿Me hace unos reflejos claros?",
+        "en": "Can you give me some light highlights?"
+      },
+      {
+        "r": "all",
+        "es": "¿Me puede secar el pelo con secador?",
+        "en": "Can you blow-dry my hair?"
+      },
+      {
+        "r": "es",
+        "es": "¿Cuánto cuesta cortar y peinar?",
+        "en": "How much is a cut and blow-dry?"
+      },
+      {
+        "r": "all",
+        "es": "Me gusta mucho cómo ha quedado.",
+        "en": "I really like how it turned out."
+      },
+      {
+        "r": "la",
+        "es": "Muchas gracias, el próximo mes vuelvo.",
+        "en": "Thank you very much, I'll be back next month."
+      }
+    ]
+  }
+];

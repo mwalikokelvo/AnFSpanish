@@ -7726,6 +7726,5626 @@
         "text": "Al final, Elena lava los tubos y guarda todo.",
         "file": "stories/laboratory-10.mp3"
       }
+    ],
+    "circus": [
+      {
+        "text": "El sábado por la noche, Lucía va al circo con su familia.",
+        "file": "stories/circus-01.mp3"
+      },
+      {
+        "text": "La carpa es grande y está llena de luces de colores.",
+        "file": "stories/circus-02.mp3"
+      },
+      {
+        "text": "Primero sale un payaso con zapatos enormes y hace reír a todos los niños.",
+        "file": "stories/circus-03.mp3"
+      },
+      {
+        "text": "Después, una acróbata camina por una cuerda alta sin miedo.",
+        "file": "stories/circus-04.mp3"
+      },
+      {
+        "text": "El público aplaude y grita de alegría.",
+        "file": "stories/circus-05.mp3"
+      },
+      {
+        "text": "Luego, un mago saca un conejo de su sombrero y los niños abren la boca de sorpresa.",
+        "file": "stories/circus-06.mp3"
+      },
+      {
+        "text": "En el descanso, Lucía compra palomitas y un refresco.",
+        "file": "stories/circus-07.mp3"
+      },
+      {
+        "text": "Al final, los elefantes bailan al ritmo de la música y todos se ponen de pie.",
+        "file": "stories/circus-08.mp3"
+      },
+      {
+        "text": "«¡Qué bonito es el circo!», dice Lucía a su madre.",
+        "file": "stories/circus-09.mp3"
+      },
+      {
+        "text": "Su madre sonríe: «Volvemos el año que viene».",
+        "file": "stories/circus-10.mp3"
+      }
+    ],
+    "amusement": [
+      {
+        "text": "El domingo, Diego va a un parque de atracciones con sus amigos.",
+        "file": "stories/amusement-01.mp3"
+      },
+      {
+        "text": "Primero suben a la montaña rusa y gritan de emoción.",
+        "file": "stories/amusement-02.mp3"
+      },
+      {
+        "text": "Después, Diego monta en el tiovivo con su hermana pequeña.",
+        "file": "stories/amusement-03.mp3"
+      },
+      {
+        "text": "Su hermana ríe y levanta las manos.",
+        "file": "stories/amusement-04.mp3"
+      },
+      {
+        "text": "Luego, los amigos juegan a tirar pelotas y Diego gana un oso de peluche.",
+        "file": "stories/amusement-05.mp3"
+      },
+      {
+        "text": "Al mediodía, comen hamburguesas y beben limonada en un banco.",
+        "file": "stories/amusement-06.mp3"
+      },
+      {
+        "text": "Por la tarde, entran en la casa del terror y salen corriendo y riendo.",
+        "file": "stories/amusement-07.mp3"
+      },
+      {
+        "text": "Al final del día, miran los fuegos artificiales desde la entrada.",
+        "file": "stories/amusement-08.mp3"
+      },
+      {
+        "text": "«Hoy ha sido el mejor día», dice Diego.",
+        "file": "stories/amusement-09.mp3"
+      },
+      {
+        "text": "Sus amigos asienten: «Mañana volvemos».",
+        "file": "stories/amusement-10.mp3"
+      }
+    ],
+    "windmill": [
+      {
+        "text": "En un pueblo pequeño, hay un molino viejo en lo alto de una colina.",
+        "file": "stories/windmill-01.mp3"
+      },
+      {
+        "text": "El molino tiene aspas grandes que giran con el viento.",
+        "file": "stories/windmill-02.mp3"
+      },
+      {
+        "text": "Un día, Marta sube la colina con su abuelo para ver el molino.",
+        "file": "stories/windmill-03.mp3"
+      },
+      {
+        "text": "Su abuelo dice: «Cuando yo era niño, este molino molía el trigo de todo el pueblo».",
+        "file": "stories/windmill-04.mp3"
+      },
+      {
+        "text": "Marta mira las aspas y pregunta: «¿Todavía funciona?».",
+        "file": "stories/windmill-05.mp3"
+      },
+      {
+        "text": "Su abuelo sonríe: «Sí, pero ahora solo muele para los visitantes».",
+        "file": "stories/windmill-06.mp3"
+      },
+      {
+        "text": "Entran en el molino y suben las escaleras de madera.",
+        "file": "stories/windmill-07.mp3"
+      },
+      {
+        "text": "Arriba, ven las piedras grandes y el saco de harina.",
+        "file": "stories/windmill-08.mp3"
+      },
+      {
+        "text": "«El pan de este pueblo sabe mejor», dice el abuelo.",
+        "file": "stories/windmill-09.mp3"
+      },
+      {
+        "text": "Marta compra un pan caliente y lo comparte con su abuelo en la colina.",
+        "file": "stories/windmill-10.mp3"
+      }
+    ],
+    "pottery": [
+      {
+        "text": "El miércoles, Ana visita un taller de cerámica en su barrio.",
+        "file": "stories/pottery-01.mp3"
+      },
+      {
+        "text": "La alfarera se llama Rosa y trabaja con las manos en el barro.",
+        "file": "stories/pottery-02.mp3"
+      },
+      {
+        "text": "«Primero, amasamos el barro», dice Rosa.",
+        "file": "stories/pottery-03.mp3"
+      },
+      {
+        "text": "Ana se sienta al torno y Rosa le enseña a centrar la pieza.",
+        "file": "stories/pottery-04.mp3"
+      },
+      {
+        "text": "El barro gira rápido y Ana lo toca con cuidado.",
+        "file": "stories/pottery-05.mp3"
+      },
+      {
+        "text": "Poco a poco, la pieza toma forma: es un cuenco pequeño.",
+        "file": "stories/pottery-06.mp3"
+      },
+      {
+        "text": "«Ahora lo dejamos secar», dice Rosa.",
+        "file": "stories/pottery-07.mp3"
+      },
+      {
+        "text": "Después, Ana pinta el cuenco de azul y de verde.",
+        "file": "stories/pottery-08.mp3"
+      },
+      {
+        "text": "Al final, Rosa mete el cuenco en el horno.",
+        "file": "stories/pottery-09.mp3"
+      },
+      {
+        "text": "«Vuelve la semana que viene», dice Rosa.",
+        "file": "stories/pottery-10.mp3"
+      },
+      {
+        "text": "Ana vuelve con su madre y las dos miran el cuenco terminado.",
+        "file": "stories/pottery-11.mp3"
+      },
+      {
+        "text": "«Es el regalo perfecto», dice Ana.",
+        "file": "stories/pottery-12.mp3"
+      }
+    ],
+    "winery": [
+      {
+        "text": "El sábado, Carlos y su mujer visitan una bodega en La Rioja.",
+        "file": "stories/winery-01.mp3"
+      },
+      {
+        "text": "El dueño, don Pedro, les enseña las barricas de roble.",
+        "file": "stories/winery-02.mp3"
+      },
+      {
+        "text": "«Aquí el vino descansa dos años», dice don Pedro.",
+        "file": "stories/winery-03.mp3"
+      },
+      {
+        "text": "Carlos huele el vino y dice: «Huele a fruta y a madera».",
+        "file": "stories/winery-04.mp3"
+      },
+      {
+        "text": "Después, bajan a la cueva fresca donde duermen las botellas viejas.",
+        "file": "stories/winery-05.mp3"
+      },
+      {
+        "text": "Don Pedro abre una botella de 2015 y sirve dos copas.",
+        "file": "stories/winery-06.mp3"
+      },
+      {
+        "text": "«Primero se mira el color, luego se huele, y al final se prueba», explica.",
+        "file": "stories/winery-07.mp3"
+      },
+      {
+        "text": "Carlos prueba el vino despacio y asiente: «Es suave y largo».",
+        "file": "stories/winery-08.mp3"
+      },
+      {
+        "text": "Su mujer compra dos botellas para una cena especial.",
+        "file": "stories/winery-09.mp3"
+      },
+      {
+        "text": "Al salir, el sol baja sobre los viñedos y Carlos dice: «Volveremos en otoño, para la vendimia».",
+        "file": "stories/winery-10.mp3"
+      }
+    ],
+    "orchestra": [
+      {
+        "text": "El viernes por la noche, Sofía toca el violín en una orquesta.",
+        "file": "stories/orchestra-01.mp3"
+      },
+      {
+        "text": "La orquesta tiene cuarenta músicos y un director.",
+        "file": "stories/orchestra-02.mp3"
+      },
+      {
+        "text": "El director levanta la batuta y todos miran hacia él.",
+        "file": "stories/orchestra-03.mp3"
+      },
+      {
+        "text": "Primero suenan los violines, suaves y lentos.",
+        "file": "stories/orchestra-04.mp3"
+      },
+      {
+        "text": "Después entran las trompetas, fuertes y alegres.",
+        "file": "stories/orchestra-05.mp3"
+      },
+      {
+        "text": "Sofía toca con cuidado y escucha a los otros músicos.",
+        "file": "stories/orchestra-06.mp3"
+      },
+      {
+        "text": "En el descanso, su hermano le trae agua y le dice: «Tocas muy bien».",
+        "file": "stories/orchestra-07.mp3"
+      },
+      {
+        "text": "Sofía sonríe y respira hondo.",
+        "file": "stories/orchestra-08.mp3"
+      },
+      {
+        "text": "En la segunda parte, la música sube y baja como las olas.",
+        "file": "stories/orchestra-09.mp3"
+      },
+      {
+        "text": "Al final, el público se pone de pie y aplaude mucho.",
+        "file": "stories/orchestra-10.mp3"
+      },
+      {
+        "text": "Sofía saluda con su violín en la mano.",
+        "file": "stories/orchestra-11.mp3"
+      },
+      {
+        "text": "«Mañana tocamos en otra ciudad», dice el director.",
+        "file": "stories/orchestra-12.mp3"
+      }
+    ],
+    "greenhouse": [
+      {
+        "text": "El martes, Pedro trabaja en un invernadero grande.",
+        "file": "stories/greenhouse-01.mp3"
+      },
+      {
+        "text": "Dentro hace calor y huele a tierra mojada.",
+        "file": "stories/greenhouse-02.mp3"
+      },
+      {
+        "text": "Pedro riega las plantas con una regadera verde.",
+        "file": "stories/greenhouse-03.mp3"
+      },
+      {
+        "text": "Las lechugas crecen rápido y los tomates ya están rojos.",
+        "file": "stories/greenhouse-04.mp3"
+      },
+      {
+        "text": "«Hay que regar por la mañana», dice Pedro a su ayudante.",
+        "file": "stories/greenhouse-05.mp3"
+      },
+      {
+        "text": "Su ayudante recoge las hojas secas y las pone en un cubo.",
+        "file": "stories/greenhouse-06.mp3"
+      },
+      {
+        "text": "Al mediodía, comen bocadillos a la sombra de un árbol.",
+        "file": "stories/greenhouse-07.mp3"
+      },
+      {
+        "text": "Por la tarde, Pedro planta semillas nuevas en filas rectas.",
+        "file": "stories/greenhouse-08.mp3"
+      },
+      {
+        "text": "«Estas semillas necesitan sol y agua», explica.",
+        "file": "stories/greenhouse-09.mp3"
+      },
+      {
+        "text": "Antes de salir, cierra las ventanas para que no entre el frío de la noche.",
+        "file": "stories/greenhouse-10.mp3"
+      },
+      {
+        "text": "«Mañana vendemos las verduras en el mercado», dice Pedro.",
+        "file": "stories/greenhouse-11.mp3"
+      }
+    ],
+    "apiary": [
+      {
+        "text": "El domingo por la mañana, Elena visita un colmenar con su tío.",
+        "file": "stories/apiary-01.mp3"
+      },
+      {
+        "text": "Su tío es apicultor y lleva un traje blanco y un velo.",
+        "file": "stories/apiary-02.mp3"
+      },
+      {
+        "text": "«Las abejas no pican si no las molestas», dice su tío.",
+        "file": "stories/apiary-03.mp3"
+      },
+      {
+        "text": "Elena se pone el velo y mira las colmenas con cuidado.",
+        "file": "stories/apiary-04.mp3"
+      },
+      {
+        "text": "Las abejas vuelan de flor en flor y zumban sin parar.",
+        "file": "stories/apiary-05.mp3"
+      },
+      {
+        "text": "Su tío abre una colmena y saca un marco lleno de miel.",
+        "file": "stories/apiary-06.mp3"
+      },
+      {
+        "text": "«La miel huele a flores», dice Elena.",
+        "file": "stories/apiary-07.mp3"
+      },
+      {
+        "text": "Su tío corta un trozo de panal y se lo da a probar.",
+        "file": "stories/apiary-08.mp3"
+      },
+      {
+        "text": "Elena prueba la miel y sonríe: «Es dulce y sabe a verano».",
+        "file": "stories/apiary-09.mp3"
+      },
+      {
+        "text": "Al final, compran un tarro de miel para la abuela.",
+        "file": "stories/apiary-10.mp3"
+      },
+      {
+        "text": "«Las abejas trabajan todo el día», dice su tío.",
+        "file": "stories/apiary-11.mp3"
+      },
+      {
+        "text": "Elena asiente: «Quiero volver en primavera».",
+        "file": "stories/apiary-12.mp3"
+      }
+    ],
+    "blacksmith": [
+      {
+        "text": "El sábado por la mañana, Diego visita una herrería con su abuelo.",
+        "file": "stories/blacksmith-01.mp3"
+      },
+      {
+        "text": "El herrero se llama Tomás y trabaja con hierro desde hace cuarenta años.",
+        "file": "stories/blacksmith-02.mp3"
+      },
+      {
+        "text": "«El hierro es duro, pero el fuego lo hace blando», dice Tomás.",
+        "file": "stories/blacksmith-03.mp3"
+      },
+      {
+        "text": "Diego mira el fuego y ve chispas de color naranja.",
+        "file": "stories/blacksmith-04.mp3"
+      },
+      {
+        "text": "Tomás pone una barra de hierro en el fuego y espera.",
+        "file": "stories/blacksmith-05.mp3"
+      },
+      {
+        "text": "Cuando el hierro está rojo, lo saca con unas tenazas.",
+        "file": "stories/blacksmith-06.mp3"
+      },
+      {
+        "text": "Golpea el hierro con un martillo grande y hace una herradura.",
+        "file": "stories/blacksmith-07.mp3"
+      },
+      {
+        "text": "«Cada golpe tiene que ser fuerte y seguro», dice Tomás.",
+        "file": "stories/blacksmith-08.mp3"
+      },
+      {
+        "text": "Diego prueba el martillo, pero es muy pesado.",
+        "file": "stories/blacksmith-09.mp3"
+      },
+      {
+        "text": "Al final, Tomás le da una herradura pequeña.",
+        "file": "stories/blacksmith-10.mp3"
+      },
+      {
+        "text": "«Es para la buena suerte», dice Tomás.",
+        "file": "stories/blacksmith-11.mp3"
+      },
+      {
+        "text": "Diego sonríe: «La voy a colgar en la puerta de mi casa».",
+        "file": "stories/blacksmith-12.mp3"
+      }
+    ],
+    "cave": [
+      {
+        "text": "Ayer, Lucía y su hermano entraron en una cueva con un guía.",
+        "file": "stories/cave-01.mp3"
+      },
+      {
+        "text": "La cueva era oscura y fría, y el guía llevaba una linterna grande.",
+        "file": "stories/cave-02.mp3"
+      },
+      {
+        "text": "«No toquéis las paredes», dijo el guía.",
+        "file": "stories/cave-03.mp3"
+      },
+      {
+        "text": "«Las rocas tienen miles de años».",
+        "file": "stories/cave-04.mp3"
+      },
+      {
+        "text": "Lucía miraba las estalactitas y pensaba en el tiempo.",
+        "file": "stories/cave-05.mp3"
+      },
+      {
+        "text": "De repente, oyeron un ruido detrás de ellos.",
+        "file": "stories/cave-06.mp3"
+      },
+      {
+        "text": "Era solo agua que caía de una roca.",
+        "file": "stories/cave-07.mp3"
+      },
+      {
+        "text": "El guía les enseñó una sala enorme con un lago pequeño.",
+        "file": "stories/cave-08.mp3"
+      },
+      {
+        "text": "«Hace cien años, la gente venía aquí a buscar agua», dijo el guía.",
+        "file": "stories/cave-09.mp3"
+      },
+      {
+        "text": "Lucía sacó una foto del lago y sonrió.",
+        "file": "stories/cave-10.mp3"
+      },
+      {
+        "text": "Al salir, el sol les dolía en los ojos.",
+        "file": "stories/cave-11.mp3"
+      },
+      {
+        "text": "«Quiero volver con una linterna más grande», dijo Lucía.",
+        "file": "stories/cave-12.mp3"
+      }
+    ],
+    "balloon": [
+      {
+        "text": "El domingo al amanecer, Marta sube a un globo con su padre.",
+        "file": "stories/balloon-01.mp3"
+      },
+      {
+        "text": "El piloto enciende el quemador y el globo se llena de aire caliente.",
+        "file": "stories/balloon-02.mp3"
+      },
+      {
+        "text": "«Agarraos fuerte», dice el piloto.",
+        "file": "stories/balloon-03.mp3"
+      },
+      {
+        "text": "El globo sube despacio y el valle se ve pequeño.",
+        "file": "stories/balloon-04.mp3"
+      },
+      {
+        "text": "Marta ve ríos, campos verdes y casas blancas.",
+        "file": "stories/balloon-05.mp3"
+      },
+      {
+        "text": "«Desde aquí, todo parece un mapa», dice Marta.",
+        "file": "stories/balloon-06.mp3"
+      },
+      {
+        "text": "El piloto explica que el viento lleva el globo.",
+        "file": "stories/balloon-07.mp3"
+      },
+      {
+        "text": "Después de una hora, el globo baja a un campo.",
+        "file": "stories/balloon-08.mp3"
+      },
+      {
+        "text": "Unos agricultores les ayudan a recoger el globo.",
+        "file": "stories/balloon-09.mp3"
+      },
+      {
+        "text": "«Mañana volaremos más lejos», dice el piloto.",
+        "file": "stories/balloon-10.mp3"
+      },
+      {
+        "text": "Marta sonríe: «Hoy he visto el mundo desde el cielo».",
+        "file": "stories/balloon-11.mp3"
+      }
+    ],
+    "orchard": [
+      {
+        "text": "Cada mañana, Ana riega el huerto detrás de su casa.",
+        "file": "stories/orchard-01.mp3"
+      },
+      {
+        "text": "En el huerto hay tomates, lechugas y zanahorias.",
+        "file": "stories/orchard-02.mp3"
+      },
+      {
+        "text": "«Las plantas necesitan agua y sol», dice Ana.",
+        "file": "stories/orchard-03.mp3"
+      },
+      {
+        "text": "Su hermano Pablo recoge los tomates maduros.",
+        "file": "stories/orchard-04.mp3"
+      },
+      {
+        "text": "«Este tomate es grande y rojo», dice Pablo.",
+        "file": "stories/orchard-05.mp3"
+      },
+      {
+        "text": "Ana corta una lechuga y la lava en la cocina.",
+        "file": "stories/orchard-06.mp3"
+      },
+      {
+        "text": "Después, preparan una ensalada con aceite y sal.",
+        "file": "stories/orchard-07.mp3"
+      },
+      {
+        "text": "«La ensalada sabe mejor con tomates de nuestro huerto», dice Ana.",
+        "file": "stories/orchard-08.mp3"
+      },
+      {
+        "text": "Pablo planta semillas nuevas en la tierra.",
+        "file": "stories/orchard-09.mp3"
+      },
+      {
+        "text": "«En dos meses tendremos más tomates», dice Pablo.",
+        "file": "stories/orchard-10.mp3"
+      },
+      {
+        "text": "Ana sonríe: «El huerto nos da comida todo el año».",
+        "file": "stories/orchard-11.mp3"
+      }
+    ],
+    "olive": [
+      {
+        "text": "En octubre, la familia de Carmen recoge aceitunas en el olivar.",
+        "file": "stories/olive-01.mp3"
+      },
+      {
+        "text": "Los olivos son viejos y grandes, y las aceitunas son verdes y negras.",
+        "file": "stories/olive-02.mp3"
+      },
+      {
+        "text": "«La aceituna verde es para comer y la negra es para el aceite», dice el abuelo.",
+        "file": "stories/olive-03.mp3"
+      },
+      {
+        "text": "Carmen sube a una escalera y llena su cesta.",
+        "file": "stories/olive-04.mp3"
+      },
+      {
+        "text": "Su primo Luis recoge las aceitunas del suelo.",
+        "file": "stories/olive-05.mp3"
+      },
+      {
+        "text": "Al mediodía, comen pan, queso y aceitunas bajo un olivo.",
+        "file": "stories/olive-06.mp3"
+      },
+      {
+        "text": "Por la tarde, llevan las aceitunas a la almazara.",
+        "file": "stories/olive-07.mp3"
+      },
+      {
+        "text": "Allí, una máquina prensa las aceitunas y sale el aceite.",
+        "file": "stories/olive-08.mp3"
+      },
+      {
+        "text": "«El aceite de este año es muy bueno», dice el abuelo.",
+        "file": "stories/olive-09.mp3"
+      },
+      {
+        "text": "Carmen huele el aceite y sonríe: «Huele a hierba fresca».",
+        "file": "stories/olive-10.mp3"
+      }
+    ],
+    "marathon": [
+      {
+        "text": "El domingo, Sofía corre su primera maratón en la ciudad.",
+        "file": "stories/marathon-01.mp3"
+      },
+      {
+        "text": "Se levanta a las cinco y desayuna pan con plátano.",
+        "file": "stories/marathon-02.mp3"
+      },
+      {
+        "text": "«Hoy no corro rápido; corro con calma», dice Sofía.",
+        "file": "stories/marathon-03.mp3"
+      },
+      {
+        "text": "En la salida, hay miles de corredores y música.",
+        "file": "stories/marathon-04.mp3"
+      },
+      {
+        "text": "Sofía empieza despacio y respira con calma.",
+        "file": "stories/marathon-05.mp3"
+      },
+      {
+        "text": "En el kilómetro veinte, le duelen las piernas.",
+        "file": "stories/marathon-06.mp3"
+      },
+      {
+        "text": "«Solo faltan veintidós kilómetros», piensa Sofía.",
+        "file": "stories/marathon-07.mp3"
+      },
+      {
+        "text": "La gente en la calle grita su nombre y le da agua.",
+        "file": "stories/marathon-08.mp3"
+      },
+      {
+        "text": "En el último kilómetro, Sofía corre más rápido.",
+        "file": "stories/marathon-09.mp3"
+      },
+      {
+        "text": "Cruza la meta y levanta los brazos.",
+        "file": "stories/marathon-10.mp3"
+      },
+      {
+        "text": "«He corrido cuarenta y dos kilómetros», dice Sofía.",
+        "file": "stories/marathon-11.mp3"
+      },
+      {
+        "text": "Su familia la abraza: «Estamos muy orgullosos de ti».",
+        "file": "stories/marathon-12.mp3"
+      }
+    ],
+    "magic": [
+      {
+        "text": "El viernes por la noche, Marcos va a un espectáculo de magia con su hija.",
+        "file": "stories/magic-01.mp3"
+      },
+      {
+        "text": "El mago se llama Leo y lleva un sombrero negro.",
+        "file": "stories/magic-02.mp3"
+      },
+      {
+        "text": "«Miren bien mis manos», dice el mago.",
+        "file": "stories/magic-03.mp3"
+      },
+      {
+        "text": "Leo mete una moneda en su sombrero y la moneda desaparece.",
+        "file": "stories/magic-04.mp3"
+      },
+      {
+        "text": "La niña abre los ojos y grita: «¡Otra vez!».",
+        "file": "stories/magic-05.mp3"
+      },
+      {
+        "text": "El mago saca un conejo blanco del sombrero.",
+        "file": "stories/magic-06.mp3"
+      },
+      {
+        "text": "«El conejo se llama Nube», dice Leo.",
+        "file": "stories/magic-07.mp3"
+      },
+      {
+        "text": "Después, corta una cuerda en dos y la cuerda se une otra vez.",
+        "file": "stories/magic-08.mp3"
+      },
+      {
+        "text": "Marcos aplaude y su hija ríe sin parar.",
+        "file": "stories/magic-09.mp3"
+      },
+      {
+        "text": "Al final, el mago les da una varita mágica.",
+        "file": "stories/magic-10.mp3"
+      },
+      {
+        "text": "«Ahora ustedes son magos también», dice Leo.",
+        "file": "stories/magic-11.mp3"
+      }
+    ],
+    "surfing": [
+      {
+        "text": "El sábado por la tarde, Carla aprende a hacer surf en la playa.",
+        "file": "stories/surfing-01.mp3"
+      },
+      {
+        "text": "Su instructor se llama Nico y lleva una tabla amarilla.",
+        "file": "stories/surfing-02.mp3"
+      },
+      {
+        "text": "«Primero, practica en la arena», dice Nico.",
+        "file": "stories/surfing-03.mp3"
+      },
+      {
+        "text": "Carla se tumba en la tabla y rema con los brazos.",
+        "file": "stories/surfing-04.mp3"
+      },
+      {
+        "text": "«Ahora, levántate despacio», dice Nico.",
+        "file": "stories/surfing-05.mp3"
+      },
+      {
+        "text": "Carla se levanta, pero pierde el equilibrio y cae al agua.",
+        "file": "stories/surfing-06.mp3"
+      },
+      {
+        "text": "«No pasa nada», dice Nico.",
+        "file": "stories/surfing-07.mp3"
+      },
+      {
+        "text": "«Todos caen al principio».",
+        "file": "stories/surfing-08.mp3"
+      },
+      {
+        "text": "Carla lo intenta otra vez y se mantiene en pie.",
+        "file": "stories/surfing-09.mp3"
+      },
+      {
+        "text": "Una ola grande la lleva hasta la orilla.",
+        "file": "stories/surfing-10.mp3"
+      },
+      {
+        "text": "«¡Lo he hecho!», grita Carla.",
+        "file": "stories/surfing-11.mp3"
+      },
+      {
+        "text": "Nico sonríe: «Mañana aprenderás a girar».",
+        "file": "stories/surfing-12.mp3"
+      }
+    ],
+    "volcano": [
+      {
+        "text": "El domingo por la mañana, Lucía sube a un volcán con su hermano Pablo.",
+        "file": "stories/volcano-01.mp3"
+      },
+      {
+        "text": "El guía se llama Tomás y lleva un sombrero grande.",
+        "file": "stories/volcano-02.mp3"
+      },
+      {
+        "text": "«El volcán duerme desde hace muchos años», dice Tomás.",
+        "file": "stories/volcano-03.mp3"
+      },
+      {
+        "text": "Lucía mira el cráter y ve humo blanco entre las rocas.",
+        "file": "stories/volcano-04.mp3"
+      },
+      {
+        "text": "«¿Es peligroso?», pregunta Lucía.",
+        "file": "stories/volcano-05.mp3"
+      },
+      {
+        "text": "«No, hoy el volcán está tranquilo», responde Tomás.",
+        "file": "stories/volcano-06.mp3"
+      },
+      {
+        "text": "Pablo saca fotos del cráter y del valle.",
+        "file": "stories/volcano-07.mp3"
+      },
+      {
+        "text": "De repente, la tierra tiembla un poco y todos se quedan quietos.",
+        "file": "stories/volcano-08.mp3"
+      },
+      {
+        "text": "«No pasa nada», dice Tomás con una sonrisa.",
+        "file": "stories/volcano-09.mp3"
+      },
+      {
+        "text": "«Es solo el volcán que respira».",
+        "file": "stories/volcano-10.mp3"
+      },
+      {
+        "text": "Al bajar, Lucía compra una piedra volcánica en la tienda.",
+        "file": "stories/volcano-11.mp3"
+      },
+      {
+        "text": "«Nunca voy a olvidar este día», dice Lucía.",
+        "file": "stories/volcano-12.mp3"
+      }
+    ],
+    "carpenter": [
+      {
+        "text": "El lunes, Mateo trabaja en su taller de carpintería.",
+        "file": "stories/carpenter-01.mp3"
+      },
+      {
+        "text": "Hoy hace una mesa de madera para una familia.",
+        "file": "stories/carpenter-02.mp3"
+      },
+      {
+        "text": "Primero, mide la madera con una cinta larga.",
+        "file": "stories/carpenter-03.mp3"
+      },
+      {
+        "text": "Después, corta las tablas con una sierra.",
+        "file": "stories/carpenter-04.mp3"
+      },
+      {
+        "text": "«La madera huele muy bien», dice Mateo.",
+        "file": "stories/carpenter-05.mp3"
+      },
+      {
+        "text": "Su hija Ana le trae un vaso de agua.",
+        "file": "stories/carpenter-06.mp3"
+      },
+      {
+        "text": "«Gracias, Ana», dice Mateo.",
+        "file": "stories/carpenter-07.mp3"
+      },
+      {
+        "text": "«¿Me ayudas a lijar la mesa?».",
+        "file": "stories/carpenter-08.mp3"
+      },
+      {
+        "text": "Ana lija la madera hasta que está suave.",
+        "file": "stories/carpenter-09.mp3"
+      },
+      {
+        "text": "Mateo pone las patas y atornilla todo con cuidado.",
+        "file": "stories/carpenter-10.mp3"
+      },
+      {
+        "text": "Por la tarde, la familia viene a ver la mesa.",
+        "file": "stories/carpenter-11.mp3"
+      },
+      {
+        "text": "«¡Qué bonita!», dice la madre.",
+        "file": "stories/carpenter-12.mp3"
+      },
+      {
+        "text": "«Es justo lo que queríamos».",
+        "file": "stories/carpenter-13.mp3"
+      }
+    ],
+    "karaoke": [
+      {
+        "text": "El viernes por la noche, Sara va a un bar de karaoke con sus amigos.",
+        "file": "stories/karaoke-01.mp3"
+      },
+      {
+        "text": "El bar está lleno de luces y de música.",
+        "file": "stories/karaoke-02.mp3"
+      },
+      {
+        "text": "Primero canta Luis, y todos aplauden mucho.",
+        "file": "stories/karaoke-03.mp3"
+      },
+      {
+        "text": "«¡Otra, otra!», grita el público.",
+        "file": "stories/karaoke-04.mp3"
+      },
+      {
+        "text": "Después, Sara elige una canción de su cantante favorita.",
+        "file": "stories/karaoke-05.mp3"
+      },
+      {
+        "text": "Tiene un poco de miedo, pero sube al escenario.",
+        "file": "stories/karaoke-06.mp3"
+      },
+      {
+        "text": "Canta con el corazón y su voz suena muy bien.",
+        "file": "stories/karaoke-07.mp3"
+      },
+      {
+        "text": "Sus amigos bailan y cantan con ella.",
+        "file": "stories/karaoke-08.mp3"
+      },
+      {
+        "text": "Al final, todos cantan juntos la última canción.",
+        "file": "stories/karaoke-09.mp3"
+      },
+      {
+        "text": "«¡Eres una estrella!», dice Luis.",
+        "file": "stories/karaoke-10.mp3"
+      },
+      {
+        "text": "Sara ríe y dice: «Mañana volvemos, ¿vale?».",
+        "file": "stories/karaoke-11.mp3"
+      }
+    ],
+    "safari": [
+      {
+        "text": "Al amanecer, Jorge sale de safari con su guía Amina.",
+        "file": "stories/safari-01.mp3"
+      },
+      {
+        "text": "El jeep avanza despacio por la sabana.",
+        "file": "stories/safari-02.mp3"
+      },
+      {
+        "text": "«Mirad, allí hay elefantes», dice Amina.",
+        "file": "stories/safari-03.mp3"
+      },
+      {
+        "text": "Jorge ve una familia de elefantes junto al río.",
+        "file": "stories/safari-04.mp3"
+      },
+      {
+        "text": "Un elefante pequeño juega con el agua y salpica a su madre.",
+        "file": "stories/safari-05.mp3"
+      },
+      {
+        "text": "De repente, un león duerme bajo un árbol grande.",
+        "file": "stories/safari-06.mp3"
+      },
+      {
+        "text": "«No hagáis ruido», susurra Amina.",
+        "file": "stories/safari-07.mp3"
+      },
+      {
+        "text": "Jorge saca su cámara y hace fotos sin hacer ruido.",
+        "file": "stories/safari-08.mp3"
+      },
+      {
+        "text": "El león abre un ojo, mira el jeep y vuelve a dormir.",
+        "file": "stories/safari-09.mp3"
+      },
+      {
+        "text": "Al mediodía, comen bajo un árbol y beben agua fresca.",
+        "file": "stories/safari-10.mp3"
+      },
+      {
+        "text": "«Este es el mejor día de mi vida», dice Jorge.",
+        "file": "stories/safari-11.mp3"
+      }
+    ],
+    "glacier": [
+      {
+        "text": "El sábado, Elena camina sobre un glaciar con un grupo de turistas.",
+        "file": "stories/glacier-01.mp3"
+      },
+      {
+        "text": "Todos llevan crampones en las botas y cascos en la cabeza.",
+        "file": "stories/glacier-02.mp3"
+      },
+      {
+        "text": "El guía explica que el hielo tiene miles de años.",
+        "file": "stories/glacier-03.mp3"
+      },
+      {
+        "text": "Elena mira el hielo azul y no lo puede creer.",
+        "file": "stories/glacier-04.mp3"
+      },
+      {
+        "text": "«Parece un mar de cristal», dice Elena.",
+        "file": "stories/glacier-05.mp3"
+      },
+      {
+        "text": "El grupo cruza un puente de hielo con mucho cuidado.",
+        "file": "stories/glacier-06.mp3"
+      },
+      {
+        "text": "De pronto, oyen un ruido fuerte bajo sus pies.",
+        "file": "stories/glacier-07.mp3"
+      },
+      {
+        "text": "«Es el hielo que se mueve», dice el guía.",
+        "file": "stories/glacier-08.mp3"
+      },
+      {
+        "text": "«No tengáis miedo, es normal».",
+        "file": "stories/glacier-09.mp3"
+      },
+      {
+        "text": "Elena respira hondo y sigue caminando.",
+        "file": "stories/glacier-10.mp3"
+      },
+      {
+        "text": "Al final del día, toman chocolate caliente en el refugio.",
+        "file": "stories/glacier-11.mp3"
+      },
+      {
+        "text": "«Nunca he visto nada tan bonito», dice Elena.",
+        "file": "stories/glacier-12.mp3"
+      }
+    ],
+    "foodtruck": [
+      {
+        "text": "Los sábados, Rosa vende tacos en su camión de comida.",
+        "file": "stories/foodtruck-01.mp3"
+      },
+      {
+        "text": "Aparca el camión en la plaza, junto al parque.",
+        "file": "stories/foodtruck-02.mp3"
+      },
+      {
+        "text": "«¡Tacos, tacos!», grita Rosa.",
+        "file": "stories/foodtruck-03.mp3"
+      },
+      {
+        "text": "«¡Con carne, con pollo o con verduras!».",
+        "file": "stories/foodtruck-04.mp3"
+      },
+      {
+        "text": "Un niño pide un taco con pollo y mucho queso.",
+        "file": "stories/foodtruck-05.mp3"
+      },
+      {
+        "text": "Su madre paga con una tarjeta y Rosa le da el cambio.",
+        "file": "stories/foodtruck-06.mp3"
+      },
+      {
+        "text": "«Gracias, señora», dice Rosa.",
+        "file": "stories/foodtruck-07.mp3"
+      },
+      {
+        "text": "Por la tarde, llega un grupo de estudiantes con mucha hambre.",
+        "file": "stories/foodtruck-08.mp3"
+      },
+      {
+        "text": "Rosa prepara diez tacos en diez minutos.",
+        "file": "stories/foodtruck-09.mp3"
+      },
+      {
+        "text": "«¡Son los mejores tacos de la ciudad!», dice un estudiante.",
+        "file": "stories/foodtruck-10.mp3"
+      },
+      {
+        "text": "Al cerrar, Rosa cuenta el dinero y sonríe.",
+        "file": "stories/foodtruck-11.mp3"
+      },
+      {
+        "text": "«Mañana vuelvo», dice Rosa.",
+        "file": "stories/foodtruck-12.mp3"
+      }
+    ],
+    "festival": [
+      {
+        "text": "Cada verano, el pueblo celebra su fiesta grande.",
+        "file": "stories/festival-01.mp3"
+      },
+      {
+        "text": "Las calles se llenan de luces y de banderas.",
+        "file": "stories/festival-02.mp3"
+      },
+      {
+        "text": "Por la mañana, los niños juegan en la plaza y comen helado.",
+        "file": "stories/festival-03.mp3"
+      },
+      {
+        "text": "Al mediodía, todos comen paella en mesas largas.",
+        "file": "stories/festival-04.mp3"
+      },
+      {
+        "text": "«¡Qué rica está la paella!», dice el abuelo.",
+        "file": "stories/festival-05.mp3"
+      },
+      {
+        "text": "Por la tarde, una banda toca música y la gente baila.",
+        "file": "stories/festival-06.mp3"
+      },
+      {
+        "text": "María baila con su abuelo y todos aplauden.",
+        "file": "stories/festival-07.mp3"
+      },
+      {
+        "text": "Cuando cae la noche, el cielo se llena de fuegos artificiales.",
+        "file": "stories/festival-08.mp3"
+      },
+      {
+        "text": "«¡Mirad qué bonitos!», grita un niño.",
+        "file": "stories/festival-09.mp3"
+      },
+      {
+        "text": "La fiesta termina a medianoche y todos vuelven a casa contentos.",
+        "file": "stories/festival-10.mp3"
+      }
+    ],
+    "astronaut": [
+      {
+        "text": "Lucía es astronauta y vive en una estación espacial.",
+        "file": "stories/astronaut-01.mp3"
+      },
+      {
+        "text": "Cada mañana, mira la Tierra desde una ventana redonda.",
+        "file": "stories/astronaut-02.mp3"
+      },
+      {
+        "text": "«La Tierra es azul y muy bonita», dice Lucía.",
+        "file": "stories/astronaut-03.mp3"
+      },
+      {
+        "text": "Flota por la estación y hace ejercicio dos horas al día.",
+        "file": "stories/astronaut-04.mp3"
+      },
+      {
+        "text": "«Sin ejercicio, los músculos se hacen débiles», explica Lucía.",
+        "file": "stories/astronaut-05.mp3"
+      },
+      {
+        "text": "Come comida especial de bolsas pequeñas y bebe agua de una pajita.",
+        "file": "stories/astronaut-06.mp3"
+      },
+      {
+        "text": "Por la noche, habla con su familia por radio.",
+        "file": "stories/astronaut-07.mp3"
+      },
+      {
+        "text": "«Os echo de menos», dice Lucía.",
+        "file": "stories/astronaut-08.mp3"
+      },
+      {
+        "text": "«Pero mañana veo el amanecer desde el espacio».",
+        "file": "stories/astronaut-09.mp3"
+      },
+      {
+        "text": "Antes de dormir, escribe en su diario: «Hoy he visto dieciséis amaneceres».",
+        "file": "stories/astronaut-10.mp3"
+      }
+    ],
+    "tennis": [
+      {
+        "text": "El sábado por la mañana, Ana juega al tenis con su amiga Lucía.",
+        "file": "stories/tennis-01.mp3"
+      },
+      {
+        "text": "El partido empieza a las diez en el club.",
+        "file": "stories/tennis-02.mp3"
+      },
+      {
+        "text": "Ana saca primero y la pelota vuela por encima de la red.",
+        "file": "stories/tennis-03.mp3"
+      },
+      {
+        "text": "Lucía corre y devuelve la pelota con fuerza.",
+        "file": "stories/tennis-04.mp3"
+      },
+      {
+        "text": "«¡Buen golpe!», dice Ana.",
+        "file": "stories/tennis-05.mp3"
+      },
+      {
+        "text": "El partido es muy igualado y las dos juegan muy bien.",
+        "file": "stories/tennis-06.mp3"
+      },
+      {
+        "text": "En el segundo set, Ana gana tres juegos seguidos.",
+        "file": "stories/tennis-07.mp3"
+      },
+      {
+        "text": "Lucía no se rinde y gana el siguiente juego.",
+        "file": "stories/tennis-08.mp3"
+      },
+      {
+        "text": "El público aplaude cada punto bueno.",
+        "file": "stories/tennis-09.mp3"
+      },
+      {
+        "text": "Al final, Ana gana el partido por seis a cuatro.",
+        "file": "stories/tennis-10.mp3"
+      },
+      {
+        "text": "Las dos amigas se abrazan en la red.",
+        "file": "stories/tennis-11.mp3"
+      },
+      {
+        "text": "«Ha sido un partido muy bueno», dice Lucía.",
+        "file": "stories/tennis-12.mp3"
+      },
+      {
+        "text": "Después, beben agua y descansan a la sombra.",
+        "file": "stories/tennis-13.mp3"
+      }
+    ],
+    "rowing": [
+      {
+        "text": "El domingo, Carlos rema en el lago con su hermano Pablo.",
+        "file": "stories/rowing-01.mp3"
+      },
+      {
+        "text": "Los dos suben a una barca de remos por la mañana.",
+        "file": "stories/rowing-02.mp3"
+      },
+      {
+        "text": "Carlos toma los remos y empieza a remar despacio.",
+        "file": "stories/rowing-03.mp3"
+      },
+      {
+        "text": "La barca se mueve por el agua tranquila.",
+        "file": "stories/rowing-04.mp3"
+      },
+      {
+        "text": "«Rema más fuerte», dice Pablo.",
+        "file": "stories/rowing-05.mp3"
+      },
+      {
+        "text": "Carlos sonríe y rema con más fuerza.",
+        "file": "stories/rowing-06.mp3"
+      },
+      {
+        "text": "El sol brilla y el agua brilla también.",
+        "file": "stories/rowing-07.mp3"
+      },
+      {
+        "text": "Pasan junto a unos patos que nadan cerca de la orilla.",
+        "file": "stories/rowing-08.mp3"
+      },
+      {
+        "text": "«Mira, hay patos», dice Carlos.",
+        "file": "stories/rowing-09.mp3"
+      },
+      {
+        "text": "Pablo saca una foto con su teléfono.",
+        "file": "stories/rowing-10.mp3"
+      },
+      {
+        "text": "Después de una hora, los dos están cansados.",
+        "file": "stories/rowing-11.mp3"
+      },
+      {
+        "text": "Vuelven a la orilla y atan la barca al muelle.",
+        "file": "stories/rowing-12.mp3"
+      },
+      {
+        "text": "«Mañana remamos otra vez», dice Pablo.",
+        "file": "stories/rowing-13.mp3"
+      }
+    ],
+    "brewery": [
+      {
+        "text": "El viernes, Marta visita una fábrica de cerveza con su clase.",
+        "file": "stories/brewery-01.mp3"
+      },
+      {
+        "text": "Un trabajador recibe al grupo y explica cómo se hace la cerveza.",
+        "file": "stories/brewery-02.mp3"
+      },
+      {
+        "text": "«Primero, la cebada se convierte en malta», dice el trabajador.",
+        "file": "stories/brewery-03.mp3"
+      },
+      {
+        "text": "Marta mira las máquinas grandes y los tanques de metal.",
+        "file": "stories/brewery-04.mp3"
+      },
+      {
+        "text": "«El agua es muy importante», explica el trabajador.",
+        "file": "stories/brewery-05.mp3"
+      },
+      {
+        "text": "«Sin agua buena, no hay cerveza buena».",
+        "file": "stories/brewery-06.mp3"
+      },
+      {
+        "text": "Después, el grupo huele el lúpulo y prueba la malta.",
+        "file": "stories/brewery-07.mp3"
+      },
+      {
+        "text": "«Huele muy bien», dice Marta.",
+        "file": "stories/brewery-08.mp3"
+      },
+      {
+        "text": "El trabajador muestra las botellas y ofrece una visita a la sala de embotellado.",
+        "file": "stories/brewery-09.mp3"
+      },
+      {
+        "text": "Marta compra una botella para su abuelo.",
+        "file": "stories/brewery-10.mp3"
+      },
+      {
+        "text": "Al final, el grupo sale de la fábrica y vuelve a casa.",
+        "file": "stories/brewery-11.mp3"
+      },
+      {
+        "text": "«Hoy he aprendido mucho», dice Marta.",
+        "file": "stories/brewery-12.mp3"
+      }
+    ],
+    "fireworks": [
+      {
+        "text": "Es la noche de San Juan y la plaza está llena de gente.",
+        "file": "stories/fireworks-01.mp3"
+      },
+      {
+        "text": "Lucía llega con su familia a las diez de la noche.",
+        "file": "stories/fireworks-02.mp3"
+      },
+      {
+        "text": "Los niños esperan los fuegos artificiales con ilusión.",
+        "file": "stories/fireworks-03.mp3"
+      },
+      {
+        "text": "De repente, el cielo se ilumina de colores.",
+        "file": "stories/fireworks-04.mp3"
+      },
+      {
+        "text": "«¡Mira, mamá!», dice Lucía.",
+        "file": "stories/fireworks-05.mp3"
+      },
+      {
+        "text": "Un cohete sube y explota en el cielo.",
+        "file": "stories/fireworks-06.mp3"
+      },
+      {
+        "text": "La gente aplaude y grita de alegría.",
+        "file": "stories/fireworks-07.mp3"
+      },
+      {
+        "text": "Otro cohete dibuja una estrella roja en el cielo.",
+        "file": "stories/fireworks-08.mp3"
+      },
+      {
+        "text": "Lucía mira las luces con los ojos muy abiertos.",
+        "file": "stories/fireworks-09.mp3"
+      },
+      {
+        "text": "«¡Qué bonito!», dice su hermano.",
+        "file": "stories/fireworks-10.mp3"
+      },
+      {
+        "text": "Al final, todos aplauden y vuelven a casa contentos.",
+        "file": "stories/fireworks-11.mp3"
+      },
+      {
+        "text": "«Ha sido la mejor noche del año», dice Lucía.",
+        "file": "stories/fireworks-12.mp3"
+      }
+    ],
+    "parade": [
+      {
+        "text": "El domingo por la mañana hay un desfile en la calle principal.",
+        "file": "stories/parade-01.mp3"
+      },
+      {
+        "text": "María sale de casa con su hijo pequeño.",
+        "file": "stories/parade-02.mp3"
+      },
+      {
+        "text": "La calle está llena de música y de colores.",
+        "file": "stories/parade-03.mp3"
+      },
+      {
+        "text": "Primero pasan los músicos con tambores y trompetas.",
+        "file": "stories/parade-04.mp3"
+      },
+      {
+        "text": "Después vienen los gigantes y los cabezudos.",
+        "file": "stories/parade-05.mp3"
+      },
+      {
+        "text": "Los niños ríen y señalan a los gigantes.",
+        "file": "stories/parade-06.mp3"
+      },
+      {
+        "text": "«¡Mira qué grande!», dice el niño.",
+        "file": "stories/parade-07.mp3"
+      },
+      {
+        "text": "María compra un globo rojo para su hijo.",
+        "file": "stories/parade-08.mp3"
+      },
+      {
+        "text": "La banda toca una canción alegre y la gente baila.",
+        "file": "stories/parade-09.mp3"
+      },
+      {
+        "text": "Al final del desfile pasan las carrozas con flores.",
+        "file": "stories/parade-10.mp3"
+      },
+      {
+        "text": "María y su hijo vuelven a casa contentos.",
+        "file": "stories/parade-11.mp3"
+      },
+      {
+        "text": "«Ha sido un día muy divertido», dice María.",
+        "file": "stories/parade-12.mp3"
+      }
+    ],
+    "treehouse": [
+      {
+        "text": "En el jardín de su abuela hay un árbol muy grande.",
+        "file": "stories/treehouse-01.mp3"
+      },
+      {
+        "text": "El sábado, Diego construye una casa en el árbol con su padre.",
+        "file": "stories/treehouse-02.mp3"
+      },
+      {
+        "text": "Primero, clavan unas tablas en el tronco.",
+        "file": "stories/treehouse-03.mp3"
+      },
+      {
+        "text": "Diego sube por una escalera de cuerda con un martillo.",
+        "file": "stories/treehouse-04.mp3"
+      },
+      {
+        "text": "«Ten cuidado», dice su padre.",
+        "file": "stories/treehouse-05.mp3"
+      },
+      {
+        "text": "Diego pone el suelo y su padre pone el tejado.",
+        "file": "stories/treehouse-06.mp3"
+      },
+      {
+        "text": "Por la tarde, la casa ya tiene una ventana pequeña.",
+        "file": "stories/treehouse-07.mp3"
+      },
+      {
+        "text": "Diego sube sus libros y una linterna.",
+        "file": "stories/treehouse-08.mp3"
+      },
+      {
+        "text": "«Esta es mi casa secreta», dice Diego.",
+        "file": "stories/treehouse-09.mp3"
+      },
+      {
+        "text": "Su hermana sube también y los dos meriendan en la casa.",
+        "file": "stories/treehouse-10.mp3"
+      },
+      {
+        "text": "Cuando cae el sol, bajan por la escalera.",
+        "file": "stories/treehouse-11.mp3"
+      },
+      {
+        "text": "«Mañana volvemos», dice Diego.",
+        "file": "stories/treehouse-12.mp3"
+      }
+    ],
+    "snowman": [
+      {
+        "text": "Es invierno y nieva en el pueblo.",
+        "file": "stories/snowman-01.mp3"
+      },
+      {
+        "text": "Por la mañana, los niños salen al jardín con guantes y bufandas.",
+        "file": "stories/snowman-02.mp3"
+      },
+      {
+        "text": "Primero, hacen una bola grande de nieve.",
+        "file": "stories/snowman-03.mp3"
+      },
+      {
+        "text": "Después, ponen otra bola encima para el cuerpo.",
+        "file": "stories/snowman-04.mp3"
+      },
+      {
+        "text": "«Ahora falta la cabeza», dice Ana.",
+        "file": "stories/snowman-05.mp3"
+      },
+      {
+        "text": "Los niños hacen una bola pequeña y la ponen arriba.",
+        "file": "stories/snowman-06.mp3"
+      },
+      {
+        "text": "Ponen dos piedras negras para los ojos.",
+        "file": "stories/snowman-07.mp3"
+      },
+      {
+        "text": "«La nariz es una zanahoria», dice Carlos.",
+        "file": "stories/snowman-08.mp3"
+      },
+      {
+        "text": "Ponen una bufanda roja alrededor del cuello.",
+        "file": "stories/snowman-09.mp3"
+      },
+      {
+        "text": "«¡Qué bonito es nuestro muñeco!», dice Ana.",
+        "file": "stories/snowman-10.mp3"
+      },
+      {
+        "text": "Por la tarde, el sol sale y el muñeco empieza a derretirse.",
+        "file": "stories/snowman-11.mp3"
+      },
+      {
+        "text": "«Mañana hacemos otro», dice Carlos.",
+        "file": "stories/snowman-12.mp3"
+      }
+    ],
+    "stargazing": [
+      {
+        "text": "El viernes por la noche, Elena va al campo con su telescopio.",
+        "file": "stories/stargazing-01.mp3"
+      },
+      {
+        "text": "El cielo está despejado y no hay nubes.",
+        "file": "stories/stargazing-02.mp3"
+      },
+      {
+        "text": "Elena monta el telescopio en una colina.",
+        "file": "stories/stargazing-03.mp3"
+      },
+      {
+        "text": "«Primero buscamos la Luna», dice Elena a su hermano.",
+        "file": "stories/stargazing-04.mp3"
+      },
+      {
+        "text": "Su hermano mira por el telescopio y ve los cráteres de la Luna.",
+        "file": "stories/stargazing-05.mp3"
+      },
+      {
+        "text": "«¡Se ven las montañas!», dice su hermano.",
+        "file": "stories/stargazing-06.mp3"
+      },
+      {
+        "text": "Después, Elena busca la estrella Polar.",
+        "file": "stories/stargazing-07.mp3"
+      },
+      {
+        "text": "«La estrella Polar siempre está en el norte», explica Elena.",
+        "file": "stories/stargazing-08.mp3"
+      },
+      {
+        "text": "Los dos cuentan las estrellas fugaces que cruzan el cielo.",
+        "file": "stories/stargazing-09.mp3"
+      },
+      {
+        "text": "«He visto tres», dice su hermano.",
+        "file": "stories/stargazing-10.mp3"
+      },
+      {
+        "text": "Cuando llega la medianoche, recogen el telescopio.",
+        "file": "stories/stargazing-11.mp3"
+      },
+      {
+        "text": "«Mañana miramos Saturno», dice Elena.",
+        "file": "stories/stargazing-12.mp3"
+      }
+    ],
+    "kite": [
+      {
+        "text": "El domingo por la tarde, Lucía va al parque con su cometa nueva.",
+        "file": "stories/kite-01.mp3"
+      },
+      {
+        "text": "Hace viento y el cielo está despejado.",
+        "file": "stories/kite-02.mp3"
+      },
+      {
+        "text": "Lucía corre por el campo con la cometa en la mano.",
+        "file": "stories/kite-03.mp3"
+      },
+      {
+        "text": "Poco a poco, la cometa sube al cielo.",
+        "file": "stories/kite-04.mp3"
+      },
+      {
+        "text": "«¡Mira qué alto vuela!», dice Lucía a su hermano.",
+        "file": "stories/kite-05.mp3"
+      },
+      {
+        "text": "Su hermano toma la cuerda y corre también.",
+        "file": "stories/kite-06.mp3"
+      },
+      {
+        "text": "La cometa baila en el aire como un pájaro de colores.",
+        "file": "stories/kite-07.mp3"
+      },
+      {
+        "text": "De repente, el viento cambia y la cometa cae en un árbol.",
+        "file": "stories/kite-08.mp3"
+      },
+      {
+        "text": "«No pasa nada», dice Lucía.",
+        "file": "stories/kite-09.mp3"
+      },
+      {
+        "text": "Los dos sacan la cometa del árbol con cuidado.",
+        "file": "stories/kite-10.mp3"
+      },
+      {
+        "text": "Al final del día, Lucía guarda la cometa en su bolsa.",
+        "file": "stories/kite-11.mp3"
+      },
+      {
+        "text": "«Mañana volvemos», dice su hermano.",
+        "file": "stories/kite-12.mp3"
+      }
+    ],
+    "knitting": [
+      {
+        "text": "En invierno, la abuela Rosa teje un jersey para su nieto.",
+        "file": "stories/knitting-01.mp3"
+      },
+      {
+        "text": "Se sienta en su sillón favorito con dos agujas y un ovillo de lana azul.",
+        "file": "stories/knitting-02.mp3"
+      },
+      {
+        "text": "«Este jersey es para ti», dice Rosa a su nieto.",
+        "file": "stories/knitting-03.mp3"
+      },
+      {
+        "text": "El niño mira la lana y toca el ovillo con las manos.",
+        "file": "stories/knitting-04.mp3"
+      },
+      {
+        "text": "Poco a poco, el jersey crece entre sus manos.",
+        "file": "stories/knitting-05.mp3"
+      },
+      {
+        "text": "Rosa cuenta los puntos en voz alta para no perder la cuenta.",
+        "file": "stories/knitting-06.mp3"
+      },
+      {
+        "text": "«Uno, dos, tres…», dice Rosa.",
+        "file": "stories/knitting-07.mp3"
+      },
+      {
+        "text": "El gato duerme en el suelo junto a sus pies.",
+        "file": "stories/knitting-08.mp3"
+      },
+      {
+        "text": "Cuando llega la noche, Rosa guarda el jersey en una cesta.",
+        "file": "stories/knitting-09.mp3"
+      },
+      {
+        "text": "Al día siguiente, teje las mangas con mucho cuidado.",
+        "file": "stories/knitting-10.mp3"
+      },
+      {
+        "text": "Por fin, el jersey está terminado.",
+        "file": "stories/knitting-11.mp3"
+      },
+      {
+        "text": "Su nieto se lo pone y sonríe.",
+        "file": "stories/knitting-12.mp3"
+      },
+      {
+        "text": "«¡Me queda perfecto!», dice el niño.",
+        "file": "stories/knitting-13.mp3"
+      }
+    ],
+    "birdwatching": [
+      {
+        "text": "El sábado por la mañana, Pablo va a la reserva natural con sus prismáticos.",
+        "file": "stories/birdwatching-01.mp3"
+      },
+      {
+        "text": "El sol sale y los pájaros cantan en los árboles.",
+        "file": "stories/birdwatching-02.mp3"
+      },
+      {
+        "text": "Pablo camina en silencio por el sendero de tierra.",
+        "file": "stories/birdwatching-03.mp3"
+      },
+      {
+        "text": "De repente, ve un águila en lo alto de un pino.",
+        "file": "stories/birdwatching-04.mp3"
+      },
+      {
+        "text": "«¡Qué grande es!», dice Pablo en voz baja.",
+        "file": "stories/birdwatching-05.mp3"
+      },
+      {
+        "text": "El águila abre las alas y vuela sobre el lago.",
+        "file": "stories/birdwatching-06.mp3"
+      },
+      {
+        "text": "Pablo saca su libreta y apunta todo lo que ve.",
+        "file": "stories/birdwatching-07.mp3"
+      },
+      {
+        "text": "Más tarde, escucha el canto de un ruiseñor entre los arbustos.",
+        "file": "stories/birdwatching-08.mp3"
+      },
+      {
+        "text": "«Es el pájaro más bonito de todos», piensa Pablo.",
+        "file": "stories/birdwatching-09.mp3"
+      },
+      {
+        "text": "Cuando llega el mediodía, Pablo se sienta bajo un árbol y come su bocadillo.",
+        "file": "stories/birdwatching-10.mp3"
+      },
+      {
+        "text": "Antes de irse, mira el lago una vez más.",
+        "file": "stories/birdwatching-11.mp3"
+      },
+      {
+        "text": "«Mañana vuelvo con mi hija», dice Pablo.",
+        "file": "stories/birdwatching-12.mp3"
+      }
+    ],
+    "mushrooms": [
+      {
+        "text": "En otoño, la familia García va al bosque a buscar setas.",
+        "file": "stories/mushrooms-01.mp3"
+      },
+      {
+        "text": "Lleva una cesta grande y un cuchillo pequeño.",
+        "file": "stories/mushrooms-02.mp3"
+      },
+      {
+        "text": "«Las setas crecen junto a los árboles», dice el padre.",
+        "file": "stories/mushrooms-03.mp3"
+      },
+      {
+        "text": "Los niños miran el suelo con mucha atención.",
+        "file": "stories/mushrooms-04.mp3"
+      },
+      {
+        "text": "De repente, Marta ve una seta marrón bajo un roble.",
+        "file": "stories/mushrooms-05.mp3"
+      },
+      {
+        "text": "«¡Aquí hay una!», grita Marta.",
+        "file": "stories/mushrooms-06.mp3"
+      },
+      {
+        "text": "Su padre corta la seta con cuidado y la pone en la cesta.",
+        "file": "stories/mushrooms-07.mp3"
+      },
+      {
+        "text": "Después, encuentran un grupo de setas blancas cerca del río.",
+        "file": "stories/mushrooms-08.mp3"
+      },
+      {
+        "text": "«Estas son comestibles», explica el padre.",
+        "file": "stories/mushrooms-09.mp3"
+      },
+      {
+        "text": "Al final de la mañana, la cesta está llena de setas.",
+        "file": "stories/mushrooms-10.mp3"
+      },
+      {
+        "text": "En casa, la madre cocina las setas con ajo y perejil.",
+        "file": "stories/mushrooms-11.mp3"
+      },
+      {
+        "text": "«¡Qué ricas están!», dice toda la familia.",
+        "file": "stories/mushrooms-12.mp3"
+      }
+    ],
+    "sledding": [
+      {
+        "text": "Es invierno y nieva en el pueblo.",
+        "file": "stories/sledding-01.mp3"
+      },
+      {
+        "text": "Los niños suben la colina con su trineo rojo.",
+        "file": "stories/sledding-02.mp3"
+      },
+      {
+        "text": "«¡Yo primero!», dice Pedro.",
+        "file": "stories/sledding-03.mp3"
+      },
+      {
+        "text": "Pedro se sienta en el trineo y agarra la cuerda.",
+        "file": "stories/sledding-04.mp3"
+      },
+      {
+        "text": "Su hermana empuja el trineo con fuerza.",
+        "file": "stories/sledding-05.mp3"
+      },
+      {
+        "text": "El trineo baja la colina muy rápido.",
+        "file": "stories/sledding-06.mp3"
+      },
+      {
+        "text": "«¡Qué divertido!», grita Pedro.",
+        "file": "stories/sledding-07.mp3"
+      },
+      {
+        "text": "Al final de la colina, el trineo para en la nieve.",
+        "file": "stories/sledding-08.mp3"
+      },
+      {
+        "text": "Los niños suben otra vez con el trineo.",
+        "file": "stories/sledding-09.mp3"
+      },
+      {
+        "text": "Esta vez, bajan los dos juntos.",
+        "file": "stories/sledding-10.mp3"
+      },
+      {
+        "text": "El trineo se desliza entre los árboles.",
+        "file": "stories/sledding-11.mp3"
+      },
+      {
+        "text": "Cuando llega la tarde, los niños vuelven a casa cansados pero felices.",
+        "file": "stories/sledding-12.mp3"
+      },
+      {
+        "text": "«Mañana jugamos otra vez», dice Pedro.",
+        "file": "stories/sledding-13.mp3"
+      }
+    ],
+    "snorkeling": [
+      {
+        "text": "En verano, Ana bucea en el mar con su hermano.",
+        "file": "stories/snorkeling-01.mp3"
+      },
+      {
+        "text": "Llevan gafas de buceo y aletas en los pies.",
+        "file": "stories/snorkeling-02.mp3"
+      },
+      {
+        "text": "El agua está clara y se ven muchos peces.",
+        "file": "stories/snorkeling-03.mp3"
+      },
+      {
+        "text": "«¡Mira ese pez azul!», dice Ana.",
+        "file": "stories/snorkeling-04.mp3"
+      },
+      {
+        "text": "Los peces nadan entre las rocas y las algas.",
+        "file": "stories/snorkeling-05.mp3"
+      },
+      {
+        "text": "Ana sigue a una tortuga marina con calma.",
+        "file": "stories/snorkeling-06.mp3"
+      },
+      {
+        "text": "La tortuga mueve las aletas despacio y sube a respirar.",
+        "file": "stories/snorkeling-07.mp3"
+      },
+      {
+        "text": "Después, Ana encuentra una estrella de mar en la arena.",
+        "file": "stories/snorkeling-08.mp3"
+      },
+      {
+        "text": "«No la toques», dice su hermano.",
+        "file": "stories/snorkeling-09.mp3"
+      },
+      {
+        "text": "Ana saca una foto con su cámara de agua.",
+        "file": "stories/snorkeling-10.mp3"
+      },
+      {
+        "text": "Cuando sale el sol, los dos vuelven a la playa.",
+        "file": "stories/snorkeling-11.mp3"
+      },
+      {
+        "text": "«Mañana buceamos más lejos», dice Ana.",
+        "file": "stories/snorkeling-12.mp3"
+      }
+    ],
+    "horseback": [
+      {
+        "text": "El sábado, Carmen monta a caballo en el campo.",
+        "file": "stories/horseback-01.mp3"
+      },
+      {
+        "text": "Su caballo se llama Trueno y es de color marrón.",
+        "file": "stories/horseback-02.mp3"
+      },
+      {
+        "text": "Carmen pone la silla y agarra las riendas con las dos manos.",
+        "file": "stories/horseback-03.mp3"
+      },
+      {
+        "text": "El caballo camina despacio por el sendero.",
+        "file": "stories/horseback-04.mp3"
+      },
+      {
+        "text": "«Tranquilo, Trueno», dice Carmen.",
+        "file": "stories/horseback-05.mp3"
+      },
+      {
+        "text": "De repente, el caballo ve un conejo y se asusta.",
+        "file": "stories/horseback-06.mp3"
+      },
+      {
+        "text": "Carmen tira de las riendas y habla con voz suave.",
+        "file": "stories/horseback-07.mp3"
+      },
+      {
+        "text": "Poco a poco, Trueno se calma y sigue el camino.",
+        "file": "stories/horseback-08.mp3"
+      },
+      {
+        "text": "Los dos cruzan un arroyo pequeño y suben una colina.",
+        "file": "stories/horseback-09.mp3"
+      },
+      {
+        "text": "Desde la colina, Carmen ve todo el valle.",
+        "file": "stories/horseback-10.mp3"
+      },
+      {
+        "text": "Cuando llega la tarde, Carmen lleva el caballo al establo.",
+        "file": "stories/horseback-11.mp3"
+      },
+      {
+        "text": "Le da agua y heno, y le cepilla el pelo.",
+        "file": "stories/horseback-12.mp3"
+      },
+      {
+        "text": "«Gracias, Trueno», dice Carmen.",
+        "file": "stories/horseback-13.mp3"
+      }
+    ],
+    "boardgames": [
+      {
+        "text": "El viernes por la noche, la familia juega a los juegos de mesa.",
+        "file": "stories/boardgames-01.mp3"
+      },
+      {
+        "text": "La madre pone el tablero en la mesa del salón.",
+        "file": "stories/boardgames-02.mp3"
+      },
+      {
+        "text": "«Yo empiezo», dice Luis.",
+        "file": "stories/boardgames-03.mp3"
+      },
+      {
+        "text": "Luis tira el dado y mueve su ficha tres casillas.",
+        "file": "stories/boardgames-04.mp3"
+      },
+      {
+        "text": "«¡Me toca a mí!», dice Marta.",
+        "file": "stories/boardgames-05.mp3"
+      },
+      {
+        "text": "Marta saca una carta y lee la pregunta en voz alta.",
+        "file": "stories/boardgames-06.mp3"
+      },
+      {
+        "text": "«¿Cuál es la capital de México?», pregunta Marta.",
+        "file": "stories/boardgames-07.mp3"
+      },
+      {
+        "text": "«¡Ciudad de México!», responde Luis.",
+        "file": "stories/boardgames-08.mp3"
+      },
+      {
+        "text": "Todos ríen y aplauden.",
+        "file": "stories/boardgames-09.mp3"
+      },
+      {
+        "text": "El padre cuenta los puntos y escribe el resultado.",
+        "file": "stories/boardgames-10.mp3"
+      },
+      {
+        "text": "Al final, Marta gana el juego por dos puntos.",
+        "file": "stories/boardgames-11.mp3"
+      },
+      {
+        "text": "«La próxima vez gano yo», dice el padre con una sonrisa.",
+        "file": "stories/boardgames-12.mp3"
+      },
+      {
+        "text": "Todos guardan las cartas y se van a dormir.",
+        "file": "stories/boardgames-13.mp3"
+      }
+    ],
+    "archery": [
+      {
+        "text": "El sábado por la mañana, Marta va al campo de tiro con su hermano Luis.",
+        "file": "stories/archery-01.mp3"
+      },
+      {
+        "text": "El instructor les enseña el arco y las flechas.",
+        "file": "stories/archery-02.mp3"
+      },
+      {
+        "text": "«Primero, respira despacio», dice el instructor.",
+        "file": "stories/archery-03.mp3"
+      },
+      {
+        "text": "Marta coge el arco con la mano izquierda y una flecha con la derecha.",
+        "file": "stories/archery-04.mp3"
+      },
+      {
+        "text": "Coloca la flecha en la cuerda y apunta a la diana.",
+        "file": "stories/archery-05.mp3"
+      },
+      {
+        "text": "Respira hondo, suelta la cuerda y la flecha vuela por el aire.",
+        "file": "stories/archery-06.mp3"
+      },
+      {
+        "text": "La flecha llega a la diana y se clava cerca del centro.",
+        "file": "stories/archery-07.mp3"
+      },
+      {
+        "text": "«¡Muy bien!», dice el instructor con una sonrisa.",
+        "file": "stories/archery-08.mp3"
+      },
+      {
+        "text": "Luis tira después y su flecha cae en la hierba.",
+        "file": "stories/archery-09.mp3"
+      },
+      {
+        "text": "Marta se ríe y le ayuda a buscar la flecha.",
+        "file": "stories/archery-10.mp3"
+      },
+      {
+        "text": "Al final del día, Marta acierta tres veces en el centro.",
+        "file": "stories/archery-11.mp3"
+      },
+      {
+        "text": "«Volveré la próxima semana», dice Marta al salir.",
+        "file": "stories/archery-12.mp3"
+      }
+    ],
+    "volleyball": [
+      {
+        "text": "El domingo por la tarde, el equipo de Ana juega un partido de voleibol en el polideportivo.",
+        "file": "stories/volleyball-01.mp3"
+      },
+      {
+        "text": "Ana saca primero y la pelota pasa por encima de la red.",
+        "file": "stories/volleyball-02.mp3"
+      },
+      {
+        "text": "Su compañera Sara salta y remata con fuerza.",
+        "file": "stories/volleyball-03.mp3"
+      },
+      {
+        "text": "El otro equipo devuelve la pelota, pero Ana la recibe con los brazos.",
+        "file": "stories/volleyball-04.mp3"
+      },
+      {
+        "text": "«¡Mía!», grita Ana.",
+        "file": "stories/volleyball-05.mp3"
+      },
+      {
+        "text": "Sara coloca la pelota y Ana salta otra vez.",
+        "file": "stories/volleyball-06.mp3"
+      },
+      {
+        "text": "La pelota cae dentro del campo y el público aplaude.",
+        "file": "stories/volleyball-07.mp3"
+      },
+      {
+        "text": "El entrenador sonríe y levanta el pulgar.",
+        "file": "stories/volleyball-08.mp3"
+      },
+      {
+        "text": "«¡Un punto más y ganamos!», dice el entrenador.",
+        "file": "stories/volleyball-09.mp3"
+      },
+      {
+        "text": "En el último punto, Ana saca con cuidado y la pelota toca la red.",
+        "file": "stories/volleyball-10.mp3"
+      },
+      {
+        "text": "La pelota cae al suelo y el árbitro pita el final.",
+        "file": "stories/volleyball-11.mp3"
+      },
+      {
+        "text": "El equipo de Ana gana el partido y todos se abrazan.",
+        "file": "stories/volleyball-12.mp3"
+      }
+    ],
+    "paragliding": [
+      {
+        "text": "El viernes, Pablo sube a la montaña con su instructor para volar en parapente.",
+        "file": "stories/paragliding-01.mp3"
+      },
+      {
+        "text": "El instructor revisa las cuerdas y el arnés con cuidado.",
+        "file": "stories/paragliding-02.mp3"
+      },
+      {
+        "text": "«Ya puedes correr», dice el instructor.",
+        "file": "stories/paragliding-03.mp3"
+      },
+      {
+        "text": "Pablo corre unos pasos y el parapente se abre sobre su cabeza.",
+        "file": "stories/paragliding-04.mp3"
+      },
+      {
+        "text": "El viento lo levanta y sus pies dejan el suelo.",
+        "file": "stories/paragliding-05.mp3"
+      },
+      {
+        "text": "Desde el aire, Pablo ve el valle, el río y las casas pequeñas.",
+        "file": "stories/paragliding-06.mp3"
+      },
+      {
+        "text": "«¡Estoy volando!», grita Pablo de alegría.",
+        "file": "stories/paragliding-07.mp3"
+      },
+      {
+        "text": "El instructor vuela a su lado y le hace una señal con la mano.",
+        "file": "stories/paragliding-08.mp3"
+      },
+      {
+        "text": "Pablo gira despacio y sigue el viento hacia la playa.",
+        "file": "stories/paragliding-09.mp3"
+      },
+      {
+        "text": "Después de veinte minutos, baja poco a poco y aterriza en la arena.",
+        "file": "stories/paragliding-10.mp3"
+      },
+      {
+        "text": "«¡Es increíble!», dice Pablo con una sonrisa.",
+        "file": "stories/paragliding-11.mp3"
+      }
+    ],
+    "whalewatching": [
+      {
+        "text": "El domingo al amanecer, Sara sube a un barco pequeño para ver ballenas.",
+        "file": "stories/whalewatching-01.mp3"
+      },
+      {
+        "text": "El capitán saluda a los pasajeros y explica las reglas del viaje.",
+        "file": "stories/whalewatching-02.mp3"
+      },
+      {
+        "text": "El barco sale del puerto y navega hacia el mar abierto.",
+        "file": "stories/whalewatching-03.mp3"
+      },
+      {
+        "text": "Sara mira el horizonte con sus prismáticos y espera en silencio.",
+        "file": "stories/whalewatching-04.mp3"
+      },
+      {
+        "text": "De repente, una ballena salta del agua y cae con un gran ruido.",
+        "file": "stories/whalewatching-05.mp3"
+      },
+      {
+        "text": "Todos gritan de alegría y sacan fotos con sus teléfonos.",
+        "file": "stories/whalewatching-06.mp3"
+      },
+      {
+        "text": "«¡Otra vez!», dice el capitán.",
+        "file": "stories/whalewatching-07.mp3"
+      },
+      {
+        "text": "Una segunda ballena nada junto al barco y mueve la cola despacio.",
+        "file": "stories/whalewatching-08.mp3"
+      },
+      {
+        "text": "Sara sonríe y escribe todo en su cuaderno.",
+        "file": "stories/whalewatching-09.mp3"
+      },
+      {
+        "text": "Después de dos horas, el barco vuelve al puerto.",
+        "file": "stories/whalewatching-10.mp3"
+      },
+      {
+        "text": "«Hoy es el mejor día del verano», dice Sara al bajar del barco.",
+        "file": "stories/whalewatching-11.mp3"
+      }
+    ],
+    "origami": [
+      {
+        "text": "El sábado por la tarde, Luis aprende origami con su abuela.",
+        "file": "stories/origami-01.mp3"
+      },
+      {
+        "text": "La abuela pone una hoja de papel en la mesa y la dobla por la mitad.",
+        "file": "stories/origami-02.mp3"
+      },
+      {
+        "text": "«Mira bien», dice la abuela.",
+        "file": "stories/origami-03.mp3"
+      },
+      {
+        "text": "Luis pliega su hoja con cuidado y sigue los pasos.",
+        "file": "stories/origami-04.mp3"
+      },
+      {
+        "text": "Primero hace un barco de papel y luego una rana.",
+        "file": "stories/origami-05.mp3"
+      },
+      {
+        "text": "La rana salta sobre la mesa y Luis se ríe.",
+        "file": "stories/origami-06.mp3"
+      },
+      {
+        "text": "«Ahora haz un pájaro», dice la abuela.",
+        "file": "stories/origami-07.mp3"
+      },
+      {
+        "text": "Luis pliega las esquinas y forma las alas del pájaro.",
+        "file": "stories/origami-08.mp3"
+      },
+      {
+        "text": "Al final, el pájaro de papel vuela de la mesa al suelo.",
+        "file": "stories/origami-09.mp3"
+      },
+      {
+        "text": "«Muy bien», dice la abuela.",
+        "file": "stories/origami-10.mp3"
+      },
+      {
+        "text": "«Mañana haremos una grulla juntos», dice la abuela.",
+        "file": "stories/origami-11.mp3"
+      },
+      {
+        "text": "Luis guarda sus figuras en una caja y sonríe.",
+        "file": "stories/origami-12.mp3"
+      }
+    ],
+    "calligraphy": [
+      {
+        "text": "El lunes por la tarde, Ana practica caligrafía en su casa.",
+        "file": "stories/calligraphy-01.mp3"
+      },
+      {
+        "text": "Ana abre su cuaderno nuevo y coge un rotulador negro.",
+        "file": "stories/calligraphy-02.mp3"
+      },
+      {
+        "text": "Escribe su nombre con letras grandes y bonitas.",
+        "file": "stories/calligraphy-03.mp3"
+      },
+      {
+        "text": "Su hermano Pablo mira el cuaderno y dice: «¡Qué bonito!».",
+        "file": "stories/calligraphy-04.mp3"
+      },
+      {
+        "text": "Ana escribe las letras del alfabeto una por una.",
+        "file": "stories/calligraphy-05.mp3"
+      },
+      {
+        "text": "Practica la a, la e y la o con mucho cuidado.",
+        "file": "stories/calligraphy-06.mp3"
+      },
+      {
+        "text": "«La letra tiene que bailar, no correr», dice su abuela.",
+        "file": "stories/calligraphy-07.mp3"
+      },
+      {
+        "text": "Ana respira despacio y escribe más despacio.",
+        "file": "stories/calligraphy-08.mp3"
+      },
+      {
+        "text": "Las letras salen rectas y elegantes.",
+        "file": "stories/calligraphy-09.mp3"
+      },
+      {
+        "text": "Al final, Ana escribe una tarjeta para su abuela.",
+        "file": "stories/calligraphy-10.mp3"
+      },
+      {
+        "text": "«Gracias por tu ayuda», escribe Ana en la tarjeta.",
+        "file": "stories/calligraphy-11.mp3"
+      },
+      {
+        "text": "Su abuela lee la tarjeta y sonríe.",
+        "file": "stories/calligraphy-12.mp3"
+      }
+    ],
+    "treasurehunt": [
+      {
+        "text": "El sábado, Marta y su hermano Luis juegan a la búsqueda del tesoro en el parque.",
+        "file": "stories/treasurehunt-01.mp3"
+      },
+      {
+        "text": "Su madre esconde un cofre pequeño detrás de un árbol viejo.",
+        "file": "stories/treasurehunt-02.mp3"
+      },
+      {
+        "text": "Marta encuentra la primera pista debajo de una piedra.",
+        "file": "stories/treasurehunt-03.mp3"
+      },
+      {
+        "text": "«El tesoro está cerca del agua», lee Marta.",
+        "file": "stories/treasurehunt-04.mp3"
+      },
+      {
+        "text": "Luis corre hacia el lago y busca entre las flores.",
+        "file": "stories/treasurehunt-05.mp3"
+      },
+      {
+        "text": "Marta sigue las flechas de papel por el camino.",
+        "file": "stories/treasurehunt-06.mp3"
+      },
+      {
+        "text": "«¡Aquí hay otra pista!», grita Luis.",
+        "file": "stories/treasurehunt-07.mp3"
+      },
+      {
+        "text": "Los dos niños cavan en la arena con las manos.",
+        "file": "stories/treasurehunt-08.mp3"
+      },
+      {
+        "text": "De repente, Luis toca algo duro y grita de alegría.",
+        "file": "stories/treasurehunt-09.mp3"
+      },
+      {
+        "text": "Marta abre el cofre y encuentra monedas de chocolate.",
+        "file": "stories/treasurehunt-10.mp3"
+      },
+      {
+        "text": "«¡Somos ricos!», dice Marta con una sonrisa.",
+        "file": "stories/treasurehunt-11.mp3"
+      }
+    ],
+    "languageexchange": [
+      {
+        "text": "El jueves por la tarde, Carlos va a una cafetería para un intercambio de idiomas.",
+        "file": "stories/languageexchange-01.mp3"
+      },
+      {
+        "text": "Allí conoce a Emma, una estudiante de Inglaterra.",
+        "file": "stories/languageexchange-02.mp3"
+      },
+      {
+        "text": "«Hola, yo hablo español y quiero practicar inglés», dice Carlos.",
+        "file": "stories/languageexchange-03.mp3"
+      },
+      {
+        "text": "«Y yo hablo inglés y quiero practicar español», dice Emma.",
+        "file": "stories/languageexchange-04.mp3"
+      },
+      {
+        "text": "Los dos piden un café y se sientan junto a la ventana.",
+        "file": "stories/languageexchange-05.mp3"
+      },
+      {
+        "text": "Primero hablan en español durante media hora.",
+        "file": "stories/languageexchange-06.mp3"
+      },
+      {
+        "text": "Carlos ayuda a Emma con los verbos y Emma repite las frases.",
+        "file": "stories/languageexchange-07.mp3"
+      },
+      {
+        "text": "Después hablan en inglés y Carlos practica la pronunciación.",
+        "file": "stories/languageexchange-08.mp3"
+      },
+      {
+        "text": "Emma corrige a Carlos con paciencia y los dos se ríen.",
+        "file": "stories/languageexchange-09.mp3"
+      },
+      {
+        "text": "Al final, se dan los números de teléfono.",
+        "file": "stories/languageexchange-10.mp3"
+      },
+      {
+        "text": "«Nos vemos el jueves que viene», dice Emma.",
+        "file": "stories/languageexchange-11.mp3"
+      },
+      {
+        "text": "Carlos vuelve a casa contento y con una amiga nueva.",
+        "file": "stories/languageexchange-12.mp3"
+      }
+    ],
+    "rockclimbing": [
+      {
+        "text": "El sábado por la mañana, Miguel va a un rocódromo con su amiga Ana.",
+        "file": "stories/rockclimbing-01.mp3"
+      },
+      {
+        "text": "Ana escala desde hace dos años y Miguel prueba por primera vez.",
+        "file": "stories/rockclimbing-02.mp3"
+      },
+      {
+        "text": "«No mires abajo, mira la roca», dice Ana.",
+        "file": "stories/rockclimbing-03.mp3"
+      },
+      {
+        "text": "Miguel sube despacio y busca un hueco para la mano.",
+        "file": "stories/rockclimbing-04.mp3"
+      },
+      {
+        "text": "Ana enseña a Miguel a atar la cuerda y a bajar con calma.",
+        "file": "stories/rockclimbing-05.mp3"
+      },
+      {
+        "text": "«Ahora baja despacio», dice Ana.",
+        "file": "stories/rockclimbing-06.mp3"
+      },
+      {
+        "text": "Miguel baja y respira aliviado.",
+        "file": "stories/rockclimbing-07.mp3"
+      },
+      {
+        "text": "Los dos beben agua y descansan en un banco.",
+        "file": "stories/rockclimbing-08.mp3"
+      },
+      {
+        "text": "«La próxima vez subimos más alto», dice Miguel.",
+        "file": "stories/rockclimbing-09.mp3"
+      }
+    ],
+    "nighttrain": [
+      {
+        "text": "Marta toma el tren nocturno a Granada para ver a su hermano Jorge.",
+        "file": "stories/nighttrain-01.mp3"
+      },
+      {
+        "text": "El tren sale a las once de la noche y llega al amanecer.",
+        "file": "stories/nighttrain-02.mp3"
+      },
+      {
+        "text": "Marta guarda la maleta y se sienta junto a la ventana.",
+        "file": "stories/nighttrain-03.mp3"
+      },
+      {
+        "text": "El revisor pide los billetes y Marta muestra el suyo.",
+        "file": "stories/nighttrain-04.mp3"
+      },
+      {
+        "text": "«¿Viaja sola?», dice el revisor.",
+        "file": "stories/nighttrain-05.mp3"
+      },
+      {
+        "text": "«Sí, voy a ver a mi hermano», dice Marta.",
+        "file": "stories/nighttrain-06.mp3"
+      },
+      {
+        "text": "Marta lee un poco y luego duerme con la manta.",
+        "file": "stories/nighttrain-07.mp3"
+      },
+      {
+        "text": "Por la mañana, el tren cruza un valle con olivos.",
+        "file": "stories/nighttrain-08.mp3"
+      },
+      {
+        "text": "Jorge espera en el andén con un café caliente.",
+        "file": "stories/nighttrain-09.mp3"
+      },
+      {
+        "text": "«¡Por fin llegas!», dice Jorge.",
+        "file": "stories/nighttrain-10.mp3"
+      }
+    ],
+    "podcast": [
+      {
+        "text": "Sofía y Diego graban un pódcast sobre música en un estudio pequeño.",
+        "file": "stories/podcast-01.mp3"
+      },
+      {
+        "text": "Sofía prepara las preguntas y Diego revisa los micrófonos.",
+        "file": "stories/podcast-02.mp3"
+      },
+      {
+        "text": "«Hoy hablamos de la música de los años ochenta», dice Sofía.",
+        "file": "stories/podcast-03.mp3"
+      },
+      {
+        "text": "Diego pone una canción y los dos escuchan en silencio.",
+        "file": "stories/podcast-04.mp3"
+      },
+      {
+        "text": "Sofía pregunta a Diego por su grupo favorito.",
+        "file": "stories/podcast-05.mp3"
+      },
+      {
+        "text": "«Mi grupo favorito es Queen», dice Diego.",
+        "file": "stories/podcast-06.mp3"
+      },
+      {
+        "text": "Los dos ríen y siguen con el programa.",
+        "file": "stories/podcast-07.mp3"
+      },
+      {
+        "text": "Al final, Diego edita el audio y Sofía escribe la descripción.",
+        "file": "stories/podcast-08.mp3"
+      },
+      {
+        "text": "«El episodio sale el viernes», dice Sofía.",
+        "file": "stories/podcast-09.mp3"
+      }
+    ],
+    "skateboarding": [
+      {
+        "text": "Diego aprende a montar en monopatín en el parque con su amiga Marta.",
+        "file": "stories/skateboarding-01.mp3"
+      },
+      {
+        "text": "Marta patina desde hace tres años y Diego empieza hoy.",
+        "file": "stories/skateboarding-02.mp3"
+      },
+      {
+        "text": "«Pon los pies así y dobla las rodillas», dice Marta.",
+        "file": "stories/skateboarding-03.mp3"
+      },
+      {
+        "text": "Diego sube al monopatín y avanza despacio por el camino.",
+        "file": "stories/skateboarding-04.mp3"
+      },
+      {
+        "text": "Marta le muestra cómo girar y cómo parar con el pie.",
+        "file": "stories/skateboarding-05.mp3"
+      },
+      {
+        "text": "«Ahora gira a la izquierda», dice Marta.",
+        "file": "stories/skateboarding-06.mp3"
+      },
+      {
+        "text": "Diego gira y se ríe de alegría.",
+        "file": "stories/skateboarding-07.mp3"
+      },
+      {
+        "text": "Los dos beben agua y descansan bajo un árbol.",
+        "file": "stories/skateboarding-08.mp3"
+      },
+      {
+        "text": "«La próxima vez saltamos un bordillo», dice Diego.",
+        "file": "stories/skateboarding-09.mp3"
+      }
+    ],
+    "firstdate": [
+      {
+        "text": "Sofía y Miguel tienen su primera cita en una cafetería pequeña.",
+        "file": "stories/firstdate-01.mp3"
+      },
+      {
+        "text": "Miguel llega primero y pide una mesa junto a la ventana.",
+        "file": "stories/firstdate-02.mp3"
+      },
+      {
+        "text": "Sofía entra con una sonrisa y Miguel se levanta.",
+        "file": "stories/firstdate-03.mp3"
+      },
+      {
+        "text": "«Hola, ¿qué tal?», dice Sofía.",
+        "file": "stories/firstdate-04.mp3"
+      },
+      {
+        "text": "Los dos piden café y hablan de sus libros favoritos.",
+        "file": "stories/firstdate-05.mp3"
+      },
+      {
+        "text": "Miguel cuenta un chiste y Sofía se ríe mucho.",
+        "file": "stories/firstdate-06.mp3"
+      },
+      {
+        "text": "Después, caminan juntos por el parque.",
+        "file": "stories/firstdate-07.mp3"
+      },
+      {
+        "text": "«Me lo pasé muy bien», dice Miguel.",
+        "file": "stories/firstdate-08.mp3"
+      },
+      {
+        "text": "Sofía sonríe y dice que sí a otra cita.",
+        "file": "stories/firstdate-09.mp3"
+      }
+    ],
+    "roadtrip": [
+      {
+        "text": "Pedro y Lucía hacen un viaje en coche por la costa un fin de semana.",
+        "file": "stories/roadtrip-01.mp3"
+      },
+      {
+        "text": "Lucía conduce y Pedro mira el mapa en el móvil.",
+        "file": "stories/roadtrip-02.mp3"
+      },
+      {
+        "text": "«Gira a la derecha en el próximo pueblo», dice Pedro.",
+        "file": "stories/roadtrip-03.mp3"
+      },
+      {
+        "text": "Lucía gira y el coche sigue por una carretera junto al mar.",
+        "file": "stories/roadtrip-04.mp3"
+      },
+      {
+        "text": "Los dos paran en un mirador y sacan fotos del mar.",
+        "file": "stories/roadtrip-05.mp3"
+      },
+      {
+        "text": "«El mar está precioso hoy», dice Lucía.",
+        "file": "stories/roadtrip-06.mp3"
+      },
+      {
+        "text": "Pedro compra helados en un puesto y los dos comen en un banco.",
+        "file": "stories/roadtrip-07.mp3"
+      },
+      {
+        "text": "Por la tarde, llegan a un pueblo blanco y buscan un hotel.",
+        "file": "stories/roadtrip-08.mp3"
+      },
+      {
+        "text": "«Mañana seguimos hasta el faro», dice Pedro.",
+        "file": "stories/roadtrip-09.mp3"
+      }
+    ],
+    "escaperoom": [
+      {
+        "text": "Marta y Diego entran en una sala de escape con un grupo de amigos.",
+        "file": "stories/escaperoom-01.mp3"
+      },
+      {
+        "text": "La puerta se cierra y una voz dice que tienen una hora.",
+        "file": "stories/escaperoom-02.mp3"
+      },
+      {
+        "text": "Marta busca pistas en los cajones y Diego mira debajo de la mesa.",
+        "file": "stories/escaperoom-03.mp3"
+      },
+      {
+        "text": "«Aquí hay una llave», dice Marta.",
+        "file": "stories/escaperoom-04.mp3"
+      },
+      {
+        "text": "Diego abre un candado y la puerta de dentro se abre.",
+        "file": "stories/escaperoom-05.mp3"
+      },
+      {
+        "text": "Los amigos resuelven un acertijo y encuentran un código.",
+        "file": "stories/escaperoom-06.mp3"
+      },
+      {
+        "text": "Marta escribe el código y la caja se abre.",
+        "file": "stories/escaperoom-07.mp3"
+      },
+      {
+        "text": "Dentro hay una llave dorada.",
+        "file": "stories/escaperoom-08.mp3"
+      },
+      {
+        "text": "«¡Lo conseguimos!», dice Diego.",
+        "file": "stories/escaperoom-09.mp3"
+      },
+      {
+        "text": "Los amigos salen de la sala con diez minutos de sobra.",
+        "file": "stories/escaperoom-10.mp3"
+      }
+    ],
+    "pilates": [
+      {
+        "text": "Ana va a su primera clase de pilates en el gimnasio con su amigo Jorge.",
+        "file": "stories/pilates-01.mp3"
+      },
+      {
+        "text": "Jorge hace pilates desde hace un año y Ana prueba hoy.",
+        "file": "stories/pilates-02.mp3"
+      },
+      {
+        "text": "«Respira despacio y estira los brazos», dice la profesora.",
+        "file": "stories/pilates-03.mp3"
+      },
+      {
+        "text": "Ana respira y estira los brazos como dice la profesora.",
+        "file": "stories/pilates-04.mp3"
+      },
+      {
+        "text": "Jorge muestra a Ana cómo usar la pelota grande.",
+        "file": "stories/pilates-05.mp3"
+      },
+      {
+        "text": "Ana se tumba en la colchoneta y levanta las piernas.",
+        "file": "stories/pilates-06.mp3"
+      },
+      {
+        "text": "«Muy bien, así», dice la profesora.",
+        "file": "stories/pilates-07.mp3"
+      },
+      {
+        "text": "Al final, los dos beben agua y se sienten relajados.",
+        "file": "stories/pilates-08.mp3"
+      },
+      {
+        "text": "«Mañana me duelen los músculos», dice Ana riendo.",
+        "file": "stories/pilates-09.mp3"
+      }
+    ],
+    "faro": [
+      {
+        "text": "Lucía vive en un faro en la costa.",
+        "file": "stories/faro-01.mp3"
+      },
+      {
+        "text": "Cada tarde sube las escaleras y enciende la luz.",
+        "file": "stories/faro-02.mp3"
+      },
+      {
+        "text": "«La luz guía a los barcos», dice Lucía.",
+        "file": "stories/faro-03.mp3"
+      },
+      {
+        "text": "Su hijo Tomás mira el mar con un telescopio.",
+        "file": "stories/faro-04.mp3"
+      },
+      {
+        "text": "«Mamá, veo un barco», dice Tomás.",
+        "file": "stories/faro-05.mp3"
+      },
+      {
+        "text": "Lucía sonríe y mira el barco.",
+        "file": "stories/faro-06.mp3"
+      },
+      {
+        "text": "El barco pasa despacio y toca la bocina.",
+        "file": "stories/faro-07.mp3"
+      },
+      {
+        "text": "«Gracias, faro», dice el capitán.",
+        "file": "stories/faro-08.mp3"
+      },
+      {
+        "text": "Por la noche, Lucía apaga la luz y baja las escaleras.",
+        "file": "stories/faro-09.mp3"
+      },
+      {
+        "text": "Tomás duerme y sueña con el mar.",
+        "file": "stories/faro-10.mp3"
+      },
+      {
+        "text": "«Mañana subiremos otra vez», dice Lucía.",
+        "file": "stories/faro-11.mp3"
+      }
+    ],
+    "panaderia": [
+      {
+        "text": "Rosa abre su panadería a las seis de la mañana.",
+        "file": "stories/panaderia-01.mp3"
+      },
+      {
+        "text": "El horno está caliente y huele a pan.",
+        "file": "stories/panaderia-02.mp3"
+      },
+      {
+        "text": "Rosa amasa la masa y forma los panes.",
+        "file": "stories/panaderia-03.mp3"
+      },
+      {
+        "text": "«Qué buen olor», dice un cliente.",
+        "file": "stories/panaderia-04.mp3"
+      },
+      {
+        "text": "Rosa mete los panes en el horno.",
+        "file": "stories/panaderia-05.mp3"
+      },
+      {
+        "text": "Su hija Ana vende el pan en el mostrador.",
+        "file": "stories/panaderia-06.mp3"
+      },
+      {
+        "text": "«Quiero dos barras, por favor», dice Ana.",
+        "file": "stories/panaderia-07.mp3"
+      },
+      {
+        "text": "Un niño mira los pasteles y sonríe.",
+        "file": "stories/panaderia-08.mp3"
+      },
+      {
+        "text": "Rosa le da un bollo y el niño dice: «Gracias».",
+        "file": "stories/panaderia-09.mp3"
+      },
+      {
+        "text": "Al final del día, Rosa cierra la puerta y limpia el mostrador.",
+        "file": "stories/panaderia-10.mp3"
+      }
+    ],
+    "observatorio": [
+      {
+        "text": "Pablo trabaja en un observatorio en la montaña.",
+        "file": "stories/observatorio-01.mp3"
+      },
+      {
+        "text": "Cada noche mira el cielo con un telescopio grande.",
+        "file": "stories/observatorio-02.mp3"
+      },
+      {
+        "text": "«Hoy veremos Júpiter», dice Pablo a su amiga Sara.",
+        "file": "stories/observatorio-03.mp3"
+      },
+      {
+        "text": "Sara busca el planeta y lo encuentra.",
+        "file": "stories/observatorio-04.mp3"
+      },
+      {
+        "text": "«¡Ahí está!», dice Sara.",
+        "file": "stories/observatorio-05.mp3"
+      },
+      {
+        "text": "Los dos observan las lunas de Júpiter.",
+        "file": "stories/observatorio-06.mp3"
+      },
+      {
+        "text": "Pablo escribe las notas y Sara dibuja el planeta.",
+        "file": "stories/observatorio-07.mp3"
+      },
+      {
+        "text": "«Las estrellas brillan mucho esta noche», dice Pablo.",
+        "file": "stories/observatorio-08.mp3"
+      },
+      {
+        "text": "Al amanecer, cierran el telescopio y bajan la montaña.",
+        "file": "stories/observatorio-09.mp3"
+      },
+      {
+        "text": "«Mañana volveremos», dice Sara.",
+        "file": "stories/observatorio-10.mp3"
+      }
+    ],
+    "costura": [
+      {
+        "text": "Elena cose ropa en su taller.",
+        "file": "stories/costura-01.mp3"
+      },
+      {
+        "text": "Hoy cose un vestido azul para su vecina Marta.",
+        "file": "stories/costura-02.mp3"
+      },
+      {
+        "text": "«¿Te gusta el color?», pregunta Elena.",
+        "file": "stories/costura-03.mp3"
+      },
+      {
+        "text": "«Me encanta», responde Marta.",
+        "file": "stories/costura-04.mp3"
+      },
+      {
+        "text": "Elena mide la tela y corta con las tijeras.",
+        "file": "stories/costura-05.mp3"
+      },
+      {
+        "text": "La máquina de coser suena y la aguja sube y baja.",
+        "file": "stories/costura-06.mp3"
+      },
+      {
+        "text": "Marta prueba el vestido y se mira en el espejo.",
+        "file": "stories/costura-07.mp3"
+      },
+      {
+        "text": "«Te queda perfecto», dice Elena.",
+        "file": "stories/costura-08.mp3"
+      },
+      {
+        "text": "Marta paga y se lleva el vestido.",
+        "file": "stories/costura-09.mp3"
+      },
+      {
+        "text": "Elena sonríe y guarda las tijeras.",
+        "file": "stories/costura-10.mp3"
+      }
+    ],
+    "jardin-botanico": [
+      {
+        "text": "Carlos visita el jardín botánico con su abuela.",
+        "file": "stories/jardin-botanico-01.mp3"
+      },
+      {
+        "text": "La abuela conoce todas las plantas.",
+        "file": "stories/jardin-botanico-02.mp3"
+      },
+      {
+        "text": "«Esta flor huele muy bien», dice la abuela.",
+        "file": "stories/jardin-botanico-03.mp3"
+      },
+      {
+        "text": "Carlos huele la flor y estornuda.",
+        "file": "stories/jardin-botanico-04.mp3"
+      },
+      {
+        "text": "«¡Achís!», dice Carlos.",
+        "file": "stories/jardin-botanico-05.mp3"
+      },
+      {
+        "text": "La abuela ríe y le da un pañuelo.",
+        "file": "stories/jardin-botanico-06.mp3"
+      },
+      {
+        "text": "Pasean entre los árboles y leen los carteles.",
+        "file": "stories/jardin-botanico-07.mp3"
+      },
+      {
+        "text": "«Este árbol tiene cien años», dice Carlos.",
+        "file": "stories/jardin-botanico-08.mp3"
+      },
+      {
+        "text": "La abuela planta una semilla en la tierra.",
+        "file": "stories/jardin-botanico-09.mp3"
+      },
+      {
+        "text": "«Crecerá y dará flores», dice la abuela.",
+        "file": "stories/jardin-botanico-10.mp3"
+      },
+      {
+        "text": "Carlos riega la semilla con agua.",
+        "file": "stories/jardin-botanico-11.mp3"
+      },
+      {
+        "text": "«Volveremos en primavera», dice Carlos.",
+        "file": "stories/jardin-botanico-12.mp3"
+      }
+    ],
+    "acuario": [
+      {
+        "text": "Nuria lleva a sus hijos al acuario.",
+        "file": "stories/acuario-01.mp3"
+      },
+      {
+        "text": "Los niños miran los peces de colores.",
+        "file": "stories/acuario-02.mp3"
+      },
+      {
+        "text": "«Mira, mamá, un tiburón», dice Leo.",
+        "file": "stories/acuario-03.mp3"
+      },
+      {
+        "text": "El tiburón nada despacio detrás del cristal.",
+        "file": "stories/acuario-04.mp3"
+      },
+      {
+        "text": "Su hermana Ana señala una tortuga.",
+        "file": "stories/acuario-05.mp3"
+      },
+      {
+        "text": "«La tortuga come lechuga», dice Ana.",
+        "file": "stories/acuario-06.mp3"
+      },
+      {
+        "text": "Los peces pequeños nadan en grupo.",
+        "file": "stories/acuario-07.mp3"
+      },
+      {
+        "text": "Nuria compra dos recuerdos en la tienda.",
+        "file": "stories/acuario-08.mp3"
+      },
+      {
+        "text": "«Me gusta el delfín de peluche», dice Leo.",
+        "file": "stories/acuario-09.mp3"
+      },
+      {
+        "text": "Los niños salen contentos del acuario.",
+        "file": "stories/acuario-10.mp3"
+      },
+      {
+        "text": "«Mañana contaremos a papá todo», dice Nuria.",
+        "file": "stories/acuario-11.mp3"
+      }
+    ],
+    "feria-libro": [
+      {
+        "text": "Sofía vende sus libros en la feria del libro.",
+        "file": "stories/feria-libro-01.mp3"
+      },
+      {
+        "text": "Su mesa está llena de novelas.",
+        "file": "stories/feria-libro-02.mp3"
+      },
+      {
+        "text": "Un lector compra un libro y pide una firma.",
+        "file": "stories/feria-libro-03.mp3"
+      },
+      {
+        "text": "Sofía firma el libro y escribe: «Para ti, con cariño».",
+        "file": "stories/feria-libro-04.mp3"
+      },
+      {
+        "text": "El lector sonríe y lee la primera página.",
+        "file": "stories/feria-libro-05.mp3"
+      },
+      {
+        "text": "«¿Escribes otro libro?», pregunta el lector.",
+        "file": "stories/feria-libro-06.mp3"
+      },
+      {
+        "text": "«Sí, escribo una novela nueva», responde Sofía.",
+        "file": "stories/feria-libro-07.mp3"
+      },
+      {
+        "text": "Por la tarde, una niña compra un cuento.",
+        "file": "stories/feria-libro-08.mp3"
+      },
+      {
+        "text": "Sofía lee el cuento en voz alta.",
+        "file": "stories/feria-libro-09.mp3"
+      },
+      {
+        "text": "Los niños escuchan y aplauden.",
+        "file": "stories/feria-libro-10.mp3"
+      },
+      {
+        "text": "«Mañana firmaré más libros», dice Sofía.",
+        "file": "stories/feria-libro-11.mp3"
+      }
+    ],
+    "clase-cocina": [
+      {
+        "text": "Diego toma una clase de cocina con su abuela.",
+        "file": "stories/clase-cocina-01.mp3"
+      },
+      {
+        "text": "La abuela enseña a Diego a hacer tortilla.",
+        "file": "stories/clase-cocina-02.mp3"
+      },
+      {
+        "text": "«Primero, pela las patatas», dice la abuela.",
+        "file": "stories/clase-cocina-03.mp3"
+      },
+      {
+        "text": "Diego pela las patatas y corta la cebolla.",
+        "file": "stories/clase-cocina-04.mp3"
+      },
+      {
+        "text": "«Ahora bate los huevos», dice la abuela.",
+        "file": "stories/clase-cocina-05.mp3"
+      },
+      {
+        "text": "Diego bate los huevos y añade sal.",
+        "file": "stories/clase-cocina-06.mp3"
+      },
+      {
+        "text": "La abuela pone la sartén en el fuego.",
+        "file": "stories/clase-cocina-07.mp3"
+      },
+      {
+        "text": "Diego echa las patatas y los huevos en la sartén.",
+        "file": "stories/clase-cocina-08.mp3"
+      },
+      {
+        "text": "«Huele muy bien», dice Diego.",
+        "file": "stories/clase-cocina-09.mp3"
+      },
+      {
+        "text": "La abuela da la vuelta a la tortilla.",
+        "file": "stories/clase-cocina-10.mp3"
+      },
+      {
+        "text": "Comen la tortilla juntos y Diego dice: «¡Qué rica está!».",
+        "file": "stories/clase-cocina-11.mp3"
+      }
+    ],
+    "monastery": [
+      {
+        "text": "El sábado por la mañana, Ana visita un monasterio en las montañas con su tía.",
+        "file": "stories/monastery-01.mp3"
+      },
+      {
+        "text": "El hermano Tomás abre la puerta de madera y saluda a Ana.",
+        "file": "stories/monastery-02.mp3"
+      },
+      {
+        "text": "«Bienvenida al monasterio», dice el hermano Tomás.",
+        "file": "stories/monastery-03.mp3"
+      },
+      {
+        "text": "«Aquí vivimos en silencio y en paz».",
+        "file": "stories/monastery-04.mp3"
+      },
+      {
+        "text": "Ana mira el jardín con flores y escucha el canto de los pájaros.",
+        "file": "stories/monastery-05.mp3"
+      },
+      {
+        "text": "«Las campanas suenan a las seis de la mañana», explica el hermano Tomás.",
+        "file": "stories/monastery-06.mp3"
+      },
+      {
+        "text": "Los monjes cantan en la iglesia y rezan en silencio.",
+        "file": "stories/monastery-07.mp3"
+      },
+      {
+        "text": "Ana enciende una vela en la capilla y pide un deseo.",
+        "file": "stories/monastery-08.mp3"
+      },
+      {
+        "text": "«La capilla es el lugar más tranquilo del monasterio», dice la tía de Ana.",
+        "file": "stories/monastery-09.mp3"
+      },
+      {
+        "text": "Ana compra un tarro de miel en la tienda del monasterio.",
+        "file": "stories/monastery-10.mp3"
+      },
+      {
+        "text": "«La miel es de nuestras abejas», dice el abad.",
+        "file": "stories/monastery-11.mp3"
+      },
+      {
+        "text": "Ana vuelve a casa con su tía y con el tarro de miel.",
+        "file": "stories/monastery-12.mp3"
+      }
+    ],
+    "glasswork": [
+      {
+        "text": "El domingo, Diego visita un taller de vidrio con su abuelo.",
+        "file": "stories/glasswork-01.mp3"
+      },
+      {
+        "text": "La artesana Marta abre la puerta del taller y saluda a Diego.",
+        "file": "stories/glasswork-02.mp3"
+      },
+      {
+        "text": "«Bienvenido al taller de vidrio», dice Marta.",
+        "file": "stories/glasswork-03.mp3"
+      },
+      {
+        "text": "«Aquí hacemos vasos y jarrones con vidrio caliente».",
+        "file": "stories/glasswork-04.mp3"
+      },
+      {
+        "text": "Marta toma una barra de metal y recoge vidrio del horno.",
+        "file": "stories/glasswork-05.mp3"
+      },
+      {
+        "text": "«El horno está muy caliente», dice Marta.",
+        "file": "stories/glasswork-06.mp3"
+      },
+      {
+        "text": "«El vidrio se funde a más de mil grados».",
+        "file": "stories/glasswork-07.mp3"
+      },
+      {
+        "text": "Diego mira el vidrio brillante y sopla con cuidado.",
+        "file": "stories/glasswork-08.mp3"
+      },
+      {
+        "text": "Marta gira la barra y forma un jarrón azul.",
+        "file": "stories/glasswork-09.mp3"
+      },
+      {
+        "text": "«El vidrio se enfría muy rápido», explica Marta.",
+        "file": "stories/glasswork-10.mp3"
+      },
+      {
+        "text": "Diego toca el jarrón frío y sonríe.",
+        "file": "stories/glasswork-11.mp3"
+      },
+      {
+        "text": "«Gracias por la visita», dice el abuelo.",
+        "file": "stories/glasswork-12.mp3"
+      },
+      {
+        "text": "Diego vuelve a casa con un vaso de vidrio azul.",
+        "file": "stories/glasswork-13.mp3"
+      }
+    ],
+    "printshop": [
+      {
+        "text": "El lunes, Lucía visita una imprenta antigua con su clase.",
+        "file": "stories/printshop-01.mp3"
+      },
+      {
+        "text": "El impresor Carlos abre la puerta grande y saluda a los niños.",
+        "file": "stories/printshop-02.mp3"
+      },
+      {
+        "text": "«Bienvenidos a la imprenta», dice Carlos.",
+        "file": "stories/printshop-03.mp3"
+      },
+      {
+        "text": "«Aquí imprimimos libros y carteles desde hace cien años».",
+        "file": "stories/printshop-04.mp3"
+      },
+      {
+        "text": "Lucía mira las letras de metal y toca una plancha.",
+        "file": "stories/printshop-05.mp3"
+      },
+      {
+        "text": "«Cada letra se coloca a mano», explica Carlos.",
+        "file": "stories/printshop-06.mp3"
+      },
+      {
+        "text": "La máquina grande imprime las páginas una a una.",
+        "file": "stories/printshop-07.mp3"
+      },
+      {
+        "text": "«La máquina es de 1920», dice Carlos.",
+        "file": "stories/printshop-08.mp3"
+      },
+      {
+        "text": "«Todavía funciona muy bien».",
+        "file": "stories/printshop-09.mp3"
+      },
+      {
+        "text": "Los niños eligen un cartel y lo imprimen en papel rojo.",
+        "file": "stories/printshop-10.mp3"
+      },
+      {
+        "text": "«El papel huele a tinta», dice Lucía.",
+        "file": "stories/printshop-11.mp3"
+      },
+      {
+        "text": "Carlos regala un cartel a cada niño.",
+        "file": "stories/printshop-12.mp3"
+      },
+      {
+        "text": "«Gracias por la visita», dice la profesora.",
+        "file": "stories/printshop-13.mp3"
+      },
+      {
+        "text": "Lucía vuelve a casa con su cartel rojo.",
+        "file": "stories/printshop-14.mp3"
+      }
+    ],
+    "almazara": [
+      {
+        "text": "El martes, Pedro visita una almazara con su padre.",
+        "file": "stories/almazara-01.mp3"
+      },
+      {
+        "text": "La molinera Carmen abre la puerta y saluda a Pedro.",
+        "file": "stories/almazara-02.mp3"
+      },
+      {
+        "text": "«Bienvenido a la almazara», dice Carmen.",
+        "file": "stories/almazara-03.mp3"
+      },
+      {
+        "text": "«Aquí hacemos aceite de oliva con las aceitunas del pueblo».",
+        "file": "stories/almazara-04.mp3"
+      },
+      {
+        "text": "Pedro mira los olivos desde la ventana y huele el aceite nuevo.",
+        "file": "stories/almazara-05.mp3"
+      },
+      {
+        "text": "«Las aceitunas se recogen en noviembre», explica Carmen.",
+        "file": "stories/almazara-06.mp3"
+      },
+      {
+        "text": "Los trabajadores lavan las aceitunas y las muelen en el molino.",
+        "file": "stories/almazara-07.mp3"
+      },
+      {
+        "text": "«El molino tritura las aceitunas», dice Carmen.",
+        "file": "stories/almazara-08.mp3"
+      },
+      {
+        "text": "«Después, el aceite sale poco a poco».",
+        "file": "stories/almazara-09.mp3"
+      },
+      {
+        "text": "Pedro prueba el aceite con un trozo de pan.",
+        "file": "stories/almazara-10.mp3"
+      },
+      {
+        "text": "«El aceite sabe a hierba fresca», dice Pedro.",
+        "file": "stories/almazara-11.mp3"
+      },
+      {
+        "text": "Carmen llena una botella pequeña para Pedro.",
+        "file": "stories/almazara-12.mp3"
+      },
+      {
+        "text": "«Gracias por la visita», dice el padre.",
+        "file": "stories/almazara-13.mp3"
+      },
+      {
+        "text": "Pedro vuelve a casa con su botella de aceite.",
+        "file": "stories/almazara-14.mp3"
+      }
+    ],
+    "radiostudio": [
+      {
+        "text": "El miércoles, Elena visita un estudio de radio con su hermano.",
+        "file": "stories/radiostudio-01.mp3"
+      },
+      {
+        "text": "El locutor Jorge abre la puerta del estudio y saluda a Elena.",
+        "file": "stories/radiostudio-02.mp3"
+      },
+      {
+        "text": "«Bienvenida a la radio», dice Jorge.",
+        "file": "stories/radiostudio-03.mp3"
+      },
+      {
+        "text": "«Aquí hablamos con los oyentes todos los días».",
+        "file": "stories/radiostudio-04.mp3"
+      },
+      {
+        "text": "Elena mira los micrófonos y toca los auriculares.",
+        "file": "stories/radiostudio-05.mp3"
+      },
+      {
+        "text": "«Los micrófonos escuchan todo», dice Jorge.",
+        "file": "stories/radiostudio-06.mp3"
+      },
+      {
+        "text": "«Hay que hablar claro y despacio».",
+        "file": "stories/radiostudio-07.mp3"
+      },
+      {
+        "text": "El técnico enciende las luces rojas y cuenta hasta tres.",
+        "file": "stories/radiostudio-08.mp3"
+      },
+      {
+        "text": "«Ya estamos en el aire», dice el técnico.",
+        "file": "stories/radiostudio-09.mp3"
+      },
+      {
+        "text": "Elena saluda a los oyentes y presenta su canción favorita.",
+        "file": "stories/radiostudio-10.mp3"
+      },
+      {
+        "text": "«La música suena muy bien en la radio», dice Elena.",
+        "file": "stories/radiostudio-11.mp3"
+      },
+      {
+        "text": "Jorge regala a Elena una pegatina de la emisora.",
+        "file": "stories/radiostudio-12.mp3"
+      },
+      {
+        "text": "«Gracias por la visita», dice el hermano de Elena.",
+        "file": "stories/radiostudio-13.mp3"
+      },
+      {
+        "text": "Elena vuelve a casa con su pegatina y una sonrisa.",
+        "file": "stories/radiostudio-14.mp3"
+      }
+    ],
+    "feria-artesania": [
+      {
+        "text": "El jueves, María visita una feria de artesanía con su madre.",
+        "file": "stories/feria-artesania-01.mp3"
+      },
+      {
+        "text": "El ceramista Pablo abre su puesto y saluda a María.",
+        "file": "stories/feria-artesania-02.mp3"
+      },
+      {
+        "text": "«Bienvenida a la feria», dice Pablo.",
+        "file": "stories/feria-artesania-03.mp3"
+      },
+      {
+        "text": "«Aquí vendemos cosas hechas a mano».",
+        "file": "stories/feria-artesania-04.mp3"
+      },
+      {
+        "text": "María mira los jarrones de cerámica y toca una taza azul.",
+        "file": "stories/feria-artesania-05.mp3"
+      },
+      {
+        "text": "«Cada pieza es única», explica Pablo.",
+        "file": "stories/feria-artesania-06.mp3"
+      },
+      {
+        "text": "«Se hace a mano y con paciencia».",
+        "file": "stories/feria-artesania-07.mp3"
+      },
+      {
+        "text": "La tejedora Rosa muestra un jersey de lana roja.",
+        "file": "stories/feria-artesania-08.mp3"
+      },
+      {
+        "text": "«Tejo con lana de oveja», dice Rosa.",
+        "file": "stories/feria-artesania-09.mp3"
+      },
+      {
+        "text": "«Cada jersey tarda una semana».",
+        "file": "stories/feria-artesania-10.mp3"
+      },
+      {
+        "text": "María prueba un sombrero de paja y se mira en el espejo.",
+        "file": "stories/feria-artesania-11.mp3"
+      },
+      {
+        "text": "«El sombrero te queda muy bien», dice su madre.",
+        "file": "stories/feria-artesania-12.mp3"
+      },
+      {
+        "text": "María compra el sombrero y una taza azul.",
+        "file": "stories/feria-artesania-13.mp3"
+      },
+      {
+        "text": "«Gracias por la visita», dice Pablo.",
+        "file": "stories/feria-artesania-14.mp3"
+      },
+      {
+        "text": "María vuelve a casa con su sombrero nuevo.",
+        "file": "stories/feria-artesania-15.mp3"
+      }
+    ],
+    "waterpark": [
+      {
+        "text": "El viernes, Carlos visita un parque acuático con su familia.",
+        "file": "stories/waterpark-01.mp3"
+      },
+      {
+        "text": "La monitora Sara abre la puerta y saluda a Carlos.",
+        "file": "stories/waterpark-02.mp3"
+      },
+      {
+        "text": "«Bienvenido al parque acuático», dice Sara.",
+        "file": "stories/waterpark-03.mp3"
+      },
+      {
+        "text": "«Aquí hay toboganes, piscinas y olas».",
+        "file": "stories/waterpark-04.mp3"
+      },
+      {
+        "text": "Carlos mira el tobogán más alto y sube las escaleras.",
+        "file": "stories/waterpark-05.mp3"
+      },
+      {
+        "text": "«El tobogán baja muy rápido», dice Sara.",
+        "file": "stories/waterpark-06.mp3"
+      },
+      {
+        "text": "«Hay que sentarse y cruzar los brazos».",
+        "file": "stories/waterpark-07.mp3"
+      },
+      {
+        "text": "Carlos baja por el tobogán y cae en la piscina.",
+        "file": "stories/waterpark-08.mp3"
+      },
+      {
+        "text": "«¡Qué divertido!», grita Carlos.",
+        "file": "stories/waterpark-09.mp3"
+      },
+      {
+        "text": "Los niños juegan en la piscina de olas y saltan con las olas.",
+        "file": "stories/waterpark-10.mp3"
+      },
+      {
+        "text": "«Las olas llegan cada cinco minutos», explica Sara.",
+        "file": "stories/waterpark-11.mp3"
+      },
+      {
+        "text": "Carlos nada hasta el borde y sale del agua.",
+        "file": "stories/waterpark-12.mp3"
+      },
+      {
+        "text": "«El sol brilla y el agua está caliente», dice Carlos.",
+        "file": "stories/waterpark-13.mp3"
+      },
+      {
+        "text": "Carlos vuelve a casa con su familia y con la toalla mojada.",
+        "file": "stories/waterpark-14.mp3"
+      }
+    ],
+    "toyfactory": [
+      {
+        "text": "El sábado, Ana visita una fábrica de juguetes con su tío.",
+        "file": "stories/toyfactory-01.mp3"
+      },
+      {
+        "text": "El trabajador Luis abre la puerta grande y saluda a Ana.",
+        "file": "stories/toyfactory-02.mp3"
+      },
+      {
+        "text": "«Bienvenida a la fábrica», dice Luis.",
+        "file": "stories/toyfactory-03.mp3"
+      },
+      {
+        "text": "«Aquí hacemos muñecas, trenes y pelotas».",
+        "file": "stories/toyfactory-04.mp3"
+      },
+      {
+        "text": "Ana mira las máquinas grandes y escucha el ruido de la fábrica.",
+        "file": "stories/toyfactory-05.mp3"
+      },
+      {
+        "text": "«Las máquinas trabajan todo el día», explica Luis.",
+        "file": "stories/toyfactory-06.mp3"
+      },
+      {
+        "text": "Los trabajadores pintan las muñecas y cosen los vestidos.",
+        "file": "stories/toyfactory-07.mp3"
+      },
+      {
+        "text": "«Cada muñeca tiene un vestido diferente», dice la jefa Marta.",
+        "file": "stories/toyfactory-08.mp3"
+      },
+      {
+        "text": "Ana ayuda a pintar una pelota roja.",
+        "file": "stories/toyfactory-09.mp3"
+      },
+      {
+        "text": "«La pintura seca muy rápido», dice Luis.",
+        "file": "stories/toyfactory-10.mp3"
+      },
+      {
+        "text": "Ana elige un tren de madera para su hermano.",
+        "file": "stories/toyfactory-11.mp3"
+      },
+      {
+        "text": "«Gracias por la visita», dice Marta.",
+        "file": "stories/toyfactory-12.mp3"
+      },
+      {
+        "text": "Ana vuelve a casa con su tren de madera.",
+        "file": "stories/toyfactory-13.mp3"
+      }
+    ],
+    "sidreria": [
+      {
+        "text": "El sábado, Ana visita una sidrería en Asturias con su amiga Lucía.",
+        "file": "stories/sidreria-01.mp3"
+      },
+      {
+        "text": "El sidrero Martín abre la puerta de madera y saluda a Ana.",
+        "file": "stories/sidreria-02.mp3"
+      },
+      {
+        "text": "«Bienvenida a la sidrería», dice Martín.",
+        "file": "stories/sidreria-03.mp3"
+      },
+      {
+        "text": "«Aquí hacemos sidra con manzanas de Asturias».",
+        "file": "stories/sidreria-04.mp3"
+      },
+      {
+        "text": "Ana mira las manzanas rojas y escucha el ruido de la prensa.",
+        "file": "stories/sidreria-05.mp3"
+      },
+      {
+        "text": "«La prensa trabaja todo el día», explica Martín.",
+        "file": "stories/sidreria-06.mp3"
+      },
+      {
+        "text": "Los trabajadores lavan las manzanas y prensan la fruta.",
+        "file": "stories/sidreria-07.mp3"
+      },
+      {
+        "text": "«Cada botella tiene una etiqueta diferente», dice la jefa Carmen.",
+        "file": "stories/sidreria-08.mp3"
+      },
+      {
+        "text": "Ana ayuda a poner las etiquetas en las botellas.",
+        "file": "stories/sidreria-09.mp3"
+      },
+      {
+        "text": "«La sidra necesita tiempo», dice Martín.",
+        "file": "stories/sidreria-10.mp3"
+      },
+      {
+        "text": "Martín escancia la sidra desde lo alto.",
+        "file": "stories/sidreria-11.mp3"
+      },
+      {
+        "text": "Ana prueba un vaso pequeño de sidra dulce.",
+        "file": "stories/sidreria-12.mp3"
+      },
+      {
+        "text": "«Gracias por la visita», dice Carmen.",
+        "file": "stories/sidreria-13.mp3"
+      },
+      {
+        "text": "Ana vuelve a casa con una botella de sidra.",
+        "file": "stories/sidreria-14.mp3"
+      }
+    ],
+    "padel": [
+      {
+        "text": "El domingo por la mañana, Carlos juega al pádel con su amigo Pedro.",
+        "file": "stories/padel-01.mp3"
+      },
+      {
+        "text": "Los dos amigos entran en la cancha y saludan a sus rivales, Luis y Miguel.",
+        "file": "stories/padel-02.mp3"
+      },
+      {
+        "text": "«Vamos a ganar hoy», dice Carlos.",
+        "file": "stories/padel-03.mp3"
+      },
+      {
+        "text": "«La pelota vuela muy rápido», dice Pedro.",
+        "file": "stories/padel-04.mp3"
+      },
+      {
+        "text": "Carlos saca primero y la pelota pasa por encima de la red.",
+        "file": "stories/padel-05.mp3"
+      },
+      {
+        "text": "Pedro corre a la derecha y devuelve la pelota.",
+        "file": "stories/padel-06.mp3"
+      },
+      {
+        "text": "Luis salta y golpea la pelota con fuerza.",
+        "file": "stories/padel-07.mp3"
+      },
+      {
+        "text": "«¡Qué buen golpe!», dice Miguel.",
+        "file": "stories/padel-08.mp3"
+      },
+      {
+        "text": "Los cuatro jugadores corren y ríen durante el partido.",
+        "file": "stories/padel-09.mp3"
+      },
+      {
+        "text": "Al final, Carlos y Pedro ganan el partido por seis a cuatro.",
+        "file": "stories/padel-10.mp3"
+      },
+      {
+        "text": "«Gracias por el partido», dice Luis.",
+        "file": "stories/padel-11.mp3"
+      },
+      {
+        "text": "Carlos y Pedro vuelven a casa contentos.",
+        "file": "stories/padel-12.mp3"
+      }
+    ],
+    "reciclaje": [
+      {
+        "text": "El lunes, Marta visita un centro de reciclaje con su hijo Leo.",
+        "file": "stories/reciclaje-01.mp3"
+      },
+      {
+        "text": "La trabajadora Elena abre la puerta y saluda a Marta.",
+        "file": "stories/reciclaje-02.mp3"
+      },
+      {
+        "text": "«Bienvenidos al centro», dice Elena.",
+        "file": "stories/reciclaje-03.mp3"
+      },
+      {
+        "text": "«Aquí separamos la basura para reciclarla».",
+        "file": "stories/reciclaje-04.mp3"
+      },
+      {
+        "text": "Leo mira los contenedores de colores y escucha el ruido de las máquinas.",
+        "file": "stories/reciclaje-05.mp3"
+      },
+      {
+        "text": "«El contenedor azul es para el papel», explica Elena.",
+        "file": "stories/reciclaje-06.mp3"
+      },
+      {
+        "text": "Los trabajadores separan el vidrio, el plástico y el papel.",
+        "file": "stories/reciclaje-07.mp3"
+      },
+      {
+        "text": "«Cada material tiene su contenedor», dice el jefe Pablo.",
+        "file": "stories/reciclaje-08.mp3"
+      },
+      {
+        "text": "Leo ayuda a poner las botellas en el contenedor verde.",
+        "file": "stories/reciclaje-09.mp3"
+      },
+      {
+        "text": "«El vidrio se recicla muchas veces», dice Elena.",
+        "file": "stories/reciclaje-10.mp3"
+      },
+      {
+        "text": "Leo aprende a separar la basura en casa.",
+        "file": "stories/reciclaje-11.mp3"
+      },
+      {
+        "text": "«Gracias por la visita», dice Pablo.",
+        "file": "stories/reciclaje-12.mp3"
+      },
+      {
+        "text": "Marta y Leo vuelven a casa contentos.",
+        "file": "stories/reciclaje-13.mp3"
+      }
+    ],
+    "protectora": [
+      {
+        "text": "El sábado, Lucía visita una protectora de animales con su hermano Diego.",
+        "file": "stories/protectora-01.mp3"
+      },
+      {
+        "text": "La voluntaria Sara abre la puerta y saluda a Lucía.",
+        "file": "stories/protectora-02.mp3"
+      },
+      {
+        "text": "«Bienvenida a la protectora», dice Sara.",
+        "file": "stories/protectora-03.mp3"
+      },
+      {
+        "text": "«Aquí cuidamos a los perros y a los gatos sin hogar».",
+        "file": "stories/protectora-04.mp3"
+      },
+      {
+        "text": "Lucía mira los perros y escucha sus ladridos.",
+        "file": "stories/protectora-05.mp3"
+      },
+      {
+        "text": "«El perro marrón se llama Toby», explica Sara.",
+        "file": "stories/protectora-06.mp3"
+      },
+      {
+        "text": "Los voluntarios limpian las jaulas y dan comida a los animales.",
+        "file": "stories/protectora-07.mp3"
+      },
+      {
+        "text": "«Cada animal necesita cariño», dice el jefe Marcos.",
+        "file": "stories/protectora-08.mp3"
+      },
+      {
+        "text": "Lucía juega con Toby en el jardín.",
+        "file": "stories/protectora-09.mp3"
+      },
+      {
+        "text": "«Toby mueve la cola de alegría», dice Sara.",
+        "file": "stories/protectora-10.mp3"
+      },
+      {
+        "text": "Lucía decide adoptar a Toby.",
+        "file": "stories/protectora-11.mp3"
+      },
+      {
+        "text": "«Gracias por la visita», dice Marcos.",
+        "file": "stories/protectora-12.mp3"
+      },
+      {
+        "text": "Lucía y Diego vuelven a casa con Toby.",
+        "file": "stories/protectora-13.mp3"
+      }
+    ],
+    "fabrica-helados": [
+      {
+        "text": "El domingo, Sara visita una fábrica de helados con su tía Carmen.",
+        "file": "stories/fabrica-helados-01.mp3"
+      },
+      {
+        "text": "El trabajador Luis abre la puerta grande y saluda a Sara.",
+        "file": "stories/fabrica-helados-02.mp3"
+      },
+      {
+        "text": "«Bienvenida a la fábrica», dice Luis.",
+        "file": "stories/fabrica-helados-03.mp3"
+      },
+      {
+        "text": "«Aquí hacemos helados de fresa, chocolate y vainilla».",
+        "file": "stories/fabrica-helados-04.mp3"
+      },
+      {
+        "text": "Sara mira las máquinas frías y escucha el ruido de la fábrica.",
+        "file": "stories/fabrica-helados-05.mp3"
+      },
+      {
+        "text": "«Las máquinas trabajan todo el día», explica Luis.",
+        "file": "stories/fabrica-helados-06.mp3"
+      },
+      {
+        "text": "Los trabajadores mezclan la leche y el azúcar.",
+        "file": "stories/fabrica-helados-07.mp3"
+      },
+      {
+        "text": "«Cada helado tiene un sabor diferente», dice la jefa Marta.",
+        "file": "stories/fabrica-helados-08.mp3"
+      },
+      {
+        "text": "Sara ayuda a poner los helados en las cajas.",
+        "file": "stories/fabrica-helados-09.mp3"
+      },
+      {
+        "text": "«El helado necesita frío», dice Luis.",
+        "file": "stories/fabrica-helados-10.mp3"
+      },
+      {
+        "text": "Sara prueba una cucharada de helado de fresa.",
+        "file": "stories/fabrica-helados-11.mp3"
+      },
+      {
+        "text": "«Gracias por la visita», dice Marta.",
+        "file": "stories/fabrica-helados-12.mp3"
+      },
+      {
+        "text": "Sara vuelve a casa con una caja de helados.",
+        "file": "stories/fabrica-helados-13.mp3"
+      }
+    ],
+    "mina": [
+      {
+        "text": "El viernes, Carlos visita una mina con su clase y su profesora.",
+        "file": "stories/mina-01.mp3"
+      },
+      {
+        "text": "El minero Juan abre la puerta de hierro y saluda a los niños.",
+        "file": "stories/mina-02.mp3"
+      },
+      {
+        "text": "«Bienvenidos a la mina», dice Juan.",
+        "file": "stories/mina-03.mp3"
+      },
+      {
+        "text": "«Aquí sacamos carbón de la tierra».",
+        "file": "stories/mina-04.mp3"
+      },
+      {
+        "text": "Carlos mira las paredes de piedra y escucha el ruido del agua.",
+        "file": "stories/mina-05.mp3"
+      },
+      {
+        "text": "«La mina es muy profunda», explica Juan.",
+        "file": "stories/mina-06.mp3"
+      },
+      {
+        "text": "Los mineros trabajan con cascos y lámparas.",
+        "file": "stories/mina-07.mp3"
+      },
+      {
+        "text": "«Cada túnel tiene un nombre», dice la jefa Ana.",
+        "file": "stories/mina-08.mp3"
+      },
+      {
+        "text": "Carlos ayuda a empujar un carro pequeño.",
+        "file": "stories/mina-09.mp3"
+      },
+      {
+        "text": "«El carbón calienta muchas casas», dice Juan.",
+        "file": "stories/mina-10.mp3"
+      },
+      {
+        "text": "Carlos aprende cómo trabajan los mineros.",
+        "file": "stories/mina-11.mp3"
+      },
+      {
+        "text": "«Gracias por la visita», dice Ana.",
+        "file": "stories/mina-12.mp3"
+      },
+      {
+        "text": "Carlos vuelve a casa con una piedra brillante.",
+        "file": "stories/mina-13.mp3"
+      }
+    ],
+    "encuadernacion": [
+      {
+        "text": "El sábado, Ana visita un taller de encuadernación con su abuela Rosa.",
+        "file": "stories/encuadernacion-01.mp3"
+      },
+      {
+        "text": "La encuadernadora Elena abre la puerta y saluda a Ana.",
+        "file": "stories/encuadernacion-02.mp3"
+      },
+      {
+        "text": "«Bienvenida al taller», dice Elena.",
+        "file": "stories/encuadernacion-03.mp3"
+      },
+      {
+        "text": "«Aquí hacemos libros a mano».",
+        "file": "stories/encuadernacion-04.mp3"
+      },
+      {
+        "text": "Ana mira las hojas de papel y escucha el ruido de la prensa.",
+        "file": "stories/encuadernacion-05.mp3"
+      },
+      {
+        "text": "«La prensa une las páginas», explica Elena.",
+        "file": "stories/encuadernacion-06.mp3"
+      },
+      {
+        "text": "Las trabajadoras cosen las páginas y pegan las tapas.",
+        "file": "stories/encuadernacion-07.mp3"
+      },
+      {
+        "text": "«Cada libro tiene una cubierta diferente», dice la jefa Carmen.",
+        "file": "stories/encuadernacion-08.mp3"
+      },
+      {
+        "text": "Ana ayuda a elegir el color de la cubierta.",
+        "file": "stories/encuadernacion-09.mp3"
+      },
+      {
+        "text": "«El pegamento seca muy rápido», dice Elena.",
+        "file": "stories/encuadernacion-10.mp3"
+      },
+      {
+        "text": "Ana elige un libro rojo para su abuela.",
+        "file": "stories/encuadernacion-11.mp3"
+      },
+      {
+        "text": "«Gracias por la visita», dice Carmen.",
+        "file": "stories/encuadernacion-12.mp3"
+      },
+      {
+        "text": "Ana vuelve a casa con su libro rojo.",
+        "file": "stories/encuadernacion-13.mp3"
+      }
+    ],
+    "robotica": [
+      {
+        "text": "El domingo, Diego visita un taller de robótica con su hermana Lucía.",
+        "file": "stories/robotica-01.mp3"
+      },
+      {
+        "text": "La ingeniera Marta abre la puerta y saluda a Diego.",
+        "file": "stories/robotica-02.mp3"
+      },
+      {
+        "text": "«Bienvenido al taller», dice Marta.",
+        "file": "stories/robotica-03.mp3"
+      },
+      {
+        "text": "«Aquí construimos robots pequeños».",
+        "file": "stories/robotica-04.mp3"
+      },
+      {
+        "text": "Diego mira los robots y escucha el ruido de los motores.",
+        "file": "stories/robotica-05.mp3"
+      },
+      {
+        "text": "«El robot baila y canta», explica Marta.",
+        "file": "stories/robotica-06.mp3"
+      },
+      {
+        "text": "Los estudiantes programan los robots con un ordenador.",
+        "file": "stories/robotica-07.mp3"
+      },
+      {
+        "text": "«Cada robot tiene un nombre», dice el jefe Pablo.",
+        "file": "stories/robotica-08.mp3"
+      },
+      {
+        "text": "Diego ayuda a montar un robot nuevo.",
+        "file": "stories/robotica-09.mp3"
+      },
+      {
+        "text": "«El robot necesita una batería», dice Marta.",
+        "file": "stories/robotica-10.mp3"
+      },
+      {
+        "text": "Diego enciende el robot y el robot mueve los brazos.",
+        "file": "stories/robotica-11.mp3"
+      },
+      {
+        "text": "«Gracias por la visita», dice Pablo.",
+        "file": "stories/robotica-12.mp3"
+      },
+      {
+        "text": "Diego vuelve a casa con su robot nuevo.",
+        "file": "stories/robotica-13.mp3"
+      }
+    ],
+    "jaboneria": [
+      {
+        "text": "El sábado, Lucía visita un taller de jabón con su amiga Sara.",
+        "file": "stories/jaboneria-01.mp3"
+      },
+      {
+        "text": "El jabonero Tomás abre la puerta de madera y saluda a Lucía.",
+        "file": "stories/jaboneria-02.mp3"
+      },
+      {
+        "text": "«Bienvenida al taller», dice Tomás.",
+        "file": "stories/jaboneria-03.mp3"
+      },
+      {
+        "text": "«Aquí hacemos jabón con aceite de oliva».",
+        "file": "stories/jaboneria-04.mp3"
+      },
+      {
+        "text": "Lucía mira los moldes de madera y escucha el ruido de la batidora.",
+        "file": "stories/jaboneria-05.mp3"
+      },
+      {
+        "text": "«La batidora trabaja todo el día», explica Tomás.",
+        "file": "stories/jaboneria-06.mp3"
+      },
+      {
+        "text": "Las trabajadoras cortan el jabón y ponen las pastillas en cajas.",
+        "file": "stories/jaboneria-07.mp3"
+      },
+      {
+        "text": "«Cada pastilla tiene un aroma diferente», dice la jefa Elena.",
+        "file": "stories/jaboneria-08.mp3"
+      },
+      {
+        "text": "Lucía ayuda a poner las etiquetas en las cajas.",
+        "file": "stories/jaboneria-09.mp3"
+      },
+      {
+        "text": "«El jabón necesita cuatro semanas», dice Tomás.",
+        "file": "stories/jaboneria-10.mp3"
+      },
+      {
+        "text": "Tomás vierte el jabón líquido en los moldes.",
+        "file": "stories/jaboneria-11.mp3"
+      },
+      {
+        "text": "Lucía huele una pastilla de lavanda.",
+        "file": "stories/jaboneria-12.mp3"
+      },
+      {
+        "text": "«Gracias por la visita», dice Elena.",
+        "file": "stories/jaboneria-13.mp3"
+      },
+      {
+        "text": "Lucía vuelve a casa con una pastilla de jabón de lavanda.",
+        "file": "stories/jaboneria-14.mp3"
+      }
+    ],
+    "velas": [
+      {
+        "text": "El domingo, Diego visita un taller de velas con su hermano Pablo.",
+        "file": "stories/velas-01.mp3"
+      },
+      {
+        "text": "El cerero Andrés abre la puerta pequeña y saluda a Diego.",
+        "file": "stories/velas-02.mp3"
+      },
+      {
+        "text": "«Bienvenido al taller», dice Andrés.",
+        "file": "stories/velas-03.mp3"
+      },
+      {
+        "text": "«Aquí hacemos velas con cera de abeja».",
+        "file": "stories/velas-04.mp3"
+      },
+      {
+        "text": "Diego mira las velas de colores y escucha la música suave.",
+        "file": "stories/velas-05.mp3"
+      },
+      {
+        "text": "«La cera huele a miel», explica Andrés.",
+        "file": "stories/velas-06.mp3"
+      },
+      {
+        "text": "Los trabajadores derriten la cera y vierten la cera líquida en los moldes.",
+        "file": "stories/velas-07.mp3"
+      },
+      {
+        "text": "«Cada vela tiene una mecha de algodón», dice la jefa Rosa.",
+        "file": "stories/velas-08.mp3"
+      },
+      {
+        "text": "Diego ayuda a poner las velas en cajas de cartón.",
+        "file": "stories/velas-09.mp3"
+      },
+      {
+        "text": "«Las velas necesitan dos horas», dice Andrés.",
+        "file": "stories/velas-10.mp3"
+      },
+      {
+        "text": "Andrés enciende una vela pequeña en la mesa.",
+        "file": "stories/velas-11.mp3"
+      },
+      {
+        "text": "Diego huele una vela de vainilla.",
+        "file": "stories/velas-12.mp3"
+      },
+      {
+        "text": "«Gracias por la visita», dice Rosa.",
+        "file": "stories/velas-13.mp3"
+      },
+      {
+        "text": "Diego vuelve a casa con una vela de vainilla.",
+        "file": "stories/velas-14.mp3"
+      }
+    ],
+    "luthier": [
+      {
+        "text": "El sábado, Carlos visita el taller de un luthier con su amigo Miguel.",
+        "file": "stories/luthier-01.mp3"
+      },
+      {
+        "text": "El luthier Jorge abre la puerta del taller y saluda a Carlos.",
+        "file": "stories/luthier-02.mp3"
+      },
+      {
+        "text": "«Bienvenido al taller», dice Jorge.",
+        "file": "stories/luthier-03.mp3"
+      },
+      {
+        "text": "«Aquí construimos guitarras con madera de cedro».",
+        "file": "stories/luthier-04.mp3"
+      },
+      {
+        "text": "Carlos mira las guitarras nuevas y escucha el sonido de la sierra.",
+        "file": "stories/luthier-05.mp3"
+      },
+      {
+        "text": "«La madera canta cuando está seca», explica Jorge.",
+        "file": "stories/luthier-06.mp3"
+      },
+      {
+        "text": "Los trabajadores lijan la madera y pulen las guitarras.",
+        "file": "stories/luthier-07.mp3"
+      },
+      {
+        "text": "«Cada guitarra tiene un sonido diferente», dice la jefa Ana.",
+        "file": "stories/luthier-08.mp3"
+      },
+      {
+        "text": "Carlos ayuda a poner las cuerdas en una guitarra.",
+        "file": "stories/luthier-09.mp3"
+      },
+      {
+        "text": "«La guitarra necesita seis cuerdas», dice Jorge.",
+        "file": "stories/luthier-10.mp3"
+      },
+      {
+        "text": "Jorge toca una melodía suave con la guitarra.",
+        "file": "stories/luthier-11.mp3"
+      },
+      {
+        "text": "Carlos prueba una guitarra pequeña.",
+        "file": "stories/luthier-12.mp3"
+      },
+      {
+        "text": "«Gracias por la visita», dice Ana.",
+        "file": "stories/luthier-13.mp3"
+      },
+      {
+        "text": "Carlos vuelve a casa con una púa de guitarra.",
+        "file": "stories/luthier-14.mp3"
+      }
+    ],
+    "salinas": [
+      {
+        "text": "El domingo, Sara visita las salinas con su prima Elena.",
+        "file": "stories/salinas-01.mp3"
+      },
+      {
+        "text": "El salinero Pedro abre la puerta de la salina y saluda a Sara.",
+        "file": "stories/salinas-02.mp3"
+      },
+      {
+        "text": "«Bienvenida a las salinas», dice Pedro.",
+        "file": "stories/salinas-03.mp3"
+      },
+      {
+        "text": "«Aquí hacemos sal con agua del mar».",
+        "file": "stories/salinas-04.mp3"
+      },
+      {
+        "text": "Sara mira los montones de sal blanca y escucha el ruido del viento.",
+        "file": "stories/salinas-05.mp3"
+      },
+      {
+        "text": "«El sol seca el agua», explica Pedro.",
+        "file": "stories/salinas-06.mp3"
+      },
+      {
+        "text": "Los trabajadores recogen la sal y llenan los sacos.",
+        "file": "stories/salinas-07.mp3"
+      },
+      {
+        "text": "«Cada saco tiene veinticinco kilos», dice la jefa Lucía.",
+        "file": "stories/salinas-08.mp3"
+      },
+      {
+        "text": "Sara ayuda a poner la sal en los sacos.",
+        "file": "stories/salinas-09.mp3"
+      },
+      {
+        "text": "«La sal necesita sol y viento», dice Pedro.",
+        "file": "stories/salinas-10.mp3"
+      },
+      {
+        "text": "Pedro muestra un cristal de sal a Sara.",
+        "file": "stories/salinas-11.mp3"
+      },
+      {
+        "text": "Sara prueba un grano de sal.",
+        "file": "stories/salinas-12.mp3"
+      },
+      {
+        "text": "«Gracias por la visita», dice Lucía.",
+        "file": "stories/salinas-13.mp3"
+      },
+      {
+        "text": "Sara vuelve a casa con un saco pequeño de sal.",
+        "file": "stories/salinas-14.mp3"
+      }
+    ],
+    "teahouse": [
+      {
+        "text": "El sábado, Pedro visita una casa de té con su amigo Luis.",
+        "file": "stories/teahouse-01.mp3"
+      },
+      {
+        "text": "La dueña Carmen abre la puerta de cristal y saluda a Pedro.",
+        "file": "stories/teahouse-02.mp3"
+      },
+      {
+        "text": "«Bienvenido a la casa de té», dice Carmen.",
+        "file": "stories/teahouse-03.mp3"
+      },
+      {
+        "text": "«Aquí servimos té de muchos países».",
+        "file": "stories/teahouse-04.mp3"
+      },
+      {
+        "text": "Pedro mira las tazas pequeñas y escucha el ruido del agua.",
+        "file": "stories/teahouse-05.mp3"
+      },
+      {
+        "text": "«El agua hierve en la tetera», explica Carmen.",
+        "file": "stories/teahouse-06.mp3"
+      },
+      {
+        "text": "Los camareros preparan el té y sirven las tazas.",
+        "file": "stories/teahouse-07.mp3"
+      },
+      {
+        "text": "«Cada té tiene un sabor diferente», dice el jefe Jorge.",
+        "file": "stories/teahouse-08.mp3"
+      },
+      {
+        "text": "Pedro ayuda a poner las tazas en la mesa.",
+        "file": "stories/teahouse-09.mp3"
+      },
+      {
+        "text": "«El té necesita tres minutos», dice Carmen.",
+        "file": "stories/teahouse-10.mp3"
+      },
+      {
+        "text": "Jorge vierte el té caliente en una taza.",
+        "file": "stories/teahouse-11.mp3"
+      },
+      {
+        "text": "Pedro prueba un té de jazmín.",
+        "file": "stories/teahouse-12.mp3"
+      },
+      {
+        "text": "«Gracias por la visita», dice Jorge.",
+        "file": "stories/teahouse-13.mp3"
+      },
+      {
+        "text": "Pedro vuelve a casa con una caja de té verde.",
+        "file": "stories/teahouse-14.mp3"
+      }
+    ],
+    "velodromo": [
+      {
+        "text": "El domingo por la mañana, Carlos va al velódromo con su amigo Pedro.",
+        "file": "stories/velodromo-01.mp3"
+      },
+      {
+        "text": "La entrenadora Marta abre la puerta del velódromo y saluda a Carlos.",
+        "file": "stories/velodromo-02.mp3"
+      },
+      {
+        "text": "«Bienvenido al velódromo», dice Marta.",
+        "file": "stories/velodromo-03.mp3"
+      },
+      {
+        "text": "«Aquí entrenamos con bicicletas de pista».",
+        "file": "stories/velodromo-04.mp3"
+      },
+      {
+        "text": "Carlos mira la pista inclinada y escucha el ruido de las ruedas.",
+        "file": "stories/velodromo-05.mp3"
+      },
+      {
+        "text": "«La pista mide doscientos cincuenta metros», explica Marta.",
+        "file": "stories/velodromo-06.mp3"
+      },
+      {
+        "text": "Los ciclistas pedalean rápido y giran en las curvas.",
+        "file": "stories/velodromo-07.mp3"
+      },
+      {
+        "text": "«Cada bicicleta tiene una sola marcha», dice el jefe Luis.",
+        "file": "stories/velodromo-08.mp3"
+      },
+      {
+        "text": "Carlos ayuda a poner las bicicletas en fila.",
+        "file": "stories/velodromo-09.mp3"
+      },
+      {
+        "text": "«El ciclismo necesita piernas fuertes», dice Marta.",
+        "file": "stories/velodromo-10.mp3"
+      },
+      {
+        "text": "Luis muestra una bicicleta de pista a Carlos.",
+        "file": "stories/velodromo-11.mp3"
+      },
+      {
+        "text": "Carlos prueba una bicicleta roja.",
+        "file": "stories/velodromo-12.mp3"
+      },
+      {
+        "text": "«Gracias por la visita», dice Luis.",
+        "file": "stories/velodromo-13.mp3"
+      },
+      {
+        "text": "Carlos vuelve a casa con ganas de montar en bici.",
+        "file": "stories/velodromo-14.mp3"
+      }
+    ],
+    "excavacion": [
+      {
+        "text": "El sábado, Diego visita una excavación arqueológica con su hermana Lucía.",
+        "file": "stories/excavacion-01.mp3"
+      },
+      {
+        "text": "La arqueóloga Elena abre la puerta de la tienda y saluda a Diego.",
+        "file": "stories/excavacion-02.mp3"
+      },
+      {
+        "text": "«Bienvenido a la excavación», dice Elena.",
+        "file": "stories/excavacion-03.mp3"
+      },
+      {
+        "text": "«Aquí buscamos restos de una ciudad romana».",
+        "file": "stories/excavacion-04.mp3"
+      },
+      {
+        "text": "Diego mira los agujeros en la tierra y escucha el ruido de las palas.",
+        "file": "stories/excavacion-05.mp3"
+      },
+      {
+        "text": "«La tierra guarda muchos secretos», explica Elena.",
+        "file": "stories/excavacion-06.mp3"
+      },
+      {
+        "text": "Los estudiantes cavan con cuidado y limpian las piedras.",
+        "file": "stories/excavacion-07.mp3"
+      },
+      {
+        "text": "«Cada piedra tiene una historia», dice el jefe Pablo.",
+        "file": "stories/excavacion-08.mp3"
+      },
+      {
+        "text": "Diego ayuda a poner las piedras en cajas.",
+        "file": "stories/excavacion-09.mp3"
+      },
+      {
+        "text": "«El trabajo necesita mucha paciencia», dice Elena.",
+        "file": "stories/excavacion-10.mp3"
+      },
+      {
+        "text": "Pablo muestra una moneda romana a Diego.",
+        "file": "stories/excavacion-11.mp3"
+      },
+      {
+        "text": "Diego mira una vasija rota.",
+        "file": "stories/excavacion-12.mp3"
+      },
+      {
+        "text": "«Gracias por la visita», dice Pablo.",
+        "file": "stories/excavacion-13.mp3"
+      },
+      {
+        "text": "Diego vuelve a casa con una foto de la moneda.",
+        "file": "stories/excavacion-14.mp3"
+      }
+    ],
+    "marionetas": [
+      {
+        "text": "El domingo, Lucía visita un taller de marionetas con su hermano Mateo.",
+        "file": "stories/marionetas-01.mp3"
+      },
+      {
+        "text": "El titiritero Andrés abre la puerta del taller y saluda a Lucía.",
+        "file": "stories/marionetas-02.mp3"
+      },
+      {
+        "text": "«Bienvenida al taller», dice Andrés.",
+        "file": "stories/marionetas-03.mp3"
+      },
+      {
+        "text": "«Aquí hacemos marionetas con madera y tela».",
+        "file": "stories/marionetas-04.mp3"
+      },
+      {
+        "text": "Lucía mira las marionetas de colores y escucha la música del teatro.",
+        "file": "stories/marionetas-05.mp3"
+      },
+      {
+        "text": "«Cada marioneta tiene hilos de colores», explica Andrés.",
+        "file": "stories/marionetas-06.mp3"
+      },
+      {
+        "text": "Los trabajadores cortan la madera y cosen los vestidos.",
+        "file": "stories/marionetas-07.mp3"
+      },
+      {
+        "text": "«Cada vestido lleva botones pequeños», dice la jefa Carmen.",
+        "file": "stories/marionetas-08.mp3"
+      },
+      {
+        "text": "Lucía ayuda a poner los hilos en las manos.",
+        "file": "stories/marionetas-09.mp3"
+      },
+      {
+        "text": "«El teatro necesita luces y música», dice Andrés.",
+        "file": "stories/marionetas-10.mp3"
+      },
+      {
+        "text": "Andrés mueve una marioneta y la marioneta baila.",
+        "file": "stories/marionetas-11.mp3"
+      },
+      {
+        "text": "Lucía prueba una marioneta de un pirata.",
+        "file": "stories/marionetas-12.mp3"
+      },
+      {
+        "text": "«Gracias por la visita», dice Carmen.",
+        "file": "stories/marionetas-13.mp3"
+      },
+      {
+        "text": "Lucía vuelve a casa con una marioneta pequeña.",
+        "file": "stories/marionetas-14.mp3"
+      }
+    ],
+    "relojeria": [
+      {
+        "text": "El sábado, Lucía visita un taller de relojes con su hermano Mateo.",
+        "file": "stories/relojeria-01.mp3"
+      },
+      {
+        "text": "El relojero Marcos abre la puerta del taller y saluda a Lucía.",
+        "file": "stories/relojeria-02.mp3"
+      },
+      {
+        "text": "«Bienvenida al taller», dice Marcos.",
+        "file": "stories/relojeria-03.mp3"
+      },
+      {
+        "text": "«Aquí reparamos relojes antiguos y modernos».",
+        "file": "stories/relojeria-04.mp3"
+      },
+      {
+        "text": "Lucía mira los relojes de la pared y escucha el tic-tac de los relojes.",
+        "file": "stories/relojeria-05.mp3"
+      },
+      {
+        "text": "«Cada reloj tiene su propio sonido», explica Marcos.",
+        "file": "stories/relojeria-06.mp3"
+      },
+      {
+        "text": "Los relojeros limpian las piezas pequeñas y cambian las pilas.",
+        "file": "stories/relojeria-07.mp3"
+      },
+      {
+        "text": "«Cada relojero usa una lupa especial», dice la jefa Elena.",
+        "file": "stories/relojeria-08.mp3"
+      },
+      {
+        "text": "«El taller necesita luz y silencio», dice Marcos.",
+        "file": "stories/relojeria-09.mp3"
+      },
+      {
+        "text": "Marcos mueve las agujas de un reloj y el reloj suena.",
+        "file": "stories/relojeria-10.mp3"
+      },
+      {
+        "text": "Lucía prueba un reloj de plata.",
+        "file": "stories/relojeria-11.mp3"
+      },
+      {
+        "text": "«Gracias por la visita», dice Elena.",
+        "file": "stories/relojeria-12.mp3"
+      },
+      {
+        "text": "Lucía vuelve a casa con un reloj pequeño.",
+        "file": "stories/relojeria-13.mp3"
+      }
+    ],
+    "queseria": [
+      {
+        "text": "El domingo, Lucía visita una quesería con su amiga Sara.",
+        "file": "stories/queseria-01.mp3"
+      },
+      {
+        "text": "La quesera Ana abre la puerta de la quesería y saluda a Lucía.",
+        "file": "stories/queseria-02.mp3"
+      },
+      {
+        "text": "«Bienvenida a la quesería», dice Ana.",
+        "file": "stories/queseria-03.mp3"
+      },
+      {
+        "text": "«Aquí hacemos queso con leche de oveja».",
+        "file": "stories/queseria-04.mp3"
+      },
+      {
+        "text": "Lucía mira las ruedas de queso y huele el queso fresco.",
+        "file": "stories/queseria-05.mp3"
+      },
+      {
+        "text": "«Cada queso tiene su propio sabor», explica Ana.",
+        "file": "stories/queseria-06.mp3"
+      },
+      {
+        "text": "Las trabajadoras cortan el queso y pesan las piezas.",
+        "file": "stories/queseria-07.mp3"
+      },
+      {
+        "text": "«Cada pieza pesa dos kilos», dice el pastor Luis.",
+        "file": "stories/queseria-08.mp3"
+      },
+      {
+        "text": "Lucía prueba un trozo de queso curado.",
+        "file": "stories/queseria-09.mp3"
+      },
+      {
+        "text": "«La quesería necesita leche fresca cada día», dice Ana.",
+        "file": "stories/queseria-10.mp3"
+      },
+      {
+        "text": "Luis mueve las ruedas de queso y las ruedas giran.",
+        "file": "stories/queseria-11.mp3"
+      },
+      {
+        "text": "«Gracias por la visita», dice Ana.",
+        "file": "stories/queseria-12.mp3"
+      },
+      {
+        "text": "Lucía vuelve a casa con un queso pequeño.",
+        "file": "stories/queseria-13.mp3"
+      }
+    ],
+    "huerto": [
+      {
+        "text": "El lunes, Lucía visita un huerto con su hermano Mateo.",
+        "file": "stories/huerto-01.mp3"
+      },
+      {
+        "text": "El hortelano Pablo abre la puerta del huerto y saluda a Lucía.",
+        "file": "stories/huerto-02.mp3"
+      },
+      {
+        "text": "«Bienvenida al huerto», dice Pablo.",
+        "file": "stories/huerto-03.mp3"
+      },
+      {
+        "text": "«Aquí cultivamos tomates y lechugas».",
+        "file": "stories/huerto-04.mp3"
+      },
+      {
+        "text": "Lucía mira las plantas verdes y huele las hierbas frescas.",
+        "file": "stories/huerto-05.mp3"
+      },
+      {
+        "text": "«Cada planta tiene su propio riego», explica Pablo.",
+        "file": "stories/huerto-06.mp3"
+      },
+      {
+        "text": "Los niños recogen los tomates y riegan las lechugas.",
+        "file": "stories/huerto-07.mp3"
+      },
+      {
+        "text": "«Cada niño usa una regadera pequeña», dice la vecina Rosa.",
+        "file": "stories/huerto-08.mp3"
+      },
+      {
+        "text": "Lucía prueba un tomate rojo.",
+        "file": "stories/huerto-09.mp3"
+      },
+      {
+        "text": "«El huerto necesita sol y agua», dice Pablo.",
+        "file": "stories/huerto-10.mp3"
+      },
+      {
+        "text": "Pablo mueve la tierra con una pala y las lombrices salen.",
+        "file": "stories/huerto-11.mp3"
+      },
+      {
+        "text": "«Gracias por la visita», dice Rosa.",
+        "file": "stories/huerto-12.mp3"
+      },
+      {
+        "text": "Lucía vuelve a casa con una cesta de tomates.",
+        "file": "stories/huerto-13.mp3"
+      }
+    ],
+    "telar": [
+      {
+        "text": "El martes, Lucía visita un taller de telar con su amiga Sara.",
+        "file": "stories/telar-01.mp3"
+      },
+      {
+        "text": "La tejedora Carmen abre la puerta del taller y saluda a Lucía.",
+        "file": "stories/telar-02.mp3"
+      },
+      {
+        "text": "«Bienvenida al taller», dice Carmen.",
+        "file": "stories/telar-03.mp3"
+      },
+      {
+        "text": "«Aquí tejemos mantas y bufandas».",
+        "file": "stories/telar-04.mp3"
+      },
+      {
+        "text": "Lucía mira los hilos de colores y escucha el ruido del telar.",
+        "file": "stories/telar-05.mp3"
+      },
+      {
+        "text": "«Cada manta tiene su propio dibujo», explica Carmen.",
+        "file": "stories/telar-06.mp3"
+      },
+      {
+        "text": "Las tejedoras cortan los hilos y cosen los bordes.",
+        "file": "stories/telar-07.mp3"
+      },
+      {
+        "text": "«Cada tejedora usa un telar diferente», dice el aprendiz Diego.",
+        "file": "stories/telar-08.mp3"
+      },
+      {
+        "text": "Lucía prueba un telar pequeño.",
+        "file": "stories/telar-09.mp3"
+      },
+      {
+        "text": "«El taller necesita lana y luz», dice Carmen.",
+        "file": "stories/telar-10.mp3"
+      },
+      {
+        "text": "Diego mueve la lanzadera y la lanzadera pasa.",
+        "file": "stories/telar-11.mp3"
+      },
+      {
+        "text": "«Gracias por la visita», dice Carmen.",
+        "file": "stories/telar-12.mp3"
+      },
+      {
+        "text": "Lucía vuelve a casa con una bufanda de lana.",
+        "file": "stories/telar-13.mp3"
+      }
+    ],
+    "sombrereria": [
+      {
+        "text": "El miércoles, Lucía visita una sombrerería con su hermano Mateo.",
+        "file": "stories/sombrereria-01.mp3"
+      },
+      {
+        "text": "El sombrerero Jorge abre la puerta de la tienda y saluda a Lucía.",
+        "file": "stories/sombrereria-02.mp3"
+      },
+      {
+        "text": "«Bienvenida a la sombrerería», dice Jorge.",
+        "file": "stories/sombrereria-03.mp3"
+      },
+      {
+        "text": "«Aquí hacemos sombreros de paja y de fieltro».",
+        "file": "stories/sombrereria-04.mp3"
+      },
+      {
+        "text": "Lucía mira los sombreros de colores y escucha la música de la tienda.",
+        "file": "stories/sombrereria-05.mp3"
+      },
+      {
+        "text": "«Cada sombrero tiene su propia forma», explica Jorge.",
+        "file": "stories/sombrereria-06.mp3"
+      },
+      {
+        "text": "Los sombrereros cortan la paja y cosen las cintas.",
+        "file": "stories/sombrereria-07.mp3"
+      },
+      {
+        "text": "«Cada sombrerero usa un molde especial», dice la clienta Marta.",
+        "file": "stories/sombrereria-08.mp3"
+      },
+      {
+        "text": "Lucía prueba un sombrero de paja.",
+        "file": "stories/sombrereria-09.mp3"
+      },
+      {
+        "text": "«La tienda necesita sombreros nuevos cada semana», dice Jorge.",
+        "file": "stories/sombrereria-10.mp3"
+      },
+      {
+        "text": "Jorge mueve un sombrero y el sombrero gira.",
+        "file": "stories/sombrereria-11.mp3"
+      },
+      {
+        "text": "«Gracias por la visita», dice Marta.",
+        "file": "stories/sombrereria-12.mp3"
+      },
+      {
+        "text": "Lucía vuelve a casa con un sombrero pequeño.",
+        "file": "stories/sombrereria-13.mp3"
+      }
+    ],
+    "mosaico": [
+      {
+        "text": "El jueves, Lucía visita un taller de mosaicos con su amiga Sara.",
+        "file": "stories/mosaico-01.mp3"
+      },
+      {
+        "text": "La mosaiquista Elena abre la puerta del taller y saluda a Lucía.",
+        "file": "stories/mosaico-02.mp3"
+      },
+      {
+        "text": "«Bienvenida al taller», dice Elena.",
+        "file": "stories/mosaico-03.mp3"
+      },
+      {
+        "text": "«Aquí creamos mosaicos con piedras y azulejos».",
+        "file": "stories/mosaico-04.mp3"
+      },
+      {
+        "text": "Lucía mira las piedras de colores y escucha la música del taller.",
+        "file": "stories/mosaico-05.mp3"
+      },
+      {
+        "text": "«Cada mosaico tiene su propio diseño», explica Elena.",
+        "file": "stories/mosaico-06.mp3"
+      },
+      {
+        "text": "Las artistas cortan los azulejos y pegan las piezas.",
+        "file": "stories/mosaico-07.mp3"
+      },
+      {
+        "text": "«Cada artista usa unas tenazas especiales», dice el ayudante Tomás.",
+        "file": "stories/mosaico-08.mp3"
+      },
+      {
+        "text": "Lucía prueba una pieza azul.",
+        "file": "stories/mosaico-09.mp3"
+      },
+      {
+        "text": "«El taller necesita piedras y paciencia», dice Elena.",
+        "file": "stories/mosaico-10.mp3"
+      },
+      {
+        "text": "Tomás mueve una mesa y la mesa rueda.",
+        "file": "stories/mosaico-11.mp3"
+      },
+      {
+        "text": "«Gracias por la visita», dice Elena.",
+        "file": "stories/mosaico-12.mp3"
+      },
+      {
+        "text": "Lucía vuelve a casa con un mosaico pequeño.",
+        "file": "stories/mosaico-13.mp3"
+      }
+    ],
+    "bordado": [
+      {
+        "text": "El viernes, Lucía visita un taller de bordado con su hermano Mateo.",
+        "file": "stories/bordado-01.mp3"
+      },
+      {
+        "text": "La bordadora Rosa abre la puerta del taller y saluda a Lucía.",
+        "file": "stories/bordado-02.mp3"
+      },
+      {
+        "text": "«Bienvenida al taller», dice Rosa.",
+        "file": "stories/bordado-03.mp3"
+      },
+      {
+        "text": "«Aquí bordamos flores y animales».",
+        "file": "stories/bordado-04.mp3"
+      },
+      {
+        "text": "Lucía mira los hilos de colores y escucha las canciones del taller.",
+        "file": "stories/bordado-05.mp3"
+      },
+      {
+        "text": "«Cada bordado tiene su propio patrón», explica Rosa.",
+        "file": "stories/bordado-06.mp3"
+      },
+      {
+        "text": "Las bordadoras cortan la tela y cosen los botones.",
+        "file": "stories/bordado-07.mp3"
+      },
+      {
+        "text": "«Cada bordadora usa una aguja fina», dice el diseñador Carlos.",
+        "file": "stories/bordado-08.mp3"
+      },
+      {
+        "text": "Lucía prueba una aguja nueva.",
+        "file": "stories/bordado-09.mp3"
+      },
+      {
+        "text": "«El taller necesita hilos y telas», dice Rosa.",
+        "file": "stories/bordado-10.mp3"
+      },
+      {
+        "text": "Carlos mueve un bastidor y el bastidor gira.",
+        "file": "stories/bordado-11.mp3"
+      },
+      {
+        "text": "«Gracias por la visita», dice Rosa.",
+        "file": "stories/bordado-12.mp3"
+      },
+      {
+        "text": "Lucía vuelve a casa con un pañuelo de flores.",
+        "file": "stories/bordado-13.mp3"
+      }
+    ],
+    "molino-agua": [
+      {
+        "text": "El domingo, Lucía visita un molino de agua con su amiga Sara.",
+        "file": "stories/molino-agua-01.mp3"
+      },
+      {
+        "text": "El molinero Andrés abre la puerta del molino y saluda a Lucía.",
+        "file": "stories/molino-agua-02.mp3"
+      },
+      {
+        "text": "«Bienvenida al molino», dice Andrés.",
+        "file": "stories/molino-agua-03.mp3"
+      },
+      {
+        "text": "«Aquí molemos trigo y maíz».",
+        "file": "stories/molino-agua-04.mp3"
+      },
+      {
+        "text": "Lucía mira la rueda grande y escucha el ruido del agua.",
+        "file": "stories/molino-agua-05.mp3"
+      },
+      {
+        "text": "«Cada saco tiene su propio peso», explica Andrés.",
+        "file": "stories/molino-agua-06.mp3"
+      },
+      {
+        "text": "Los molineros cargan los sacos y muelen el trigo.",
+        "file": "stories/molino-agua-07.mp3"
+      },
+      {
+        "text": "«Cada molinero usa un delantal blanco», dice la vecina Ana.",
+        "file": "stories/molino-agua-08.mp3"
+      },
+      {
+        "text": "Lucía prueba un pan caliente.",
+        "file": "stories/molino-agua-09.mp3"
+      },
+      {
+        "text": "«El molino necesita agua y viento», dice Andrés.",
+        "file": "stories/molino-agua-10.mp3"
+      },
+      {
+        "text": "Andrés mueve la compuerta y el agua corre.",
+        "file": "stories/molino-agua-11.mp3"
+      },
+      {
+        "text": "«Gracias por la visita», dice Ana.",
+        "file": "stories/molino-agua-12.mp3"
+      },
+      {
+        "text": "Lucía vuelve a casa con un saco de harina.",
+        "file": "stories/molino-agua-13.mp3"
+      }
+    ],
+    "cesteria": [
+      {
+        "text": "El sábado, Lucía visita un taller de cestería con su amiga Sara.",
+        "file": "stories/cesteria-01.mp3"
+      },
+      {
+        "text": "La cestera Marta abre la puerta y saluda a Lucía.",
+        "file": "stories/cesteria-02.mp3"
+      },
+      {
+        "text": "«Bienvenida al taller», dice Marta.",
+        "file": "stories/cesteria-03.mp3"
+      },
+      {
+        "text": "«Aquí tejemos cestas con mimbre».",
+        "file": "stories/cesteria-04.mp3"
+      },
+      {
+        "text": "Lucía mira las cestas grandes y toca el mimbre suave.",
+        "file": "stories/cesteria-05.mp3"
+      },
+      {
+        "text": "«Cada cesta tiene su propio tamaño», explica Marta.",
+        "file": "stories/cesteria-06.mp3"
+      },
+      {
+        "text": "Las cestas cuelgan de la pared y brillan al sol.",
+        "file": "stories/cesteria-07.mp3"
+      },
+      {
+        "text": "«Cada artesana usa sus manos y mucha paciencia», dice la vecina Ana.",
+        "file": "stories/cesteria-08.mp3"
+      },
+      {
+        "text": "Lucía teje una cesta pequeña.",
+        "file": "stories/cesteria-09.mp3"
+      },
+      {
+        "text": "«El mimbre necesita agua y paciencia», dice Marta.",
+        "file": "stories/cesteria-10.mp3"
+      },
+      {
+        "text": "Marta corta una tira y la pasa por el cesto.",
+        "file": "stories/cesteria-11.mp3"
+      },
+      {
+        "text": "«Gracias por la visita», dice Ana.",
+        "file": "stories/cesteria-12.mp3"
+      },
+      {
+        "text": "Lucía vuelve a casa con una cesta nueva.",
+        "file": "stories/cesteria-13.mp3"
+      }
+    ],
+    "toneleria": [
+      {
+        "text": "El domingo, Lucía visita una tonelería con su amiga Sara.",
+        "file": "stories/toneleria-01.mp3"
+      },
+      {
+        "text": "El tonelero Andrés abre la puerta y saluda a Lucía.",
+        "file": "stories/toneleria-02.mp3"
+      },
+      {
+        "text": "«Bienvenida a la tonelería», dice Andrés.",
+        "file": "stories/toneleria-03.mp3"
+      },
+      {
+        "text": "«Aquí hacemos barricas con madera de roble».",
+        "file": "stories/toneleria-04.mp3"
+      },
+      {
+        "text": "Lucía mira las barricas grandes y huele la madera fresca.",
+        "file": "stories/toneleria-05.mp3"
+      },
+      {
+        "text": "«Cada barrica tiene su propio tamaño», explica Andrés.",
+        "file": "stories/toneleria-06.mp3"
+      },
+      {
+        "text": "Los toneleros levantan las duelas y ajustan los aros.",
+        "file": "stories/toneleria-07.mp3"
+      },
+      {
+        "text": "«Cada tonelero usa un martillo pesado», dice la vecina Ana.",
+        "file": "stories/toneleria-08.mp3"
+      },
+      {
+        "text": "Lucía prueba un vaso de mosto.",
+        "file": "stories/toneleria-09.mp3"
+      },
+      {
+        "text": "«La madera necesita fuego y paciencia», dice Andrés.",
+        "file": "stories/toneleria-10.mp3"
+      },
+      {
+        "text": "Andrés calienta una duela y la dobla con cuidado.",
+        "file": "stories/toneleria-11.mp3"
+      },
+      {
+        "text": "«Gracias por la visita», dice Ana.",
+        "file": "stories/toneleria-12.mp3"
+      },
+      {
+        "text": "Lucía vuelve a casa con una barrica pequeña.",
+        "file": "stories/toneleria-13.mp3"
+      }
+    ],
+    "encaje": [
+      {
+        "text": "El lunes, Lucía visita un taller de encaje con su amiga Sara.",
+        "file": "stories/encaje-01.mp3"
+      },
+      {
+        "text": "La encajera Carmen abre la puerta y saluda a Lucía.",
+        "file": "stories/encaje-02.mp3"
+      },
+      {
+        "text": "«Bienvenida al taller», dice Carmen.",
+        "file": "stories/encaje-03.mp3"
+      },
+      {
+        "text": "«Aquí hacemos encaje con bolillos».",
+        "file": "stories/encaje-04.mp3"
+      },
+      {
+        "text": "Lucía mira los bolillos de madera y toca el encaje fino.",
+        "file": "stories/encaje-05.mp3"
+      },
+      {
+        "text": "«Cada pieza tiene su propio dibujo», explica Carmen.",
+        "file": "stories/encaje-06.mp3"
+      },
+      {
+        "text": "Las encajeras mueven los bolillos y cruzan los hilos.",
+        "file": "stories/encaje-07.mp3"
+      },
+      {
+        "text": "«Cada encajera usa una almohadilla redonda», dice la vecina Ana.",
+        "file": "stories/encaje-08.mp3"
+      },
+      {
+        "text": "Lucía teje un borde sencillo.",
+        "file": "stories/encaje-09.mp3"
+      },
+      {
+        "text": "«El hilo necesita manos tranquilas», dice Carmen.",
+        "file": "stories/encaje-10.mp3"
+      },
+      {
+        "text": "Carmen corta un hilo y anuda el borde.",
+        "file": "stories/encaje-11.mp3"
+      },
+      {
+        "text": "«Gracias por la visita», dice Ana.",
+        "file": "stories/encaje-12.mp3"
+      },
+      {
+        "text": "Lucía vuelve a casa con un pañuelo de encaje.",
+        "file": "stories/encaje-13.mp3"
+      }
+    ],
+    "azulejos": [
+      {
+        "text": "El martes, Lucía visita un taller de azulejos con su amiga Sara.",
+        "file": "stories/azulejos-01.mp3"
+      },
+      {
+        "text": "El azulejero Diego abre la puerta y saluda a Lucía.",
+        "file": "stories/azulejos-02.mp3"
+      },
+      {
+        "text": "«Bienvenida al taller», dice Diego.",
+        "file": "stories/azulejos-03.mp3"
+      },
+      {
+        "text": "«Aquí pintamos azulejos con colores vivos».",
+        "file": "stories/azulejos-04.mp3"
+      },
+      {
+        "text": "Lucía mira los azulejos azules y toca la cerámica lisa.",
+        "file": "stories/azulejos-05.mp3"
+      },
+      {
+        "text": "«Cada azulejo tiene su propio dibujo», explica Diego.",
+        "file": "stories/azulejos-06.mp3"
+      },
+      {
+        "text": "Los pintores mezclan los colores y pintan las flores.",
+        "file": "stories/azulejos-07.mp3"
+      },
+      {
+        "text": "«Cada pintor usa un pincel fino», dice la vecina Ana.",
+        "file": "stories/azulejos-08.mp3"
+      },
+      {
+        "text": "Lucía pinta una flor azul.",
+        "file": "stories/azulejos-09.mp3"
+      },
+      {
+        "text": "«La cerámica necesita calor y paciencia», dice Diego.",
+        "file": "stories/azulejos-10.mp3"
+      },
+      {
+        "text": "Diego mete un azulejo en el horno y cierra la puerta.",
+        "file": "stories/azulejos-11.mp3"
+      },
+      {
+        "text": "«Gracias por la visita», dice Ana.",
+        "file": "stories/azulejos-12.mp3"
+      },
+      {
+        "text": "Lucía vuelve a casa con un azulejo pintado.",
+        "file": "stories/azulejos-13.mp3"
+      }
+    ],
+    "canteria": [
+      {
+        "text": "El miércoles, Lucía visita un taller de cantería con su amiga Sara.",
+        "file": "stories/canteria-01.mp3"
+      },
+      {
+        "text": "El cantero Bruno abre la puerta y saluda a Lucía.",
+        "file": "stories/canteria-02.mp3"
+      },
+      {
+        "text": "«Bienvenida al taller», dice Bruno.",
+        "file": "stories/canteria-03.mp3"
+      },
+      {
+        "text": "«Aquí tallamos piedra para casas viejas».",
+        "file": "stories/canteria-04.mp3"
+      },
+      {
+        "text": "Lucía mira las piedras grandes y toca la piedra fría.",
+        "file": "stories/canteria-05.mp3"
+      },
+      {
+        "text": "«Cada piedra tiene su propio color», explica Bruno.",
+        "file": "stories/canteria-06.mp3"
+      },
+      {
+        "text": "Los canteros levantan las piedras y miden los bloques.",
+        "file": "stories/canteria-07.mp3"
+      },
+      {
+        "text": "«Cada cantero usa un cincel afilado», dice la vecina Ana.",
+        "file": "stories/canteria-08.mp3"
+      },
+      {
+        "text": "Lucía talla una letra sencilla.",
+        "file": "stories/canteria-09.mp3"
+      },
+      {
+        "text": "«La piedra necesita paciencia y fuerza», dice Bruno.",
+        "file": "stories/canteria-10.mp3"
+      },
+      {
+        "text": "Bruno golpea el cincel y la piedra suena.",
+        "file": "stories/canteria-11.mp3"
+      },
+      {
+        "text": "«Gracias por la visita», dice Ana.",
+        "file": "stories/canteria-12.mp3"
+      },
+      {
+        "text": "Lucía vuelve a casa con una piedra pequeña.",
+        "file": "stories/canteria-13.mp3"
+      }
+    ],
+    "abanicos": [
+      {
+        "text": "El jueves, Lucía visita un taller de abanicos con su amiga Sara.",
+        "file": "stories/abanicos-01.mp3"
+      },
+      {
+        "text": "La abaniquera Rosa abre la puerta y saluda a Lucía.",
+        "file": "stories/abanicos-02.mp3"
+      },
+      {
+        "text": "«Bienvenida al taller», dice Rosa.",
+        "file": "stories/abanicos-03.mp3"
+      },
+      {
+        "text": "«Aquí hacemos abanicos con tela y madera».",
+        "file": "stories/abanicos-04.mp3"
+      },
+      {
+        "text": "Lucía mira los abanicos de colores y toca la tela suave.",
+        "file": "stories/abanicos-05.mp3"
+      },
+      {
+        "text": "«Cada abanico tiene su propio dibujo», explica Rosa.",
+        "file": "stories/abanicos-06.mp3"
+      },
+      {
+        "text": "Las artesanas cortan la tela y pegan las varillas.",
+        "file": "stories/abanicos-07.mp3"
+      },
+      {
+        "text": "«Cada artesana usa unas tijeras pequeñas», dice la vecina Ana.",
+        "file": "stories/abanicos-08.mp3"
+      },
+      {
+        "text": "Lucía pinta un abanico rojo.",
+        "file": "stories/abanicos-09.mp3"
+      },
+      {
+        "text": "«La tela necesita colores vivos», dice Rosa.",
+        "file": "stories/abanicos-10.mp3"
+      },
+      {
+        "text": "Rosa dobla un abanico y lo abre despacio.",
+        "file": "stories/abanicos-11.mp3"
+      },
+      {
+        "text": "«Gracias por la visita», dice Ana.",
+        "file": "stories/abanicos-12.mp3"
+      },
+      {
+        "text": "Lucía vuelve a casa con un abanico nuevo.",
+        "file": "stories/abanicos-13.mp3"
+      }
+    ],
+    "papel": [
+      {
+        "text": "El viernes, Lucía visita un taller de papel con su amiga Sara.",
+        "file": "stories/papel-01.mp3"
+      },
+      {
+        "text": "El papelero Tomás abre la puerta y saluda a Lucía.",
+        "file": "stories/papel-02.mp3"
+      },
+      {
+        "text": "«Bienvenida al taller», dice Tomás.",
+        "file": "stories/papel-03.mp3"
+      },
+      {
+        "text": "«Aquí hacemos papel con trapos viejos».",
+        "file": "stories/papel-04.mp3"
+      },
+      {
+        "text": "Lucía mira las hojas blancas y toca el papel grueso.",
+        "file": "stories/papel-05.mp3"
+      },
+      {
+        "text": "«Cada hoja tiene su propio tamaño», explica Tomás.",
+        "file": "stories/papel-06.mp3"
+      },
+      {
+        "text": "Los papeleros remueven la pasta y sacan las hojas.",
+        "file": "stories/papel-07.mp3"
+      },
+      {
+        "text": "«Cada papelero usa un marco de madera», dice la vecina Ana.",
+        "file": "stories/papel-08.mp3"
+      },
+      {
+        "text": "Lucía escribe su nombre en una hoja.",
+        "file": "stories/papel-09.mp3"
+      },
+      {
+        "text": "«El papel necesita sol y aire», dice Tomás.",
+        "file": "stories/papel-10.mp3"
+      },
+      {
+        "text": "Tomás cuelga una hoja y la deja al sol.",
+        "file": "stories/papel-11.mp3"
+      },
+      {
+        "text": "«Gracias por la visita», dice Ana.",
+        "file": "stories/papel-12.mp3"
+      },
+      {
+        "text": "Lucía vuelve a casa con cinco hojas nuevas.",
+        "file": "stories/papel-13.mp3"
+      }
+    ],
+    "sederia": [
+      {
+        "text": "Por la mañana, Lucía visita un taller de seda con su amiga Sara.",
+        "file": "stories/sederia-01.mp3"
+      },
+      {
+        "text": "La sedera Elena abre la puerta y saluda a Lucía.",
+        "file": "stories/sederia-02.mp3"
+      },
+      {
+        "text": "«Bienvenida al taller», dice Elena.",
+        "file": "stories/sederia-03.mp3"
+      },
+      {
+        "text": "«Aquí tejemos seda con hilos finos».",
+        "file": "stories/sederia-04.mp3"
+      },
+      {
+        "text": "Lucía mira las telas brillantes y toca la seda suave.",
+        "file": "stories/sederia-05.mp3"
+      },
+      {
+        "text": "«Cada tela tiene su propio color», explica Elena.",
+        "file": "stories/sederia-06.mp3"
+      },
+      {
+        "text": "Las tejedoras enrollan los hilos y tejen la seda.",
+        "file": "stories/sederia-07.mp3"
+      },
+      {
+        "text": "«Cada tejedora usa un telar pequeño», dice la vecina Ana.",
+        "file": "stories/sederia-08.mp3"
+      },
+      {
+        "text": "Lucía teje una franja dorada.",
+        "file": "stories/sederia-09.mp3"
+      },
+      {
+        "text": "«La seda necesita manos suaves», dice Elena.",
+        "file": "stories/sederia-10.mp3"
+      },
+      {
+        "text": "Elena corta un hilo y ata el borde.",
+        "file": "stories/sederia-11.mp3"
+      },
+      {
+        "text": "«Gracias por la visita», dice Ana.",
+        "file": "stories/sederia-12.mp3"
+      },
+      {
+        "text": "Lucía vuelve a casa con un pañuelo de seda.",
+        "file": "stories/sederia-13.mp3"
+      }
+    ],
+    "tapeo": [
+      {
+        "text": "El sábado por la noche, Lucía y su amigo Pablo salen a tapear por el centro de Granada.",
+        "file": "stories/tapeo-01.mp3"
+      },
+      {
+        "text": "En el primer bar, Pablo pide dos cañas.",
+        "file": "stories/tapeo-02.mp3"
+      },
+      {
+        "text": "«Con cada bebida viene una tapa gratis», explica Pablo.",
+        "file": "stories/tapeo-03.mp3"
+      },
+      {
+        "text": "El camarero trae unas aceitunas y un poco de jamón.",
+        "file": "stories/tapeo-04.mp3"
+      },
+      {
+        "text": "Lucía prueba el jamón y sonríe.",
+        "file": "stories/tapeo-05.mp3"
+      },
+      {
+        "text": "«Está buenísimo», dice Lucía.",
+        "file": "stories/tapeo-06.mp3"
+      },
+      {
+        "text": "En el segundo bar, el camarero sirve una tapa de tortilla caliente.",
+        "file": "stories/tapeo-07.mp3"
+      },
+      {
+        "text": "La gente habla alto y se ríe junto a la barra.",
+        "file": "stories/tapeo-08.mp3"
+      },
+      {
+        "text": "Los dos amigos comen de pie porque no hay mesas libres.",
+        "file": "stories/tapeo-09.mp3"
+      },
+      {
+        "text": "«Ahora pido yo la siguiente ronda», dice Lucía.",
+        "file": "stories/tapeo-10.mp3"
+      },
+      {
+        "text": "Lucía paga la cuenta y deja unas monedas encima de la barra.",
+        "file": "stories/tapeo-11.mp3"
+      },
+      {
+        "text": "Después caminan despacio hacia el tercer bar.",
+        "file": "stories/tapeo-12.mp3"
+      }
+    ],
+    "churreria": [
+      {
+        "text": "El domingo por la mañana, Lucía y su abuelo Tomás van a una churrería del barrio.",
+        "file": "stories/churreria-01.mp3"
+      },
+      {
+        "text": "Delante del local hay una cola larga de vecinos.",
+        "file": "stories/churreria-02.mp3"
+      },
+      {
+        "text": "Dentro, el churrero fríe la masa en aceite caliente y la corta con unas tijeras.",
+        "file": "stories/churreria-03.mp3"
+      },
+      {
+        "text": "«¿Cuántas porciones quieren?», pregunta la dependienta.",
+        "file": "stories/churreria-04.mp3"
+      },
+      {
+        "text": "«Media docena de churros y dos chocolates», responde Tomás.",
+        "file": "stories/churreria-05.mp3"
+      },
+      {
+        "text": "Lucía se sienta en una mesa pequeña junto a la ventana.",
+        "file": "stories/churreria-06.mp3"
+      },
+      {
+        "text": "El chocolate está muy espeso y huele muy bien.",
+        "file": "stories/churreria-07.mp3"
+      },
+      {
+        "text": "Tomás moja un churro en la taza y se lo come despacio.",
+        "file": "stories/churreria-08.mp3"
+      },
+      {
+        "text": "«Vengo aquí cada domingo», cuenta el abuelo.",
+        "file": "stories/churreria-09.mp3"
+      },
+      {
+        "text": "Lucía bebe un poco de chocolate y dice que está riquísimo.",
+        "file": "stories/churreria-10.mp3"
+      },
+      {
+        "text": "Al salir, la dependienta les da una bolsa de papel con más churros.",
+        "file": "stories/churreria-11.mp3"
+      },
+      {
+        "text": "Los dos vuelven a casa por la calle, contentos y con las manos calientes.",
+        "file": "stories/churreria-12.mp3"
+      }
+    ],
+    "taqueria": [
+      {
+        "text": "Es viernes por la noche y Diego tiene mucha hambre.",
+        "file": "stories/taqueria-01.mp3"
+      },
+      {
+        "text": "Su amiga Camila lo lleva a una taquería famosa en la Ciudad de México.",
+        "file": "stories/taqueria-02.mp3"
+      },
+      {
+        "text": "El taquero corta la carne al pastor y pone un trozo de piña encima.",
+        "file": "stories/taqueria-03.mp3"
+      },
+      {
+        "text": "«¿Cuántos tacos van a querer?», pregunta el taquero.",
+        "file": "stories/taqueria-04.mp3"
+      },
+      {
+        "text": "«Yo quiero cuatro, con todo», responde Diego.",
+        "file": "stories/taqueria-05.mp3"
+      },
+      {
+        "text": "Camila pide dos tacos de suadero y un refresco.",
+        "file": "stories/taqueria-06.mp3"
+      },
+      {
+        "text": "En la mesa hay limones, cebolla y varias salsas.",
+        "file": "stories/taqueria-07.mp3"
+      },
+      {
+        "text": "Diego prueba la salsa verde y abre mucho los ojos.",
+        "file": "stories/taqueria-08.mp3"
+      },
+      {
+        "text": "«¡Qué picante está!», dice Diego, y toma un vaso de agua.",
+        "file": "stories/taqueria-09.mp3"
+      },
+      {
+        "text": "Camila se ríe y le pasa una servilleta.",
+        "file": "stories/taqueria-10.mp3"
+      },
+      {
+        "text": "Después de comer, los dos pagan en efectivo y le dan las gracias al taquero.",
+        "file": "stories/taqueria-11.mp3"
+      },
+      {
+        "text": "Salen de la taquería muy contentos y con la barriga llena.",
+        "file": "stories/taqueria-12.mp3"
+      }
+    ],
+    "tianguis": [
+      {
+        "text": "Todos los sábados, doña Rosa monta su puesto en el tianguis de su colonia.",
+        "file": "stories/tianguis-01.mp3"
+      },
+      {
+        "text": "Pone una lona azul contra el sol y coloca las frutas en cajas.",
+        "file": "stories/tianguis-02.mp3"
+      },
+      {
+        "text": "Vende mangos, aguacates, limones y chiles de muchas clases.",
+        "file": "stories/tianguis-03.mp3"
+      },
+      {
+        "text": "«¿A cómo está el kilo de mango?», pregunta un cliente.",
+        "file": "stories/tianguis-04.mp3"
+      },
+      {
+        "text": "«A treinta pesos, joven», responde doña Rosa.",
+        "file": "stories/tianguis-05.mp3"
+      },
+      {
+        "text": "El cliente pide un kilo y medio.",
+        "file": "stories/tianguis-06.mp3"
+      },
+      {
+        "text": "Doña Rosa pesa el mango en una báscula vieja y lo guarda en una bolsa.",
+        "file": "stories/tianguis-07.mp3"
+      },
+      {
+        "text": "«Le doy un limoncito de pilón», dice ella.",
+        "file": "stories/tianguis-08.mp3"
+      },
+      {
+        "text": "Al lado, un hombre vende tacos de canasta y un niño compra dos.",
+        "file": "stories/tianguis-09.mp3"
+      },
+      {
+        "text": "A mediodía hace mucho calor y la gente busca la sombra.",
+        "file": "stories/tianguis-10.mp3"
+      },
+      {
+        "text": "Doña Rosa recoge las cajas y cuenta el dinero.",
+        "file": "stories/tianguis-11.mp3"
+      },
+      {
+        "text": "Cuando termina, está cansada pero contenta, porque casi todo está vendido.",
+        "file": "stories/tianguis-12.mp3"
+      }
+    ],
+    "estanco": [
+      {
+        "text": "Álvaro necesita un sello para enviar una carta a su tía en Valencia.",
+        "file": "stories/estanco-01.mp3"
+      },
+      {
+        "text": "Entra en un estanco que está cerca de su casa.",
+        "file": "stories/estanco-02.mp3"
+      },
+      {
+        "text": "Detrás del mostrador, la estanquera lee el periódico.",
+        "file": "stories/estanco-03.mp3"
+      },
+      {
+        "text": "«Buenos días, ¿cuánto cuesta un sello para España?», pregunta Álvaro.",
+        "file": "stories/estanco-04.mp3"
+      },
+      {
+        "text": "«Depende del peso de la carta», contesta la estanquera.",
+        "file": "stories/estanco-05.mp3"
+      },
+      {
+        "text": "Ella pesa el sobre en una báscula pequeña.",
+        "file": "stories/estanco-06.mp3"
+      },
+      {
+        "text": "«Con este sello, la carta llega a cualquier ciudad de España», dice ella.",
+        "file": "stories/estanco-07.mp3"
+      },
+      {
+        "text": "Álvaro paga con una moneda y guarda el sello en la cartera.",
+        "file": "stories/estanco-08.mp3"
+      },
+      {
+        "text": "Antes de salir, mira los sobres y compra un paquete.",
+        "file": "stories/estanco-09.mp3"
+      },
+      {
+        "text": "En la calle escribe la dirección con letra clara y pega el sello.",
+        "file": "stories/estanco-10.mp3"
+      },
+      {
+        "text": "Cruza la calle y echa la carta en el buzón amarillo.",
+        "file": "stories/estanco-11.mp3"
+      },
+      {
+        "text": "Ahora solo tiene que esperar la respuesta de su tía.",
+        "file": "stories/estanco-12.mp3"
+      }
+    ],
+    "horchateria": [
+      {
+        "text": "En verano, Lucía y su prima Clara visitan Valencia.",
+        "file": "stories/horchateria-01.mp3"
+      },
+      {
+        "text": "Hace mucho calor, así que entran en una horchatería del centro.",
+        "file": "stories/horchateria-02.mp3"
+      },
+      {
+        "text": "La horchata es una bebida fría y blanca que se hace con chufas.",
+        "file": "stories/horchateria-03.mp3"
+      },
+      {
+        "text": "El camarero trae dos vasos grandes y una bandeja de fartons.",
+        "file": "stories/horchateria-04.mp3"
+      },
+      {
+        "text": "«Los fartons son perfectos para mojar en la horchata», explica Clara.",
+        "file": "stories/horchateria-05.mp3"
+      },
+      {
+        "text": "Lucía moja uno en el vaso y lo prueba.",
+        "file": "stories/horchateria-06.mp3"
+      },
+      {
+        "text": "«Es dulce y muy fresca», dice Lucía.",
+        "file": "stories/horchateria-07.mp3"
+      },
+      {
+        "text": "Clara le cuenta que la chufa crece en la huerta valenciana.",
+        "file": "stories/horchateria-08.mp3"
+      },
+      {
+        "text": "En la mesa de al lado, unos niños beben horchata con una pajita.",
+        "file": "stories/horchateria-09.mp3"
+      },
+      {
+        "text": "El ventilador del techo gira despacio sobre las mesas.",
+        "file": "stories/horchateria-10.mp3"
+      },
+      {
+        "text": "Las dos primas hablan, se ríen y piden otro vaso.",
+        "file": "stories/horchateria-11.mp3"
+      },
+      {
+        "text": "Cuando salen a la calle, ya no sienten tanto calor.",
+        "file": "stories/horchateria-12.mp3"
+      }
+    ],
+    "sobremesa": [
+      {
+        "text": "El domingo, la familia de Lucía come en casa de los abuelos.",
+        "file": "stories/sobremesa-01.mp3"
+      },
+      {
+        "text": "Después del postre, nadie se levanta de la mesa.",
+        "file": "stories/sobremesa-02.mp3"
+      },
+      {
+        "text": "En España esto se llama la sobremesa: el rato de conversación después de comer.",
+        "file": "stories/sobremesa-03.mp3"
+      },
+      {
+        "text": "El abuelo sirve el café y la abuela saca unos dulces de la cocina.",
+        "file": "stories/sobremesa-04.mp3"
+      },
+      {
+        "text": "Los primos hablan del colegio y los tíos comentan las noticias.",
+        "file": "stories/sobremesa-05.mp3"
+      },
+      {
+        "text": "«¿Alguien quiere más café?», pregunta el abuelo.",
+        "file": "stories/sobremesa-06.mp3"
+      },
+      {
+        "text": "«Yo no, gracias, pero me quedo un rato más», contesta la tía Elena.",
+        "file": "stories/sobremesa-07.mp3"
+      },
+      {
+        "text": "Nadie tiene prisa, porque el domingo es para estar juntos.",
+        "file": "stories/sobremesa-08.mp3"
+      },
+      {
+        "text": "Lucía escucha una historia de cuando su madre era pequeña.",
+        "file": "stories/sobremesa-09.mp3"
+      },
+      {
+        "text": "Las horas pasan y fuera ya empieza a oscurecer.",
+        "file": "stories/sobremesa-10.mp3"
+      },
+      {
+        "text": "«¡Qué tarde se ha hecho!», dice el abuelo al mirar el reloj.",
+        "file": "stories/sobremesa-11.mp3"
+      },
+      {
+        "text": "Entonces todos recogen la mesa entre risas.",
+        "file": "stories/sobremesa-12.mp3"
+      }
+    ],
+    "mate": [
+      {
+        "text": "Es una tarde de domingo y Mateo y su amiga Julia se sientan en un banco del parque en Buenos Aires.",
+        "file": "stories/mate-01.mp3"
+      },
+      {
+        "text": "Mateo trae un termo con agua caliente y un mate de calabaza.",
+        "file": "stories/mate-02.mp3"
+      },
+      {
+        "text": "Pone la yerba en el mate y vierte un poco de agua.",
+        "file": "stories/mate-03.mp3"
+      },
+      {
+        "text": "«¿Querés un mate?», pregunta Mateo.",
+        "file": "stories/mate-04.mp3"
+      },
+      {
+        "text": "«Sí, gracias», contesta Julia, y toma la bombilla.",
+        "file": "stories/mate-05.mp3"
+      },
+      {
+        "text": "Julia toma el mate y se lo devuelve a Mateo.",
+        "file": "stories/mate-06.mp3"
+      },
+      {
+        "text": "«Ojo: si decís gracias, significa que no querés más», avisa Mateo.",
+        "file": "stories/mate-07.mp3"
+      },
+      {
+        "text": "«Entonces no digo gracias, ¡quiero otro!», responde Julia.",
+        "file": "stories/mate-08.mp3"
+      },
+      {
+        "text": "Mateo llena el mate otra vez y se lo pasa.",
+        "file": "stories/mate-09.mp3"
+      },
+      {
+        "text": "Cerca de ellos, unos chicos juegan al fútbol y una señora pasea con su perro.",
+        "file": "stories/mate-10.mp3"
+      },
+      {
+        "text": "El cielo se pone naranja y el aire refresca.",
+        "file": "stories/mate-11.mp3"
+      },
+      {
+        "text": "Los dos amigos charlan y toman mate hasta que se hace de noche.",
+        "file": "stories/mate-12.mp3"
+      }
     ]
   },
   "words": {

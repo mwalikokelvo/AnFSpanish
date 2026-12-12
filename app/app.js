@@ -1198,7 +1198,7 @@
       saveBtn.disabled = true;
     });
     box.appendChild(saveBtn);
-    var exs = examplesFor(entry.es);
+    var exs = (entry.user ? entry.examples : []).concat(examplesFor(entry.es));
     if (exs.length) {
       var exBox = el('div', 'examples');
       exBox.appendChild(el('p', 'muted small', 'Examples:'));
@@ -1208,7 +1208,7 @@
         row.appendChild(el('p', 'muted small', ex.en));
         /* Every example carries its source, so a line from our own
            content can never again sit under a Tatoeba credit. */
-        row.appendChild(el('p', 'muted small', ex.src === 'tatoeba' ? 'Tatoeba (CC BY 2.0 FR) — tatoeba.org' : 'Written for this app'));
+        row.appendChild(el('p', 'muted small', ex.src === 'tatoeba' ? 'Tatoeba (CC BY 2.0 FR) — tatoeba.org' : ex.src === 'user' ? 'Your own example' : 'Written for this app'));
         var l2 = el('button', 'btn small', 'Listen');
         l2.type = 'button';
         l2.addEventListener('click', function () { speak(ex.es, 'es-ES'); });
@@ -1217,7 +1217,7 @@
       });
       box.appendChild(exBox);
     }
-    var srcText = { curated: 'Core vocabulary (written for this app)', wiktionary: 'Wiktionary (CC BY-SA 4.0) — wiktionary.org', freedict: 'FreeDict Spanish–English (GPL-2+)' };
+    var srcText = { user: 'Your own word (saved on this device)', curated: 'Core vocabulary (written for this app)', wiktionary: 'Wiktionary (CC BY-SA 4.0) — wiktionary.org', freedict: 'FreeDict Spanish–English (GPL-2+)' };
     box.appendChild(el('p', 'src', srcText[entry.src] || 'Wiktionary (CC BY-SA 4.0)'));
     var rel = relatedWords(entry);
     if (rel.length) {
@@ -1636,6 +1636,9 @@
      round 14 applied to participles. Yo and 3rd person keep the
      vowel-stem endings (construí, construyó, construyeron). */
   function preteriteEndings(type, stem, verb) {
+    if (type === 'ir' && /u$/.test(stem) && verb.slice(-4) !== 'guir') {
+      return ['í', 'iste', 'yó', 'imos', 'isteis', 'yeron'];
+    }
     if ((type === 'er' || type === 'ir') && /[aeiouáéíóú]$/.test(stem) && verb.slice(-3) !== 'eír' && verb.slice(-4) !== 'guir') {
       if (verb.slice(-3) === 'uir') return ['í', 'iste', 'yó', 'imos', 'isteis', 'yeron'];
       return ['í', 'íste', 'yó', 'ímos', 'ísteis', 'yeron'];
@@ -1744,6 +1747,31 @@
      not satisf- + hice, so it is excluded here and stays nulled for
      the imperfect subjunctive below. */
   var COMPOUND_IRREG_STEMS = ['tener', 'poner', 'venir', 'decir', 'hacer', 'traer', 'andar'];
+  /* Round 31: compounds of the yo-go bases follow the base verb outside
+     the preterite too (round 12 did this for hacer / traer only):
+     prefix + base present (detengo, compongo, convengo, predigo),
+     subjunctive from the base yo stem (detenga), the short future /
+     conditional stem (detendré, compondría, convendré; decir compounds
+     keep the regular future / conditional they already had: predeciré,
+     bendeciré),
+     the accented tú imperative (detén, compón, convén; decir compounds
+     take the él present: predice, bendice), prefix + base participle
+     (compuesto, predicho — bendecir / maldecir keep bendecido /
+     maldecido) and gerund (conviniendo, prediciendo). Andar compounds
+     stay on the regular derivation (desando). */
+  var YO_GO_COMPOUND_BASES = ['tener', 'poner', 'venir', 'decir', 'hacer', 'traer'];
+  var COMPOUND_FUTURE_STEMS = { hacer: 'har', tener: 'tendr', poner: 'pondr', venir: 'vendr' };
+  var COMPOUND_TU_IMPERATIVE = { hacer: 'haz', tener: 'tén', poner: 'pón', venir: 'vén' };
+  function yoGoCompoundBase(v) {
+    var s = compoundIrregStem(v);
+    return (s && YO_GO_COMPOUND_BASES.indexOf(s) >= 0) ? s : null;
+  }
+  function compoundParticiple(v) {
+    var s = yoGoCompoundBase(v);
+    if (!s || v === 'bendecir' || v === 'maldecir') return null;
+    if (typeof ANF_V3 === 'undefined' || !ANF_V3.IRREGULAR[s] || !ANF_V3.IRREGULAR[s].participle) return null;
+    return v.slice(0, -s.length) + ANF_V3.IRREGULAR[s].participle;
+  }
   function compoundIrregStem(v) {
     if (v === 'satisfacer') return null;
     for (var i = 0; i < COMPOUND_IRREG_STEMS.length; i++) {
@@ -1862,7 +1890,11 @@
         var subjStem = (compPrefix + basePres[0]).slice(0, -1);
         subjunctive = ['a', 'as', 'a', 'amos', 'áis', 'an'].map(function (e) { return subjStem + e; });
       }
-      if (COMP_FUT_STEMS[compBase]) { futureBase = compPrefix + COMP_FUT_STEMS[compBase]; condBase = compPrefix + COMP_FUT_STEMS[compBase]; }
+      /* Bendecir / maldecir keep the regular future and conditional
+         (bendeciré, bendeciría — RAE DPD). Gerunds follow the base
+         (conviniendo, prediciendo, bendiciendo), not conveniendo. */
+      if (COMP_FUT_STEMS[compBase] && v !== 'bendecir' && v !== 'maldecir') { futureBase = compPrefix + COMP_FUT_STEMS[compBase]; condBase = compPrefix + COMP_FUT_STEMS[compBase]; }
+      if (ANF_V3.IRREGULAR[compBase].gerund) gerund = compPrefix + ANF_V3.IRREGULAR[compBase].gerund;
     }
     /* Imperfect subjunctive (-ra forms only; the -se forms are not
        shown): built on the 3rd-person plural preterite minus -ron — the
@@ -2120,13 +2152,13 @@
       { n: 'Adverbs', lessons: 6, intro: 'Words that say how, when or where: muy, bien, mal, hoy, ayer, siempre, nunca. Many adverbs are made from adjectives by adding -mente: rápido → rápidamente.' },
       { n: 'False Cognates', lessons: 6, intro: 'Embarazada does not mean embarrassed — it means pregnant. Éxito is success, not exit. The look-alikes that trip up English speakers, and how to remember them.' },
       { n: 'Verbal Periphrasis', lessons: 6, intro: 'Two-verb phrases: ir a + infinitive for the near future (voy a comer), acabar de + infinitive for “just did” (acabo de comer), and seguir + gerund for “keep doing” (sigo estudiando).' },
-      { n: 'Hay and Haber', lessons: 2, intro: 'Hay means there is and there are — one form for both. Había is the past, habrá the future, haya the subjunctive; haber is also the helper verb of every perfect tense.' },
-      { n: 'The Personal A', lessons: 2, intro: 'The direct object is a person? Put an a in front of it: Veo a María, Conozco a tu hermano. Things never take it — Veo la casa — and neither do tener and haber: Tengo dos hermanos.' },
-      { n: 'Verbs of Motion', lessons: 2, intro: 'Ir and venir, llevar and traer, salir, llegar and volver: six verbs for movement, split into pairs by direction — away from the speaker or towards them.' },
-      { n: 'Qué vs Cuál', lessons: 2, intro: 'Qué asks what something is (¿Qué es esto? — Es un diccionario); cuál asks which one (¿Cuál es tu libro? — El rojo). Before a noun, only qué goes there: ¿Qué libro lees?' },
-      { n: 'Tardar: How Long It Takes', lessons: 2, intro: '¿Cuánto tardas en llegar? Tardar + time + en + infinitive says how long something takes: Tardo diez minutos en llegar, El tren tarda tres horas, Se tarda una hora en preparar la cena.' },
-      { n: 'Dar Expressions: Dar Miedo, Dar Igual', lessons: 2, intro: 'Me da miedo (it scares me), Me da igual (I don’t care), Me da vergüenza (I’m embarrassed) — dar + a noun says how something makes you feel, with the person as the indirect object, just like gustar.' },
-      { n: 'Fractions and Percentages', lessons: 2, intro: 'Un tercio, dos tercios, el 50 por ciento: fractions use ordinals (un tercio, un cuarto, un onceavo) and percentages say por ciento — with the verb agreeing either way.' }
+      { n: 'Hay and Haber', lessons: 3, intro: 'Hay means there is and there are — one form for both. Había is the past, habrá the future, haya the subjunctive; haber is also the helper verb of every perfect tense.' },
+      { n: 'The Personal A', lessons: 3, intro: 'The direct object is a person? Put an a in front of it: Veo a María, Conozco a tu hermano. Things never take it — Veo la casa — and neither do tener and haber: Tengo dos hermanos.' },
+      { n: 'Verbs of Motion', lessons: 3, intro: 'Ir and venir, llevar and traer, salir, llegar and volver: six verbs for movement, split into pairs by direction — away from the speaker or towards them.' },
+      { n: 'Qué vs Cuál', lessons: 3, intro: 'Qué asks what something is (¿Qué es esto? — Es un diccionario); cuál asks which one (¿Cuál es tu libro? — El rojo). Before a noun, only qué goes there: ¿Qué libro lees?' },
+      { n: 'Tardar: How Long It Takes', lessons: 3, intro: '¿Cuánto tardas en llegar? Tardar + time + en + infinitive says how long something takes: Tardo diez minutos en llegar, El tren tarda tres horas, Se tarda una hora en preparar la cena.' },
+      { n: 'Dar Expressions: Dar Miedo, Dar Igual', lessons: 3, intro: 'Me da miedo (it scares me), Me da igual (I don’t care), Me da vergüenza (I’m embarrassed) — dar + a noun says how something makes you feel, with the person as the indirect object, just like gustar.' },
+      { n: 'Fractions and Percentages', lessons: 3, intro: 'Un tercio, dos tercios, el 50 por ciento: fractions use ordinals (un tercio, un cuarto, un onceavo) and percentages say por ciento — with the verb agreeing either way.' }
     ]},
     { group: 'Intermediate', topics: [
       { n: 'Gender: Nouns and Pronouns', lessons: 6, intro: 'Beyond -o and -a: nouns ending in -dad, -tad, -ción and -sión are usually feminine; -ma nouns like el problema are masculine. Pronouns have to match too: este libro, esta casa.' },
@@ -2154,7 +2186,7 @@
       { n: 'Tricky Verbs', lessons: 6, intro: 'Llevar vs. traer, pedir vs. preguntar, quedar vs. quedarse, echar — the verbs whose English twin is not what you think.' },
       { n: 'Time Expressions with Hacer', lessons: 6, intro: 'Hace + time: Hace dos años que vivo aquí (I’ve lived here for two years). Hace sol, hace frío — weather runs on hacer too.' },
       { n: 'Speak Real Spanish', lessons: 8, intro: 'Talk the way people actually talk: ten phrases that build whole stories, the shortcuts that make pronunciation click, and a one-hour daily routine. No jargon — just the pieces that get you speaking fast.' },
-      { n: 'Se for Accidents', lessons: 2, intro: 'Se me cayó el vaso — the glass fell, and nobody is to blame. Se + me/te/le/nos/os/les + the verb, agreeing with the thing: the accidents that happen to you.' },
+      { n: 'Se for Accidents', lessons: 3, intro: 'Se me cayó el vaso — the glass fell, and nobody is to blame. Se + me/te/le/nos/os/les + the verb, agreeing with the thing: the accidents that happen to you.' },
       { n: 'Verbs of Becoming', lessons: 2, intro: 'Ponerse, hacerse, volverse, quedarse — four verbs for becoming, and each picks a different kind of change: sudden, earned, deep, or final.' },
       { n: 'Adjective Position', lessons: 2, intro: 'Most adjectives go after the noun, but a few change meaning when they move in front: un gran hombre is a great man, un hombre grande is a big man.' },
       { n: 'Diminutives and Augmentatives', lessons: 2, intro: '-ito makes things small or dear (casita, abuelita, cafecito); -ón and -ote make them big (grandón, grandote). The ending is often about feeling, not size.' },
@@ -2207,7 +2239,8 @@
       { n: 'Apposition', lessons: 2, intro: 'El poeta García Lorca, Madrid, capital de España — two nouns side by side, the second explaining the first; commas add extra information, no commas identify.' },
       { n: 'The Future Subjunctive', lessons: 2, intro: 'Cantare, fuere, viniere — the rarest tense, alive in laws and set phrases: Sea lo que fuere, Adonde fueres, haz lo que vieres.' },
       { n: 'Tener + Past Participle', lessons: 2, intro: 'Tengo la carta escrita — tener + participle states the result, with the participle agreeing; llevo + participle counts progress so far.' },
-      { n: 'De Modo Que and De Manera Que', lessons: 2, intro: 'De modo que + subjunctive is purpose (so that); de modo que + indicative is result (so). The mood tells you which job it is doing.' }
+      { n: 'De Modo Que and De Manera Que', lessons: 2, intro: 'De modo que + subjunctive is purpose (so that); de modo que + indicative is result (so). The mood tells you which job it is doing.' },
+      { n: 'Dudas de Uso: Usage Doubts', lessons: 14, intro: 'The small doubts even native speakers argue about: ir a por, deber vs deber de, plural haber (habían), dequeísmo, sino / si no, porque / por qué / porqué / por que, the diacritic accent (tú/tu, sí/si, solo, guion), leísmo (lo vi / le vi), and a ver / haber — each with the Academies’ advice and a three-question quiz.' }
     ]},
     { group: 'Regional Spanish', topics: [
       { n: 'Mexican', lessons: 6, intro: 'Órale, güey, ¿qué onda? Common words and sounds of Mexico — including the clear “s” and the friendly diminutives.' },
@@ -2662,15 +2695,16 @@
        (atraeré, atraería), so only hacer is overridden here. Content
        round 16 adds the tener/poner/venir/decir compounds, same
        pattern (detendré, compondré, convendré, prediré). */
+    /* Bendecir / maldecir keep the regular future / conditional (bendeciré). */
     var COMP_FUT_STEMS = { hacer: 'har', tener: 'tendr', poner: 'pondr', venir: 'vendr', decir: 'dir' };
     if (tense === 'future') {
       var csF = compoundIrregStem(v);
-      if (COMP_FUT_STEMS[csF]) return v.slice(0, -csF.length) + COMP_FUT_STEMS[csF] + ['é', 'ás', 'á', 'emos', 'éis', 'án'][idx];
+      if (COMP_FUT_STEMS[csF] && v !== 'bendecir' && v !== 'maldecir') return v.slice(0, -csF.length) + COMP_FUT_STEMS[csF] + ['é', 'ás', 'á', 'emos', 'éis', 'án'][idx];
       return v + ['é', 'ás', 'á', 'emos', 'éis', 'án'][idx];
     }
     if (tense === 'conditional') {
       var csC = compoundIrregStem(v);
-      if (COMP_FUT_STEMS[csC]) return v.slice(0, -csC.length) + COMP_FUT_STEMS[csC] + ['ía', 'ías', 'ía', 'íamos', 'íais', 'ían'][idx];
+      if (COMP_FUT_STEMS[csC] && v !== 'bendecir' && v !== 'maldecir') return v.slice(0, -csC.length) + COMP_FUT_STEMS[csC] + ['ía', 'ías', 'ía', 'íamos', 'íais', 'ían'][idx];
       return v + ['ía', 'ías', 'ía', 'íamos', 'íais', 'ían'][idx];
     }
     if (tense === 'subjunctive') {
@@ -4908,8 +4942,7 @@
     return out;
   }
   /* n sentences, shuffled. rand is injectable so tests can fix the draw. */
-  function listenPick(level, n, rand) {
-    var pool = listenSentences(level);
+  function listenShuffleTake(pool, n, rand) {
     var r = rand || Math.random;
     var i, j, tmp;
     for (i = pool.length - 1; i > 0; i--) {
@@ -4917,6 +4950,22 @@
       tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
     }
     return pool.slice(0, Math.min(n, pool.length));
+  }
+  function listenPick(level, n, rand) {
+    return listenShuffleTake(listenSentences(level), n, rand);
+  }
+  /* Real-life sets (data/dictation-sets.js): region 'all' keeps every
+     sentence; 'es' or 'la' keeps that wording plus the shared sentences. */
+  function listenSetSentences(setId, region) {
+    var out = [];
+    (typeof ANF_DICTATION !== 'undefined' ? ANF_DICTATION : []).forEach(function (set) {
+      if (set.id !== setId) return;
+      set.sentences.forEach(function (s) {
+        if (region && region !== 'all' && s.r !== 'all' && s.r !== region) return;
+        out.push({ es: s.es, en: s.en, story: set.title + (s.r === 'es' ? ' · Spain' : s.r === 'la' ? ' · Latin America' : '') });
+      });
+    });
+    return out;
   }
   function listenScores() { return storeGet('anf-spanish-listen', { rounds: 0, best: 0, last: 0, total: 5 }); }
   function listenSaveScore(correct, total) {
@@ -4932,13 +4981,23 @@
     var r = document.querySelector('input[name="listen-speed"]:checked');
     return r ? parseFloat(r.value) : 1;
   }
+  function listenSetChoice() {
+    var r = document.querySelector('input[name="listen-set"]:checked');
+    return r ? r.value : 'stories';
+  }
+  function listenRegion() {
+    var r = document.querySelector('input[name="listen-region"]:checked');
+    return r ? r.value : 'all';
+  }
   function listenLevel() {
     var r = document.querySelector('input[name="listen-level"]:checked');
     return r ? r.value : 'Beginner';
   }
   var listenRound = null;
   function listenStartRound() {
-    var items = listenPick(listenLevel(), 5).map(function (s) {
+    var setId = listenSetChoice();
+    var picked = setId === 'stories' ? listenPick(listenLevel(), 5) : listenShuffleTake(listenSetSentences(setId, listenRegion()), 5);
+    var items = picked.map(function (s) {
       return { es: s.es, en: s.en, story: s.story, plays: 0, graded: null };
     });
     listenRound = { items: items, idx: 0, done: false };
@@ -4996,7 +5055,7 @@
     check.type = 'button';
     var feedback = el('div');
     check.addEventListener('click', function () {
-      item.graded = gradeListenTyped(input.value, item.es);
+      item.graded = gradeListenTyped(input.value, item.es); if (item.graded.verdict !== "correct") recordStruggle(item.es, "dictation");
       renderListen();
     });
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') check.click(); });
@@ -5592,4 +5651,274 @@
     }
     loadData();
   });
+
+
+  /* ---------- Struggled words (Kevo remembers) ---------- */
+  function struggledGet() { return storeGet("anf-spanish-struggled", []); }
+  function struggledSet(list) { storeSet("anf-spanish-struggled", list); }
+  function recordStruggle(text, type) {
+    var list = struggledGet();
+    var key = norm(text);
+    if (!list.some(function (s) { return norm(s.text) === key; })) {
+      list.unshift({ text: text, type: type || "dictation", at: Date.now() });
+      if (list.length > 50) list = list.slice(0, 50);
+      struggledSet(list);
+      renderStruggled();
+    }
+  }
+  function renderStruggled() {
+    var elist = $("struggled-list");
+    if (!elist) return;
+    var list = struggledGet();
+    elist.innerHTML = "";
+    if (!list.length) {
+      elist.appendChild(el("p", "muted small", "Nothing yet — miss a sentence and it will appear here."));
+      return;
+    }
+    list.slice(0, 20).forEach(function (s) {
+      var row = el("div", "listen-row");
+      row.appendChild(el("span", "w", s.text));
+      row.appendChild(el("span", "t muted small", " (" + (s.type || "") + ")"));
+      elist.appendChild(row);
+    });
+  }
+  function initStruggled() {
+    var btn = $("clear-struggled");
+    if (btn) btn.addEventListener("click", function () {
+      struggledSet([]);
+      renderStruggled();
+    });
+    renderStruggled();
+  }
+
+  /* ---------- Custom user dictionary (feed the brain) ---------- */
+  function userDictGet() { return storeGet("anf-spanish-user-dict", []); }
+  function userDictSet(list) { storeSet("anf-spanish-user-dict", list); }
+  function addUserWord(es, en, exEs, exEn) {
+    var list = userDictGet();
+    var key = norm(es);
+    var existing = list.find(function (w) { return norm(w.es) === key; });
+    if (existing) {
+      existing.en = en;
+      if (exEs) existing.exEs = exEs;
+      if (exEn) existing.exEn = exEn;
+    } else {
+      list.push({ es: es, en: en, exEs: exEs || "", exEn: exEn || "" });
+    }
+    userDictSet(list);
+    return true;
+  }
+  function renderUserDict() {
+    var listEl = $("user-dict-list");
+    var status = $("user-dict-status");
+    if (!listEl) return;
+    var list = userDictGet();
+    listEl.innerHTML = "";
+    if (!list.length) {
+      listEl.appendChild(el("p", "muted small", "No custom words yet."));
+      return;
+    }
+    list.forEach(function (w) {
+      var row = el("div", "listen-row");
+      row.appendChild(el("span", "w", w.es));
+      row.appendChild(el("span", "t", " — " + w.en));
+      if (w.exEs) row.appendChild(el("span", "muted small", " (" + w.exEs + ")"));
+      listEl.appendChild(row);
+    });
+  }
+  function initUserDict() {
+    var form = $("add-word-form");
+    if (!form) return;
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var es = $("user-es").value.trim();
+      var en = $("user-en").value.trim();
+      if (!es || !en) return;
+      addUserWord(es, en, $("user-ex-es").value.trim(), $("user-ex-en").value.trim());
+      $("user-dict-status").textContent = "Saved “" + es + "”.";
+      form.reset();
+      renderUserDict();
+    });
+    renderUserDict();
+  }
+  // Hook into lookup: check user dict first
+  var origLookupSpanish = lookupSpanish;
+  lookupSpanish = function (q) {
+    var user = userDictGet().find(function (w) { return norm(w.es) === norm(q); });
+    if (user) return { es: user.es, en: user.en, examples: user.exEs ? [{es: user.exEs, en: user.exEn, src: 'user'}] : [], user: true, src: 'user' };
+    return origLookupSpanish(q);
+  };
+
+  /* ---------- Usage-doubt mini-lessons ---------- */
+  var USAGE = (typeof ANF_USAGE_DOUBTS !== "undefined") ? ANF_USAGE_DOUBTS : [];
+  function renderUsageDoubts() {
+    var wrap = $("usage-doubts-list");
+    if (!wrap) return;
+    wrap.innerHTML = "";
+    USAGE.forEach(function (d) {
+      var card = el("div", "topic");
+      card.appendChild(el("h4", null, d.title));
+      var body = el("div", "tbody");
+      body.hidden = true;
+      body.appendChild(el("p", null, d.body));
+      d.examples.forEach(function (ex) {
+        var row = el("div", "listen-row");
+        row.appendChild(el("span", "w", ex.es));
+        row.appendChild(el("span", "t", "— " + ex.en));
+        body.appendChild(row);
+      });
+      var quizBtn = el("button", "btn small", "Quiz");
+      quizBtn.type = "button";
+      quizBtn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        showUsageQuiz(body, d);
+      });
+      body.appendChild(quizBtn);
+      body.appendChild(el("div", "lesson-detail"));
+      card.appendChild(body);
+      card.addEventListener("click", function () { body.hidden = !body.hidden; });
+      wrap.appendChild(card);
+    });
+  }
+  function showUsageQuiz(body, d) {
+    var detail = body.querySelector(".lesson-detail");
+    if (!detail) return;
+    detail.innerHTML = "";
+    d.quiz.forEach(function (q, i) {
+      var qEl = el("div", "quiz-q");
+      qEl.appendChild(el("p", null, (i + 1) + ". " + q.q));
+      q.o.forEach(function (opt, j) {
+        var b = el("button", "btn small", opt);
+        b.type = "button";
+        b.addEventListener("click", function () {
+          if (j === q.a) { b.classList.add("correct"); } else { b.classList.add("wrong"); }
+          qEl.appendChild(el("p", "muted small", q.w));
+        });
+        qEl.appendChild(b);
+      });
+      detail.appendChild(qEl);
+    });
+  }
+  renderUsageDoubts();
+  initUserDict();
+  initStruggled();
+  /* ---------- Street fillers ---------- */
+  var FILLERS = (typeof ANF_STREET_FILLERS !== "undefined") ? ANF_STREET_FILLERS : [];
+  function renderStreetFillers() {
+    var wrap = $("street-fillers-list");
+    if (!wrap) return;
+    wrap.innerHTML = "";
+    FILLERS.forEach(function (d) {
+      var card = el("div", "topic");
+      card.appendChild(el("h4", null, d.title));
+      var body = el("div", "tbody");
+      body.hidden = true;
+      body.appendChild(el("p", null, d.body));
+      d.examples.forEach(function (ex) {
+        var row = el("div", "listen-row");
+        row.appendChild(el("span", "w", ex.es));
+        row.appendChild(el("span", "t", "— " + ex.en));
+        body.appendChild(row);
+      });
+      var quizBtn = el("button", "btn small", "Quiz");
+      quizBtn.type = "button";
+      quizBtn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        showUsageQuiz(body, d); // reuse the quiz renderer
+      });
+      body.appendChild(quizBtn);
+      body.appendChild(el("div", "lesson-detail"));
+      card.appendChild(body);
+      card.addEventListener("click", function () { body.hidden = !body.hidden; });
+      wrap.appendChild(card);
+    });
+  }
+  renderStreetFillers();
+  /* ---------- Step-by-step conjugations ---------- */
+  var STEPS = (typeof ANF_CONJUGATION_STEPS !== "undefined") ? ANF_CONJUGATION_STEPS : [];
+  function renderConjugationSteps() {
+    var wrap = $("conjugation-steps-list");
+    if (!wrap) return;
+    wrap.innerHTML = "";
+    STEPS.forEach(function (d) {
+      var card = el("div", "topic");
+      card.appendChild(el("h4", null, d.title));
+      var body = el("div", "tbody");
+      body.hidden = true;
+      body.appendChild(el("p", null, "Verb: " + d.verb + " · Tense: " + d.tense));
+      var ol = el("ol", null, "");
+      d.steps.forEach(function (step) {
+        ol.appendChild(el("li", null, step));
+      });
+      body.appendChild(ol);
+      body.appendChild(el("p", "muted small", d.example));
+      card.appendChild(body);
+      card.addEventListener("click", function () { body.hidden = !body.hidden; });
+      wrap.appendChild(card);
+    });
+  }
+  renderConjugationSteps();
+  /* ---------- Personal statistics ---------- */
+  function renderPersonalStats() {
+    var wrap = $("personal-stats");
+    if (!wrap) return;
+    var fsrs = (typeof fsrsGet === "function") ? fsrsGet() : {};
+    var count = Object.keys(fsrs).length;
+    var points = storeGet('anf-spanish-points', { total: 0 });
+    wrap.innerHTML = "";
+    wrap.appendChild(el("p", null, "Review cards: " + count));
+    wrap.appendChild(el("p", null, "Total points: " + (points.total || 0)));
+    wrap.appendChild(el("p", "muted small", "These numbers come only from what you have done in this app."));
+  }
+  renderPersonalStats();
+  /* ---------- Filler cloze drills ---------- */
+  var CLOZE = (typeof ANF_FILLER_CLOZE !== "undefined") ? ANF_FILLER_CLOZE : [];
+  function renderFillerCloze() {
+    var wrap = $("filler-cloze-list");
+    if (!wrap) return;
+    wrap.innerHTML = "";
+    CLOZE.forEach(function (c) {
+      var row = el("div", "listen-row");
+      row.appendChild(el("span", "w", c.prompt));
+      var input = el("input", null, "");
+      input.type = "text";
+      input.placeholder = "filler";
+      var check = el("button", "btn small", "Check");
+      check.type = "button";
+      var fb = el("span", "t", "");
+      check.addEventListener("click", function () {
+        if (input.value.trim().toLowerCase() === c.answer.toLowerCase()) {
+          fb.textContent = "Correct — " + c.note;
+        } else {
+          fb.textContent = "Try again — answer: " + c.answer;
+        }
+      });
+      row.appendChild(input);
+      row.appendChild(check);
+      row.appendChild(fb);
+      wrap.appendChild(row);
+    });
+  }
+  renderFillerCloze();
+  /* ---------- Daily high-frequency word ---------- */
+  var DAILY = (typeof ANF_DAILY_WORDS !== "undefined") ? ANF_DAILY_WORDS : [];
+  function renderDailyWord() {
+    var body = $("daily-word-body");
+    if (!body || !DAILY.length) return;
+    var day = todayKey();
+    var idx = daySeed(day) % DAILY.length;
+    var w = DAILY[idx];
+    body.innerHTML = "";
+    body.appendChild(el("h4", null, w.es + " — " + w.en));
+    body.appendChild(el("p", null, w.example));
+    body.appendChild(el("p", "muted small", w.exEn));
+    var known = el("button", "btn small", "I know this");
+    known.type = "button";
+    known.addEventListener("click", function () {
+      known.textContent = "Known ✓";
+      known.disabled = true;
+    });
+    body.appendChild(known);
+  }
+  renderDailyWord();
 })();

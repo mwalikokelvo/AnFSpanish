@@ -38,6 +38,10 @@
 <main id="main">
   <!-- ============ EXPLORE ============ -->
   <section id="view-explore" class="view active r2-sec-explore">
+    <div class="card" id="daily-word-card">
+      <h3>Word of the day</h3>
+      <div id="daily-word-body"></div>
+    </div>
     <div class="explore-greeting">
       <h2 class="large-title">Hola</h2>
       <p class="greeting-sub">Your Spanish, one word at a time.</p>
@@ -303,6 +307,21 @@
       </div>
       <div id="conj-out"></div>
     </div>
+    <div class="card">
+      <h3>Usage doubts</h3>
+      <p class="muted small">Short lessons on the questions learners ask most: por/para, leísmo, deber de and more. All original.</p>
+      <div id="usage-doubts-list"></div>
+    </div>
+    <div class="card">
+      <h3>Street fillers</h3>
+      <p class="muted small">The little words that make you sound natural: este, pues, o sea, and the reactions people actually use.</p>
+      <div id="street-fillers-list"></div>
+    </div>
+    <div class="card">
+      <h3>Step-by-step conjugations</h3>
+      <p class="muted small">See the working for irregular preterites, not just the final form. All original.</p>
+      <div id="conjugation-steps-list"></div>
+    </div>
     <div id="grammar-groups"></div>
   </section>
 
@@ -328,6 +347,11 @@
       <button class="menu-item" type="button" data-goto="games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/></svg><span class="menu-text"><strong>Games</strong><br><span class="muted small">Crossword and the daily puzzle</span></span><span class="chev" aria-hidden="true">›</span></button>
     </div>
     <div class="card">
+      <h3>Your progress</h3>
+      <p class="muted small">Local stats only — nothing leaves this device.</p>
+      <div id="personal-stats"></div>
+    </div>
+    <div class="card">
       <h3>About AnF Spanish</h3>
       <p>A small, ad-free Spanish–English dictionary and translator. It works offline for dictionary words, using data stored on this device. No account, no tracking, no ads, no premium tier. Search any Spanish word — including conjugated forms like <em>hablo</em> or <em>fuimos</em> — and it finds the base word.</p>
     </div>
@@ -340,6 +364,48 @@
     <div class="card">
       <h3>What’s missing (so far)</h3>
       <p>Full irregular verb tables for tenses beyond the present, voice and camera search, and example sentences for the rarest words. The single-file version covers the 12,000 most frequent words — the full dictionary (about 102,000 words) lives in the multi-file version of the app.</p>
+    </div>
+    <div class="card" id="feedback-card">
+      <h3>Report a problem or suggest a feature</h3>
+      <p>Spotted a mistake or have an idea? Both open a short pre-filled form on GitHub (a free GitHub account is needed to send it). Please do not include personal details.</p>
+      <p><a class="btn small" id="feedback-bug" target="_blank" rel="noopener" href="https://github.com/mwalikokelvo/AnFSpanish/issues/new?template=bug.md">Report a problem</a>
+      <a class="btn small" id="feedback-idea" target="_blank" rel="noopener" href="https://github.com/mwalikokelvo/AnFSpanish/issues/new?template=suggestion.md">Suggest a feature</a></p>
+      <p class="muted small">No GitHub account? Describe the issue in an email to the address listed on the Ko-fi page below.</p>
+    </div>
+    <div class="card" id="tipjar-card">
+      <h3>Buy me a coffee</h3>
+      <p>AnF Spanish is free and ad-free. If it helps you learn, a voluntary tip is welcome — nothing is locked behind it.</p>
+      <p><a class="btn small" id="tip-jar" target="_blank" rel="noopener" href="https://ko-fi.com/alwaysnforever1">Tip on Ko-fi</a></p>
+    </div>
+
+    <div class="card" id="struggled-card">
+      <h3>Words you struggled with</h3>
+      <p>Sentences and words you missed in dictation or quizzes appear here for extra review. Local only.</p>
+      <div id="struggled-list"></div>
+      <button type="button" class="btn small" id="clear-struggled">Clear list</button>
+    </div>
+
+    <div class="card" id="user-dict-card">
+      <h3>Add your own words</h3>
+      <p>Feed the dictionary with words you meet in real life. They stay on this device only.</p>
+      <form id="add-word-form">
+        <label>Spanish <input id="user-es" type="text" maxlength="80" required></label>
+        <label>English <input id="user-en" type="text" maxlength="80" required></label>
+        <label>Example (Spanish, optional) <input id="user-ex-es" type="text" maxlength="200"></label>
+        <label>Example (English, optional) <input id="user-ex-en" type="text" maxlength="200"></label>
+        <button type="submit" class="btn small">Save word</button>
+      </form>
+      <p id="user-dict-status" class="muted small"></p>
+      <div id="user-dict-list"></div>
+    </div>
+
+    <div class="card" id="street-fillers-card">
+      <h3>Street fillers to notice</h3>
+      <p>Listen for these in everyday speech (original notes): <em>o sea</em> (I mean), <em>tipo</em> (like), <em>bueno</em> (well), <em>pues</em> (well/so). Regional: Mexico uses <em>órale</em> and <em>ándale</em> more; Spain <em>vale</em> and <em>tío</em>.</p>
+    </div>
+    <div class="card" id="por-para-note">
+      <h3>Quick note: por vs para</h3>
+      <p>Original reminder: use <em>por</em> for reason or duration (gracias por tu ayuda, estudié por dos horas). Use <em>para</em> for purpose or destination (estudio para aprender, salgo para la escuela). When unsure, ask “why?” for por, “for what purpose / where to?” for para.</p>
     </div>
   </section>
 
@@ -485,6 +551,43 @@
         <label class="check"><input type="radio" name="listen-level" value="Intermediate"> Intermediate</label>
         <label class="check"><input type="radio" name="listen-level" value="Advanced"> Advanced</label>
       </div>
+      <p class="kicker">Sentences from</p>
+      <div class="drill-field">
+        <label class="check"><input type="radio" name="listen-set" value="stories" checked> The stories (level above)</label>
+        <label class="check"><input type="radio" name="listen-set" value="market"> Market</label>
+        <label class="check"><input type="radio" name="listen-set" value="transport"> Transport</label>
+        <label class="check"><input type="radio" name="listen-set" value="phone"> Phone calls</label>
+        <label class="check"><input type="radio" name="listen-set" value="doctor"> Doctor</label>
+        <label class="check"><input type="radio" name="listen-set" value="doctor-visit"> Doctor visit</label>
+        <label class="check"><input type="radio" name="listen-set" value="doctor-checkup"> At the doctor: a check-up</label>
+        <label class="check"><input type="radio" name="listen-set" value="pharmacy"> Pharmacy</label>
+        <label class="check"><input type="radio" name="listen-set" value="hotel-checkin"> Checking into a hotel</label>
+        <label class="check"><input type="radio" name="listen-set" value="ordering-food"> Restaurant</label>
+        <label class="check"><input type="radio" name="listen-set" value="restaurant"> At the restaurant</label>
+        <label class="check"><input type="radio" name="listen-set" value="clothes"> Buying clothes</label>
+        <label class="check"><input type="radio" name="listen-set" value="minpairs"> Minimal pairs (pero/perro, caro/carro…)</label>
+        <label class="check"><input type="radio" name="listen-set" value="bank"> Bank and paying</label>
+        <label class="check"><input type="radio" name="listen-set" value="street-fillers"> Street fillers</label>
+        <label class="check"><input type="radio" name="listen-set" value="food-restaurants"> Food and restaurants</label>
+        <label class="check"><input type="radio" name="listen-set" value="conjugation-practice"> Conjugation practice</label>
+        <label class="check"><input type="radio" name="listen-set" value="hotel-stay"> At the hotel</label>
+        <label class="check"><input type="radio" name="listen-set" value="cafe-order"> Ordering at a café</label>
+        <label class="check"><input type="radio" name="listen-set" value="directions"> Asking for directions</label>
+        <label class="check"><input type="radio" name="listen-set" value="beach"> At the beach</label>
+        <label class="check"><input type="radio" name="listen-set" value="airport"> At the airport</label>
+        <label class="check"><input type="radio" name="listen-set" value="renting-flat"> Looking for a flat to rent</label>
+        <label class="check"><input type="radio" name="listen-set" value="library"> At the library</label>
+        <label class="check"><input type="radio" name="listen-set" value="petrol-station"> At the petrol station</label>
+        <label class="check"><input type="radio" name="listen-set" value="hairdresser-visit"> At the hairdresser</label>
+        <label class="check"><input type="radio" name="listen-set" value="restaurant-order"> Ordering at a restaurant</label>
+        <label class="check"><input type="radio" name="listen-set" value="supermarket"> At the supermarket</label>
+      </div>
+      <p class="kicker">Wording (real-life sets)</p>
+      <div class="drill-field">
+        <label class="check"><input type="radio" name="listen-region" value="all" checked> Both</label>
+        <label class="check"><input type="radio" name="listen-region" value="es"> Spain</label>
+        <label class="check"><input type="radio" name="listen-region" value="la"> Latin America</label>
+      </div>
       <p class="kicker">Speed</p>
       <div class="drill-field">
         <label class="check"><input type="radio" name="listen-speed" value="0.75"> 0.75× slow</label>
@@ -518,6 +621,11 @@
     <h2 class="section-title">Street Spanish</h2>
     <p class="muted">How natives actually talk — the fillers, the shortened words, the slang. Learn one region as your home base (Mexico here) and recognise the rest. The swearing pack is recognition only.</p>
     <div id="street-list"></div>
+    <div class="card">
+      <h3>Filler cloze</h3>
+      <p class="muted small">Fill in the natural filler. Original drills.</p>
+      <div id="filler-cloze-list"></div>
+    </div>
     <div id="street-detail" class="card" hidden></div>
   </section>
 </main>
@@ -545,10 +653,16 @@
 <script src="data/grammar-lessons-1.js"></script>
 <script src="data/grammar-lessons-2.js"></script>
 <script src="data/grammar-lessons-3.js"></script>
+<script src="data/conjugation-steps.js"></script>
+<script src="data/filler-cloze.js"></script>
 <script src="data/audio-manifest.js"></script>
 <script src="data/audio-manifest-mx.js"></script>
 <script src="data/audio-manifest-mx-ext.js"></script>
 <script src="data/v6-content.js"></script>
+<script src="data/dictation-sets.js"></script>
+<script src="data/usage-doubts.js"></script>
+<script src="data/street-fillers.js"></script>
+<script src="data/daily-words.js"></script>
 <script src="data/learn-levels.js"></script>
 <script src="app.js"></script>
 </body>

@@ -1,0 +1,23 @@
+// Verify usage-doubt mini-lessons.
+// Usage: node verify-usage-doubts.js <repo-root>
+const fs = require('fs');
+const ROOT = process.argv[2] || '.';
+const rd = f => fs.readFileSync(ROOT + '/' + f, 'utf8');
+eval(rd('app/data/usage-doubts.js'));
+let fail = 0, n = 0;
+const check = (ok, m) => { n++; if (!ok) { fail++; console.log('FAIL ' + m); } };
+check(Array.isArray(ANF_USAGE_DOUBTS) && ANF_USAGE_DOUBTS.length >= 3, 'at least 3 doubts');
+ANF_USAGE_DOUBTS.forEach(d => {
+  check(d.id && d.title && d.body && d.examples && d.quiz, 'well-formed: ' + d.id);
+  check(d.quiz.every(q => q.o && q.o.length === 4 && q.a >= 0 && q.a < 4 && q.w), 'quiz ok: ' + d.id);
+});
+// Each mini-lesson appears once: a repeated id shows the same topic as two cards.
+const ids = ANF_USAGE_DOUBTS.map(d => d.id);
+check(new Set(ids).size === ids.length, 'usage-doubt ids are unique: ' + ids.join(', '));
+const html = rd('app/index.html');
+check(/usage-doubts\.js/.test(html), 'script included');
+check(/usage-doubts-list/.test(html), 'list container in html');
+const js = rd('app/app.js');
+check(/renderUsageDoubts/.test(js), 'renderer present');
+console.log(n + ' checks, ' + fail + ' failed');
+process.exit(fail ? 1 : 0);

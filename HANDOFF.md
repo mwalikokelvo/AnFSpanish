@@ -1,5 +1,15 @@
 # HANDOFF — AnF Spanish content rounds
 
+## Round 31 (Dec 9, 2026) — conjugation fix + drill (Grok Test Writer, staged on `integration/grok-kevo`, not merged — Kevo reviews)
+
+Queued item approved by Kelvin Dec 9, 2026. Failing checks first (`verify-round31.js`: 598 checks, 345 failing before the fix), then the smallest fix in `app/app.js`:
+
+1. **-uir preterite** — `preteriteEndings()` gives -uir verbs (not -guir) the unaccented diphthong endings: construí, construiste, construyó, construimos, construisteis, construyeron (huir, destruir, incluir the same). Vowel-stem hiatus verbs keep the accent (leíste, creímos, caísteis); seguir unchanged.
+2. **tener/poner/venir/decir compounds** — the round-12 hacer/traer compound rule now covers all yo-go bases (`YO_GO_COMPOUND_BASES`): prefix + base present (detengo, compongo, convengo, predigo, bendigo), subjunctive from the base yo stem (detenga, prediga), short future/conditional for tener/poner/venir (detendré, compondría, convendré), tú imperative detén / compón / convén / predice, participle compuesto / supuesto / propuesto / predicho / contradicho (bendecido, maldecido stay regular), gerund conviniendo / prediciendo / bendiciendo. Same rule in `drillForm()` and `drillParticiple()`. Andar compounds untouched.
+   - Decir compounds keep the regular future they already had (predeciré, bendeciré). Open question for a native/RAE check: desdecir / contradecir are usually given as desdiré / contradiré.
+3. **Pinned wrong forms corrected** in `verify-round15.js` (construisteis, huisteis, detendréis, detendríais, detengáis, habéis compuesto / supuesto / predicho). SW cache v31 → v32 (`verify-listen.js` assertion moved with it).
+
+Verified: before/after sweep of conjugate() + drillForm() over 109 verbs (all drill and stem-change verbs plus the compounds) — only the 21 intended verbs changed (construir, huir, destruir, incluir; detener, mantener, obtener, contener, entretener; componer, suponer, proponer, oponer; convenir, prevenir, intervenir; predecir, contradecir, desdecir, bendecir, maldecir); bare verbs, drill verbs and hacer/traer compounds unchanged. All verify-*.js scripts and `tools/story-check.js` pass (see COORDINATION.md for the counts). Still pre-existing and not touched: -uir/-eír present and subjunctive y-insertion (construo, construa, oigáis).
 ## Content round 16 (Dec 10, 2026) — branch kevo/conjugation-uir-drill, draft PR #40
 
 Queue item C: conjugation fix and drill (-uir preterite plus compounds of tener / poner / venir / decir). One commit (do not merge here — a separate reviewer checks first):
@@ -41,6 +51,8 @@ Playwright verification (`verify-c40.js`, cycle dir, not shipped): 152/152 pass 
 
 Known limits / follow-ups for the next round:
 - Pre-existing, not fixed this round: -eír/-uir subjunctive y-insertion missing in `drillForm()` and `conjugate()` for all persons (oír → oáis not oigáis; construir → construáis not construya); `conjugate('oír')` present is wrong (oo/oes/oe not oigo/oyes/oye) and its imperative is wrong (oid/oe/oa not oíd/oye/oiga). None of oír/reír/freír/construir/huir is a drill verb, so unreachable in the drill; visible in the conjugator UI.
+- ~~Pre-existing: -uir preterite over-accenting in `preteriteEndings()` for all persons (construíste/construímos/construísteis should be construiste/construimos/construisteis; same for huir).~~ Fixed in round 31 (see top of file); verify-round15.js now asserts construisteis / huisteis.
+- ~~Pre-existing: tener/poner/venir/decir compounds outside preterite/impSubjunctive (detener → deteno/deteneré/detenería/detena; componer → componido; suponer → suponido; predecir → predecido).~~ Fixed in round 31 (see top of file); verify-round15.js now asserts detendréis / detendríais / detengáis / habéis compuesto / habéis supuesto / habéis predicho.
 - Fixed in content round 16: -uir preterite over-accenting in `preteriteEndings()` (construíste/construímos/construísteis → construiste/construimos/construisteis; same for huir) — the -u exclusion round 14 applied to participles, now extended to the preterite.
 - Fixed in content round 16: tener/poner/venir/decir compounds outside preterite/impSubjunctive (detener → detengo/detendré/detendría/detenga; componer → compuesto; suponer → supuesto; predecir → predicho) — the round-12 compound rule now covers all six bases, not just hacer/traer. One correction to the round-15 note: bendecir/maldecir keep the regular participle (bendecido/maldecido), not prefix + dicho.
 - Drill subjunctive is null for all IRREG_TENSES verbs (ser, estar, ir, haber, saber, tener, querer, poder, hacer, decir, venir, poner, salir, dar, ver, conocer, andar, traer, caber, satisfacer) — skipped, never drilled wrong; same null for pi 0–4. The UI serves seáis/vayáis from the IRREGULAR tables.

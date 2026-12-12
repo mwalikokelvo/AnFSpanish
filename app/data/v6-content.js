@@ -7,6 +7,10 @@
 var ANF_V6 = {
 
   RECALL: [
+
+    { en: "A coffee with milk, please.", es: "Un café con leche, por favor.", t: "food" },
+    { en: "To take away.", es: "Para llevar.", t: "food" },
+    { en: "It is very good.", es: "Está muy rico.", t: "food" },
     { en: "Hello, how are you?", es: "Hola, ¿cómo estás?", t: "greetings" },
     { en: "Good morning.", es: "Buenos días.", t: "greetings" },
     { en: "My name is Carlos.", es: "Me llamo Carlos.", t: "greetings" },
@@ -557,6 +561,1151 @@ var ANF_V6 = {
         { q: "«Tengo un montón de trabajo» means…", o: ["I have a mountain of work", "I have tons of work", "I have no work", "I have a small job"], a: 1, w: "Un montón means «a lot / tons»." },
         { q: "«¡Qué padre!» in Mexico means…", o: ["What a father!", "How cool!", "How sad!", "How expensive!"], a: 1, w: "Qué padre is Mexico's «how cool!» — padre here has nothing to do with fathers." },
         { q: "Which of these is the safe, soft way to say «No way!» in Mexico?", o: ["No mames", "No manches", "Chingados", "Pinche"], a: 1, w: "No manches is the soft version. No mames is vulgar." }
+      ]
+    },
+    {
+      id: "spain", title: "Spain — everyday street Spanish",
+      intro: "The words you hear on every Spanish street, bar and group chat. Spain's everyday talk is quick and friendly: these ten are safe to use with people your own age and with anyone who speaks to you first in an informal way.",
+      items: [
+        { es: "tío / tía", en: "mate, guy / girl (to a friend)", note: "Between friends it works like «mate» or «dude»: «Tío, no me lo creo.» It is also the ordinary word for uncle — the context tells you. Skip it with strangers and older people." },
+        { es: "chaval / chavala", en: "kid, young person", note: "Spain. «Unos chavales juegan al fútbol en la plaza.» Friendly for teenagers and young adults." },
+        { es: "un mogollón (de)", en: "loads (of), a huge amount", note: "«Hoy tengo un mogollón de cosas que hacer.» Colloquial; works with people and things." },
+        { es: "quedar", en: "to arrange to meet", note: "«¿Quedamos a las ocho?» — «Shall we meet at eight?» Do not mix it up with quedarse (to stay)." },
+        { es: "¡Venga!", en: "Come on! / OK, then / right, bye", note: "A very Spanish all-purpose word: urging («¡Venga, que llegamos tarde!»), agreeing, or closing a call («Venga, hasta luego»)." },
+        { es: "¡Qué va!", en: "No way! / Not at all!", note: "Strong, friendly denial: «—¿Te molesta la música? —¡Qué va!»" },
+        { es: "estar hecho polvo", en: "to be exhausted or very down", note: "«Estoy hecho polvo después de la mudanza.» Hecho polvo literally means «turned to dust»; a woman says «hecha polvo»." },
+        { es: "pasar de", en: "not to care about, to skip", note: "«Paso de ir al cine hoy.» Informal. Saying «Paso de ti» to a person sounds rude." },
+        { es: "majo / maja", en: "nice, kind (of a person)", note: "«Tu vecina es muy maja.» A warm, everyday compliment for a person's character." },
+        { es: "ni idea", en: "no idea", note: "«—¿Dónde está Marta? —Ni idea.» Short and neutral; «yo qué sé» is stronger and can sound abrupt." }
+      ],
+      quiz: [
+        { q: "A friend in Spain asks «¿Quedamos a las ocho?» What is she suggesting?", o: ["Shall we meet at eight?", "Shall we stay until eight?", "Are we late for eight?", "Did we finish at eight?"], a: 0, w: "Quedar is to arrange to meet. Quedarse is the verb for staying." },
+        { q: "«—¿Te molesta la música? —¡Qué va!» means…", o: ["Yes, a lot", "Not at all", "Maybe later", "What is it?"], a: 1, w: "¡Qué va! is a friendly «not at all» or «no way»." },
+        { q: "«Estoy hecho polvo» means…", o: ["I am covered in dust", "I am exhausted", "I am very rich", "I am lost"], a: 1, w: "Hecho polvo is the everyday way to say you are wiped out." },
+        { q: "Which word is a friendly way to call a friend in Spain?", o: ["tío", "señor", "usted", "estimado"], a: 0, w: "Tío is the informal «mate / dude» between friends. The others are formal." },
+        { q: "«Paso de ir al cine» means…", o: ["I am going past the cinema", "I would love to go to the cinema", "I do not feel like going to the cinema", "I went to the cinema"], a: 2, w: "Pasar de is informal for «I will skip it, I am not interested»." }
+      ]
+    },
+    {
+      id: "rioplatense", title: "Argentina and Uruguay — the Río de la Plata",
+      intro: "Argentine and Uruguayan Spanish has its own rhythm, its own vos forms and a lot of everyday words you will not find in Spain. These ten are the common ones. The words come from the Academies' dictionaries of Spanish and of Americanisms (DLE, DAMER).",
+      items: [
+        { es: "che", en: "hey, mate (to get attention, or showing surprise)", note: "Argentina and Uruguay. «Che, ¿venís?» The Academy's dictionary lists it for Argentina, Bolivia, Paraguay and Uruguay." },
+        { es: "el laburo / laburar", en: "job / to work", note: "Argentina and Uruguay, from Italian. «Mañana tengo laburo temprano.» Informal; in writing use trabajo." },
+        { es: "el bondi", en: "the bus (city bus)", note: "Argentina, Paraguay and Uruguay. «Perdí el bondi.» In Buenos Aires you will also see and hear colectivo." },
+        { es: "pibe / piba", en: "kid, young guy / girl", note: "Argentina and Uruguay. «Es un pibe muy simpático.» In Spain the same idea is chaval / chavala." },
+        { es: "la guita", en: "money, cash", note: "Everyday informal word for money: «No tengo guita este mes.»" },
+        { es: "la fiaca", en: "laziness, can't-be-bothered feeling", note: "Argentina. «Hoy tengo fiaca.» In Uruguay the same word can also mean hunger." },
+        { es: "morfar", en: "to eat", note: "Argentina and Uruguay, informal. «¿Vamos a morfar algo?» Friendly among friends." },
+        { es: "trucho", en: "fake, forged", note: "Argentina and Uruguay. «Es un billete trucho.» Used for anything counterfeit or not genuine." },
+        { es: "los pochoclos", en: "popcorn", note: "Argentina. «Compramos pochoclos para la película.» Other countries say palomitas, cotufas or crispetas." },
+        { es: "el mate: «gracias»", en: "thanks = I do not want any more", note: "When you share mate, saying «gracias» tells the server you are finished. If you want another round, just hand the mate back and wait." }
+      ],
+      quiz: [
+        { q: "Which word means «job» in Argentina and Uruguay?", o: ["laburo", "pochoclo", "trucho", "fiaca"], a: 0, w: "Laburo is the everyday word for work or a job there; laburar is the verb." },
+        { q: "«Hoy tengo fiaca» means…", o: ["I have a fever", "I feel lazy today", "I am very rich", "I am in a hurry"], a: 1, w: "Fiaca is laziness — that can't-be-bothered feeling." },
+        { q: "Which word is the Argentine word for popcorn?", o: ["palomitas", "pochoclos", "cotufas", "crispetas"], a: 1, w: "Pochoclos is Argentina's. Palomitas is the general word, cotufas is Venezuela, crispetas is Colombia." },
+        { q: "In an Argentine mate circle, you say «gracias» when…", o: ["you want more", "you do not want any more", "you want to leave", "you love it"], a: 1, w: "Saying gracias signals that you are finished with the mate." },
+        { q: "A «billete trucho» is…", o: ["a very old note", "a new note", "a fake note", "a large note"], a: 2, w: "Trucho means fake or forged." }
+      ]
+    },
+    {
+      id: "colombia", title: "Colombia — everyday street Spanish",
+      intro: "Colombian Spanish is known for its clear, polite sound and a warm, friendly set of everyday words. These ten are the common ones, checked against the Academies' dictionaries (DLE, DAMER) and ordinary Colombian usage; the register notes say where each one fits.",
+      items: [
+        { es: "parce / parcero", en: "mate, buddy", note: "Colombia, especially Medellín and Antioquia. «Parce, ¿qué más?» Friendly between friends of any age; not for a boss or a stranger." },
+        { es: "bacano / bacana", en: "great, cool", note: "Colombia. «Esa película estuvo muy bacana.» Positive and informal. In Mexico the word for cool is chido." },
+        { es: "la vaina", en: "the thing, the stuff", note: "Colombia and the Caribbean. «¿Y esta vaina para qué sirve?» A handy word for anything you cannot name. It can also mean a nuisance, and it is blunt in formal settings." },
+        { es: "un tinto", en: "a small black coffee", note: "In Colombia «un tinto» is coffee, not red wine. «¿Nos tomamos un tinto?» Ask for «un café con leche» if you want milk." },
+        { es: "de una", en: "right away, sure, let's do it", note: "Colombia and Ecuador. «—¿Vamos al cine? —¡De una!» Agreeing at once and with enthusiasm." },
+        { es: "¡Pilas!", en: "Watch out! Be alert!", note: "Colombia and Ecuador. «¡Pilas con el escalón!» From the sense of being sharp and charged. Also used as advice: «Hay que estar pilas»." },
+        { es: "rumbear", en: "to go out partying, to dance", note: "Colombia, Venezuela and the Caribbean. «Este sábado vamos a rumbear.» Rumba here is a party night out." },
+        { es: "¿Me regala…?", en: "Could you give me…? (a polite request)", note: "In Colombia «regalar» is used when asking for service, not only for presents: «¿Me regala un vaso de agua?» It is polite, not a request for something free." },
+        { es: "a la orden", en: "at your service, how can I help?", note: "A shop or street seller says «A la orden» to greet you. Reply with what you want: «Buenas, quiero dos empanadas»." },
+        { es: "sumercé", en: "you (very polite, warm)", note: "Used in Boyacá, Cundinamarca and around Bogotá, from «su merced». «¿Cómo está sumercé?» It can sound affectionate to older people. Visitors do better with usted." }
+      ],
+      quiz: [
+        { q: "«¿Nos tomamos un tinto?» is an invitation to…", o: ["drink red wine", "have a small black coffee", "have a cold beer", "eat dinner"], a: 1, w: "In Colombia, un tinto is a small black coffee." },
+        { q: "Which word means «great, cool» in Colombia?", o: ["bacano", "chido", "copado", "guay"], a: 0, w: "Bacano is Colombian. Chido is Mexican, copado is Argentine, and guay is Spain's." },
+        { q: "«—¿Vamos al cine? —¡De una!» means…", o: ["No way", "Maybe later", "Sure, let's go", "Only one ticket"], a: 2, w: "De una agrees immediately and gladly." },
+        { q: "A seller says «A la orden». You should…", o: ["pay at once", "say what you would like", "say goodbye", "ask for a receipt"], a: 1, w: "A la orden is a greeting that means how can I help: answer with your request." },
+        { q: "«¡Pilas con el escalón!» means…", o: ["Look out for the step!", "Take the stairs!", "Charge the battery!", "Jump the step!"], a: 0, w: "Pilas is a warning to stay alert; here, mind the step." }
+      ]
+    },
+    {
+      id: "same-thing", title: "Same thing, three countries — Spain, Mexico, Argentina",
+      intro: "One idea, three everyday words. Learn the pair for the country you will be in first, then recognise the others. These are ordinary words in each place, not slang, and all appear in the Academies' dictionaries (DLE, DAMER).",
+      items: [
+        { es: "móvil / celular", en: "mobile phone", note: "Spain says «móvil»: «Se me ha olvidado el móvil.» Mexico and Argentina say «celular»: «Dejé el celular en casa.»" },
+        { es: "ordenador / computadora", en: "computer", note: "Spain: «ordenador». Mexico and Argentina: «computadora» (also «compu» in speech)." },
+        { es: "coche / carro / auto", en: "car", note: "Spain says «coche», Argentina says «auto», and Mexico mostly says «carro» (you will hear «coche» and «auto» there too)." },
+        { es: "piso / departamento", en: "flat, apartment", note: "Spain: «un piso». Mexico and Argentina: «un departamento»; in Mexico friends also say «depa». «Busco un piso» in Madrid, «busco un departamento» in Buenos Aires or Mexico City." },
+        { es: "zumo / jugo", en: "fruit juice", note: "Spain: «un zumo de naranja». Mexico and Argentina: «un jugo de naranja»." },
+        { es: "autobús / camión / colectivo", en: "bus", note: "Spain: «autobús». In Mexico, «camión» is a common word for a city bus. In Buenos Aires, «colectivo» is the city bus, and «bondi» is the friendly word for it." },
+        { es: "vale / dale / órale", en: "OK, all right", note: "Spain: «Vale, quedamos a las ocho.» Argentina: «Dale, nos vemos.» Mexico: «Órale» or «va» for agreeing: «Va, nos vemos allá.»" },
+        { es: "dinero: pasta / lana / plata", en: "money (informal)", note: "Informal words: «pasta» in Spain, «lana» in Mexico, «plata» in Argentina. «Dinero» is the neutral word everywhere." },
+        { es: "coger", en: "to take, to catch (Spain only)", note: "In Spain «coger el autobús» is perfectly normal. In Mexico and Argentina «coger» is vulgar, so use «tomar» or «agarrar»: «Voy a tomar el colectivo»." },
+        { es: "ahorita / ahora mismo", en: "right now, in a moment", note: "In Mexico «ahorita» can mean right now or in a little while, so listen to the tone. Spain says «ahora mismo» for right now, and Argentina says «ya» or «ahora»." }
+      ],
+      quiz: [
+        { q: "You want to say «mobile phone» in Argentina. Which word fits best?", o: ["móvil", "celular", "ordenador", "jugo"], a: 1, w: "Argentina and Mexico say celular; móvil is Spain's word." },
+        { q: "A friend in Mexico City says «Ya voy a tomar el camión». What is she doing?", o: ["Taking a truck to work", "Taking the bus", "Taking a taxi", "Driving her car"], a: 1, w: "In Mexico, camión is a common word for a city bus." },
+        { q: "Which sentence is perfectly normal in Spain but should be avoided in Mexico and Argentina?", o: ["Voy a coger el autobús.", "Voy a tomar el autobús.", "Voy a esperar el autobús.", "Voy a perder el autobús."], a: 0, w: "«Coger» is ordinary in Spain, but vulgar in Mexico and Argentina, where tomar or agarrar are used." },
+        { q: "In Buenos Aires someone says «Dale». It means…", o: ["Give it to him", "OK, all right", "Wait a minute", "No way"], a: 1, w: "Dale is the everyday Argentine «OK, sure»." },
+        { q: "Which word means «flat, apartment» in Spain?", o: ["piso", "depa", "colectivo", "jugo"], a: 0, w: "Piso is Spain's word; Mexico and Argentina say departamento." }
+      ]
+    },
+    {
+      id: "eating-out", title: "Eating out — Spain, Mexico, Argentina",
+      intro: "Restaurant words that change at the border. Spain, Mexico and Argentina all share the basics; these are the places where the waiter may say something you did not expect.",
+      items: [
+        { es: "la cuenta", en: "the bill", note: "Ask for «la cuenta, por favor» in Spain, Mexico and Argentina alike. In all three, «¿me cobra, por favor?» also works." },
+        { es: "la propina", en: "the tip", note: "In Mexico and Argentina a tip of about ten percent is expected and often not included. In Spain it is smaller and more optional: people often just round up." },
+        { es: "tapas / botanas / picada", en: "snacks to share", note: "Spain: «unas tapas» or «raciones». Mexico: «botanas» come with drinks. Argentina: «una picada» is a board of cold cuts and cheese." },
+        { es: "el menú del día", en: "set-price lunch (Spain)", note: "In Spain «el menú del día» is a cheap fixed lunch with starter, main and dessert. In Mexico the similar thing is «la comida corrida»; in Argentina, «el menú ejecutivo»." },
+        { es: "mesero / camarero / mozo", en: "waiter", note: "Mexico: «mesero». Spain: «camarero». Argentina: «mozo». To call them, «perdón» or «disculpe» works everywhere." },
+        { es: "para llevar", en: "to take away", note: "«¿Es para llevar o para tomar aquí?» is heard in all three." },
+        { es: "caña / chela / cerveza tirada", en: "a glass of draught beer", note: "Spain: «una caña». Mexico: «una chela» (informal) or «una cerveza». Argentina: «un chopp» is a draught beer." },
+        { es: "tomar algo", en: "to have a drink", note: "«¿Tomamos algo?» is a friendly invitation in all three countries. It does not have to mean alcohol." },
+        { es: "sobremesa", en: "talking at the table after eating", note: "In all three cultures people stay and talk after the meal. Do not rush: asking for the bill straight away can feel abrupt." },
+        { es: "¿Qué me recomienda?", en: "What do you recommend?", note: "A polite way to ask. In Argentina you may hear «¿Qué me recomendás?» with the vos form among friends." }
+      ],
+      quiz: [
+        { q: "In Argentina, who brings you your food?", o: ["el mozo", "el mesero", "el camarero de mesa", "el chela"], a: 0, w: "Mozo is the common Argentine word; mesero is Mexican and camarero is Spain's." },
+        { q: "A «picada» in Buenos Aires is…", o: ["a bill", "a board of cold cuts and cheese to share", "a spicy sauce", "a type of beer"], a: 1, w: "Picada is a shared board of cold cuts, cheese and olives." },
+        { q: "Which is a cheap fixed-price lunch in Spain?", o: ["la propina", "la picada", "el menú del día", "la sobremesa"], a: 2, w: "Menú del día: starter, main course, dessert and a drink at a set price." },
+        { q: "«¿Tomamos algo?» means…", o: ["Shall we go home?", "Shall we have a drink?", "Shall we pay?", "Shall we cook?"], a: 1, w: "It is an easy invitation to go for a drink or a coffee." },
+        { q: "In Spain, a «caña» is…", o: ["a small glass of draught beer", "a sugar cane", "a fishing rod", "a plate of ham"], a: 0, w: "Una caña is a small draught beer in Spain." }
+      ]
+    },
+    {
+      id: "messaging", title: "Texting and everyday chat — Spain, Mexico, Argentina",
+      intro: "Short, relaxed phrases you will see in messages and hear between friends. Learn the one for your country, and recognise the others.",
+      items: [
+        { es: "q / xq / tqm", en: "que / porque / te quiero mucho", note: "Common texting shortcuts in Spanish: «q» for que, «xq» for porque, «tqm» for te quiero mucho. Used in all three countries, among friends." },
+        { es: "jaja / jeje", en: "haha", note: "Spanish laughs with a j, because j sounds like English h: «jajaja». Some people write «jajajaja» for a big laugh." },
+        { es: "¿Qué onda? / ¿Qué tal? / ¿Todo bien?", en: "what's up?", note: "Mexico: «¿Qué onda?». Spain: «¿Qué tal?» or «¿Cómo andas?». Argentina: «¿Todo bien?» or «¿Cómo andás?»." },
+        { es: "nos vemos", en: "see you", note: "Used to say goodbye in all three countries, often with a time: «Nos vemos mañana»." },
+        { es: "avísame / avisame", en: "let me know", note: "Spain and Mexico: «avísame». Argentina with vos: «avisame» (no accent). Both are imperatives." },
+        { es: "me quedé sin batería", en: "my battery died", note: "Very common excuse when a message goes unanswered. Same in all three countries." },
+        { es: "te mando un audio", en: "I will send you a voice note", note: "Voice notes are very common in all three countries, especially in Argentina and Mexico where friends send long ones." },
+        { es: "escríbeme / escribime", en: "message me", note: "Spain and Mexico: «escríbeme» or «mándame un mensaje». Argentina, with vos: «escribime» or «mandame un mensaje»." },
+        { es: "en un rato", en: "in a while", note: "A relaxed way to say you will do something soon, without a precise time. Used in Spain, Mexico and Argentina." },
+        { es: "no pasa nada", en: "it's no problem", note: "The standard reply to «perdón» or when someone apologizes for being late. Used across all three." }
+      ],
+      quiz: [
+        { q: "«tqm» in a text means…", o: ["te quiero mucho", "te quedo mal", "tengo que marcharme", "todo queda mañana"], a: 0, w: "Tqm is the shortcut for te quiero mucho." },
+        { q: "Which greeting is most typical of Mexico?", o: ["¿Qué onda?", "¿Todo bien, che?", "¿Qué hay, tío?", "¿Cómo andás?"], a: 0, w: "Qué onda is the classic Mexican «what's up?»." },
+        { q: "Argentina: how do you tell a friend «let me know»?", o: ["Avisame", "Avísame", "Avisa", "Avisadme"], a: 0, w: "With vos the imperative is «avisame»." },
+        { q: "«Jajaja» is…", o: ["a laugh", "a cry", "a greeting", "a question"], a: 0, w: "In Spanish the laugh is written with a j: jajaja." },
+        { q: "Someone says «perdón por llegar tarde». A kind reply is…", o: ["No pasa nada", "Te quiero mucho", "Nos vemos mañana", "Me quedé sin batería"], a: 0, w: "No pasa nada tells them it is no problem." }
+      ]
+    },
+    {
+      id: "work", title: "At work and the office — Spain, Mexico, Argentina",
+      intro: "Everyday words for the workplace. The formal words (jefe, reunión, sueldo) travel well; the slang for «job» and «pay» is where each country has its own habit.",
+      items: [
+        { es: "el trabajo / la chamba / el laburo / el curro", en: "work, a job (informal)", note: "Informal words for work: Mexico «la chamba» (chambear), Argentina «el laburo» (laburar), Spain «el curro» (currar). «El trabajo» is neutral and safe everywhere." },
+        { es: "el jefe / la jefa", en: "the boss", note: "Used in all three countries. In Spain people also call a friendly stranger «jefe», but at work it simply means the boss." },
+        { es: "el sueldo / la nómina / la quincena", en: "salary, pay", note: "«El sueldo» is understood everywhere. In Spain «la nómina» is both the payslip and the monthly pay. In Mexico «la quincena» is the pay that comes every two weeks." },
+        { es: "el aguinaldo", en: "end-of-year bonus (Mexico, Argentina)", note: "In Mexico and Argentina «el aguinaldo» is an extra payment due in December. In Spain the similar idea is «la paga extra»." },
+        { es: "la reunión / la junta", en: "the meeting", note: "«Reunión» is used in all three. In Mexico «la junta» is also very common: «Estoy en una junta»." },
+        { es: "los compañeros de trabajo", en: "co-workers", note: "«Compañero» is the neutral word. «Colega» is also heard in Spain and Argentina. Among friends in Argentina you may hear «compañero de laburo»." },
+        { es: "el currículum / el CV", en: "résumé, CV", note: "Said «el ce uve» or written «CV» in all three countries. «Mandar el currículum» is how you apply." },
+        { es: "estar de baja / la incapacidad / la licencia", en: "to be on sick leave", note: "Spain: «estar de baja». Mexico: «tener incapacidad» (from the doctor or social security). Argentina: «estar de licencia» (por enfermedad)." },
+        { es: "el teletrabajo / el home office", en: "working from home", note: "Spain: «teletrabajar» is the usual word. In Mexico and Argentina «home office» is very common, said with the English words." },
+        { es: "me despidieron / me echaron / me corrieron", en: "I was fired", note: "«Despedir» is the neutral word in all three. «Me echaron» is common in Spain and Argentina; in Mexico «me corrieron» is a casual way to say it." }
+      ],
+      quiz: [
+        { q: "In Argentina, «el laburo» means…", o: ["the job, work", "the lunch break", "the boss", "the office"], a: 0, w: "Laburo is the informal Argentine word for work." },
+        { q: "In Mexico, «la quincena» is…", o: ["the pay received every two weeks", "a holiday week", "a type of contract", "a monthly report"], a: 0, w: "La quincena is the fortnightly pay period." },
+        { q: "Which word is Mexican for «a work meeting» in casual speech?", o: ["la junta", "la baja", "el curro", "la nómina"], a: 0, w: "Junta is very common in Mexico; reunión works everywhere." },
+        { q: "«Estar de baja» in Spain means…", o: ["to be on sick leave", "to be fired", "to be on holiday", "to be late"], a: 0, w: "Estar de baja is to be off work because of illness." },
+        { q: "The extra December payment called «aguinaldo» is typical of…", o: ["Mexico and Argentina", "Spain only", "Nowhere", "Only Mexico City"], a: 0, w: "Aguinaldo is the year-end bonus in Mexico and Argentina; Spain says paga extra." }
+      ]
+    },
+    {
+      id: "health", title: "At the doctor and the pharmacy — Spain, Mexico, Argentina",
+      intro: "Words you need when you feel unwell. The medical vocabulary is shared; the names for appointments, emergency rooms and colds change from country to country.",
+      items: [
+        { es: "la farmacia de guardia / de 24 horas / de turno", en: "the late-night pharmacy", note: "Spain: «farmacia de guardia». Mexico: «farmacia de 24 horas» (several chains stay open all night). Argentina: «farmacia de turno», the one on duty that night." },
+        { es: "la receta", en: "the prescription", note: "Used in all three countries. «¿Se vende sin receta?» (Is it sold without a prescription?) is a question you will use at any counter." },
+        { es: "la cita / el turno", en: "the appointment", note: "Spain and Mexico: «pedir cita». Argentina: «sacar un turno». «Cita» in Argentina sounds more like a date." },
+        { es: "urgencias / la guardia", en: "the emergency room", note: "Spain and Mexico: «urgencias» («ir a urgencias»). Argentina: «la guardia» (a hospital or clinic emergency room)." },
+        { es: "me duele la cabeza / tengo dolor de cabeza", en: "I have a headache", note: "«Me duele...» works in all three countries with any body part: «me duele la garganta», «me duele el estómago»." },
+        { es: "el resfriado / la gripa / el resfrío", en: "the cold", note: "Spain: «un resfriado» or «un catarro». Mexico: «la gripa» is the everyday word. Argentina: «un resfrío». Everyone understands «resfriado»." },
+        { es: "estoy constipado / estoy resfriado", en: "I have a cold (Spain) — careful", note: "In Spain «estar constipado» means to have a cold. In Mexico and Argentina «constipado» is usually linked to constipation, so say «estoy resfriado» or «tengo gripa / un resfrío» there." },
+        { es: "la pastilla / el comprimido / la tableta", en: "the pill, the tablet", note: "«Pastilla» is understood in all three. «Comprimido» is the word on the box in Spain and Argentina. In Mexico the box often says «tabletas»." },
+        { es: "¿Cada cuántas horas la tomo?", en: "How often do I take it?", note: "Works in all three countries. The answer you will hear: «cada ocho horas» (every eight hours), «dos veces al día» (twice a day), «con las comidas» (with meals)." },
+        { es: "la Seguridad Social / el IMSS / la obra social", en: "health coverage", note: "Spain: «la Seguridad Social» and the «tarjeta sanitaria». Mexico: «el IMSS» is the social security health service for workers. Argentina: «la obra social» (or «la prepaga» for private cover)." }
+      ],
+      quiz: [
+        { q: "In Argentina, «sacar un turno» means…", o: ["to book an appointment", "to take a taxi", "to leave early", "to pick up a medicine"], a: 0, w: "Turno is the Argentine word for an appointment; Spain and Mexico say cita." },
+        { q: "Where is «la guardia» the usual word for the emergency room?", o: ["Argentina", "Spain", "Mexico", "all three equally"], a: 0, w: "In Argentina it is la guardia; Spain and Mexico say urgencias." },
+        { q: "In Mexico, «tengo gripa» means…", o: ["I have a cold", "I am hungry", "I am tired", "I have a prescription"], a: 0, w: "La gripa is the everyday word for a cold in Mexico." },
+        { q: "Why is «estoy constipado» risky outside Spain?", o: ["It can suggest constipation", "It means «I am cold»", "It is not a word", "It means «I am tired»"], a: 0, w: "In Spain it means to have a cold; elsewhere it is often linked to constipation." },
+        { q: "«La obra social» is health coverage in…", o: ["Argentina", "Spain only", "nowhere", "Mexico only"], a: 0, w: "La obra social is the Argentine term; Spain says Seguridad Social and Mexico often says IMSS." }
+      ]
+    },
+
+    {
+      id: "bank", title: "At the bank and with money — Spain, Mexico, Argentina",
+      intro: "Everyday banking words. The formal terms travel, but how people talk about cash machines, accounts and paying is where the countries differ.",
+      items: [
+        { es: "el cajero automático / el cajero", en: "ATM, cash machine", note: "Understood everywhere. Spain and Argentina usually say «cajero automático»; Mexico often shortens to «el cajero»." },
+        { es: "sacar dinero / retirar efectivo", en: "to withdraw cash", note: "«Sacar dinero del cajero» works in all three. Mexico also uses «retirar efectivo»." },
+        { es: "la cuenta corriente / la cuenta de cheques", en: "current account / checking account", note: "Spain: «cuenta corriente». Mexico: «cuenta de cheques». Argentina uses both «cuenta corriente» and «cuenta bancaria»." },
+        { es: "la tarjeta de débito / la tarjeta de crédito", en: "debit card / credit card", note: "The same words in all three countries. «Pagar con tarjeta» is universal." },
+        { es: "el PIN / la clave", en: "PIN number", note: "Spain often says «el PIN». Mexico and Argentina commonly say «la clave» or «el NIP» in Mexico." },
+        { es: "hacer una transferencia / enviar dinero", en: "to make a transfer", note: "«Hacer una transferencia» is clear everywhere. For smaller amounts people say «te envío el dinero»." },
+        { es: "el cambio / la cotización", en: "exchange rate", note: "Spain and Mexico: «el cambio». Argentina often uses «la cotización del dólar»." },
+        { es: "pagar en efectivo / pagar con tarjeta", en: "pay in cash / pay by card", note: "Both phrases work in Spain, Mexico and Argentina." },
+        { es: "la comisión / el cargo", en: "fee, charge", note: "«Cobran una comisión» is understood. Mexico sometimes says «el cargo por servicio»." },
+        { es: "¿Me puede dar el saldo?", en: "Can you give me the balance?", note: "A polite way to ask at the counter or on the phone in all three countries." }
+      ],
+      quiz: [
+        { q: "In Mexico, the everyday short word for an ATM is…", o: ["el cajero", "el banco", "la sucursal", "el pin"], a: 0, w: "Mexico often shortens cajero automático to el cajero." },
+        { q: "What does Spain usually call a checking account?", o: ["cuenta corriente", "cuenta de cheques", "cuenta de ahorros only", "cuenta dólar"], a: 0, w: "Spain uses cuenta corriente; Mexico prefers cuenta de cheques." },
+        { q: "«La clave» for a bank card is common in…", o: ["Mexico and Argentina", "only Spain", "nowhere", "only formal writing"], a: 0, w: "Mexico and Argentina commonly say la clave or el NIP for the PIN." },
+        { q: "«Hacer una transferencia» means…", o: ["to transfer money", "to withdraw cash", "to open an account", "to pay a fee"], a: 0, w: "It means to make a bank transfer." },
+        { q: "In Argentina people often talk about «la cotización» for…", o: ["the exchange rate", "the ATM fee", "the account number", "the PIN"], a: 0, w: "La cotización del dólar is the everyday way to talk about the exchange rate in Argentina." }
+      ]
+    },
+
+    {
+      id: "transport", title: "Public transport — bus, metro, taxi — Spain, Mexico, Argentina",
+      intro: "Getting around town. The vehicle names change more than the questions you ask.",
+      items: [
+        { es: "el autobús / el bus / el camión / el colectivo", en: "the bus", note: "Spain: autobús or bus. Mexico: camión or microbús. Argentina: colectivo or bondi. Everyone understands «el bus»." },
+        { es: "el metro / el subte", en: "the underground / subway", note: "Spain and Mexico: el metro. Argentina: el subte (from subterráneo)." },
+        { es: "la parada / la estación", en: "the stop / the station", note: "«La parada del bus» works everywhere. Metro stations are «estación» in all three." },
+        { es: "¿Cuánto es el billete?", en: "How much is the ticket?", note: "Clear in Spain, Mexico and Argentina. Argentina may also say «¿Cuánto sale el boleto?»" },
+        { es: "un billete sencillo / un viaje", en: "a single ticket", note: "Spain often says «billete sencillo». Mexico and Argentina commonly use «un viaje» or «un boleto»." },
+        { es: "el taxi / el remis", en: "the taxi", note: "Taxi is universal. In Argentina «remis» is a pre-booked private car that is cheaper than a street taxi." },
+        { es: "¿Puede parar aquí, por favor?", en: "Can you stop here, please?", note: "Works with bus drivers and taxi drivers in all three countries." },
+        { es: "a la derecha / a la izquierda / todo recto", en: "right / left / straight ahead", note: "The same direction words everywhere." },
+        { es: "¿Está lejos?", en: "Is it far?", note: "A useful short question when asking for directions." },
+        { es: "me he perdido / estoy perdido", en: "I am lost", note: "Spain prefers «me he perdido»; Mexico and Argentina often say «estoy perdido»." }
+      ],
+      quiz: [
+        { q: "In Argentina the city bus is often called…", o: ["el colectivo", "el camión", "el autobús only", "el metro"], a: 0, w: "Argentina uses colectivo or bondi; Mexico uses camión." },
+        { q: "What is the Argentine word for the subway?", o: ["el subte", "el metro only", "el tren", "el bondi"], a: 0, w: "Argentina says el subte; Spain and Mexico say el metro." },
+        { q: "«Remis» in Argentina means…", o: ["a pre-booked private car", "a bus stop", "a metro line", "a taxi rank"], a: 0, w: "A remis is a private car you book in advance, cheaper than a street taxi." },
+        { q: "«Me he perdido» is more typical of…", o: ["Spain", "Mexico only", "Argentina only", "formal writing"], a: 0, w: "Spain uses me he perdido; Mexico and Argentina often say estoy perdido." },
+        { q: "«¿Cuánto es el billete?» asks for…", o: ["the ticket price", "the next stop", "the driver's name", "the timetable"], a: 0, w: "It asks how much the ticket costs." }
+      ]
+    },
+
+    {
+      id: "home", title: "At home and with family — Spain, Mexico, Argentina",
+      intro: "The words for house, family and everyday home life. Most are shared; a few regional habits appear.",
+      items: [
+        { es: "la casa / el piso / el departamento", en: "the house / the apartment", note: "Casa is universal. Spain says piso for an apartment; Mexico and Argentina say departamento." },
+        { es: "la familia", en: "the family", note: "The same word everywhere. «Mi familia» works in Spain, Mexico and Argentina." },
+        { es: "mamá / papá / mamá y papá", en: "mum / dad", note: "Mamá and papá are used in all three countries. Spain also uses madre and padre more in formal settings." },
+        { es: "los hermanos / las hermanas", en: "brothers / sisters", note: "Universal. «Mis hermanos» can mean brothers and sisters together." },
+        { es: "el abuelo / la abuela", en: "grandfather / grandmother", note: "The same in Spain, Mexico and Argentina. Affectionate short forms: abuelito, abuelita." },
+        { es: "estoy en casa", en: "I am at home", note: "Works everywhere. Spain sometimes says «estoy en casa» or «estoy en el piso»." },
+        { es: "voy a casa", en: "I am going home", note: "Clear in all three countries." },
+        { es: "la cocina / el salón / la sala", en: "the kitchen / the living room", note: "Cocina is shared. Spain says salón or comedor; Mexico and Argentina often say sala." },
+        { es: "el dormitorio / la habitación / el cuarto", en: "the bedroom", note: "Spain: dormitorio or habitación. Mexico and Argentina commonly use cuarto or recámara (Mexico)." },
+        { es: "¿Vives solo o con tu familia?", en: "Do you live alone or with your family?", note: "A natural question in all three countries." }
+      ],
+      quiz: [
+        { q: "In Spain an apartment is usually called…", o: ["un piso", "un departamento", "una casa only", "un cuarto"], a: 0, w: "Spain uses piso; Mexico and Argentina use departamento." },
+        { q: "«La sala» for the living room is common in…", o: ["Mexico and Argentina", "only Spain", "nowhere", "formal writing"], a: 0, w: "Mexico and Argentina often say sala; Spain prefers salón." },
+        { q: "«Voy a casa» means…", o: ["I am going home", "I live alone", "the house is big", "I am cooking"], a: 0, w: "It means I am going home." },
+        { q: "Mamá and papá are used…", o: ["in all three countries", "only in Spain", "only with children", "never with adults"], a: 0, w: "Mamá and papá are everyday words in Spain, Mexico and Argentina." },
+        { q: "In Mexico a bedroom is often called…", o: ["el cuarto or la recámara", "only el piso", "el salón", "la cocina"], a: 0, w: "Mexico commonly uses cuarto or recámara for the bedroom." }
+      ]
+    }
+    ,{
+      id: "weather", title: "Weather and small talk — Spain, Mexico, Argentina",
+      intro: "Weather is the safest way to start a conversation in any of the three countries. The core phrases are shared; a few words for heat, cold and rain are local.",
+      items: [
+        { es: "Hace calor / hace frío", en: "It is hot / it is cold", note: "Weather uses «hacer» in all three countries: «hace sol», «hace viento», «hace mucho calor». For people you say «tengo calor» / «tengo frío», never «soy»." },
+        { es: "¡Qué calor!", en: "It is so hot!", note: "The easiest way to open a chat at a bus stop. Add «hoy» or «hoy más que ayer»: it works everywhere." },
+        { es: "Está lloviendo / está nublado", en: "It is raining / it is cloudy", note: "Estar for the state of the sky right now. Spain also says «está chispeando» for a light drizzle; «lloviznar» is understood everywhere." },
+        { es: "el chubasco / el aguacero / el chaparrón", en: "a rain shower, a downpour", note: "Spain: «chubasco» and «chaparrón» are common in forecasts. Mexico: «aguacero» is a heavy rain, and the afternoon storms of the rainy season are «tormentas». Argentina: «chaparrón» and «tormenta»." },
+        { es: "el bochorno / el calor húmedo / la humedad", en: "muggy heat", note: "«Bochorno» is the Spanish word for sticky heat. In Buenos Aires summer people simply say «hay mucha humedad». «Calor seco» is dry heat." },
+        { es: "la sensación térmica", en: "the «feels like» temperature", note: "Used by forecasts in Spain, Mexico and Argentina: «La sensación térmica es de treinta y cinco grados»." },
+        { es: "grados centígrados / grados Celsius", en: "degrees centigrade / Celsius", note: "All three countries use Celsius: «Estamos a veinte grados»." },
+        { es: "¿Qué tal el tiempo por tu zona?", en: "How is the weather where you are?", note: "«El tiempo» means both weather and time; context settles it. Argentines may ask «¿Cómo está el clima?»; in Spain «clima» is more the climate in general." },
+        { es: "Se viene el frío / se acerca el invierno", en: "Cold weather is coming", note: "«Se viene» is common in Argentina and Mexico for something approaching. Spain says «viene el frío» or «se acerca el invierno»." },
+        { es: "Mañana va a hacer buen día", en: "Tomorrow will be a nice day", note: "«Ir a + infinitive» is the usual future in speech in all three countries. «Buen día» is also a daytime greeting in Argentina." }
+      ],
+      quiz: [
+        { q: "To say you feel hot, you say…", o: ["tengo calor", "soy calor", "estoy calor", "hago calor"], a: 0, w: "People use tener for feeling hot or cold; hacer is for the weather." },
+        { q: "Which word means a sudden downpour in Spain?", o: ["chaparrón", "bochorno", "sensación", "centígrado"], a: 0, w: "Chaparrón and chubasco are the usual forecast words." },
+        { q: "«Bochorno» means…", o: ["sticky, muggy heat", "a cold wind", "a rain shower", "a clear sky"], a: 0, w: "Bochorno is heavy, humid heat." },
+        { q: "All three countries measure temperature in…", o: ["Celsius", "Fahrenheit", "Kelvin", "no scale"], a: 0, w: "Spain, Mexico and Argentina use grados centígrados / Celsius." },
+        { q: "«La sensación térmica» is…", o: ["the feels-like temperature", "the rainy season", "the weather forecast", "a thermometer"], a: 0, w: "It is the temperature as the body feels it." }
+      ]
+    }
+
+    ,{
+      id: "plans", title: "Going out and making plans — Spain, Mexico, Argentina",
+      intro: "Arranging to meet friends is the heart of social life in all three countries. The skeleton is shared; the verbs for meeting, joining in and feeling lazy change by country.",
+      items: [
+        { es: "¿Quedamos el sábado?", en: "Shall we meet on Saturday?", note: "«Quedar» (to arrange to meet) is everyday Spanish in Spain. In Mexico «¿Nos vemos el sábado?» is just as common, and in Argentina «¿Nos juntamos el sábado?». All three are understood everywhere." },
+        { es: "¿A qué hora y dónde nos vemos?", en: "What time and where do we meet?", note: "Works in all three countries; it settles the two facts that matter. Argentines often say «¿A qué hora nos juntamos?»." },
+        { es: "¿Te apuntas? / ¿Te late? / ¿Te copás?", en: "Are you in? Do you fancy it?", note: "Three local ways to ask if someone joins a plan. «Apuntarse» is Spain; «¿Te late?» is Mexican (does it appeal to you); «¿Te copás?» is Río de la Plata, with voseo (copar, to get into it). Answer «¡Me apunto!», «¡Va!» or «¡Dale!»." },
+        { es: "¡Dale! / ¡Va! / ¡Vale!", en: "OK! Sure!", note: "The word for agreeing: «dale» in Argentina, «va» or «sale» in Mexico, «vale» in Spain. Mexicans and Argentines understand «vale» but do not use it much." },
+        { es: "Avísame cuando llegues", en: "Let me know when you arrive", note: "Spain and Mexico: «avísame». Argentina uses the vos command: «avisame». Same verb, only the stress moves." },
+        { es: "Ya voy para allá / ya estoy llegando", en: "I'm on my way / I'm almost there", note: "Handy because everyone is a little late. In Mexico «ahorita voy» can mean anything from now to later; do not count on a minute. In Spain «ahora voy» is the usual form." },
+        { es: "Salir de tapas / ir de antro / ir a un boliche", en: "To go out for tapas / clubbing", note: "«Ir de tapas» or «salir de copas» is Spain; «antro» is a Mexican club; «boliche» is the Argentine nightclub (in Spain it means a bowling alley or a small business). All three use «salir a tomar algo»." },
+        { es: "Me da pereza / flojera / fiaca", en: "I can't be bothered", note: "Spain: «me da pereza». Mexico: «me da flojera». Argentina: «tengo fiaca». «Pereza» is understood everywhere." },
+        { es: "Me dejó plantado", en: "He stood me up", note: "«Dejar plantado» is understood in all three countries; in Mexico «me dio un plantón» is also heard. It is the verb to learn when a friend does not turn up." },
+        { es: "Dividimos la cuenta / pagamos a escote", en: "Let's split the bill", note: "«Dividir la cuenta» works everywhere. «A escote» (each pays an equal share) is the Spanish expression recorded in the Academy dictionary and common in Spain. In Argentina you may hear «a la americana» for each paying their own; a native-speaker check is wanted." }
+      ],
+      quiz: [
+        { q: "In Spain, «¿Quedamos el sábado?» means…", o: ["shall we meet on Saturday?", "are we staying until Saturday?", "is there anything left on Saturday?", "shall we leave on Saturday?"], a: 0, w: "Quedar is to arrange to meet." },
+        { q: "Which phrase is the Mexican way to ask «do you fancy it?»", o: ["¿Te late?", "¿Te copás?", "¿Te apuntas?", "¿Te toca?"], a: 0, w: "«¿Te late?» is Mexican; «te copás» is Argentine and «te apuntas» Spanish." },
+        { q: "«Boliche» in Argentina is…", o: ["a nightclub", "a bowling ball", "a bus", "a bakery"], a: 0, w: "In Argentina a boliche is a nightclub." },
+        { q: "How do you say «I can't be bothered» in Mexico?", o: ["me da flojera", "me da fiaca", "me da cuenta", "me da escote"], a: 0, w: "Flojera is the Mexican word; fiaca is Argentine." },
+        { q: "«Me dejó plantado» means…", o: ["he stood me up", "he left me a plant", "he planted a tree", "he left me his keys"], a: 0, w: "Dejar plantado is to leave someone waiting." }
+      ]
+    }
+
+    ,{
+      id: "cafe", title: "Ordering at a café — Spain, Mexico, Argentina",
+      intro: "A café is an easy place to practise everyday speech. The order itself is almost the same in all three countries; a few words for the cup size and the bill change.",
+      items: [
+        { es: "Un café con leche, por favor", en: "A coffee with milk, please", note: "The standard order in Spain. In Mexico people often say «un café con leche» or «un latte»; in Argentina «un café con leche» is clear." },
+        { es: "Un cortado / un café cortado", en: "A small coffee with a dash of milk", note: "Spain: cortado is very common. Mexico and Argentina understand it, but may say «café con un poco de leche»." },
+        { es: "Un americano / un café americano", en: "An Americano", note: "Understood everywhere. In Spain it is often just «un café solo» for black coffee." },
+        { es: "Para llevar / para aquí", en: "To take away / to drink here", note: "Spain and Mexico use «para llevar». Argentina often says «para llevar» or «para takeaway» in cities." },
+        { es: "La cuenta, por favor", en: "The bill, please", note: "Universal. In some parts of Mexico people also say «la nota»." },
+        { es: "¿Me puede traer un vaso de agua?", en: "Could you bring me a glass of water?", note: "Polite form works in all three countries. Spain may drop the «me» in very casual speech." },
+        { es: "Está muy rico / está delicioso", en: "It is very good / delicious", note: "«Rico» is everyday in Spain and Latin America. «Delicioso» is a little more formal but fine everywhere." },
+        { es: "No, gracias, estoy bien", en: "No thank you, I am fine", note: "A polite way to refuse a second coffee. Works in Spain, Mexico and Argentina." },
+        { es: "¿Aceptan tarjeta?", en: "Do you accept cards?", note: "Clear everywhere. In Spain «tarjeta» is normal; Mexico and Argentina also say «tarjeta de crédito» or «débito»." },
+        { es: "Hasta luego, gracias", en: "See you later, thanks", note: "A friendly close. Argentina may add «chau»; Spain and Mexico stick with «hasta luego» or «gracias»." }
+      ],
+      quiz: [
+        { q: "In Spain a small coffee with a little milk is often called…", o: ["un cortado", "un americano", "un vaso", "un piso"], a: 0, w: "Cortado is the everyday word in Spain." },
+        { q: "«Para llevar» means…", o: ["to take away", "to drink here", "the bill", "with milk"], a: 0, w: "It means to take away." },
+        { q: "«La cuenta» is…", o: ["the bill", "the coffee", "the table", "the water"], a: 0, w: "La cuenta is the bill." },
+        { q: "«Está muy rico» is a natural way to say…", o: ["it is very good", "it is cold", "I am full", "I want the bill"], a: 0, w: "It means it is very good." },
+        { q: "A polite way to ask for water is…", o: ["¿Me puede traer un vaso de agua?", "Agua ahora", "Dame agua", "Quiero agua ya"], a: 0, w: "The polite form works everywhere." }
+      ]
+    },
+    { id: "supermarket", title: "At the supermarket — Spain, Mexico, Argentina", intro: "Shopping for food uses a handful of everyday words, and a few of them change from country to country: the trolley, the checkout and the way you ask for something at the counter.",
+      items: [
+      {"es": "¿Dónde están los carritos? / ¿Dónde están los changuitos?", "en": "Where are the shopping trolleys?", "note": "Spain and Mexico: el carrito (Spain also says el carro). Argentina: el changuito, or el chango, which the DLE marks as Argentine for this cart."},
+      {"es": "¿Me dice dónde está la leche, por favor?", "en": "Could you tell me where the milk is, please?", "note": "Polite and clear in all three countries. With a shop assistant you know, Spain often uses the tú form: «¿Me dices dónde está la leche?»."},
+      {"es": "¿A cuánto está el kilo de tomates?", "en": "How much is a kilo of tomatoes?", "note": "Common everywhere. In Spain you may also hear «¿A cómo están los tomates?», and in Mexico «¿A cómo el kilo?»."},
+      {"es": "¿Me pone medio kilo de queso, por favor?", "en": "Could you give me half a kilo of cheese, please?", "note": "At the deli counter, «¿me pone…?» is very typical in Spain. In Mexico and Argentina «¿me da…?» is the usual polite request."},
+      {"es": "¿Me da una bolsa, por favor?", "en": "Can I have a bag, please?", "note": "Understood everywhere. In Mexico the shopping is el mandado, so a sturdy reusable bag is often la bolsa del mandado."},
+      {"es": "¿La bolsa se cobra?", "en": "Do you charge for the bag?", "note": "Useful because many supermarkets now charge for bags. The answer is often «Sí, cuesta…» followed by the price."},
+      {"es": "¿Dónde pago? / ¿Dónde está la caja?", "en": "Where do I pay? / Where is the checkout?", "note": "La caja is the checkout in all three countries. «¿Dónde pago?» is a short, natural question anywhere."},
+      {"es": "¿Puedo pagar con tarjeta?", "en": "Can I pay by card?", "note": "Clear in Spain, Mexico and Argentina. At many checkouts you will hear «¿Efectivo o tarjeta?» (cash or card?)."},
+      {"es": "Esto está en oferta, ¿verdad?", "en": "This is on offer, isn't it?", "note": "Oferta works in all three. Spain also says «estar de oferta» or «en promoción»; Mexico and Argentina use «promoción» too."},
+      {"es": "¿Me da el ticket, por favor?", "en": "Could you give me the receipt, please?", "note": "El ticket is the usual word for the till receipt in Spain and is widely used in Mexico and Argentina; el recibo is also understood."}
+      ],
+      quiz: [
+      {"q": "In Argentina, the shopping trolley is commonly called…", "o": ["el changuito", "el mandado", "la caja", "el ticket"], "a": 0, "w": "Changuito (or chango) is the Argentine word for the supermarket trolley."},
+      {"q": "At a deli counter in Spain, a typical way to ask for half a kilo of cheese is…", "o": ["¿Me pone medio kilo de queso?", "¿Dónde pago?", "¿La bolsa se cobra?", "Esto está en oferta"], "a": 0, "w": "«¿Me pone…?» is the usual counter request in Spain."},
+      {"q": "«La caja» in a supermarket is…", "o": ["the checkout", "the bag", "the trolley", "the shelf"], "a": 0, "w": "La caja is where you pay."},
+      {"q": "In Mexico, the grocery shopping is often called…", "o": ["el mandado", "el changuito", "la oferta", "el carro"], "a": 0, "w": "Hacer el mandado is to do the grocery shopping in Mexico."},
+      {"q": "«¿Puedo pagar con tarjeta?» means…", "o": ["Can I pay by card?", "Where is the milk?", "Is this on offer?", "Can I have a bag?"], "a": 0, "w": "Tarjeta is a bank card."}
+      ]
+    },
+    {
+      id: "beach", title: "At the beach and on holiday — Spain, Mexico, Argentina",
+      intro: "A day at the beach or a short holiday uses a small set of words that work in all three countries, with a few local names for sunscreen, the towel and the way you say you are on vacation.",
+      items: [
+        { es: "la playa", en: "the beach", note: "The same word everywhere. «Ir a la playa» is to go to the beach." },
+        { es: "el mar / el océano", en: "the sea / the ocean", note: "«El mar» is the everyday word. On the Pacific or Atlantic coast people also say «el océano»." },
+        { es: "tomar el sol / asolearse", en: "to sunbathe", note: "Spain and Mexico: tomar el sol. Argentina: asolearse is also common." },
+        { es: "la toalla", en: "the towel", note: "Understood everywhere. On the beach it is «la toalla de playa»." },
+        { es: "la crema solar / el protector solar / el bloqueador", en: "sunscreen", note: "Spain: crema solar or protector solar. Mexico: bloqueador or protector solar. Argentina: protector solar or filtro solar." },
+        { es: "el sombrero / la gorra", en: "hat / cap", note: "Sombrero is a wide hat; gorra is a baseball-style cap. Both are used in all three countries." },
+        { es: "nadar / bañarse en el mar", en: "to swim / to bathe in the sea", note: "Nadar is to swim. Bañarse is to go into the water for a dip; in some places it can also mean to shower." },
+        { es: "el castillo de arena", en: "sandcastle", note: "A children’s beach activity, said the same way in Spain, Mexico and Argentina." },
+        { es: "las vacaciones", en: "holiday / vacation", note: "Vacaciones is plural and works everywhere. «Estar de vacaciones» is to be on holiday." },
+        { es: "el hotel / el apartamento / el departamento", en: "hotel / apartment", note: "Hotel is the same. Spain and Mexico: apartamento. Argentina: departamento for an apartment." }
+      ],
+      quiz: [
+        { q: "In Mexico, sunscreen is often called…", o: ["el bloqueador", "el changuito", "la toalla", "el mar"], a: 0, w: "Bloqueador is the common Mexican word for sunscreen." },
+        { q: "«Tomar el sol» means…", o: ["to sunbathe", "to swim", "to build a sandcastle", "to book a hotel"], a: 0, w: "It means to lie in the sun." },
+        { q: "In Argentina an apartment is usually…", o: ["el departamento", "el apartamento", "la playa", "el sombrero"], a: 0, w: "Departamento is the Argentine word." },
+        { q: "«Estar de vacaciones» means…", o: ["to be on holiday", "to be at the beach", "to have a towel", "to swim"], a: 0, w: "It means you are on vacation." },
+        { q: "A sandcastle is…", o: ["el castillo de arena", "la crema solar", "la gorra", "el mar"], a: 0, w: "Castillo de arena is a sandcastle." }
+      ]
+    }
+
+    ,{
+      id: "post-office", title: "At the post office — Spain, Mexico, Argentina",
+      intro: "Sending a letter or a parcel uses a small set of counter phrases. The office is correos everywhere, but the postage stamp and a few service names change between Spain and Latin America.",
+      items: [
+        { es: "¿Dónde está la oficina de correos?", en: "Where is the post office?", note: "Clear in Spain, Mexico and Argentina. People also say simply «correos»: «Voy a correos»." },
+        { es: "Quiero enviar este paquete, por favor.", en: "I would like to send this parcel, please.", note: "Enviar and mandar both work in all three countries. «Paquete» is the usual word for a parcel." },
+        { es: "¿Cuánto cuesta mandar esta carta?", en: "How much does it cost to send this letter?", note: "A natural counter question anywhere. «Carta» is a letter; «postal» is a postcard." },
+        { es: "¿Me da un sello, por favor? / ¿Me da una estampilla, por favor?", en: "Can I have a stamp, please?", note: "Spain: el sello. Mexico and Argentina: la estampilla, which the DLE marks for those countries as the postage stamp. «Sello» is still understood in Latin America." },
+        { es: "Quiero enviarlo certificado.", en: "I want to send it registered.", note: "«Certificado» is the registered service in Spain, Mexico and Argentina. You usually get a receipt as proof." },
+        { es: "¿Cuánto tarda en llegar?", en: "How long does it take to arrive?", note: "Useful for letters and parcels. The clerk may answer with days: «Tarda tres o cuatro días»." },
+        { es: "¿Me puede pesar este paquete?", en: "Could you weigh this parcel for me?", note: "Polite with «usted», fine at the counter in all three countries." },
+        { es: "El código postal es…", en: "The postcode is…", note: "«Código postal» is the standard term in Spain, Mexico and Argentina." },
+        { es: "Vengo a recoger un paquete.", en: "I have come to pick up a parcel.", note: "Bring ID. In Spain the clerk may ask for «el DNI»; in Mexico and Argentina, «una identificación» or «el documento»." },
+        { es: "¿Tienen un buzón aquí?", en: "Is there a postbox here?", note: "«Buzón» is the postbox in all three. A PO box is «apartado de correos» in Spain, «apartado postal» in Mexico, and «casilla de correo» in Argentina." }
+      ],
+      quiz: [
+        { q: "In Mexico and Argentina, a postage stamp is commonly called…", o: ["la estampilla", "el buzón", "el paquete", "el código postal"], a: 0, w: "Estampilla is the postage stamp in Mexico and Argentina; Spain says el sello." },
+        { q: "In Spain, a postage stamp is…", o: ["el sello", "la estampilla", "la casilla", "el apartado"], a: 0, w: "Spain uses el sello for a postage stamp." },
+        { q: "«Quiero enviarlo certificado» means…", o: ["I want to send it registered", "I want to weigh it", "I want a stamp", "I want to pick it up"], a: 0, w: "Certificado is registered post." },
+        { q: "In Argentina, a PO box is usually…", o: ["una casilla de correo", "un apartado de correos", "un buzón", "un sello"], a: 0, w: "Argentina uses casilla de correo; Spain uses apartado de correos." },
+        { q: "«¿Cuánto tarda en llegar?» asks…", o: ["how long it takes to arrive", "how much it costs", "where the postbox is", "whether it is registered"], a: 0, w: "Tardar means to take time." }
+      ]
+    },
+    {
+      "id": "train-station",
+      "title": "At the train station — Spain, Mexico, Argentina",
+      "intro": "Long-distance and commuter trains share a small set of station phrases. The ticket is the word that changes most: Spain says el billete, while Mexico and Argentina usually say el boleto.",
+      "items": [
+        {
+          "es": "¿Dónde está la estación de tren?",
+          "en": "Where is the train station?",
+          "note": "Clear in Spain, Mexico and Argentina. In a big city people often add the station name, as in «la estación de Atocha»."
+        },
+        {
+          "es": "Un billete a Córdoba, por favor. / Un boleto a Córdoba, por favor.",
+          "en": "A ticket to Córdoba, please.",
+          "note": "Spain: el billete. Mexico and Argentina: el boleto, the travel ticket in the DLE entry boleto."
+        },
+        {
+          "es": "¿De ida o de ida y vuelta?",
+          "en": "One way or return?",
+          "note": "«Ida y vuelta» is understood in all three countries. In Mexico a return ticket is also «un boleto de viaje redondo»."
+        },
+        {
+          "es": "¿A qué hora sale el próximo tren?",
+          "en": "What time does the next train leave?",
+          "note": "A natural question at the ticket window anywhere. The answer often names the platform too."
+        },
+        {
+          "es": "¿De qué andén sale?",
+          "en": "Which platform does it leave from?",
+          "note": "«El andén» is the platform beside the track in Spain, Mexico and Argentina. The track itself is «la vía»."
+        },
+        {
+          "es": "¿Es este el tren a Rosario?",
+          "en": "Is this the train to Rosario?",
+          "note": "Useful when two trains leave close together. The staff may point you to another platform."
+        },
+        {
+          "es": "¿El tren para en todas las estaciones?",
+          "en": "Does the train stop at every station?",
+          "note": "Helps you tell a slow regional train from a fast one. «Parar» is to stop."
+        },
+        {
+          "es": "¿Dónde está la taquilla? / ¿Dónde está la boletería?",
+          "en": "Where is the ticket office?",
+          "note": "Spain and Mexico: la taquilla. Argentina: la boletería, which the DLE lists alongside taquilla for a ticket office."
+        },
+        {
+          "es": "El tren lleva veinte minutos de retraso.",
+          "en": "The train is twenty minutes late.",
+          "note": "«Llevar retraso» is the usual way to say a train is running late."
+        },
+        {
+          "es": "Disculpe, ¿este asiento está libre?",
+          "en": "Excuse me, is this seat free?",
+          "note": "Polite with usted, fine on board in all three countries. Many trains sell numbered seats, shown on the ticket."
+        }
+      ],
+      "quiz": [
+        {
+          "q": "In Mexico and Argentina, a train ticket is usually…",
+          "o": [
+            "el boleto",
+            "el andén",
+            "la vía",
+            "el retraso"
+          ],
+          "a": 0,
+          "w": "Mexico and Argentina say el boleto; Spain says el billete."
+        },
+        {
+          "q": "In Spain, a train ticket is…",
+          "o": [
+            "el billete",
+            "el boleto de viaje redondo",
+            "la boletería",
+            "el pasaje only"
+          ],
+          "a": 0,
+          "w": "Spain uses el billete for a travel ticket."
+        },
+        {
+          "q": "«¿De qué andén sale?» asks…",
+          "o": [
+            "which platform it leaves from",
+            "how much the ticket costs",
+            "whether the train is late",
+            "where the ticket office is"
+          ],
+          "a": 0,
+          "w": "El andén is the platform."
+        },
+        {
+          "q": "In Argentina, the ticket office is often called…",
+          "o": [
+            "la boletería",
+            "el andén",
+            "la vía",
+            "el pasaje"
+          ],
+          "a": 0,
+          "w": "Argentina commonly says la boletería; Spain and Mexico say la taquilla."
+        },
+        {
+          "q": "In Mexico, a return ticket can be called…",
+          "o": [
+            "un boleto de viaje redondo",
+            "un andén",
+            "una taquilla",
+            "un retraso"
+          ],
+          "a": 0,
+          "w": "Viaje redondo is the Mexican way to say a round trip."
+        }
+      ]
+    },
+    {
+      "id": "hairdresser",
+      "title": "At the hairdresser — Spain, Mexico, Argentina",
+      "intro": "A haircut is easy to ask for, but you get a better result if you say how much to take off and where you want the length. A few words change by country, above all the hair that falls over the forehead.",
+      "items": [
+        {
+          "es": "¿Dónde hay una peluquería por aquí?",
+          "en": "Where is there a hairdresser's near here?",
+          "note": "«La peluquería» is understood in Spain, Mexico and Argentina. In Mexico many people also say «el salón de belleza» or «la estética»."
+        },
+        {
+          "es": "Quisiera cortarme el pelo, por favor.",
+          "en": "I would like a haircut, please.",
+          "note": "«Cortarse el pelo» is the everyday phrase in all three countries. «Quisiera» keeps the request polite."
+        },
+        {
+          "es": "¿Necesito cita?",
+          "en": "Do I need an appointment?",
+          "note": "«Cita» works everywhere. In Argentina you will also hear «¿Hay que sacar turno?», because a booked slot there is often «un turno»."
+        },
+        {
+          "es": "Solo las puntas, por favor.",
+          "en": "Just the ends, please.",
+          "note": "The simplest way to ask for a trim. The verb is «despuntar»: «¿Me despunta un poco?»."
+        },
+        {
+          "es": "Un poco más corto por detrás, por favor.",
+          "en": "A bit shorter at the back, please.",
+          "note": "«Por detrás» is at the back; «por delante» is at the front and «a los lados» is at the sides."
+        },
+        {
+          "es": "¿Me corta el flequillo? / ¿Me corta el fleco?",
+          "en": "Could you trim my fringe?",
+          "note": "Spain and Argentina: el flequillo. Mexico: el fleco, the word the Diccionario del español de México gives for the hair cut short over the forehead."
+        },
+        {
+          "es": "Quiero que me llegue a los hombros.",
+          "en": "I want it to reach my shoulders.",
+          "note": "Describing the length on your body is clear in every country, even when the name of a style is not."
+        },
+        {
+          "es": "¿Me lo lava antes de cortarlo?",
+          "en": "Could you wash it before cutting it?",
+          "note": "«Lo» refers to «el pelo». Many salons wash the hair before the cut as a matter of course."
+        },
+        {
+          "es": "¿Me hace un secado, por favor?",
+          "en": "Could you blow-dry it, please?",
+          "note": "«El secado» is the blow-dry. In Argentina salons often call a blow-dry with a round brush «el brushing»."
+        },
+        {
+          "es": "¿Cuánto le debo?",
+          "en": "How much do I owe you?",
+          "note": "A natural way to ask for the price at the end, with «usted», in Spain, Mexico and Argentina."
+        }
+      ],
+      "quiz": [
+        {
+          "q": "In Mexico, the hair cut short over the forehead is…",
+          "o": [
+            "el fleco",
+            "el flequillo",
+            "las puntas",
+            "el secado"
+          ],
+          "a": 0,
+          "w": "Mexico says el fleco; Spain and Argentina say el flequillo."
+        },
+        {
+          "q": "In Spain and Argentina, the fringe is…",
+          "o": [
+            "el flequillo",
+            "el fleco",
+            "el turno",
+            "la estética"
+          ],
+          "a": 0,
+          "w": "Flequillo is the usual word in Spain and Argentina."
+        },
+        {
+          "q": "«Solo las puntas, por favor» asks for…",
+          "o": [
+            "a trim of the ends only",
+            "a very short cut",
+            "a hair colour",
+            "a blow-dry"
+          ],
+          "a": 0,
+          "w": "Las puntas are the ends of the hair."
+        },
+        {
+          "q": "In Argentina, booking a slot at the hairdresser's is often…",
+          "o": [
+            "sacar turno",
+            "sacar fleco",
+            "sacar puntas",
+            "sacar secado"
+          ],
+          "a": 0,
+          "w": "In Argentina an appointment is often un turno."
+        },
+        {
+          "q": "«¿Cuánto le debo?» means…",
+          "o": [
+            "How much do I owe you?",
+            "How long will it take?",
+            "Do I need an appointment?",
+            "Can you wash it?"
+          ],
+          "a": 0,
+          "w": "Deber here means to owe."
+        }
+      ]
+    },
+    {
+      "id": "pharmacy",
+      "title": "At the pharmacy — Spain, Mexico, Argentina",
+      "intro": "You need medicine or advice for a minor problem. The pharmacist can recommend something over the counter or tell you when to see a doctor. Words differ a little by country: Spain says la farmacia and el medicamento; Mexico and Argentina also say la farmacia, and Mexico often says la medicina for the drug itself. Bring the box or the name if you have it.",
+      "items": [
+        {
+          "es": "¿Dónde está la farmacia más cercana?",
+          "en": "Where is the nearest pharmacy?",
+          "note": "Farmacia is the everyday word in Spain, Mexico and Argentina."
+        },
+        {
+          "es": "Necesito algo para el dolor de cabeza.",
+          "en": "I need something for a headache.",
+          "note": "A simple request; the pharmacist will ask more if needed."
+        },
+        {
+          "es": "¿Me puede dar algo sin receta?",
+          "en": "Can you give me something without a prescription?",
+          "note": "Receta is the prescription in all three countries."
+        },
+        {
+          "es": "Tengo alergia a la penicilina.",
+          "en": "I am allergic to penicillin.",
+          "note": "Say this early so the pharmacist avoids that family of drugs."
+        },
+        {
+          "es": "¿Cómo se toma esto?",
+          "en": "How do I take this?",
+          "note": "Ask for the dose and how often; the box also has instructions."
+        },
+        {
+          "es": "¿Tiene algún efecto secundario?",
+          "en": "Does it have any side effects?",
+          "note": "Efecto secundario is the standard term everywhere."
+        },
+        {
+          "es": "¿Es para niños o solo para adultos?",
+          "en": "Is it for children or only for adults?",
+          "note": "Important if you are buying for someone else."
+        },
+        {
+          "es": "¿Puedo tomarlo con el estómago vacío?",
+          "en": "Can I take it on an empty stomach?",
+          "note": "Some medicines need food; ask before you leave."
+        },
+        {
+          "es": "¿Cuánto cuesta la caja?",
+          "en": "How much does the box cost?",
+          "note": "Caja is the box or package of the medicine."
+        },
+        {
+          "es": "Gracias, me llevo esta.",
+          "en": "Thanks, I will take this one.",
+          "note": "A clear close; you can also ask if there is a generic version."
+        }
+      ],
+      "quiz": [
+        {
+          "q": "In Spain, Mexico and Argentina the place that sells medicine is…",
+          "o": ["la farmacia", "el hospital", "la clínica", "el consultorio"],
+          "a": 0,
+          "w": "Farmacia is the pharmacy in all three."
+        },
+        {
+          "q": "A written order from the doctor is…",
+          "o": ["la receta", "el medicamento", "la caja", "el efecto"],
+          "a": 0,
+          "w": "Receta means prescription."
+        },
+        {
+          "q": "«¿Me puede dar algo sin receta?» asks for…",
+          "o": ["something over the counter", "a hospital appointment", "a cheaper brand", "a refund"],
+          "a": 0,
+          "w": "Sin receta means without a prescription."
+        },
+        {
+          "q": "Side effects are…",
+          "o": ["efectos secundarios", "recetas", "cajas", "alergias"],
+          "a": 0,
+          "w": "Efectos secundarios is the usual phrase."
+        },
+        {
+          "q": "«¿Cómo se toma esto?» means…",
+          "o": ["How do I take this?", "How much does it cost?", "Where is the pharmacy?", "Is it for children?"],
+          "a": 0,
+          "w": "Tomar here means to take the medicine."
+        }
+      ]
+    },
+    {
+      "id": "gym",
+      "title": "At the gym — Spain, Mexico, Argentina",
+      "intro": "Joining a gym means asking about fees, classes and the changing room. The basics are shared, but the sign-up fee, the monthly payment and the locker each have a different everyday word depending on the country.",
+      "items": [
+        {
+          "es": "¿Cuánto cuesta apuntarse al gimnasio? / ¿Cuánto cuesta inscribirse?",
+          "en": "How much does it cost to join the gym?",
+          "note": "Spain: «apuntarse». Mexico: «inscribirse». In Argentina you will hear «anotarse» and «inscribirse»."
+        },
+        {
+          "es": "¿Cuánto es la cuota mensual? / ¿Cuánto es la mensualidad?",
+          "en": "How much is the monthly fee?",
+          "note": "«Cuota» is the usual word in Spain and Argentina; in Mexico people more often say «la mensualidad»."
+        },
+        {
+          "es": "¿Hay que pagar matrícula?",
+          "en": "Is there a sign-up fee?",
+          "note": "In Spain «la matrícula» is a one-off payment when you join. In Mexico the same idea is often «la inscripción»."
+        },
+        {
+          "es": "¿Puedo hacer una clase de prueba?",
+          "en": "Can I try a class?",
+          "note": "A trial class, often free, is a good way to see the place. Understood in all three countries."
+        },
+        {
+          "es": "¿A qué hora abren por la mañana?",
+          "en": "What time do you open in the morning?",
+          "note": "Opening times change a lot, so ask before you plan your week."
+        },
+        {
+          "es": "¿Dónde están los vestuarios? / ¿Dónde están los vestidores?",
+          "en": "Where are the changing rooms?",
+          "note": "Spain and Argentina: «los vestuarios». Mexico: «los vestidores»."
+        },
+        {
+          "es": "¿Hay taquillas? / ¿Hay casilleros?",
+          "en": "Are there lockers?",
+          "note": "Spain: «la taquilla». Mexico and Argentina: «el casillero»; in Mexico «el locker» is also common."
+        },
+        {
+          "es": "¿Tengo que traer candado?",
+          "en": "Do I have to bring a padlock?",
+          "note": "Many gyms expect you to bring your own «candado». The question is natural everywhere."
+        },
+        {
+          "es": "¿Qué clases hay por la tarde?",
+          "en": "What classes do you have in the afternoon?",
+          "note": "Typical answers: «spinning», «pilates», «yoga». Those names are the same in all three countries."
+        },
+        {
+          "es": "¿Puedo darme de baja cuando quiera? / ¿Puedo cancelar cuando quiera?",
+          "en": "Can I cancel whenever I want?",
+          "note": "«Darse de baja» is to cancel a membership in Spain and Argentina. In Mexico «cancelar la membresía» is the everyday phrase."
+        }
+      ],
+      "quiz": [
+        {
+          "q": "In Mexico, the changing rooms at a gym are often called…",
+          "o": [
+            "los vestidores",
+            "las taquillas",
+            "los candados",
+            "las cuotas"
+          ],
+          "a": 0,
+          "w": "Mexico says vestidores; Spain and Argentina say vestuarios."
+        },
+        {
+          "q": "In Spain, a gym locker is usually…",
+          "o": [
+            "una taquilla",
+            "un candado",
+            "una matrícula",
+            "un vestidor"
+          ],
+          "a": 0,
+          "w": "Taquilla in Spain; casillero in Mexico and Argentina."
+        },
+        {
+          "q": "In Mexico, the monthly payment at a gym is often called…",
+          "o": [
+            "la mensualidad",
+            "la taquilla",
+            "el casillero",
+            "la baja"
+          ],
+          "a": 0,
+          "w": "Spain and Argentina say la cuota; Mexico often says la mensualidad."
+        },
+        {
+          "q": "«¿Puedo hacer una clase de prueba?» asks about…",
+          "o": [
+            "trying a class first",
+            "buying a locker",
+            "a medical test",
+            "closing time"
+          ],
+          "a": 0,
+          "w": "A clase de prueba is a trial class."
+        },
+        {
+          "q": "«¿Puedo darme de baja cuando quiera?» means…",
+          "o": [
+            "Can I cancel whenever I want?",
+            "Can I come whenever I want?",
+            "Can I pay later?",
+            "Can I bring a friend?"
+          ],
+          "a": 0,
+          "w": "Darse de baja is to cancel a membership."
+        }
+      ]
+    }
+
+    ,{
+      id: "hotel",
+      title: "At the hotel — Spain, Mexico, Argentina",
+      intro: "You arrive at a hotel and need to check in, ask about the room or the breakfast. Spain, Mexico and Argentina all use el hotel and la habitación. Spain often says el desayuno for breakfast; Mexico and Argentina say the same. Confirm the nights and the price before you hand over a card.",
+      items: [
+        { es: "Tengo una reserva a nombre de García.", en: "I have a reservation under the name García.", note: "Reserva is the booking in all three countries." },
+        { es: "¿A qué hora es el check-in?", en: "What time is check-in?", note: "Check-in is understood everywhere; Spain may also say la entrada." },
+        { es: "¿La habitación tiene wifi?", en: "Does the room have wifi?", note: "Wifi is the same word; some places say conexión inalámbrica." },
+        { es: "¿Hasta qué hora está el desayuno?", en: "Until what time is breakfast served?", note: "Desayuno is breakfast in Spain, Mexico and Argentina." },
+        { es: "Necesito una habitación con dos camas.", en: "I need a room with two beds.", note: "Habitación is the room; cama is the bed." },
+        { es: "¿Puedo dejar el equipaje antes del check-in?", en: "Can I leave my luggage before check-in?", note: "Equipaje is luggage; Spain sometimes says maletas." },
+        { es: "¿Hay una caja fuerte en la habitación?", en: "Is there a safe in the room?", note: "Caja fuerte is the room safe." },
+        { es: "¿A qué hora es el check-out?", en: "What time is check-out?", note: "Check-out is widely used; Spain may say la salida." },
+        { es: "El aire acondicionado no funciona.", en: "The air conditioning is not working.", note: "Aire acondicionado is the usual phrase." },
+        { es: "¿Me puede dar la llave, por favor?", en: "Can you give me the key, please?", note: "Llave is the key; some hotels use a card." }
+      ],
+      quiz: [
+        { q: "A booking is a…", o: ["reserva", "habitación", "desayuno", "equipaje"], a: 0, w: "Reserva is the reservation." },
+        { q: "Breakfast is…", o: ["el desayuno", "la cena", "el almuerzo", "la merienda"], a: 0, w: "Desayuno is breakfast." },
+        { q: "«¿La habitación tiene wifi?» asks about…", o: ["internet in the room", "the price of the room", "the view", "the bathroom"], a: 0, w: "Wifi means wireless internet." },
+        { q: "Luggage is…", o: ["el equipaje", "la llave", "el check-in", "el hotel"], a: 0, w: "Equipaje is luggage." },
+        { q: "Check-out time is…", o: ["when you must leave", "when you arrive", "breakfast time", "the price"], a: 0, w: "Check-out is the departure time." }
+      ]
+    }
+,
+    {
+      "id": "car-rental",
+      "title": "Renting a car — Spain, Mexico, Argentina",
+      "intro": "Renting a car means a few fixed questions: which car, for how long, with what insurance and with how much fuel. The car itself, the driving licence and the toll booth change name from one country to the next.",
+      "items": [
+        {
+          "es": "Quiero alquilar un coche para tres días. / Quiero rentar un auto para tres días.",
+          "en": "I want to rent a car for three days.",
+          "note": "Spain: «alquilar un coche». Mexico: «rentar» is the everyday verb, and «carro» or «auto» both work. Argentina: «alquilar un auto»."
+        },
+        {
+          "es": "¿Tienen algo automático? / ¿Tienen uno automático?",
+          "en": "Do you have an automatic?",
+          "note": "Manual cars are the norm in Spain and Argentina, so asking for «un automático» matters. In Mexico automatics are easier to find."
+        },
+        {
+          "es": "¿Me pide el carnet de conducir? / ¿Me pide la licencia de manejar?",
+          "en": "Do you need my driving licence?",
+          "note": "Spain: «el carné (carnet) de conducir». Mexico: «la licencia de manejar». Argentina: «el carnet» or «la licencia de conducir»."
+        },
+        {
+          "es": "¿El seguro cubre todo? / ¿Es seguro de cobertura amplia?",
+          "en": "Does the insurance cover everything?",
+          "note": "Spain and Argentina: «seguro a todo riesgo». Mexico: «cobertura amplia» is the phrase you will see on a rental contract."
+        },
+        {
+          "es": "¿El kilometraje es ilimitado?",
+          "en": "Is the mileage unlimited?",
+          "note": "Understood everywhere. Spanish rental offices count in kilómetros, not miles."
+        },
+        {
+          "es": "¿Cuánto es la fianza? / ¿Cuánto es el depósito en garantía?",
+          "en": "How much is the deposit?",
+          "note": "Spain: «la fianza». Mexico: «el depósito en garantía». In Argentina «el depósito» or «la garantía»."
+        },
+        {
+          "es": "¿Tengo que devolverlo con el depósito lleno? / ¿Lo devuelvo con el tanque lleno?",
+          "en": "Do I have to return it with a full tank?",
+          "note": "Spain: «el depósito» of fuel. Mexico and Argentina: «el tanque». A full tank on return is a common rule."
+        },
+        {
+          "es": "¿Hay que pagar peaje en esta autopista? / ¿Hay caseta en esta carretera?",
+          "en": "Is there a toll on this motorway?",
+          "note": "Spain and Argentina: «el peaje». Mexico: «la caseta», and the toll roads are «autopistas de cuota»."
+        },
+        {
+          "es": "El coche ya tiene un golpe en la puerta. / El carro ya tiene un golpe en la puerta.",
+          "en": "The car already has a dent in the door.",
+          "note": "Point out any damage before you leave and ask them to note it down. «Un golpe» or «un rayón» (scratch) are understood in all three countries."
+        },
+        {
+          "es": "¿Dónde tengo que dejar las llaves? / ¿Dónde dejo las llaves?",
+          "en": "Where do I leave the keys?",
+          "note": "Useful for an early return when the office is closed."
+        }
+      ],
+      "quiz": [
+        {
+          "q": "In Mexico, a driving licence is usually called…",
+          "o": [
+            "la licencia de manejar",
+            "la fianza",
+            "el peaje",
+            "el depósito"
+          ],
+          "a": 0,
+          "w": "Spain says carnet de conducir; Mexico says licencia de manejar."
+        },
+        {
+          "q": "The toll booth on a Mexican toll road is called…",
+          "o": [
+            "la caseta",
+            "la taquilla",
+            "el carnet",
+            "el tanque"
+          ],
+          "a": 0,
+          "w": "Mexico: caseta. Spain and Argentina: peaje."
+        },
+        {
+          "q": "In Spain, the deposit you pay when renting a car is often…",
+          "o": [
+            "la fianza",
+            "la caseta",
+            "la licencia",
+            "el golpe"
+          ],
+          "a": 0,
+          "w": "Fianza in Spain; depósito en garantía in Mexico."
+        },
+        {
+          "q": "«¿Lo devuelvo con el tanque lleno?» asks about…",
+          "o": [
+            "returning it with full fuel",
+            "paying a toll",
+            "insurance cover",
+            "the driving licence"
+          ],
+          "a": 0,
+          "w": "El tanque lleno is a full tank."
+        },
+        {
+          "q": "A car with no manual gearbox is…",
+          "o": [
+            "un automático",
+            "un golpe",
+            "una fianza",
+            "un peaje"
+          ],
+          "a": 0,
+          "w": "Un automático is an automatic car."
+        }
+      ]
+    }
+
+    ,{
+      id: "dentist",
+      title: "At the dentist — Spain, Mexico, Argentina",
+      intro: "A dental visit uses a few fixed words for the chair, the cleaning and the filling. The word for the dentist and for the appointment change a little from one country to the next.",
+      items: [
+        {
+          es: "Quiero una cita con el dentista. / Quiero un turno con el dentista.",
+          en: "I want an appointment with the dentist.",
+          note: "Spain and Mexico: «una cita». Argentina: «un turno» is the everyday word for an appointment."
+        },
+        {
+          es: "Me duele esta muela. / Me duele este diente.",
+          en: "This molar hurts. / This tooth hurts.",
+          note: "«Muela» is a back tooth in all three countries. «Diente» is any tooth."
+        },
+        {
+          es: "¿Me puede hacer una limpieza? / ¿Me puede hacer una profilaxis?",
+          en: "Can you do a cleaning for me?",
+          note: "Everyday word is «limpieza» everywhere. «Profilaxis» is the formal term you may see on a bill."
+        },
+        {
+          es: "Tengo una caries. / Tengo una cavidad.",
+          en: "I have a cavity.",
+          note: "Spain, Mexico and Argentina all use «caries». «Cavidad» is less common."
+        },
+        {
+          es: "¿Me va a poner anestesia? / ¿Me va a anestesiar?",
+          en: "Are you going to give me anaesthetic?",
+          note: "«Anestesia» is understood everywhere. In Argentina you may hear «anestesia local»."
+        },
+        {
+          es: "El empaste se me cayó. / El relleno se me cayó.",
+          en: "The filling came out.",
+          note: "Spain and Argentina: «empaste». Mexico: both «empaste» and «relleno» are used."
+        },
+        {
+          es: "¿Cuánto cuesta la endodoncia? / ¿Cuánto cuesta el tratamiento de conducto?",
+          en: "How much does the root canal cost?",
+          note: "«Endodoncia» is the formal word in all three. Mexico also says «tratamiento de conducto»."
+        },
+        {
+          es: "Me sangran las encías. / Me sangran las encías cuando me cepillo.",
+          en: "My gums bleed when I brush.",
+          note: "«Encías» is the same word in Spain, Mexico and Argentina."
+        },
+        {
+          es: "¿Puedo pagar con tarjeta? / ¿Aceptan tarjeta?",
+          en: "Can I pay by card?",
+          note: "Both phrases work everywhere. In Argentina «tarjeta» is clear; «débito» or «crédito» if you need to specify."
+        },
+        {
+          es: "Gracias, nos vemos en la próxima revisión. / Gracias, nos vemos en el próximo control.",
+          en: "Thanks, see you at the next check-up.",
+          note: "Spain: «revisión». Mexico and Argentina: «control» is also common for a check-up."
+        }
+      ],
+      quiz: [
+        { q: "In Argentina an appointment is usually…", o: ["un turno", "una cita", "un boleto", "una fianza"], a: 0, w: "Argentina uses «turno» for an appointment." },
+        { q: "A back tooth is called…", o: ["una muela", "un diente de leche", "una encía", "un empaste"], a: 0, w: "Muela is a molar or back tooth." },
+        { q: "The formal word for a cleaning is…", o: ["profilaxis", "caries", "endodoncia", "anestesia"], a: 0, w: "Profilaxis is the formal term for a cleaning." },
+        { q: "A filling that fell out is…", o: ["el empaste se me cayó", "la muela se me cayó", "la cita se me cayó", "el turno se me cayó"], a: 0, w: "Empaste is a filling." },
+        { q: "Root-canal treatment is…", o: ["endodoncia", "limpieza", "revisión", "turno"], a: 0, w: "Endodoncia is a root-canal treatment." }
+      ]
+    },
+    {
+      "id": "laundry",
+      "title": "At the laundry and dry cleaner — Spain, Mexico, Argentina",
+      "intro": "Dropping off clothes is a short, polite exchange: what it is, what is wrong with it and when it will be ready. The word for the shop, the washing machine and the zip changes a little from country to country.",
+      "items": [
+        {
+          "es": "Quería dejar esta chaqueta en la tintorería. / Quiero dejar este saco en la tintorería.",
+          "en": "I'd like to leave this jacket at the dry cleaner's.",
+          "note": "«La tintorería» is the dry cleaner in all three countries. For a jacket: «chaqueta» in Spain, «saco» in Mexico, «saco» or «campera» (casual) in Argentina."
+        },
+        {
+          "es": "¿Para cuándo estaría lista?",
+          "en": "When would it be ready?",
+          "note": "Polite and used everywhere. You can also say «¿cuándo puedo pasar a recogerla?»."
+        },
+        {
+          "es": "Tiene una mancha de vino aquí.",
+          "en": "It has a wine stain here.",
+          "note": "Show the stain and say what caused it; the staff will tell you whether it will come out. «Mancha» is the same everywhere."
+        },
+        {
+          "es": "¿Me puede quitar esta mancha o ya no sale?",
+          "en": "Can you get this stain out, or will it not come out?",
+          "note": "«Salir» is the usual verb for a stain coming out. «Quitar una mancha» is understood in all three countries."
+        },
+        {
+          "es": "Solo necesito que me la planchen. / Nada más que me la planchen.",
+          "en": "I only need it ironed.",
+          "note": "Spain: «solo» or «nada más». Mexico: «nada más» is very common. «Planchar» is the same in all three."
+        },
+        {
+          "es": "Se me rompió el cierre. / Se me rompió la cremallera.",
+          "en": "My zip has broken.",
+          "note": "Spain: «la cremallera». Mexico and Argentina: «el cierre» is the everyday word."
+        },
+        {
+          "es": "¿Pueden arreglarme el dobladillo de estos pantalones?",
+          "en": "Can you fix the hem of these trousers?",
+          "note": "«El dobladillo» is the hem. In Spain you can also hear «el bajo»; trousers are «pantalones» everywhere."
+        },
+        {
+          "es": "¿Tienen lavandería de autoservicio por aquí?",
+          "en": "Is there a self-service laundrette round here?",
+          "note": "In all three countries «lavandería» is the laundrette. Asking for «autoservicio» makes clear you want to wash it yourself."
+        },
+        {
+          "es": "¿Cuánto cuesta lavar y secar una carga?",
+          "en": "How much is it to wash and dry one load?",
+          "note": "«Una carga» (a load) is the usual unit in a laundrette. In Argentina «lavarropas» is the washing machine; in Spain and Mexico it is «lavadora»."
+        },
+        {
+          "es": "¿Me da un comprobante? / ¿Me da un ticket?",
+          "en": "Can I have a ticket for it?",
+          "note": "Spain: «un resguardo» or «un tique». Mexico: «un comprobante» or «una nota». Argentina: «un comprobante» or «un ticket»."
+        }
+      ],
+      "quiz": [
+        {
+          "q": "In Mexico and Argentina, the everyday word for a clothes zip is…",
+          "o": [
+            "el cierre",
+            "la mancha",
+            "el dobladillo",
+            "la carga"
+          ],
+          "a": 0,
+          "w": "Spain says cremallera; Mexico and Argentina say cierre."
+        },
+        {
+          "q": "The washing machine in Argentina is usually called…",
+          "o": [
+            "el lavarropas",
+            "la tintorería",
+            "el comprobante",
+            "el bajo"
+          ],
+          "a": 0,
+          "w": "Argentina: lavarropas. Spain and Mexico: lavadora."
+        },
+        {
+          "q": "«¿Para cuándo estaría lista?» asks…",
+          "o": [
+            "when it will be ready",
+            "how much it costs",
+            "what the stain is",
+            "where the zip is"
+          ],
+          "a": 0,
+          "w": "Para cuándo = by when."
+        },
+        {
+          "q": "The hem of trousers is…",
+          "o": [
+            "el dobladillo",
+            "la carga",
+            "el cierre",
+            "la planchada"
+          ],
+          "a": 0,
+          "w": "El dobladillo is the hem."
+        },
+        {
+          "q": "Which shop cleans a suit without washing it at home?",
+          "o": [
+            "la tintorería",
+            "la lavandería de autoservicio",
+            "la panadería",
+            "el lavarropas"
+          ],
+          "a": 0,
+          "w": "La tintorería is the dry cleaner."
+        }
       ]
     }
   ]

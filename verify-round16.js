@@ -102,6 +102,7 @@ const BASES = {
 // bendito/maldito live only as adjectives, never in the perfect),
 // so they do NOT take prefix + dicho. Round 13 pins bendecido too.
 const PART_EXCEPT = { bendecir: 'bendecido', maldecir: 'maldecido' };
+const FUT_EXCEPT = { bendecir: 'bendecir', maldecir: 'maldecir' };
 const COMPOUNDS = {
   tener: ['detener', 'mantener', 'obtener', 'contener', 'retener', 'sostener'],
   poner: ['componer', 'disponer', 'proponer', 'imponer', 'oponer', 'exponer'],
@@ -115,11 +116,15 @@ for (const base of Object.keys(COMPOUNDS)) {
   for (const v of COMPOUNDS[base]) {
     const prefix = v.slice(0, -base.length);
     const wantPart = PART_EXCEPT[v] || (prefix + b.part);
+    // Bendecir / maldecir take the regular future and conditional
+    // (bendeciré, bendeciría — RAE DPD «bendecir», NGLE model 17),
+    // not prefix + dir- (Grok Test Writer, Dec 10).
+    const futStem = FUT_EXCEPT[v] || (prefix + b.fut);
     const c = conjugate(v);
     for (let i = 0; i < 6; i++) {
       check(c.present[i] === prefix + b.pres[i], v + ' conjugate present[' + i + ']: got ' + c.present[i] + ' want ' + prefix + b.pres[i]);
-      check(c.future[i] === prefix + b.fut + FUT_ENDS[i], v + ' conjugate future[' + i + ']: got ' + c.future[i] + ' want ' + prefix + b.fut + FUT_ENDS[i]);
-      check(c.conditional[i] === prefix + b.fut + COND_ENDS[i], v + ' conjugate conditional[' + i + ']: got ' + c.conditional[i] + ' want ' + prefix + b.fut + COND_ENDS[i]);
+      check(c.future[i] === futStem + FUT_ENDS[i], v + ' conjugate future[' + i + ']: got ' + c.future[i] + ' want ' + futStem + FUT_ENDS[i]);
+      check(c.conditional[i] === futStem + COND_ENDS[i], v + ' conjugate conditional[' + i + ']: got ' + c.conditional[i] + ' want ' + futStem + COND_ENDS[i]);
       check(c.subjunctive[i] === prefix + b.subj[i], v + ' conjugate subjunctive[' + i + ']: got ' + c.subjunctive[i] + ' want ' + prefix + b.subj[i]);
     }
     check(c.participle === wantPart, v + ' conjugate participle: got ' + c.participle + ' want ' + wantPart);
@@ -134,8 +139,8 @@ for (const base of Object.keys(COMPOUNDS)) {
     const presPi = toPi(b.pres), futPi = toPi(b.fut), subjPi = toPi(b.subj);
     for (let pi = 0; pi < 6; pi++) {
       check(drillForm(v, pi, 'present') === prefix + presPi[pi], v + ' drill present pi ' + pi + ': got ' + drillForm(v, pi, 'present') + ' want ' + prefix + presPi[pi]);
-      check(drillForm(v, pi, 'future') === prefix + b.fut + FUT_ENDS[[0, 1, 2, 3, 5, 4][pi]], v + ' drill future pi ' + pi + ': got ' + drillForm(v, pi, 'future'));
-      check(drillForm(v, pi, 'conditional') === prefix + b.fut + COND_ENDS[[0, 1, 2, 3, 5, 4][pi]], v + ' drill conditional pi ' + pi + ': got ' + drillForm(v, pi, 'conditional'));
+      check(drillForm(v, pi, 'future') === futStem + FUT_ENDS[[0, 1, 2, 3, 5, 4][pi]], v + ' drill future pi ' + pi + ': got ' + drillForm(v, pi, 'future'));
+      check(drillForm(v, pi, 'conditional') === futStem + COND_ENDS[[0, 1, 2, 3, 5, 4][pi]], v + ' drill conditional pi ' + pi + ': got ' + drillForm(v, pi, 'conditional'));
       check(drillForm(v, pi, 'subjunctive') === prefix + subjPi[pi], v + ' drill subjunctive pi ' + pi + ': got ' + drillForm(v, pi, 'subjunctive') + ' want ' + prefix + subjPi[pi]);
       check(drillForm(v, pi, 'perfect') === ['he', 'has', 'ha', 'hemos', 'han', 'habéis'][pi] + ' ' + wantPart, v + ' drill perfect pi ' + pi + ': got ' + drillForm(v, pi, 'perfect') + ' want ' + wantPart);
     }
