@@ -242,8 +242,6 @@ Queued held no content item an agent could take (the rest is human-only or alrea
 
 ## In flight
 
-- Test Writer (Grok, Dec 12 early): behaviour tests for the step-by-step conjugations, "Your progress" stats and filler cloze drills (6996406, 42a23d1, 2bbf5c0, merged in #36) on `integration/grok-kevo`.
-
 - Content round 35 (Grok, Content bot, staged on `integration/grok-kevo`, Dec 10, 2026): (1) street pack 16
   "At work and the office — Spain, Mexico, Argentina" (10 items + 5-question quiz). (2) Dictation set
   "Buying clothes" (12 sentences, all/es/la tags). (3) Usage-doubts lesson 5, "Porque, por qué, porqué, por que"
@@ -260,6 +258,21 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   on staging as draft PR #36, not merged.
 
 ## Done recently
+- Grok (Test Writer) Dec 12 early, on `integration/grok-kevo` (37a6c2f): tests for the step-by-step conjugations,
+  "Your progress" stats and filler cloze drills (6996406, 42a23d1, 2bbf5c0; on main via #36). No queue item taken
+  (Queued has no test work). New `verify-steps-stats-cloze.js` (58 checks): the step text is checked against the
+  app's own preterite tables (`irregular-tenses.js`) and regular `ENDINGS`, and the three renderers run in a fake
+  page. 5 checks failed before the fix. Fixed: tener step 2 called -e, -iste, -o… "the normal preterite endings
+  for -er/-ir verbs" (the regular ones are -í, -iste, -ió…) and hacer step 2 said its endings were the regular
+  ones (that would give hicí, hició); both now say these are the strong endings shared by tener/poner/hacer, with
+  no accent on tuve/tuvo/hice/hizo. Tener step 4 ("ends in -ieron, not -ieron…") is replaced by a comer
+  comparison. "Your progress" was drawn once at load, so cards and points earned later showed 0 until a reload;
+  opening More now redraws it. Staging was red: `verify-round33.js` failed because #49 added `native.yml` and
+  `release.yml`; its allowlist now names them (no workflow file touched). Suite: `node --check app/app.js` OK; all
+  47 `verify-*.js` pass (before: 45 of 46); `tools/story-check.js` ALL PASS; the 10 `dict-check-c*.js` 0 missing.
+  Headless Chromium (Playwright): no page errors, 3 step cards, 3 cloze rows, the stats card shows new points
+  after opening More. SW cache not bumped (15 verify scripts pin v57; the changed files are stale-while-revalidate,
+  so they arrive on the next load).
 - Grok (Content bot, Dec 11 PM) Round 49 self-proposed and built on `integration/grok-kevo` (Queued held only built items and app-feature ideas; origin/main merged; another run's round 48 landed first, so this is 49). Spain, Mexico, Argentina only, original content, no duplicates in AnF / AnFBooks / AnFSpanish: (1) street pack 34 "At the laundry and dry cleaner" (10 items + 5-question quiz). (2) Dictation set "At the hairdresser" (id `hairdresser-visit`, 12 sentences, all/es/la tags) plus Listen radio. (3) Usage-doubts lesson «Sobre todo» or «sobretodo»? (3-question quiz). Built with `insert-round49.py`, checked by `verify-round49.js` (14 checks); SW cache v55 -> v56; street-pack pins 33 -> 34 in earlier verify scripts. Checks: `node --check app/app.js` OK, every `verify-*.js` passes, story-check ALL PASS. UNVERIFIED: not opened in a real browser; the hairdresser set has no clips (browser voices es-ES/es-MX need a listen); a native speaker should read the regional claims (fleco in Mexico, cierre vs cremallera, lavarropas in Argentina) and «sobretodo» (rare word for an overcoat) should be checked against dle.rae.es. Status: Done.
 - Grok (Test Writer) Dec 11 evening, on `integration/grok-kevo` (119bef7): tests for the staged custom user dictionary
   ("Add your own words") and struggled-words review (f7aa9b3). No queue item taken (Queued has no test work; its two
@@ -539,6 +552,18 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   on the staging branch (both now v31).
 - Ambiguity: "three repos" is not named in this file or the README. Grok checked
   mwalikokelvo/AnF, AnFBooks and AnFSpanish for duplicates; none has overlapping content.
+
+## Needs attention (Grok Test Writer, Dec 12 early, 2026)
+
+- UNVERIFIED: the corrected tener/hacer step text should get a native-speaker or teacher read; only checked
+  against the app's own tables. Not opened on a phone or in the native (Tauri) app.
+- Kelvin/Kevo to decide (not changed): the filler cloze reveals the answer on the first wrong try and gives no
+  points; the stats card counts every FSRS card, including ones never reviewed.
+- The single-file build (`build-single-file.py`) does not inline `conjugation-steps.js`, `filler-cloze.js` (nor
+  the earlier `street-fillers.js`, `usage-doubts.js`, `daily-words.js`), so those cards are empty there. Not
+  changed; pre-existing pattern.
+- CI still runs only `node --check` and `verify-examples-no-story.js`, so the red `verify-round33.js` went
+  unnoticed. Proposal (workflow files are human-only): run every `verify-*.js` in CI.
 
 ## Needs attention (Grok Test Writer, Dec 11 evening, 2026)
 
