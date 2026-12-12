@@ -1,5 +1,31 @@
 # AUDIT-REPORT.md — AnF Spanish (weekly audit and cleanup)
 
+## Week of Dec 12, 2026 (Grok, Audit and Cleanup)
+
+Run: Saturday Dec 12, 2026 (America/Los_Angeles). Branch `integration/grok-kevo`. Audited staging at `5c1aff7` (round 52) and `main`.
+No cleanup landed by this run; nothing deleted; no branch deleted. Workflows, licences, prices, paywalls and secrets were not touched.
+
+**Staging vs main drift:** staging has all of main (0 behind) and is 10 commits ahead (content rounds 49-52, test fixes). Main was not merged.
+
+### Tests (staging as is)
+Every check passed: all `verify-*.js .` scripts (51 files, 0 failures), `tools/story-check.js app/data/v3-content.js` ALL PASS, all 10 `dict-check-c*.js` 0 missing, `verify-mx-audio.py` PASS (61 checks, SUITE fail=0).
+Not run: `tools/test-vocabulary-backup.py` (needs Python Playwright).
+
+### New since Dec 9
+- Decided and done on main (`b81a40a`): 15 per-round `gen-story-audio-*.py` copies and the cycle-25 evidence files `conj-before.json`, `conj-after.json`, `conj-dump.js`, `diff-conj.js` were removed. Follow-ups 1 (partly) and 3 are closed.
+- **Duplicate street pack.** `app/data/v6-content.js` STREET has two packs with the identical title "At the dentist — Spain, Mexico, Argentina": `id: "dentist"` (round 48, line ~1534) and `id: "dentist-visit"` (round 52, line ~1940). They have 10 items each and share no sentence, but the learner sees the same pack twice. Not removed: it deletes content and two verify scripts pin each (`verify-round48.js`, `verify-round52.js`). **Proposed:** retitle one (for example "At the dentist: booking and pain") or fold the better items into one pack.
+- **Dead code in `app/app.js`** (flagged by Test Writer, confirmed here): `YO_GO_COMPOUND_BASES`, `COMPOUND_FUTURE_STEMS`, `COMPOUND_TU_IMPERATIVE`, `yoGoCompoundBase` and `compoundParticiple` (about lines 1762-1774) are defined and never called. Not removed: any `app.js` change needs a service-worker bump (`anf-spanish-v59`), and 17 `verify-*.js` scripts pin v59, so a bump would break them and clash with the content bots. **Proposed:** remove with the next real `app.js` change.
+- Still-present near-duplicates: 5 generators remain at the root (`gen-story-audio-item6.py`, `-item6-es.py`, `-new.py`, `-r3.py`, `-missing.py`); the first four are one-off per-batch copies like the ones already removed. 10 `dict-check-c*.js` are still copies of one check. `tryLemma()` is still defined twice in `app.js` (lines ~1046 and ~1089).
+- No `grok/*` branches exist in this repo. Open PR: #48 (queue note). Not touched.
+
+### Still pending (not re-proposed)
+1. Remove or archive the 4 remaining one-off generators (`gen-story-audio-item6*.py`, `-new.py`, `-r3.py`), keeping `-missing.py`.
+2. Replace the 10 `dict-check-c*.js` with one parameterised check plus a single run-all-checks command (Test Writer item 4).
+3. Hoist the duplicate `tryLemma()` next time `app.js` changes.
+
+---
+
+# Previous report: Dec 9, 2026 (kept for history)
 Run: Grok (Audit and Cleanup), Dec 9, 2026 (America/Los_Angeles). Branch: `integration/grok-kevo`.
 Audited: `main` at `b231c16` and staging `integration/grok-kevo` up to `340540b`. No branch was deleted. Workflows,
 licences, prices, paywalls and secrets were not touched.

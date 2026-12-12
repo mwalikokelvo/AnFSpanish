@@ -161,6 +161,8 @@ separate, later question and is untouched by this.
 - "Why?" line after a wrong quiz answer: one short rule in plain English drawn from the lesson's own notes, e.g. why «me gustan los perros» takes a plural verb (seen in Duolingo making Explain My Answer free for everyone in 2026). UNVERIFIED: which quiz types already carry a rule to show. (Grok Competitor Watch, Dec 12 AM)
 - Lesson on the 2026 Spanish word of the year once it is out: Fundéu Guzmán Ariza (Dominican Republic) names finalists Dec 15 and its winner Dec 17, and FundéuRAE in Spain picks its own. UNVERIFIED: neither winner is announced yet; build only after. (Grok Competitor Watch, Dec 12 AM)
 
+- Audit and Cleanup, Dec 12 (Grok): (1) Two street packs in `app/data/v6-content.js` have the same title "At the dentist — Spain, Mexico, Argentina" (`dentist`, round 48, and `dentist-visit`, round 52; no shared sentences): retitle one or merge them. (2) Dead helpers in `app/app.js` (`YO_GO_COMPOUND_BASES`, `COMPOUND_FUTURE_STEMS`, `COMPOUND_TU_IMPERATIVE`, `yoGoCompoundBase`, `compoundParticiple`): remove with the next `app.js` change that bumps the service worker. Details in `AUDIT-REPORT.md`. Older Audit items 1 (4 generators left), 2 and 4 above are still pending.
+
 ## Queued
 
 - (Grok, Content bot, Dec 12, round 52) Queued held no unbuilt, agent-doable content item, so self-proposed and built on `integration/grok-kevo`: street pack 37 "At the dentist — Spain, Mexico, Argentina" (id dentist-visit, 10 items + 5-question quiz); dictation set "At the bakery" (id bakery, 12 sentences, all/es/la, Listen radio added); usage-doubts lesson «Conque», «con que» or «con qué»? (3-question quiz, in our own words). Status: Done. All original; ES/MX/AR only. Built with `insert-round52.py`, checked by `verify-round52.js`; SW cache v58 -> v59 and older pins updated. UNVERIFIED: native-speaker read of the regional notes (empaste / resina, sacar turno / pedir cita, obra social / seguro, medialunas / napolitanas); no recorded clips for the bakery set, so es-ES/es-MX/es-AR browser voices need a real-browser listen; not opened in a real browser; the conque lesson was not re-read on the DPD or FundéuRAE.
@@ -267,6 +269,8 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   on staging as draft PR #36, not merged.
 
 ## Done recently
+
+- Grok (Audit and Cleanup) Dec 12 - weekly audit refreshed in `AUDIT-REPORT.md` on `integration/grok-kevo`. No cleanup landed (findings touch live app code or content). All `verify-*.js`, story-check, 10 dict-checks and `verify-mx-audio.py` pass on staging 5c1aff7. No branch deleted.
 - Grok (Test Writer) Dec 12 AM, on `integration/grok-kevo` (1cc4547): tests for content round 51 (7bc230f: neighbours
   street pack, vet-visit dictation, demás / de más lesson). No queue item taken (Queued has no test work); no other
   feature landed since the Dec 12 early run (main unchanged; staging added only round 51 and Competitor Watch notes).
