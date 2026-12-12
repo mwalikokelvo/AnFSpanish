@@ -15,6 +15,48 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 No build step, no dependencies. Static files only.
 
+## Native app (Windows / Linux / Android)
+
+The same app is packaged as a native app with Tauri v2 (`src-tauri/`) and
+released on GitHub Releases, like AnF and AnFBooks — private sideload
+distribution, no app stores. Download from the
+[Releases page](https://github.com/mwalikokelvo/AnFSpanish/releases):
+
+- **Windows:** `AnF-Spanish-<version>-windows-setup.exe` (per-user install,
+  no admin), or the portable zip. SmartScreen may warn because the app is
+  not code-signed: "More info" → "Run anyway".
+- **Linux:** `AnF-Spanish-<version>-linux-x86_64.AppImage` — `chmod +x`,
+  then run it.
+- **Android:** the APK (64-bit ARM, Android 7.0+), sideloaded.
+- **iPhone/iPad:** web-first for now — use anf-spanish.vercel.app and add
+  it to the Home Screen. An AltStore build is a later phase; no Apple
+  Developer account, no spending.
+
+Everything is bundled in the download — dictionary data, lessons, stories
+and all audio (~372 MB, so expect a ~350–400 MB download) — and the
+installed app works fully offline from the first launch, with progress in
+per-app local storage. The trade-off is a big download and a full
+re-download per update; a small shell plus downloadable content pack is
+the deferred alternative (see `COORDINATION.md`). Local AI
+(Ollama/Whisper) is a later phase and does not block the native app; the
+web build stays AI-free.
+
+Build it yourself (needs Rust, Node 20+, and the
+[Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your
+platform):
+
+```sh
+npm install
+npm run native:build   # installer/AppImage for this platform
+npm run native:dev     # run the shell against app/ as-is
+```
+
+Android builds also need JDK 17 and the Android SDK/NDK; the Android
+project is generated, not committed (`npx tauri android init`, then
+`python3 scripts/patch-android.py`). Releases are cut by hand from the
+Actions tab (Release → Run workflow); see `.github/workflows/release.yml`
+for the Android signing secrets.
+
 ## What's in it
 
 - `app/index.html`, `app/style.css`, `app/app.js` — the app (original code).

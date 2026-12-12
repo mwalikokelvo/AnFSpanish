@@ -1,0 +1,15 @@
+{
+  "name": "anf-spanish",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AnF Spanish — ad-free Spanish-English dictionary & translator (web app in app/, native shell in src-tauri/)",
+  "scripts": {
+    "tauri": "tauri",
+    "native:dev": "tauri dev",
+    "native:build": "tauri build",
+    "native:android": "tauri android build --apk --target aarch64"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}
