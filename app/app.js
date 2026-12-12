@@ -5834,6 +5834,30 @@
     });
   }
   renderStreetFillers();
+  /* ---------- Step-by-step conjugations ---------- */
+  var STEPS = (typeof ANF_CONJUGATION_STEPS !== "undefined") ? ANF_CONJUGATION_STEPS : [];
+  function renderConjugationSteps() {
+    var wrap = $("conjugation-steps-list");
+    if (!wrap) return;
+    wrap.innerHTML = "";
+    STEPS.forEach(function (d) {
+      var card = el("div", "topic");
+      card.appendChild(el("h4", null, d.title));
+      var body = el("div", "tbody");
+      body.hidden = true;
+      body.appendChild(el("p", null, "Verb: " + d.verb + " · Tense: " + d.tense));
+      var ol = el("ol", null, "");
+      d.steps.forEach(function (step) {
+        ol.appendChild(el("li", null, step));
+      });
+      body.appendChild(ol);
+      body.appendChild(el("p", "muted small", d.example));
+      card.appendChild(body);
+      card.addEventListener("click", function () { body.hidden = !body.hidden; });
+      wrap.appendChild(card);
+    });
+  }
+  renderConjugationSteps();
   /* ---------- Daily high-frequency word ---------- */
   var DAILY = (typeof ANF_DAILY_WORDS !== "undefined") ? ANF_DAILY_WORDS : [];
   function renderDailyWord() {
