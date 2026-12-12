@@ -365,6 +365,18 @@ menu):
   UNVERIFIED: physical devices, native mobile file pickers, Safari, Firefox
   and the deployed site.
 
+## Features added in v9 (Dec 11, 2026) — story word and sentence help (PRs #43, #45)
+
+- **Tap any word in a story:** the word sheet resolves conjugated and plural
+  forms to their dictionary entry ("form of …"), shows the lemma's gloss and
+  examples, and Save to Review stores the lemma. Checked by
+  \`tools/sheet-lookup-check.js\`.
+- **Break down:** each key story sentence has a Break down button showing the
+  main verb (infinitive, tense, person when unambiguous) and every word's gloss
+  and part of speech. Words missing from the dictionary are marked, never
+  guessed. Checked by \`node verify-sentence-breakdown.js .\`.
+  UNVERIFIED: not looked at in a browser; neither check runs in CI.
+
 ## Merged build (Dec 7, 2026) — v4 + v5 + v6 in one app
 
 The three builds were merged by hand into this directory (the v4 build):
