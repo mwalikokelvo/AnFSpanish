@@ -552,3 +552,11 @@ deleting deployments, storage, or data; messages to other people.
 
 - Added three original dictation sets (street fillers, food/restaurants, conjugation practice) to app/data/dictation-sets.js. All content original, regional variants included. Wired via existing ANF_DICTATION. Sources: research on Spanish learning (high-frequency, street speech, grammar) from public docs and app needs. REA not installed (Node 20 < required 22+). Queued items were hardware/human-only, so these from Proposed.
 
+
+## Done this run (Grok, Dec 11, 2026)
+
+- Street pack 33 "At the dentist — Spain, Mexico, Argentina" (10 items + 5-question quiz). Original content with regional notes (cita/turno, empaste). verify-round48.js. SW v54.
+- Dictation set "Ordering at a restaurant" (id restaurant-order, 12 sentences, all/es/la tags). Listen radio added. Original content.
+- Usage-doubts lesson "«Por qué», «porque», «porqué» and «por que»" (original explanation, examples, 3-question quiz).
+
+All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: real-browser listen to the new dictation with es-ES/es-MX voices (no recorded clips).
