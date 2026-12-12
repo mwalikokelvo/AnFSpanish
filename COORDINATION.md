@@ -50,6 +50,16 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
 - Feed the brain (Ultron/Darwin video study, Dec 11): add your own words and
   example sentences to the dictionary from inside the app.
 
+- Offline-first language-app shape (Orion Store deep dive, Dec 11 — Kotoba
+  Learn): vocab + example sentences + grammar + roleplay + offline dictionary
+  + SRS, all in the learner's language — the structural direction for what
+  AnFSpanish is becoming. Most components already exist; roleplay needs a
+  local LLM, so it is native-build only, not the web build.
+- In-reader LLM translation (Orion Store deep dive, Dec 11 — MiruTime,
+  shared with AnFBooks): tap a hard sentence, get it translated in place
+  without leaving the page. The web build has no local LLM, so this is
+  native-build / later.
+
 ## In flight
 
 - Conjugation fix and drill (-uir preterite plus compounds of tener / poner /
