@@ -5871,6 +5871,35 @@
     wrap.appendChild(el("p", "muted small", "These numbers come only from what you have done in this app."));
   }
   renderPersonalStats();
+  /* ---------- Filler cloze drills ---------- */
+  var CLOZE = (typeof ANF_FILLER_CLOZE !== "undefined") ? ANF_FILLER_CLOZE : [];
+  function renderFillerCloze() {
+    var wrap = $("filler-cloze-list");
+    if (!wrap) return;
+    wrap.innerHTML = "";
+    CLOZE.forEach(function (c) {
+      var row = el("div", "listen-row");
+      row.appendChild(el("span", "w", c.prompt));
+      var input = el("input", null, "");
+      input.type = "text";
+      input.placeholder = "filler";
+      var check = el("button", "btn small", "Check");
+      check.type = "button";
+      var fb = el("span", "t", "");
+      check.addEventListener("click", function () {
+        if (input.value.trim().toLowerCase() === c.answer.toLowerCase()) {
+          fb.textContent = "Correct — " + c.note;
+        } else {
+          fb.textContent = "Try again — answer: " + c.answer;
+        }
+      });
+      row.appendChild(input);
+      row.appendChild(check);
+      row.appendChild(fb);
+      wrap.appendChild(row);
+    });
+  }
+  renderFillerCloze();
   /* ---------- Daily high-frequency word ---------- */
   var DAILY = (typeof ANF_DAILY_WORDS !== "undefined") ? ANF_DAILY_WORDS : [];
   function renderDailyWord() {
