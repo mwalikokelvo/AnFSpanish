@@ -25,6 +25,62 @@ Repo: ad-free Spanish learning web app, live at anf-spanish.vercel.app. The web
 build is static — no local AI in it. Ad-free, no premium upsell (Kelvin's current
 rule, which he can revisit). Dictionary examples must never recycle story sentences.
 
+## Native app packaging (Dec 11, 2026)
+
+Kelvin directed (Dec 11, 2026, via Kevo) that AnF Spanish also ship as a
+native app on GitHub Releases like AnF/AnFBooks, not only as the Vercel web
+app. That direction is the human approval for the workflow files below,
+which are otherwise human-only. Private sideload, no stores, no spending,
+ad-free, no on/off switches. The Cloudflare Pages queue (PR #48) is a
+separate, later question and is untouched by this.
+
+- **Shell:** Tauri v2 in `src-tauri/` at the repo root (the Tauri CLI's
+  expected layout; `frontendDist` points at `../app`). Product name
+  "AnF Spanish", identifier `com.alwaysnforever.anfspanish`, version starts
+  at 1.0.0 (the repo had no app version scheme). Icons generated from
+  `app/icons/icon-512.png`. The service worker is not registered in the
+  native shell (guarded in `app/app.js`); progress persists in the
+  webview's per-app localStorage. Ko-fi/GitHub feedback links open in the
+  system browser via the opener plugin, allowlisted to those two hosts.
+- **Decision — bundle everything:** dictionary data and all ~11,400 audio
+  clips (~372 MB) are embedded in each artifact (~350–400 MB downloads,
+  under GitHub's 2 GB asset limit). A fresh download is fully functioning
+  offline immediately, with no content-pack download that can fail.
+  Trade-off: big downloads and a full re-download per update. Future
+  option if size hurts: small shell + versioned content pack downloaded
+  on first run (with resume + checksum) — deferred, not built.
+- **Android:** `src-tauri/gen/android` is generated in CI
+  (`tauri android init --ci`) and patched by `scripts/patch-android.py`
+  (release signing from `keystore.properties`, microphone permission);
+  it is gitignored, not committed, so template updates come free with the
+  CLI. APK is aarch64 only, minSdk 24.
+- **Signing — Kelvin action before the first release (recommended):**
+  create a keystore and add repo secrets `ANDROID_KEYSTORE_BASE64` and
+  `ANDROID_KEYSTORE_PASSWORD` (optional `ANDROID_KEY_ALIAS`, default
+  `anfspanish`; optional `ANDROID_KEY_PASSWORD`). Without them the release
+  still publishes with a debug-signed APK, flagged in the notes — but a
+  later signed release cannot update a debug-signed install in place
+  (uninstall deletes on-device progress), so secrets first is better.
+  No key is ever committed.
+- **CI:** `.github/workflows/native.yml` — Linux build with the full
+  frontend embedded; Windows/Android compile checks on a stub frontend.
+  Existing `ci.yml` checks unchanged.
+- **Release:** `.github/workflows/release.yml`, manual dispatch only
+  (version input, default 1.0.0). Windows NSIS + portable zip, Linux
+  AppImage, Android APK; matrix-check blocks publishing unless all
+  artifacts are present; `SHA256SUMS` included; notes from `CHANGELOG.md`.
+  Releasing is Kelvin's tap: merge, date the CHANGELOG entry, then
+  Actions → Release → Run workflow.
+- **Later phases, not blockers:** local AI (Ollama/Whisper) in the native
+  build; iOS via AltStore sideload (web-first until then); content-pack
+  split if download size hurts.
+- **Status:** implemented on branch `kevo/native-tauri-packaging`, PR open
+  for Kevo's independent review; not merged, no release triggered.
+  UNVERIFIED until CI/release runs: full-frontend embedding time and
+  artifact sizes on Windows/Android, AppImage audio (system GStreamer
+  codecs), Android microphone permission flow, SmartScreen/WebView2 on a
+  real Windows machine.
+
 ## Proposed
 - Usage-doubts lesson: «cerca de», not «cerca a», for something near in place, time or amount, in our own words from FundéuRAE's recommendation of Dec 11 2026, with a short quiz. (Competitor Watch, Dec 11 AM)
 - Usage-doubts lesson: «a bordo» (on board) is written as two words, while «abordo» is a form of abordar; in our own words from FundéuRAE's recommendation of Dec 4 2026, with a short quiz. (Competitor Watch, Dec 11 AM)

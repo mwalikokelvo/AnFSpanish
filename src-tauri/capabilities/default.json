@@ -1,0 +1,16 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Default capability for the main window. The only plugin permission is opening the Ko-fi tip jar and this repo's GitHub feedback pages in the system browser.",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [
+        { "url": "https://ko-fi.com/*" },
+        { "url": "https://github.com/mwalikokelvo/AnFSpanish/*" }
+      ]
+    }
+  ]
+}

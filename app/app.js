@@ -5518,11 +5518,30 @@
      on every load.) Failures stay in the console. */
   function registerServiceWorker() {
     if (!('serviceWorker' in navigator)) return;
+    if (window.__TAURI__) return; // native shell: everything is bundled
     if (location.protocol.indexOf('http') !== 0) return;
     if (!document.querySelector('link[rel="manifest"]')) return;
     if (!document.querySelector('script[src="app.js"]')) return;
     navigator.serviceWorker.register('./sw.js').catch(function (err) {
       console.warn('Service worker registration failed:', err);
+    });
+  }
+
+  /* Native (Tauri) shell: external links (Ko-fi tip jar, GitHub feedback)
+     must open in the system browser, not inside the webview. The opener
+     plugin is allowlisted to those two hosts in
+     src-tauri/capabilities/default.json. On the web this does nothing and
+     target="_blank" behaves as before. */
+  function wireNativeExternalLinks() {
+    var opener = window.__TAURI__ && window.__TAURI__.opener;
+    if (!opener || !opener.openUrl) return;
+    document.addEventListener('click', function (event) {
+      var a = event.target.closest ? event.target.closest('a[target="_blank"]') : null;
+      if (!a || !/^https:\/\//.test(a.href)) return;
+      event.preventDefault();
+      opener.openUrl(a.href).catch(function (err) {
+        console.warn('Could not open external link:', err);
+      });
     });
   }
 
@@ -5550,6 +5569,7 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     registerServiceWorker();
+    wireNativeExternalLinks();
     document.querySelectorAll('.navbtn').forEach(function (b) {
       b.addEventListener('click', function () { showView(b.getAttribute('data-view')); });
     });

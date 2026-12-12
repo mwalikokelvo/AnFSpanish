@@ -1,0 +1,316 @@
+# Builds and publishes an AnF Spanish native release (Windows, Linux, Android).
+#
+# Start it by hand only — Actions tab > Release > Run workflow, or:
+#   gh workflow run release.yml -f version=1.0.0
+# main must already carry that version in src-tauri/tauri.conf.json,
+# src-tauri/Cargo.toml and package.json, with a CHANGELOG.md section
+# (scripts/check-version.py enforces this). Nothing here runs on push or tag.
+#
+# Everything is bundled: the ~372 MB app/ frontend (dictionary data and all
+# audio) is embedded in each artifact, so a fresh install works fully
+# offline. Expect each download to be roughly 350-400 MB, well under
+# GitHub's 2 GB per-asset limit.
+#
+# Android signing: set these repository secrets (Settings > Secrets and
+# variables > Actions) to sign the APK with a real release key:
+#   ANDROID_KEYSTORE_BASE64    base64 of the .jks keystore file
+#   ANDROID_KEYSTORE_PASSWORD  keystore password (also the key password,
+#                              unless ANDROID_KEY_PASSWORD is set)
+#   ANDROID_KEY_ALIAS          optional, defaults to "anfspanish"
+#   ANDROID_KEY_PASSWORD       optional, defaults to the keystore password
+# Without them the release still publishes, with a debug-signed APK that is
+# clearly flagged in the release notes (it installs, but a later signed
+# release cannot update it in place). No key is ever committed to the repo.
+#
+# The release is published only after matrix-check confirms every expected
+# artifact is present; a broken platform build blocks the release instead
+# of shipping silently without it.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to release; main must already carry it (for example 1.0.0)
+        required: true
+        default: '1.0.0'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    env:
+      VERSION: ${{ github.event.inputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the version everywhere and that it is unreleased
+        id: version
+        run: |
+          set -euo pipefail
+          python3 scripts/check-version.py "$VERSION"
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo "::error title=Release check::v$VERSION is already released."
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+  build-windows:
+    needs: prepare
+    runs-on: windows-latest
+    timeout-minutes: 120
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install the pinned Tauri CLI
+        run: npm ci --no-audit --no-fund
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: cargo-windows-${{ hashFiles('src-tauri/Cargo.lock') }}
+      - name: Build the NSIS installer (full frontend embedded)
+        shell: bash
+        run: npx tauri build --bundles nsis
+      - name: Collect installer and portable zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          $setup = Get-ChildItem src-tauri/target/release/bundle/nsis/*.exe |
+            Select-Object -First 1
+          if (-not $setup) { throw 'NSIS installer not found' }
+          Copy-Item $setup.FullName "dist/AnF-Spanish-$env:VERSION-windows-setup.exe"
+          Compress-Archive -Path src-tauri/target/release/anf-spanish.exe `
+            -DestinationPath "dist/AnF-Spanish-$env:VERSION-windows-portable.zip"
+          Get-ChildItem dist | Format-Table Name, Length
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anf-spanish-windows
+          path: dist/*
+          if-no-files-found: error
+
+  build-linux:
+    needs: prepare
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install the pinned Tauri CLI
+        run: npm ci --no-audit --no-fund
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install Tauri Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev \
+            libayatana-appindicator3-dev librsvg2-dev libssl-dev libxdo-dev \
+            file patchelf
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: cargo-linux-${{ hashFiles('src-tauri/Cargo.lock') }}
+      - name: Build the AppImage (full frontend embedded)
+        run: npx tauri build --bundles appimage
+      - name: Collect the AppImage
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          appimage=$(find src-tauri/target/release/bundle/appimage \
+            -name '*.AppImage' | head -n 1)
+          test -n "$appimage"
+          cp "$appimage" "dist/AnF-Spanish-$VERSION-linux-x86_64.AppImage"
+          chmod +x "dist/AnF-Spanish-$VERSION-linux-x86_64.AppImage"
+          ls -lh dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anf-spanish-linux
+          path: dist/*
+          if-no-files-found: error
+
+  build-android:
+    needs: prepare
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    outputs:
+      signed: ${{ steps.signing.outputs.signed }}
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      NDK_VERSION: 27.2.12479018
+      HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEYSTORE_PASSWORD != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install the pinned Tauri CLI
+        run: npm ci --no-audit --no-fund
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK packages and NDK
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" \
+            "ndk;$NDK_VERSION"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: cargo-android-${{ hashFiles('src-tauri/Cargo.lock') }}
+      - name: Generate the Android project and patch it
+        run: |
+          npx tauri android init --ci
+          python3 scripts/patch-android.py
+      - name: Decide signing
+        id: signing
+        run: |
+          echo "signed=$HAS_KEYSTORE" >> "$GITHUB_OUTPUT"
+          if [ "$HAS_KEYSTORE" != 'true' ]; then
+            echo "::warning title=No Android signing key::The ANDROID_KEYSTORE_* secrets are not set; this release will carry a debug-signed APK, flagged in the release notes."
+          fi
+      - name: Write the signing keystore from secrets
+        if: env.HAS_KEYSTORE == 'true'
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          cd src-tauri/gen/android
+          printf '%s' "$KEYSTORE_B64" | base64 -d > keystore.jks
+          {
+            echo "storeFile=$GITHUB_WORKSPACE/src-tauri/gen/android/keystore.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=${KEY_ALIAS:-anfspanish}"
+            echo "keyPassword=${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
+          } > keystore.properties
+      - name: Build the signed APK (full frontend embedded)
+        if: env.HAS_KEYSTORE == 'true'
+        run: npx tauri android build --apk --target aarch64
+      - name: Build a debug-signed APK (no signing secrets set)
+        if: env.HAS_KEYSTORE != 'true'
+        run: npx tauri android build --debug --apk --target aarch64
+      - name: Remove signing material
+        if: always()
+        run: |
+          rm -f src-tauri/gen/android/keystore.jks \
+            src-tauri/gen/android/keystore.properties
+      - name: Collect the APK
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          apk=$(find src-tauri/gen/android/app/build/outputs/apk \
+            -name '*.apk' | head -n 1)
+          test -n "$apk"
+          if [ "$HAS_KEYSTORE" = 'true' ]; then
+            cp "$apk" "dist/AnF-Spanish-$VERSION-android.apk"
+          else
+            cp "$apk" "dist/AnF-Spanish-$VERSION-android-debug-signed.apk"
+          fi
+          ls -lh dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anf-spanish-android
+          path: dist/*
+          if-no-files-found: error
+
+  matrix-check:
+    needs: [prepare, build-windows, build-linux, build-android]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: anf-spanish-*
+          path: dist
+          merge-multiple: true
+      - name: Every expected artifact must be present
+        run: |
+          set -euo pipefail
+          ls -lh dist
+          missing=0
+          for f in \
+            "AnF-Spanish-$VERSION-windows-setup.exe" \
+            "AnF-Spanish-$VERSION-windows-portable.zip" \
+            "AnF-Spanish-$VERSION-linux-x86_64.AppImage"; do
+            if [ ! -s "dist/$f" ]; then
+              echo "::error title=Matrix check::Missing $f"
+              missing=1
+            fi
+          done
+          if [ ! -s "dist/AnF-Spanish-$VERSION-android.apk" ] && \
+             [ ! -s "dist/AnF-Spanish-$VERSION-android-debug-signed.apk" ]; then
+            echo "::error title=Matrix check::Missing the Android APK"
+            missing=1
+          fi
+          if [ "$missing" != '0' ]; then
+            echo "Refusing to publish an incomplete release."
+            exit 1
+          fi
+          (cd dist && sha256sum AnF-Spanish-* > SHA256SUMS)
+          cat dist/SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-files
+          path: dist/*
+          if-no-files-found: error
+
+  publish:
+    needs: [prepare, build-android, matrix-check]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      SIGNED: ${{ needs.build-android.outputs.signed }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-files
+          path: dist
+      - name: Publish the GitHub release
+        run: |
+          set -euo pipefail
+          ls -lh dist
+          if [ "$SIGNED" = 'true' ]; then
+            python3 scripts/release-notes.py "$VERSION" > notes.md
+          else
+            python3 scripts/release-notes.py "$VERSION" \
+              --debug-signed-android > notes.md
+          fi
+          gh release create "v$VERSION" dist/* \
+            --title "AnF Spanish $VERSION" \
+            --notes-file notes.md \
+            --target "$GITHUB_SHA"
