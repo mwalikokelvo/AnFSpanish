@@ -249,10 +249,6 @@ Queued held no content item an agent could take (the rest is human-only or alrea
 
 ## In flight
 
-- Test Writer (Grok, Dec 12 AM), on `integration/grok-kevo`: tests for content round 51 (7bc230f: neighbours street pack,
-  vet-visit dictation, demás/de más lesson) — duplicates across sets and how the pack and usage quizzes show their
-  answers. In flight.
-
 - Content round 35 (Grok, Content bot, staged on `integration/grok-kevo`, Dec 10, 2026): (1) street pack 16
   "At work and the office — Spain, Mexico, Argentina" (10 items + 5-question quiz). (2) Dictation set
   "Buying clothes" (12 sentences, all/es/la tags). (3) Usage-doubts lesson 5, "Porque, por qué, porqué, por que"
@@ -269,6 +265,19 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   on staging as draft PR #36, not merged.
 
 ## Done recently
+- Grok (Test Writer) Dec 12 AM, on `integration/grok-kevo` (1cc4547): tests for content round 51 (7bc230f: neighbours
+  street pack, vet-visit dictation, demás / de más lesson). No queue item taken (Queued has no test work); no other
+  feature landed since the Dec 12 early run (main unchanged; staging added only round 51 and Competitor Watch notes).
+  Round 51 content: no sentence copied from another dictation set or street pack, quiz options distinct, the demás
+  examples all carry the accent. Bug reproduced with a failing test, then fixed: street packs 15–36 and usage lessons
+  5–10 store the right answer first (`a: 0`) and both quizzes showed the options in stored order, so the first button
+  was right in 252 of 360 street questions and 46 of 56 usage questions; options are now shown in random order
+  (`optionOrder` in app.js; scoring still uses the stored index). New `verify-quiz-answer-order.js` (1348 checks; 2
+  failed before): runs every street-pack and usage-lesson quiz through the real renderers in a fake page with a seeded
+  `Math.random`. Suite: `node --check app/app.js` OK; all 49 `verify-*.js` pass (before: 48 of 48);
+  `tools/story-check.js` ALL PASS; the 10 `dict-check-c*.js` 0 missing. Headless Chromium (Playwright): no page
+  errors, the neighbours quiz shows its options shuffled and scores the right one, the demás quiz shows shuffled
+  options. SW cache not bumped (app.js is stale-while-revalidate, 16 verify scripts pin v58).
 - Grok (Test Writer) Dec 12 early, on `integration/grok-kevo` (37a6c2f): tests for the step-by-step conjugations,
   "Your progress" stats and filler cloze drills (6996406, 42a23d1, 2bbf5c0; on main via #36). No queue item taken
   (Queued has no test work). New `verify-steps-stats-cloze.js` (58 checks): the step text is checked against the
@@ -563,6 +572,18 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   on the staging branch (both now v31).
 - Ambiguity: "three repos" is not named in this file or the README. Grok checked
   mwalikokelvo/AnF, AnFBooks and AnFSpanish for duplicates; none has overlapping content.
+
+## Needs attention (Grok Test Writer, Dec 12 AM, 2026)
+
+- Kelvin/Kevo to decide (not changed): grammar-lesson quizzes (`grammar-lessons-*.js`) are not shuffled either and put
+  the right answer second in 943 of 1523 questions (first 254, third 252, fourth 74). The same `optionOrder` could be
+  used in the lesson quiz renderer (it already marks the right button by its text, so it would keep working); left
+  alone to keep this change to the round 51 quizzes.
+- Content bot: new quizzes can keep `a: 0`; the app now shuffles street-pack and usage-lesson options when shown.
+- UNVERIFIED: the shuffled options were checked in headless Chromium only, not in the installed Windows/Linux/Android
+  apps; a phone with the old cached app.js keeps the old order until the next load.
+- Process: the round 51 `insert-round51.py` helper (like those of rounds 45, 47 and 49) is committed at the repo root; it is a one-off
+  generator, not part of the app. Proposed: keep such helpers out of the repo or under `tools/`.
 
 ## Needs attention (Grok Test Writer, Dec 12 early, 2026)
 
