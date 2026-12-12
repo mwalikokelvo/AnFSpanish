@@ -45,7 +45,7 @@ check(l12 && /hecho/.test(l12.body) && /echo/.test(l12.body), 'lesson covers hec
 (l12 ? l12.quiz : []).forEach(q => check(q.options.length === 4 && q.a >= 0 && q.a < 4 && q.why, 'lesson quiz: ' + q.q));
 (l12 ? l12.examples : []).forEach(e => check(!storyText.has(norm(e.es)), 'lesson example not a story sentence: ' + e.es));
 check(/Usage Doubts', lessons: 14/.test(rd('app/app.js')), 'app.js declares 12 lessons');
-check(rd('app/sw.js').includes('anf-spanish-v54'), 'cache v48');
+check(rd('app/sw.js').includes('anf-spanish-v55'), 'cache v48');
 // Added by Test Writer (Dec 11 AM): pin what round 43 teaches, so a later edit cannot swap an answer or reuse a story sentence.
 const key = (want, opts, a) => check(opts[a] === want[1], 'answer text: ' + want[0] + ' => ' + opts[a]);
 const packAnswers = [

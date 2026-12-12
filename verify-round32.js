@@ -50,7 +50,7 @@ check(/Dudas de Uso: Usage Doubts', lessons: 14/.test(app), 'topic registered in
 const C = ANF_V6.STREET.filter(p => p.id === 'colombia')[0];
 check(C && C.items.length === 10 && C.quiz.length === 5, 'colombia pack 10 items + 5 quiz');
 (C ? C.quiz : []).forEach(q => check(q.o.length === 4 && q.a >= 0 && q.a < 4 && q.w, 'colombia quiz ok'));
-check(ANF_V6.STREET.length === 31, '24 street packs');
+check(ANF_V6.STREET.length === 33, '24 street packs');
 check(rd('app/sw.js').includes('data/dictation-sets.js') && rd('app/index.html').includes('dictation-sets.js'), 'dictation data cached and loaded');
 console.log(fail ? fail + ' FAILED of ' + n : 'ALL PASS (' + n + ' checks)');
 process.exit(fail ? 1 : 0);

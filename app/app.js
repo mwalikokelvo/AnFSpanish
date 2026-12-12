@@ -1147,7 +1147,7 @@
       saveBtn.disabled = true;
     });
     box.appendChild(saveBtn);
-    var exs = examplesFor(entry.es);
+    var exs = (entry.user ? entry.examples : []).concat(examplesFor(entry.es));
     if (exs.length) {
       var exBox = el('div', 'examples');
       exBox.appendChild(el('p', 'muted small', 'Examples:'));
@@ -1157,7 +1157,7 @@
         row.appendChild(el('p', 'muted small', ex.en));
         /* Every example carries its source, so a line from our own
            content can never again sit under a Tatoeba credit. */
-        row.appendChild(el('p', 'muted small', ex.src === 'tatoeba' ? 'Tatoeba (CC BY 2.0 FR) — tatoeba.org' : 'Written for this app'));
+        row.appendChild(el('p', 'muted small', ex.src === 'tatoeba' ? 'Tatoeba (CC BY 2.0 FR) — tatoeba.org' : ex.src === 'user' ? 'Your own example' : 'Written for this app'));
         var l2 = el('button', 'btn small', 'Listen');
         l2.type = 'button';
         l2.addEventListener('click', function () { speak(ex.es, 'es-ES'); });
@@ -1166,7 +1166,7 @@
       });
       box.appendChild(exBox);
     }
-    var srcText = { curated: 'Core vocabulary (written for this app)', wiktionary: 'Wiktionary (CC BY-SA 4.0) — wiktionary.org', freedict: 'FreeDict Spanish–English (GPL-2+)' };
+    var srcText = { user: 'Your own word (saved on this device)', curated: 'Core vocabulary (written for this app)', wiktionary: 'Wiktionary (CC BY-SA 4.0) — wiktionary.org', freedict: 'FreeDict Spanish–English (GPL-2+)' };
     box.appendChild(el('p', 'src', srcText[entry.src] || 'Wiktionary (CC BY-SA 4.0)'));
     var rel = relatedWords(entry);
     if (rel.length) {
@@ -5503,6 +5503,7 @@
       list.unshift({ text: text, type: type || "dictation", at: Date.now() });
       if (list.length > 50) list = list.slice(0, 50);
       struggledSet(list);
+      renderStruggled();
     }
   }
   function renderStruggled() {
@@ -5584,7 +5585,7 @@
   var origLookupSpanish = lookupSpanish;
   lookupSpanish = function (q) {
     var user = userDictGet().find(function (w) { return norm(w.es) === norm(q); });
-    if (user) return { es: user.es, en: user.en, examples: user.exEs ? [{es: user.exEs, en: user.exEn}] : [], user: true };
+    if (user) return { es: user.es, en: user.en, examples: user.exEs ? [{es: user.exEs, en: user.exEn, src: 'user'}] : [], user: true, src: 'user' };
     return origLookupSpanish(q);
   };
 

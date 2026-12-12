@@ -547,9 +547,9 @@ var ANF_DICTATION = [
       { r: "all", es: "Tengo alergia a la penicilina.", en: "I am allergic to penicillin." },
       { r: "all", es: "¿Cuántas veces al día lo tomo?", en: "How many times a day do I take it?" },
       { r: "all", es: "El medicamento es para mi hijo.", en: "The medicine is for my son." },
-      { r: "all", es: "¿Tiene algo más barato?", en: "Do you have anything cheaper?" },
-      { r: "all", es: "¿Necesito receta para esto?", en: "Do I need a prescription for this?" },
-      { r: "all", es: "Me duele la garganta desde ayer.", en: "My throat has been sore since yesterday." },
+      { r: "all", es: "¿Hay una versión genérica más económica?", en: "Is there a cheaper generic version?" },
+      { r: "all", es: "¿Hace falta receta para estas pastillas?", en: "Do I need a prescription for these pills?" },
+      { r: "all", es: "Llevo dos días con tos seca.", en: "I have had a dry cough for two days." },
       { r: "all", es: "¿Dónde está el termómetro?", en: "Where is the thermometer?" },
       { r: "all", es: "Gracias, eso es todo.", en: "Thanks, that is all." }
     ]
@@ -626,7 +626,7 @@ var ANF_DICTATION = [
     id: "restaurant-order",
     title: "Ordering at a restaurant",
     sentences: [
-      { r: "all", es: "Una mesa para dos, por favor.", en: "A table for two, please." },
+      { r: "all", es: "¿Tienen mesa para cuatro en la terraza?", en: "Do you have a table for four on the terrace?" },
       { r: "all", es: "¿Me puede traer la carta?", en: "Can you bring me the menu?" },
       { r: "es", es: "De primero, una sopa del día.", en: "For the first course, the soup of the day." },
       { r: "la", es: "De entrada, una sopa del día.", en: "For the starter, the soup of the day." },
@@ -635,8 +635,8 @@ var ANF_DICTATION = [
       { r: "es", es: "De segundo, el pollo asado.", en: "For the main course, the roast chicken." },
       { r: "la", es: "De plato principal, el pollo asado.", en: "For the main dish, the roast chicken." },
       { r: "all", es: "¿Me puede traer más pan?", en: "Can you bring more bread?" },
-      { r: "all", es: "La cuenta, por favor.", en: "The bill, please." },
-      { r: "all", es: "¿Aceptan tarjeta?", en: "Do you take cards?" },
+      { r: "all", es: "¿Me cobra cuando tenga un momento?", en: "Could you take payment when you have a moment?" },
+      { r: "all", es: "¿Puedo pagar con tarjeta aquí en la mesa?", en: "Can I pay by card here at the table?" },
       { r: "all", es: "Estaba muy rico, gracias.", en: "It was very good, thank you." }
     ]
   }
