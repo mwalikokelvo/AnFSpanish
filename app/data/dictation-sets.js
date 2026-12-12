@@ -706,5 +706,71 @@ var ANF_DICTATION = [
         "en": "Thank you very much, I'll be back next month."
       }
     ]
+  },
+  {
+    "id": "home-repairs",
+    "title": "Home repairs: plumber and electrician",
+    "sentences": [
+      {
+        "r": "all",
+        "es": "Buenas tardes, tengo una fuga de agua en el baño.",
+        "en": "Good afternoon, I have a water leak in the bathroom."
+      },
+      {
+        "r": "es",
+        "es": "Necesito un fontanero lo antes posible.",
+        "en": "I need a plumber as soon as possible."
+      },
+      {
+        "r": "la",
+        "es": "Necesito un plomero lo antes posible.",
+        "en": "I need a plumber as soon as possible."
+      },
+      {
+        "r": "all",
+        "es": "¿Puede venir hoy por la tarde?",
+        "en": "Can you come this afternoon?"
+      },
+      {
+        "r": "all",
+        "es": "El grifo gotea desde ayer.",
+        "en": "The tap has been dripping since yesterday."
+      },
+      {
+        "r": "es",
+        "es": "Se ha ido la luz en toda la casa.",
+        "en": "The power has gone out in the whole house."
+      },
+      {
+        "r": "la",
+        "es": "Se fue la luz en toda la casa.",
+        "en": "The power went out in the whole house."
+      },
+      {
+        "r": "all",
+        "es": "Creo que hace falta llamar a un electricista.",
+        "en": "I think we need to call an electrician."
+      },
+      {
+        "r": "all",
+        "es": "¿Cuánto me va a costar la reparación?",
+        "en": "How much is the repair going to cost me?"
+      },
+      {
+        "r": "all",
+        "es": "¿Me puede dar un presupuesto antes de empezar?",
+        "en": "Can you give me a quote before you start?"
+      },
+      {
+        "r": "la",
+        "es": "Si puede venir mañana a primera hora, mejor.",
+        "en": "If you can come tomorrow first thing, even better."
+      },
+      {
+        "r": "all",
+        "es": "Muchas gracias, quedó todo funcionando perfectamente.",
+        "en": "Thank you very much, everything is working perfectly."
+      }
+    ]
   }
 ];

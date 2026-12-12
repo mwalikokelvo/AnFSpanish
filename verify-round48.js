@@ -14,7 +14,7 @@ check(!!P, 'dentist pack exists');
 check(P && P.items.length === 10, 'dentist has 10 items');
 check(P && P.quiz.length === 5, 'dentist has 5 quiz questions');
 if (P) P.quiz.forEach((q, i) => check(q.a >= 0 && q.a < q.o.length, 'dentist quiz ' + i + ' answer in range'));
-check(ANF_V6.STREET.length === 34, '33 street packs total');
+check(ANF_V6.STREET.length >= 34, '33 street packs total');
 
 const D = ANF_DICTATION.filter(s => s.id === 'restaurant')[0];
 check(!!D, 'restaurant-order dictation exists');
@@ -28,7 +28,7 @@ check(/value="restaurant-order"/.test(rd('app/index.html')), 'restaurant-order L
 const U = ANF_USAGE_DOUBTS.filter(d => d.id === 'porque')[0];
 check(!!U, 'porque lesson exists');
 check(U && U.quiz.length === 3 && U.quiz.every(q => q.o.length === 4 && q.a < 4 && q.w), 'porque quiz ok');
-check(rd('app/sw.js').includes('anf-spanish-v56'), 'SW cache bumped to v54');
+check(rd('app/sw.js').includes('anf-spanish-v57'), 'SW cache bumped to v54');
 
 console.log(n + ' checks, ' + fail + ' fail');
 process.exit(fail ? 1 : 0);

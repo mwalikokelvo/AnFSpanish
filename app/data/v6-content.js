@@ -1707,6 +1707,120 @@ var ANF_V6 = {
           "w": "La tintorería is the dry cleaner."
         }
       ]
+    },
+    {
+      "id": "mobile-plan",
+      "title": "Mobile phone and internet — Spain, Mexico, Argentina",
+      "intro": "Sorting out a phone line or home internet uses a small set of fixed phrases. The word for the phone itself differs: «móvil» in Spain, «celular» in Mexico and Argentina.",
+      "items": [
+        {
+          "es": "Quería contratar una tarifa de móvil. / Quiero contratar un plan de celular.",
+          "en": "I'd like to take out a mobile plan.",
+          "note": "Spain: «tarifa» and «móvil». Mexico and Argentina: «plan» and «celular». «Contratar» is the verb for signing up to a service everywhere."
+        },
+        {
+          "es": "¿Cuántos datos incluye? / ¿Cuántos gigas incluye?",
+          "en": "How much data does it include?",
+          "note": "«Datos» is understood in all three countries. «Gigas» is the casual spoken word for gigabytes."
+        },
+        {
+          "es": "¿Hay permanencia? / ¿Tengo que firmar por un año?",
+          "en": "Is there a minimum contract period?",
+          "note": "«Permanencia» is the standard word in Spain for a minimum contract term. In Mexico and Argentina people usually ask directly about a contract («contrato») or a fixed term."
+        },
+        {
+          "es": "Quiero una tarjeta prepago. / Quiero un chip prepagado.",
+          "en": "I want a pay-as-you-go SIM.",
+          "note": "«Prepago» works everywhere. In Mexico «chip» is the everyday word for a SIM card."
+        },
+        {
+          "es": "Quiero recargar saldo. / Quiero cargar crédito.",
+          "en": "I want to top up my credit.",
+          "note": "«Recargar» and «saldo» are used in Spain and Mexico. In Argentina «cargar crédito» is very common."
+        },
+        {
+          "es": "No tengo cobertura aquí. / No tengo señal aquí.",
+          "en": "I have no signal here.",
+          "note": "«Cobertura» is the neutral word. «Señal» is the everyday one, especially in Mexico and Argentina."
+        },
+        {
+          "es": "¿Me puede dar la contraseña del wifi? / ¿Cuál es la clave del wifi?",
+          "en": "Can you give me the wifi password?",
+          "note": "«Contraseña» is understood everywhere. «Clave» is very common in Argentina."
+        },
+        {
+          "es": "Se me ha caído el internet. / Se me cayó el internet.",
+          "en": "My internet has gone down.",
+          "note": "Spain prefers the perfect («se me ha caído») for something that just happened. Mexico and Argentina prefer the simple past («se me cayó»)."
+        },
+        {
+          "es": "Quiero poner fibra en casa. / Quiero instalar internet en casa.",
+          "en": "I want fibre installed at home.",
+          "note": "«Fibra» (fibra óptica) is the usual word in Spain. In Mexico and Argentina people say «instalar internet» and then ask for the speed."
+        },
+        {
+          "es": "¿Me pueden mandar la factura por correo electrónico? / ¿Me pueden mandar la factura por mail?",
+          "en": "Can you send me the bill by email?",
+          "note": "«Correo electrónico» is formal and universal. «Mail» is the spoken word in Argentina and common in Mexico."
+        }
+      ],
+      "quiz": [
+        {
+          "q": "Which word for a mobile phone is the normal one in Spain?",
+          "o": [
+            "móvil",
+            "celular",
+            "chip",
+            "señal"
+          ],
+          "a": 0,
+          "w": "Spain says «móvil»; Mexico and Argentina say «celular»."
+        },
+        {
+          "q": "In Argentina you top up your phone credit with…",
+          "o": [
+            "cargar crédito",
+            "poner fibra",
+            "contratar permanencia",
+            "dar la clave"
+          ],
+          "a": 0,
+          "w": "«Cargar crédito» is the everyday Argentine phrase."
+        },
+        {
+          "q": "A SIM card is often called «un ___» in Mexico.",
+          "o": [
+            "chip",
+            "saldo",
+            "plan",
+            "gigas"
+          ],
+          "a": 0,
+          "w": "«Chip» is the everyday word for a SIM in Mexico."
+        },
+        {
+          "q": "«No tengo ___ aquí» — you cannot make a call. Which fits?",
+          "o": [
+            "señal",
+            "fibra",
+            "factura",
+            "clave"
+          ],
+          "a": 0,
+          "w": "«Señal» (or «cobertura») means signal."
+        },
+        {
+          "q": "«Se me ___ el internet» in Mexico or Argentina, just now:",
+          "o": [
+            "cayó",
+            "ha caído",
+            "caiga",
+            "caería"
+          ],
+          "a": 0,
+          "w": "Mexico and Argentina use the simple past for a recent event."
+        }
+      ]
     }
   ]
 };

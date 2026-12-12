@@ -126,5 +126,21 @@ var ANF_USAGE_DOUBTS = [
       { q: "Quick test: can you swap it for «especialmente»?", o: ["Then write sobre todo", "Then write sobretodo", "Then write sobre-todo", "Then it has no accent"], a: 0, w: "If especialmente fits, it is the two-word phrase." }
     ]
   }
+  ,{
+    id: 'aun-aun',
+    title: "«Aún» or «aun»?",
+    body: "With an accent, «aún» means «todavía» (still, yet): «Aún no ha llegado» is the same as «Todavía no ha llegado». Without an accent, «aun» is a different word: it means «incluso», «hasta» or «siquiera» (even): «Aun así, fuimos». The old rule that «aun» takes a tilde only when it can be swapped for «todavía» still gives you the quick test, and the RAE's current spelling rules (2010) keep this difference. In the phrase «aun cuando» (even though) there is never an accent. If you can say «todavía», write «aún»; if you can say «incluso», write «aun».",
+    examples: [
+      { es: "Aún no he desayunado.", en: "I have not had breakfast yet." },
+      { es: "Aun con lluvia, salimos a pasear.", en: "Even with rain, we went out for a walk." },
+      { es: "Es aún más barato en el mercado.", en: "It is even cheaper at the market." },
+      { es: "Aun cuando llegues tarde, te esperamos.", en: "Even if you arrive late, we will wait for you." }
+    ],
+    quiz: [
+      { q: "Which form means «todavía»?", o: ["aún", "aun", "aun cuando", "aúm"], a: 0, w: "With an accent, aún means still or yet." },
+      { q: "«___ así, fue una buena tarde.» Meaning «even so»:", o: ["Aun", "Aún", "Aún,", "Aúm"], a: 0, w: "Aun without accent means even; aun así is a set phrase." },
+      { q: "«Todavía no» can be replaced with:", o: ["aún no", "aun no", "aun cuando no", "aún cuando"], a: 0, w: "If todavía fits, it is aún with an accent." }
+    ]
+  }
 
 ];

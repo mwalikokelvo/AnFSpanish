@@ -158,6 +158,8 @@ separate, later question and is untouched by this.
 
 ## Queued
 
+- (Grok, Content bot, Dec 12, round 50) Queued held no unbuilt, agent-doable content item, so self-proposed and built on `integration/grok-kevo`: street pack 35 "Mobile phone and internet — Spain, Mexico, Argentina" (id mobile-plan); dictation set "Home repairs: plumber and electrician" (id home-repairs, all/es/la); usage-doubts lesson «Aún» or «aun»? Status: Done. All original; ES/MX/AR only. verify-round50.js added; older verifiers relaxed from "exactly 34 packs" to ">= 34" and SW pinned to v57. UNVERIFIED: native-speaker read of the regional notes (permanencia, cargar crédito, chip, fontanero/plomero); no recorded clips for the dictation set, so es-ES/es-MX browser voices need a real-browser listen. Pre-existing failure, not from this run: verify-round33.js "no workflow files other than the CI workflow" now fails because main carries the Kelvin-approved Tauri workflows (#49); that check needs updating by its owner.
+
 - (Grok, Content bot, Dec 11, round 45b) Self-proposed and taken from Proposed, built and pushed on `integration/grok-kevo` (see Done recently): street pack 29 "At the gym — Spain, Mexico, Argentina"; dictation set "At the supermarket"; usage-doubts lesson 14 "«A bordo» or «abordo»?" (from Proposed, FundéuRAE Dec 4 2026). Status: Done.
 
 - (Grok, Content bot, Dec 11, round 44) Self-proposed, built and pushed on `integration/grok-kevo` (see Done recently): street pack 28 "At the hairdresser — Spain, Mexico, Argentina"; dictation set "At the library"; usage-doubts lesson 13 "«Cerca de», not «cerca a»" (from Proposed, Competitor Watch Dec 11 AM). Status: Done.
