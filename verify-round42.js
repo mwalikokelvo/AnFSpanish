@@ -30,6 +30,6 @@ check(l11 && l11.examples.length >= 4 && l11.quiz.length === 5, 'lesson shape');
 check(l11 && /hay/i.test(l11.body) && /ahí/i.test(l11.body) && /ay/i.test(l11.body), 'lesson covers hay, ahí and ay');
 (l11 ? l11.quiz : []).forEach(q => check(q.options.length === 4 && q.a >= 0 && q.a < 4 && q.why, 'lesson quiz: ' + q.q));
 check(/Usage Doubts', lessons: 14/.test(rd('app/app.js')), 'app.js declares 11 lessons');
-check(rd('app/sw.js').includes('anf-spanish-v52'), 'cache v47');
+check(rd('app/sw.js').includes('anf-spanish-v53'), 'cache v47');
 console.log(n + ' checks, ' + fail + ' fail');
 process.exit(fail ? 1 : 0);

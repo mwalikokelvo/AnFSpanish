@@ -27,5 +27,5 @@ check(l7 && l7.examples.length >= 4 && l7.quiz.length === 5, 'lesson shape');
 check(l7 && /sino que/.test(l7.body) && /si no/i.test(l7.body) && /tampoco/.test(l7.body), 'lesson covers sino que, si no, tampoco');
 (l7 ? l7.quiz : []).forEach(q => check(q.options.length === 4 && q.a >= 0 && q.a < 4 && q.why, 'lesson quiz: ' + q.q));
 check(/Dudas de Uso: Usage Doubts', lessons: 14/.test(rd('app/app.js')), 'app.js declares 8 lessons');
-check(rd('app/sw.js').includes('anf-spanish-v52'), 'cache v44');
+check(rd('app/sw.js').includes('anf-spanish-v53'), 'cache v44');
 console.log(n + ' checks, ' + fail + ' failed'); process.exit(fail ? 1 : 0);

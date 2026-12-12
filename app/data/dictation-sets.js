@@ -621,4 +621,24 @@ var ANF_DICTATION = [
       }
     ]
   }
+
+  ,{
+    id: "restaurant",
+    title: "Ordering at a restaurant",
+    sentences: [
+      { r: "all", es: "Una mesa para dos, por favor.", en: "A table for two, please." },
+      { r: "all", es: "¿Me puede traer la carta?", en: "Can you bring me the menu?" },
+      { r: "es", es: "De primero, una sopa del día.", en: "For the first course, the soup of the day." },
+      { r: "la", es: "De entrada, una sopa del día.", en: "For the starter, the soup of the day." },
+      { r: "all", es: "¿El pescado es fresco?", en: "Is the fish fresh?" },
+      { r: "all", es: "Sin picante, por favor.", en: "Not spicy, please." },
+      { r: "es", es: "De segundo, el pollo asado.", en: "For the main course, the roast chicken." },
+      { r: "la", es: "De plato principal, el pollo asado.", en: "For the main dish, the roast chicken." },
+      { r: "all", es: "¿Me puede traer más pan?", en: "Can you bring more bread?" },
+      { r: "all", es: "La cuenta, por favor.", en: "The bill, please." },
+      { r: "all", es: "¿Aceptan tarjeta?", en: "Do you take cards?" },
+      { r: "all", es: "Estaba muy rico, gracias.", en: "It was very good, thank you." }
+    ]
+  }
+
 ];
