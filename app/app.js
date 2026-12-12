@@ -5507,6 +5507,7 @@
     if (name === 'think') renderThink();
     if (name === 'freq') renderFreq();
     if (name === 'street') renderStreet();
+    if (name === 'more') renderPersonalStats();
   }
 
   /* ---------- init ---------- */

@@ -8,9 +8,9 @@ var ANF_CONJUGATION_STEPS = [
     tense: 'preterite',
     steps: [
       'The present stem is ten-, but the preterite uses a different stem: tuv-.',
-      'Take that stem and add the normal preterite endings for -er/-ir verbs: -e, -iste, -o, -imos, -isteis, -ieron.',
+      'Take that stem and add the strong preterite endings that tener shares with verbs like poner and hacer: -e, -iste, -o, -imos, -isteis, -ieron.',
       'That gives: yo tuve, tú tuviste, él/ella/usted tuvo, nosotros tuvimos, vosotros tuvisteis, ellos tuvieron.',
-      'Note that the third-person plural ends in -ieron, not -ieron with an extra i after a v.'
+      'Compare a regular -er verb: comer gives comí and comió, with a written accent. Tuve and tuvo have no accent; the stress falls on the stem (TU-ve, TU-vo).'
     ],
     example: 'Ayer tuve que salir temprano. (Yesterday I had to leave early.)'
   },
@@ -34,7 +34,7 @@ var ANF_CONJUGATION_STEPS = [
     tense: 'preterite',
     steps: [
       'The stem changes to hic- for most persons, but the third-person singular is hizo (the c becomes z before o).',
-      'Endings are the regular preterite ones except for that spelling change.',
+      'The endings are the same strong ones as for tener: -e, -iste, -o, -imos, -isteis, -ieron, so hice and hizo have no written accent.',
       'Forms: hice, hiciste, hizo, hicimos, hicisteis, hicieron.',
       'Remember the z only in hizo; the others keep c.'
     ],
