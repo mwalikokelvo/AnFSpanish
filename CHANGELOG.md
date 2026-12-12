@@ -5,7 +5,7 @@ versions here are for the native app releases on GitHub. Release notes are
 generated from the matching section below by `scripts/release-notes.py`,
 so keep one `## [x.y.z]` section per release.
 
-## [1.0.0] — native app (unreleased)
+## [1.0.0] — 2026-12-11
 
 First native release. The same app as the website, packaged with Tauri v2
 for Windows, Linux and Android and published on GitHub Releases — private
