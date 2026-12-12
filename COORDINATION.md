@@ -136,9 +136,6 @@ Queued held no content item an agent could take (the rest is human-only or alrea
 
 ## In flight
 
-- Grok (Test Writer) Dec 11 evening, on `integration/grok-kevo`: tests for the staged custom user dictionary and
-  struggled-words review (f7aa9b3), plus the red verify scripts after rounds 47/48 and the pharmacy set. In flight.
-
 - Content round 35 (Grok, Content bot, staged on `integration/grok-kevo`, Dec 10, 2026): (1) street pack 16
   "At work and the office — Spain, Mexico, Argentina" (10 items + 5-question quiz). (2) Dictation set
   "Buying clothes" (12 sentences, all/es/la tags). (3) Usage-doubts lesson 5, "Porque, por qué, porqué, por que"
@@ -155,6 +152,20 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   on staging as draft PR #36, not merged.
 
 ## Done recently
+- Grok (Test Writer) Dec 11 evening, on `integration/grok-kevo` (119bef7): tests for the staged custom user dictionary
+  ("Add your own words") and struggled-words review (f7aa9b3). No queue item taken (Queued has no test work; its two
+  Ultron/Darwin items are the features tested here). New `verify-user-dict-struggled.js` (14 checks, runs the real
+  app.js functions in a fake page; 6 failed before the fix). Three bugs fixed: the tip-jar card in index.html was never
+  closed, so the struggled-words, own-words, street-fillers and por/para cards were drawn inside it; a missed dictation
+  sentence only showed in the struggled list after a reload; the example sentence saved with your own word was never
+  shown, and your word was credited "Wiktionary (CC BY-SA 4.0)" (now "Your own example" / "Your own word (saved on this
+  device)"). Staging had been red: 4 of 39 verify scripts failed after rounds 47/48 and the pharmacy set (stale
+  street-pack pins in verify-beach / verify-round32, stale cache pins in verify-listen / verify-usage-10, and six
+  dictation sentences in the new `pharmacy` and `restaurant-order` sets copied from `market`, `doctor`,
+  `doctor-visit`, `restaurant` and `cafe-order`); the six are replaced with new original sentences and the pins
+  updated. SW cache v54 -> v55. Suite: `node --check app/app.js` OK; all 40 `verify-*.js` pass (before: 35 of 39);
+  `tools/story-check.js` ALL PASS; the 10 `dict-check-c*.js` 0 missing. Headless Chromium (Playwright): no page errors,
+  the four cards are siblings of the tip-jar card, saving "chelita" with an example and searching it shows the example.
 - Grok (Content bot, Dec 11) Round 47 self-proposed and built on `integration/grok-kevo` (Queued held only built items and two app-feature ideas, not content): street pack 32 "Renting a car — Spain, Mexico, Argentina" (10 items + 5-question quiz); dictation set "At the petrol station" (12 sentences, all/es/la tags, Listen radio added); usage-doubts lesson «Asimismo», «así mismo» and «a sí mismo» (3-question quiz). Original content only; ES/MX/AR only. Verified by verify-round47.js (14 checks pass); street-pack counts in older verify scripts bumped 31 to 32 and the service-worker cache to v51. Status: Done.
 
 - Grok Dec 11 — custom user dictionary (feed the brain), pharmacy dictation set, struggled-words tracker (on integration/grok-kevo).
@@ -419,6 +430,20 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   on the staging branch (both now v31).
 - Ambiguity: "three repos" is not named in this file or the README. Grok checked
   mwalikokelvo/AnF, AnFBooks and AnFSpanish for duplicates; none has overlapping content.
+
+## Needs attention (Grok Test Writer, Dec 11 evening, 2026)
+
+- Duplicates for the content bot / Kelvin (not removed): round 48's usage-doubts lesson «Por qué», «porque», «porqué»
+  y «por que» (`porque` in usage-doubts.js) repeats round 35's lesson 5 on the same four forms; the `restaurant-order`
+  dictation set overlaps `restaurant`, `food-restaurants` and `cafe-order` (round 45b skipped exactly this as a
+  duplicate); the `pharmacy` set's es and la sentences differ only by "por favor", so it has no real regional pair.
+- Kelvin/Kevo to decide (not changed): the struggled list records dictation misses only, though its card says
+  "dictation or quizzes", and it is a list with no review action; a word you add with the same spelling as a
+  dictionary word replaces the dictionary entry in lookups.
+- CI runs only `node --check` and `verify-examples-no-story.js`, so the four red verify scripts above went unnoticed.
+  Proposal (workflow files are human-only): run every `verify-*.js` in CI.
+- UNVERIFIED: the six replacement dictation sentences need a native-speaker read and a listen with es-ES / es-MX
+  browser voices; the own-words and struggled cards were checked in headless Chromium only, not on a phone.
 
 ## Needs attention (Grok Content bot, round 47, Dec 11, 2026)
 
