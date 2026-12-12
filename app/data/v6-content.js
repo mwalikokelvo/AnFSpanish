@@ -1935,6 +1935,120 @@ var ANF_V6 = {
           "w": "Madrugar = to get up early."
         }
       ]
+    },
+    {
+      "id": "dentist-visit",
+      "title": "At the dentist — Spain, Mexico, Argentina",
+      "intro": "A dental visit mixes booking, describing pain and following instructions. Most words are shared; what changes is how you book, how you ask about cost and what a filling or a check-up is called.",
+      "items": [
+        {
+          "es": "Quería pedir cita para una revisión. / Quisiera agendar una cita para una revisión.",
+          "en": "I'd like to book an appointment for a check-up.",
+          "note": "«Pedir cita» is the usual phrase in Spain and Argentina («sacar turno» in Argentina). Mexico prefers «agendar una cita» or «hacer una cita»."
+        },
+        {
+          "es": "Me duele una muela desde hace dos días.",
+          "en": "I've had a toothache for two days.",
+          "note": "«Muela» is a molar and is the everyday word for a sore tooth; «diente» is a front tooth. The same in all three countries."
+        },
+        {
+          "es": "Creo que se me ha caído un empaste. / Creo que se me cayó una resina.",
+          "en": "I think a filling has come out.",
+          "note": "Spain: «empaste». Mexico: «resina» or «amalgama»; Argentina: «arreglo» or «empaste»."
+        },
+        {
+          "es": "¿Me va a tener que poner anestesia?",
+          "en": "Will you have to give me an anaesthetic?",
+          "note": "«Anestesia» is the standard word everywhere; «la inyección» is also understood."
+        },
+        {
+          "es": "¿Cuánto me va a costar el tratamiento? / ¿Cuánto sale el tratamiento?",
+          "en": "How much will the treatment cost?",
+          "note": "«Costar» is neutral. «Salir» for price is very common in Argentina and also heard in Spain."
+        },
+        {
+          "es": "¿Trabajan con mi seguro? / ¿Trabajan con mi obra social?",
+          "en": "Do you work with my insurance?",
+          "note": "Argentina: «la obra social» or «la prepaga». Spain: «el seguro» or «la mutua». Mexico: «el seguro»."
+        },
+        {
+          "es": "Abra bien la boca y no cierre hasta que le diga.",
+          "en": "Open wide and don't close until I tell you.",
+          "note": "The dentist uses «usted». «Abrir bien la boca» is a standard instruction in all three countries."
+        },
+        {
+          "es": "Tengo la encía inflamada y me sangra al cepillarme.",
+          "en": "My gum is swollen and bleeds when I brush.",
+          "note": "«Encía» is gum. «Cepillarse los dientes» (all) and «lavarse los dientes» (very common in Mexico and Argentina)."
+        },
+        {
+          "es": "Le recomiendo usar hilo dental todos los días.",
+          "en": "I recommend you use dental floss every day.",
+          "note": "«Hilo dental» is the standard term; «seda dental» is also heard in Mexico."
+        },
+        {
+          "es": "No coma nada durante dos horas, hasta que pase la anestesia.",
+          "en": "Don't eat anything for two hours, until the anaesthetic wears off.",
+          "note": "«Pasar el efecto» or «pasar la anestesia» is the natural way to say it wears off."
+        }
+      ],
+      "quiz": [
+        {
+          "q": "A filling is «un empaste» in…",
+          "o": [
+            "Spain",
+            "Mexico only",
+            "nowhere",
+            "only Peru"
+          ],
+          "a": 0,
+          "w": "Spain: empaste. Mexico often says resina."
+        },
+        {
+          "q": "«Sacar turno» is how you book in…",
+          "o": [
+            "Argentina",
+            "Spain only",
+            "never",
+            "only on the phone"
+          ],
+          "a": 0,
+          "w": "Argentina: sacar turno. Spain: pedir cita."
+        },
+        {
+          "q": "Which word is the gum?",
+          "o": [
+            "la encía",
+            "la muela",
+            "el hilo",
+            "el empaste"
+          ],
+          "a": 0,
+          "w": "Encía = gum."
+        },
+        {
+          "q": "«Hilo dental» is…",
+          "o": [
+            "dental floss",
+            "a toothbrush",
+            "toothpaste",
+            "a filling"
+          ],
+          "a": 0,
+          "w": "Hilo dental = dental floss."
+        },
+        {
+          "q": "In Argentina, health cover through an employer is often…",
+          "o": [
+            "la obra social",
+            "la comunidad",
+            "la expensa",
+            "la bodega"
+          ],
+          "a": 0,
+          "w": "Obra social (or prepaga) is the Argentine term."
+        }
+      ]
     }
   ]
 };

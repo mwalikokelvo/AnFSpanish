@@ -19,6 +19,6 @@ check(/value="home-repairs"/.test(rd('app/index.html')), 'Listen radio present')
 const U = ANF_USAGE_DOUBTS.filter(d => d.id === 'aun-aun')[0];
 check(!!U && U.quiz.length === 3 && U.quiz.every(q => q.o.length === 4 && q.a < 4 && q.w), 'aun lesson quiz ok');
 check(new Set(ANF_USAGE_DOUBTS.map(d => d.id)).size === ANF_USAGE_DOUBTS.length, 'unique usage ids');
-check(rd('app/sw.js').includes('anf-spanish-v58'), 'SW v58');
+check(rd('app/sw.js').includes('anf-spanish-v59'), 'SW v58');
 console.log(n + ' checks, ' + fail + ' fail');
 process.exit(fail ? 1 : 0);

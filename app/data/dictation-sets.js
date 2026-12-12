@@ -838,5 +838,71 @@ var ANF_DICTATION = [
         "en": "Thank you very much, doctor, I'll come back in a week."
       }
     ]
+  },
+  {
+    "id": "bakery",
+    "title": "At the bakery",
+    "sentences": [
+      {
+        "r": "all",
+        "es": "Buenos días, ¿me pone una barra de pan, por favor?",
+        "en": "Good morning, could I have a loaf of bread, please?"
+      },
+      {
+        "r": "es",
+        "es": "¿Tiene pan integral recién hecho?",
+        "en": "Do you have freshly baked wholemeal bread?"
+      },
+      {
+        "r": "la",
+        "es": "¿Tenés pan integral recién horneado?",
+        "en": "Do you have freshly baked wholemeal bread?"
+      },
+      {
+        "r": "all",
+        "es": "Quiero medio kilo de pan y algo dulce para el desayuno.",
+        "en": "I want half a kilo of bread and something sweet for breakfast."
+      },
+      {
+        "r": "es",
+        "es": "Póngame tres napolitanas y un cruasán.",
+        "en": "Give me three chocolate pastries and a croissant."
+      },
+      {
+        "r": "la",
+        "es": "Dame media docena de medialunas, por favor.",
+        "en": "Give me half a dozen croissants, please."
+      },
+      {
+        "r": "all",
+        "es": "¿Queda alguna tarta para ocho personas?",
+        "en": "Is there any cake left for eight people?"
+      },
+      {
+        "r": "la",
+        "es": "Quiero encargar un pastel para el sábado.",
+        "en": "I want to order a cake for Saturday."
+      },
+      {
+        "r": "all",
+        "es": "¿Lleva frutos secos? Mi hija es alérgica.",
+        "en": "Does it contain nuts? My daughter is allergic."
+      },
+      {
+        "r": "all",
+        "es": "¿A qué hora sacan el pan por la tarde?",
+        "en": "What time do you bring out the bread in the afternoon?"
+      },
+      {
+        "r": "la",
+        "es": "¿Me lo puede cortar en rebanadas finas?",
+        "en": "Can you slice it thinly for me?"
+      },
+      {
+        "r": "all",
+        "es": "Me lo llevo todo; ¿puedo pagar con tarjeta?",
+        "en": "I'll take it all; can I pay by card?"
+      }
+    ]
   }
 ];

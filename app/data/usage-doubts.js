@@ -158,5 +158,21 @@ var ANF_USAGE_DOUBTS = [
       { q: "Quick test: can you swap it for «el resto»?", o: ["Then write demás", "Then write de más", "Then write de mas", "Then add an accent to de"], a: 0, w: "If el resto fits, it is the one-word demás." }
     ]
   }
+  ,{
+    id: 'conque',
+    title: "«Conque», «con que» or «con qué»?",
+    body: "Three spellings, three jobs. «Conque» (one word) is a conjunction meaning so, then: «¿Conque te vas ya?» (So you're leaving already?). «Con que» (two words, no accent) joins a condition or a relative: «Basta con que me llames» (it is enough that you call me) or «El bolígrafo con que escribo» (the pen I write with). «Con qué» (two words, accent) is the question or exclamation «with what?»: «¿Con qué lo cortas?», «No sé con qué lo hizo». A quick test: if you can answer or ask «with what?», it carries the accent; if «así que» fits, it is conque. The same holds in Spain, Mexico and Argentina; in speech «conque» is a little formal or literary.",
+    examples: [
+      { es: "¿Con qué ingredientes has hecho esta salsa?", en: "What ingredients did you make this sauce with?" },
+      { es: "Basta con que llegues antes de las nueve.", en: "It is enough that you arrive before nine." },
+      { es: "Conque estabas aquí escondido, ¿eh?", en: "So you were hiding here, were you?" },
+      { es: "Esta es la llave con que abro el garaje.", en: "This is the key I open the garage with." }
+    ],
+    quiz: [
+      { q: "«¿___ lo has pintado?» (with what). Which?", o: ["Con qué", "Con que", "Conque", "Conqué"], a: 0, w: "A question: two words with the accent on qué." },
+      { q: "«Basta ___ me avises.» Which?", o: ["con que", "con qué", "conque", "con ke"], a: 0, w: "Two words, no accent: it is enough that." },
+      { q: "«___ no vienes, ¿eh?» (so you aren't coming). Which?", o: ["Conque", "Con qué", "Con que", "Con quen"], a: 0, w: "One word: conque means so, then." }
+    ]
+  }
 
 ];

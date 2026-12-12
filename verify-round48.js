@@ -28,7 +28,7 @@ check(/value="restaurant-order"/.test(rd('app/index.html')), 'restaurant-order L
 const U = ANF_USAGE_DOUBTS.filter(d => d.id === 'porque')[0];
 check(!!U, 'porque lesson exists');
 check(U && U.quiz.length === 3 && U.quiz.every(q => q.o.length === 4 && q.a < 4 && q.w), 'porque quiz ok');
-check(rd('app/sw.js').includes('anf-spanish-v58'), 'SW cache bumped to v54');
+check(rd('app/sw.js').includes('anf-spanish-v59'), 'SW cache bumped to v54');
 
 console.log(n + ' checks, ' + fail + ' fail');
 process.exit(fail ? 1 : 0);

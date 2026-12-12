@@ -14,6 +14,6 @@ check(l10 && l10.examples.length >= 4 && l10.quiz.length === 5, 'lesson shape');
 check(l10 && /ser/i.test(l10.body) && /estar/i.test(l10.body), 'lesson covers ser and estar');
 (l10 ? l10.quiz : []).forEach(q => check(q.options.length === 4 && q.a >= 0 && q.a < 4 && q.why, 'lesson quiz: ' + q.q));
 check(/Usage Doubts', lessons: 14/.test(rd('app/app.js')), 'app.js declares 10 lessons');
-check(rd('app/sw.js').includes('anf-spanish-v58'), 'cache v46');
+check(rd('app/sw.js').includes('anf-spanish-v59'), 'cache v46');
 console.log(n + ' checks, ' + fail + ' fail');
 process.exit(fail ? 1 : 0);

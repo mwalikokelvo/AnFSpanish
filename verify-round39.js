@@ -27,5 +27,5 @@ check(l8 && l8.examples.length >= 4 && l8.quiz.length === 5, 'lesson shape');
 check(l8 && /leísmo/i.test(l8.body) && /laísmo/i.test(l8.body) && /loísmo/i.test(l8.body), 'lesson covers leísmo, laísmo, loísmo');
 (l8 ? l8.quiz : []).forEach(q => check(q.options.length === 4 && q.a >= 0 && q.a < 4 && q.why, 'lesson quiz: ' + q.q));
 check(/Usage Doubts', lessons: 14/.test(rd('app/app.js')), 'app.js declares 8 lessons');
-check(rd('app/sw.js').includes('anf-spanish-v58'), 'cache v44');
+check(rd('app/sw.js').includes('anf-spanish-v59'), 'cache v44');
 console.log(n + ' checks, ' + fail + ' failed'); process.exit(fail ? 1 : 0);
