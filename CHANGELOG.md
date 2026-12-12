@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Usage-doubt mini-lessons: «Verter», not «vertir»; modus operandi is invariable; «la aguanieve», not «el aguanieve». Original content with quizzes, wired into the usage-doubts list.
+
 All notable changes to AnF Spanish. The web app has no version numbers;
 versions here are for the native app releases on GitHub. Release notes are
 generated from the matching section below by `scripts/release-notes.py`,
