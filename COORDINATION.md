@@ -226,6 +226,18 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   dictionary, lessons and downloads with no "offline mode" toggle — the
   free/local promise made concrete.
 
+
+- Quiz builder from your own Spanish (99-projects list: quiz-app shape,
+  Dec 11, 2026): build a custom quiz/flashcard set from saved words,
+  struggled items and story sentences, mixed question types (meaning,
+  conjugation, listening), export/share as a file. Distinct from the fixed
+  lesson quizzes and the FSRS review queued above — this is user-built sets.
+- Next-lesson recommendation, local (99-projects list:
+  recommendation-system shape, Dec 11, 2026): sequence what to learn next
+  from weak areas and recent mistakes, on-device, reason shown in plain
+  words; no cloud profiling, no streak pressure. Builds on the FSRS and
+  rich-statistics entries above without duplicating them.
+
 ## In flight
 
 - Content round 35 (Grok, Content bot, staged on `integration/grok-kevo`, Dec 10, 2026): (1) street pack 16
