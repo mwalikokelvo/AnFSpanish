@@ -3446,7 +3446,11 @@
     var w = (word || '').trim();
     if (!w) return;
     var key = norm(w);
-    var entry = lookupSpanish(w) || lookupSpanish(key);
+    /* Tap-any-word lookup (Chimahon idea): resolve inflected story words
+       through the same lemmatizer the Explore search uses, so "llegó"
+       finds "llegar" instead of reporting "not in the dictionary". */
+    var found = lookupWithForm(w);
+    var entry = found ? found.entry : null;
     var ann = (story && story.verbs) ? story.verbs[key] : null;
     var body = $('sheet-body');
     body.innerHTML = '';
@@ -3455,15 +3459,30 @@
       body.appendChild(el('p', 'gloss', 'Root: ' + ann.inf + ' · ' + ann.tense + ', ' + ann.person));
       body.appendChild(el('p', null, ann.note));
     } else if (entry) {
+      if (found.formOf) {
+        body.appendChild(el('p', 'muted small', '“' + w + '” is a form of ' + found.formOf + '.'));
+      }
       body.appendChild(el('p', 'gloss', entry.en));
     }
     if (!ann && !entry) {
       body.appendChild(el('p', null, 'Not in the offline dictionary — try the online translation from Explore.'));
     }
-    if (!ann && entry && /^(ar|er|ir)$/.test(norm(entry.es).slice(-2)) && entry.es.length > 2) {
+    if (!ann && entry && !found.formOf && entry.pos && entry.pos.split(', ').indexOf('verb') !== -1 && /^(ar|er|ir)$/.test(norm(entry.es).slice(-2)) && entry.es.length > 2) {
       body.appendChild(el('p', 'muted small', 'This is the dictionary form (infinitive) of the verb.'));
     }
-    var exs = examplesFor(w);
+    if (!ann && found && found.also && found.also.length) {
+      found.also.forEach(function (alt) {
+        var p = el('p', 'muted small', '“' + w + '” is also a form of ');
+        var b = el('button', 'linklike', alt.entry.es);
+        b.type = 'button';
+        b.addEventListener('click', function () { openSheet(alt.entry.es, story); });
+        p.appendChild(b);
+        p.appendChild(document.createTextNode(' — ' + alt.entry.en.split(';')[0]));
+        body.appendChild(p);
+      });
+    }
+    if (ann || entry) recordLookup(ann ? ann.inf : w);
+    var exs = ann ? examplesFor(ann.inf) : (entry ? examplesFor(entry.es) : []);
     if (exs.length) {
       exs.forEach(function (ex) {
         body.appendChild(el('p', null, ex.es));
@@ -3493,11 +3512,21 @@
       saveHook.textContent = 'Hook saved ✓';
     });
     body.appendChild(saveHook);
-    /* save to review */
+    /* save to review — saves the dictionary lemma, not the tapped form,
+       so a conjugated story word reviews as its infinitive. */
+    /* When the story annotation exists it is authoritative (fueron is ser
+       here, even if the lemmatizer would pick ir) — save that infinitive. */
+    var annEntry = ann ? lookupSpanish(ann.inf) : null;
+    var saveLemma = ann ? ann.inf : (entry ? entry.es : w);
+    var saveEn = ann ? (annEntry ? annEntry.en : '') : (entry ? entry.en : '');
     var save = el('button', 'btn primary', 'Save to Review');
     save.type = 'button';
+    if (fsrsGet()[norm(saveLemma)]) {
+      save.textContent = 'Already in Review ✓';
+      save.disabled = true;
+    }
     save.addEventListener('click', function () {
-      fsrsAdd(w, entry ? entry.en : '');
+      fsrsAdd(saveLemma, saveEn);
       save.textContent = 'Saved — it will show up in Review ✓';
       save.disabled = true;
     });
