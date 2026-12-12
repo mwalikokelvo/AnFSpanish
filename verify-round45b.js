@@ -77,6 +77,6 @@ for (const want of lessonAnswers) {
   if (q) key(want, q.options, q.a);
 }
 check(/Usage Doubts', lessons: 14/.test(rd('app/app.js')), 'app.js declares 14 lessons');
-check(rd('app/sw.js').includes('anf-spanish-v57'), 'cache v49');
+check(rd('app/sw.js').includes('anf-spanish-v58'), 'cache v49');
 console.log(n + ' checks, ' + fail + ' fail');
 process.exit(fail ? 1 : 0);

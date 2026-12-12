@@ -772,5 +772,71 @@ var ANF_DICTATION = [
         "en": "Thank you very much, everything is working perfectly."
       }
     ]
+  },
+  {
+    "id": "vet-visit",
+    "title": "At the vet",
+    "sentences": [
+      {
+        "r": "all",
+        "es": "Buenos días, tengo cita para mi perro a las cinco.",
+        "en": "Good morning, I have an appointment for my dog at five."
+      },
+      {
+        "r": "all",
+        "es": "Mi gato no quiere comer desde ayer.",
+        "en": "My cat has not wanted to eat since yesterday."
+      },
+      {
+        "r": "es",
+        "es": "¿Tiene que ponerle alguna vacuna este año?",
+        "en": "Does he need any vaccine this year?"
+      },
+      {
+        "r": "la",
+        "es": "¿Le toca la vacuna contra la rabia este año?",
+        "en": "Is he due for the rabies vaccine this year?"
+      },
+      {
+        "r": "all",
+        "es": "Se ha hecho daño en la pata esta mañana.",
+        "en": "He hurt his paw this morning."
+      },
+      {
+        "r": "es",
+        "es": "¿Le tengo que dar las pastillas con la comida?",
+        "en": "Do I have to give him the tablets with his food?"
+      },
+      {
+        "r": "la",
+        "es": "¿Se las doy con la comida o con el estómago vacío?",
+        "en": "Do I give them to him with food or on an empty stomach?"
+      },
+      {
+        "r": "all",
+        "es": "¿Cuántas veces al día debo darle la medicina?",
+        "en": "How many times a day should I give him the medicine?"
+      },
+      {
+        "r": "all",
+        "es": "Tiene el pelo muy seco y se rasca mucho.",
+        "en": "His coat is very dry and he scratches a lot."
+      },
+      {
+        "r": "la",
+        "es": "Quiero esterilizarla; ¿cuánto sale la operación?",
+        "en": "I want to have her spayed; how much is the operation?"
+      },
+      {
+        "r": "es",
+        "es": "¿Le puede poner el microchip hoy mismo?",
+        "en": "Can you put the microchip in today?"
+      },
+      {
+        "r": "all",
+        "es": "Muchas gracias, doctor, volveré en una semana.",
+        "en": "Thank you very much, doctor, I'll come back in a week."
+      }
+    ]
   }
 ];

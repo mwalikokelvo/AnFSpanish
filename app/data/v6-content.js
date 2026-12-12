@@ -1821,6 +1821,120 @@ var ANF_V6 = {
           "w": "Mexico and Argentina use the simple past for a recent event."
         }
       ]
+    },
+    {
+      "id": "neighbours",
+      "title": "Neighbours and the building — Spain, Mexico, Argentina",
+      "intro": "Living in a block of flats means short, polite exchanges on the stairs and in the lift: greetings, noise, parcels and the shared bills. The words for the residents' meeting and the building fee change from country to country.",
+      "items": [
+        {
+          "es": "Buenas tardes, soy el nuevo vecino del tercero.",
+          "en": "Good afternoon, I'm the new neighbour on the third floor.",
+          "note": "«Vecino» is the neighbour in all three countries. In Spain «del tercero» (third floor up) is very common; in Mexico and Argentina you also hear «del tercer piso»."
+        },
+        {
+          "es": "Perdone, ¿podría bajar un poco la música? Mañana madrugo.",
+          "en": "Excuse me, could you turn the music down a little? I get up early tomorrow.",
+          "note": "A polite request with the conditional «podría». «Madrugar» is to get up early, used everywhere."
+        },
+        {
+          "es": "¿Sabe si hay reunión de vecinos este mes?",
+          "en": "Do you know whether there is a residents' meeting this month?",
+          "note": "Spain: «la junta de vecinos» or «la comunidad». Mexico: «la junta de condóminos» or «de vecinos». Argentina: «la reunión de consorcio»."
+        },
+        {
+          "es": "¿Cuánto es la cuota de la comunidad? / ¿Cuánto son las expensas?",
+          "en": "How much is the building fee?",
+          "note": "Spain: «la comunidad» or «la cuota de comunidad». Mexico: «la cuota de mantenimiento». Argentina: «las expensas» (monthly)."
+        },
+        {
+          "es": "Se ha estropeado el ascensor otra vez.",
+          "en": "The lift has broken down again.",
+          "note": "«El ascensor» is the lift in Spain and Argentina and is understood in Mexico, where «el elevador» is also common."
+        },
+        {
+          "es": "¿Puede abrirme el portal? Se me han olvidado las llaves. / ¿Me abre la puerta? Se me olvidaron las llaves.",
+          "en": "Can you open the street door for me? I've forgotten my keys.",
+          "note": "Spain: «el portal». Mexico: «el portón» or «la entrada». Argentina: «la puerta de calle»; the intercom is «el portero eléctrico»."
+        },
+        {
+          "es": "Le han dejado un paquete a usted en portería.",
+          "en": "A parcel has been left for you at the front desk.",
+          "note": "A concierge desk is «la portería» in Spain and Argentina (where the doorman is «el encargado»); in Mexico «la caseta» or «la recepción»."
+        },
+        {
+          "es": "Se oye mucho ruido del piso de arriba por las noches.",
+          "en": "There is a lot of noise from the flat upstairs at night.",
+          "note": "«El piso» is a flat in Spain; Mexico and Argentina say «el departamento». «De arriba» (upstairs) is the same everywhere."
+        },
+        {
+          "es": "¿Le importa si dejo la bici en el trastero? / ¿Le molesta si dejo la bici en la bodega?",
+          "en": "Do you mind if I leave my bike in the storeroom?",
+          "note": "Spain: «el trastero». Mexico and Argentina: «la bodega» (Argentina also «la baulera»)."
+        },
+        {
+          "es": "Que tengan un buen fin de semana, hasta luego.",
+          "en": "Have a good weekend, see you later.",
+          "note": "A friendly sign-off on the stairs. Everywhere it is common to greet neighbours, even people you do not know well."
+        }
+      ],
+      "quiz": [
+        {
+          "q": "In Argentina, the monthly building fee is usually called…",
+          "o": [
+            "las expensas",
+            "la comunidad",
+            "el portal",
+            "la bodega"
+          ],
+          "a": 0,
+          "w": "Argentina: expensas. Spain: la comunidad. Mexico: cuota de mantenimiento."
+        },
+        {
+          "q": "The street door of a block in Spain is…",
+          "o": [
+            "el portal",
+            "el trastero",
+            "la reunión",
+            "el vecino"
+          ],
+          "a": 0,
+          "w": "In Spain el portal is the building's main entrance."
+        },
+        {
+          "q": "A storeroom for bikes in Mexico is typically…",
+          "o": [
+            "la bodega",
+            "el portal",
+            "la expensa",
+            "el madrugón"
+          ],
+          "a": 0,
+          "w": "Mexico and Argentina: bodega. Spain: trastero."
+        },
+        {
+          "q": "«¿Podría bajar un poco la música?» is…",
+          "o": [
+            "a polite request",
+            "an order",
+            "a thank you",
+            "a greeting"
+          ],
+          "a": 0,
+          "w": "The conditional podría makes it polite."
+        },
+        {
+          "q": "«Madrugar» means…",
+          "o": [
+            "to get up early",
+            "to make noise",
+            "to knock",
+            "to move house"
+          ],
+          "a": 0,
+          "w": "Madrugar = to get up early."
+        }
+      ]
     }
   ]
 };

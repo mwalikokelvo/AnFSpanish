@@ -142,5 +142,21 @@ var ANF_USAGE_DOUBTS = [
       { q: "«Todavía no» can be replaced with:", o: ["aún no", "aun no", "aun cuando no", "aún cuando"], a: 0, w: "If todavía fits, it is aún with an accent." }
     ]
   }
+  ,{
+    id: 'demas',
+    title: "«Demás» or «de más»?",
+    body: "Written as one word, «demás» means the rest, the others: «Los demás llegarán luego», «y demás cosas» and «lo demás». It is almost always found with an article («los demás», «las demás», «lo demás») or in the phrases «por lo demás» (apart from that) and «y demás» (and so on). Written as two words, «de más» means in excess, too much or extra: «Me han cobrado de más», «Hay comida de más», «No he dicho nada de más». A quick test: if you can swap it for «el resto», write demás; if you can swap it for «en exceso» or «de sobra», write de más. The same holds in Spain, Mexico and Argentina.",
+    examples: [
+      { es: "Los demás ya se han ido a casa.", en: "The others have already gone home." },
+      { es: "Por lo demás, el viaje fue muy tranquilo.", en: "Apart from that, the trip was very quiet." },
+      { es: "En la tienda me cobraron cinco euros de más.", en: "At the shop they charged me five euros too much." },
+      { es: "Creo que he comprado pan de más.", en: "I think I have bought too much bread." }
+    ],
+    quiz: [
+      { q: "«Me han cobrado ___» (too much). Which?", o: ["de más", "demás", "de mas", "démas"], a: 0, w: "Two words: de más means in excess." },
+      { q: "«Los ___ ya se han ido» (the others). Which?", o: ["demás", "de más", "de mas", "dé más"], a: 0, w: "One word: los demás means the others." },
+      { q: "Quick test: can you swap it for «el resto»?", o: ["Then write demás", "Then write de más", "Then write de mas", "Then add an accent to de"], a: 0, w: "If el resto fits, it is the one-word demás." }
+    ]
+  }
 
 ];
