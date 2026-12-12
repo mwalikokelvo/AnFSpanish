@@ -209,4 +209,21 @@ var ANF_USAGE_DOUBTS = [
     ]
   }
 
+
+  ,{
+    id: "la-aguanieve",
+    title: "«La aguanieve», not «el aguanieve»",
+    body: "Aguanieve (sleet) is a feminine noun, so it takes the feminine article: la aguanieve. The first a is not stressed, so the special rule that turns la into el before a stressed a (as in el agua) does not apply. Therefore el aguanieve is incorrect. Adjectives and other determiners also stay feminine: mucha aguanieve, esta aguanieve. Prefer the one-word form aguanieve over agua nieve. The same holds in Spain, Mexico and Argentina.",
+    examples: [
+      { es: "Cayó la aguanieve toda la noche.", en: "Sleet fell all night." },
+      { es: "La aguanieve hace las calles resbaladizas.", en: "The sleet makes the streets slippery." },
+      { es: "Había mucha aguanieve en la carretera.", en: "There was a lot of sleet on the road." }
+    ],
+    quiz: [
+      { q: "Which article is correct?", o: ["la aguanieve", "el aguanieve", "los aguanieve", "las aguanieves"], a: 0, w: "Aguanieve is feminine and the first a is unstressed." },
+      { q: "Why not el like el agua?", o: ["the first a is not stressed", "it is masculine", "it is plural", "it is an exception"], a: 0, w: "Only feminine nouns with a stressed initial a take el." },
+      { q: "“A lot of sleet” is…", o: ["mucha aguanieve", "mucho aguanieve", "el mucha aguanieve", "muchos aguanieve"], a: 0, w: "Feminine agreement: mucha." }
+    ]
+  }
+
 ];
