@@ -58,6 +58,7 @@ const state = {
     ser: { es: 'ser', en: 'to be', pos: 'verb', src: 'curated' },
     estar: { es: 'estar', en: 'to be', pos: 'verb', src: 'curated' },
     lucir: { es: 'lucir', en: 'to shine', pos: 'verb', src: 'curated' },
+    tomar: { es: 'tomar', en: 'to take', pos: 'verb', src: 'curated' },
     casa: { es: 'casa', en: 'house', pos: 'noun', src: 'curated' },
     pan: { es: 'pan', en: 'bread', pos: 'noun', src: 'curated' },
     mercado: { es: 'mercado', en: 'market', pos: 'noun', src: 'curated' },
@@ -87,7 +88,12 @@ const tenseCases = [
   ['comida', 'comer', 'participle', null],
   ['vividas', 'vivir', 'participle', null],
   ['hablar', 'hablar', 'infinitive', null],
-  ['hables', 'hablar', 'subjunctive', 'tú']
+  ['hables', 'hablar', 'subjunctive', 'tú'],
+  // Imperative endings list 5 persons (tú/usted/nosotros/vosotros/ustedes),
+  // not the 6 of TENSE_PERSONS — vosotros forms must not report nosotros/as.
+  ['hablad', 'hablar', 'imperative', 'vosotros/as'],
+  ['comed', 'comer', 'imperative', 'vosotros/as'],
+  ['vivid', 'vivir', 'imperative', 'vosotros/as']
 ];
 tenseCases.forEach(function (c) {
   const got = detectTense(c[0], c[1]);
@@ -144,6 +150,17 @@ check(bd4.mainVerb && bd4.mainVerb.w === 'fueron' && bd4.mainVerb.verb.inf === '
   bd4.mainVerb.verb.note === 'Fueron is the preterite of ser (and ir).',
   'main verb should be the annotated fueron — ser, preterite, ellos/ellas — not Lucía → lucir, got ' +
   (bd4.mainVerb ? bd4.mainVerb.w + ' — ' + bd4.mainVerb.verb.inf + ', ' + bd4.mainVerb.verb.tense : 'null'));
+
+// 7. Per-word lines must not mislabel capitalized names as verbs: Lucía is
+// not lucir (imperfect) and Tomás is not tomar (present tú). A capitalized
+// mid-sentence word with no headword entry stays unknown, with no gloss.
+const lucia = bd4.words.filter(function (x) { return x.w === 'Lucía'; })[0];
+check(lucia && lucia.en === '' && lucia.pos === '' && lucia.verb === null,
+  'word line for Lucía must be unknown (no gloss/POS/verb), got ' + JSON.stringify(lucia));
+const bd5 = sentenceBreakdown({ es: 'María y Tomás compran pan.' }, null);
+const tomas = bd5.words.filter(function (x) { return x.w === 'Tomás'; })[0];
+check(tomas && tomas.en === '' && tomas.pos === '' && tomas.verb === null,
+  'word line for Tomás must be unknown (no gloss/POS/verb), got ' + JSON.stringify(tomas));
 
 if (failures) {
   console.error('verify-sentence-breakdown: ' + failures + ' failure(s)');
