@@ -2049,6 +2049,70 @@ var ANF_V6 = {
           "w": "Obra social (or prepaga) is the Argentine term."
         }
       ]
+    },
+    {
+      id: "hardware",
+      title: "At the hardware store — Spain, Mexico, Argentina",
+      intro: "A trip for screws, paint or a tool uses a few fixed words for the shop, the item and the size. The name of the shop and some tools change a little from one country to the next.",
+      items: [
+        {
+          es: "¿Dónde está la ferretería más cercana? / ¿Dónde queda la ferretería?",
+          en: "Where is the nearest hardware store?",
+          note: "«Ferretería» is the usual word in Spain, Mexico and Argentina."
+        },
+        {
+          es: "Necesito un destornillador de estrella. / Necesito un desarmador de cruz.",
+          en: "I need a Phillips screwdriver.",
+          note: "Spain: «destornillador». Mexico and Argentina: «desarmador» is also common."
+        },
+        {
+          es: "¿Tienen tornillos de 4 milímetros? / ¿Tienen tornillos de 4 mm?",
+          en: "Do you have 4-millimetre screws?",
+          note: "The word «tornillo» is the same everywhere. Sizes are usually in millimetres."
+        },
+        {
+          es: "Quiero un kilo de clavos. / Quiero un kilo de puntillas.",
+          en: "I want a kilo of nails.",
+          note: "Spain and Mexico: «clavos». Argentina: «puntillas» or «clavos» both appear."
+        },
+        {
+          es: "¿Me puede cortar este listón a medida? / ¿Me puede cortar esta madera a medida?",
+          en: "Can you cut this strip to size for me?",
+          note: "«A medida» means to measure. «Listón» is a wooden strip in all three countries."
+        },
+        {
+          es: "Necesito pintura blanca mate. / Necesito pintura blanca opaca.",
+          en: "I need matte white paint.",
+          note: "«Mate» for matte paint is understood everywhere. «Opaca» is also used."
+        },
+        {
+          es: "¿Cuánto cuesta el metro de cable? / ¿A cuánto está el metro de cable?",
+          en: "How much is the cable per metre?",
+          note: "Both «cuánto cuesta» and «a cuánto está» work in all three countries."
+        },
+        {
+          es: "¿Tienen cinta aislante? / ¿Tienen cinta aisladora?",
+          en: "Do you have insulating tape?",
+          note: "Spain: «cinta aislante». Mexico and Argentina: «cinta aisladora» or «cinta de aislar»."
+        },
+        {
+          es: "¿Me puede ayudar a cargar esto? / ¿Me echa una mano con esto?",
+          en: "Can you help me carry this?",
+          note: "«Cargar» is clear everywhere. «Echar una mano» is a friendly request in Spain and Argentina."
+        },
+        {
+          es: "Gracias, nos vemos. / Gracias, hasta luego.",
+          en: "Thanks, see you.",
+          note: "Both closings are polite and understood in Spain, Mexico and Argentina."
+        }
+      ],
+      quiz: [
+        { q: "A Phillips screwdriver is called… in Mexico", o: ["un desarmador de cruz", "un destornillador de estrella", "un martillo", "un alicate"], a: 0, w: "Mexico often says desarmador." },
+        { q: "Nails are often called… in Argentina", o: ["puntillas", "tornillos", "clavos only", "listones"], a: 0, w: "Puntillas is common for nails in Argentina." },
+        { q: "Insulating tape is… in Spain", o: ["cinta aislante", "cinta aisladora", "cinta de pintar", "cinta de embalar"], a: 0, w: "Spain uses cinta aislante." },
+        { q: "The usual word for a hardware store is…", o: ["ferretería", "droguería", "papelería", "librería"], a: 0, w: "Ferretería is the hardware store." },
+        { q: "«A medida» means…", o: ["to size / to measure", "on sale", "for free", "in stock"], a: 0, w: "A medida means cut or made to the required size." }
+      ]
     }
   ]
 };
