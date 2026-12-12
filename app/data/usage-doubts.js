@@ -110,5 +110,21 @@ var ANF_USAGE_DOUBTS = [
       { q: "«El ___ de su enojo» meaning the reason for his anger.", o: ["porqué", "por qué", "porque", "por que"], a: 0, w: "Porqué is the noun the reason." }
     ]
   }
+  ,{
+    id: 'sobre-todo',
+    title: "«Sobre todo» or «sobretodo»?",
+    body: "Written as two words, «sobre todo» means above all or especially: «Me gusta el campo, sobre todo en otoño». It is a fixed phrase and it is what you want almost every time. Written as one word, «sobretodo» is a noun for a loose coat worn over other clothes, a sort of overcoat: «Se puso el sobretodo y salió». It is a rare word today, so a one-word «sobretodo» in the sense of especially is a spelling mistake. A quick test: if you can swap it for «especialmente» or «principalmente», write two words; if you mean a coat, one word. The same holds in Spain, Mexico and Argentina. The related «sobre todo, no te olvides» (above all, do not forget) also stays in two words.",
+    examples: [
+      { es: "Me encanta viajar, sobre todo en tren.", en: "I love travelling, especially by train." },
+      { es: "Estudia mucho, sobre todo antes de los exámenes.", en: "She studies a lot, above all before exams." },
+      { es: "Hacía frío y mi abuelo sacó el viejo sobretodo.", en: "It was cold and my grandfather took out his old overcoat." },
+      { es: "Sobre todo, lleguen a tiempo.", en: "Above all, arrive on time." }
+    ],
+    quiz: [
+      { q: "Which spelling means «especially»?", o: ["sobre todo", "sobretodo", "sobre-todo", "sobretodos"], a: 0, w: "Two words: sobre todo means above all or especially." },
+      { q: "«Se puso el ___ porque llovía.» Meaning a coat:", o: ["sobretodo", "sobre todo", "sobre-tó", "sobretodo,"], a: 0, w: "One word, sobretodo, is an overcoat." },
+      { q: "Quick test: can you swap it for «especialmente»?", o: ["Then write sobre todo", "Then write sobretodo", "Then write sobre-todo", "Then it has no accent"], a: 0, w: "If especialmente fits, it is the two-word phrase." }
+    ]
+  }
 
 ];

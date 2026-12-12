@@ -1593,6 +1593,120 @@ var ANF_V6 = {
         { q: "A filling that fell out is…", o: ["el empaste se me cayó", "la muela se me cayó", "la cita se me cayó", "el turno se me cayó"], a: 0, w: "Empaste is a filling." },
         { q: "Root-canal treatment is…", o: ["endodoncia", "limpieza", "revisión", "turno"], a: 0, w: "Endodoncia is a root-canal treatment." }
       ]
+    },
+    {
+      "id": "laundry",
+      "title": "At the laundry and dry cleaner — Spain, Mexico, Argentina",
+      "intro": "Dropping off clothes is a short, polite exchange: what it is, what is wrong with it and when it will be ready. The word for the shop, the washing machine and the zip changes a little from country to country.",
+      "items": [
+        {
+          "es": "Quería dejar esta chaqueta en la tintorería. / Quiero dejar este saco en la tintorería.",
+          "en": "I'd like to leave this jacket at the dry cleaner's.",
+          "note": "«La tintorería» is the dry cleaner in all three countries. For a jacket: «chaqueta» in Spain, «saco» in Mexico, «saco» or «campera» (casual) in Argentina."
+        },
+        {
+          "es": "¿Para cuándo estaría lista?",
+          "en": "When would it be ready?",
+          "note": "Polite and used everywhere. You can also say «¿cuándo puedo pasar a recogerla?»."
+        },
+        {
+          "es": "Tiene una mancha de vino aquí.",
+          "en": "It has a wine stain here.",
+          "note": "Show the stain and say what caused it; the staff will tell you whether it will come out. «Mancha» is the same everywhere."
+        },
+        {
+          "es": "¿Me puede quitar esta mancha o ya no sale?",
+          "en": "Can you get this stain out, or will it not come out?",
+          "note": "«Salir» is the usual verb for a stain coming out. «Quitar una mancha» is understood in all three countries."
+        },
+        {
+          "es": "Solo necesito que me la planchen. / Nada más que me la planchen.",
+          "en": "I only need it ironed.",
+          "note": "Spain: «solo» or «nada más». Mexico: «nada más» is very common. «Planchar» is the same in all three."
+        },
+        {
+          "es": "Se me rompió el cierre. / Se me rompió la cremallera.",
+          "en": "My zip has broken.",
+          "note": "Spain: «la cremallera». Mexico and Argentina: «el cierre» is the everyday word."
+        },
+        {
+          "es": "¿Pueden arreglarme el dobladillo de estos pantalones?",
+          "en": "Can you fix the hem of these trousers?",
+          "note": "«El dobladillo» is the hem. In Spain you can also hear «el bajo»; trousers are «pantalones» everywhere."
+        },
+        {
+          "es": "¿Tienen lavandería de autoservicio por aquí?",
+          "en": "Is there a self-service laundrette round here?",
+          "note": "In all three countries «lavandería» is the laundrette. Asking for «autoservicio» makes clear you want to wash it yourself."
+        },
+        {
+          "es": "¿Cuánto cuesta lavar y secar una carga?",
+          "en": "How much is it to wash and dry one load?",
+          "note": "«Una carga» (a load) is the usual unit in a laundrette. In Argentina «lavarropas» is the washing machine; in Spain and Mexico it is «lavadora»."
+        },
+        {
+          "es": "¿Me da un comprobante? / ¿Me da un ticket?",
+          "en": "Can I have a ticket for it?",
+          "note": "Spain: «un resguardo» or «un tique». Mexico: «un comprobante» or «una nota». Argentina: «un comprobante» or «un ticket»."
+        }
+      ],
+      "quiz": [
+        {
+          "q": "In Mexico and Argentina, the everyday word for a clothes zip is…",
+          "o": [
+            "el cierre",
+            "la mancha",
+            "el dobladillo",
+            "la carga"
+          ],
+          "a": 0,
+          "w": "Spain says cremallera; Mexico and Argentina say cierre."
+        },
+        {
+          "q": "The washing machine in Argentina is usually called…",
+          "o": [
+            "el lavarropas",
+            "la tintorería",
+            "el comprobante",
+            "el bajo"
+          ],
+          "a": 0,
+          "w": "Argentina: lavarropas. Spain and Mexico: lavadora."
+        },
+        {
+          "q": "«¿Para cuándo estaría lista?» asks…",
+          "o": [
+            "when it will be ready",
+            "how much it costs",
+            "what the stain is",
+            "where the zip is"
+          ],
+          "a": 0,
+          "w": "Para cuándo = by when."
+        },
+        {
+          "q": "The hem of trousers is…",
+          "o": [
+            "el dobladillo",
+            "la carga",
+            "el cierre",
+            "la planchada"
+          ],
+          "a": 0,
+          "w": "El dobladillo is the hem."
+        },
+        {
+          "q": "Which shop cleans a suit without washing it at home?",
+          "o": [
+            "la tintorería",
+            "la lavandería de autoservicio",
+            "la panadería",
+            "el lavarropas"
+          ],
+          "a": 0,
+          "w": "La tintorería is the dry cleaner."
+        }
+      ]
     }
   ]
 };

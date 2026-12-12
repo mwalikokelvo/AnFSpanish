@@ -19,7 +19,7 @@ check(P && P.items.length === 10 && P.quiz.length === 5, 'train-station 10 items
 (P ? P.items : []).forEach(i => check(i.es && i.en && i.note, 'item: ' + i.es));
 (P ? P.quiz : []).forEach(q => check(q.o.length === 4 && q.a >= 0 && q.a < 4 && q.w, 'quiz: ' + q.q));
 check(/Spain, Mexico, Argentina/.test(P ? P.title : ''), 'train station pack names the three regions');
-check(ANF_V6.STREET.length === 33 && new Set(ANF_V6.STREET.map(p => p.id)).size === 33, '27 unique street packs');
+check(ANF_V6.STREET.length === 34 && new Set(ANF_V6.STREET.map(p => p.id)).size === 34, '27 unique street packs');
 check(!/Colombia|Chile|Peru|Perú/.test(P ? JSON.stringify(P) : ''), 'train station pack stays within Spain, Mexico, Argentina');
 
 const D = ANF_DICTATION.filter(s => s.id === 'renting-flat')[0];
@@ -45,7 +45,7 @@ check(l12 && /hecho/.test(l12.body) && /echo/.test(l12.body), 'lesson covers hec
 (l12 ? l12.quiz : []).forEach(q => check(q.options.length === 4 && q.a >= 0 && q.a < 4 && q.why, 'lesson quiz: ' + q.q));
 (l12 ? l12.examples : []).forEach(e => check(!storyText.has(norm(e.es)), 'lesson example not a story sentence: ' + e.es));
 check(/Usage Doubts', lessons: 14/.test(rd('app/app.js')), 'app.js declares 12 lessons');
-check(rd('app/sw.js').includes('anf-spanish-v55'), 'cache v48');
+check(rd('app/sw.js').includes('anf-spanish-v56'), 'cache v48');
 // Added by Test Writer (Dec 11 AM): pin what round 43 teaches, so a later edit cannot swap an answer or reuse a story sentence.
 const key = (want, opts, a) => check(opts[a] === want[1], 'answer text: ' + want[0] + ' => ' + opts[a]);
 const packAnswers = [

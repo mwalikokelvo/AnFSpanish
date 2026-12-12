@@ -640,5 +640,71 @@ var ANF_DICTATION = [
       { r: "all", es: "Estaba muy rico, gracias.", en: "It was very good, thank you." }
     ]
   }
-
+,
+  {
+    "id": "hairdresser-visit",
+    "title": "At the hairdresser",
+    "sentences": [
+      {
+        "r": "all",
+        "es": "Buenos días, tengo cita a las diez.",
+        "en": "Good morning, I have an appointment at ten."
+      },
+      {
+        "r": "es",
+        "es": "¿Me puede cortar el flequillo y igualar las puntas?",
+        "en": "Can you cut my fringe and even up the ends?"
+      },
+      {
+        "r": "la",
+        "es": "Quiero un corte, pero sin cortar mucho el largo.",
+        "en": "I want a haircut, but without taking much off the length."
+      },
+      {
+        "r": "la",
+        "es": "¿Me puede emparejar el fleco, por favor?",
+        "en": "Can you trim my fringe evenly, please?"
+      },
+      {
+        "r": "all",
+        "es": "Prefiero que me lo corte con tijera.",
+        "en": "I prefer that you cut it with scissors."
+      },
+      {
+        "r": "es",
+        "es": "¿Me hace un degradado por los lados?",
+        "en": "Can you fade it on the sides?"
+      },
+      {
+        "r": "all",
+        "es": "Me lavo el pelo yo en casa, no hace falta champú.",
+        "en": "I wash my hair at home, so there is no need for shampoo."
+      },
+      {
+        "r": "la",
+        "es": "¿Me hace unos reflejos claros?",
+        "en": "Can you give me some light highlights?"
+      },
+      {
+        "r": "all",
+        "es": "¿Me puede secar el pelo con secador?",
+        "en": "Can you blow-dry my hair?"
+      },
+      {
+        "r": "es",
+        "es": "¿Cuánto cuesta cortar y peinar?",
+        "en": "How much is a cut and blow-dry?"
+      },
+      {
+        "r": "all",
+        "es": "Me gusta mucho cómo ha quedado.",
+        "en": "I really like how it turned out."
+      },
+      {
+        "r": "la",
+        "es": "Muchas gracias, el próximo mes vuelvo.",
+        "en": "Thank you very much, I'll be back next month."
+      }
+    ]
+  }
 ];
