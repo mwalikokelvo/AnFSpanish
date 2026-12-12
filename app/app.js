@@ -1010,10 +1010,10 @@
     if (cls !== 'ar' && cls !== 'er' && cls !== 'ir') return null;
     if (f === inf) return { tense: 'infinitive', person: null };
     var stem = inf.slice(0, -2), E = VERB_ENDINGS[cls];
-    function matchEndings(list, tense) {
+    function matchEndings(list, tense, persons) {
       var hits = [];
       for (var i = 0; i < list.length; i++) {
-        if (f === stem + list[i]) hits.push(TENSE_PERSONS[i]);
+        if (f === stem + list[i]) hits.push((persons || TENSE_PERSONS)[i]);
       }
       if (!hits.length) return null;
       return { tense: tense, person: hits.length === 1 ? hits[0] : null };
@@ -1034,7 +1034,7 @@
     }
     var found = matchEndings(E.present, 'present') || matchEndings(E.preterite, 'preterite') ||
       matchEndings(E.imperfect, 'imperfect') || matchEndings(E.subjunctive, 'subjunctive') ||
-      matchEndings(E.imperative, 'imperative');
+      matchEndings(E.imperative, 'imperative', ['tú', 'usted', 'nosotros/as', 'vosotros/as', 'ustedes']);
     return found;
   }
   function lemmatizeForm(q, force) {
@@ -3525,7 +3525,7 @@
      (authoritative), otherwise from the dictionary + detectTense. Words
      the dictionary does not know are reported with an empty gloss, never
      guessed. Returns { words: [...], mainVerb: wordInfo|null }. */
-  function sentenceWordInfo(w, story) {
+  function sentenceWordInfo(w, story, midSentence) {
     var info = { w: w, en: '', pos: '', verb: null };
     var ann = (story && story.verbs) ? story.verbs[norm(w)] : null;
     if (ann) {
@@ -3535,6 +3535,11 @@
       if (ae) { info.en = ae.en; info.pos = 'verb'; }
       return info;
     }
+    /* A capitalized mid-sentence word with no headword entry is a name
+       (Lucía, Tomás), not a verb form — do not lemmatize it (Lucía is not
+       lucir, Tomás is not tomar). Sentence-initial capitals still resolve,
+       since a verb can start a sentence. */
+    if (midSentence && /^[A-ZÁÉÍÓÚÜÑ]/.test(w) && !lookupSpanish(w)) return info;
     var r = lookupWithForm(w);
     if (!r) return info;
     info.en = r.entry.en || '';
@@ -3550,11 +3555,12 @@
        sentence has one, otherwise the first verb found — a name that only
        looks like a verb (Lucía → lucir) must not beat the story's own
        verb (fueron, annotated). */
-    var words = [], mainVerb = null, noteVerb = null;
+    var words = [], mainVerb = null, noteVerb = null, idx = 0;
     (s.es || '').split(/\s+/).forEach(function (tok) {
       var m = tok.match(/^([^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]*)([A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)([^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]*)$/);
       if (!m) return;
-      var info = sentenceWordInfo(m[2], story);
+      var info = sentenceWordInfo(m[2], story, idx > 0);
+      idx++;
       words.push(info);
       if (info.verb) {
         if (!mainVerb) mainVerb = info;
