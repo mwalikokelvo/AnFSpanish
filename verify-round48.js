@@ -17,13 +17,13 @@ if (P) P.quiz.forEach((q, i) => check(q.a >= 0 && q.a < q.o.length, 'dentist qui
 check(ANF_V6.STREET.length === 33, '33 street packs total');
 
 const D = ANF_DICTATION.filter(s => s.id === 'restaurant')[0];
-check(!!D, 'restaurant dictation exists');
-check(D && D.sentences.length === 12, 'restaurant has 12 sentences');
+check(!!D, 'ordering-food dictation exists');
+check(D && D.sentences.length === 12, 'ordering-food has 12 sentences');
 if (D) {
   const r = new Set(D.sentences.map(s => s.r));
-  check(r.has('all') && r.has('es') && r.has('la'), 'restaurant has all/es/la tags');
+  check(r.has('all') && r.has('es') && r.has('la'), 'ordering-food has all/es/la tags');
 }
-check(/value="restaurant"/.test(rd('app/index.html')), 'restaurant Listen radio present');
+check(/value="ordering-food"/.test(rd('app/index.html')), 'ordering-food Listen radio present');
 
 const U = ANF_USAGE_DOUBTS.filter(d => d.id === 'porque')[0];
 check(!!U, 'porque lesson exists');

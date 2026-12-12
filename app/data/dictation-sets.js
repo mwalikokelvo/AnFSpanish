@@ -623,7 +623,7 @@ var ANF_DICTATION = [
   }
 
   ,{
-    id: "restaurant",
+    id: "ordering-food",
     title: "Ordering at a restaurant",
     sentences: [
       { r: "all", es: "Una mesa para dos, por favor.", en: "A table for two, please." },
