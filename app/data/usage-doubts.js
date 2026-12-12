@@ -226,4 +226,21 @@ var ANF_USAGE_DOUBTS = [
     ]
   }
 
+
+  ,{
+    id: 'mas-mas',
+    title: '«Más» or «mas»?',
+    body: 'Más with an accent is the word for “more” or “plus”: Quiero más café (I want more coffee), Dos más dos son cuatro. Mas without an accent is a formal or literary word that means “but”, almost the same as pero: Intentó entrar, mas la puerta estaba cerrada. In everyday speech almost nobody uses mas for “but”; people say pero. The accent is the only difference in writing, so the accent marks the meaning. If you mean “more”, always write más. If you mean “but” in a formal text, you may write mas, but pero is clearer for most readers.',
+    examples: [
+      { es: 'Quiero más tiempo.', en: 'I want more time.' },
+      { es: 'Es caro, mas vale la pena.', en: 'It is expensive, but it is worth it. (formal)' },
+      { es: 'Es caro, pero vale la pena.', en: 'It is expensive, but it is worth it. (everyday)' }
+    ],
+    quiz: [
+      { q: 'Which means “more”?', o: ['más', 'mas', 'both', 'neither'], a: 0, w: 'Más with the accent means more.' },
+      { q: '«Mas» without an accent can mean…', o: ['but (formal)', 'more', 'less', 'and'], a: 0, w: 'Mas is a formal synonym of pero.' },
+      { q: 'In everyday speech for “but” people usually say…', o: ['pero', 'mas', 'más', 'sino'], a: 0, w: 'Pero is the everyday word for but.' }
+    ]
+  }
+
 ];
