@@ -5527,7 +5527,8 @@
     });
   }
 
-  /* Native (Tauri) shell: external links (Ko-fi tip jar, GitHub feedback)
+  /* Native (Tauri) shell: external links (Ko-fi tip jar, GitHub feedback,
+     dedicated apps email fallback)
      must open in the system browser, not inside the webview. The opener
      plugin is allowlisted to those two hosts in
      src-tauri/capabilities/default.json, so only intercept links the
@@ -5538,6 +5539,7 @@
   function isAllowlistedExternalUrl(href) {
     var url;
     try { url = new URL(href); } catch (err) { return false; }
+    if (url.protocol === 'mailto:') return url.pathname === 'alwaysnforeverapps@gmail.com';
     if (url.protocol !== 'https:') return false;
     if (url.hostname === 'ko-fi.com') return true;
     return url.hostname === 'github.com' &&
@@ -5548,7 +5550,7 @@
     var opener = window.__TAURI__ && window.__TAURI__.opener;
     if (!opener || !opener.openUrl) return;
     document.addEventListener('click', function (event) {
-      var a = event.target.closest ? event.target.closest('a[target="_blank"]') : null;
+      var a = event.target.closest ? event.target.closest('a[target="_blank"], a[href^="mailto:"]') : null;
       if (!a || !isAllowlistedExternalUrl(a.href)) return;
       event.preventDefault();
       opener.openUrl(a.href).catch(function (err) {

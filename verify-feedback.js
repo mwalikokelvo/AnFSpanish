@@ -34,4 +34,11 @@ check(!/premium|unlock|subscribe/i.test(tip), 'no paywall wording in tip jar');
   if (/href="mailto:/.test(a)) return; // mailto hands off to the mail app, no new tab
   check(/target="_blank"/.test(a) && /rel="noopener"/.test(a), 'new tab + noopener: ' + (a.match(/id="([^"]+)"/) || [])[1]);
 });
+// Native shell wiring stays in step: capability + app.js allow exactly this mailto.
+const cap = fs.readFileSync(ROOT + '/src-tauri/capabilities/default.json', 'utf8');
+check(cap.includes('mailto:alwaysnforeverapps@gmail.com*'), 'native capability allows the dedicated mailto');
+const appJs = fs.readFileSync(ROOT + '/app/app.js', 'utf8');
+check(appJs.includes("url.pathname === 'alwaysnforeverapps@gmail.com'"), 'app.js allowlists exactly the dedicated mailto');
+check(appJs.includes('a[href^="mailto:"]'), 'app.js intercepts mailto taps for the opener');
+
 console.log(n + ' checks, ' + fail + ' failed'); process.exit(fail ? 1 : 0);
