@@ -175,4 +175,21 @@ var ANF_USAGE_DOUBTS = [
     ]
   }
 
+
+  ,{
+    id: "verter-not-vertir",
+    title: "«Verter», not «vertir»",
+    body: "The correct verb for pouring or spilling liquids is verter, not vertir. It is irregular and follows the pattern of entender, so the right forms are vertió, vertieron, vertiendo, vertemos, verteremos. Forms like virtió, virtieron or virtiendo belong to a non-standard vertir and are not accepted in careful Spanish. Use it for physical pouring or for figuratively pouring out words or information. The same rule holds in Spain, Mexico and Argentina.",
+    examples: [
+      { es: "El camión vertió aceite en la carretera.", en: "The truck spilled oil on the road." },
+      { es: "Están vertiendo agua sobre el fuego.", en: "They are pouring water on the fire." },
+      { es: "Vertió toda su frustración en la carta.", en: "He poured all his frustration into the letter." }
+    ],
+    quiz: [
+      { q: "Which is the correct past form for “he poured”?", o: ["vertió", "virtió", "vertio", "virtio"], a: 0, w: "Vertió follows the entender pattern." },
+      { q: "“They are pouring” is…", o: ["vertiendo", "virtiendo", "vertendo", "viritendo"], a: 0, w: "Vertiendo is the correct gerund." },
+      { q: "Is “vertir” accepted in careful Spanish?", o: ["no", "yes", "only in Mexico", "only for liquids"], a: 0, w: "Vertir is not considered correct in the cultivated language." }
+    ]
+  }
+
 ];
