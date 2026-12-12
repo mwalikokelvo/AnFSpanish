@@ -988,6 +988,55 @@
     er: { present: ['o', 'es', 'e', 'emos', 'eis', 'en'], preterite: ['i', 'iste', 'io', 'imos', 'isteis', 'ieron'], imperfect: ['ia', 'ias', 'ia', 'iamos', 'iais', 'ian'], subjunctive: ['a', 'as', 'a', 'amos', 'ais', 'an'], imperative: ['e', 'a', 'amos', 'ed', 'an'], gerund: 'iendo', participle: 'ido' },
     ir: { present: ['o', 'es', 'e', 'imos', 'is', 'en'], preterite: ['i', 'iste', 'io', 'imos', 'isteis', 'ieron'], imperfect: ['ia', 'ias', 'ia', 'iamos', 'iais', 'ian'], subjunctive: ['a', 'as', 'a', 'amos', 'ais', 'an'], imperative: ['e', 'a', 'amos', 'id', 'an'], gerund: 'iendo', participle: 'ido' }
   };
+  /* Persons in the order VERB_ENDINGS lists them: yo, tú, él/ella,
+     nosotros/as, vosotros/as, ellos/ellas. */
+  var TENSE_PERSONS = ['yo', 'tú', 'él/ella', 'nosotros/as', 'vosotros/as', 'ellos/ellas'];
+  /* Tense of a conjugated form, given its infinitive — the fallback when a
+     story has no verb note for the word. Returns { tense, person } or null
+     when the form cannot be matched (stem-changing verbs like quiero, or a
+     word that is not a verb at all). Tenses are tried in order present,
+     preterite, imperfect, subjunctive, imperative; the first tense that
+     matches wins. Person is reported only when the ending belongs to
+     exactly one person — hablo is present yo, but hablaba is shared by yo
+     and él/ella, so its person is null, not guessed. Accents are stripped
+     by norm(), so hablo is also genuinely ambiguous (present yo /
+     preterite él/ella for -ar verbs) and present wins as the more common
+     reading in the app's beginner stories; the story verb note is
+     authoritative whenever it exists. */
+  function detectTense(form, infinitive) {
+    var f = norm(form), inf = norm(infinitive || '');
+    if (!f || !inf) return null;
+    var cls = inf.slice(-2);
+    if (cls !== 'ar' && cls !== 'er' && cls !== 'ir') return null;
+    if (f === inf) return { tense: 'infinitive', person: null };
+    var stem = inf.slice(0, -2), E = VERB_ENDINGS[cls];
+    function matchEndings(list, tense, persons) {
+      var hits = [];
+      for (var i = 0; i < list.length; i++) {
+        if (f === stem + list[i]) hits.push((persons || TENSE_PERSONS)[i]);
+      }
+      if (!hits.length) return null;
+      return { tense: tense, person: hits.length === 1 ? hits[0] : null };
+    }
+    if (f === stem + E.gerund) return { tense: 'gerund', person: null };
+    /* Agreement replaces the participle's final vowel: hablado → hablada,
+       hablados, habladas (never "adoa"). Masculine singular is unchanged. */
+    var pstem = E.participle.slice(0, -1);
+    var part = [E.participle, pstem + 'a', pstem + 'os', pstem + 'as'];
+    for (var p = 0; p < part.length; p++) { if (f === stem + part[p]) return { tense: 'participle', person: null }; }
+    /* Future / conditional are built on the full infinitive, not the stem. */
+    if (f.slice(0, inf.length) === inf) {
+      var rest = f.slice(inf.length);
+      var fut = ['e', 'as', 'a', 'emos', 'eis', 'an'];
+      var cond = ['ia', 'ias', 'ia', 'iamos', 'iais', 'ian'];
+      for (var c = 0; c < cond.length; c++) { if (rest === cond[c]) return { tense: 'conditional', person: c === 0 || c === 2 ? null : TENSE_PERSONS[c] }; }
+      for (var u = 0; u < fut.length; u++) { if (rest === fut[u]) return { tense: 'future', person: TENSE_PERSONS[u] }; }
+    }
+    var found = matchEndings(E.present, 'present') || matchEndings(E.preterite, 'preterite') ||
+      matchEndings(E.imperfect, 'imperfect') || matchEndings(E.subjunctive, 'subjunctive') ||
+      matchEndings(E.imperative, 'imperative', ['tú', 'usted', 'nosotros/as', 'vosotros/as', 'ustedes']);
+    return found;
+  }
   function lemmatizeForm(q, force) {
     var nq = norm(q);
     if (!nq) return null;
@@ -1018,8 +1067,10 @@
         }
       });
       if (found) return;
-      // Gerund / participle (incl. feminine/plural participle).
-      [E.gerund, E.participle, E.participle + 'a', E.participle + 'os', E.participle + 'as'].forEach(function (suf) {
+      // Gerund / participle (incl. feminine/plural participle: agreement
+      // replaces the final vowel, hablado → hablada, never "adoa").
+      var pstem = E.participle.slice(0, -1);
+      [E.gerund, E.participle, pstem + 'a', pstem + 'os', pstem + 'as'].forEach(function (suf) {
         if (found) return;
         if (nq.length > suf.length + 1 && nq.slice(-suf.length) === suf) {
           found = tryLemma(nq.slice(0, -suf.length) + t);
@@ -3467,6 +3518,80 @@
     keys.forEach(function (k) { if (learned[k] || fsrs[k]) known++; });
     return keys.length ? Math.round(known / keys.length * 100) : 0;
   }
+  /* Sentence grammar breakdown — the data behind the "Break down" button
+     on a story sentence. Pure data: no DOM. For each word it reports the
+     dictionary gloss and part of speech, and for verbs the infinitive,
+     tense and person — from the story's own verb notes when they exist
+     (authoritative), otherwise from the dictionary + detectTense. Words
+     the dictionary does not know are reported with an empty gloss, never
+     guessed. Returns { words: [...], mainVerb: wordInfo|null }. */
+  function sentenceWordInfo(w, story, midSentence) {
+    var info = { w: w, en: '', pos: '', verb: null };
+    var ann = (story && story.verbs) ? story.verbs[norm(w)] : null;
+    if (ann) {
+      info.verb = { inf: ann.inf, tense: ann.tense, person: ann.person || null, note: ann.note || '' };
+      info.annotated = true;
+      var ae = lookupSpanish(ann.inf);
+      if (ae) { info.en = ae.en; info.pos = 'verb'; }
+      return info;
+    }
+    /* A capitalized mid-sentence word with no headword entry is a name
+       (Lucía, Tomás), not a verb form — do not lemmatize it (Lucía is not
+       lucir, Tomás is not tomar). Sentence-initial capitals still resolve,
+       since a verb can start a sentence. */
+    if (midSentence && /^[A-ZÁÉÍÓÚÜÑ]/.test(w) && !lookupSpanish(w)) return info;
+    var r = lookupWithForm(w);
+    if (!r) return info;
+    info.en = r.entry.en || '';
+    info.pos = r.entry.pos || '';
+    if (r.entry.pos && r.entry.pos.split(', ').indexOf('verb') !== -1) {
+      var t = detectTense(w, r.entry.es);
+      info.verb = { inf: r.entry.es, tense: t ? t.tense : null, person: t ? t.person : null, note: '' };
+    }
+    return info;
+  }
+  function sentenceBreakdown(s, story) {
+    /* The main verb is the first verb from a story verb note when the
+       sentence has one, otherwise the first verb found — a name that only
+       looks like a verb (Lucía → lucir) must not beat the story's own
+       verb (fueron, annotated). */
+    var words = [], mainVerb = null, noteVerb = null, idx = 0;
+    (s.es || '').split(/\s+/).forEach(function (tok) {
+      var m = tok.match(/^([^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]*)([A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)([^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]*)$/);
+      if (!m) return;
+      var info = sentenceWordInfo(m[2], story, idx > 0);
+      idx++;
+      words.push(info);
+      if (info.verb) {
+        if (!mainVerb) mainVerb = info;
+        if (info.annotated && !noteVerb) noteVerb = info;
+      }
+    });
+    return { words: words, mainVerb: noteVerb || mainVerb };
+  }
+  /* Toggle the breakdown panel under one key sentence in the story reader.
+     The panel shows the main verb first (infinitive, tense, person, note),
+     then every word with its gloss and part of speech. */
+  function toggleSentenceBreakdown(wrap, s, story, btn) {
+    var open = wrap.querySelector('.breakdown');
+    if (open) { open.remove(); btn.textContent = 'Break down'; return; }
+    var bd = sentenceBreakdown(s, story);
+    var panel = el('div', 'breakdown');
+    if (bd.mainVerb) {
+      var mv = bd.mainVerb.verb;
+      var line = 'Main verb: ' + bd.mainVerb.w + ' — ' + mv.inf + (mv.tense ? ', ' + mv.tense + ' tense' : '') + (mv.person ? ' (' + mv.person + ')' : '') + '.';
+      panel.appendChild(el('p', 'gloss', line));
+      if (mv.note) panel.appendChild(el('p', 'muted small', mv.note));
+    }
+    bd.words.forEach(function (info) {
+      var text = info.w + ' — ' + (info.en || 'not in the dictionary yet');
+      if (info.pos) text += ' (' + info.pos + ')';
+      if (info.verb && info !== bd.mainVerb) text += ' · verb: ' + info.verb.inf + (info.verb.tense ? ', ' + info.verb.tense : '');
+      panel.appendChild(el('p', 'muted small', text));
+    });
+    wrap.appendChild(panel);
+    btn.textContent = 'Hide breakdown';
+  }
   function renderStories() {
     var wrap = $('story-list');
     wrap.hidden = false;
@@ -3476,7 +3601,7 @@
       var card = el('div', 'card story-card');
       card.appendChild(el('p', 'kicker', st.level + ' · ' + st.place));
       card.appendChild(el('h3', null, st.title));
-      card.appendChild(el('p', 'muted small', st.sentences.length + ' key sentences · tap words to take them apart · ' + storyKnownPct(st) + '% of its words you already know'));
+      card.appendChild(el('p', 'muted small', st.sentences.length + ' key sentences · tap words to take them apart · break down any sentence · ' + storyKnownPct(st) + '% of its words you already know'));
       card.addEventListener('click', function () { openStory(st.id); });
       wrap.appendChild(card);
     });
@@ -3518,6 +3643,7 @@
     var sents = $('story-sentences');
     sents.innerHTML = '';
     st.sentences.forEach(function (s) {
+      var wrap = el('div', 'sentence-block');
       var row = el('div', 'listen-row');
       row.appendChild(el('span', 'w', s.es));
       row.appendChild(el('span', 't', '— ' + s.en));
@@ -3525,7 +3651,12 @@
       lb.type = 'button';
       lb.addEventListener('click', function () { speak(s.es, 'es-ES'); });
       row.appendChild(lb);
-      sents.appendChild(row);
+      var bb = el('button', 'btn small', 'Break down');
+      bb.type = 'button';
+      bb.addEventListener('click', function () { toggleSentenceBreakdown(wrap, s, st, bb); });
+      row.appendChild(bb);
+      wrap.appendChild(row);
+      sents.appendChild(wrap);
     });
     reader.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
