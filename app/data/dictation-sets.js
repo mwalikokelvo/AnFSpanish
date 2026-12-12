@@ -905,4 +905,20 @@ var ANF_DICTATION = [
       }
     ]
   }
+
+  ,{ id: 'cinema', title: 'At the cinema', sentences: [
+    { r: 'all', es: 'Dos entradas para la sesión de las ocho, por favor.', en: 'Two tickets for the eight o’clock showing, please.' },
+    { r: 'es', es: '¿Tienen butacas libres en la fila del medio?', en: 'Do you have free seats in the middle row?' },
+    { r: 'la', es: '¿Tienen asientos libres en la fila del medio?', en: 'Do you have free seats in the middle row?' },
+    { r: 'all', es: '¿Esta película es para todos los públicos?', en: 'Is this film suitable for all ages?' },
+    { r: 'all', es: '¿Me puede dar palomitas grandes y dos refrescos?', en: 'Can you give me large popcorn and two soft drinks?' },
+    { r: 'es', es: '¿Dónde está la sala tres?', en: 'Where is screen three?' },
+    { r: 'la', es: '¿Dónde queda la sala tres?', en: 'Where is screen three?' },
+    { r: 'all', es: 'La película empieza en diez minutos.', en: 'The film starts in ten minutes.' },
+    { r: 'all', es: '¿Puedo cambiar estas entradas por la sesión siguiente?', en: 'Can I change these tickets for the next showing?' },
+    { r: 'es', es: '¿Hay subtítulos en español?', en: 'Are there Spanish subtitles?' },
+    { r: 'la', es: '¿Hay subtítulos en español?', en: 'Are there Spanish subtitles?' },
+    { r: 'all', es: 'Gracias, disfruten la película.', en: 'Thanks, enjoy the film.' }
+  ] }
+
 ];

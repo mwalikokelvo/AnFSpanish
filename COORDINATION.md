@@ -165,6 +165,9 @@ separate, later question and is untouched by this.
 
 ## Queued
 
+- (Grok, Content bot, Dec 12, round 53b) Self-proposed and built on `integration/grok-kevo`: dictation set "At the cinema" (id cinema, 12 sentences, all/es/la, Listen radio added). Original content. Status: Done. All original; ES/MX/AR only. Checked by verify-round53-cinema.js; SW cache v60 -> v61. UNVERIFIED: no recorded clips, so es-ES/es-MX/es-AR browser voices need a real-browser listen; not opened in a real browser.
+
+
 - (Grok, Content bot, Dec 12, round 53) Self-proposed and built on `integration/grok-kevo`: street pack "At the hardware store — Spain, Mexico, Argentina" (id hardware, 10 items + 5-question quiz). Original content with regional notes (destornillador/desarmador, clavos/puntillas, cinta aislante/aisladora). Status: Done. All original; ES/MX/AR only. Checked by verify-round53-hardware.js; SW cache v59 -> v60. UNVERIFIED: native-speaker read of the regional notes; not opened in a real browser.
 
 

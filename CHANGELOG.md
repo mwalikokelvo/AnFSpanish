@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Dictation set: At the cinema (12 sentences, all/es/la tags, Listen radio added). Original content.
 - Street pack: At the hardware store — Spain, Mexico, Argentina (10 items + 5-question quiz). Original content with regional notes.
 
 - Usage-doubt mini-lessons: «Verter», not «vertir»; modus operandi is invariable; «la aguanieve», not «el aguanieve». Original content with quizzes, wired into the usage-doubts list.
