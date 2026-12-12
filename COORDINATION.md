@@ -57,9 +57,11 @@ separate, later question and is untouched by this.
 - **Signing — Kelvin action before the first release (recommended):**
   create a keystore and add repo secrets `ANDROID_KEYSTORE_BASE64` and
   `ANDROID_KEYSTORE_PASSWORD` (optional `ANDROID_KEY_ALIAS`, default
-  `anfspanish`; optional `ANDROID_KEY_PASSWORD`). Without them the release
-  still publishes with a debug-signed APK, flagged in the notes — but a
-  later signed release cannot update a debug-signed install in place
+  `anfspanish`; optional `ANDROID_KEY_PASSWORD`). With neither secret set
+  the release still publishes with a debug-signed APK, flagged in the
+  notes; setting exactly one of the two fails the Android job instead of
+  silently falling back to debug signing. Either way, a later signed
+  release cannot update a debug-signed install in place
   (uninstall deletes on-device progress), so secrets first is better.
   No key is ever committed.
 - **CI:** `.github/workflows/native.yml` — Linux build with the full

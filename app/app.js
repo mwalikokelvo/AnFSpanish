@@ -5530,14 +5530,26 @@
   /* Native (Tauri) shell: external links (Ko-fi tip jar, GitHub feedback)
      must open in the system browser, not inside the webview. The opener
      plugin is allowlisted to those two hosts in
-     src-tauri/capabilities/default.json. On the web this does nothing and
+     src-tauri/capabilities/default.json, so only intercept links the
+     opener can actually open; anything else keeps its default behaviour
+     instead of dead-ending on a rejected openUrl call. Keep this list in
+     step with that capability file. On the web this does nothing and
      target="_blank" behaves as before. */
+  function isAllowlistedExternalUrl(href) {
+    var url;
+    try { url = new URL(href); } catch (err) { return false; }
+    if (url.protocol !== 'https:') return false;
+    if (url.hostname === 'ko-fi.com') return true;
+    return url.hostname === 'github.com' &&
+      (url.pathname === '/mwalikokelvo/AnFSpanish' ||
+       url.pathname.indexOf('/mwalikokelvo/AnFSpanish/') === 0);
+  }
   function wireNativeExternalLinks() {
     var opener = window.__TAURI__ && window.__TAURI__.opener;
     if (!opener || !opener.openUrl) return;
     document.addEventListener('click', function (event) {
       var a = event.target.closest ? event.target.closest('a[target="_blank"]') : null;
-      if (!a || !/^https:\/\//.test(a.href)) return;
+      if (!a || !isAllowlistedExternalUrl(a.href)) return;
       event.preventDefault();
       opener.openUrl(a.href).catch(function (err) {
         console.warn('Could not open external link:', err);
