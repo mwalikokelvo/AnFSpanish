@@ -72,9 +72,16 @@ def patch_gradle() -> None:
         print("build.gradle.kts: signing already patched")
         return
 
-    # 1. Imports at the very top; the properties load after the plugins
-    #    block, just before android { } (Gradle requires plugins first).
-    text = SIGNING_HEADER.lstrip("\n") + "\n" + text
+    # 1. Imports at the very top (only the ones the template does not
+    #    already have — current Tauri templates import Properties, and a
+    #    duplicate import is a Kotlin compile error); the properties load
+    #    after the plugins block, just before android { } (Gradle
+    #    requires plugins first).
+    header = SIGNING_HEADER
+    for imp in ("import java.util.Properties", "import java.io.FileInputStream"):
+        if imp in text:
+            header = header.replace(imp + "\n", "")
+    text = header.lstrip("\n") + "\n" + text
     android = re.search(r"^android\s*\{", text, re.MULTILINE)
     if not android:
         sys.exit("patch-android: no android block in build.gradle.kts")
