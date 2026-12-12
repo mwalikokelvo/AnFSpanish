@@ -554,5 +554,71 @@ var ANF_DICTATION = [
       { r: "all", es: "Gracias, eso es todo.", en: "Thanks, that is all." }
     ]
   }
-
+,
+  {
+    "id": "petrol-station",
+    "title": "At the petrol station",
+    "sentences": [
+      {
+        "r": "all",
+        "es": "Buenas tardes, quisiera llenar el depósito.",
+        "en": "Good afternoon, I would like to fill the tank."
+      },
+      {
+        "r": "es",
+        "es": "¿Me pone treinta euros de gasolina sin plomo?",
+        "en": "Can you put in thirty euros of unleaded petrol?"
+      },
+      {
+        "r": "la",
+        "es": "Cargame quinientos pesos de nafta, por favor.",
+        "en": "Put in five hundred pesos of petrol, please."
+      },
+      {
+        "r": "la",
+        "es": "Lléneme el tanque con magna, por favor.",
+        "en": "Fill the tank with regular, please."
+      },
+      {
+        "r": "all",
+        "es": "¿Puede revisar la presión de las llantas?",
+        "en": "Can you check the tyre pressure?"
+      },
+      {
+        "r": "es",
+        "es": "¿Me mira el aceite y el agua, por favor?",
+        "en": "Can you check the oil and the water, please?"
+      },
+      {
+        "r": "all",
+        "es": "El coche gasta mucho en carretera.",
+        "en": "The car uses a lot of fuel on the motorway."
+      },
+      {
+        "r": "all",
+        "es": "¿Tiene un baño que pueda usar?",
+        "en": "Do you have a toilet I can use?"
+      },
+      {
+        "r": "la",
+        "es": "¿Puedo pagar con tarjeta o solo en efectivo?",
+        "en": "Can I pay by card or only in cash?"
+      },
+      {
+        "r": "es",
+        "es": "¿Dónde está el surtidor de diésel?",
+        "en": "Where is the diesel pump?"
+      },
+      {
+        "r": "all",
+        "es": "Necesito un recibo, por favor.",
+        "en": "I need a receipt, please."
+      },
+      {
+        "r": "all",
+        "es": "Gracias, ya puedo seguir el viaje.",
+        "en": "Thanks, I can carry on with my trip now."
+      }
+    ]
+  }
 ];

@@ -76,5 +76,21 @@ var ANF_USAGE_DOUBTS = [
       { q: "Which is correct for “we are on board”?", o: ["Estamos a bordo", "Estamos abordo", "Estamos a bordo de", "Estamos abordamos"], a: 0, w: "Always a bordo for the place." }
     ]
   }
+  ,{
+    id: 'asimismo',
+    title: "«Asimismo», «así mismo» and «a sí mismo»",
+    body: "Three spellings sound almost the same, but they do different jobs. «Asimismo» in one word is an adverb meaning also or likewise: «Se subió el precio del billete; asimismo, cambiaron los horarios». The Diccionario panhispánico de dudas also accepts «así mismo» in two words with that meaning, although the one-word form is preferred. «Así mismo» in two words can also mean in this very way, with «mismo» stressing «así»: «Hazlo así mismo, como te enseñé». «A sí mismo» (three words) is the reflexive: to oneself, with «a» and «sí» marking the same person as the subject: «Se habla a sí mismo en el coche». A quick test: if you can replace it with «también», write «asimismo»; if you can replace it with «a él mismo» or «a ella misma», write «a sí mismo». The same advice holds in Spain, Mexico and Argentina. This lesson is explained in our own words from the dictionary's guidance.",
+    examples: [
+      { es: "El museo abre los lunes; asimismo, ofrece visitas guiadas.", en: "The museum opens on Mondays; it also offers guided tours." },
+      { es: "Hazlo así mismo, tal como te lo mostré.", en: "Do it just like this, the way I showed you." },
+      { es: "Mi abuela se cuida a sí misma desde hace años.", en: "My grandmother has looked after herself for years." },
+      { es: "Compró pan y asimismo un poco de queso.", en: "He bought bread and also a little cheese." }
+    ],
+    quiz: [
+      { q: "Which word means «also» and is preferred in one word?", o: ["asimismo", "a sí mismo", "así mismo siempre", "a simismo"], a: 0, w: "Asimismo is the preferred one-word adverb for also." },
+      { q: "«Se habla ___ en el espejo.» Which fits?", o: ["a sí mismo", "asimismo", "a simismo", "así mismos"], a: 0, w: "A sí mismo is reflexive: the same person speaks and is spoken to." },
+      { q: "«Hazlo ___ y saldrá bien», meaning in this very way.", o: ["así mismo", "a sí mismo", "asimismos", "a si mismo"], a: 0, w: "Así mismo (two words) can stress «así» in the sense in this very way." }
+    ]
+  }
 
 ];

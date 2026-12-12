@@ -14,7 +14,7 @@ check(P && P.items.length === 10 && P.quiz.length === 5, 'post-office 10 items +
 (P ? P.items : []).forEach(i => check(i.es && i.en && i.note, 'item: ' + i.es));
 (P ? P.quiz : []).forEach(q => check(q.o.length === 4 && q.a >= 0 && q.a < 4 && q.w, 'quiz: ' + q.q));
 check(/Spain, Mexico, Argentina/.test(P ? P.title : ''), 'post office pack names the three regions');
-check(ANF_V6.STREET.length === 31 && new Set(ANF_V6.STREET.map(p => p.id)).size === 31, '26 unique street packs');
+check(ANF_V6.STREET.length === 32 && new Set(ANF_V6.STREET.map(p => p.id)).size === 32, '26 unique street packs');
 const D = ANF_DICTATION.filter(s => s.id === 'airport')[0];
 check(D && D.sentences.length === 12, 'airport has 12 sentences');
 (D ? D.sentences : []).forEach(s => check(/^(all|es|la)$/.test(s.r) && s.es && s.en, 'sentence ok: ' + s.es));
@@ -30,6 +30,6 @@ check(l11 && l11.examples.length >= 4 && l11.quiz.length === 5, 'lesson shape');
 check(l11 && /hay/i.test(l11.body) && /ahí/i.test(l11.body) && /ay/i.test(l11.body), 'lesson covers hay, ahí and ay');
 (l11 ? l11.quiz : []).forEach(q => check(q.options.length === 4 && q.a >= 0 && q.a < 4 && q.why, 'lesson quiz: ' + q.q));
 check(/Usage Doubts', lessons: 14/.test(rd('app/app.js')), 'app.js declares 11 lessons');
-check(rd('app/sw.js').includes('anf-spanish-v50'), 'cache v47');
+check(rd('app/sw.js').includes('anf-spanish-v51'), 'cache v47');
 console.log(n + ' checks, ' + fail + ' fail');
 process.exit(fail ? 1 : 0);

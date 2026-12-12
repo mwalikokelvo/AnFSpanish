@@ -1414,6 +1414,120 @@ var ANF_V6 = {
         { q: "Check-out time is…", o: ["when you must leave", "when you arrive", "breakfast time", "the price"], a: 0, w: "Check-out is the departure time." }
       ]
     }
-
+,
+    {
+      "id": "car-rental",
+      "title": "Renting a car — Spain, Mexico, Argentina",
+      "intro": "Renting a car means a few fixed questions: which car, for how long, with what insurance and with how much fuel. The car itself, the driving licence and the toll booth change name from one country to the next.",
+      "items": [
+        {
+          "es": "Quiero alquilar un coche para tres días. / Quiero rentar un auto para tres días.",
+          "en": "I want to rent a car for three days.",
+          "note": "Spain: «alquilar un coche». Mexico: «rentar» is the everyday verb, and «carro» or «auto» both work. Argentina: «alquilar un auto»."
+        },
+        {
+          "es": "¿Tienen algo automático? / ¿Tienen uno automático?",
+          "en": "Do you have an automatic?",
+          "note": "Manual cars are the norm in Spain and Argentina, so asking for «un automático» matters. In Mexico automatics are easier to find."
+        },
+        {
+          "es": "¿Me pide el carnet de conducir? / ¿Me pide la licencia de manejar?",
+          "en": "Do you need my driving licence?",
+          "note": "Spain: «el carné (carnet) de conducir». Mexico: «la licencia de manejar». Argentina: «el carnet» or «la licencia de conducir»."
+        },
+        {
+          "es": "¿El seguro cubre todo? / ¿Es seguro de cobertura amplia?",
+          "en": "Does the insurance cover everything?",
+          "note": "Spain and Argentina: «seguro a todo riesgo». Mexico: «cobertura amplia» is the phrase you will see on a rental contract."
+        },
+        {
+          "es": "¿El kilometraje es ilimitado?",
+          "en": "Is the mileage unlimited?",
+          "note": "Understood everywhere. Spanish rental offices count in kilómetros, not miles."
+        },
+        {
+          "es": "¿Cuánto es la fianza? / ¿Cuánto es el depósito en garantía?",
+          "en": "How much is the deposit?",
+          "note": "Spain: «la fianza». Mexico: «el depósito en garantía». In Argentina «el depósito» or «la garantía»."
+        },
+        {
+          "es": "¿Tengo que devolverlo con el depósito lleno? / ¿Lo devuelvo con el tanque lleno?",
+          "en": "Do I have to return it with a full tank?",
+          "note": "Spain: «el depósito» of fuel. Mexico and Argentina: «el tanque». A full tank on return is a common rule."
+        },
+        {
+          "es": "¿Hay que pagar peaje en esta autopista? / ¿Hay caseta en esta carretera?",
+          "en": "Is there a toll on this motorway?",
+          "note": "Spain and Argentina: «el peaje». Mexico: «la caseta», and the toll roads are «autopistas de cuota»."
+        },
+        {
+          "es": "El coche ya tiene un golpe en la puerta. / El carro ya tiene un golpe en la puerta.",
+          "en": "The car already has a dent in the door.",
+          "note": "Point out any damage before you leave and ask them to note it down. «Un golpe» or «un rayón» (scratch) are understood in all three countries."
+        },
+        {
+          "es": "¿Dónde tengo que dejar las llaves? / ¿Dónde dejo las llaves?",
+          "en": "Where do I leave the keys?",
+          "note": "Useful for an early return when the office is closed."
+        }
+      ],
+      "quiz": [
+        {
+          "q": "In Mexico, a driving licence is usually called…",
+          "o": [
+            "la licencia de manejar",
+            "la fianza",
+            "el peaje",
+            "el depósito"
+          ],
+          "a": 0,
+          "w": "Spain says carnet de conducir; Mexico says licencia de manejar."
+        },
+        {
+          "q": "The toll booth on a Mexican toll road is called…",
+          "o": [
+            "la caseta",
+            "la taquilla",
+            "el carnet",
+            "el tanque"
+          ],
+          "a": 0,
+          "w": "Mexico: caseta. Spain and Argentina: peaje."
+        },
+        {
+          "q": "In Spain, the deposit you pay when renting a car is often…",
+          "o": [
+            "la fianza",
+            "la caseta",
+            "la licencia",
+            "el golpe"
+          ],
+          "a": 0,
+          "w": "Fianza in Spain; depósito en garantía in Mexico."
+        },
+        {
+          "q": "«¿Lo devuelvo con el tanque lleno?» asks about…",
+          "o": [
+            "returning it with full fuel",
+            "paying a toll",
+            "insurance cover",
+            "the driving licence"
+          ],
+          "a": 0,
+          "w": "El tanque lleno is a full tank."
+        },
+        {
+          "q": "A car with no manual gearbox is…",
+          "o": [
+            "un automático",
+            "un golpe",
+            "una fianza",
+            "un peaje"
+          ],
+          "a": 0,
+          "w": "Un automático is an automatic car."
+        }
+      ]
+    }
   ]
 };

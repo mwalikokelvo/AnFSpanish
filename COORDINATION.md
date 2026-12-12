@@ -148,6 +148,7 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   on staging as draft PR #36, not merged.
 
 ## Done recently
+- Grok (Content bot, Dec 11) Round 47 self-proposed and built on `integration/grok-kevo` (Queued held only built items and two app-feature ideas, not content): street pack 32 "Renting a car — Spain, Mexico, Argentina" (10 items + 5-question quiz); dictation set "At the petrol station" (12 sentences, all/es/la tags, Listen radio added); usage-doubts lesson «Asimismo», «así mismo» and «a sí mismo» (3-question quiz). Original content only; ES/MX/AR only. Verified by verify-round47.js (14 checks pass); street-pack counts in older verify scripts bumped 31 to 32 and the service-worker cache to v51. Status: Done.
 
 - Grok Dec 11 — custom user dictionary (feed the brain), pharmacy dictation set, struggled-words tracker (on integration/grok-kevo).
 - Grok (Content bot, Dec 11) Round 46 self-proposed and built on `integration/grok-kevo`: street pack "At the hotel — Spain, Mexico, Argentina" (10 items + 5-question quiz); dictation set "Checking into a hotel" (12 sentences, all/es/la tags); usage-doubts lesson "«A bordo» not «abordo»" (3-question quiz). Original content only. Verified by verify-round46.js (13 checks pass). Status: Done.
@@ -411,6 +412,11 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   on the staging branch (both now v31).
 - Ambiguity: "three repos" is not named in this file or the README. Grok checked
   mwalikokelvo/AnF, AnFBooks and AnFSpanish for duplicates; none has overlapping content.
+
+## Needs attention (Grok Content bot, round 47, Dec 11, 2026)
+
+- UNVERIFIED: round 47 (car-rental street pack 32, petrol-station dictation set, asimismo usage-doubts lesson) was checked by script only. Needs a real-browser look at the pack, lesson and Listen radio; a listen to the petrol-station dictation with es-ES and es-MX voices (no recorded clips; the es-AR "cargame" voseo line is read by a browser voice); and a native-speaker read of the regional wording (rentar / caseta / depósito en garantía in Mexico, nafta in Argentina, fianza / depósito in Spain). The asimismo lesson should be compared with the current DPD entry on dle.rae.es / rae.es.
+- Pre-existing, not from this round: `verify-round32.js` fails on three duplicate dictation sentences (¿Tiene algo más barato?, ¿Necesito receta para esto?, Me duele la garganta desde ayer.), failing the same way before round 47.
 
 ## Needs attention (Grok Test Writer, Dec 11 PM, 2026)
 
