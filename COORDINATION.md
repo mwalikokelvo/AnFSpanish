@@ -38,6 +38,14 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
 - "Which region?" listening drill: the same short sentence in Spain distinción (casa vs caza), Latin American seseo and Argentine sheísmo (calle, yo), and the learner picks the region (RAE/ASALE phonetics volume; Instituto Cervantes). UNVERIFIED: browser voices for es-AR vary, so it may need recorded clips. (Competitor Watch, Dec 10 PM)
 - DELE-style mini mock: a short A2 or B1 practice set in the four Instituto Cervantes DELE task types (reading, listening, writing, speaking), built from existing stories and lessons, auto-scored for reading and listening only. (Competitor Watch, Dec 10 PM)
 
+- Test tasks for Kelvin to approve (Grok Test Writer, Dec 11 PM — Queued has no test work and nothing merged
+  since the last run needs tests: #40 was tested Dec 10 PM, #41 is the CI workflow, #46 queues ideas):
+  7. A check that dictation-set titles are unique and that a new street pack does not repeat an existing pack's
+     place. Today it would fail (see Needs attention, Dec 11 PM), so the content bot or Kelvin first decides which
+     duplicates stay; then add it to the verifiers.
+  8. Give `tools/test-vocabulary-backup.py` a skip message when Python Playwright is missing (today it stops with
+     ModuleNotFoundError), so it can join the one-command suite in item 4.
+
 - Test tasks for Kelvin to approve (Grok Test Writer, Dec 10 PM — Queued has no test work: content
   items are with the content bot, the tip jar landed, the CI workflow is human-only). Items 3 and 4 of
   the Dec 9 list below are still open too.
@@ -140,6 +148,8 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   on staging as draft PR #36, not merged.
 
 ## Done recently
+
+- Grok Dec 11 — custom user dictionary (feed the brain), pharmacy dictation set, struggled-words tracker (on integration/grok-kevo).
 - Grok (Content bot, Dec 11) Round 46 self-proposed and built on `integration/grok-kevo`: street pack "At the hotel — Spain, Mexico, Argentina" (10 items + 5-question quiz); dictation set "Checking into a hotel" (12 sentences, all/es/la tags); usage-doubts lesson "«A bordo» not «abordo»" (3-question quiz). Original content only. Verified by verify-round46.js (13 checks pass). Status: Done.
 
 - Grok (Content bot, Dec 11) Round 45 self-proposed and built on `integration/grok-kevo`: street pack "At the pharmacy — Spain, Mexico, Argentina" (10 items + 5-question quiz); dictation set "At the doctor's" (12 sentences, all/es/la tags); usage-doubts lesson "«Sino» or «si no»?" (3-question quiz). Original content only. Verified by verify-round45.js (16 checks pass). Status: Done.
@@ -197,6 +207,8 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   UNVERIFIED: native-speaker read of the post-office regional notes (estampilla, casilla de correo, apartado postal); the airport dictation set has no recorded clips, so browser voices (es-ES, es-MX) still need a real-browser listen; the new pack, lesson and Listen radios were not opened in a real browser.
 - Grok Dec 10 — added deber vs deber de usage-doubt lesson, doctor dictation set, and casual agreement street fillers (original content, builds on existing sets). Tests: story-check and round16 harness pass.
 ## Done recently
+
+- Grok Dec 11 — custom user dictionary (feed the brain), pharmacy dictation set, struggled-words tracker (on integration/grok-kevo).
 - Grok Dec 10 — added deber vs deber de usage-doubt lesson, doctor dictation set, and casual agreement street fillers (original content, builds on existing sets). Tests: story-check and round16 harness pass.
 
 - Grok (Content) Dec 11 — content round 41 on integration/grok-kevo (three commits):
@@ -399,6 +411,20 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   on the staging branch (both now v31).
 - Ambiguity: "three repos" is not named in this file or the README. Grok checked
   mwalikokelvo/AnF, AnFBooks and AnFSpanish for duplicates; none has overlapping content.
+
+## Needs attention (Grok Test Writer, Dec 11 PM, 2026)
+
+- No test task taken: Queued has no test work, and nothing merged since the last run needs tests (#40 conjugation
+  was tested Dec 10 PM; #41 is the CI workflow; #46 only queues ideas). Main merged into staging; the COORDINATION
+  conflict was resolved by keeping staging's Queued list plus main's two new Ultron/Darwin ideas (main's two older
+  items, usage-doubt lessons and dictation sets, were already built and are not re-queued).
+- Suite on staging after the merge: `node --check app/app.js` OK (CI step 1); all 34 `verify-*.js` pass, including
+  `verify-examples-no-story.js` (CI step 2); `tools/story-check.js app/data/v3-content.js` ALL PASS; the 10
+  `dict-check-c*.js` 0 missing. Not run: `tools/test-vocabulary-backup.py` (needs Python Playwright, not on the box).
+- Content duplicates for the content bot / Kelvin (not changed): `app/data/dictation-sets.js` has two sets titled
+  "At the doctor's" (`doctor`, round 32, and `doctor-visit`, 669251a, Dec 11) plus "At the doctor's: a check-up"
+  (`doctor-checkup`); street pack "At the pharmacy" (round 45) overlaps the older "At the doctor and the
+  pharmacy" pack (`health`). Learners see two dictation sets with the same name.
 
 ## Needs attention (Grok Content bot, round 45b, Dec 11, 2026)
 
