@@ -60,6 +60,30 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
   without leaving the page. The web build has no local LLM, so this is
   native-build / later.
 
+- AI pronunciation scoring (Orion Store deep dive, Dec 11 — Teuida, Cake,
+  Eggbun Morphe): speak a phrase, get scored and corrected, with first-person
+  conversation scenarios — the language premium is being heard and corrected,
+  not more lessons. Needs the on-device STT pipeline, so native-build / later.
+- Learn Spanish from songs (Orion Store deep dive, Dec 11 — Avocards, Cake
+  Morphe): lyrics with tap-to-define, sing-along, and the song as a lesson —
+  lyrics are the stickiest input there is.
+- Step-by-step explanations (Orion Store deep dive, Dec 11 — Photomath
+  Morphe, shared with AnF): show the working, not just the answer — apply to
+  conjugations and grammar the way Photomath shows each maths step.
+- Rich personal statistics (Orion Store deep dive, Dec 11 — Hevy, Calistree,
+  Strava, Trakt Morphe, shared with all three repos): history graphs and
+  advanced analytics of your own data, built locally.
+- Dictionary depth (Orion Store deep dive, Dec 11 — Webster Morphe):
+  synonyms, antonyms, illustrations and an expanded thesaurus on every entry
+  — depth of the reference is the next step past 101,837 entries.
+- Learn from real video (Orion Store deep dive, Dec 11 — Cake Morphe):
+  expressions from dramas and clips, with speech recognition — the video half
+  of the songs idea, fitting the story audio the app already has.
+- Offline-first everything as the default (Orion Store deep dive, Dec 11 —
+  Avocards, Geocaching, Komoot Morphe, shared with all three repos): offline
+  dictionary, lessons and downloads with no "offline mode" toggle — the
+  free/local promise made concrete.
+
 ## In flight
 
 - Conjugation fix and drill (-uir preterite plus compounds of tener / poner /
