@@ -5858,6 +5858,19 @@
     });
   }
   renderConjugationSteps();
+  /* ---------- Personal statistics ---------- */
+  function renderPersonalStats() {
+    var wrap = $("personal-stats");
+    if (!wrap) return;
+    var fsrs = (typeof fsrsGet === "function") ? fsrsGet() : {};
+    var count = Object.keys(fsrs).length;
+    var points = storeGet('anf-spanish-points', { total: 0 });
+    wrap.innerHTML = "";
+    wrap.appendChild(el("p", null, "Review cards: " + count));
+    wrap.appendChild(el("p", null, "Total points: " + (points.total || 0)));
+    wrap.appendChild(el("p", "muted small", "These numbers come only from what you have done in this app."));
+  }
+  renderPersonalStats();
   /* ---------- Daily high-frequency word ---------- */
   var DAILY = (typeof ANF_DAILY_WORDS !== "undefined") ? ANF_DAILY_WORDS : [];
   function renderDailyWord() {
