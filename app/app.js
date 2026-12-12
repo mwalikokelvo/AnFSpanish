@@ -5311,6 +5311,14 @@
   }
 
   /* ----- v6.8: street-Spanish packs ----- */
+  /* Option indexes in random order: the pack and usage quizzes store the
+     right answer first, so they must not be shown in stored order. */
+  function optionOrder(n) {
+    var idx = [], i, j, t;
+    for (i = 0; i < n; i++) idx.push(i);
+    for (i = n - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); t = idx[i]; idx[i] = idx[j]; idx[j] = t; }
+    return idx;
+  }
   var streetPack = null;
   var streetQuiz = null;
   function renderStreet() {
@@ -5375,7 +5383,8 @@
         var fb = el('p', null, '');
         qbox.appendChild(fb);
         var grid = el('div', 'quiz-opts');
-        item.o.forEach(function (opt, idx) {
+        optionOrder(item.o.length).forEach(function (idx) {
+          var opt = item.o[idx];
           var b = el('button', 'btn', opt);
           b.type = 'button';
           b.addEventListener('click', function () {
@@ -5820,7 +5829,8 @@
     d.quiz.forEach(function (q, i) {
       var qEl = el("div", "quiz-q");
       qEl.appendChild(el("p", null, (i + 1) + ". " + q.q));
-      q.o.forEach(function (opt, j) {
+      optionOrder(q.o.length).forEach(function (j) {
+        var opt = q.o[j];
         var b = el("button", "btn small", opt);
         b.type = "button";
         b.addEventListener("click", function () {
