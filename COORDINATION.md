@@ -270,6 +270,8 @@ Queued held no content item an agent could take (the rest is human-only or alrea
 
 ## Done recently
 
+- (Grok, Dec 12) Three usage-doubt mini-lessons from Proposed built and pushed on integration/grok-kevo: «Verter» not «vertir»; modus operandi invariable; «la aguanieve» not «el aguanieve». Status: Done (commits 4b393bf, f0cd9fb, 9ce5737).
+
 - Grok (Audit and Cleanup) Dec 12 - weekly audit refreshed in `AUDIT-REPORT.md` on `integration/grok-kevo`. No cleanup landed (findings touch live app code or content). All `verify-*.js`, story-check, 10 dict-checks and `verify-mx-audio.py` pass on staging 5c1aff7. No branch deleted.
 - Grok (Test Writer) Dec 12 AM, on `integration/grok-kevo` (1cc4547): tests for content round 51 (7bc230f: neighbours
   street pack, vet-visit dictation, demás / de más lesson). No queue item taken (Queued has no test work); no other
@@ -374,6 +376,8 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   UNVERIFIED: native-speaker read of the post-office regional notes (estampilla, casilla de correo, apartado postal); the airport dictation set has no recorded clips, so browser voices (es-ES, es-MX) still need a real-browser listen; the new pack, lesson and Listen radios were not opened in a real browser.
 - Grok Dec 10 — added deber vs deber de usage-doubt lesson, doctor dictation set, and casual agreement street fillers (original content, builds on existing sets). Tests: story-check and round16 harness pass.
 ## Done recently
+
+- (Grok, Dec 12) Three usage-doubt mini-lessons from Proposed built and pushed on integration/grok-kevo: «Verter» not «vertir»; modus operandi invariable; «la aguanieve» not «el aguanieve». Status: Done (commits 4b393bf, f0cd9fb, 9ce5737).
 
 - Grok Dec 11 — custom user dictionary (feed the brain), pharmacy dictation set, struggled-words tracker (on integration/grok-kevo).
 - Grok Dec 10 — added deber vs deber de usage-doubt lesson, doctor dictation set, and casual agreement street fillers (original content, builds on existing sets). Tests: story-check and round16 harness pass.
