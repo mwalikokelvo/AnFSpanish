@@ -22,7 +22,7 @@ check(P && P.items.length === 10 && P.quiz.length === 5, 'hairdresser 10 items +
 (P ? P.items : []).forEach(i => check(i.es && i.en && i.note, 'item: ' + i.es));
 (P ? P.quiz : []).forEach(q => check(q.o.length === 4 && q.a >= 0 && q.a < 4 && q.w, 'quiz: ' + q.q));
 check(/Spain, Mexico, Argentina/.test(P ? P.title : ''), 'hairdresser pack names the three regions');
-check(ANF_V6.STREET.length === 32 && new Set(ANF_V6.STREET.map(p => p.id)).size === 32, '28 unique street packs');
+check(ANF_V6.STREET.length === 33 && new Set(ANF_V6.STREET.map(p => p.id)).size === 33, '33 unique street packs');
 check(!/Colombia|Chile|Peru|Perú|chasquilla|cerquillo/.test(P ? JSON.stringify(P) : ''), 'hairdresser pack stays within Spain, Mexico, Argentina');
 (P ? P.items : []).forEach(i => i.es.split(' / ').forEach(part => check(!containsStory(part), 'pack item not a story sentence: ' + part)));
 const packAnswers = [
@@ -77,6 +77,6 @@ for (const want of lessonAnswers) {
   if (q) key(want, q.options, q.a);
 }
 check(/Usage Doubts', lessons: 14/.test(rd('app/app.js')), 'app.js declares 13 lessons');
-check(rd('app/sw.js').includes('anf-spanish-v51'), 'cache v49');
+check(rd('app/sw.js').includes('anf-spanish-v52'), 'cache v49');
 console.log(n + ' checks, ' + fail + ' fail');
 process.exit(fail ? 1 : 0);

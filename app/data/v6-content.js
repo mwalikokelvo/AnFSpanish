@@ -1529,5 +1529,70 @@ var ANF_V6 = {
         }
       ]
     }
+
+    ,{
+      id: "dentist",
+      title: "At the dentist — Spain, Mexico, Argentina",
+      intro: "A dental visit uses a few fixed words for the chair, the cleaning and the filling. The word for the dentist and for the appointment change a little from one country to the next.",
+      items: [
+        {
+          es: "Quiero una cita con el dentista. / Quiero un turno con el dentista.",
+          en: "I want an appointment with the dentist.",
+          note: "Spain and Mexico: «una cita». Argentina: «un turno» is the everyday word for an appointment."
+        },
+        {
+          es: "Me duele esta muela. / Me duele este diente.",
+          en: "This molar hurts. / This tooth hurts.",
+          note: "«Muela» is a back tooth in all three countries. «Diente» is any tooth."
+        },
+        {
+          es: "¿Me puede hacer una limpieza? / ¿Me puede hacer una profilaxis?",
+          en: "Can you do a cleaning for me?",
+          note: "Everyday word is «limpieza» everywhere. «Profilaxis» is the formal term you may see on a bill."
+        },
+        {
+          es: "Tengo una caries. / Tengo una cavidad.",
+          en: "I have a cavity.",
+          note: "Spain, Mexico and Argentina all use «caries». «Cavidad» is less common."
+        },
+        {
+          es: "¿Me va a poner anestesia? / ¿Me va a anestesiar?",
+          en: "Are you going to give me anaesthetic?",
+          note: "«Anestesia» is understood everywhere. In Argentina you may hear «anestesia local»."
+        },
+        {
+          es: "El empaste se me cayó. / El relleno se me cayó.",
+          en: "The filling came out.",
+          note: "Spain and Argentina: «empaste». Mexico: both «empaste» and «relleno» are used."
+        },
+        {
+          es: "¿Cuánto cuesta la endodoncia? / ¿Cuánto cuesta el tratamiento de conducto?",
+          en: "How much does the root canal cost?",
+          note: "«Endodoncia» is the formal word in all three. Mexico also says «tratamiento de conducto»."
+        },
+        {
+          es: "Me sangran las encías. / Me sangran las encías cuando me cepillo.",
+          en: "My gums bleed when I brush.",
+          note: "«Encías» is the same word in Spain, Mexico and Argentina."
+        },
+        {
+          es: "¿Puedo pagar con tarjeta? / ¿Aceptan tarjeta?",
+          en: "Can I pay by card?",
+          note: "Both phrases work everywhere. In Argentina «tarjeta» is clear; «débito» or «crédito» if you need to specify."
+        },
+        {
+          es: "Gracias, nos vemos en la próxima revisión. / Gracias, nos vemos en el próximo control.",
+          en: "Thanks, see you at the next check-up.",
+          note: "Spain: «revisión». Mexico and Argentina: «control» is also common for a check-up."
+        }
+      ],
+      quiz: [
+        { q: "In Argentina an appointment is usually…", o: ["un turno", "una cita", "un boleto", "una fianza"], a: 0, w: "Argentina uses «turno» for an appointment." },
+        { q: "A back tooth is called…", o: ["una muela", "un diente de leche", "una encía", "un empaste"], a: 0, w: "Muela is a molar or back tooth." },
+        { q: "The formal word for a cleaning is…", o: ["profilaxis", "caries", "endodoncia", "anestesia"], a: 0, w: "Profilaxis is the formal term for a cleaning." },
+        { q: "A filling that fell out is…", o: ["el empaste se me cayó", "la muela se me cayó", "la cita se me cayó", "el turno se me cayó"], a: 0, w: "Empaste is a filling." },
+        { q: "Root-canal treatment is…", o: ["endodoncia", "limpieza", "revisión", "turno"], a: 0, w: "Endodoncia is a root-canal treatment." }
+      ]
+    }
   ]
 };
