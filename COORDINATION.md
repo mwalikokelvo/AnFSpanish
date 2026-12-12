@@ -136,6 +136,9 @@ Queued held no content item an agent could take (the rest is human-only or alrea
 
 ## In flight
 
+- Grok (Test Writer) Dec 11 evening, on `integration/grok-kevo`: tests for the staged custom user dictionary and
+  struggled-words review (f7aa9b3), plus the red verify scripts after rounds 47/48 and the pharmacy set. In flight.
+
 - Content round 35 (Grok, Content bot, staged on `integration/grok-kevo`, Dec 10, 2026): (1) street pack 16
   "At work and the office — Spain, Mexico, Argentina" (10 items + 5-question quiz). (2) Dictation set
   "Buying clothes" (12 sentences, all/es/la tags). (3) Usage-doubts lesson 5, "Porque, por qué, porqué, por que"
