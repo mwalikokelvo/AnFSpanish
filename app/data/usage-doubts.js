@@ -192,4 +192,21 @@ var ANF_USAGE_DOUBTS = [
     ]
   }
 
+
+  ,{
+    id: "modus-operandi",
+    title: "«Modus operandi» stays the same in the plural",
+    body: "The Latin phrase modus operandi means a particular way of acting or working. It is written in italics as a foreign expression and stays exactly the same in the plural: los modus operandi, never modus operandis. It functions as a masculine noun. The same advice holds in Spain, Mexico and Argentina. Other invariable Latin phrases follow the same pattern.",
+    examples: [
+      { es: "La policía describió el modus operandi del ladrón.", en: "The police described the thief’s modus operandi." },
+      { es: "Los modus operandi de las bandas eran distintos.", en: "The gangs’ ways of operating were different." },
+      { es: "Nunca cambian su modus operandi.", en: "They never change their way of working." }
+    ],
+    quiz: [
+      { q: "What is the plural of modus operandi?", o: ["modus operandi", "modus operandis", "modi operandi", "modus operandiis"], a: 0, w: "It is invariable; the plural keeps the same form." },
+      { q: "Is “modus operandis” correct?", o: ["no", "yes", "only in Latin America", "only in formal writing"], a: 0, w: "The correct form ends in i, and the plural does not change it." },
+      { q: "How is it usually written?", o: ["in italics", "in bold", "in quotes always", "as one word"], a: 0, w: "As an unadapted Latin expression it is written in italics." }
+    ]
+  }
+
 ];
