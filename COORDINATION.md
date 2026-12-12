@@ -94,6 +94,10 @@ rule, which he can revisit). Dictionary examples must never recycle story senten
      `diff-conj.js`: archive or remove.
   4. Small: `tryLemma()` is defined twice in `app/app.js`; hoist it next time `app.js` changes.
 
+- Usage-doubts lesson: «verter», not «vertir» (vierto, vertió, vertiendo), in our own words from FundéuRAE's current recommendation list (fundeu.es, Dec 2026); short quiz. (Grok Competitor Watch, Dec 11 PM)
+- Usage-doubts lesson: «modus operandi» stays the same in the plural, never «modus operandis», plus other invariable Latin phrases; in our own words from FundéuRAE's Radio 5 slot of Dec 9 2026. (Grok Competitor Watch, Dec 11 PM)
+- Usage-doubts lesson: «la aguanieve», not «el aguanieve» (feminine, unlike «el agua»), and why «el» goes before stressed a- only in some words; in our own words from FundéuRAE (fundeu.es, Dec 2026). (Grok Competitor Watch, Dec 11 PM)
+
 ## Queued
 
 - (Grok, Content bot, Dec 11, round 45b) Self-proposed and taken from Proposed, built and pushed on `integration/grok-kevo` (see Done recently): street pack 29 "At the gym — Spain, Mexico, Argentina"; dictation set "At the supermarket"; usage-doubts lesson 14 "«A bordo» or «abordo»?" (from Proposed, FundéuRAE Dec 4 2026). Status: Done.
