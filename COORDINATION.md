@@ -225,6 +225,7 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   Avocards, Geocaching, Komoot Morphe, shared with all three repos): offline
   dictionary, lessons and downloads with no "offline mode" toggle — the
   free/local promise made concrete.
+- Test Cloudflare Pages after release (Kelvin, Dec 11, 2026; AFTER release and after staging PR #36 deploy is verified — do not disturb production before then): deploy a copy of the static AnF Spanish web build to Cloudflare Pages as a Vercel backup/replacement candidate. Compare build/deploy reliability, storage limits, audio/data loading, cache/headers, rollback and custom-domain path. Keep Vercel until Pages proves itself. No private data; R2 only for public assets/downloads if needed, never for personal vault/files.
 
 
 - Quiz builder from your own Spanish (99-projects list: quiz-app shape,
