@@ -4472,5 +4472,14 @@ ANF_GRAMMAR_LESSONS['Dudas de Uso: Usage Doubts'] = [
     { q: '«Esto lo pago ___.» (separately) Which?', options: ['aparte', 'a parte', 'a-parte', 'apparte'], a: 0, why: 'Separately is aparte, one word.' },
     { q: 'Which pair means "besides that"?', options: ['Aparte de eso', 'A parte de eso', 'Apartar de eso', 'Aparto de eso'], a: 0, why: '«Aparte de» is the standard form for "apart from".' }
   ] }
+,{ id: 'usage-doubts-21', title: '«Deprisa» or «de prisa»? «Alrededor» or «al rededor»?', body: '«Deprisa» means "quickly" or "in a hurry": «Corre deprisa». The RAE prefers the one-word form, though «de prisa» is also accepted. «Alrededor» means "around" or "approximately": «alrededor de la mesa», «alrededor de las seis». The one-word form is preferred and majority; «al rededor» is rare and best avoided. A quick test: if it means "quickly" write deprisa; if it means "around" write alrededor.', examples: [
+    { es: 'Tenemos que salir deprisa o perderemos el tren.', en: "We have to leave quickly or we will miss the train." },
+    { es: 'Había alrededor de veinte personas en la sala.', en: "There were around twenty people in the room." },
+    { es: 'Los niños jugaban alrededor del árbol.', en: "The children were playing around the tree." }
+  ], quiz: [
+    { q: '«Vamos ___, que llegamos tarde.» Which is preferred?', options: ['deprisa', 'de prisa', 'deprisa y', 'de-prisa'], a: 0, why: 'Deprisa (one word) is the preferred spelling for "quickly".' },
+    { q: '«Llegaremos ___ de las ocho.» (approximately) Which?', options: ['alrededor', 'al rededor', 'alredor', 'a rededor'], a: 0, why: 'Alrededor is the preferred one-word form.' },
+    { q: 'Which pair is best avoided today?', options: ['al rededor', 'alrededor', 'deprisa', 'enseguida'], a: 0, why: 'Al rededor is rare; use alrededor.' }
+  ] }
 
 ];
