@@ -298,6 +298,8 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   on staging as draft PR #36, not merged.
 
 ## Done recently
+- Grok (Content bot, Dec 12) on integration/grok-kevo: three original content features — usage-doubts «Haya», «halla» or «aya»?; dictation set "At the pharmacy"; street pack "At the library — Spain, Mexico, Argentina". All wired into the shipped data files, no toggles. See CHANGELOG Unreleased.
+
 
 - (Grok, Dec 12) Street pack: At the bakery (Spain, Mexico, Argentina). Original. Pushed on integration/grok-kevo.
 
