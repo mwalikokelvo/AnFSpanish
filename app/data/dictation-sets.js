@@ -1301,5 +1301,71 @@ var ANF_DICTATION = [
         "en": "Thank you very much for your help, I'll come again tomorrow."
       }
     ]
+  },
+  {
+    "id": "cooking-home",
+    "title": "Cooking dinner at home",
+    "sentences": [
+      {
+        "r": "all",
+        "es": "¿Qué vamos a cocinar esta noche?",
+        "en": "What are we going to cook tonight?"
+      },
+      {
+        "r": "all",
+        "es": "Primero hay que lavar las verduras.",
+        "en": "First we have to wash the vegetables."
+      },
+      {
+        "r": "es",
+        "es": "¿Me pasas la sartén, por favor?",
+        "en": "Can you pass me the frying pan, please?"
+      },
+      {
+        "r": "la",
+        "es": "¿Me pasas la sartén, por favor?",
+        "en": "Can you pass me the frying pan, please?"
+      },
+      {
+        "r": "all",
+        "es": "La cebolla se pica fina para el sofrito.",
+        "en": "The onion is chopped fine for the sofrito."
+      },
+      {
+        "r": "all",
+        "es": "¿Cuánto tiempo hay que hervir el arroz?",
+        "en": "How long do we need to boil the rice?"
+      },
+      {
+        "r": "es",
+        "es": "Pon la mesa mientras yo termino la salsa.",
+        "en": "Set the table while I finish the sauce."
+      },
+      {
+        "r": "la",
+        "es": "Pon la mesa mientras yo termino la salsa.",
+        "en": "Set the table while I finish the sauce."
+      },
+      {
+        "r": "all",
+        "es": "¡Cuidado, la sartén está muy caliente!",
+        "en": "Careful, the pan is very hot!"
+      },
+      {
+        "r": "all",
+        "es": "¿Probamos la sopa a ver si le falta sal?",
+        "en": "Shall we taste the soup to see if it needs salt?"
+      },
+      {
+        "r": "all",
+        "es": "Después de comer lavamos los platos juntos.",
+        "en": "After eating we wash the dishes together."
+      },
+      {
+        "r": "all",
+        "es": "Ha quedado muy rico, gracias por ayudar.",
+        "en": "It turned out really good, thanks for helping."
+      }
+    ]
   }
 ];

@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Dictation set "Cooking dinner at home" (id cooking-home, 12 sentences, all/es/la tags, Listen radio added). Original content.
+
 - Street pack "At the swimming pool — Spain, Mexico, Argentina" (id pool, 10 items + 5-question quiz). Original content with regional notes (piscina/alberca).
 
 - Usage-doubts lesson «Haya», «halla» or «aya»? (id haya-halla, 3-question quiz). Original content in our own words.
