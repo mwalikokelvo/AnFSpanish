@@ -311,4 +311,21 @@ var ANF_USAGE_DOUBTS = [
       { q: 'The preferred spelling according to the DPD is…', o: ['omóplato', 'omoplato', 'homóplato', 'either equally'], a: 0, w: 'The accented form is preferred because it is the majority usage.' }
     ]
   }
+,
+  {
+    id: 'suite-suit',
+    title: '«Suite» in italics or «suit»?',
+    body: 'When you keep a foreign word as it is, write it in italics (or quotes if you cannot italicise). The Spanish adaptation goes in ordinary type. Suite is the French form for a hotel suite or a musical suite, so it is italicised; the adapted spelling suit is written in roman type. The same rule applies to other foreign words that have not been fully adapted. A quick test: foreign spelling → italics; adapted Spanish spelling → plain type.',
+    examples: [
+      { es: 'Reservamos una *suite* en el hotel.', en: 'We booked a suite at the hotel. (foreign form in italics)' },
+      { es: 'La suit del hotel tiene vistas al mar.', en: 'The hotel suite has sea views. (adapted form in roman)' },
+      { es: 'El disco incluye una *suite* orquestal.', en: 'The album includes an orchestral suite.' },
+      { es: 'Prefiero la grafía adaptada suit cuando es posible.', en: 'I prefer the adapted spelling suit when possible.' }
+    ],
+    quiz: [
+      { q: 'How do you write the foreign form of the hotel room?', o: ['*suite* (italics)', 'suite (plain)', 'suit (italics)', 'either'], a: 0, w: 'Foreign spelling is written in italics.' },
+      { q: 'The adapted Spanish spelling is…', o: ['suit (plain type)', '*suit*', 'suite plain', 'suits always'], a: 0, w: 'Adapted forms go in ordinary roman type.' },
+      { q: 'Which is correct for the foreign word?', o: ['in italics or quotes', 'always bold', 'always plain', 'never used'], a: 0, w: 'Extranjerismos crudos go in italics or between quotes.' }
+    ]
+  }
 ];
