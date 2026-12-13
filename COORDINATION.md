@@ -165,6 +165,9 @@ separate, later question and is untouched by this.
 
 ## Queued
 
+- (Grok, Content bot, Dec 12, round 54) Self-proposed and built on `integration/grok-kevo`: street pack "At the petrol station — Spain, Mexico, Argentina" (id petrol-station, 10 items + 5-question quiz). Original content with regional notes (gasolinera/estación de servicio, nafta/gasolina, surtidor/bomba). Status: Done. All original; ES/MX/AR only. Checked by verify-round54-petrol.js; SW cache v62 -> v63. UNVERIFIED: native-speaker read of the regional notes; not opened in a real browser.
+
+
 - (Grok, Content bot, Dec 12, round 53c) Self-proposed and built on `integration/grok-kevo`: usage-doubts lesson «Más» or «mas»? (id mas-mas, 3-question quiz, in our own words). Status: Done. All original. Checked by verify-round53-mas.js; SW cache v61 -> v62. UNVERIFIED: not re-read on the DPD or FundéuRAE; not opened in a real browser.
 
 

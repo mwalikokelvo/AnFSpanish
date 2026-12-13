@@ -2139,5 +2139,70 @@ var ANF_V6 = {
       ]
     }
 
+
+    ,{
+      id: "petrol-station",
+      title: "At the petrol station — Spain, Mexico, Argentina",
+      intro: "Filling the tank uses a few fixed phrases for the fuel type, the amount and the payment. The name of the station and some words for the pump change a little by country.",
+      items: [
+        {
+          es: "¿Dónde está la gasolinera más cercana? / ¿Dónde queda la estación de servicio?",
+          en: "Where is the nearest petrol station?",
+          note: "Spain: «gasolinera». Mexico and Argentina: «estación de servicio» or «gasolinera»."
+        },
+        {
+          es: "Lleno de gasolina sin plomo, por favor. / Lleno de nafta, por favor.",
+          en: "Fill it up with unleaded petrol, please.",
+          note: "Spain and Mexico: «gasolina». Argentina: «nafta» is the everyday word."
+        },
+        {
+          es: "¿Puede poner veinte euros de gasolina? / ¿Me pone veinte litros?",
+          en: "Can you put twenty euros of petrol in? / Put twenty litres in.",
+          note: "You can ask by money or by litres. Both work in all three countries."
+        },
+        {
+          es: "¿Cuál es el surtidor número tres? / ¿Cuál es la bomba número tres?",
+          en: "Which is pump number three?",
+          note: "Spain: «surtidor». Mexico and Argentina: «bomba» is also common."
+        },
+        {
+          es: "¿Tienen diésel? / ¿Tienen gasoil?",
+          en: "Do you have diesel?",
+          note: "Spain: «diésel» or «gasóleo». Mexico: «diésel». Argentina: «gasoil»."
+        },
+        {
+          es: "¿Me puede revisar el nivel del aceite? / ¿Me puede chequear el aceite?",
+          en: "Can you check the oil level for me?",
+          note: "«Revisar» is standard; «chequear» is also heard in Mexico and Argentina."
+        },
+        {
+          es: "¿Dónde está el aire para las ruedas? / ¿Dónde está el inflador?",
+          en: "Where is the air for the tyres?",
+          note: "Spain: «aire para las ruedas». Mexico: «aire para las llantas». Argentina: «inflador»."
+        },
+        {
+          es: "Pago en efectivo. / Pago con tarjeta.",
+          en: "I am paying in cash. / I am paying by card.",
+          note: "The same phrases work in Spain, Mexico and Argentina."
+        },
+        {
+          es: "¿Me da el recibo, por favor? / ¿Me da la factura?",
+          en: "Can I have the receipt, please?",
+          note: "Spain: «recibo» or «ticket». Mexico and Argentina: «ticket» or «factura» for a formal one."
+        },
+        {
+          es: "Gracias, hasta luego.",
+          en: "Thank you, see you later.",
+          note: "A simple goodbye works everywhere."
+        }
+      ],
+      quiz: [
+        { q: "In Argentina the everyday word for petrol is…", o: ["nafta", "gasolina", "gasoil", "diésel"], a: 0, w: "Argentina uses «nafta»; Spain and Mexico use «gasolina»." },
+        { q: "The pump is called…", o: ["el surtidor", "la bomba", "both are used", "el tanque"], a: 2, w: "Spain prefers surtidor; Mexico and Argentina also say bomba." },
+        { q: "«Lleno, por favor» means…", o: ["fill it up", "a little", "half", "empty"], a: 0, w: "Lleno = full / fill it up." },
+        { q: "Diesel in Spain is often…", o: ["diésel", "nafta", "gasolina", "aceite"], a: 0, w: "Diésel or gasóleo in Spain." },
+        { q: "A receipt is…", o: ["el recibo", "el surtidor", "la nafta", "el aceite"], a: 0, w: "Recibo is the receipt." }
+      ]
+    }
   ]
 };
