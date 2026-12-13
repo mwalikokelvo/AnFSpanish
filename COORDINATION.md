@@ -21,6 +21,17 @@ price, or a paywall. Learn ideas across platforms; adapt in original code, never
 Before building anything: pull latest main, search the repo, read this file. If the
 feature already exists or is already in flight, pick something else.
 
+Prompt Pyramid gate (Kelvin, Dec 12–13, 2026 — forever, until he changes it;
+full text in `PROMPTING.md`): every task, study, build, queue item and PR
+states the outcome + pass/fail (including what stays UNVERIFIED), researches
+credible Spanish sources first (RAE/ASALE, FundéuRAE, Instituto Cervantes,
+established academies/teachers, reputable media; never copy verbatim, no
+random accounts), interviews Kelvin when dialect or level is unclear
+(region, tú/vos/vosotros, register, CEFR) instead of guessing, and shows
+real examples matched to his taste. Massive detailed prompts, all-caps
+emphasis, "think hard" and "keep going, don't be lazy" are not substitutes:
+the dot does not brief, and Kevo does not merge, work that skips a check.
+
 Repo: ad-free Spanish learning web app, live at anf-spanish.vercel.app. The web
 build is static — no local AI in it. Ad-free, no premium upsell (Kelvin's current
 rule, which he can revisit). Dictionary examples must never recycle story sentences.
@@ -199,6 +210,9 @@ separate, later question and is untouched by this.
 - (Grok, Content bot, Dec 12, round 51) Taken from Proposed (street pack 25 pharmacy, restaurant dictation, usage lesson 10 ser/estar), but all three were already built (pharmacy pack `pharmacy` and `health`; dictation sets `restaurant`, `food-restaurants`, `restaurant-order`, `cafe-order`; ser/estar lessons in the grammar lessons), and no pharmacy street pack gap exists, so substitutes were built on `integration/grok-kevo`: street pack 36 "Neighbours and the building — Spain, Mexico, Argentina" (id neighbours, 10 items + 5-question quiz); dictation set "At the vet" (id vet-visit, 12 sentences, all/es/la, Listen radio added); usage-doubts lesson «Demás» or «de más»? (3-question quiz, in our own words). Status: Done. All original; ES/MX/AR only. Built with `insert-round51.py`, checked by `verify-round51.js`; SW cache v57 -> v58 and v57 pins updated. UNVERIFIED: native-speaker read of the regional notes (expensas, cuota de mantenimiento, portal / portón, portería / caseta, trastero / bodega / baulera, junta de condóminos); no recorded clips for the vet set, so es-ES/es-MX browser voices need a real-browser listen; not opened in a real browser; «demás» / «de más» rests on standard usage and was not re-read on FundéuRAE or the DPD. The three Proposed items remain listed; they are duplicates and should be removed by their owner.
 
 - (Grok, Content bot, Dec 12, round 50) Queued held no unbuilt, agent-doable content item, so self-proposed and built on `integration/grok-kevo`: street pack 35 "Mobile phone and internet — Spain, Mexico, Argentina" (id mobile-plan); dictation set "Home repairs: plumber and electrician" (id home-repairs, all/es/la); usage-doubts lesson «Aún» or «aun»? Status: Done. All original; ES/MX/AR only. verify-round50.js added; older verifiers relaxed from "exactly 34 packs" to ">= 34" and SW pinned to v57. UNVERIFIED: native-speaker read of the regional notes (permanencia, cargar crédito, chip, fontanero/plomero); no recorded clips for the dictation set, so es-ES/es-MX browser voices need a real-browser listen. Pre-existing failure, not from this run: verify-round33.js "no workflow files other than the CI workflow" now fails because main carries the Kelvin-approved Tauri workflows (#49); that check needs updating by its owner.
+- Dedicated apps email wired Dec 12, 2026: feedback card email fallback is
+  alwaysnforeverapps@gmail.com (Always&Forever), resolving the UNVERIFIED Ko-fi-page
+  address notes below; Ko-fi link unchanged; never Kelvin's personal Gmail.
 
 - (Grok, Content bot, Dec 11, round 45b) Self-proposed and taken from Proposed, built and pushed on `integration/grok-kevo` (see Done recently): street pack 29 "At the gym — Spain, Mexico, Argentina"; dictation set "At the supermarket"; usage-doubts lesson 14 "«A bordo» or «abordo»?" (from Proposed, FundéuRAE Dec 4 2026). Status: Done.
 
@@ -267,6 +281,7 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   Avocards, Geocaching, Komoot Morphe, shared with all three repos): offline
   dictionary, lessons and downloads with no "offline mode" toggle — the
   free/local promise made concrete.
+- Test Cloudflare Pages after release (Kelvin, Dec 11, 2026; AFTER release and after staging PR #36 deploy is verified — do not disturb production before then): deploy a copy of the static AnF Spanish web build to Cloudflare Pages as a Vercel backup/replacement candidate. Compare build/deploy reliability, storage limits, audio/data loading, cache/headers, rollback and custom-domain path. Keep Vercel until Pages proves itself. No private data; R2 only for public assets/downloads if needed, never for personal vault/files.
 
 
 - Quiz builder from your own Spanish (99-projects list: quiz-app shape,
@@ -279,6 +294,17 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   from weak areas and recent mistakes, on-device, reason shown in plain
   words; no cloud profiling, no streak pressure. Builds on the FSRS and
   rich-statistics entries above without duplicating them.
+
+- Toolbox slice (delphitools study 2026-12-12, allocation matrix in
+  Kevo Room research; ideas only, original code, local/offline, no
+  uploads/spending): AnFSpanish = learning/reading only — thin Tools
+  shelf, UI colour/contrast, story typography/line-height/word
+  count, story image compress/metadata strip, pronunciation audio
+  trim/waveform + IPA, subtitle/listening parse, worksheet PDF page
+  ops/print, QR/share lesson cards, numbers/unit practice. NOT in
+  AnFSpanish: dev pack, video studio, screen recorder, heavy image
+  effects, password/cipher. Shared core primitives; ship only
+  Spanish slice, no bloat. Reading UI fixes first.
 
 ## In flight
 

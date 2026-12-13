@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#C1272D">
@@ -38,10 +38,6 @@
 <main id="main">
   <!-- ============ EXPLORE ============ -->
   <section id="view-explore" class="view active r2-sec-explore">
-    <div class="card" id="daily-word-card">
-      <h3>Word of the day</h3>
-      <div id="daily-word-body"></div>
-    </div>
     <div class="explore-greeting">
       <h2 class="large-title">Hola</h2>
       <p class="greeting-sub">Your Spanish, one word at a time.</p>
@@ -146,6 +142,15 @@
       <p class="kicker" id="story-level"></p>
       <h3 id="story-title"></h3>
       <p id="story-en" class="muted" hidden></p>
+      <div class="reader-tools" role="group" aria-label="Reading settings">
+        <button id="reader-font-down" class="btn small" type="button" aria-label="Smaller text">A−</button>
+        <button id="reader-font-up" class="btn small" type="button" aria-label="Larger text">A+</button>
+        <button id="reader-theme" class="btn small" type="button" aria-pressed="false">Dark</button>
+        <button id="story-bookmark" class="btn small" type="button" aria-pressed="false">Bookmark</button>
+      </div>
+      <div class="progress" aria-hidden="true"><div id="story-progress-fill" class="progress-fill"></div></div>
+      <p id="story-progress-label" class="muted small"></p>
+      <p class="reader-legend muted small"><span class="legend-known">known</span> · <span class="legend-learning">learning</span> · <span class="legend-unknown">new</span> — tap any word for its meaning here.</p>
       <p id="story-text" class="story-text"></p>
       <div class="drill-field">
         <button id="story-listen" class="btn small" type="button">Listen to the story</button>
@@ -360,6 +365,7 @@
       <p>Dictionary data: <strong>Wiktionary (Spanish)</strong>, via Kaikki.org machine-readable extracts — English definitions and parts of speech, licensed <strong>CC BY-SA 4.0</strong> (Wiktionary contributors) — kaikki.org. Example sentences come from <strong>Tatoeba</strong> Spanish–English pairs, licensed <strong>CC BY 2.0 FR</strong> — tatoeba.org. <strong>FreeDict Spanish–English</strong> (spa-eng, GPL-2+) fills gaps where Wiktionary has no entry. A short curated core list of common words was written for this app and takes precedence where it overlaps. The full dictionary covers about 102,000 Spanish headwords; the single-file version carries the 12,000 most frequent words plus the core list, drill verbs, and story words.</p>
       <p>Online translation for words outside the dictionary uses the free <strong>MyMemory</strong> API (no key, rate-limited) and is clearly labelled when it appears.</p>
       <p>Listen buttons play real recorded audio where a clip exists for that word or sentence, and fall back to your browser’s built-in speech otherwise.</p>
+      <p><strong>Install &amp; updates, honestly:</strong> the Android download is large (about 340 MB) because both Mexico and Spain audio plus the full dictionary are bundled for complete offline use — nothing extra to download after installing. Install an update over the existing app to keep your progress; uninstalling first deletes on-device progress.</p>
     </div>
     <div class="card">
       <h3>What’s missing (so far)</h3>
@@ -370,7 +376,7 @@
       <p>Spotted a mistake or have an idea? Both open a short pre-filled form on GitHub (a free GitHub account is needed to send it). Please do not include personal details.</p>
       <p><a class="btn small" id="feedback-bug" target="_blank" rel="noopener" href="https://github.com/mwalikokelvo/AnFSpanish/issues/new?template=bug.md">Report a problem</a>
       <a class="btn small" id="feedback-idea" target="_blank" rel="noopener" href="https://github.com/mwalikokelvo/AnFSpanish/issues/new?template=suggestion.md">Suggest a feature</a></p>
-      <p class="muted small">No GitHub account? Describe the issue in an email to the address listed on the Ko-fi page below.</p>
+      <p class="muted small">No GitHub account? Email <a href="mailto:alwaysnforeverapps@gmail.com?subject=AnF%20Spanish%20feedback">alwaysnforeverapps@gmail.com</a> instead.</p>
     </div>
     <div class="card" id="tipjar-card">
       <h3>Buy me a coffee</h3>

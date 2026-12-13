@@ -21,7 +21,8 @@ const note = (feedback.match(/<p class="muted small">([\s\S]*?)<\/p>/) || [])[1]
 check(/No GitHub account\?/.test(note) && /email/i.test(note), 'no-GitHub email fallback note');
 check(!/github|discussion/i.test(note.replace(/No GitHub account\?/, '')), 'fallback does not need GitHub');
 check(html.indexOf('id="feedback-card"') < html.indexOf('id="tipjar-card"'), 'tip jar card comes after feedback card');
-check(/Ko-fi page below/.test(note) && !/above/.test(note), 'fallback says the Ko-fi page is below');
+check(note.includes('mailto:alwaysnforeverapps@gmail.com') && note.includes('alwaysnforeverapps@gmail.com'), 'fallback is the dedicated apps email');
+check(!/Ko-fi page/.test(note), 'fallback no longer points at the Ko-fi page for an address');
 
 // Voluntary tip only.
 check(/href="https:\/\/ko-fi\.com\/alwaysnforever1"/.test(tip), 'tip jar links to Kelvin\'s Ko-fi page');
@@ -29,6 +30,15 @@ check(/voluntary/i.test(tip) && /nothing is locked/i.test(tip), 'tip jar says vo
 check(!/premium|unlock|subscribe/i.test(tip), 'no paywall wording in tip jar');
 
 // External links open in a new tab without giving the new page a handle on the app.
-[...(feedback + tip).matchAll(/<a [^>]*>/g)].forEach(([a]) =>
-  check(/target="_blank"/.test(a) && /rel="noopener"/.test(a), 'new tab + noopener: ' + (a.match(/id="([^"]+)"/) || [])[1]));
+[...(feedback + tip).matchAll(/<a [^>]*>/g)].forEach(([a]) => {
+  if (/href="mailto:/.test(a)) return; // mailto hands off to the mail app, no new tab
+  check(/target="_blank"/.test(a) && /rel="noopener"/.test(a), 'new tab + noopener: ' + (a.match(/id="([^"]+)"/) || [])[1]);
+});
+// Native shell wiring stays in step: capability + app.js allow exactly this mailto.
+const cap = fs.readFileSync(ROOT + '/src-tauri/capabilities/default.json', 'utf8');
+check(cap.includes('mailto:alwaysnforeverapps@gmail.com*'), 'native capability allows the dedicated mailto');
+const appJs = fs.readFileSync(ROOT + '/app/app.js', 'utf8');
+check(appJs.includes("url.pathname === 'alwaysnforeverapps@gmail.com'"), 'app.js allowlists exactly the dedicated mailto');
+check(appJs.includes('a[href^="mailto:"]'), 'app.js intercepts mailto taps for the opener');
+
 console.log(n + ' checks, ' + fail + ' failed'); process.exit(fail ? 1 : 0);
