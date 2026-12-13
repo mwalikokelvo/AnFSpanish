@@ -29,6 +29,7 @@ def main():
     html = (APP / "index.html").read_text(encoding="utf-8")
     css = (APP / "style.css").read_text(encoding="utf-8")
     js = (APP / "app.js").read_text(encoding="utf-8")
+    exposure = (APP / "exposure.js").read_text(encoding="utf-8")
     companion = (APP / "companion.js").read_text(encoding="utf-8")
     v3 = (APP / "data" / "v3-content.js").read_text(encoding="utf-8")
     gl1 = (APP / "data" / "grammar-lessons-1.js").read_text(encoding="utf-8")
@@ -54,6 +55,8 @@ def main():
         '<link rel="stylesheet" href="style.css">',
         "<style>\n" + css + "\n</style>",
     )
+    html = html.replace('<script src="exposure.js"></script>', "<script>\n" + exposure + "\n</script>")
+    html = html.replace('<script src="companion.js"></script>', "<script>\n" + companion + "\n</script>")
     html = html.replace(
         '<script src="data/v3-content.js"></script>',
         "<script>\n" + v3 + "\n</script>",
@@ -90,10 +93,6 @@ def main():
     html = html.replace('<script src="data/audio-manifest-mx.js"></script>\n', '')
     html = html.replace('<script src="data/audio-manifest-mx-ext.js"></script>\n', '')
     freq_escaped = freq.replace("<", "\\u003c")
-    html = html.replace(
-        '<script src="companion.js"></script>',
-        "<script>\n" + companion + "\n</script>",
-    )
     html = html.replace(
         '<script src="app.js"></script>',
         "<script>\nwindow.__CLARO_DICT__ = "
