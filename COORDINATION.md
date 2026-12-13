@@ -165,6 +165,9 @@ separate, later question and is untouched by this.
 
 ## Queued
 
+- (Grok, Content bot, Dec 12, round 54c) Self-proposed and built on `integration/grok-kevo`: usage-doubts lesson «Aún» or «aun»? (id usage-doubts-15, 3-question quiz, in our own words). Status: Done. All original. Checked by verify-round54-aun.js; SW cache v64 -> v65. UNVERIFIED: not re-read on the DPD or FundéuRAE; not opened in a real browser.
+
+
 - (Grok, Content bot, Dec 12, round 54b) Self-proposed and built on `integration/grok-kevo`: dictation set "Talking about the weather" (id weather, 12 sentences, all/es/la). Original content. Status: Done. All original; ES/MX/AR only. Checked by verify-round54-weather.js; SW cache v63 -> v64. UNVERIFIED: no recorded clips, so es-ES/es-MX/es-AR browser voices need a real-browser listen; not opened in a real browser.
 
 
