@@ -121,7 +121,7 @@
       setTimeout(function () { var speaking = ('speechSynthesis' in window) && speechSynthesis.speaking; if (playingBtn === b && !currentAudio && !speaking) setPlaying(b, false); }, 4000);
     }
   }, true);
-  function stopAudio() {
+  function stopAudio() { window.__anfListening = false;
     try { if (currentAudio) { currentAudio.pause(); currentAudio = null; } } catch (e) {}
     document.querySelectorAll('.sentence-block.playing').forEach(function (x) { if (x !== preserveHighlight) x.classList.remove('playing'); });
     preserveHighlight = null;
@@ -164,11 +164,11 @@
     stopAudio();
     var i = 0, base = audioBase();
     (function next() {
-      if (i >= list.length) { currentAudio = null; return; }
+      if (i >= list.length) { currentAudio = null; window.__anfListening = false; return; }
       var file = list[i].file;
       i++;
       try {
-        currentAudio = new Audio(base + file);
+        currentAudio = new Audio(base + file); window.__anfListening = true;
         currentAudio.addEventListener('ended', next);
         currentAudio.play().catch(function () { speak(st.es, voiceLang()); });
       } catch (e) { speak(st.es, voiceLang()); }
@@ -190,7 +190,7 @@
       var f = audioFileFor(text);
       if (f) {
         try {
-          currentAudio = new Audio(audioBase() + f);
+          currentAudio = new Audio(audioBase() + f); window.__anfListening = true;
           if (rate) currentAudio.playbackRate = rate;
           var fellBack = false;
           var fallback = function () { if (fellBack) return; fellBack = true; speakSynth(text, effLang, rate, onEnd); };
