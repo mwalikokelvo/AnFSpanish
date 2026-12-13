@@ -294,4 +294,21 @@ var ANF_USAGE_DOUBTS = [
       { q: '“Visitaron dos museos con sendos guías.” How many guides?', o: ['two, one each', 'one shared', 'four', 'none'], a: 0, w: 'One guide for each of the two museums.' }
     ]
   }
+,
+  {
+    id: 'omoplato',
+    title: '«Omóplato» or «omoplato»?',
+    body: 'Both omóplato (with the accent on the o) and omoplato (without) are correct ways to write the shoulder blade bone. The Diccionario panhispánico de dudas prefers the accented form because it is more common, but both are accepted. Never write it with an initial h (homóplato is wrong). Escápula is a good synonym. A quick test: either spelling is fine; the accented one is the preferred form.',
+    examples: [
+      { es: 'Se fracturó el omóplato en la caída.', en: 'He broke his shoulder blade in the fall.' },
+      { es: 'El omoplato es un hueso ancho de la espalda.', en: 'The shoulder blade is a wide bone in the back.' },
+      { es: 'La escápula y el omóplato son la misma cosa.', en: 'The scapula and the shoulder blade are the same thing.' },
+      { es: 'No escribas “homóplato”.', en: 'Do not write “homóplato”.' }
+    ],
+    quiz: [
+      { q: 'Which forms are accepted?', o: ['omóplato and omoplato', 'only omóplato', 'only omoplato', 'homóplato'], a: 0, w: 'Both accentuations are valid; the accented one is preferred.' },
+      { q: 'What is a synonym?', o: ['escápula', 'clavícula', 'húmero', 'esternón'], a: 0, w: 'Escápula is the medical synonym for the shoulder blade.' },
+      { q: 'The preferred spelling according to the DPD is…', o: ['omóplato', 'omoplato', 'homóplato', 'either equally'], a: 0, w: 'The accented form is preferred because it is the majority usage.' }
+    ]
+  }
 ];
