@@ -3,7 +3,8 @@
    Outcome: one calm daily card — original mascot, daily points goal,
    today's path at a glance, and read-aloud with a pronunciation score.
    Pass: goal/streak/points read from stores the app already keeps;
-   score is honest word-match (ñ never equals n); works offline, no key,
+   score is honest word-match with extra-word penalty (ñ never equals n);
+   card/goal/Listen offline, browser speech service may use network; no key,
    no paid API, no copied branding/content. UNVERIFIED: real-device mic.
    Research: existing app already has daily 3-step path, two streaks,
    points/levels, weekly goal, bundled audio + TTS, speaking check —
@@ -41,15 +42,17 @@
       var i = pool.indexOf(w);
       if (i !== -1) { hit++; pool.splice(i, 1); }
     });
-    var score = Math.round(100 * hit / e.length);
+    var recall = hit / e.length;
+    var precision = hit / h.length; /* extra words cost: word salad is not 100 */
+    var score = Math.round(100 * (2 * recall * precision) / (recall + precision || 1));
     var enyeBad = e.some(function (w) {
-      return w.indexOf('ñ') !== -1 && h.indexOf(w.replace(/ñ/g, 'n')) !== -1 && h.indexOf(w) === -1;
+      return w.indexOf('ñ') !== -1 && h.indexOf(w.replace(/ñ/g, 'n')) !== -1;
     });
     if (enyeBad) score = Math.min(score, 49);
     return score;
   }
   function scoreLabel(score) {
-    if (score >= 95) return 'Excellent — clear and complete.';
+    if (score >= 95) return 'Excellent — clear, complete, no extra words.';
     if (score >= 80) return 'Very good — nearly every word landed.';
     if (score >= 50) return 'Getting there — listen once, then try again.';
     return 'Not yet — listen slowly, repeat in parts.';
@@ -101,7 +104,7 @@
       if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(card, anchor);
       else host.prepend(card);
     }
-    var mine = store(KEY, {});
+    var mine = store(KEY, {}); if (!mine || typeof mine !== 'object') mine = {};
     var pts = store('anf-spanish-points', {});
     var todayPts = (pts && pts.date === todayKey()) ? (pts.today || 0) : 0;
     var gs = goalState(todayPts, mine.goal);
@@ -117,7 +120,7 @@
       (gs.done ? 'Daily goal reached — bien hecho.' : 'Un paso hoy. One step today.') +
       '</h3><p class="muted small" style="margin:2px 0">Path ' + stepN + '/3 · streak ' +
       (streaks.attend || 0) + 'd · retrieval ' + (streaks.retrieval || 0) + 'd</p></div></div>' +
-      '<p>Daily goal: <strong>' + gs.points + ' / ' + gs.goal + ' points</strong> (' + gs.pct + '%) ' +
+      '<p>Daily goal: <strong id="companion-goal-label">' + gs.points + ' / ' + gs.goal + ' points</strong> ' +
       '<label class="small">Goal <select id="companion-goal">' +
       GOALS.map(function (g) { return '<option value="' + g + '"' + (g === gs.goal ? ' selected' : '') + '>' + g + '</option>'; }).join('') +
       '</select></label></p>' +
@@ -125,16 +128,20 @@
       '<p class="small">Read aloud: <strong lang="es">' + esc(line) + '</strong></p>' +
       '<p><button type="button" class="btn small" id="companion-listen">Listen</button> ' +
       '<button type="button" class="btn small" id="companion-speak">Say it — score me</button></p>' +
+      '<p class="muted small">Scoring uses your browser speech service, which may send audio to its provider. The card, goal and Listen work offline.</p>' +
       '<p class="gloss" id="companion-result" aria-live="polite">' +
       (best == null ? '' : 'Best today: ' + best + '/100.') + '</p>';
 
     document.getElementById('companion-goal').addEventListener('change', function (ev) {
       mine.goal = Number(ev.target.value);
       try { localStorage.setItem(KEY, JSON.stringify(mine)); } catch (e) {}
-      render();
+      var gs2 = goalState(todayPts, mine.goal);
+      var bar2 = card.querySelector('progress'); if (bar2) bar2.value = gs2.pct;
+      var lab2 = document.getElementById('companion-goal-label');
+      if (lab2) lab2.textContent = gs2.points + ' / ' + gs2.goal + ' points';
     });
     document.getElementById('companion-listen').addEventListener('click', function () {
-      if (!('speechSynthesis' in window)) return;
+      if (!('speechSynthesis' in window)) { document.getElementById('companion-result').textContent = 'No text-to-speech in this browser — read the line aloud yourself.'; return; }
       speechSynthesis.cancel();
       var u = new SpeechSynthesisUtterance(line);
       u.lang = 'es-MX'; u.rate = 0.92;
@@ -144,7 +151,7 @@
       var out = document.getElementById('companion-result');
       var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) {
-        out.textContent = 'This browser has no speech recognition — say it aloud and check yourself. Nothing is uploaded by us.';
+        out.textContent = 'This browser has no speech recognition — say it aloud and check yourself.';
         return;
       }
       var rec = new SR();
@@ -154,7 +161,7 @@
         var bestScore = 0, heard = '';
         for (var i = 0; i < ev.results[0].length; i++) {
           var t = ev.results[0][i].transcript, s = pronScore(t, line);
-          if (s > bestScore) { bestScore = s; heard = t; }
+          if (s > bestScore || !heard) { bestScore = Math.max(s, bestScore); heard = t; }
         }
         mine.best = { date: todayKey(),
           score: Math.max(bestScore, (mine.best && mine.best.date === todayKey()) ? mine.best.score : 0) };
@@ -168,9 +175,17 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render);
   else render();
-  /* Points change while playing; refresh the goal bar cheaply. */
+  /* Points change while playing; update goal text/bar in place only —
+     never re-render under the user's focus or wipe a score. */
   setInterval(function () {
-    var sel = document.getElementById('companion-goal');
-    if (sel && document.activeElement !== sel) render();
+    if (!document.getElementById('companion-card')) { render(); return; }
+    var bar = document.querySelector('#companion-card progress');
+    var label = document.getElementById('companion-goal-label');
+    if (!bar || !label) return;
+    var mine = store(KEY, {}); if (!mine || typeof mine !== 'object') mine = {}; if (!mine || typeof mine !== 'object') mine = {};
+    var pts = store('anf-spanish-points', {});
+    var gs = goalState((pts && pts.date === todayKey()) ? (pts.today || 0) : 0, mine.goal);
+    bar.value = gs.pct;
+    label.textContent = gs.points + ' / ' + gs.goal + ' points';
   }, 30000);
 })();
