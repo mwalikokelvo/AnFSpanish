@@ -13,5 +13,6 @@ check('sentence follow-along highlight', js.includes("wrap.classList.add('playin
 check('related words lemma-family guard', js.includes('Lemma family only') && js.includes('/^[A-ZÁÉÍÓÚÜÑ]/'));
 check('random word beginner pool', js.includes('Useful words only'));
 check('listen playing state', js.includes("btn.textContent = 'Playing…'") && js.includes('aria-pressed'));
+check('daily-word renderer null-guarded', js.includes('if (!body || !DAILY.length) return;'));
 check('install/update honesty', html.includes('Install &amp; updates, honestly'));
 process.exit(fails ? 1 : 0);

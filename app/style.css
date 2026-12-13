@@ -695,9 +695,9 @@ textarea {
 /* ---------- reading/UI improvement round (Dec 12) ---------- */
 .topbar { padding-top: calc(10px + env(safe-area-inset-top)); }
 html[data-theme="dark"] { color-scheme: dark; }
-html[data-theme="dark"] body { --bg:#000; --card:#1C1C1E; --ink:#FFF; --ink-2:rgba(235,235,245,.72); --ink-3:rgba(235,235,245,.62); --line:#38383A; --fill:#2C2C2E; --track:#38383A; --accent:#FF6961; --accent-tint:rgba(255,105,97,.14); --good-ink:#30D158; --bad-ink:#FF453A; }
+html[data-theme="dark"] body { --blue:#0A84FF; --blue-tint:rgba(10,132,255,.30); --good:#30D158; --bad:#FF453A; --bg:#000; --card:#1C1C1E; --ink:#FFF; --ink-2:rgba(235,235,245,.72); --ink-3:rgba(235,235,245,.62); --line:#38383A; --fill:#2C2C2E; --track:#38383A; --accent:#FF6961; --accent-tint:rgba(255,105,97,.14); --good-ink:#30D158; --bad-ink:#FF453A; }
 html[data-theme="light"] { color-scheme: light; }
-html[data-theme="light"] body { --bg:#F2F2F7; --card:#FFF; --ink:#000; --ink-2:#3C3C43; --ink-3:#6E6E73; --line:#C6C6C8; --fill:#E9E9EE; --track:#E5E5EA; --accent:#C1272D; --accent-tint:rgba(193,39,45,.08); --good-ink:#1E7B34; --bad-ink:#D70015; }
+html[data-theme="light"] body { --blue:#007AFF; --blue-tint:rgba(0,122,255,.16); --good:#34C759; --bad:#FF3B30; --bg:#F2F2F7; --card:#FFF; --ink:#000; --ink-2:#3C3C43; --ink-3:#6E6E73; --line:#C6C6C8; --fill:#E9E9EE; --track:#E5E5EA; --accent:#C1272D; --accent-tint:rgba(193,39,45,.08); --good-ink:#1E7B34; --bad-ink:#D70015; }
 #story-reader { padding: 20px 18px; }
 #story-title { font-size: 26px; line-height: 1.25; }
 .story-text { font-size: var(--reader-size, 20px); line-height: 1.9; letter-spacing: .01em; max-width: 62ch; }
@@ -715,3 +715,6 @@ button[aria-pressed="true"] { outline: 2px solid var(--accent); }
 .btn.playing { opacity:.75; }
 .navbtn { font-size: 11px; } .navbtn span { font-size: 11px; }
 .navbtn.active { background: var(--accent-tint); border-radius: 10px; }
+
+.sentence-block .w { font-size: calc(var(--reader-size, 20px) - 2px); line-height: 1.7; }
+.bottomnav { padding-left: calc(2px + env(safe-area-inset-left)); padding-right: calc(2px + env(safe-area-inset-right)); }

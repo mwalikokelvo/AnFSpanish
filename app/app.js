@@ -99,16 +99,17 @@
   }
   var currentAudio = null;
   var playingBtn = null;
+  var playingToken = 0;
   function setPlaying(btn, on) {
     if (playingBtn && playingBtn !== btn) setPlaying(playingBtn, false);
     if (!btn) { playingBtn = null; return; }
     if (on) {
       if (!btn.dataset.label) btn.dataset.label = btn.textContent;
       btn.textContent = 'Playing…'; btn.classList.add('playing');
-      btn.setAttribute('aria-pressed', 'true'); playingBtn = btn;
+      btn.setAttribute('aria-busy', 'true'); playingBtn = btn; playingToken++;
     } else {
       if (btn.dataset.label) btn.textContent = btn.dataset.label;
-      btn.classList.remove('playing'); btn.removeAttribute('aria-pressed');
+      btn.classList.remove('playing'); btn.removeAttribute('aria-busy');
       if (playingBtn === btn) playingBtn = null;
     }
   }
@@ -121,7 +122,7 @@
   }, true);
   function stopAudio() {
     try { if (currentAudio) { currentAudio.pause(); currentAudio = null; } } catch (e) {}
-    if (playingBtn) setPlaying(playingBtn, false);
+    document.querySelectorAll('.sentence-block.playing').forEach(function (x) { x.classList.remove('playing'); });
     try { speechSynthesis.cancel(); } catch (e) {}
   }
   function audioFileFor(text) {
@@ -177,6 +178,7 @@
      onEnd fires when the audio finishes (or at once if speech is
      unavailable), so speakSeq can chain lines. */
   function speak(text, lang, rate, onEnd) {
+    var myToken = playingToken;
     stopAudio();
     /* Any Spanish request uses the selected voice: its clips first, then
        synthesis with that voice's language hint (es-MX / es-ES). A
@@ -190,7 +192,7 @@
           if (rate) currentAudio.playbackRate = rate;
           var fellBack = false;
           var fallback = function () { if (fellBack) return; fellBack = true; speakSynth(text, effLang, rate, onEnd); };
-          currentAudio.addEventListener('ended', function () { if (playingBtn) setPlaying(playingBtn, false); if (onEnd) onEnd(); });
+          currentAudio.addEventListener('ended', function () { if (playingBtn && playingToken === myToken) setPlaying(playingBtn, false); if (onEnd) onEnd(); });
           currentAudio.addEventListener('error', fallback);
           currentAudio.play().catch(fallback);
           return;
@@ -200,6 +202,7 @@
     speakSynth(text, effLang, rate, onEnd);
   }
   function speakSynth(text, lang, rate, onEnd) {
+    var myToken = playingToken;
     if (!('speechSynthesis' in window)) { if (onEnd) onEnd(); return; }
     try {
       var u = new SpeechSynthesisUtterance(text);
@@ -217,8 +220,8 @@
         if (vs[i].lang && vs[i].lang.toLowerCase().indexOf(lang.slice(0, 2)) === 0) { picked = vs[i]; break; }
       }
       if (picked) u.voice = picked;
-      u.onend = function () { if (playingBtn) setPlaying(playingBtn, false); if (onEnd) onEnd(); };
-      u.onerror = function () { if (onEnd) onEnd(); };
+      u.onend = function () { if (playingBtn && playingToken === myToken) setPlaying(playingBtn, false); if (onEnd) onEnd(); };
+      u.onerror = function () { if (playingBtn && playingToken === myToken) setPlaying(playingBtn, false); if (onEnd) onEnd(); };
       speechSynthesis.cancel();
       speechSynthesis.speak(u);
     } catch (e) { if (onEnd) onEnd(); }
@@ -1173,13 +1176,17 @@
     /* Lemma family only: shared stem of at least 4 letters (or the whole
        short word), never proper nouns. hermoso -> hermosura, not Hera. */
     var base = norm(entry.es).replace(/[^a-zñ]/g, '');
-    var stem = base.slice(0, Math.min(base.length, Math.max(4, base.length - 2)));
+    if (base.length < 4 || /^[A-ZÁÉÍÓÚÜÑ]/.test(entry.es)) return out0();
+    function out0() { return []; }
+    var stem = base.replace(/(ando|iendo|ado|ada|ados|adas|ar|er|ir|os|as|o|a|e|es)$/, '');
+    if (stem.length < 4) return [];
+    var suffixes = ['', 'o','a','os','as','e','es','ar','er','ir','ando','iendo','ado','ada','ura','mente','ito','ita','itos','itas','ero','era','eros','eras','oso','osa','osos','osas'];
     var out = [];
     for (var i = 0; i < state.entries.length && out.length < 6; i++) {
       var e = state.entries[i];
       if (e.es === entry.es || /^[A-ZÁÉÍÓÚÜÑ]/.test(e.es)) continue;
       var n = state.entryNorms[i].replace(/[^a-zñ]/g, '');
-      if (n.indexOf(stem) === 0 && Math.abs(n.length - base.length) <= 5) out.push(e);
+      if (n.indexOf(stem) === 0 && suffixes.indexOf(n.slice(stem.length)) !== -1) out.push(e);
     }
     return out;
   }
@@ -1398,7 +1405,8 @@
       var e = state.byEs[norm(cand)];
       if (e && e.en && cand.length <= 14) w = e;
     }
-    if (!w) w = state.entries[Math.floor(Math.random() * Math.min(2000, state.entries.length))];
+    if (!w && pool.length) { var any = pool[Math.floor(Math.random() * pool.length)]; w = state.byEs[norm(any)] || { es: any, en: '' }; }
+    if (!w) return;
     $('random-out').textContent = w.es + ' — ' + w.en;
   }
 
@@ -3606,10 +3614,12 @@
 
   /* ----- stories ----- */
   var currentStory = null;
+  var wordStateCache = null;
   function wordState(w) {
+    if (!wordStateCache) wordStateCache = { learned: learnedSet(), fsrs: fsrsGet() };
     var k = norm(w);
-    if (learnedSet()[k]) return 'known';
-    var f = fsrsGet()[k];
+    if (wordStateCache.learned[k]) return 'known';
+    var f = wordStateCache.fsrs[k];
     if (f) return (f.state === 'review' && f.stability >= 3) ? 'known' : 'learning';
     return 'unknown';
   }
@@ -3624,9 +3634,9 @@
     return saved[st.id];
   }
   function applyReaderSettings() {
-    var size = storeGet('anf-spanish-reader-size', 20);
+    var size = parseInt(storeGet('anf-spanish-reader-size', 20), 10); if (!(size >= 16 && size <= 30)) size = 20;
     document.documentElement.style.setProperty('--reader-size', size + 'px');
-    var theme = storeGet('anf-spanish-theme', '');
+    var theme = storeGet('anf-spanish-theme', ''); if (theme !== 'dark' && theme !== 'light') theme = '';
     if (theme) document.documentElement.setAttribute('data-theme', theme);
     var tb = $('reader-theme');
     if (tb) { var dark = theme === 'dark' || (!theme && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
@@ -3754,6 +3764,7 @@
     });
   }
   function tokenizeStory(text, story) {
+    wordStateCache = null;
     var frag = document.createDocumentFragment();
     text.split(/(\s+)/).forEach(function (tok) {
       if (/^\s+$/.test(tok) || !tok) { frag.appendChild(document.createTextNode(tok)); return; }
@@ -3789,11 +3800,13 @@
     textP.appendChild(tokenizeStory(st.es, st));
     $('story-listen').onclick = function () {
       var blocks = document.querySelectorAll('#story-sentences .sentence-block');
+      var storyBtn = $('story-listen'); setPlaying(storyBtn, true);
       speakSeq(st.sentences.map(function (s) { return s.es; }), 'es-ES', null, function (i) {
+        setPlaying(storyBtn, true);
         blocks.forEach(function (x) { x.classList.remove('playing'); });
         if (blocks[i]) { blocks[i].classList.add('playing'); blocks[i].scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
         saveStoryProgress(st, { sentence: i + 1 }); updateStoryProgress(st, i + 1);
-      }, function () { blocks.forEach(function (x) { x.classList.remove('playing'); }); });
+      }, function () { blocks.forEach(function (x) { x.classList.remove('playing'); }); if (playingBtn) setPlaying(playingBtn, false); });
     };
     var sents = $('story-sentences');
     sents.innerHTML = '';
