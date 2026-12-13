@@ -2798,6 +2798,120 @@ var ANF_V6 = {
           "w": "«Que lo pases muy bien» is the friendly wish."
         }
       ]
+    },
+    {
+      "id": "pool",
+      "title": "At the swimming pool — Spain, Mexico, Argentina",
+      "intro": "A public pool or a hotel pool uses simple phrases for hours, prices and rules. «La piscina» is understood everywhere; Mexico also says «la alberca».",
+      "items": [
+        {
+          "es": "¿A qué hora abre la piscina?",
+          "en": "What time does the pool open?",
+          "note": "Spain and Argentina say «piscina»; Mexico often prefers «alberca»."
+        },
+        {
+          "es": "¿Cuánto cuesta la entrada para adultos?",
+          "en": "How much is the adult entrance?",
+          "note": "«Entrada» works in all three countries."
+        },
+        {
+          "es": "¿Hay que llevar gorra y gafas?",
+          "en": "Do I have to bring a cap and goggles?",
+          "note": "Spain says «gorra» and «gafas de natación»; Mexico «gorro» and «goggles» or «lentes»."
+        },
+        {
+          "es": "¿Puedo alquilar una toalla?",
+          "en": "Can I rent a towel?",
+          "note": "«Alquilar» is Spain; Mexico and Argentina also say «rentar»."
+        },
+        {
+          "es": "¿Dónde están los vestuarios?",
+          "en": "Where are the changing rooms?",
+          "note": "Spain «vestuarios»; Mexico and Argentina «vestidores» or «casilleros»."
+        },
+        {
+          "es": "El agua está fría hoy.",
+          "en": "The water is cold today.",
+          "note": "A simple observation that works everywhere."
+        },
+        {
+          "es": "¿Hay clases de natación para niños?",
+          "en": "Are there swimming lessons for children?",
+          "note": "«Natación» is the sport name in all three places."
+        },
+        {
+          "es": "¿Puedo entrar con mi hijo de cinco años?",
+          "en": "Can I go in with my five-year-old?",
+          "note": "Age rules vary; the question is natural everywhere."
+        },
+        {
+          "es": "Voy a nadar un rato y luego me seco.",
+          "en": "I'm going to swim for a bit and then dry off.",
+          "note": "«Secarse» is the same verb."
+        },
+        {
+          "es": "Gracias, nos vemos la próxima vez.",
+          "en": "Thanks, see you next time.",
+          "note": "A friendly closing."
+        }
+      ],
+      "quiz": [
+        {
+          "q": "In Mexico a swimming pool is often…",
+          "o": [
+            "la alberca",
+            "la piscina only",
+            "el mar",
+            "la playa"
+          ],
+          "a": 0,
+          "w": "Alberca is the everyday Mexican word."
+        },
+        {
+          "q": "Swimming goggles are…",
+          "o": [
+            "las gafas de natación",
+            "las gorras",
+            "las toallas",
+            "los vestuarios"
+          ],
+          "a": 0,
+          "w": "Gafas de natación are swimming goggles."
+        },
+        {
+          "q": "«Natación» means…",
+          "o": [
+            "swimming",
+            "diving only",
+            "running",
+            "gym"
+          ],
+          "a": 0,
+          "w": "Natación is the sport of swimming."
+        },
+        {
+          "q": "To rent a towel in Spain is…",
+          "o": [
+            "alquilar",
+            "rentar only",
+            "comprar",
+            "pedir"
+          ],
+          "a": 0,
+          "w": "Alquilar is the Spain form; rentar is more Latin American."
+        },
+        {
+          "q": "Changing rooms are…",
+          "o": [
+            "los vestuarios / vestidores",
+            "la alberca",
+            "la entrada",
+            "la gorra"
+          ],
+          "a": 0,
+          "w": "Vestuarios or vestidores."
+        }
+      ]
     }
 ]
 };
