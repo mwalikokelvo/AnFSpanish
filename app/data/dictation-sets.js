@@ -921,4 +921,20 @@ var ANF_DICTATION = [
     { r: 'all', es: 'Gracias, disfruten la película.', en: 'Thanks, enjoy the film.' }
   ] }
 
+
+  ,{ id: 'taxi', title: 'Taking a taxi', sentences: [
+    { r: 'all', es: 'Al aeropuerto, por favor.', en: 'To the airport, please.' },
+    { r: 'es', es: '¿Cuánto me va a costar hasta la estación?', en: 'How much will it cost to the station?' },
+    { r: 'la', es: '¿Cuánto me va a salir hasta la estación?', en: 'How much will it cost to the station?' },
+    { r: 'all', es: 'Puede ir por el camino más corto.', en: 'You can take the shortest route.' },
+    { r: 'all', es: '¿Acepta tarjeta o solo efectivo?', en: 'Do you take cards or only cash?' },
+    { r: 'es', es: 'Pare aquí, por favor.', en: 'Stop here, please.' },
+    { r: 'la', es: 'Deténgase aquí, por favor.', en: 'Stop here, please.' },
+    { r: 'all', es: '¿Me puede dar el recibo?', en: 'Can you give me the receipt?' },
+    { r: 'all', es: 'El tráfico está horrible hoy.', en: 'The traffic is terrible today.' },
+    { r: 'all', es: '¿Sabe si hay peaje en esta ruta?', en: 'Do you know if there is a toll on this route?' },
+    { r: 'es', es: 'Gracias, quédese con el cambio.', en: 'Thanks, keep the change.' },
+    { r: 'la', es: 'Gracias, quédese con la vuelto.', en: 'Thanks, keep the change.' }
+  ] }
+
 ];

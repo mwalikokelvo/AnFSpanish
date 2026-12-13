@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Dictation set: Taking a taxi (12 sentences, all/es/la tags, Listen radio added). Original content.
 - Street pack: At the bakery — Spain, Mexico, Argentina (10 items + 5-question quiz). Original content with regional notes.
 - Usage-doubts lesson: «Más» or «mas»? (3-question quiz). Original content with examples.
 - Dictation set: At the cinema (12 sentences, all/es/la tags, Listen radio added). Original content.
