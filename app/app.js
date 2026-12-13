@@ -101,6 +101,9 @@
   var playingBtn = null;
   var playingToken = 0;
   var preserveHighlight = null;
+  /* Bumped by every stopAudio(): a sound started earlier can tell that
+     something newer has taken over (speak() stops first, so it bumps once). */
+  var speakGen = 0;
   function setPlaying(btn, on) { window.__anfListening = !!on;
     if (playingBtn && playingBtn !== btn) setPlaying(playingBtn, false);
     if (!btn) { playingBtn = null; return; }
@@ -122,6 +125,7 @@
     }
   }, true);
   function stopAudio() { window.__anfListening = false;
+    speakGen++;
     try { if (currentAudio) { currentAudio.pause(); currentAudio = null; } } catch (e) {}
     document.querySelectorAll('.sentence-block.playing').forEach(function (x) { if (x !== preserveHighlight) x.classList.remove('playing'); });
     preserveHighlight = null;
@@ -241,7 +245,10 @@
       if (onLine) onLine(i);
       var line = lines[i];
       var advanced = false;
-      function advance() { if (advanced) return; advanced = true; clearTimeout(watchdog); i++; next(); }
+      /* Another sound (or a second tap) stopped this line: end the sequence
+         instead of resuming and cutting in over the newer sound. */
+      var gen = speakGen + 1;
+      function advance() { if (advanced) return; advanced = true; clearTimeout(watchdog); if (speakGen !== gen) { done = true; return; } i++; next(); }
       var watchdog = setTimeout(advance, Math.max(5000, line.split(/\s+/).length * 700 / (rate || 1)));
       speak(line, lang, rate, advance);
     }
@@ -1182,7 +1189,7 @@
     function out0() { return []; }
     var stem = base.replace(/(ando|iendo|ado|ada|ados|adas|ar|er|ir|os|as|o|a|e|es)$/, '');
     if (stem.length < 4) return [];
-    var suffixes = ['', 'o','a','os','as','e','es','ar','er','ir','ando','iendo','ado','ada','ura','mente','ito','ita','itos','itas','ero','era','eros','eras','oso','osa','osos','osas'];
+    var suffixes = ['', 'o','a','os','as','e','es','ar','er','ir','ando','iendo','ado','ada','ura','mente','amente','emente','ito','ita','itos','itas','ero','era','eros','eras','oso','osa','osos','osas'];
     var out = [];
     for (var i = 0; i < state.entries.length && out.length < 6; i++) {
       var e = state.entries[i];
@@ -3840,7 +3847,8 @@
         document.querySelectorAll('.sentence-block.playing').forEach(function (x) { x.classList.remove('playing'); });
         wrap.classList.add('playing'); preserveHighlight = wrap;
         saveStoryProgress(st, { sentence: sIdx + 1 }); updateStoryProgress(st, sIdx + 1);
-        speak(s.es, 'es-ES', null, function () { wrap.classList.remove('playing'); });
+        var gen = speakGen + 1;
+        speak(s.es, 'es-ES', null, function () { if (speakGen === gen) wrap.classList.remove('playing'); });
       });
       row.appendChild(lb);
       var bb = el('button', 'btn small', 'Break down');
