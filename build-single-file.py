@@ -29,6 +29,7 @@ def main():
     html = (APP / "index.html").read_text(encoding="utf-8")
     css = (APP / "style.css").read_text(encoding="utf-8")
     js = (APP / "app.js").read_text(encoding="utf-8")
+    companion = (APP / "companion.js").read_text(encoding="utf-8")
     v3 = (APP / "data" / "v3-content.js").read_text(encoding="utf-8")
     gl1 = (APP / "data" / "grammar-lessons-1.js").read_text(encoding="utf-8")
     gl2 = (APP / "data" / "grammar-lessons-2.js").read_text(encoding="utf-8")
@@ -89,6 +90,10 @@ def main():
     html = html.replace('<script src="data/audio-manifest-mx.js"></script>\n', '')
     html = html.replace('<script src="data/audio-manifest-mx-ext.js"></script>\n', '')
     freq_escaped = freq.replace("<", "\\u003c")
+    html = html.replace(
+        '<script src="companion.js"></script>',
+        "<script>\n" + companion + "\n</script>",
+    )
     html = html.replace(
         '<script src="app.js"></script>',
         "<script>\nwindow.__CLARO_DICT__ = "
