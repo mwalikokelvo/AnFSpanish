@@ -101,7 +101,7 @@
   var playingBtn = null;
   var playingToken = 0;
   var preserveHighlight = null;
-  function setPlaying(btn, on) {
+  function setPlaying(btn, on) { window.__anfListening = !!on;
     if (playingBtn && playingBtn !== btn) setPlaying(playingBtn, false);
     if (!btn) { playingBtn = null; return; }
     if (on) {
