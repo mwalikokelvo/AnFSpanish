@@ -2317,6 +2317,120 @@ var ANF_V6 = {
           "w": "«A lo de» + person means at someone's place in Argentine speech."
         }
       ]
+    },
+    {
+      "id": "park",
+      "title": "At the park — Spain, Mexico, Argentina",
+      "intro": "Parks are for walking, sitting and small talk. The words for bench, grass and children are shared; what changes is the name for the playground and how people invite a friend to sit.",
+      "items": [
+        {
+          "es": "¿Vamos a dar un paseo por el parque?",
+          "en": "Shall we go for a walk in the park?",
+          "note": "«Dar un paseo» is shared. In Mexico people also say «dar una vuelta»."
+        },
+        {
+          "es": "Hay un banco libre bajo el árbol.",
+          "en": "There is a free bench under the tree.",
+          "note": "«Banco» for bench is the same in the three countries."
+        },
+        {
+          "es": "Los niños están en el columpio / en los juegos / en la plaza de juegos.",
+          "en": "The children are on the swing / in the playground.",
+          "note": "Spain: «los juegos» or «el parque infantil». Mexico: «los juegos». Argentina: «la plaza de juegos» or «el playón»."
+        },
+        {
+          "es": "El césped está mojado, mejor no nos sentemos.",
+          "en": "The grass is wet, better not sit down.",
+          "note": "«Césped» is shared; Argentina sometimes says «el pasto»."
+        },
+        {
+          "es": "¿Me prestas la manta para sentarnos?",
+          "en": "Can you lend me the blanket so we can sit?",
+          "note": "A common request; «manta» is the same word."
+        },
+        {
+          "es": "El perro tiene que ir con correa.",
+          "en": "The dog has to be on a leash.",
+          "note": "«Correa» is shared. In Spain you also hear «correa» or «cinta»."
+        },
+        {
+          "es": "Hay un puesto de helados al lado de la fuente.",
+          "en": "There is an ice-cream stall next to the fountain.",
+          "note": "«Fuente» for fountain is universal. Ice-cream: «helado» everywhere."
+        },
+        {
+          "es": "Nos sentamos un rato y vemos pasar a la gente.",
+          "en": "We sit for a while and watch people go by.",
+          "note": "A relaxed park phrase used in all three places."
+        },
+        {
+          "es": "El sol está fuerte, vamos a la sombra.",
+          "en": "The sun is strong, let's go into the shade.",
+          "note": "«Sombra» is the shared word for shade."
+        },
+        {
+          "es": "Hasta luego, nos vemos otro día en el parque.",
+          "en": "See you later, we'll meet another day in the park.",
+          "note": "A natural goodbye after a park visit."
+        }
+      ],
+      "quiz": [
+        {
+          "q": "In Argentina the playground is often called…",
+          "o": [
+            "la plaza de juegos",
+            "el banco",
+            "la fuente",
+            "el césped"
+          ],
+          "a": 0,
+          "w": "Plaza de juegos is the Argentine term."
+        },
+        {
+          "q": "«Dar un paseo» means…",
+          "o": [
+            "to go for a walk",
+            "to sit down",
+            "to buy ice cream",
+            "to walk the dog"
+          ],
+          "a": 0,
+          "w": "Dar un paseo = to go for a walk."
+        },
+        {
+          "q": "The word for bench is…",
+          "o": [
+            "banco",
+            "columpio",
+            "pasto",
+            "manta"
+          ],
+          "a": 0,
+          "w": "Banco is the bench."
+        },
+        {
+          "q": "«El pasto» is heard especially in…",
+          "o": [
+            "Argentina",
+            "Spain only",
+            "Mexico only",
+            "nowhere"
+          ],
+          "a": 0,
+          "w": "Pasto is the Argentine word for grass."
+        },
+        {
+          "q": "A fountain in the park is «la…»",
+          "o": [
+            "fuente",
+            "sombra",
+            "correa",
+            "helado"
+          ],
+          "a": 0,
+          "w": "Fuente = fountain."
+        }
+      ]
     }
   ]
 };
