@@ -2912,6 +2912,120 @@ var ANF_V6 = {
           "w": "Vestuarios or vestidores."
         }
       ]
+    },
+    {
+      "id": "optician",
+      "title": "At the optician — Spain, Mexico, Argentina",
+      "intro": "Whether you need new glasses or a quick repair, the shop is «la óptica» in all three countries. The frames and lenses have different everyday names: «gafas» in Spain, «lentes» in Mexico, «anteojos» in Argentina.",
+      "items": [
+        {
+          "es": "Buenas, quería revisarme la vista.",
+          "en": "Hello, I'd like to get my eyes tested.",
+          "note": "«Revisar la vista» is understood everywhere; «examen de la vista» is also common in Mexico and Argentina."
+        },
+        {
+          "es": "Se me han roto las gafas; ¿pueden arreglarlas?",
+          "en": "My glasses have broken; can you fix them?",
+          "note": "Spain says «gafas»; Mexico «lentes» (se me rompieron los lentes); Argentina «anteojos» (se me rompieron los anteojos)."
+        },
+        {
+          "es": "Veo borroso de lejos, sobre todo por la noche.",
+          "en": "Things look blurry far away, especially at night.",
+          "note": "«De lejos» and «de cerca» are the same everywhere."
+        },
+        {
+          "es": "¿Cuánto cuestan estos marcos?",
+          "en": "How much are these frames?",
+          "note": "«Montura» is the usual word in Spain; «armazón» in Mexico; «marco» or «armazón» in Argentina."
+        },
+        {
+          "es": "Quiero cristales con filtro para la pantalla.",
+          "en": "I want lenses with a screen filter.",
+          "note": "Spain says «cristales» (or «lentes»); Mexico «micas» or «cristales»; Argentina «cristales»."
+        },
+        {
+          "es": "¿Tienen lentillas desechables?",
+          "en": "Do you have disposable contact lenses?",
+          "note": "Spain «lentillas»; Mexico «lentes de contacto»; Argentina «lentes de contacto»."
+        },
+        {
+          "es": "¿Cuánto tardan en tenerlas listas?",
+          "en": "How long until they're ready?",
+          "note": "A natural question everywhere; answers are usually in days."
+        },
+        {
+          "es": "Necesito una graduación nueva; la de antes ya no me sirve.",
+          "en": "I need a new prescription; the old one no longer works for me.",
+          "note": "«Graduación» is common in Spain and Mexico; in Argentina «la receta» or «la graduación»."
+        },
+        {
+          "es": "¿Puedo pagar con tarjeta o en efectivo?",
+          "en": "Can I pay by card or in cash?",
+          "note": "«Efectivo» is the normal word for cash in all three countries."
+        },
+        {
+          "es": "Perfecto, vengo a recogerlas el jueves.",
+          "en": "Perfect, I'll come and pick them up on Thursday.",
+          "note": "«Recoger» is fine in Spain; in Mexico some people prefer «pasar por ellas», a gentler everyday phrase."
+        }
+      ],
+      "quiz": [
+        {
+          "q": "In Argentina, glasses are often called…",
+          "o": [
+            "anteojos",
+            "gafas de sol only",
+            "lentillas",
+            "cristales de sol"
+          ],
+          "a": 0,
+          "w": "Anteojos is the everyday Argentine word."
+        },
+        {
+          "q": "«Las lentillas» in Spain are…",
+          "o": [
+            "contact lenses",
+            "frames",
+            "sunglasses",
+            "eye drops"
+          ],
+          "a": 0,
+          "w": "Lentillas are contact lenses; Latin America says lentes de contacto."
+        },
+        {
+          "q": "«Veo borroso» means…",
+          "o": [
+            "I see blurry",
+            "I see red",
+            "I see double glass",
+            "I see far away well"
+          ],
+          "a": 0,
+          "w": "Borroso means blurry."
+        },
+        {
+          "q": "The glasses frame in Mexico is often…",
+          "o": [
+            "el armazón",
+            "la receta",
+            "la lentilla",
+            "el cristal"
+          ],
+          "a": 0,
+          "w": "Armazón is the common Mexican word for frame."
+        },
+        {
+          "q": "«Graduación» refers to…",
+          "o": [
+            "the lens prescription",
+            "the price",
+            "the colour",
+            "the shop hours"
+          ],
+          "a": 0,
+          "w": "It is the strength of your lenses."
+        }
+      ]
     }
 ]
 };
