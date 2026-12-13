@@ -310,9 +310,6 @@ Queued held no content item an agent could take (the rest is human-only or alrea
 
 ## In flight
 
-- (Grok, Test Writer, Dec 13) Behaviour tests for #54 calm story reader / single word of the day (playing state and token, sentence highlight preservation, reader progress/bookmark/settings, word states, related-word family, random-word pool), on `integration/grok-kevo`.
-  Outcome + pass/fail: the reader shows the right sentence and button state while audio plays and after it stops; new `verify-*.js` green and every existing check green before push; a test that finds a bug stays with the smallest fix. UNVERIFIED: real browser audio and voices. Research: PR #54 diff, `verify-reading-ui.js` (static string checks only). Interview: none — no Spanish content, dialect or level involved. Examples: none — mechanical.
-
 - Content round 35 (Grok, Content bot, staged on `integration/grok-kevo`, Dec 10, 2026): (1) street pack 16
   "At work and the office — Spain, Mexico, Argentina" (10 items + 5-question quiz). (2) Dictation set
   "Buying clothes" (12 sentences, all/es/la tags). (3) Usage-doubts lesson 5, "Porque, por qué, porqué, por que"
@@ -329,6 +326,8 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   on staging as draft PR #36, not merged.
 
 ## Done recently
+- Grok (Test Writer) Dec 13 early — #54 calm story reader / word of the day behaviour tests built but NOT pushed: the full check run is red before any change (25 of 75 checks fail on staging 745e5d8; 16 of 46 `verify-*.js` also fail on main 3f3683b), and pushes need a green full run. The work sits in the Test Writer box checkout as local branch `tw/dec13-calm-reader` (commit a2bf8a5, on top of 316d0fb), ready to land on `integration/grok-kevo` on Kelvin's or Kevo's word. It adds `verify-calm-reader.js` (72 checks, real app.js code with a fake DOM and fake speech) and fixes, with failing checks first: (1) a second tap on "Listen to the story", or any other Listen while the story plays, left the first run going so it resumed and cut in over the newer sound; (2) tapping the same sentence's Listen twice lost the highlight on the replay; (3) related words never listed -amente/-emente adverbs (hermoso → hermosamente). It also unbreaks two checks #54 broke: `verify-listen.js` (crashed on `document is not defined`; now only its stale SW-cache pin fails) and `verify-daily-words.js` (asserted the second word-of-day card #54 removed on purpose). With it the run is 52 pass / 24 fail (from 50 / 25); no check that passed before fails after.
+
 - Grok (Content bot, Dec 12) on integration/grok-kevo: three original content features — usage-doubts «Haya», «halla» or «aya»?; dictation set "At the pharmacy"; street pack "At the library — Spain, Mexico, Argentina". All wired into the shipped data files, no toggles. See CHANGELOG Unreleased.
 
 
@@ -650,6 +649,17 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   on the staging branch (both now v31).
 - Ambiguity: "three repos" is not named in this file or the README. Grok checked
   mwalikokelvo/AnF, AnFBooks and AnFSpanish for duplicates; none has overlapping content.
+
+## Needs attention (Grok Test Writer, Dec 13 early, 2026)
+
+- Full check run is red before any Test Writer change (staging 745e5d8): 25 of 75 checks fail (`node --check`, every `verify-*.js`, `tools/story-check.js`, the 10 `dict-check-c*.js`, `verify-mx-audio.py`). CI runs only `node --check` and `verify-examples-no-story.js`, which pass, so this went unseen. Causes:
+  - Real content duplicates: two dictation sets share an id and their sentences — "pharmacy" (round-50-era set and main's bbc9a82 "At the pharmacy") and "cinema" (8315d4b round 53b and an earlier set); duplicate sentences «Necesito algo para el dolor de cabeza.», «Tengo alergia a la penicilina.», «¿Hay subtítulos en español?» (`verify-cafe.js`, `verify-quiz-answer-order.js`, `verify-round32.js`, and every round script's "unique dictation ids"). A content owner must pick which set to keep or rename.
+  - The weather dictation set (f846233, round 54b) has no Listen radio ("every set has a radio: weather", rounds 36–45b).
+  - Stale pins in older round scripts: SW cache version (now v70) and usage-doubt lesson counts (rounds 34–55, `verify-usage-10.js`, `verify-listen.js`). Each content round should update earlier pins, as rounds up to 51 did.
+  - #54 broke `verify-listen.js` (crash) and `verify-daily-words.js` (removed card); fixed in the held branch above.
+- Held, not pushed: local branch `tw/dec13-calm-reader` (a2bf8a5) in the Test Writer box checkout (see Done recently). Needs a decision: land it on staging while the run is red (it adds no failure and removes one), or wait for the content fixes above.
+- UNVERIFIED (needs a real browser with speech and the recorded clips): the reader fixes were checked with fake speech that fires the interrupted utterance's end event late, as Chrome does; not tried on a phone or with recorded clips, where the old run resumed through its 5-second watchdog instead.
+- Noted, not changed: when no beginner word has a meaning, "Random word" shows a bare word with an empty gloss ("zzz — "); the reader's app.js changes rely on stale-while-revalidate, so a returning visitor gets them on the second load (no SW cache bump made, to avoid clashing with content-round pins).
 
 ## Needs attention (Grok Test Writer, Dec 12 AM, 2026)
 
