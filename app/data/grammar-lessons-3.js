@@ -4481,5 +4481,14 @@ ANF_GRAMMAR_LESSONS['Dudas de Uso: Usage Doubts'] = [
     { q: '«Llegaremos ___ de las ocho.» (approximately) Which?', options: ['alrededor', 'al rededor', 'alredor', 'a rededor'], a: 0, why: 'Alrededor is the preferred one-word form.' },
     { q: 'Which pair is best avoided today?', options: ['al rededor', 'alrededor', 'deprisa', 'enseguida'], a: 0, why: 'Al rededor is rare; use alrededor.' }
   ] }
+,{ id: 'usage-doubts-22', title: '«Asimismo», «así mismo» or «a sí mismo»?', body: '«Asimismo» in one word works like "also" or "likewise": «Compró pan y, asimismo, leche». The RAE treats «así mismo» (two words) as an accepted variant with the same meaning, but the one-word form is the one to prefer. «A sí mismo» is something else entirely: «a» plus the reflexive «sí mismo», meaning "to oneself": «Se habla a sí mismo cuando está nervioso». A quick test: if you can swap it for «también», write «asimismo»; if it points back at the subject ("himself, herself"), write «a sí mismo» in three words.', examples: [
+    { es: 'Revisaron el motor y, asimismo, los frenos.', en: 'They checked the engine and, likewise, the brakes.' },
+    { es: 'Es importante ser amable, y asimismo ser puntual.', en: 'It is important to be kind, and also to be on time.' },
+    { es: 'Mi abuelo se hablaba a sí mismo mientras cocinaba.', en: 'My grandfather talked to himself while cooking.' }
+  ], quiz: [
+    { q: '«Trajo fruta y, ___, pan.» (also) Which is preferred?', options: ['asimismo', 'a si mismo', 'asi mismo', 'asímismo'], a: 0, why: 'Asimismo (one word) is the preferred form for "also".' },
+    { q: '«Se miró ___ en el espejo.» (at himself) Which?', options: ['a sí mismo', 'asimismo', 'así mismo', 'a si mismo'], a: 0, why: 'A sí mismo is preposition plus reflexive, with the accent on «sí».' },
+    { q: 'Which can you replace with «también»?', options: ['asimismo', 'a sí mismo', 'sí mismo', 'a mismo'], a: 0, why: 'Asimismo means also; a sí mismo does not.' }
+  ] }
 
 ];
