@@ -243,6 +243,17 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   words; no cloud profiling, no streak pressure. Builds on the FSRS and
   rich-statistics entries above without duplicating them.
 
+- Toolbox slice (delphitools study 2026-12-12, allocation matrix in
+  Kevo Room research; ideas only, original code, local/offline, no
+  uploads/spending): AnFSpanish = learning/reading only — thin Tools
+  shelf, UI colour/contrast, story typography/line-height/word
+  count, story image compress/metadata strip, pronunciation audio
+  trim/waveform + IPA, subtitle/listening parse, worksheet PDF page
+  ops/print, QR/share lesson cards, numbers/unit practice. NOT in
+  AnFSpanish: dev pack, video studio, screen recorder, heavy image
+  effects, password/cipher. Shared core primitives; ship only
+  Spanish slice, no bloat. Reading UI fixes first.
+
 ## In flight
 
 - Content round 35 (Grok, Content bot, staged on `integration/grok-kevo`, Dec 10, 2026): (1) street pack 16
