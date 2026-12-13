@@ -2114,5 +2114,30 @@ var ANF_V6 = {
         { q: "«A medida» means…", o: ["to size / to measure", "on sale", "for free", "in stock"], a: 0, w: "A medida means cut or made to the required size." }
       ]
     }
+    ,{
+      id: "bakery",
+      title: "At the bakery — Spain, Mexico, Argentina",
+      intro: "A bakery (panadería) is a daily stop. Spain, Mexico and Argentina use slightly different words for the same breads and pastries. Learn the ones you will actually ask for.",
+      items: [
+        { es: "Un pan de pueblo, por favor.", en: "A country loaf, please.", note: "Spain: pan de pueblo. Mexico often says pan de barra or bolillo for the long roll. Argentina: pan francés or flauta." },
+        { es: "¿Me pone dos medialunas?", en: "Could you give me two croissants?", note: "Medialuna is the everyday croissant in Argentina and Uruguay. Spain says croissant or media luna. Mexico: cuernito." },
+        { es: "Quiero una baguette.", en: "I want a baguette.", note: "Understood everywhere; some bakeries call it barra or flauta." },
+        { es: "¿Tienen pan integral?", en: "Do you have whole-wheat bread?", note: "Integral works in all three countries." },
+        { es: "¿Está recién hecho?", en: "Is it freshly baked?", note: "Recién hecho is clear everywhere." },
+        { es: "Me da un trozo de bizcocho.", en: "Give me a piece of sponge cake.", note: "Bizcocho in Spain and Argentina. Mexico often says pastel or queque for cake." },
+        { es: "¿Cuánto es el kilo de pan?", en: "How much is the bread per kilo?", note: "Both «cuánto es» and «a cuánto está» are fine." },
+        { es: "¿Puedo pagar con tarjeta?", en: "Can I pay by card?", note: "Tarjeta works everywhere; some places still prefer efectivo." },
+        { es: "Para llevar, por favor.", en: "To take away, please.", note: "Para llevar is universal. Spain also says para llevar; Mexico says para llevar or para llevar." },
+        { es: "Gracias, hasta mañana.", en: "Thanks, see you tomorrow.", note: "A regular customer’s closing. Understood everywhere." }
+      ],
+      quiz: [
+        { q: "What is a medialuna in Argentina?", o: ["a croissant", "a baguette", "a cake", "a sandwich"], a: 0, w: "Medialuna is the Argentine name for a croissant." },
+        { q: "Whole-wheat bread is usually…", o: ["pan integral", "pan blanco", "pan dulce", "pan tostado"], a: 0, w: "Pan integral means whole-wheat." },
+        { q: "A long Spanish loaf is often called…", o: ["pan de pueblo", "bolillo", "flauta", "all of these depending on country"], a: 3, w: "Names vary: pan de pueblo (Spain), bolillo (Mexico), flauta (Argentina)." },
+        { q: "«Para llevar» means…", o: ["to take away", "to eat here", "on the house", "freshly baked"], a: 0, w: "Para llevar = to take away." },
+        { q: "A piece of sponge cake is…", o: ["un trozo de bizcocho", "un trozo de pan", "un trozo de medialuna", "un trozo de baguette"], a: 0, w: "Bizcocho is the usual word for sponge cake in Spain and Argentina." }
+      ]
+    }
+
   ]
 };

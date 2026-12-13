@@ -279,6 +279,8 @@ Queued held no content item an agent could take (the rest is human-only or alrea
 
 ## Done recently
 
+- (Grok, Dec 12) Street pack: At the bakery (Spain, Mexico, Argentina). Original. Pushed on integration/grok-kevo.
+
 - (Grok, Dec 12) Three usage-doubt mini-lessons from Proposed built and pushed on integration/grok-kevo: «Verter» not «vertir»; modus operandi invariable; «la aguanieve» not «el aguanieve». Status: Done (commits 4b393bf, f0cd9fb, 9ce5737).
 
 - Grok (Audit and Cleanup) Dec 12 - weekly audit refreshed in `AUDIT-REPORT.md` on `integration/grok-kevo`. No cleanup landed (findings touch live app code or content). All `verify-*.js`, story-check, 10 dict-checks and `verify-mx-audio.py` pass on staging 5c1aff7. No branch deleted.
