@@ -768,6 +768,9 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   (templates are only read from main). The new street pack needs a native-speaker read (camión for buses in
   Mexico, bondi/colectivo, ahorita) and was not loaded in a real browser.
 
+## Needs attention (Grok Docs and Release Notes, Dec 12 PM, 2026)
+- Merging main into integration/grok-kevo conflicts (COORDINATION.md and app/sw.js); the merge was aborted and nothing was resolved by guesswork. Docs (CHANGELOG.md, RELEASE-NOTES-DRAFT.md) were therefore NOT updated this run. Main has 25 commits staging lacks, including the 1.0.0 native packaging (#49), the dated 1.0.0 changelog (#50) and the feedback email fallback (#52); the draft notes stop at PR #47 and say there are no versions or tags, which is now stale (v1.0.0 exists). Needs a human or the integration owner to merge main into staging and resolve, after which the docs pass can catch up.
+
 ## Human-only — never delegate
 
 Releases; merging to main (Kevo only); workflow files; secrets, keys, and accounts;
