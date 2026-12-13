@@ -4463,5 +4463,14 @@ ANF_GRAMMAR_LESSONS['Dudas de Uso: Usage Doubts'] = [
     { q: '«___ llego tarde al trabajo.» Which?', options: ['A veces', 'Aveces', 'Haveces', 'Abeces'], a: 0, why: '"Sometimes" is always a veces, two words.' },
     { q: 'What does «sobretodo» (one word) name?', options: ['an overcoat', 'an adverb of degree', 'a meal', 'a holiday'], a: 0, why: 'A sobretodo is a long coat worn over other clothes.' }
   ] }
+,{ id: 'usage-doubts-20', title: '«Enseguida» or «en seguida»? «Aparte» or «a parte»?', body: '«Enseguida» means "right away": «Voy enseguida». The RAE prefers it as one word, though «en seguida» is also accepted for the same meaning. «Aparte» is one word when it means "aside", "separately" or "besides": «Esto va aparte», «Aparte de eso, todo bien». «A parte» is two words only when «parte» is a real noun after the preposition «a»: «Entregó las llaves a parte de los vecinos» (to some of the neighbours). It is rare, so when in doubt try «aparte» first. A quick test: if you can replace it with «inmediatamente» or «por separado», write one word.', examples: [
+    { es: 'Ahora mismo no puedo, pero te llamo enseguida.', en: "I can't right now, but I'll call you right back." },
+    { es: 'Ese tema lo tratamos aparte.', en: "We'll deal with that topic separately." },
+    { es: 'Aparte de la lluvia, el viaje fue perfecto.', en: 'Apart from the rain, the trip was perfect.' }
+  ], quiz: [
+    { q: '«Espera un momento, ___ vuelvo.» Which is preferred?', options: ['enseguida', 'ensiguida', 'enceguida', 'enceguidad'], a: 0, why: 'Enseguida (one word) is the preferred spelling for "right away".' },
+    { q: '«Esto lo pago ___.» (separately) Which?', options: ['aparte', 'a parte', 'a-parte', 'apparte'], a: 0, why: 'Separately is aparte, one word.' },
+    { q: 'Which pair means "besides that"?', options: ['Aparte de eso', 'A parte de eso', 'Apartar de eso', 'Aparto de eso'], a: 0, why: '«Aparte de» is the standard form for "apart from".' }
+  ] }
 
 ];

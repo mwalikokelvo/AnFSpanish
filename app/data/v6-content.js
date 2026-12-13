@@ -2684,6 +2684,120 @@ var ANF_V6 = {
           "w": "«Felices fiestas» is the safe all-purpose greeting."
         }
       ]
+    },
+    {
+      "id": "birthday",
+      "title": "Birthday party — Spain, Mexico, Argentina",
+      "intro": "Everyone sings, blows out candles and eats cake, but the words change: tarta in Spain, pastel in Mexico, torta in Argentina. The songs differ too, and so does how you address a group of guests.",
+      "items": [
+        {
+          "es": "¡Feliz cumpleaños! ¿Cuántos cumples hoy?",
+          "en": "Happy birthday! How old are you today?",
+          "note": "«Cumples» here means «turn (years old)»; «cumple» is the everyday short form of «cumpleaños» in all three countries."
+        },
+        {
+          "es": "Te hemos comprado un regalito, ábrelo.",
+          "en": "We've bought you a little gift, open it.",
+          "note": "«Ábrelo» is the tú command (Spain, Mexico); Argentine vos uses «abrilo»."
+        },
+        {
+          "es": "Apaga las velas y pide un deseo.",
+          "en": "Blow out the candles and make a wish.",
+          "note": "Literally «apagar» is to put out; the wish tradition is shared by the three countries."
+        },
+        {
+          "es": "Aquí está la tarta; ¿quién quiere un trozo?",
+          "en": "Here's the cake; who wants a slice?",
+          "note": "Spain says «tarta» and «trozo»; Mexico «pastel» and «rebanada»; Argentina «torta» and «porción»."
+        },
+        {
+          "es": "¡Que lo pases muy bien en tu día!",
+          "en": "Have a lovely time on your day!",
+          "note": "A common wish; with ustedes it is «que lo pasen muy bien»."
+        },
+        {
+          "es": "Vamos a cantar el cumpleaños feliz antes de cortar la tarta.",
+          "en": "We'll sing happy birthday before cutting the cake.",
+          "note": "In Mexico the song «Las mañanitas» is traditional and often sung first; in Spain «Cumpleaños feliz» is the norm."
+        },
+        {
+          "es": "¡Que se muerda, que se muerda!",
+          "en": "Let them bite it!",
+          "note": "A Mexican tradition: the birthday person takes the first bite of the cake, and the guests chant «¡mordida!»; it is not typical of Spain or Argentina."
+        },
+        {
+          "es": "¿Vienes a mi fiesta el sábado? Empieza a las seis.",
+          "en": "Are you coming to my party on Saturday? It starts at six.",
+          "note": "In Argentina the vos form is «¿venís?»; the same invitation works everywhere."
+        },
+        {
+          "es": "¿Quieres que lleve algo? ¿Bebida, postre?",
+          "en": "Do you want me to bring something? Drinks, dessert?",
+          "note": "In Mexico «botana» (snacks) is also something guests might bring; in Argentina «algo para picar»."
+        },
+        {
+          "es": "Muchas gracias por venir, lo he pasado genial.",
+          "en": "Thank you so much for coming, I had a great time.",
+          "note": "«Lo he pasado» is the usual perfect in Spain; in Mexico and Argentina many people say «lo pasé genial»."
+        }
+      ],
+      "quiz": [
+        {
+          "q": "The Argentine word for birthday cake is usually…",
+          "o": [
+            "torta",
+            "pastel",
+            "tarta",
+            "bizcocho de boda"
+          ],
+          "a": 0,
+          "w": "Argentina says «torta»; Mexico «pastel»; Spain «tarta»."
+        },
+        {
+          "q": "«Apaga las velas» means…",
+          "o": [
+            "Blow out the candles",
+            "Light the candles",
+            "Buy some candles",
+            "Count the candles"
+          ],
+          "a": 0,
+          "w": "Apagar is to put out."
+        },
+        {
+          "q": "Which custom is typical of a Mexican birthday?",
+          "o": [
+            "Biting the cake first",
+            "Twelve grapes",
+            "A mate round",
+            "A cold sidewalk party"
+          ],
+          "a": 0,
+          "w": "The first bite, with «¡mordida!»."
+        },
+        {
+          "q": "«El cumple» is…",
+          "o": [
+            "the short form of cumpleaños",
+            "a kind of cake",
+            "a gift",
+            "the guest list"
+          ],
+          "a": 0,
+          "w": "Cumple is the colloquial short form."
+        },
+        {
+          "q": "Which sentence is a wish for the birthday person?",
+          "o": [
+            "Que lo pases muy bien.",
+            "Que te apaguen la luz.",
+            "Que se vayan ya.",
+            "Que no llegue tarde."
+          ],
+          "a": 0,
+          "w": "«Que lo pases muy bien» is the friendly wish."
+        }
+      ]
     }
 ]
 };

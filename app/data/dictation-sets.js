@@ -1235,5 +1235,71 @@ var ANF_DICTATION = [
         "en": "Have a good weekend, get some rest!"
       }
     ]
+  },
+  {
+    "id": "lost-property",
+    "title": "Lost property",
+    "sentences": [
+      {
+        "r": "all",
+        "es": "Perdone, he perdido mi mochila. ¿Hay una oficina de objetos perdidos?",
+        "en": "Excuse me, I've lost my backpack. Is there a lost property office?"
+      },
+      {
+        "r": "all",
+        "es": "La dejé en el autobús hace una hora.",
+        "en": "I left it on the bus an hour ago."
+      },
+      {
+        "r": "es",
+        "es": "Es una mochila azul con una cremallera rota.",
+        "en": "It's a blue backpack with a broken zip."
+      },
+      {
+        "r": "la",
+        "es": "Es una mochila azul con el cierre roto.",
+        "en": "It's a blue backpack with a broken zipper."
+      },
+      {
+        "r": "all",
+        "es": "Dentro llevaba mi cartera y las llaves de casa.",
+        "en": "Inside I had my wallet and my house keys."
+      },
+      {
+        "r": "all",
+        "es": "¿Puede darme un número de teléfono para llamar?",
+        "en": "Can you give me a phone number to call?"
+      },
+      {
+        "r": "es",
+        "es": "Rellene este formulario con sus datos, por favor.",
+        "en": "Please fill in this form with your details."
+      },
+      {
+        "r": "la",
+        "es": "Llene este formulario con sus datos, por favor.",
+        "en": "Please fill out this form with your details."
+      },
+      {
+        "r": "all",
+        "es": "Si aparece, le avisaremos esta misma tarde.",
+        "en": "If it turns up, we'll let you know this very afternoon."
+      },
+      {
+        "r": "es",
+        "es": "Mi móvil se me ha caído en el metro.",
+        "en": "I've dropped my mobile in the metro."
+      },
+      {
+        "r": "la",
+        "es": "Se me cayó el celular en el subte.",
+        "en": "I dropped my phone on the subway."
+      },
+      {
+        "r": "all",
+        "es": "Muchas gracias por su ayuda, vendré mañana otra vez.",
+        "en": "Thank you very much for your help, I'll come again tomorrow."
+      }
+    ]
   }
 ];
