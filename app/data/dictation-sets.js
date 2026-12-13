@@ -1367,5 +1367,71 @@ var ANF_DICTATION = [
         "en": "It turned out really good, thanks for helping."
       }
     ]
+  },
+  {
+    "id": "laundry",
+    "title": "Doing the laundry",
+    "sentences": [
+      {
+        "r": "all",
+        "es": "¿Dónde pongo la ropa sucia?",
+        "en": "Where do I put the dirty clothes?"
+      },
+      {
+        "r": "all",
+        "es": "Primero hay que separar lo blanco de lo de color.",
+        "en": "First we have to separate the whites from the coloured things."
+      },
+      {
+        "r": "es",
+        "es": "Echa el detergente en la lavadora, por favor.",
+        "en": "Put the detergent in the washing machine, please."
+      },
+      {
+        "r": "la",
+        "es": "Poné el jabón en el lavarropas, por favor.",
+        "en": "Put the soap in the washing machine, please."
+      },
+      {
+        "r": "all",
+        "es": "Este jersey se lava a mano con agua fría.",
+        "en": "This sweater is hand-washed in cold water."
+      },
+      {
+        "r": "all",
+        "es": "¿Cuánto dura el programa de lavado?",
+        "en": "How long does the wash cycle last?"
+      },
+      {
+        "r": "es",
+        "es": "Voy a tender la ropa en la terraza.",
+        "en": "I'm going to hang the clothes out on the terrace."
+      },
+      {
+        "r": "la",
+        "es": "Voy a colgar la ropa en el patio.",
+        "en": "I'm going to hang the clothes out in the yard."
+      },
+      {
+        "r": "all",
+        "es": "Con este sol se seca en una hora.",
+        "en": "In this sun it dries in an hour."
+      },
+      {
+        "r": "all",
+        "es": "Hay que planchar las camisas antes del lunes.",
+        "en": "The shirts need ironing before Monday."
+      },
+      {
+        "r": "all",
+        "es": "Me falta una media; se habrá perdido en la lavadora.",
+        "en": "I'm missing a sock; it must have got lost in the machine."
+      },
+      {
+        "r": "all",
+        "es": "Guarda la ropa limpia en el armario.",
+        "en": "Put the clean clothes away in the wardrobe."
+      }
+    ]
   }
 ];

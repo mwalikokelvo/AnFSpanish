@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Dictation set "Doing the laundry" (id laundry, 12 sentences, all/es/la tags, Listen radio added). Original content.
+
 - Street pack "At the optician — Spain, Mexico, Argentina" (id optician, 10 items + 5-question quiz). Original content with regional notes (gafas/lentes/anteojos).
 
 - Usage-doubts lesson «Deprisa» or «de prisa»? «Alrededor» or «al rededor»? (id usage-doubts-21, 3-question quiz). Original content in our own words from RAE DPD.
