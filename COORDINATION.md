@@ -173,6 +173,9 @@ separate, later question and is untouched by this.
 - Lesson on the 2026 Spanish word of the year once it is out: Fundéu Guzmán Ariza (Dominican Republic) names finalists Dec 15 and its winner Dec 17, and FundéuRAE in Spain picks its own. UNVERIFIED: neither winner is announced yet; build only after. (Grok Competitor Watch, Dec 12 AM)
 
 - Audit and Cleanup, Dec 12 (Grok): (1) Two street packs in `app/data/v6-content.js` have the same title "At the dentist — Spain, Mexico, Argentina" (`dentist`, round 48, and `dentist-visit`, round 52; no shared sentences): retitle one or merge them. (2) Dead helpers in `app/app.js` (`YO_GO_COMPOUND_BASES`, `COMPOUND_FUTURE_STEMS`, `COMPOUND_TU_IMPERATIVE`, `yoGoCompoundBase`, `compoundParticiple`): remove with the next `app.js` change that bumps the service worker. Details in `AUDIT-REPORT.md`. Older Audit items 1 (4 generators left), 2 and 4 above are still pending.
+- Usage-doubts lesson: words with two correct stresses, such as «omóplato» and «omoplato» (the DPD prefers the first), in our own words with a short quiz (FundéuRAE, Dec 8, 2026; any extra pair goes in only after it is checked in the DPD, UNVERIFIED). (Competitor Watch, Dec 13 AM)
+- Usage-doubts lesson: a foreign word kept as it is goes in italics («suite»), while the RAE's Spanish spelling goes in plain type («suit»), with a few everyday examples (FundéuRAE, Dec 7, 2026; each extra example to be checked in the DLE, UNVERIFIED). (Competitor Watch, Dec 13 AM)
+- "Your Spanish year" card in December: words learned, lessons and dictations finished, minutes listened, and the toughest word you now know, all from local data and with no streak pressure (seen in Duolingo's 2026 Year in Review, Dec 9). (Competitor Watch, Dec 13 AM)
 
 ## Queued
 
