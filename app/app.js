@@ -100,6 +100,7 @@
   var currentAudio = null;
   var playingBtn = null;
   var playingToken = 0;
+  var preserveHighlight = null;
   function setPlaying(btn, on) {
     if (playingBtn && playingBtn !== btn) setPlaying(playingBtn, false);
     if (!btn) { playingBtn = null; return; }
@@ -117,12 +118,13 @@
     var b = e.target.closest ? e.target.closest('button') : null;
     if (b && /^(Listen|▶|🔊)/.test((b.dataset.label || b.textContent || '').trim())) {
       setPlaying(b, true);
-      setTimeout(function () { if (playingBtn === b && !currentAudio) setPlaying(b, false); }, 4000);
+      setTimeout(function () { var speaking = ('speechSynthesis' in window) && speechSynthesis.speaking; if (playingBtn === b && !currentAudio && !speaking) setPlaying(b, false); }, 4000);
     }
   }, true);
   function stopAudio() {
     try { if (currentAudio) { currentAudio.pause(); currentAudio = null; } } catch (e) {}
-    document.querySelectorAll('.sentence-block.playing').forEach(function (x) { x.classList.remove('playing'); });
+    document.querySelectorAll('.sentence-block.playing').forEach(function (x) { if (x !== preserveHighlight) x.classList.remove('playing'); });
+    preserveHighlight = null;
     try { speechSynthesis.cancel(); } catch (e) {}
   }
   function audioFileFor(text) {
@@ -3804,7 +3806,7 @@
       speakSeq(st.sentences.map(function (s) { return s.es; }), 'es-ES', null, function (i) {
         setPlaying(storyBtn, true);
         blocks.forEach(function (x) { x.classList.remove('playing'); });
-        if (blocks[i]) { blocks[i].classList.add('playing'); blocks[i].scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+        if (blocks[i]) { blocks[i].classList.add('playing'); preserveHighlight = blocks[i]; blocks[i].scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
         saveStoryProgress(st, { sentence: i + 1 }); updateStoryProgress(st, i + 1);
       }, function () { blocks.forEach(function (x) { x.classList.remove('playing'); }); if (playingBtn) setPlaying(playingBtn, false); });
     };
@@ -3819,7 +3821,7 @@
       lb.type = 'button';
       lb.addEventListener('click', function () {
         document.querySelectorAll('.sentence-block.playing').forEach(function (x) { x.classList.remove('playing'); });
-        wrap.classList.add('playing');
+        wrap.classList.add('playing'); preserveHighlight = wrap;
         saveStoryProgress(st, { sentence: sIdx + 1 }); updateStoryProgress(st, sIdx + 1);
         speak(s.es, 'es-ES', null, function () { wrap.classList.remove('playing'); });
       });
