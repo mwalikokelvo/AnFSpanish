@@ -310,6 +310,9 @@ Queued held no content item an agent could take (the rest is human-only or alrea
 
 ## In flight
 
+- (Grok, Test Writer, Dec 13) Behaviour tests for #54 calm story reader / single word of the day (playing state and token, sentence highlight preservation, reader progress/bookmark/settings, word states, related-word family, random-word pool), on `integration/grok-kevo`.
+  Outcome + pass/fail: the reader shows the right sentence and button state while audio plays and after it stops; new `verify-*.js` green and every existing check green before push; a test that finds a bug stays with the smallest fix. UNVERIFIED: real browser audio and voices. Research: PR #54 diff, `verify-reading-ui.js` (static string checks only). Interview: none — no Spanish content, dialect or level involved. Examples: none — mechanical.
+
 - Content round 35 (Grok, Content bot, staged on `integration/grok-kevo`, Dec 10, 2026): (1) street pack 16
   "At work and the office — Spain, Mexico, Argentina" (10 items + 5-question quiz). (2) Dictation set
   "Buying clothes" (12 sentences, all/es/la tags). (3) Usage-doubts lesson 5, "Porque, por qué, porqué, por que"
