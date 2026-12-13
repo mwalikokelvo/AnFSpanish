@@ -98,8 +98,33 @@
     syncVoiceSwitch();
   }
   var currentAudio = null;
+  var playingBtn = null;
+  var playingToken = 0;
+  var preserveHighlight = null;
+  function setPlaying(btn, on) {
+    if (playingBtn && playingBtn !== btn) setPlaying(playingBtn, false);
+    if (!btn) { playingBtn = null; return; }
+    if (on) {
+      if (!btn.dataset.label) btn.dataset.label = btn.textContent;
+      btn.textContent = 'Playing…'; btn.classList.add('playing');
+      btn.setAttribute('aria-busy', 'true'); playingBtn = btn; playingToken++;
+    } else {
+      if (btn.dataset.label) btn.textContent = btn.dataset.label;
+      btn.classList.remove('playing'); btn.removeAttribute('aria-busy');
+      if (playingBtn === btn) playingBtn = null;
+    }
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button') : null;
+    if (b && /^(Listen|▶|🔊)/.test((b.dataset.label || b.textContent || '').trim())) {
+      setPlaying(b, true);
+      setTimeout(function () { var speaking = ('speechSynthesis' in window) && speechSynthesis.speaking; if (playingBtn === b && !currentAudio && !speaking) setPlaying(b, false); }, 4000);
+    }
+  }, true);
   function stopAudio() {
     try { if (currentAudio) { currentAudio.pause(); currentAudio = null; } } catch (e) {}
+    document.querySelectorAll('.sentence-block.playing').forEach(function (x) { if (x !== preserveHighlight) x.classList.remove('playing'); });
+    preserveHighlight = null;
     try { speechSynthesis.cancel(); } catch (e) {}
   }
   function audioFileFor(text) {
@@ -155,6 +180,7 @@
      onEnd fires when the audio finishes (or at once if speech is
      unavailable), so speakSeq can chain lines. */
   function speak(text, lang, rate, onEnd) {
+    var myToken = playingToken;
     stopAudio();
     /* Any Spanish request uses the selected voice: its clips first, then
        synthesis with that voice's language hint (es-MX / es-ES). A
@@ -168,7 +194,7 @@
           if (rate) currentAudio.playbackRate = rate;
           var fellBack = false;
           var fallback = function () { if (fellBack) return; fellBack = true; speakSynth(text, effLang, rate, onEnd); };
-          currentAudio.addEventListener('ended', function () { if (onEnd) onEnd(); });
+          currentAudio.addEventListener('ended', function () { if (playingBtn && playingToken === myToken) setPlaying(playingBtn, false); if (onEnd) onEnd(); });
           currentAudio.addEventListener('error', fallback);
           currentAudio.play().catch(fallback);
           return;
@@ -178,6 +204,7 @@
     speakSynth(text, effLang, rate, onEnd);
   }
   function speakSynth(text, lang, rate, onEnd) {
+    var myToken = playingToken;
     if (!('speechSynthesis' in window)) { if (onEnd) onEnd(); return; }
     try {
       var u = new SpeechSynthesisUtterance(text);
@@ -195,8 +222,8 @@
         if (vs[i].lang && vs[i].lang.toLowerCase().indexOf(lang.slice(0, 2)) === 0) { picked = vs[i]; break; }
       }
       if (picked) u.voice = picked;
-      u.onend = function () { if (onEnd) onEnd(); };
-      u.onerror = function () { if (onEnd) onEnd(); };
+      u.onend = function () { if (playingBtn && playingToken === myToken) setPlaying(playingBtn, false); if (onEnd) onEnd(); };
+      u.onerror = function () { if (playingBtn && playingToken === myToken) setPlaying(playingBtn, false); if (onEnd) onEnd(); };
       speechSynthesis.cancel();
       speechSynthesis.speak(u);
     } catch (e) { if (onEnd) onEnd(); }
@@ -1148,10 +1175,20 @@
     return out;
   }
   function relatedWords(entry) {
-    var stem = norm(entry.es).slice(0, 3), out = [];
+    /* Lemma family only: shared stem of at least 4 letters (or the whole
+       short word), never proper nouns. hermoso -> hermosura, not Hera. */
+    var base = norm(entry.es).replace(/[^a-zñ]/g, '');
+    if (base.length < 4 || /^[A-ZÁÉÍÓÚÜÑ]/.test(entry.es)) return out0();
+    function out0() { return []; }
+    var stem = base.replace(/(ando|iendo|ado|ada|ados|adas|ar|er|ir|os|as|o|a|e|es)$/, '');
+    if (stem.length < 4) return [];
+    var suffixes = ['', 'o','a','os','as','e','es','ar','er','ir','ando','iendo','ado','ada','ura','mente','ito','ita','itos','itas','ero','era','eros','eras','oso','osa','osos','osas'];
+    var out = [];
     for (var i = 0; i < state.entries.length && out.length < 6; i++) {
       var e = state.entries[i];
-      if (e.es !== entry.es && state.entryNorms[i].indexOf(stem) === 0) out.push(e);
+      if (e.es === entry.es || /^[A-ZÁÉÍÓÚÜÑ]/.test(e.es)) continue;
+      var n = state.entryNorms[i].replace(/[^a-zñ]/g, '');
+      if (n.indexOf(stem) === 0 && suffixes.indexOf(n.slice(stem.length)) !== -1) out.push(e);
     }
     return out;
   }
@@ -1362,7 +1399,16 @@
     $('wotd-listen').onclick = function () { speak(w.es, 'es-ES'); };
   }
   function randomWord() {
-    var w = state.entries[Math.floor(Math.random() * state.entries.length)];
+    /* Useful words only: beginner pool first, never obscure headwords. */
+    var pool = (state.wordlists && state.wordlists.beginner) || [];
+    var w = null, tries = 0;
+    while (!w && tries++ < 20 && pool.length) {
+      var cand = pool[Math.floor(Math.random() * pool.length)];
+      var e = state.byEs[norm(cand)];
+      if (e && e.en && cand.length <= 14) w = e;
+    }
+    if (!w && pool.length) { var any = pool[Math.floor(Math.random() * pool.length)]; w = state.byEs[norm(any)] || { es: any, en: '' }; }
+    if (!w) return;
     $('random-out').textContent = w.es + ' — ' + w.en;
   }
 
@@ -3570,6 +3616,56 @@
 
   /* ----- stories ----- */
   var currentStory = null;
+  var wordStateCache = null;
+  function wordState(w) {
+    if (!wordStateCache) wordStateCache = { learned: learnedSet(), fsrs: fsrsGet() };
+    var k = norm(w);
+    if (wordStateCache.learned[k]) return 'known';
+    var f = wordStateCache.fsrs[k];
+    if (f) return (f.state === 'review' && f.stability >= 3) ? 'known' : 'learning';
+    return 'unknown';
+  }
+  function storyProgress(st) {
+    var saved = storeGet('anf-spanish-story-progress', {});
+    return saved[st.id] || { sentence: 0, bookmarked: false };
+  }
+  function saveStoryProgress(st, patch) {
+    var saved = storeGet('anf-spanish-story-progress', {});
+    saved[st.id] = Object.assign({}, saved[st.id] || { sentence: 0, bookmarked: false }, patch);
+    storeSet('anf-spanish-story-progress', saved);
+    return saved[st.id];
+  }
+  function applyReaderSettings() {
+    var size = parseInt(storeGet('anf-spanish-reader-size', 20), 10); if (!(size >= 16 && size <= 30)) size = 20;
+    document.documentElement.style.setProperty('--reader-size', size + 'px');
+    var theme = storeGet('anf-spanish-theme', ''); if (theme !== 'dark' && theme !== 'light') theme = '';
+    if (theme) document.documentElement.setAttribute('data-theme', theme);
+    var tb = $('reader-theme');
+    if (tb) { var dark = theme === 'dark' || (!theme && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+      tb.textContent = dark ? 'Light' : 'Dark'; tb.setAttribute('aria-pressed', dark ? 'true' : 'false'); }
+  }
+  function wireReaderTools(st) {
+    applyReaderSettings();
+    var down = $('reader-font-down'), up = $('reader-font-up'), themeBtn = $('reader-theme'), bm = $('story-bookmark');
+    if (down) down.onclick = function () { storeSet('anf-spanish-reader-size', Math.max(16, storeGet('anf-spanish-reader-size', 20) - 2)); applyReaderSettings(); };
+    if (up) up.onclick = function () { storeSet('anf-spanish-reader-size', Math.min(30, storeGet('anf-spanish-reader-size', 20) + 2)); applyReaderSettings(); };
+    if (themeBtn) themeBtn.onclick = function () {
+      var cur = document.documentElement.getAttribute('data-theme');
+      var dark = cur === 'dark' || (!cur && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+      storeSet('anf-spanish-theme', dark ? 'light' : 'dark'); applyReaderSettings();
+    };
+    var prog = storyProgress(st);
+    if (bm) { bm.textContent = prog.bookmarked ? 'Bookmarked ✓' : 'Bookmark'; bm.setAttribute('aria-pressed', prog.bookmarked ? 'true' : 'false');
+      bm.onclick = function () { var p = saveStoryProgress(st, { bookmarked: !storyProgress(st).bookmarked }); bm.textContent = p.bookmarked ? 'Bookmarked ✓' : 'Bookmark'; bm.setAttribute('aria-pressed', p.bookmarked ? 'true' : 'false'); }; }
+    updateStoryProgress(st, prog.sentence || 0);
+  }
+  function updateStoryProgress(st, sentenceIdx) {
+    var total = Math.max(1, st.sentences.length);
+    var pct = Math.round(Math.min(sentenceIdx, total) / total * 100);
+    var fill = $('story-progress-fill'), label = $('story-progress-label');
+    if (fill) fill.style.width = pct + '%';
+    if (label) label.textContent = sentenceIdx ? ('Sentence ' + Math.min(sentenceIdx, total) + ' of ' + total + ' · ' + pct + '%') : (total + ' key sentences · tap Listen on any sentence');
+  }
   function storyKnownPct(story) {
     var learned = learnedSet();
     var fsrs = fsrsGet();
@@ -3670,14 +3766,16 @@
     });
   }
   function tokenizeStory(text, story) {
+    wordStateCache = null;
     var frag = document.createDocumentFragment();
     text.split(/(\s+)/).forEach(function (tok) {
       if (/^\s+$/.test(tok) || !tok) { frag.appendChild(document.createTextNode(tok)); return; }
       var m = tok.match(/^([^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]*)([A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)([^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]*)$/);
       if (!m) { frag.appendChild(document.createTextNode(tok)); return; }
       if (m[1]) frag.appendChild(document.createTextNode(m[1]));
-      var b = el('button', 'story-word', m[2]);
+      var b = el('button', 'story-word ' + wordState(m[2]), m[2]);
       b.type = 'button';
+      b.title = 'Tap for meaning';
       b.addEventListener('click', function () { openSheet(m[2], story); });
       frag.appendChild(b);
       if (m[3]) frag.appendChild(document.createTextNode(m[3]));
@@ -3702,17 +3800,31 @@
     var textP = $('story-text');
     textP.innerHTML = '';
     textP.appendChild(tokenizeStory(st.es, st));
-    $('story-listen').onclick = function () { playStory(st); };
+    $('story-listen').onclick = function () {
+      var blocks = document.querySelectorAll('#story-sentences .sentence-block');
+      var storyBtn = $('story-listen'); setPlaying(storyBtn, true);
+      speakSeq(st.sentences.map(function (s) { return s.es; }), 'es-ES', null, function (i) {
+        setPlaying(storyBtn, true);
+        blocks.forEach(function (x) { x.classList.remove('playing'); });
+        if (blocks[i]) { blocks[i].classList.add('playing'); preserveHighlight = blocks[i]; blocks[i].scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+        saveStoryProgress(st, { sentence: i + 1 }); updateStoryProgress(st, i + 1);
+      }, function () { blocks.forEach(function (x) { x.classList.remove('playing'); }); if (playingBtn) setPlaying(playingBtn, false); });
+    };
     var sents = $('story-sentences');
     sents.innerHTML = '';
-    st.sentences.forEach(function (s) {
+    st.sentences.forEach(function (s, sIdx) {
       var wrap = el('div', 'sentence-block');
       var row = el('div', 'listen-row');
       row.appendChild(el('span', 'w', s.es));
       row.appendChild(el('span', 't', '— ' + s.en));
       var lb = el('button', 'btn small', 'Listen');
       lb.type = 'button';
-      lb.addEventListener('click', function () { speak(s.es, 'es-ES'); });
+      lb.addEventListener('click', function () {
+        document.querySelectorAll('.sentence-block.playing').forEach(function (x) { x.classList.remove('playing'); });
+        wrap.classList.add('playing'); preserveHighlight = wrap;
+        saveStoryProgress(st, { sentence: sIdx + 1 }); updateStoryProgress(st, sIdx + 1);
+        speak(s.es, 'es-ES', null, function () { wrap.classList.remove('playing'); });
+      });
       row.appendChild(lb);
       var bb = el('button', 'btn small', 'Break down');
       bb.type = 'button';
@@ -3721,6 +3833,7 @@
       wrap.appendChild(row);
       sents.appendChild(wrap);
     });
+    wireReaderTools(st);
     reader.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
@@ -5582,6 +5695,7 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
+    applyReaderSettings();
     registerServiceWorker();
     wireNativeExternalLinks();
     document.querySelectorAll('.navbtn').forEach(function (b) {
