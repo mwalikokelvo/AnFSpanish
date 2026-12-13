@@ -243,4 +243,22 @@ var ANF_USAGE_DOUBTS = [
     ]
   }
 
+
+  ,{
+    id: 'haber-a-ver',
+    title: '«Haber» or «a ver»?',
+    body: 'Haber is the infinitive of the verb that means “to have” (as an auxiliary) or “there is/there are”. A ver is two words: the preposition a + the infinitive ver, meaning “let’s see” or “to see”. They sound the same in fast speech, so the spelling is the trap. Write haber when it is the verb: Tiene que haber una solución (There has to be a solution). Write a ver when you mean “let’s see”: A ver qué pasa (Let’s see what happens). A quick test: if you can replace it with “let’s see”, it is a ver; if it works as “there to be” or an auxiliary, it is haber.',
+    examples: [
+      { es: 'A ver si llueve mañana.', en: 'Let’s see if it rains tomorrow.' },
+      { es: 'Debe de haber un error.', en: 'There must be a mistake.' },
+      { es: 'A ver, déjame pensar.', en: 'Let’s see, let me think.' },
+      { es: 'Tiene que haber más opciones.', en: 'There have to be more options.' }
+    ],
+    quiz: [
+      { q: 'Which is correct: “___ qué dice.”', o: ['A ver', 'Haber', 'both', 'neither'], a: 0, w: 'A ver = let’s see what it says.' },
+      { q: 'Which is correct: “Tiene que ___ una razón.”', o: ['haber', 'a ver', 'both', 'neither'], a: 0, w: 'Haber is the infinitive “to be / there to be”.' },
+      { q: 'In fast speech they sound the same. The difference is…', o: ['spelling and meaning', 'only accent', 'only region', 'nothing'], a: 0, w: 'Same sound, different spelling and different job in the sentence.' }
+    ]
+  }
+
 ];
