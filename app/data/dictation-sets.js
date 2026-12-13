@@ -1085,4 +1085,23 @@ var ANF_DICTATION = [
       }
     ]
   }
+
+  ,{
+    id: 'pharmacy',
+    title: 'At the pharmacy',
+    sentences: [
+      { r: 'all', es: 'Necesito algo para el dolor de cabeza.', en: 'I need something for a headache.' },
+      { r: 'es', es: '¿Me puede dar un analgésico sin receta?', en: 'Can you give me a painkiller without a prescription?' },
+      { r: 'la', es: '¿Me puede dar un analgésico sin receta médica?', en: 'Can you give me a painkiller without a medical prescription?' },
+      { r: 'all', es: '¿Cada cuánto lo tomo?', en: 'How often do I take it?' },
+      { r: 'all', es: 'Tengo alergia a la penicilina.', en: 'I am allergic to penicillin.' },
+      { r: 'all', es: '¿Este jarabe es para niños?', en: 'Is this syrup for children?' },
+      { r: 'es', es: '¿Me pone una crema para la piel?', en: 'Could you give me a cream for the skin?' },
+      { r: 'la', es: '¿Me da una pomada para la piel?', en: 'Could you give me an ointment for the skin?' },
+      { r: 'all', es: '¿Cuánto cuesta la caja?', en: 'How much is the box?' },
+      { r: 'all', es: '¿Tienen pastillas para la gripe?', en: 'Do you have pills for the flu?' },
+      { r: 'all', es: 'Gracias, me llevo esto.', en: 'Thank you, I will take this.' },
+      { r: 'all', es: '¿Me puede explicar las instrucciones?', en: 'Can you explain the instructions to me?' }
+    ]
+  }
 ];
