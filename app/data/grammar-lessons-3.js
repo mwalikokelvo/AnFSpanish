@@ -4427,5 +4427,14 @@ ANF_GRAMMAR_LESSONS['Dudas de Uso: Usage Doubts'] = [
     { q: '«Aun los expertos se equivocan» means…', options: ['Even the experts make mistakes', 'The experts still make mistakes', 'Only the experts', 'The experts never'], a: 0, why: 'Aun = even.' },
     { q: 'Which takes the accent when it means still?', options: ['aún', 'aun', 'both', 'neither'], a: 0, why: 'The accent marks the still/yet meaning.' }
   ] }
+,{ id: 'usage-doubts-16', title: '«Adónde», «a dónde» or «adonde»?', body: 'The three spellings are all correct; the difference is the accent and whether you are asking. «Adónde» (accent) is the question or exclamation about direction: «¿Adónde vas?», «No sé adónde fue». «A dónde» in two words is also accepted in questions: «¿A dónde vas?». «Adonde» (no accent) is relative and points back to a place: «La ciudad adonde viajamos es preciosa». Remember that «dónde» alone asks about position (where) and «adónde» about direction (where to). The same rules apply in Spain, Mexico and Argentina, and in speech nobody hears the difference.', examples: [
+    { es: '¿Adónde vamos a cenar esta noche?', en: 'Where are we going to have dinner tonight?' },
+    { es: 'No sé a dónde quiere llevarnos.', en: 'I do not know where he wants to take us.' },
+    { es: 'Esa es la plaza adonde íbamos de niños.', en: 'That is the square we used to go to as children.' }
+  ], quiz: [
+    { q: '«¿___ vas con tanta prisa?» Which is the classic form?', options: ['Adónde', 'Adonde', 'Adondé', 'Adoñde'], a: 0, why: 'A question about direction takes the accent: adónde.' },
+    { q: '«La casa ___ nos mudamos es nueva.» Which?', options: ['adonde', 'adónde', 'adondé', 'a donde que'], a: 0, why: 'A relative, not a question: adonde, no accent.' },
+    { q: '«¿Dónde vas?» and «¿Adónde vas?» differ because…', options: ['dónde asks position, adónde direction', 'they are identical', 'one is only Argentine', 'one is only formal'], a: 0, why: 'Dónde = where; adónde = where to.' }
+  ] }
 
 ];

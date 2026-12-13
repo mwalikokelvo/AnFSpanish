@@ -2203,6 +2203,120 @@ var ANF_V6 = {
         { q: "Diesel in Spain is often…", o: ["diésel", "nafta", "gasolina", "aceite"], a: 0, w: "Diésel or gasóleo in Spain." },
         { q: "A receipt is…", o: ["el recibo", "el surtidor", "la nafta", "el aceite"], a: 0, w: "Recibo is the receipt." }
       ]
+    },
+    {
+      "id": "football",
+      "title": "Football talk — Spain, Mexico, Argentina",
+      "intro": "Football is small talk in all three countries. The core words are shared; what changes is the pitch slang, the nicknames for clubs and the way people complain about the referee.",
+      "items": [
+        {
+          "es": "¿Viste el partido de anoche? / ¿Viste el partido anoche?",
+          "en": "Did you watch last night's match?",
+          "note": "«Partido» is universal. In Spain «ver el partido» is often «echar un vistazo» only for a quick look; Argentina uses «el partido» and «el clásico» for the big derby."
+        },
+        {
+          "es": "¿De qué equipo eres? / ¿De qué equipo sos? / ¿A qué equipo le vas?",
+          "en": "Which team do you support?",
+          "note": "Spain: «ser de» a team. Argentina: «ser de» with «sos». Mexico: «irle a» a team («¿A qué equipo le vas?»)."
+        },
+        {
+          "es": "Fue un partidazo, acabó empatado a dos.",
+          "en": "It was a great match, it ended two-all.",
+          "note": "«Partidazo» (great game) and «empatar» are shared. «Acabó» is Spain and Argentina; Mexico often says «quedó»."
+        },
+        {
+          "es": "El árbitro no pitó el penalti. / El árbitro no cobró el penal.",
+          "en": "The referee didn't give the penalty.",
+          "note": "Spain says «pitar» and «el penalti»; Mexico and Argentina say «cobrar» and «el penal»."
+        },
+        {
+          "es": "Metió un golazo desde fuera del área.",
+          "en": "He scored a great goal from outside the box.",
+          "note": "«Meter un gol» and «golazo» are used in all three; «el área» is feminine but takes «el»."
+        },
+        {
+          "es": "El portero / El arquero / El portero paró un penal.",
+          "en": "The goalkeeper saved a penalty.",
+          "note": "«Portero» in Spain and Mexico; «arquero» is the Argentine word and is also heard in Mexico."
+        },
+        {
+          "es": "Estuvo en fuera de juego. / Estaba en offside.",
+          "en": "He was offside.",
+          "note": "Spain: «fuera de juego». Mexico and Argentina often use «offside» in speech."
+        },
+        {
+          "es": "Vamos a ver el partido en casa de unos amigos. / Vamos a ver el partido a lo de unos amigos.",
+          "en": "We're going to watch the match at some friends' place.",
+          "note": "«A lo de» + person is typical of Argentina; Spain and Mexico say «en casa de»."
+        },
+        {
+          "es": "Hoy juega mi equipo; no me hables hasta que termine.",
+          "en": "My team plays today; don't talk to me until it's over.",
+          "note": "A joke every fan shares; the tone is the same in the three countries."
+        },
+        {
+          "es": "Se ha lesionado el delantero y se pierde el resto de la temporada.",
+          "en": "The striker is injured and misses the rest of the season.",
+          "note": "«Delantero» is the shared word for striker; Argentina often says «el nueve» for the centre-forward."
+        }
+      ],
+      "quiz": [
+        {
+          "q": "In Mexico, «irle a un equipo» means…",
+          "o": [
+            "to support a team",
+            "to leave a team",
+            "to play for a team",
+            "to referee"
+          ],
+          "a": 0,
+          "w": "Irle a = to support. Mexican usage."
+        },
+        {
+          "q": "The goalkeeper is «el arquero» especially in…",
+          "o": [
+            "Argentina",
+            "Spain only",
+            "nowhere",
+            "only on the radio"
+          ],
+          "a": 0,
+          "w": "Arquero is the Argentine word."
+        },
+        {
+          "q": "«Pitar el penalti» is the Spain phrase; Mexico and Argentina say…",
+          "o": [
+            "cobrar el penal",
+            "romper el penal",
+            "pasar el penal",
+            "dejar el penal"
+          ],
+          "a": 0,
+          "w": "Cobrar el penal."
+        },
+        {
+          "q": "«Partidazo» means…",
+          "o": [
+            "a great match",
+            "a bad match",
+            "a cancelled match",
+            "a friendly"
+          ],
+          "a": 0,
+          "w": "The -azo ending is augmentative: a great match."
+        },
+        {
+          "q": "«A lo de unos amigos» sounds most Argentine because of…",
+          "o": [
+            "a lo de",
+            "unos",
+            "amigos",
+            "ver"
+          ],
+          "a": 0,
+          "w": "«A lo de» + person means at someone's place in Argentine speech."
+        }
+      ]
     }
   ]
 };

@@ -952,5 +952,71 @@ var ANF_DICTATION = [
     { r: 'all', es: 'Mañana sale el sol, según el parte.', en: 'The sun comes out tomorrow, according to the forecast.' },
     { r: 'all', es: 'Mejor nos quedamos en casa con este tiempo.', en: 'Better we stay at home with this weather.' }
   ] }
-
+,
+  {
+    "id": "football-weekend",
+    "title": "Football at the weekend",
+    "sentences": [
+      {
+        "r": "all",
+        "es": "¿Vienes a ver el partido el sábado por la tarde?",
+        "en": "Are you coming to watch the match on Saturday afternoon?"
+      },
+      {
+        "r": "es",
+        "es": "¿Quedamos en el bar de siempre para verlo?",
+        "en": "Shall we meet at the usual bar to watch it?"
+      },
+      {
+        "r": "la",
+        "es": "¿Nos juntamos en la casa de Martín para verlo?",
+        "en": "Shall we get together at Martín's place to watch it?"
+      },
+      {
+        "r": "all",
+        "es": "Yo llevo las bebidas y tú traes algo para picar.",
+        "en": "I'll bring the drinks and you bring something to nibble on."
+      },
+      {
+        "r": "es",
+        "es": "Se me ha olvidado la bufanda del equipo.",
+        "en": "I've forgotten my team scarf."
+      },
+      {
+        "r": "la",
+        "es": "Me olvidé la camiseta del equipo en el auto.",
+        "en": "I left my team shirt in the car."
+      },
+      {
+        "r": "all",
+        "es": "Si ganan hoy, pasan a la final.",
+        "en": "If they win today, they go through to the final."
+      },
+      {
+        "r": "all",
+        "es": "El estadio estaba lleno y se escuchaban los cánticos desde la calle.",
+        "en": "The stadium was full and you could hear the chants from the street."
+      },
+      {
+        "r": "es",
+        "es": "El árbitro pitó el final y todos nos abrazamos.",
+        "en": "The referee blew the final whistle and we all hugged."
+      },
+      {
+        "r": "la",
+        "es": "El árbitro cobró un penal en el último minuto.",
+        "en": "The referee gave a penalty in the last minute."
+      },
+      {
+        "r": "all",
+        "es": "Perdimos, pero jugamos mucho mejor que ellos.",
+        "en": "We lost, but we played much better than them."
+      },
+      {
+        "r": "all",
+        "es": "El domingo nos toca el partido de vuelta.",
+        "en": "On Sunday we have the return leg."
+      }
+    ]
+  }
 ];
