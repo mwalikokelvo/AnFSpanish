@@ -1,0 +1,21 @@
+// Round 57: market-stalls pack, introductions dictation, usage-doubts-18.
+const fs = require('fs');
+const ROOT = process.argv[2] || '.';
+const rd = f => fs.readFileSync(ROOT + '/' + f, 'utf8');
+eval(rd('app/data/v6-content.js'));
+eval(rd('app/data/dictation-sets.js').replace('var ANF_DICTATION', 'global.ANF_DICTATION'));
+let fail = 0, n = 0;
+const check = (ok, m) => { n++; if (!ok) { fail++; console.log('FAIL ' + m); } };
+const P = ANF_V6.STREET.filter(p => p.id === 'market-stalls')[0];
+check(!!P && P.items.length === 10 && P.quiz.length === 5, 'pack 10 items + 5 quiz');
+if (P) { P.quiz.forEach((q, i) => check(q.a >= 0 && q.a < q.o.length && new Set(q.o).size === q.o.length, 'quiz ' + i)); P.items.forEach((x, i) => check(x.es && x.en && x.note, 'item ' + i)); }
+check(new Set(ANF_V6.STREET.map(p => p.id)).size === ANF_V6.STREET.length, 'unique street packs');
+const D = ANF_DICTATION.filter(d => d.id === 'introductions')[0];
+check(!!D && D.sentences.length === 12 && D.sentences.every(s => ['all','es','la'].includes(s.r) && s.es && s.en), 'dictation 12 sentences');
+check(ANF_DICTATION.filter(d => d.id === 'introductions').length === 1, 'introductions id unique');
+check(rd('app/index.html').includes('value="introductions"'), 'listen radio');
+const g = rd('app/data/grammar-lessons-3.js');
+check(g.includes("usage-doubts-18") && g.includes('«Tampoco» or «tan poco»?'), 'lesson present');
+check(rd('app/sw.js').includes('anf-spanish-v70'), 'SW v70');
+console.log(fail ? fail + ' of ' + n + ' FAILED' : 'PASS ' + n + ' checks');
+process.exit(fail ? 1 : 0);

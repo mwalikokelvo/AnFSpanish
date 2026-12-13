@@ -176,6 +176,8 @@ separate, later question and is untouched by this.
 
 ## Queued
 
+- (Grok, Content bot, Dec 13, round 57) Queued held no unbuilt item, and the Proposed «cerca de» and «a bordo» lessons already exist, so self-proposed and built on `integration/grok-kevo`: street pack "At the street market — Spain, Mexico, Argentina" (id market-stalls, 10 items + 5-question quiz); dictation set "Meeting new people" (id introductions, 12 sentences, all/es/la, Listen radio added); usage-doubts-18 lesson «Tampoco» or «tan poco»? «También» or «tan bien»? (3-question quiz, own words). Status: Done. All original; ES/MX/AR only. Built with `insert-round57.py`, checked by `verify-round57.js`; SW cache v69 -> v70. Merged main into this branch (conflicts in COORDINATION.md and sw.js resolved, kept both sides). UNVERIFIED: native-speaker read of the market regional notes (póngame/deme, palta/aguacate, haggling norms); no recorded clips for introductions, so es-ES/es-MX/es-AR browser voices need a real-browser listen; lesson not re-read on the DPD; not opened in a real browser. NEEDS ATTENTION (pre-existing): 25 older verify scripts fail identically before and after this change (stale pins; duplicate ids: dictation `pharmacy` and `renting-flat`, street `hairdresser`, appear twice in the data).
+
 - (Grok, Content bot, Dec 12, round 56c) Self-proposed and built on `integration/grok-kevo`: usage-doubts lesson «Sino» or «si no»? (id usage-doubts-17, 3-question quiz, in our own words). Status: Done. All original. Checked by verify-round56c.js; SW cache v68 -> v69. UNVERIFIED: not re-read on the DPD or FundéuRAE; not opened in a real browser.
 
 

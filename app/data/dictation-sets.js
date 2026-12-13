@@ -1103,5 +1103,71 @@ var ANF_DICTATION = [
       { r: 'all', es: 'Gracias, me llevo esto.', en: 'Thank you, I will take this.' },
       { r: 'all', es: '¿Me puede explicar las instrucciones?', en: 'Can you explain the instructions to me?' }
     ]
+  },
+  {
+    "id": "introductions",
+    "title": "Meeting new people",
+    "sentences": [
+      {
+        "r": "all",
+        "es": "Hola, mucho gusto, me llamo Ana.",
+        "en": "Hello, nice to meet you, my name is Ana."
+      },
+      {
+        "r": "es",
+        "es": "Encantado de conocerte, yo soy Pablo.",
+        "en": "Pleased to meet you, I'm Pablo."
+      },
+      {
+        "r": "la",
+        "es": "¿De dónde sos? — Soy de Rosario.",
+        "en": "Where are you from? — I'm from Rosario."
+      },
+      {
+        "r": "all",
+        "es": "¿De dónde eres? — Soy de Guadalajara.",
+        "en": "Where are you from? — I'm from Guadalajara."
+      },
+      {
+        "r": "all",
+        "es": "¿A qué te dedicas? — Soy profesora.",
+        "en": "What do you do? — I'm a teacher."
+      },
+      {
+        "r": "es",
+        "es": "¿Y tú qué haces? Yo trabajo en una oficina.",
+        "en": "And what do you do? I work in an office."
+      },
+      {
+        "r": "all",
+        "es": "¿Hace mucho que vives aquí?",
+        "en": "Have you lived here long?"
+      },
+      {
+        "r": "la",
+        "es": "Hace dos años que vivo en Buenos Aires.",
+        "en": "I've lived in Buenos Aires for two years."
+      },
+      {
+        "r": "all",
+        "es": "Esta es mi amiga Laura, y este es su hermano.",
+        "en": "This is my friend Laura, and this is her brother."
+      },
+      {
+        "r": "es",
+        "es": "Perdona, no he oído tu nombre.",
+        "en": "Sorry, I didn't catch your name."
+      },
+      {
+        "r": "la",
+        "es": "Encantada, nos vemos pronto.",
+        "en": "Pleased to meet you, see you soon."
+      },
+      {
+        "r": "all",
+        "es": "Fue un placer conocerte, hasta pronto.",
+        "en": "It was a pleasure to meet you, see you soon."
+      }
+    ]
   }
 ];

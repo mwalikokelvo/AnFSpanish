@@ -4445,5 +4445,14 @@ ANF_GRAMMAR_LESSONS['Dudas de Uso: Usage Doubts'] = [
     { q: '«___ vienes, me voy solo.» Which?', options: ['Si no', 'Sino', 'Si nó', 'Sinó'], a: 0, why: 'If not: two words, si no.' },
     { q: 'The difference between sino and si no is…', options: ['one word versus two', 'an accent', 'Spain versus Argentina', 'formal versus informal'], a: 0, why: 'Sino is one word; si no is two words.' }
   ] }
+,{ id: 'usage-doubts-18', title: '«Tampoco» or «tan poco»? «También» or «tan bien»?', body: '«Tampoco» and «también» are single adverbs: «también» means "also" and «tampoco» means "neither, not either": «Yo también voy», «Yo tampoco voy». Written as two words, «tan poco» and «tan bien» are just «tan» (so) plus an adverb: «Duerme tan poco que está agotado», «Canta tan bien que todos aplauden». A quick test: if you can replace it with «muy» or «tan» plus an adjective-like word, write two words; if it means "also" or "neither", write one. The same rules hold in Spain, Mexico and Argentina.', examples: [
+    { es: 'Yo tampoco he visto la película.', en: 'I have not seen the film either.' },
+    { es: 'Ella también habla italiano.', en: 'She also speaks Italian.' },
+    { es: 'Cocina tan bien que abrió un restaurante.', en: 'She cooks so well that she opened a restaurant.' }
+  ], quiz: [
+    { q: '«No me gusta el café y a ti ___.» Which?', options: ['tampoco', 'tan poco', 'también', 'tan bien'], a: 0, why: 'Neither, not either: one word, tampoco.' },
+    { q: '«Corre ___ rápido que nadie lo alcanza.» Which?', options: ['tan', 'tampoco', 'también', 'tan bien'], a: 0, why: 'Tan before an adjective or adverb, in two words when it is "so".' },
+    { q: '«Ella canta ___ que parece una profesional.» Which?', options: ['tan bien', 'también', 'tampoco', 'tan poco'], a: 0, why: '"So well": tan bien in two words.' }
+  ] }
 
 ];

@@ -2456,6 +2456,120 @@ var ANF_V6 = {
         { q: "«Renovar» a book means…", o: ["renew the loan", "return it", "buy it", "lose it"], a: 0, w: "Renovar extends the time you can keep it." },
         { q: "A quiet study request uses…", o: ["en silencio", "en voz alta", "con música", "en grupo"], a: 0, w: "En silencio = in silence." }
       ]
+    },
+    {
+      "id": "market-stalls",
+      "title": "At the street market — Spain, Mexico, Argentina",
+      "intro": "Street markets are loud, quick and friendly. The core phrases for asking prices and amounts are shared; the name of the market itself and of the 'bag' or 'a bit extra' changes by place.",
+      "items": [
+        {
+          "es": "¿A cuánto está el kilo de tomates?",
+          "en": "How much is a kilo of tomatoes?",
+          "note": "«¿A cuánto está…?» is the standard price question at stalls in all three countries."
+        },
+        {
+          "es": "Póngame medio kilo de manzanas, por favor.",
+          "en": "Give me half a kilo of apples, please.",
+          "note": "«Póngame» is the classic stall request in Spain; also understood in Mexico and Argentina."
+        },
+        {
+          "es": "Deme un kilo de naranjas.",
+          "en": "Give me a kilo of oranges.",
+          "note": "«Deme» is the polite imperative in all three; in Argentina among friends «dame» is common."
+        },
+        {
+          "es": "¿Me hace un precio si llevo más?",
+          "en": "Will you give me a price if I take more?",
+          "note": "Asking for a discount is normal in Mexican tianguis and Argentine ferias; less so in a Spanish mercado municipal."
+        },
+        {
+          "es": "¿Están maduros los aguacates / las paltas?",
+          "en": "Are the avocados ripe?",
+          "note": "«Aguacate» in Spain and Mexico; «palta» in Argentina."
+        },
+        {
+          "es": "¿Tiene bolsa o tengo que traer la mía?",
+          "en": "Do you have a bag or do I need to bring mine?",
+          "note": "«Bolsa» is the shared word; many Spanish and Mexican stalls expect you to bring your own."
+        },
+        {
+          "es": "¿Me lo puede pesar otra vez, por favor?",
+          "en": "Can you weigh it again, please?",
+          "note": "A polite, neutral request."
+        },
+        {
+          "es": "Está carísimo, déjemelo en cinco.",
+          "en": "It's very expensive, let me have it for five.",
+          "note": "Haggling is common in Mexican markets; the phrase «déjemelo en» is understood elsewhere."
+        },
+        {
+          "es": "¿Qué más le pongo? — Nada más, gracias.",
+          "en": "Anything else? — Nothing else, thanks.",
+          "note": "A standard exchange across the three countries."
+        },
+        {
+          "es": "¿Aceptan tarjeta o solo efectivo?",
+          "en": "Do you take cards or only cash?",
+          "note": "Many stalls are cash-only; the question works everywhere."
+        }
+      ],
+      "quiz": [
+        {
+          "q": "In Argentina the avocado is usually called…",
+          "o": [
+            "palta",
+            "pera",
+            "papa",
+            "pelta"
+          ],
+          "a": 0,
+          "w": "Argentina says palta."
+        },
+        {
+          "q": "«¿A cuánto está el kilo?» asks…",
+          "o": [
+            "the price per kilo",
+            "the weight",
+            "the time",
+            "the origin"
+          ],
+          "a": 0,
+          "w": "It is the price question."
+        },
+        {
+          "q": "Which form is the polite 'give me' at a stall?",
+          "o": [
+            "Deme",
+            "Daba",
+            "Dando",
+            "Dé mí"
+          ],
+          "a": 0,
+          "w": "Deme is the polite imperative with 'me'."
+        },
+        {
+          "q": "A shop that takes only cash is…",
+          "o": [
+            "solo efectivo",
+            "solo tarjeta",
+            "solo bolsa",
+            "solo kilo"
+          ],
+          "a": 0,
+          "w": "Efectivo = cash."
+        },
+        {
+          "q": "«Póngame» is typically used when you…",
+          "o": [
+            "order at a stall",
+            "say goodbye",
+            "ask the time",
+            "give directions"
+          ],
+          "a": 0,
+          "w": "It is the classic order verb."
+        }
+      ]
     }
 ]
 };
