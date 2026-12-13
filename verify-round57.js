@@ -16,6 +16,6 @@ check(ANF_DICTATION.filter(d => d.id === 'introductions').length === 1, 'introdu
 check(rd('app/index.html').includes('value="introductions"'), 'listen radio');
 const g = rd('app/data/grammar-lessons-3.js');
 check(g.includes("usage-doubts-18") && g.includes('«Tampoco» or «tan poco»?'), 'lesson present');
-check(rd('app/sw.js').includes('anf-spanish-v70'), 'SW v70');
+check(/anf-spanish-v(70|71)/.test(rd('app/sw.js')), 'SW v70+');
 console.log(fail ? fail + ' of ' + n + ' FAILED' : 'PASS ' + n + ' checks');
 process.exit(fail ? 1 : 0);

@@ -4454,5 +4454,14 @@ ANF_GRAMMAR_LESSONS['Dudas de Uso: Usage Doubts'] = [
     { q: '«Corre ___ rápido que nadie lo alcanza.» Which?', options: ['tan', 'tampoco', 'también', 'tan bien'], a: 0, why: 'Tan before an adjective or adverb, in two words when it is "so".' },
     { q: '«Ella canta ___ que parece una profesional.» Which?', options: ['tan bien', 'también', 'tampoco', 'tan poco'], a: 0, why: '"So well": tan bien in two words.' }
   ] }
+,{ id: 'usage-doubts-19', title: '«Sobre todo» or «sobretodo»? «A veces» or «aveces»?', body: '«Sobre todo» means "especially" and is written as two words: «Me gusta el invierno, sobre todo en la montaña». «Sobretodo» as one word is a noun for an overcoat, so «Se puso el sobretodo» is correct but «Me gusta sobre todo el mar» must stay in two. In the same way «a veces» ("sometimes") is always two words: «A veces voy en bus». «Aveces» does not exist. A quick test: if you can swap it for «especialmente» or «en ocasiones», keep the words apart.', examples: [
+    { es: 'Me encanta el campo, sobre todo en primavera.', en: 'I love the countryside, especially in spring.' },
+    { es: 'Hacía frío y se puso el sobretodo.', en: 'It was cold and he put on his overcoat.' },
+    { es: 'A veces cenamos tarde los fines de semana.', en: 'Sometimes we eat late at weekends.' }
+  ], quiz: [
+    { q: '«Me gusta cantar, ___ en la ducha.» Which?', options: ['sobre todo', 'sobretodo', 'sobre-todo', 'sobrtodo'], a: 0, why: 'Especially: two words.' },
+    { q: '«___ llego tarde al trabajo.» Which?', options: ['A veces', 'Aveces', 'Haveces', 'Abeces'], a: 0, why: '"Sometimes" is always a veces, two words.' },
+    { q: 'What does «sobretodo» (one word) name?', options: ['an overcoat', 'an adverb of degree', 'a meal', 'a holiday'], a: 0, why: 'A sobretodo is a long coat worn over other clothes.' }
+  ] }
 
 ];

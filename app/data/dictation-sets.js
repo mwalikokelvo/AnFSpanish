@@ -1169,5 +1169,71 @@ var ANF_DICTATION = [
         "en": "It was a pleasure to meet you, see you soon."
       }
     ]
+  },
+  {
+    "id": "weekend-plans",
+    "title": "Weekend plans",
+    "sentences": [
+      {
+        "r": "all",
+        "es": "¿Qué planes tienes para el fin de semana?",
+        "en": "What plans do you have for the weekend?"
+      },
+      {
+        "r": "es",
+        "es": "Hemos quedado con unos amigos para comer el sábado.",
+        "en": "We've arranged to have lunch with some friends on Saturday."
+      },
+      {
+        "r": "la",
+        "es": "Quedamos con unos amigos para el domingo, vamos a hacer un asado.",
+        "en": "We're meeting some friends on Sunday, we're going to have a barbecue."
+      },
+      {
+        "r": "all",
+        "es": "Si hace buen tiempo, iremos a la playa.",
+        "en": "If the weather is good, we'll go to the beach."
+      },
+      {
+        "r": "all",
+        "es": "Me gustaría ver una película, pero estoy muy cansado.",
+        "en": "I'd like to watch a film, but I'm very tired."
+      },
+      {
+        "r": "es",
+        "es": "¿Te apetece que vayamos a tomar algo esta tarde?",
+        "en": "Do you fancy going for a drink this afternoon?"
+      },
+      {
+        "r": "la",
+        "es": "¿Te copa ir a tomar un café más tarde?",
+        "en": "Do you feel like going for a coffee later?"
+      },
+      {
+        "r": "all",
+        "es": "No sé si podré ir, tengo que trabajar mañana.",
+        "en": "I don't know if I'll be able to go, I have to work tomorrow."
+      },
+      {
+        "r": "all",
+        "es": "Nos vemos a las ocho en la puerta del cine.",
+        "en": "See you at eight at the cinema door."
+      },
+      {
+        "r": "es",
+        "es": "Vale, te aviso si se me complica algo.",
+        "en": "Okay, I'll let you know if something comes up."
+      },
+      {
+        "r": "la",
+        "es": "Dale, te escribo si cambia algo.",
+        "en": "Okay, I'll message you if anything changes."
+      },
+      {
+        "r": "all",
+        "es": "Que tengas un buen fin de semana, ¡descansa!",
+        "en": "Have a good weekend, get some rest!"
+      }
+    ]
   }
 ];

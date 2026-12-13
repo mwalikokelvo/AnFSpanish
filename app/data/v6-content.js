@@ -2570,6 +2570,120 @@ var ANF_V6 = {
           "w": "It is the classic order verb."
         }
       ]
+    },
+    {
+      "id": "festive-season",
+      "title": "Christmas and New Year — Spain, Mexico, Argentina",
+      "intro": "The same dates, three different tables. Spain eats late on Nochebuena and counts grapes at midnight on New Year's Eve; Mexico has the posadas before Christmas; Argentina toasts at midnight in summer heat. The greetings are shared.",
+      "items": [
+        {
+          "es": "¡Feliz Navidad y próspero año nuevo!",
+          "en": "Merry Christmas and a happy new year!",
+          "note": "The standard greeting in all three countries; «felices fiestas» is the all-purpose version."
+        },
+        {
+          "es": "Esta noche es Nochebuena: cenamos en casa de mis abuelos.",
+          "en": "Tonight is Christmas Eve: we're having dinner at my grandparents'.",
+          "note": "Christmas Eve is the main family meal in all three; in Spain and Argentina it often runs past midnight."
+        },
+        {
+          "es": "En Nochevieja nos tomamos las doce uvas con las campanadas.",
+          "en": "On New Year's Eve we eat the twelve grapes with the chimes.",
+          "note": "A Spanish custom, one grape per chime at midnight; known in Mexico and Argentina but not universal."
+        },
+        {
+          "es": "Este año nos toca hacer la posada en mi casa.",
+          "en": "This year it's our turn to host the posada at my house.",
+          "note": "Posadas are Mexican gatherings in the nine days before Christmas, with songs, ponche and a piñata."
+        },
+        {
+          "es": "¿Quién rompe la piñata? Tápenle los ojos.",
+          "en": "Who's breaking the piñata? Cover their eyes.",
+          "note": "The piñata is typical of Mexican posadas and birthdays; «tápenle» is the ustedes command."
+        },
+        {
+          "es": "A las doce brindamos con sidra y pan dulce.",
+          "en": "At twelve we toast with cider and pan dulce.",
+          "note": "Typical in Argentina; the weather is hot, so many people eat outdoors and set off fireworks."
+        },
+        {
+          "es": "¿Qué vas a cocinar para la cena? — Pavo y ensalada.",
+          "en": "What are you cooking for dinner? — Turkey and salad.",
+          "note": "The menu changes by place: in Spain seafood and roast lamb are common, in Mexico tamales or bacalao, in Argentina vitel toné or asado."
+        },
+        {
+          "es": "Los Reyes Magos llegan el seis de enero.",
+          "en": "The Three Kings arrive on the sixth of January.",
+          "note": "In Spain the Reyes are the main gift day, with the roscón de Reyes; Mexico and Argentina also celebrate it, often as a smaller tradition."
+        },
+        {
+          "es": "Les mando un abrazo grande a todos, nos vemos pronto.",
+          "en": "Sending everyone a big hug, see you soon.",
+          "note": "«Les mando» (ustedes) works in Mexico and Argentina; in Spain people often say «os mando» to a group of friends."
+        },
+        {
+          "es": "Que el año que viene sea mejor que este.",
+          "en": "May next year be better than this one.",
+          "note": "«Que sea» is the subjunctive of wishes, common at every New Year's toast."
+        }
+      ],
+      "quiz": [
+        {
+          "q": "In Mexico, the party in the days before Christmas is called a…",
+          "o": [
+            "posada",
+            "pasada",
+            "poesía",
+            "plaza"
+          ],
+          "a": 0,
+          "w": "Posadas are the pre-Christmas gatherings."
+        },
+        {
+          "q": "Which custom belongs to a Spanish New Year's Eve?",
+          "o": [
+            "twelve grapes at midnight",
+            "breaking a piñata",
+            "a cold sidewalk party",
+            "a mate round"
+          ],
+          "a": 0,
+          "w": "The twelve grapes follow the midnight chimes."
+        },
+        {
+          "q": "«Nochebuena» is…",
+          "o": [
+            "Christmas Eve",
+            "New Year's Day",
+            "Three Kings Day",
+            "Easter night"
+          ],
+          "a": 0,
+          "w": "Nochebuena is 24 December."
+        },
+        {
+          "q": "The ustedes command «Tápenle los ojos» means…",
+          "o": [
+            "Cover their eyes",
+            "Open the door",
+            "Light the candles",
+            "Wash the plates"
+          ],
+          "a": 0,
+          "w": "Tapar means to cover."
+        },
+        {
+          "q": "Which greeting fits all three countries?",
+          "o": [
+            "Felices fiestas",
+            "Buenas noches y ya",
+            "Hasta la Navidad",
+            "Año de viejo"
+          ],
+          "a": 0,
+          "w": "«Felices fiestas» is the safe all-purpose greeting."
+        }
+      ]
     }
 ]
 };
