@@ -1018,5 +1018,71 @@ var ANF_DICTATION = [
         "en": "On Sunday we have the return leg."
       }
     ]
+  },
+  {
+    "id": "park-walk",
+    "title": "A walk in the park",
+    "sentences": [
+      {
+        "r": "all",
+        "es": "¿Quieres dar un paseo por el parque esta tarde?",
+        "en": "Do you want to go for a walk in the park this afternoon?"
+      },
+      {
+        "r": "es",
+        "es": "Hay un banco libre bajo aquel árbol grande.",
+        "en": "There is a free bench under that big tree."
+      },
+      {
+        "r": "la",
+        "es": "El pasto está mojado, mejor nos sentamos en el banco.",
+        "en": "The grass is wet, better we sit on the bench."
+      },
+      {
+        "r": "all",
+        "es": "Los niños están jugando en los columpios.",
+        "en": "The children are playing on the swings."
+      },
+      {
+        "r": "es",
+        "es": "¿Me prestas la manta para sentarnos un rato?",
+        "en": "Can you lend me the blanket so we can sit for a while?"
+      },
+      {
+        "r": "la",
+        "es": "El perro tiene que ir con correa dentro del parque.",
+        "en": "The dog has to be on a leash inside the park."
+      },
+      {
+        "r": "all",
+        "es": "Hay un puesto de helados al lado de la fuente.",
+        "en": "There is an ice-cream stall next to the fountain."
+      },
+      {
+        "r": "all",
+        "es": "El sol está muy fuerte, vamos a la sombra.",
+        "en": "The sun is very strong, let's go into the shade."
+      },
+      {
+        "r": "es",
+        "es": "Nos sentamos y vemos pasar a la gente.",
+        "en": "We sit and watch people go by."
+      },
+      {
+        "r": "la",
+        "es": "Después de la plaza de juegos vamos a tomar un helado.",
+        "en": "After the playground we are going to have an ice cream."
+      },
+      {
+        "r": "all",
+        "es": "Hasta luego, nos vemos otro día aquí.",
+        "en": "See you later, we'll meet another day here."
+      },
+      {
+        "r": "all",
+        "es": "El parque cierra al anochecer.",
+        "en": "The park closes at nightfall."
+      }
+    ]
   }
 ];

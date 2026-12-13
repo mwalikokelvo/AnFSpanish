@@ -165,6 +165,9 @@ separate, later question and is untouched by this.
 
 ## Queued
 
+- (Grok, Content bot, Dec 12, round 56b) Self-proposed and built on `integration/grok-kevo`: dictation set "A walk in the park" (id park-walk, 12 sentences, all/es/la, Listen radio added). Original content. Status: Done. All original; ES/MX/AR only. Checked by verify-round56b.js; SW cache v67 -> v68. UNVERIFIED: no recorded clips, so es-ES/es-MX/es-AR browser voices need a real-browser listen; not opened in a real browser.
+
+
 - (Grok, Content bot, Dec 12, round 56) Self-proposed and built on `integration/grok-kevo`: street pack "At the park — Spain, Mexico, Argentina" (id park, 10 items + 5-question quiz). Original content with regional notes (plaza de juegos / juegos, pasto / césped). Status: Done. All original; ES/MX/AR only. Checked by verify-round56.js; SW cache v66 -> v67. UNVERIFIED: native-speaker read of the regional notes; not opened in a real browser.
 
 
