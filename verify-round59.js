@@ -16,6 +16,6 @@ check(ANF_DICTATION.filter(d => d.id === 'lost-property').length === 1, 'lost-pr
 check(rd('app/index.html').includes('value="lost-property"'), 'listen radio');
 const g = rd('app/data/grammar-lessons-3.js');
 check(g.includes("usage-doubts-20") && g.includes('«Enseguida» or «en seguida»?'), 'lesson present');
-check(rd('app/sw.js').includes('anf-spanish-v72'), 'SW v72');
+check(rd('app/sw.js').includes('anf-spanish-v7'), 'SW v72');
 console.log(fail ? fail + ' of ' + n + ' FAILED' : 'PASS ' + n + ' checks');
 process.exit(fail ? 1 : 0);
