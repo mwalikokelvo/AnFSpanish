@@ -2432,5 +2432,30 @@ var ANF_V6 = {
         }
       ]
     }
-  ]
+  
+    ,{
+      id: "library-visit",
+      title: "At the library — Spain, Mexico, Argentina",
+      intro: "A library (biblioteca) is a quiet place to study or borrow books. Spain, Mexico and Argentina use mostly the same words, with a few regional preferences for “borrow” and “card”.",
+      items: [
+        { es: "¿Puedo sacar un carnet de la biblioteca?", en: "Can I get a library card?", note: "Carnet works in Spain and Argentina. Mexico often says credencial or tarjeta." },
+        { es: "¿Cuántos libros puedo llevarme?", en: "How many books can I take out?", note: "Llevarme is clear everywhere for “take with me”." },
+        { es: "¿Hasta cuándo lo puedo tener?", en: "Until when can I keep it?", note: "Tener here means keep / have the book." },
+        { es: "¿Me puede renovar el préstamo?", en: "Can you renew the loan for me?", note: "Préstamo is the loan in all three countries." },
+        { es: "Busco un libro sobre historia de España. / Busco un libro de historia argentina.", en: "I am looking for a book about Spanish / Argentine history.", note: "Same structure; change the topic to the region." },
+        { es: "¿Dónde está la sección de novelas?", en: "Where is the novels section?", note: "Sección works everywhere." },
+        { es: "¿Puedo estudiar aquí en silencio?", en: "Can I study here in silence?", note: "Libraries expect quiet; this is polite." },
+        { es: "¿Tienen periódicos del día?", en: "Do you have today’s newspapers?", note: "Periódicos is standard; Mexico also says diarios." },
+        { es: "Gracias por la ayuda.", en: "Thank you for the help.", note: "A simple thank-you works in Spain, Mexico and Argentina." },
+        { es: "Hasta luego.", en: "See you later.", note: "Universal closing." }
+      ],
+      quiz: [
+        { q: "In Mexico a library card is often called…", o: ["credencial", "carnet", "pasaporte", "boleto"], a: 0, w: "Mexico often uses credencial or tarjeta for the library card." },
+        { q: "«Préstamo» means…", o: ["loan", "fine", "card", "shelf"], a: 0, w: "Préstamo is the loan of the book." },
+        { q: "The word for library is…", o: ["biblioteca", "librería", "papelería", "archivo"], a: 0, w: "Biblioteca = library; librería is a bookshop." },
+        { q: "«Renovar» a book means…", o: ["renew the loan", "return it", "buy it", "lose it"], a: 0, w: "Renovar extends the time you can keep it." },
+        { q: "A quiet study request uses…", o: ["en silencio", "en voz alta", "con música", "en grupo"], a: 0, w: "En silencio = in silence." }
+      ]
+    }
+]
 };
