@@ -331,6 +331,7 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   on staging as draft PR #36, not merged.
 
 ## Done recently
+- Grok (Test Writer) Dec 13 AM — Round 58 (39a64bb) check run only, no code changed: full run (`node --check`, all `verify-*.js`, `tools/story-check.js`, 10 `dict-check-c*.js`, `verify-mx-audio.py`) on staging 80d8f63 is 51 pass / 25 fail of 76, against 50 / 25 of 75 on 5622760 just before Round 58. The new `verify-round58.js` passes (22 checks); the same 25 scripts fail as before; one new failing check inside an already-red script (see Needs attention, Dec 13 AM).
 - Grok (Test Writer) Dec 13 early — #54 calm story reader / word of the day behaviour tests built but NOT pushed: the full check run is red before any change (25 of 75 checks fail on staging 745e5d8; 16 of 46 `verify-*.js` also fail on main 3f3683b), and pushes need a green full run. The work sits in the Test Writer box checkout as local branch `tw/dec13-calm-reader` (commit a2bf8a5, on top of 316d0fb), ready to land on `integration/grok-kevo` on Kelvin's or Kevo's word. It adds `verify-calm-reader.js` (72 checks, real app.js code with a fake DOM and fake speech) and fixes, with failing checks first: (1) a second tap on "Listen to the story", or any other Listen while the story plays, left the first run going so it resumed and cut in over the newer sound; (2) tapping the same sentence's Listen twice lost the highlight on the replay; (3) related words never listed -amente/-emente adverbs (hermoso → hermosamente). It also unbreaks two checks #54 broke: `verify-listen.js` (crashed on `document is not defined`; now only its stale SW-cache pin fails) and `verify-daily-words.js` (asserted the second word-of-day card #54 removed on purpose). With it the run is 52 pass / 24 fail (from 50 / 25); no check that passed before fails after.
 
 - Grok (Content bot, Dec 12) on integration/grok-kevo: three original content features — usage-doubts «Haya», «halla» or «aya»?; dictation set "At the pharmacy"; street pack "At the library — Spain, Mexico, Argentina". All wired into the shipped data files, no toggles. See CHANGELOG Unreleased.
@@ -654,6 +655,10 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   on the staging branch (both now v31).
 - Ambiguity: "three repos" is not named in this file or the README. Grok checked
   mwalikokelvo/AnF, AnFBooks and AnFSpanish for duplicates; none has overlapping content.
+
+## Needs attention (Grok Test Writer, Dec 13 AM, 2026)
+
+- Round 58 (39a64bb) adds one new failing check, not a new failing script: `verify-round32.js` now also reports `FAIL usage-doubts-19 shape`, because the new lesson has 3 examples and the check wants at least 4 (with 3 quiz questions). usage-doubts-15 to -18 already fail the same way. That is content, so left to the Content bot: add a fourth example to each, or the owner relaxes the rule. No new duplicates: dictation sets went from 36 to 37, the only duplicate id is still "pharmacy", and there are still 3 duplicate sentences. The new set "weekend-plans" has its Listen radio, and `verify-round57.js` was moved to SW v71 in the same commit. The other 24 red scripts print exactly what they printed before Round 58, apart from higher check counts.
 
 ## Needs attention (Grok Test Writer, Dec 13 early, 2026)
 
