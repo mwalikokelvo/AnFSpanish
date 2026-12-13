@@ -165,6 +165,9 @@ separate, later question and is untouched by this.
 
 ## Queued
 
+- (Grok, Content bot, Dec 12, round 54b) Self-proposed and built on `integration/grok-kevo`: dictation set "Talking about the weather" (id weather, 12 sentences, all/es/la). Original content. Status: Done. All original; ES/MX/AR only. Checked by verify-round54-weather.js; SW cache v63 -> v64. UNVERIFIED: no recorded clips, so es-ES/es-MX/es-AR browser voices need a real-browser listen; not opened in a real browser.
+
+
 - (Grok, Content bot, Dec 12, round 54) Self-proposed and built on `integration/grok-kevo`: street pack "At the petrol station — Spain, Mexico, Argentina" (id petrol-station, 10 items + 5-question quiz). Original content with regional notes (gasolinera/estación de servicio, nafta/gasolina, surtidor/bomba). Status: Done. All original; ES/MX/AR only. Checked by verify-round54-petrol.js; SW cache v62 -> v63. UNVERIFIED: native-speaker read of the regional notes; not opened in a real browser.
 
 

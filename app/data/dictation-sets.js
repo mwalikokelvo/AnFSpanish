@@ -937,4 +937,20 @@ var ANF_DICTATION = [
     { r: 'la', es: 'Gracias, quédese con la vuelto.', en: 'Thanks, keep the change.' }
   ] }
 
+
+  ,{ id: 'weather', title: 'Talking about the weather', sentences: [
+    { r: 'all', es: 'Hoy hace mucho sol.', en: 'It is very sunny today.' },
+    { r: 'all', es: 'Está nublado y va a llover.', en: 'It is cloudy and it is going to rain.' },
+    { r: 'all', es: 'Qué frío hace esta mañana.', en: 'How cold it is this morning.' },
+    { r: 'es', es: 'Hace un calor de mil demonios.', en: 'It is boiling hot.' },
+    { r: 'la', es: 'Hace un calor tremendo.', en: 'It is extremely hot.' },
+    { r: 'all', es: '¿Llevas paraguas? Parece que va a llover.', en: 'Do you have an umbrella? It looks like it is going to rain.' },
+    { r: 'all', es: 'El viento está muy fuerte.', en: 'The wind is very strong.' },
+    { r: 'all', es: 'Anoche heló en la montaña.', en: 'It froze in the mountains last night.' },
+    { r: 'es', es: 'Está lloviendo a cántaros.', en: 'It is raining cats and dogs.' },
+    { r: 'la', es: 'Está lloviendo a mares.', en: 'It is pouring with rain.' },
+    { r: 'all', es: 'Mañana sale el sol, según el parte.', en: 'The sun comes out tomorrow, according to the forecast.' },
+    { r: 'all', es: 'Mejor nos quedamos en casa con este tiempo.', en: 'Better we stay at home with this weather.' }
+  ] }
+
 ];
