@@ -84,6 +84,7 @@ separate, later question and is untouched by this.
   real Windows machine.
 
 ## Proposed
+- APK size, better way (Dec 12, 2026, docs/APK-SIZE.md): Phase 1 re-encode bundled audio MP3 ~96k to Opus 24k mono (measured ratio 0.254, projected APK ~103 MB, still full offline both dialects, A/B quality on Kelvin's phone first). Phase 2 only if <50 MB wanted: core ~40 MB + per-dialect story packs (mx ~33.7 MiB, es ~28.6 MiB Opus) via resumable SHA-256 downloader, manifest scripts/audio-packs.py. 16 KB align fix is separate, needs Kelvin go-ahead (workflow/CI).
 - Usage-doubts lesson: «cerca de», not «cerca a», for something near in place, time or amount, in our own words from FundéuRAE's recommendation of Dec 11 2026, with a short quiz. (Competitor Watch, Dec 11 AM)
 - Usage-doubts lesson: «a bordo» (on board) is written as two words, while «abordo» is a form of abordar; in our own words from FundéuRAE's recommendation of Dec 4 2026, with a short quiz. (Competitor Watch, Dec 11 AM)
 - Accent hints in dictation: after checking, point out words that were right except for a missing or extra accent (esta/está, hablo/habló), without changing the score, since dictation grading ignores accents today. (Competitor Watch, Dec 11 AM)
