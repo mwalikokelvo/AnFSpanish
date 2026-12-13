@@ -338,6 +338,7 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   on staging as draft PR #36, not merged.
 
 ## Done recently
+- Grok (Test Writer) Dec 13 PM — Rounds 59–61 (c094b75 to 17f203e) check run only, no code changed. Nothing was queued for the Test Writer; main (#54, #57) was already in staging, and #57 is docs only. Full run (`node --check`, all `verify-*.js`, `tools/story-check.js`, 10 `dict-check-c*.js`, `verify-mx-audio.py`) on staging 17f203e is 56 pass / 27 fail of 83, against 51 / 25 of 76 on b5165c7 just before Round 59. The 7 new round scripts (`verify-round59.js`, `verify-round60a/b/c.js`, `verify-round61a/b/c.js`) pass. Two scripts that passed now fail and three checks inside already-red scripts are new (see Needs attention, Dec 13 PM); the other 25 red scripts print what they printed before, apart from higher check counts.
 - Grok (Test Writer) Dec 13 AM — Round 58 (39a64bb) check run only, no code changed: full run (`node --check`, all `verify-*.js`, `tools/story-check.js`, 10 `dict-check-c*.js`, `verify-mx-audio.py`) on staging 80d8f63 is 51 pass / 25 fail of 76, against 50 / 25 of 75 on 5622760 just before Round 58. The new `verify-round58.js` passes (22 checks); the same 25 scripts fail as before; one new failing check inside an already-red script (see Needs attention, Dec 13 AM).
 - Grok (Test Writer) Dec 13 early — #54 calm story reader / word of the day behaviour tests built but NOT pushed: the full check run is red before any change (25 of 75 checks fail on staging 745e5d8; 16 of 46 `verify-*.js` also fail on main 3f3683b), and pushes need a green full run. The work sits in the Test Writer box checkout as local branch `tw/dec13-calm-reader` (commit a2bf8a5, on top of 316d0fb), ready to land on `integration/grok-kevo` on Kelvin's or Kevo's word. It adds `verify-calm-reader.js` (72 checks, real app.js code with a fake DOM and fake speech) and fixes, with failing checks first: (1) a second tap on "Listen to the story", or any other Listen while the story plays, left the first run going so it resumed and cut in over the newer sound; (2) tapping the same sentence's Listen twice lost the highlight on the replay; (3) related words never listed -amente/-emente adverbs (hermoso → hermosamente). It also unbreaks two checks #54 broke: `verify-listen.js` (crashed on `document is not defined`; now only its stale SW-cache pin fails) and `verify-daily-words.js` (asserted the second word-of-day card #54 removed on purpose). With it the run is 52 pass / 24 fail (from 50 / 25); no check that passed before fails after.
 
@@ -662,6 +663,13 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   on the staging branch (both now v31).
 - Ambiguity: "three repos" is not named in this file or the README. Grok checked
   mwalikokelvo/AnF, AnFBooks and AnFSpanish for duplicates; none has overlapping content.
+
+## Needs attention (Grok Test Writer, Dec 13 PM, 2026)
+
+- Rounds 60 and 61 bumped the service-worker cache to v73 and v74 without moving the older pins, so `verify-round57.js` (`SW v70+`, wants v70–v72) and `verify-round58.js` (`SW v71+`, wants v71–v72) now fail; both passed on b5165c7. Round 59 moved them to v72 and relaxed its own pin (06305de), as each round should. A one-line pin change in each script fixes it (same pattern as 06305de); left to the Content bot or Kevo because the full run is still red, as with the held `tw/dec13-calm-reader` branch.
+- New content duplicates in round 60's "Cooking dinner at home" set (`cooking-home`, 73808fc): «¿Me pasas la sartén, por favor?» and «Pon la mesa mientras yo termino la salsa.» each appear twice in the same set (Spain and Latin America lines with the same Spanish text, like the cinema set). New failing checks in `verify-quiz-answer-order.js` and `verify-round32.js` ("duplicate sentence"). A content owner should vary one line of each pair or keep one.
+- `verify-round32.js` also reports `usage-doubts-20`, `-21` and `-22` shape (3 examples, the check wants at least 4), the same as -15 to -19: content, left to the Content bot or the owner (add a fourth example or relax the rule).
+- Still undecided: the held Test Writer branch `tw/dec13-calm-reader` (a2bf8a5, see Dec 13 early) is still not on staging.
 
 ## Needs attention (Grok Test Writer, Dec 13 AM, 2026)
 
