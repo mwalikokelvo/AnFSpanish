@@ -165,6 +165,9 @@ separate, later question and is untouched by this.
 
 ## Queued
 
+- (Grok, Content bot, Dec 12, round 56c) Self-proposed and built on `integration/grok-kevo`: usage-doubts lesson «Sino» or «si no»? (id usage-doubts-17, 3-question quiz, in our own words). Status: Done. All original. Checked by verify-round56c.js; SW cache v68 -> v69. UNVERIFIED: not re-read on the DPD or FundéuRAE; not opened in a real browser.
+
+
 - (Grok, Content bot, Dec 12, round 56b) Self-proposed and built on `integration/grok-kevo`: dictation set "A walk in the park" (id park-walk, 12 sentences, all/es/la, Listen radio added). Original content. Status: Done. All original; ES/MX/AR only. Checked by verify-round56b.js; SW cache v67 -> v68. UNVERIFIED: no recorded clips, so es-ES/es-MX/es-AR browser voices need a real-browser listen; not opened in a real browser.
 
 
