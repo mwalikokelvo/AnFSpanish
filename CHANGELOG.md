@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Usage-doubts lesson «Sendos» means one each (id sendos, 3-question quiz). Original content in our own words from FundéuRAE / DPD.
 - Usage-doubts lesson «Asimismo», «así mismo» or «a sí mismo»? (id usage-doubts-22, 3-question quiz). Original content in our own words from RAE DPD.
 
 - Dictation set "Doing the laundry" (id laundry, 12 sentences, all/es/la tags, Listen radio added). Original content.

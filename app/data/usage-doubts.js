@@ -277,4 +277,21 @@ var ANF_USAGE_DOUBTS = [
       { q: 'In everyday speech the rare one is…', o: ['aya (nanny)', 'haya', 'halla', 'all'], a: 0, w: 'Aya for nanny is uncommon in modern everyday talk.' }
     ]
   }
+,
+  {
+    id: 'sendos',
+    title: '«Sendos» means one each',
+    body: 'Sendos (and sendas) means “one for each” of the people or things already mentioned. It always comes before a plural noun and does not take an article or other determiner. Los tres equipos consiguieron sendas victorias means each of the three teams won one match. It does not mean “both”, “two” or “big”. You can have sendos for more than two: Visitaron tres casas con sendos jardines (each house had a garden). A quick test: if you can replace it with “one each” or “respective”, it is sendos; if you mean simply “two” or “both”, use dos or ambos instead.',
+    examples: [
+      { es: 'Los dos niños recibieron sendos regalos.', en: 'Each of the two children received a gift.' },
+      { es: 'Visitaron tres casas con sendos jardines.', en: 'They visited three houses, each with its own garden.' },
+      { es: 'Los equipos consiguieron sendas victorias.', en: 'Each team achieved a victory.' },
+      { es: 'No digas “los sendos” — sendos already carries the idea.', en: 'Do not say “los sendos” — sendos already means one each.' }
+    ],
+    quiz: [
+      { q: 'What does “sendos regalos” mean?', o: ['one gift each', 'two big gifts', 'both gifts', 'several gifts'], a: 0, w: 'Sendos = one for each of the people mentioned.' },
+      { q: 'Which is correct?', o: ['sendas victorias', 'las sendas victorias', 'senda victoria', 'ambos sendos'], a: 0, w: 'No article before sendos/sendas, and the noun is plural.' },
+      { q: '“Visitaron dos museos con sendos guías.” How many guides?', o: ['two, one each', 'one shared', 'four', 'none'], a: 0, w: 'One guide for each of the two museums.' }
+    ]
+  }
 ];
