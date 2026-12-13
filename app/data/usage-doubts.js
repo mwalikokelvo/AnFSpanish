@@ -261,4 +261,20 @@ var ANF_USAGE_DOUBTS = [
     ]
   }
 
+
+  ,{
+    id: 'haya-halla',
+    title: '«Haya», «halla» or «aya»?',
+    body: 'These three sound almost the same in fast speech but mean different things. Haya is the present subjunctive of haber (there is / there may be): Ojalá haya buen tiempo (I hope there is good weather). Halla is the present of hallar (to find): Ella halla la solución (She finds the solution). Aya is a nanny or governess (rarer in everyday speech). Write haya for the subjunctive of haber, halla for “finds”, and aya only for the person. A quick test: if it means “there is” or “there may be”, it is haya; if it means “finds”, it is halla.',
+    examples: [
+      { es: 'Ojalá haya entradas para el concierto.', en: 'I hope there are tickets for the concert.' },
+      { es: 'Ella halla siempre una excusa.', en: 'She always finds an excuse.' },
+      { es: 'La aya cuida a los niños.', en: 'The nanny looks after the children. (formal/rare)' }
+    ],
+    quiz: [
+      { q: 'Which means “there may be”?', o: ['haya', 'halla', 'aya', 'all'], a: 0, w: 'Haya is the subjunctive of haber.' },
+      { q: '“Ella ___ el error.” — she finds the error.', o: ['halla', 'haya', 'aya', 'allá'], a: 0, w: 'Halla from hallar = finds.' },
+      { q: 'In everyday speech the rare one is…', o: ['aya (nanny)', 'haya', 'halla', 'all'], a: 0, w: 'Aya for nanny is uncommon in modern everyday talk.' }
+    ]
+  }
 ];
