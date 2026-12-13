@@ -21,6 +21,17 @@ price, or a paywall. Learn ideas across platforms; adapt in original code, never
 Before building anything: pull latest main, search the repo, read this file. If the
 feature already exists or is already in flight, pick something else.
 
+Prompt Pyramid gate (Kelvin, Dec 12–13, 2026 — forever, until he changes it;
+full text in `PROMPTING.md`): every task, study, build, queue item and PR
+states the outcome + pass/fail (including what stays UNVERIFIED), researches
+credible Spanish sources first (RAE/ASALE, FundéuRAE, Instituto Cervantes,
+established academies/teachers, reputable media; never copy verbatim, no
+random accounts), interviews Kelvin when dialect or level is unclear
+(region, tú/vos/vosotros, register, CEFR) instead of guessing, and shows
+real examples matched to his taste. Massive detailed prompts, all-caps
+emphasis, "think hard" and "keep going, don't be lazy" are not substitutes:
+the dot does not brief, and Kevo does not merge, work that skips a check.
+
 Repo: ad-free Spanish learning web app, live at anf-spanish.vercel.app. The web
 build is static — no local AI in it. Ad-free, no premium upsell (Kelvin's current
 rule, which he can revisit). Dictionary examples must never recycle story sentences.
