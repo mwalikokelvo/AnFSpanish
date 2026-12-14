@@ -4490,5 +4490,14 @@ ANF_GRAMMAR_LESSONS['Dudas de Uso: Usage Doubts'] = [
     { q: '«Se miró ___ en el espejo.» (at himself) Which?', options: ['a sí mismo', 'asimismo', 'así mismo', 'a si mismo'], a: 0, why: 'A sí mismo is preposition plus reflexive, with the accent on «sí».' },
     { q: 'Which can you replace with «también»?', options: ['asimismo', 'a sí mismo', 'sí mismo', 'a mismo'], a: 0, why: 'Asimismo means also; a sí mismo does not.' }
   ] }
+,{ id: 'usage-doubts-23', title: '«Sin embargo», «sinfín» and «sin fin»', body: '«Sin embargo» ("however") is always written as two words: «Llovía; sin embargo, salimos». «Sinembargo» is a mistake. «Sinfín» in one word is a noun meaning "a great number": «un sinfín de problemas». When «sin fin» means "endless" and describes a thing, it stays in two words: «una cinta sin fin». A quick test: after «un», «un sinfín de» means "a huge number of"; after a noun, «sin fin» means "without end".', examples: [
+    { es: 'Quería ir; sin embargo, no tenía tiempo.', en: 'I wanted to go; however, I had no time.' },
+    { es: 'Me han contado un sinfín de historias.', en: 'They have told me an endless number of stories.' },
+    { es: 'Es una cinta sin fin que da vueltas.', en: 'It is an endless belt that goes round.' }
+  ], quiz: [
+    { q: 'Which is correct for "however"?', options: ['sin embargo', 'sinembargo', 'sin en bargo', 'sinembago'], a: 0, why: 'Sin embargo is always two words.' },
+    { q: '«Tengo un ___ de cosas que hacer.» (a huge number)', options: ['sinfín', 'sin fin de', 'sin-fin', 'sinfin de'], a: 0, why: 'Sinfín as a noun is one word, with the accent.' },
+    { q: '«Una conversación ___» (endless, describing a noun)', options: ['sin fin', 'sinfín', 'sin-fín', 'singfin'], a: 0, why: 'As a description after a noun, sin fin is two words.' }
+  ] }
 
 ];

@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- Usage-doubts lesson «Sin embargo», «sinfín» and «sin fin» (id usage-doubts-23, 3-question quiz). Original content in our own words from RAE DPD.
+- Dictation set "Sending a parcel" (id parcel, 12 sentences, all/es/la tags, Listen radio added). Original content.
+- Street pack "At the airport — Spain, Mexico, Argentina" (id airport, 10 items + 5-question quiz). Original content with regional notes (tarjeta de embarque / pase de abordar, valija).
 - Usage-doubts lesson «Suite» in italics or «suit»? (id suite-suit, 3-question quiz). Original content in our own words from FundéuRAE / DPD.
 - Usage-doubts lesson «Omóplato» or «omoplato»? (id omoplato, 3-question quiz). Original content in our own words from FundéuRAE / DPD.
 - Usage-doubts lesson «Sendos» means one each (id sendos, 3-question quiz). Original content in our own words from FundéuRAE / DPD.

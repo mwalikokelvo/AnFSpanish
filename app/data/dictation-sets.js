@@ -1433,5 +1433,71 @@ var ANF_DICTATION = [
         "en": "Put the clean clothes away in the wardrobe."
       }
     ]
+  },
+  {
+    "id": "parcel",
+    "title": "Sending a parcel",
+    "sentences": [
+      {
+        "r": "all",
+        "es": "Quisiera mandar este paquete a Barcelona.",
+        "en": "I'd like to send this parcel to Barcelona."
+      },
+      {
+        "r": "all",
+        "es": "¿Cuánto pesa? Tengo que ponerlo en la balanza.",
+        "en": "How much does it weigh? I have to put it on the scale."
+      },
+      {
+        "r": "es",
+        "es": "¿Lo quiere certificado o por correo ordinario?",
+        "en": "Do you want it registered or by ordinary post?"
+      },
+      {
+        "r": "la",
+        "es": "¿Lo querés certificado o por correo común?",
+        "en": "Do you want it registered or by regular post?"
+      },
+      {
+        "r": "all",
+        "es": "Rellene este formulario con la dirección completa.",
+        "en": "Fill in this form with the full address."
+      },
+      {
+        "r": "all",
+        "es": "¿Cuántos días tarda en llegar?",
+        "en": "How many days does it take to arrive?"
+      },
+      {
+        "r": "es",
+        "es": "Necesito un sello para esta carta.",
+        "en": "I need a stamp for this letter."
+      },
+      {
+        "r": "la",
+        "es": "Necesito una estampilla para esta carta.",
+        "en": "I need a stamp for this letter."
+      },
+      {
+        "r": "all",
+        "es": "¿Me puede dar un número de seguimiento?",
+        "en": "Can you give me a tracking number?"
+      },
+      {
+        "r": "all",
+        "es": "El paquete llegó roto y falta una caja.",
+        "en": "The parcel arrived damaged and a box is missing."
+      },
+      {
+        "r": "all",
+        "es": "Vengo a recoger una carta que no pude recibir.",
+        "en": "I've come to collect a letter I couldn't receive."
+      },
+      {
+        "r": "all",
+        "es": "Gracias, aquí tiene el recibo.",
+        "en": "Thank you, here is the receipt."
+      }
+    ]
   }
 ];

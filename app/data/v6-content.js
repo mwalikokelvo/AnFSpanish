@@ -3026,6 +3026,120 @@ var ANF_V6 = {
           "w": "It is the strength of your lenses."
         }
       ]
+    },
+    {
+      "id": "airport",
+      "title": "At the airport — Spain, Mexico, Argentina",
+      "intro": "Airport Spanish is much the same in all three countries, but some words change: «tarjeta de embarque» in Spain and «pase de abordar» in Mexico for the boarding pass, and «valija» as a common Argentine word for a suitcase (Spain and Mexico say «maleta»).",
+      "items": [
+        {
+          "es": "Buenos días, vengo a facturar una maleta.",
+          "en": "Good morning, I've come to check in a suitcase.",
+          "note": "«Facturar» is the standard verb for checking in luggage in all three countries."
+        },
+        {
+          "es": "¿Me da el pase de abordar, por favor? / ¿Me da la tarjeta de embarque, por favor?",
+          "en": "Could I have the boarding pass, please?",
+          "note": "Spain: «tarjeta de embarque». Mexico: «pase de abordar». Argentina: «tarjeta de embarque» or «pase de abordar»."
+        },
+        {
+          "es": "¿Por qué puerta sale el vuelo a Madrid?",
+          "en": "Which gate does the flight to Madrid leave from?",
+          "note": "«Puerta» is the gate everywhere; Argentina and Mexico also say «puerta de embarque»."
+        },
+        {
+          "es": "Perdone, mi maleta no ha llegado a la cinta.",
+          "en": "Excuse me, my suitcase hasn't arrived on the belt.",
+          "note": "Spain says «cinta»; Mexico «banda»; Argentina «cinta». Argentina also says «valija» for a suitcase."
+        },
+        {
+          "es": "El vuelo viene retrasado una hora.",
+          "en": "The flight is running an hour late.",
+          "note": "«Retrasado» is common in Spain; in Mexico and Argentina «demorado» is just as usual."
+        },
+        {
+          "es": "¿Tengo que pasar el portátil por el control?",
+          "en": "Do I have to put my laptop through the check?",
+          "note": "Spain: «portátil»; Mexico: «laptop» or «computadora portátil»; Argentina: «notebook» or «laptop»."
+        },
+        {
+          "es": "Solo llevo equipaje de mano.",
+          "en": "I'm only carrying hand luggage.",
+          "note": "«Equipaje de mano» is understood in all three; Argentina also says «bolso de mano»."
+        },
+        {
+          "es": "¿A qué hora empieza el embarque?",
+          "en": "What time does boarding start?",
+          "note": "«Embarque» is general; in Mexico «abordaje» is also heard for boarding."
+        },
+        {
+          "es": "Necesito cambiar mi asiento a uno de pasillo.",
+          "en": "I need to change my seat to an aisle one.",
+          "note": "«Asiento» is universal; «de pasillo» and «de ventana» work in all three."
+        },
+        {
+          "es": "Gracias, que tenga un buen viaje.",
+          "en": "Thank you, have a good trip.",
+          "note": "A polite everyday farewell with «usted»; «buen viaje» is the same in Spain, Mexico and Argentina."
+        }
+      ],
+      "quiz": [
+        {
+          "q": "In Mexico, the boarding pass is often…",
+          "o": [
+            "el pase de abordar",
+            "la valija",
+            "la cinta",
+            "el pasillo"
+          ],
+          "a": 0,
+          "w": "Pase de abordar is the common Mexican phrase."
+        },
+        {
+          "q": "«Facturar una maleta» means…",
+          "o": [
+            "to check in a suitcase",
+            "to pay a bill",
+            "to lose luggage",
+            "to unpack"
+          ],
+          "a": 0,
+          "w": "Facturar is the check-in verb for luggage."
+        },
+        {
+          "q": "In Argentina a suitcase is also called…",
+          "o": [
+            "una valija",
+            "una cinta",
+            "un pasillo",
+            "una puerta"
+          ],
+          "a": 0,
+          "w": "Valija is the Argentine word."
+        },
+        {
+          "q": "«El vuelo viene retrasado» means…",
+          "o": [
+            "the flight is late",
+            "the flight is cancelled",
+            "the flight is full",
+            "the flight is early"
+          ],
+          "a": 0,
+          "w": "Retrasado means delayed."
+        },
+        {
+          "q": "«Equipaje de mano» is…",
+          "o": [
+            "hand luggage",
+            "a lost bag",
+            "a suitcase handle",
+            "a boarding pass"
+          ],
+          "a": 0,
+          "w": "It is carry-on luggage."
+        }
+      ]
     }
 ]
 };
