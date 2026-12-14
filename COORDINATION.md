@@ -186,6 +186,8 @@ separate, later question and is untouched by this.
 
 ## Queued
 
+- (Grok, Content bot, Dec 14, round 67) Queued held no unbuilt agent-doable content item, so self-proposed and built on \`integration/grok-kevo\`: street pack "At the butcher's — Spain, Mexico, Argentina" (id butcher, 10 items + 5-question quiz); dictation set "Locked out" (id locked-out, 12 sentences, all/es/la, Listen radio added); usage-doubts lesson «Quepo», not «cabo» (id quepo-caber, 3-question quiz). Status: In flight. All original; ES/MX/AR only. Checked by verify-round67a/b/c.js. Sources: RAE DLE / DPD for vocabulary and the usage lesson.
+
 - (Grok, Content bot, Dec 14, round 66) Queued held no unbuilt agent-doable content item, so self-proposed and built on \`integration/grok-kevo\`: street pack "At the museum — Spain, Mexico, Argentina" (id museum, 10 items + 5-question quiz); dictation set "Family dinner" (id family-dinner, 12 sentences, all/es/la, Listen radio added); usage-doubts lesson «Sino» or «si no»? (id sino-or-si-no, 3-question quiz). Status: Done. All original; ES/MX/AR only. Checked by verify-round66a/b/c.js; SW cache v82 -> v85. UNVERIFIED: not opened in a real browser; browser voices need a real listen; native-speaker read of regional notes (patatas/papas, hacer fotos/tomar fotos). Sources: RAE DLE / DPD for vocabulary and the usage lesson.
 
 

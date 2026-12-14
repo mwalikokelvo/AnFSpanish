@@ -3402,6 +3402,120 @@ var ANF_V6 = {
         w: "Sala is the gallery or exhibition room."
       }
     ]
-  }
+  },
+    {
+      "id": "butcher",
+      "title": "At the butcher's — Spain, Mexico, Argentina",
+      "intro": "The butcher's is «la carnicería» in all three countries, and you ask for meat by weight: «medio kilo», «un kilo». Cut names change from place to place (filete, bistec, bife), so learn the one you will hear. In Argentina the butcher's counter is a daily stop, and people use «vos»: «¿Me das…?», «¿Me cortás…?».",
+      "items": [
+        {
+          "es": "¿Quién es el último, por favor?",
+          "en": "Who is last in the queue, please?",
+          "note": "The usual way to find your place in line in Spain, Mexico and Argentina. In Mexico you will also hear «¿Quién sigue?» when it is the next person's turn."
+        },
+        {
+          "es": "Póngame medio kilo de carne picada. / ¿Me da medio kilo de carne molida? / ¿Me das medio kilo de carne picada?",
+          "en": "Give me half a kilo of minced meat.",
+          "note": "Spain: «póngame» and «carne picada». Mexico: «carne molida». Argentina: «carne picada» with «vos»: «¿Me das…?»."
+        },
+        {
+          "es": "Quiero dos filetes de ternera, finitos. / Quiero dos bisteces delgaditos. / Quiero dos bifes bien finitos.",
+          "en": "I want two thin beef steaks.",
+          "note": "The same steak has three names: «filete» in Spain, «bistec» in Mexico and «bife» in Argentina. The diminutive «finitos» or «delgaditos» is a friendly way to ask for thin."
+        },
+        {
+          "es": "¿Está fresco el pollo?",
+          "en": "Is the chicken fresh?",
+          "note": "A natural question in all three countries; «fresco» is the word for fresh."
+        },
+        {
+          "es": "¿Me lo puede cortar en trozos? / ¿Me lo cortás en presas?",
+          "en": "Could you cut it into pieces for me?",
+          "note": "«Trozos» works everywhere. In Argentina «presas» is common for pieces of chicken, and «cortás» is the «vos» form."
+        },
+        {
+          "es": "Quiero la pechuga sin piel.",
+          "en": "I want the breast without the skin.",
+          "note": "«Pechuga» is the chicken breast in Spain, Mexico and Argentina; «sin piel» means skinless."
+        },
+        {
+          "es": "¿Tiene chuletas de cerdo?",
+          "en": "Do you have pork chops?",
+          "note": "«Cerdo» is the standard word in Spain and Argentina. In Mexico «puerco» is just as common: «chuletas de puerco»."
+        },
+        {
+          "es": "¿Cuánto tiempo aguanta en la nevera? / ¿Cuánto tiempo dura en el refrigerador? / ¿Cuánto tiempo aguanta en la heladera?",
+          "en": "How long will it keep in the fridge?",
+          "note": "Fridge: «la nevera» (also «el frigorífico») in Spain, «el refrigerador» in Mexico, «la heladera» in Argentina."
+        },
+        {
+          "es": "¿Me lo puede envolver por separado?",
+          "en": "Could you wrap it separately for me?",
+          "note": "«Envolver» is to wrap. Polite «usted» is normal with a shopkeeper; in Argentina «¿Me lo envolvés por separado?» is friendlier."
+        },
+        {
+          "es": "¿Qué le debo? / ¿Cuánto le debo? / ¿Cuánto es?",
+          "en": "How much do I owe you?",
+          "note": "Spain: «¿Qué le debo?». Mexico: «¿Cuánto le debo?». Argentina: «¿Cuánto es?» is the everyday question."
+        }
+      ],
+      "quiz": [
+        {
+          "q": "The usual word for a butcher's shop is…",
+          "o": [
+            "la carnicería",
+            "la panadería",
+            "la frutería",
+            "la pescadería"
+          ],
+          "a": 0,
+          "w": "Carnicería is the butcher's in Spain, Mexico and Argentina."
+        },
+        {
+          "q": "In Mexico, minced meat is usually…",
+          "o": [
+            "carne molida",
+            "carne picada",
+            "carne envuelta",
+            "carne fresca"
+          ],
+          "a": 0,
+          "w": "Mexico says carne molida; Spain and Argentina say carne picada."
+        },
+        {
+          "q": "A beef steak in Argentina is often called…",
+          "o": [
+            "un bife",
+            "un bistec",
+            "un filete de cerdo",
+            "una pechuga"
+          ],
+          "a": 0,
+          "w": "Bife in Argentina, bistec in Mexico, filete in Spain."
+        },
+        {
+          "q": "«¿Quién es el último?» is asked to…",
+          "o": [
+            "find your place in the queue",
+            "ask the price",
+            "ask for the weight",
+            "pay the bill"
+          ],
+          "a": 0,
+          "w": "It checks who is the last person waiting."
+        },
+        {
+          "q": "In Argentina, a fridge is…",
+          "o": [
+            "la heladera",
+            "la nevera",
+            "el refrigerador",
+            "el congelador"
+          ],
+          "a": 0,
+          "w": "Heladera in Argentina, nevera in Spain, refrigerador in Mexico."
+        }
+      ]
+    }
 ]
 };
