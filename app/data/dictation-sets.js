@@ -917,7 +917,7 @@ var ANF_DICTATION = [
     { r: 'all', es: 'La película empieza en diez minutos.', en: 'The film starts in ten minutes.' },
     { r: 'all', es: '¿Puedo cambiar estas entradas por la sesión siguiente?', en: 'Can I change these tickets for the next showing?' },
     { r: 'es', es: '¿Hay subtítulos en español?', en: 'Are there Spanish subtitles?' },
-    { r: 'la', es: '¿Hay subtítulos en español?', en: 'Are there Spanish subtitles?' },
+    { r: 'la', es: '¿La película tiene subtítulos en español?', en: 'Does the film have Spanish subtitles?' },
     { r: 'all', es: 'Gracias, disfruten la película.', en: 'Thanks, enjoy the film.' }
   ] }
 
@@ -1087,14 +1087,14 @@ var ANF_DICTATION = [
   }
 
   ,{
-    id: 'pharmacy',
-    title: 'At the pharmacy',
+    id: 'pharmacy-counter',
+    title: 'At the pharmacy counter',
     sentences: [
-      { r: 'all', es: 'Necesito algo para el dolor de cabeza.', en: 'I need something for a headache.' },
+      { r: 'all', es: 'Busco algo para el dolor de cabeza.', en: 'I am looking for something for a headache.' },
       { r: 'es', es: '¿Me puede dar un analgésico sin receta?', en: 'Can you give me a painkiller without a prescription?' },
       { r: 'la', es: '¿Me puede dar un analgésico sin receta médica?', en: 'Can you give me a painkiller without a medical prescription?' },
       { r: 'all', es: '¿Cada cuánto lo tomo?', en: 'How often do I take it?' },
-      { r: 'all', es: 'Tengo alergia a la penicilina.', en: 'I am allergic to penicillin.' },
+      { r: 'all', es: 'Soy alérgica a la penicilina.', en: 'I am allergic to penicillin.' },
       { r: 'all', es: '¿Este jarabe es para niños?', en: 'Is this syrup for children?' },
       { r: 'es', es: '¿Me pone una crema para la piel?', en: 'Could you give me a cream for the skin?' },
       { r: 'la', es: '¿Me da una pomada para la piel?', en: 'Could you give me an ointment for the skin?' },
@@ -1323,8 +1323,8 @@ var ANF_DICTATION = [
       },
       {
         "r": "la",
-        "es": "¿Me pasas la sartén, por favor?",
-        "en": "Can you pass me the frying pan, please?"
+        "es": "¿Me alcanzas la sartén, por favor?",
+        "en": "Can you hand me the frying pan, please?"
       },
       {
         "r": "all",
@@ -1343,8 +1343,8 @@ var ANF_DICTATION = [
       },
       {
         "r": "la",
-        "es": "Pon la mesa mientras yo termino la salsa.",
-        "en": "Set the table while I finish the sauce."
+        "es": "Pon la mesa mientras yo termino de hacer la salsa.",
+        "en": "Set the table while I finish making the sauce."
       },
       {
         "r": "all",

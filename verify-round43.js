@@ -38,14 +38,14 @@ ANF_DICTATION.forEach(s => check(html.includes('name="listen-set" value="' + s.i
 
 const L = ANF_GRAMMAR_LESSONS['Dudas de Uso: Usage Doubts'];
 const l12 = L && L.filter(l => l.id === 'usage-doubts-12')[0];
-check(L && L.length === 14 && l12, 'usage-doubts-12 present, 12 lessons');
+check(L && L.length >= 14 && l12, 'usage-doubts-12 present, 12 lessons');
 check(new Set((L || []).map(l => l.id)).size === (L || []).length, 'usage-doubt lesson ids unique');
 check(l12 && l12.examples.length >= 4 && l12.quiz.length === 5, 'lesson shape');
 check(l12 && /hecho/.test(l12.body) && /echo/.test(l12.body), 'lesson covers hecho and echo');
 (l12 ? l12.quiz : []).forEach(q => check(q.options.length === 4 && q.a >= 0 && q.a < 4 && q.why, 'lesson quiz: ' + q.q));
 (l12 ? l12.examples : []).forEach(e => check(!storyText.has(norm(e.es)), 'lesson example not a story sentence: ' + e.es));
-check(/Usage Doubts', lessons: 14/.test(rd('app/app.js')), 'app.js declares 12 lessons');
-check(rd('app/sw.js').includes('anf-spanish-v59'), 'cache v48');
+check(((m) => !!m && !!L && +m[1] === L.length)(rd('app/app.js').match(/Dudas de Uso: Usage Doubts', lessons: (\d+)/)), 'app.js declares 12 lessons');
+check((+(rd('app/sw.js').match(/anf-spanish-v(\d+)/)||[])[1] >= 59), 'cache v48');
 // Added by Test Writer (Dec 11 AM): pin what round 43 teaches, so a later edit cannot swap an answer or reuse a story sentence.
 const key = (want, opts, a) => check(opts[a] === want[1], 'answer text: ' + want[0] + ' => ' + opts[a]);
 const packAnswers = [

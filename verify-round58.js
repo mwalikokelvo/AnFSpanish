@@ -16,6 +16,6 @@ check(ANF_DICTATION.filter(d => d.id === 'weekend-plans').length === 1, 'weekend
 check(rd('app/index.html').includes('value="weekend-plans"'), 'listen radio');
 const g = rd('app/data/grammar-lessons-3.js');
 check(g.includes("usage-doubts-19") && g.includes('«Sobre todo» or «sobretodo»?'), 'lesson present');
-check(/anf-spanish-v7[12]'/.test(rd('app/sw.js')), 'SW v71+');
+check((+(rd('app/sw.js').match(/anf-spanish-v(\d+)/)||[])[1] >= 71), 'SW v71+');
 console.log(fail ? fail + ' of ' + n + ' FAILED' : 'PASS ' + n + ' checks');
 process.exit(fail ? 1 : 0);

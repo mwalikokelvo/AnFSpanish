@@ -58,7 +58,7 @@ ANF_DICTATION.forEach(s => check(html.includes('name="listen-set" value="' + s.i
 
 const L = ANF_GRAMMAR_LESSONS['Dudas de Uso: Usage Doubts'];
 const l13 = L && L.filter(l => l.id === 'usage-doubts-13')[0];
-check(L && L.length === 14 && l13, 'usage-doubts-13 present, 13 lessons');
+check(L && L.length >= 14 && l13, 'usage-doubts-13 present, 13 lessons');
 check(new Set((L || []).map(l => l.id)).size === (L || []).length, 'usage-doubt lesson ids unique');
 check(l13 && l13.examples.length >= 4 && l13.quiz.length === 5, 'lesson shape');
 check(l13 && /cerca de/.test(l13.body) && /cerca a/.test(l13.body) && /cercano a/.test(l13.body), 'lesson covers cerca de, cerca a and cercano a');
@@ -76,7 +76,7 @@ for (const want of lessonAnswers) {
   check(!!q, 'lesson quiz question present: ' + want[0]);
   if (q) key(want, q.options, q.a);
 }
-check(/Usage Doubts', lessons: 14/.test(rd('app/app.js')), 'app.js declares 13 lessons');
-check(rd('app/sw.js').includes('anf-spanish-v59'), 'cache v49');
+check(((m) => !!m && !!L && +m[1] === L.length)(rd('app/app.js').match(/Dudas de Uso: Usage Doubts', lessons: (\d+)/)), 'app.js declares 13 lessons');
+check((+(rd('app/sw.js').match(/anf-spanish-v(\d+)/)||[])[1] >= 59), 'cache v49');
 console.log(n + ' checks, ' + fail + ' fail');
 process.exit(fail ? 1 : 0);

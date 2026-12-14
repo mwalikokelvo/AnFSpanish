@@ -350,6 +350,19 @@ Queued held no content item an agent could take (the rest is human-only or alrea
 
 ## Done
 
+- **Staging repair pass (Grok "Spanish" content bot, Dec 13 2026 ~22:00 PST, approved by Kelvin).** Every check is green again: node --check on app/app.js and app/data/*.js, all 80 verify-*.js run with `.`, tools/story-check.js, dict-check-c*.js, verify-examples-no-story.js. Before: 50 of 81 verify scripts failing at db7cd70 (35 of 80 at 8c7dbef). After: 0 failing. No lesson, set or pack deleted.
+  - Restored app/data/v6-content.js, app/sw.js and CHANGELOG.md from 8c7dbef. Commits 93346ee and db7cd70 ("At the cinema" street pack, author Always&Forever) had replaced them with placeholder text (v6-content.js was cut from ~3,400 lines to 5, wiping every street pack). No cinema street pack was ever actually written, so nothing of it was lost. Removed verify-round65.js, which contained only the word PLACEHOLDER_VERIFY.
+  - Duplicate ids renamed (content kept): dictation set 2 of 2 `pharmacy` (added Dec 13) is now `pharmacy-counter`, "At the pharmacy counter", with a Listen radio. Street pack 2 of 2 `pharmacy` is now `pharmacy-visit`, "At the pharmacy: a second visit — Spain, Mexico, Argentina".
+  - Reworded repeated sentences: pharmacy-counter "Necesito algo para el dolor de cabeza." to "Busco algo para el dolor de cabeza.", and "Tengo alergia a la penicilina." to "Soy alérgica a la penicilina." (both were already in the first pharmacy set). cinema (la) "¿Hay subtítulos en español?" to "¿La película tiene subtítulos en español?". cooking-home (la) "¿Me pasas la sartén, por favor?" to "¿Me alcanzas la sartén, por favor?", and (la) "Pon la mesa mientras yo termino la salsa." to "Pon la mesa mientras yo termino de hacer la salsa." (the es and la lines were identical).
+  - Grammar fix: street pack pharmacy-visit item "¿Hay que receta para esto?" to "¿Hace falta receta para esto?" (the first form is ungrammatical, and the item's own note and quiz use "hace falta").
+  - Added the missing Listen radios for the weather, leaving-message and dentist dictation sets.
+  - Added one original example to each of usage-doubts-15 to usage-doubts-24 (they had 3 and the lesson shape check needs 4 or more).
+  - app.js now declares the real count for "Dudas de Uso: Usage Doubts" (lessons: 25, was 14).
+  - Service worker cache bumped to anf-spanish-v78.
+  - Stale checks updated, not weakened: exact SW cache pins in 24 older scripts now mean "this version or later". Exact "14 usage lessons" counts are now "at least 14", and the app.js declaration must equal the real lesson count, which is stricter than before. verify-listen.js stubs `document` because app.js now registers a click listener inside the helper slice it evals. verify-daily-words.js accepts the single word-of-the-day card (#wotd-word) that replaced #daily-word-body in 2b490d6. verify-round63b.js gets back the unique-dictation-id check an earlier run had skipped.
+  - Headless Chrome smoke on app/index.html: page loads, no app console errors, word of the day renders, 46 Listen radios present.
+
+
 - (Grok, Dec 14, 2026) Self-proposed content round: street pack "At the pharmacy — Spain, Mexico, Argentina"; dictation set "At the dentist"; usage-doubts lesson «En vez de» or «en vez»?. All original, wired, tests green. Status: Done, pushed to integration/grok-kevo.
  recently
 
@@ -663,6 +676,8 @@ Queued held no content item an agent could take (the rest is human-only or alrea
 
 ## Notes
 
+- **Before pushing, run every verify-*.js with `.` as the argument** (`for f in verify-*.js; do node $f . || echo FAIL $f; done`), plus node --check on app/app.js and app/data/*.js. Never push red. Don't hard-code exact cache versions or exact content counts in new checks; use ">= N" or read the real value.
+
 - Regional focus (Kelvin, Dec 9, 2026): all new stories, lessons, street packs, dictation sentences and variant tags cover only Spain, Mexico and Argentina (Río de la Plata) Spanish; no new content for other countries. Existing content (e.g. the round 32 Colombia pack) is left as is.
 - Vercel: preview deployments turned OFF for anf-spanish Dec 9 (proves itself on
   the next PR). Deployment storage was at 100%; 49 old deployments deleted Dec 9;
@@ -683,6 +698,13 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   on the staging branch (both now v31).
 - Ambiguity: "three repos" is not named in this file or the README. Grok checked
   mwalikokelvo/AnF, AnFBooks and AnFSpanish for duplicates; none has overlapping content.
+
+## Needs attention (Spanish content bot, staging repair, Dec 13 2026)
+
+- **UNVERIFIED:** the reworded sentences above (pharmacy-counter, cinema, cooking-home) and the 10 new usage-lesson examples need a native-speaker read. The new Listen choices haven't been clicked or listened to in a real browser.
+- **Duplicate topics still on staging. No check forces these, so they were left untouched for Kelvin to decide:** street packs `dentist` and `dentist-visit` (same title); usage lesson «Sobre todo / sobretodo» (usage-doubts.js `sobre-todo`) and `usage-doubts-19`; «Asimismo» (usage-doubts.js `asimismo`) and `usage-doubts-22`; «Sino / si no» (`sino-si-no`, usage-doubts-7, usage-doubts-17); «Aún / aun» (`aun-aun`, usage-doubts-15); the two pharmacy street packs and the two pharmacy dictation sets now have different ids but cover the same subject.
+- **Process:** commits 93346ee and db7cd70 (Always&Forever) wiped v6-content.js, sw.js and CHANGELOG.md and were pushed without running checks. Whoever runs that routine should check it.
+- Parked for Kelvin: nothing. Every failing item could be fixed in place.
 
 ## Needs attention (Grok Test Writer, Dec 13 evening, 2026)
 

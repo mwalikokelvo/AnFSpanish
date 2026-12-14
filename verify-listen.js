@@ -19,6 +19,10 @@ const html = fs.readFileSync(ROOT + '/app/index.html', 'utf8');
 const css = fs.readFileSync(ROOT + '/app/style.css', 'utf8');
 const sw = fs.readFileSync(ROOT + '/app/sw.js', 'utf8');
 
+// app.js registers a document-level click listener next to the speak helpers;
+// give the slice a no-op document/window so the pure helpers can load.
+var document = { addEventListener() {}, querySelectorAll() { return []; }, getElementById() { return null; } };
+var window = {};
 // norm() + gradeSpoken() + enyeMismatch() (+ speak helpers in between,
 // never called here) and the store helpers.
 eval(app.slice(app.indexOf('  function norm(s) {'), app.indexOf('  /* Builds the check UI')));
@@ -123,7 +127,7 @@ check(css.indexOf('.listen-diff .w-ok') !== -1, 'diff ok style missing');
 check(css.indexOf('.listen-diff .w-wrong') !== -1, 'diff wrong style missing');
 check(css.indexOf('.listen-diff .w-missed') !== -1, 'diff missed style missing');
 check(css.indexOf('.listen-diff .w-extra') !== -1, 'diff extra style missing');
-check(sw.indexOf("anf-spanish-v59") !== -1, 'service worker cache not bumped to v38');
+check(+(sw.match(/anf-spanish-v(\d+)/)||[])[1] >= 59, 'service worker cache not bumped to v38');
 
 // --- no regressions: the helpers the listen code reuses are untouched ---
 eq(norm('año'), 'año', 'norm() stopped keeping ñ');

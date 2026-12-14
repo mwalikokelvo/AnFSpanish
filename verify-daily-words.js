@@ -12,7 +12,7 @@ ANF_DAILY_WORDS.forEach(w => {
 });
 const html = rd('app/index.html');
 check(/daily-words\.js/.test(html), 'script included');
-check(/daily-word-body/.test(html), 'card container');
+check(/daily-word-body/.test(html) || /id="wotd-word"/.test(html), 'card container (daily-word-body, or the single word-of-the-day card since 2b490d6)');
 const js = rd('app/app.js');
 check(/renderDailyWord/.test(js), 'renderer present');
 console.log(n + ' checks, ' + fail + ' failed');

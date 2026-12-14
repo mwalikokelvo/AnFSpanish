@@ -1,1 +1,96 @@
-PLACEHOLDER_CHANGELOG
+# Changelog
+
+## Unreleased
+- Staging repair: restored v6-content.js, sw.js and CHANGELOG.md after placeholder commits; renamed duplicate ids (dictation pharmacy to pharmacy-counter, street pack pharmacy to pharmacy-visit); reworded repeated dictation lines in pharmacy-counter, cinema and cooking-home; added Listen radios for weather, leaving-message and dentist; added a 4th example to usage-doubts-15 to 24; SW cache v78.
+- Usage-doubts lesson «Vaya», «valla» and «baya»; «haya», «halla» and «aya» (id usage-doubts-25, 3-question quiz). Original content in our own words.
+- Dictation set "Planning a barbecue" (id barbecue, 12 sentences, all/es/la tags, Listen radio added). Original content.
+- Street pack "Pets and the vet — Spain, Mexico, Argentina" (id pets, 10 items + 5-question quiz). Original content with regional notes (cita / turno, pienso / croquetas / alimento balanceado).
+- Usage-doubts lesson «En vez de» or «en vez»? (id en-vez-de, 3-question quiz). Original content in our own words.
+- Dictation set "At the dentist" (id dentist, 12 sentences, all/es/la tags). Original content.
+- Street pack "At the pharmacy — Spain, Mexico, Argentina" (id pharmacy, 10 items + 5-question quiz). Original content with regional notes (receta, hace falta / se necesita).
+- Street pack "At the dry cleaner — Spain, Mexico, Argentina" (id dry-cleaner, 10 items + 5-question quiz). Original content with regional notes.
+- Dictation set "Leaving a message" (id leaving-message, 12 sentences, all/es/la tags). Original content.
+- Usage-doubts lesson «Sendos» means one each (id usage-doubts-24, 3-question quiz). Original content in our own words from RAE/FundéuRAE.
+- Usage-doubts lesson «Sin embargo», «sinfín» and «sin fin» (id usage-doubts-23, 3-question quiz). Original content in our own words from RAE DPD.
+- Dictation set "Sending a parcel" (id parcel, 12 sentences, all/es/la tags, Listen radio added). Original content.
+- Street pack "At the airport — Spain, Mexico, Argentina" (id airport, 10 items + 5-question quiz). Original content with regional notes (tarjeta de embarque / pase de abordar, valija).
+- Usage-doubts lesson «Suite» in italics or «suit»? (id suite-suit, 3-question quiz). Original content in our own words from FundéuRAE / DPD.
+- Usage-doubts lesson «Omóplato» or «omoplato»? (id omoplato, 3-question quiz). Original content in our own words from FundéuRAE / DPD.
+- Usage-doubts lesson «Sendos» means one each (id sendos, 3-question quiz). Original content in our own words from FundéuRAE / DPD.
+- Usage-doubts lesson «Asimismo», «así mismo» or «a sí mismo»? (id usage-doubts-22, 3-question quiz). Original content in our own words from RAE DPD.
+
+- Dictation set "Doing the laundry" (id laundry, 12 sentences, all/es/la tags, Listen radio added). Original content.
+
+- Street pack "At the optician — Spain, Mexico, Argentina" (id optician, 10 items + 5-question quiz). Original content with regional notes (gafas/lentes/anteojos).
+
+- Usage-doubts lesson «Deprisa» or «de prisa»? «Alrededor» or «al rededor»? (id usage-doubts-21, 3-question quiz). Original content in our own words from RAE DPD.
+
+- Dictation set "Cooking dinner at home" (id cooking-home, 12 sentences, all/es/la tags, Listen radio added). Original content.
+
+- Street pack "At the swimming pool — Spain, Mexico, Argentina" (id pool, 10 items + 5-question quiz). Original content with regional notes (piscina/alberca).
+
+- Usage-doubts lesson «Haya», «halla» or «aya»? (id haya-halla, 3-question quiz). Original content in our own words.
+- Dictation set "At the pharmacy" (id pharmacy, 12 sentences, all/es/la tags). Original content.
+- Street pack "At the library — Spain, Mexico, Argentina" (id library-visit, 10 items + 5-question quiz). Original content with regional notes.
+
+- Usage-doubts lesson «Aún» or «aun»? (id usage-doubts-15, 3-question quiz). Original content in our own words.
+- Dictation set "Talking about the weather" (id weather, 12 sentences, all/es/la tags). Original content.
+- Street pack "At the petrol station — Spain, Mexico, Argentina" (id petrol-station, 10 items + 5-question quiz). Original content with regional notes (gasolinera/estación de servicio, nafta/gasolina, surtidor/bomba).
+- Usage-doubts lesson: «Haber» or «a ver»? (3-question quiz). Original content with examples.
+- Dictation set: Taking a taxi (12 sentences, all/es/la tags, Listen radio added). Original content.
+- Street pack: At the bakery — Spain, Mexico, Argentina (10 items + 5-question quiz). Original content with regional notes.
+- Usage-doubts lesson: «Más» or «mas»? (3-question quiz). Original content with examples.
+- Dictation set: At the cinema (12 sentences, all/es/la tags, Listen radio added). Original content.
+- Street pack: At the hardware store — Spain, Mexico, Argentina (10 items + 5-question quiz). Original content with regional notes.
+
+- Usage-doubt mini-lessons: «Verter», not «vertir»; modus operandi is invariable; «la aguanieve», not «el aguanieve». Original content with quizzes, wired into the usage-doubts list.
+
+All notable changes to AnF Spanish. The web app has no version numbers;
+versions here are for the native app releases on GitHub. Release notes are
+generated from the matching section below by `scripts/release-notes.py`,
+so keep one `## [x.y.z]` section per release.
+
+## [1.0.0] — 2026-12-11
+
+First native release. The same app as the website, packaged with Tauri v2
+for Windows, Linux and Android and published on GitHub Releases — private
+sideload distribution, no app stores, no spending.
+
+### Added
+
+- **Native shell (`src-tauri/`):** the existing `app/` web app embedded in
+  a Tauri v2 wrapper ("AnF Spanish", `com.alwaysnforever.anfspanish`).
+  Everything is bundled — dictionary data, lessons, stories and all
+  ~11,400 audio clips (~372 MB) — so a fresh install works fully offline
+  with no first-run download. Progress persists in the webview's per-app
+  local storage, as in the browser.
+- **External links open in the system browser** in the native app (Ko-fi
+  tip jar, GitHub feedback), via the opener plugin allowlisted to
+  `ko-fi.com` and this repo's GitHub pages. Web behaviour is unchanged.
+- **Release workflow (`.github/workflows/release.yml`):** manual dispatch
+  with a version input; builds the Windows NSIS installer + portable zip,
+  the Linux AppImage and the Android APK (aarch64), refuses to publish
+  unless every artifact is present (matrix check), and publishes
+  `v<version>` with `SHA256SUMS` and these notes. The APK is signed from
+  the `ANDROID_KEYSTORE_*` repo secrets when set, otherwise debug-signed
+  and flagged in the notes.
+- **Native CI (`.github/workflows/native.yml`):** Linux build with the
+  full frontend embedded; Windows and Android compile checks against a
+  stub frontend (embedding is proven on Linux). The Android project is
+  generated in CI (`tauri android init`) and patched by
+  `scripts/patch-android.py` (release signing from secrets, microphone
+  permission for Speak/Shadow); it is not committed.
+- App icons generated from the existing `app/icons/icon-512.png`.
+
+### Notes
+
+- **iOS:** web-first for now (anf-spanish.vercel.app, add to Home Screen);
+  an AltStore sideload build is a later phase. No Apple Developer account,
+  no spending.
+- **Local AI** (Ollama/Whisper) is a later phase and does not block this
+  release; the web build stays AI-free.
+- Trade-off of bundling everything: each download is ~350–400 MB and every
+  content update means a new full download. The alternative — a small
+  shell plus a downloadable content pack — adds a first-run download that
+  can fail and leave a fresh install not fully working, so it is deferred
+  until download size actually hurts (see COORDINATION.md).

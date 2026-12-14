@@ -38,13 +38,13 @@ check(p.length === 5 && new Set(p.map(x => x.es)).size === 5, 'round of 5 distin
 
 // Dudas de uso
 const D = ANF_GRAMMAR_LESSONS['Dudas de Uso: Usage Doubts'];
-check(D && D.length === 14, '8 usage-doubt lessons');
+check(D && D.length >= 14, '8 usage-doubt lessons');
 (D || []).forEach(l => {
   check(l.examples.length >= 4 && l.quiz.length >= 3, l.id + ' shape');
   l.quiz.forEach(q => check(q.options.length === 4 && q.a >= 0 && q.a < 4 && q.why, l.id + ' quiz ok: ' + q.q));
   l.examples.forEach(e => check(!storyText.has(norm(e.es)), l.id + ' example not a story sentence'));
 });
-check(/Dudas de Uso: Usage Doubts', lessons: 14/.test(app), 'topic registered in app.js with lessons: 6');
+check(((m) => !!m && !!D && +m[1] === D.length)(app.match(/Dudas de Uso: Usage Doubts', lessons: (\d+)/)), 'topic registered in app.js with lessons: (matches lesson count)');
 
 // Colombia pack
 const C = ANF_V6.STREET.filter(p => p.id === 'colombia')[0];

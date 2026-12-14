@@ -4421,7 +4421,8 @@ ANF_GRAMMAR_LESSONS['Dudas de Uso: Usage Doubts'] = [
 ,{ id: 'usage-doubts-15', title: '«Aún» or «aun»?', body: 'These two look almost the same but the accent changes the meaning. «Aún» with an accent means still or yet: «Aún no ha llegado» (He has not arrived yet). «Aun» without an accent means even: «Aun los niños lo sabían» (Even the children knew it). A quick test: if you can replace it with «todavía» it takes the accent; if you can replace it with «incluso» or «hasta» it does not. The rule is the same in Spain, Mexico and Argentina. You will still see the accented form used for both in older writing, but the Academies recommend the distinction.', examples: [
     { es: 'Aún está lloviendo.', en: 'It is still raining.' },
     { es: 'Aun así, salimos.', en: 'Even so, we went out.' },
-    { es: 'No ha llamado aún.', en: 'He has not called yet.' }
+    { es: 'No ha llamado aún.', en: 'He has not called yet.' },
+    { es: "Aun con el paraguas, llegué empapado.", en: "Even with the umbrella, I arrived soaked." }
   ], quiz: [
     { q: '«Aún no termino» means…', options: ['I have not finished yet', 'Even I do not finish', 'I never finish', 'I already finished'], a: 0, why: 'Aún = still / yet.' },
     { q: '«Aun los expertos se equivocan» means…', options: ['Even the experts make mistakes', 'The experts still make mistakes', 'Only the experts', 'The experts never'], a: 0, why: 'Aun = even.' },
@@ -4430,7 +4431,8 @@ ANF_GRAMMAR_LESSONS['Dudas de Uso: Usage Doubts'] = [
 ,{ id: 'usage-doubts-16', title: '«Adónde», «a dónde» or «adonde»?', body: 'The three spellings are all correct; the difference is the accent and whether you are asking. «Adónde» (accent) is the question or exclamation about direction: «¿Adónde vas?», «No sé adónde fue». «A dónde» in two words is also accepted in questions: «¿A dónde vas?». «Adonde» (no accent) is relative and points back to a place: «La ciudad adonde viajamos es preciosa». Remember that «dónde» alone asks about position (where) and «adónde» about direction (where to). The same rules apply in Spain, Mexico and Argentina, and in speech nobody hears the difference.', examples: [
     { es: '¿Adónde vamos a cenar esta noche?', en: 'Where are we going to have dinner tonight?' },
     { es: 'No sé a dónde quiere llevarnos.', en: 'I do not know where he wants to take us.' },
-    { es: 'Esa es la plaza adonde íbamos de niños.', en: 'That is the square we used to go to as children.' }
+    { es: 'Esa es la plaza adonde íbamos de niños.', en: 'That is the square we used to go to as children.' },
+    { es: "¿A dónde fuiste ayer por la tarde?", en: "Where did you go yesterday afternoon?" }
   ], quiz: [
     { q: '«¿___ vas con tanta prisa?» Which is the classic form?', options: ['Adónde', 'Adonde', 'Adondé', 'Adoñde'], a: 0, why: 'A question about direction takes the accent: adónde.' },
     { q: '«La casa ___ nos mudamos es nueva.» Which?', options: ['adonde', 'adónde', 'adondé', 'a donde que'], a: 0, why: 'A relative, not a question: adonde, no accent.' },
@@ -4439,7 +4441,8 @@ ANF_GRAMMAR_LESSONS['Dudas de Uso: Usage Doubts'] = [
 ,{ id: 'usage-doubts-17', title: '«Sino» or «si no»?', body: '«Sino» is one word and means "but" after a negative: «No quiero café, sino té». It contrasts two options. «Si no» is two words and means "if not": «Si no vienes, te llamo». The accent is not the difference; the space is. Both forms are the same in Spain, Mexico and Argentina. A quick test: if you can replace it with "but rather", use sino; if you can replace it with "if you do not", use si no.', examples: [
     { es: 'No es un parque, sino una plaza.', en: 'It is not a park, but a square.' },
     { es: 'Si no llueve, vamos al parque.', en: 'If it does not rain, we go to the park.' },
-    { es: 'No me gusta el banco, sino la hierba.', en: 'I do not like the bench, but the grass.' }
+    { es: 'No me gusta el banco, sino la hierba.', en: 'I do not like the bench, but the grass.' },
+    { es: "Llámame si no puedes venir.", en: "Call me if you cannot come." }
   ], quiz: [
     { q: '«No quiero sentarme, ___ caminar.» Which?', options: ['sino', 'si no', 'sino que', 'si no que'], a: 0, why: 'After a negative, contrasting options: sino.' },
     { q: '«___ vienes, me voy solo.» Which?', options: ['Si no', 'Sino', 'Si nó', 'Sinó'], a: 0, why: 'If not: two words, si no.' },
@@ -4448,7 +4451,8 @@ ANF_GRAMMAR_LESSONS['Dudas de Uso: Usage Doubts'] = [
 ,{ id: 'usage-doubts-18', title: '«Tampoco» or «tan poco»? «También» or «tan bien»?', body: '«Tampoco» and «también» are single adverbs: «también» means "also" and «tampoco» means "neither, not either": «Yo también voy», «Yo tampoco voy». Written as two words, «tan poco» and «tan bien» are just «tan» (so) plus an adverb: «Duerme tan poco que está agotado», «Canta tan bien que todos aplauden». A quick test: if you can replace it with «muy» or «tan» plus an adjective-like word, write two words; if it means "also" or "neither", write one. The same rules hold in Spain, Mexico and Argentina.', examples: [
     { es: 'Yo tampoco he visto la película.', en: 'I have not seen the film either.' },
     { es: 'Ella también habla italiano.', en: 'She also speaks Italian.' },
-    { es: 'Cocina tan bien que abrió un restaurante.', en: 'She cooks so well that she opened a restaurant.' }
+    { es: 'Cocina tan bien que abrió un restaurante.', en: 'She cooks so well that she opened a restaurant.' },
+    { es: "Comió tan poco que a las seis ya tenía hambre.", en: "He ate so little that by six he was already hungry." }
   ], quiz: [
     { q: '«No me gusta el café y a ti ___.» Which?', options: ['tampoco', 'tan poco', 'también', 'tan bien'], a: 0, why: 'Neither, not either: one word, tampoco.' },
     { q: '«Corre ___ rápido que nadie lo alcanza.» Which?', options: ['tan', 'tampoco', 'también', 'tan bien'], a: 0, why: 'Tan before an adjective or adverb, in two words when it is "so".' },
@@ -4457,7 +4461,8 @@ ANF_GRAMMAR_LESSONS['Dudas de Uso: Usage Doubts'] = [
 ,{ id: 'usage-doubts-19', title: '«Sobre todo» or «sobretodo»? «A veces» or «aveces»?', body: '«Sobre todo» means "especially" and is written as two words: «Me gusta el invierno, sobre todo en la montaña». «Sobretodo» as one word is a noun for an overcoat, so «Se puso el sobretodo» is correct but «Me gusta sobre todo el mar» must stay in two. In the same way «a veces» ("sometimes") is always two words: «A veces voy en bus». «Aveces» does not exist. A quick test: if you can swap it for «especialmente» or «en ocasiones», keep the words apart.', examples: [
     { es: 'Me encanta el campo, sobre todo en primavera.', en: 'I love the countryside, especially in spring.' },
     { es: 'Hacía frío y se puso el sobretodo.', en: 'It was cold and he put on his overcoat.' },
-    { es: 'A veces cenamos tarde los fines de semana.', en: 'Sometimes we eat late at weekends.' }
+    { es: 'A veces cenamos tarde los fines de semana.', en: 'Sometimes we eat late at weekends.' },
+    { es: "Sobre todo, no olvides el pasaporte.", en: "Above all, do not forget your passport." }
   ], quiz: [
     { q: '«Me gusta cantar, ___ en la ducha.» Which?', options: ['sobre todo', 'sobretodo', 'sobre-todo', 'sobrtodo'], a: 0, why: 'Especially: two words.' },
     { q: '«___ llego tarde al trabajo.» Which?', options: ['A veces', 'Aveces', 'Haveces', 'Abeces'], a: 0, why: '"Sometimes" is always a veces, two words.' },
@@ -4466,7 +4471,8 @@ ANF_GRAMMAR_LESSONS['Dudas de Uso: Usage Doubts'] = [
 ,{ id: 'usage-doubts-20', title: '«Enseguida» or «en seguida»? «Aparte» or «a parte»?', body: '«Enseguida» means "right away": «Voy enseguida». The RAE prefers it as one word, though «en seguida» is also accepted for the same meaning. «Aparte» is one word when it means "aside", "separately" or "besides": «Esto va aparte», «Aparte de eso, todo bien». «A parte» is two words only when «parte» is a real noun after the preposition «a»: «Entregó las llaves a parte de los vecinos» (to some of the neighbours). It is rare, so when in doubt try «aparte» first. A quick test: if you can replace it with «inmediatamente» or «por separado», write one word.', examples: [
     { es: 'Ahora mismo no puedo, pero te llamo enseguida.', en: "I can't right now, but I'll call you right back." },
     { es: 'Ese tema lo tratamos aparte.', en: "We'll deal with that topic separately." },
-    { es: 'Aparte de la lluvia, el viaje fue perfecto.', en: 'Apart from the rain, the trip was perfect.' }
+    { es: 'Aparte de la lluvia, el viaje fue perfecto.', en: 'Apart from the rain, the trip was perfect.' },
+    { es: "La sopa estuvo lista en seguida.", en: "The soup was ready straight away." }
   ], quiz: [
     { q: '«Espera un momento, ___ vuelvo.» Which is preferred?', options: ['enseguida', 'ensiguida', 'enceguida', 'enceguidad'], a: 0, why: 'Enseguida (one word) is the preferred spelling for "right away".' },
     { q: '«Esto lo pago ___.» (separately) Which?', options: ['aparte', 'a parte', 'a-parte', 'apparte'], a: 0, why: 'Separately is aparte, one word.' },
@@ -4475,7 +4481,8 @@ ANF_GRAMMAR_LESSONS['Dudas de Uso: Usage Doubts'] = [
 ,{ id: 'usage-doubts-21', title: '«Deprisa» or «de prisa»? «Alrededor» or «al rededor»?', body: '«Deprisa» means "quickly" or "in a hurry": «Corre deprisa». The RAE prefers the one-word form, though «de prisa» is also accepted. «Alrededor» means "around" or "approximately": «alrededor de la mesa», «alrededor de las seis». The one-word form is preferred and majority; «al rededor» is rare and best avoided. A quick test: if it means "quickly" write deprisa; if it means "around" write alrededor.', examples: [
     { es: 'Tenemos que salir deprisa o perderemos el tren.', en: "We have to leave quickly or we will miss the train." },
     { es: 'Había alrededor de veinte personas en la sala.', en: "There were around twenty people in the room." },
-    { es: 'Los niños jugaban alrededor del árbol.', en: "The children were playing around the tree." }
+    { es: 'Los niños jugaban alrededor del árbol.', en: "The children were playing around the tree." },
+    { es: "Comimos de prisa porque llegábamos tarde.", en: "We ate in a hurry because we were running late." }
   ], quiz: [
     { q: '«Vamos ___, que llegamos tarde.» Which is preferred?', options: ['deprisa', 'de prisa', 'deprisa y', 'de-prisa'], a: 0, why: 'Deprisa (one word) is the preferred spelling for "quickly".' },
     { q: '«Llegaremos ___ de las ocho.» (approximately) Which?', options: ['alrededor', 'al rededor', 'alredor', 'a rededor'], a: 0, why: 'Alrededor is the preferred one-word form.' },
@@ -4484,7 +4491,8 @@ ANF_GRAMMAR_LESSONS['Dudas de Uso: Usage Doubts'] = [
 ,{ id: 'usage-doubts-22', title: '«Asimismo», «así mismo» or «a sí mismo»?', body: '«Asimismo» in one word works like "also" or "likewise": «Compró pan y, asimismo, leche». The RAE treats «así mismo» (two words) as an accepted variant with the same meaning, but the one-word form is the one to prefer. «A sí mismo» is something else entirely: «a» plus the reflexive «sí mismo», meaning "to oneself": «Se habla a sí mismo cuando está nervioso». A quick test: if you can swap it for «también», write «asimismo»; if it points back at the subject ("himself, herself"), write «a sí mismo» in three words.', examples: [
     { es: 'Revisaron el motor y, asimismo, los frenos.', en: 'They checked the engine and, likewise, the brakes.' },
     { es: 'Es importante ser amable, y asimismo ser puntual.', en: 'It is important to be kind, and also to be on time.' },
-    { es: 'Mi abuelo se hablaba a sí mismo mientras cocinaba.', en: 'My grandfather talked to himself while cooking.' }
+    { es: 'Mi abuelo se hablaba a sí mismo mientras cocinaba.', en: 'My grandfather talked to himself while cooking.' },
+    { es: "Lo hizo así mismo, tal como se lo explicaron.", en: "He did it just that way, exactly as they explained it to him." }
   ], quiz: [
     { q: '«Trajo fruta y, ___, pan.» (also) Which is preferred?', options: ['asimismo', 'a si mismo', 'asi mismo', 'asímismo'], a: 0, why: 'Asimismo (one word) is the preferred form for "also".' },
     { q: '«Se miró ___ en el espejo.» (at himself) Which?', options: ['a sí mismo', 'asimismo', 'así mismo', 'a si mismo'], a: 0, why: 'A sí mismo is preposition plus reflexive, with the accent on «sí».' },
@@ -4493,7 +4501,8 @@ ANF_GRAMMAR_LESSONS['Dudas de Uso: Usage Doubts'] = [
 ,{ id: 'usage-doubts-23', title: '«Sin embargo», «sinfín» and «sin fin»', body: '«Sin embargo» ("however") is always written as two words: «Llovía; sin embargo, salimos». «Sinembargo» is a mistake. «Sinfín» in one word is a noun meaning "a great number": «un sinfín de problemas». When «sin fin» means "endless" and describes a thing, it stays in two words: «una cinta sin fin». A quick test: after «un», «un sinfín de» means "a huge number of"; after a noun, «sin fin» means "without end".', examples: [
     { es: 'Quería ir; sin embargo, no tenía tiempo.', en: 'I wanted to go; however, I had no time.' },
     { es: 'Me han contado un sinfín de historias.', en: 'They have told me an endless number of stories.' },
-    { es: 'Es una cinta sin fin que da vueltas.', en: 'It is an endless belt that goes round.' }
+    { es: 'Es una cinta sin fin que da vueltas.', en: 'It is an endless belt that goes round.' },
+    { es: "Fue una espera sin fin en el aeropuerto.", en: "It was an endless wait at the airport." }
   ], quiz: [
     { q: 'Which is correct for "however"?', options: ['sin embargo', 'sinembargo', 'sin en bargo', 'sinembago'], a: 0, why: 'Sin embargo is always two words.' },
     { q: '«Tengo un ___ de cosas que hacer.» (a huge number)', options: ['sinfín', 'sin fin de', 'sin-fin', 'sinfin de'], a: 0, why: 'Sinfín as a noun is one word, with the accent.' },
@@ -4502,7 +4511,8 @@ ANF_GRAMMAR_LESSONS['Dudas de Uso: Usage Doubts'] = [
 ,{ id: 'usage-doubts-24', title: '«Sendos»: one each, not two or very big', body: '«Sendos» means "one for each" or "respective": «Los niños recibieron sendos regalos» (each child got a gift). It is not a synonym for "two" and it does not mean "huge" or "very large". The RAE and FundéuRAE have reminded us of this: do not write «sendos problemas» when you simply mean "two problems", and do not use it for size. A quick test: if you can replace it with "one each" or "respective", it is correct; if you are counting or describing size, choose another word.', examples: [
     { es: 'Los dos equipos recibieron sendos trofeos.', en: 'The two teams each received a trophy.' },
     { es: 'Compraron sendas entradas para el concierto.', en: 'They each bought a ticket for the concert.' },
-    { es: 'Los ministros firmaron sendos acuerdos.', en: 'The ministers each signed an agreement.' }
+    { es: 'Los ministros firmaron sendos acuerdos.', en: 'The ministers each signed an agreement.' },
+    { es: "Las dos hermanas llegaron en sendas bicicletas.", en: "The two sisters arrived each on her own bicycle." }
   ], quiz: [
     { q: '«Los alumnos llevaron ___ cuadernos.» (one each)', options: ['sendos', 'dos', 'grandes', 'sendas'], a: 0, why: 'Sendos means one for each.' },
     { q: 'Which is NOT a meaning of «sendos»?', options: ['very large', 'one each', 'respective', 'one apiece'], a: 0, why: 'It does not mean very large or huge.' },

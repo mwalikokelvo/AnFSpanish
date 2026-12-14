@@ -17,6 +17,6 @@ check(new Set(ANF_DICTATION.map(s => s.id)).size === ANF_DICTATION.length, 'uniq
 check(/value="football-weekend"/.test(rd('app/index.html')), 'Listen radio present');
 const g = rd('app/data/grammar-lessons-3.js');
 check(g.includes("id: 'usage-doubts-16'") && (g.match(/id: 'usage-doubts-16'/g) || []).length === 1, 'usage-doubts-16 once');
-check(rd('app/sw.js').includes('anf-spanish-v66'), 'SW v66');
+check((+(rd('app/sw.js').match(/anf-spanish-v(\d+)/)||[])[1] >= 66), 'SW v66');
 console.log(n + ' checks, ' + fail + ' fail');
 process.exit(fail ? 1 : 0);
