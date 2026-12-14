@@ -169,6 +169,37 @@ separate, later question and is untouched by this.
 
 ## Queued
 
+Dec. 14, 2026 — rank is the claim order within this repo, subject to the shared three-feature limit. Recheck current main, open PRs and Grok staging before claiming. No UI passes are asserted by this queue-only change.
+
+### 1. Show accent hints in Listen dictation
+- Outcome: After Check, flag a tilde-only difference without changing the existing score.
+- Pass/fail: ‘hablo’/‘habló’ shows a hint, case/punctuation alone do not, and ‘ano’/‘año’ stays wrong; insertions/omissions do not cause misleading hints.
+- Research: Existing proposed item; main and staging gradeListenTyped normalize accents before comparing; open PRs #55/#56 are not this. [RAE Ortografía](https://www.rae.es/diccionario-estudiante/docs/ortografia.pdf#page=12).
+- Interview: No interview needed: Spelling-only, same grading and regional behavior; no voice or new lessons.
+- Real example/taste: Short fits Kelvin’s class practice; existing calm Listen UI, desktop/mobile screenshots.
+
+### 2. Accept both standard forms of predecir
+- Outcome: The conjugation drill accepts both RAE-listed stems of predecir where applicable without changing the model answer.
+- Pass/fail: The existing drill accepts prediría and predeciría (also predirá/predecirá) for the applicable person and tense; wrong tense/person still fails; displayed model does not change.
+- Research: app/app.js conjugation drill currently compares one answer; #40 already merged; [RAE–ASALE conjugation](https://dle.rae.es/predecir#conjugacion) lists both.
+- Interview: No interview needed: Authoritative spelling and narrow behavior; no locale preference or lesson expansion needed.
+- Real example/taste: Existing astrologer prompt plus its future counterpart; use fixed quiz fixture.
+
+### 3. Beginner story retell without a grade
+- Outcome: After La Navidad en casa, hide the source for one short typed retell and give at most one local follow-up.
+- Pass/fail: Correct short answer has no length penalty; an omitted second fact prompts once; reversing the order never displays a correctness badge; review state is unchanged.
+- Research: KevoRoom #31 and TEACHBACK.md allocation; existing Self-Talk/Recall are keyed or show models; [Cervantes A1–A2 genres](https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/07_generos_discursivos_inventario_a1-a2.htm). Reuse shared contract, no new engine or hosted checker; name static shared path before coding.
+- Interview: No interview needed: Kelvin delegated small feedback choice; one existing Beginner story with neutral wording, not a new curriculum or proficiency claim.
+- Real example/taste: La familia de Ana cena en casa de su abuela. Follow up: ¿Qué hacen los niños después de cenar? Hidden-source desktop/mobile proof.
+
+### Capacity and review notes (Dec. 14)
+
+The Codex accent-hint task was opened and then paused before branch or edits after full Grok staging diffs showed the global cap was already full. Keep it first and resume that same task when a slot is confirmed; no duplicate assignee. #36, #40 and #49 are merged, not live claims. #55 and #56 are existing review work; audio compression still needs Kelvin’s ears, with no audio conversion or release from this queue. #63 confirms the Cloudflare copy comparison can proceed in parallel under its own gate; keep production Vercel and the domain unchanged. No deployment was run.
+
+## Proposed — legacy queue intake (not claimable without a complete gate)
+
+Preserve the existing records and their dependencies. Only fully gated tasks are claimable; the 0.1.67 release gate does not block otherwise ready improvements.
+
 - Dedicated apps email wired Dec 12, 2026: feedback card email fallback is
   alwaysnforeverapps@gmail.com (Always&Forever), resolving the UNVERIFIED Ko-fi-page
   address notes below; Ko-fi link unchanged; never Kelvin's personal Gmail.
