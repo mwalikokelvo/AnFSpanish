@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Usage-doubts lesson «En vez de» or «en vez»? (id en-vez-de, 3-question quiz). Original content in our own words.
 - Dictation set "At the dentist" (id dentist, 12 sentences, all/es/la tags). Original content.
 - Street pack "At the pharmacy — Spain, Mexico, Argentina" (id pharmacy, 10 items + 5-question quiz). Original content with regional notes (receta, hace falta / se necesita).
 - Street pack "At the dry cleaner — Spain, Mexico, Argentina" (id dry-cleaner, 10 items + 5-question quiz). Original content with regional notes.

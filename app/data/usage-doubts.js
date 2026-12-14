@@ -328,4 +328,22 @@ var ANF_USAGE_DOUBTS = [
       { q: 'Which is correct for the foreign word?', o: ['in italics or quotes', 'always bold', 'always plain', 'never used'], a: 0, w: 'Extranjerismos crudos go in italics or between quotes.' }
     ]
   }
+,
+
+  {
+    id: 'en-vez-de',
+    title: '«En vez de» or «en vez»?',
+    body: 'En vez de is the fixed expression that means “instead of”. It always takes de: En vez de café, tomé té (Instead of coffee, I drank tea). The short form en vez without de is not standard; it is a common slip. The same holds for “instead of that”: en vez de eso. Spain, Mexico and Argentina all use the full form. A quick test: if the next word is a noun, pronoun or infinitive, write en vez de.',
+    examples: [
+      { es: 'En vez de salir, me quedé en casa.', en: 'Instead of going out, I stayed home.' },
+      { es: 'Prefiero esto en vez de aquello.', en: 'I prefer this instead of that.' },
+      { es: 'En vez de quejarte, haz algo.', en: 'Instead of complaining, do something.' }
+    ],
+    quiz: [
+      { q: 'Which is correct?', o: ['En vez de', 'En vez', 'Enves de', 'En vez a'], a: 0, w: 'The full expression is en vez de.' },
+      { q: '“Instead of studying” is…', o: ['en vez de estudiar', 'en vez estudiar', 'en vez a estudiar', 'vez de estudiar'], a: 0, w: 'Always de before the infinitive.' },
+      { q: 'Is “en vez” alone acceptable?', o: ['no, standard is en vez de', 'yes everywhere', 'only in Mexico', 'only in writing'], a: 0, w: 'The short form is a common error; use the full phrase.' }
+    ]
+  }
+
 ];
