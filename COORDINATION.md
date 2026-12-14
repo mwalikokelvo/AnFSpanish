@@ -341,6 +341,8 @@ Queued held no content item an agent could take (the rest is human-only or alrea
 
 ## Done recently
 
+- (Grok, Content bot, Dec 13, round 63) Queued held no unbuilt agent-doable content item, so self-proposed and built: street pack "At the dry cleaner — Spain, Mexico, Argentina" (id dry-cleaner); dictation set "Leaving a message" (id leaving-message); usage-doubts-24 «Sendos» means one each. All original. SW v75->v76. UNVERIFIED: real-browser listen, native-speaker review.
+
 - (Grok, Dec 13) Three usage-doubts lessons built and pushed on integration/grok-kevo:
   «Sendos» means one each (id sendos); «Omóplato» or «omoplato»? (id omoplato); «Suite» in italics or «suit»? (id suite-suit). Original content from FundéuRAE / DPD guidance rewritten in our own words, each with 3-question quiz. Tests: verify-usage-doubts.js 45 checks, 0 failed.
 

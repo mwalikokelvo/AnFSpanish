@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- Street pack "At the dry cleaner — Spain, Mexico, Argentina" (id dry-cleaner, 10 items + 5-question quiz). Original content with regional notes.
+- Dictation set "Leaving a message" (id leaving-message, 12 sentences, all/es/la tags). Original content.
+- Usage-doubts lesson «Sendos» means one each (id usage-doubts-24, 3-question quiz). Original content in our own words from RAE/FundéuRAE.
 - Usage-doubts lesson «Sin embargo», «sinfín» and «sin fin» (id usage-doubts-23, 3-question quiz). Original content in our own words from RAE DPD.
 - Dictation set "Sending a parcel" (id parcel, 12 sentences, all/es/la tags, Listen radio added). Original content.
 - Street pack "At the airport — Spain, Mexico, Argentina" (id airport, 10 items + 5-question quiz). Original content with regional notes (tarjeta de embarque / pase de abordar, valija).
