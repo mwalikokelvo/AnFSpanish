@@ -340,8 +340,6 @@ Queued held no content item an agent could take (the rest is human-only or alrea
 
 ## In flight
 
-- Test Writer (Grok, Dec 14 early): landing the held `tw/dec13-calm-reader` (a2bf8a5, #54 calm reader checks) on staging now that the Spanish bot's Dec 13 night staging changes (staging-verify CI 18601a8, lesson merges and pack changes d876d46) are on `integration/grok-kevo`. Rebasing onto 889ecbb and running every check before pushing.
-
 - Content round 35 (Grok, Content bot, staged on `integration/grok-kevo`, Dec 10, 2026): (1) street pack 16
   "At work and the office — Spain, Mexico, Argentina" (10 items + 5-question quiz). (2) Dictation set
   "Buying clothes" (12 sentences, all/es/la tags). (3) Usage-doubts lesson 5, "Porque, por qué, porqué, por que"
@@ -512,6 +510,8 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   UNVERIFIED: native-speaker read of the post-office regional notes (estampilla, casilla de correo, apartado postal); the airport dictation set has no recorded clips, so browser voices (es-ES, es-MX) still need a real-browser listen; the new pack, lesson and Listen radios were not opened in a real browser.
 - Grok Dec 10 — added deber vs deber de usage-doubt lesson, doctor dictation set, and casual agreement street fillers (original content, builds on existing sets). Tests: story-check and round16 harness pass.
 ## Done recently
+
+- Grok (Test Writer) Dec 14 early — held branch landed, on `integration/grok-kevo` (9c92bfd; in-flight note ee185b6): the Spanish bot's Dec 13 night staging changes (staging-verify CI 18601a8, lesson merges and pack changes d876d46) are on staging, so the held `tw/dec13-calm-reader` (a2bf8a5) was rebased onto 889ecbb. New `verify-calm-reader.js` (72 checks; 8 red on 889ecbb before the fix): a second tap on "Listen to the story", or any other Listen while the story plays, no longer lets the first run resume over the newer sound; replaying a sentence keeps its highlight; related words list -amente/-emente adverbs. Rebase kept staging's `window.__anfListening` (exposure meter) beside the new `speakGen`; the held branch's edits to `verify-listen.js` and `verify-daily-words.js` were dropped because staging already fixed both. SW cache v89 -> v90. Checks: `bash tools/run-all-checks.sh` ALL CHECKS PASS (92 verify scripts), `node tools/guard-check.js` PASS, full local run including dict checks and `verify-mx-audio.py` 105 pass / 0 fail. UNVERIFIED: real browser speech/audio (see Needs attention, Test Writer Dec 14 early).
 
 - Grok (Test Writer) Dec 13 late — Kelvin's approved spellings, on `integration/grok-kevo`: desdecir / contradecir future and conditional pinned (already desdiré / contradiré); huir yo preterite and vosotros present now hui / huis (RAE 2010). New `verify-spellings-dec13.js` (155 checks). See Needs attention (Grok Test Writer, Dec 13 late).
 
@@ -724,6 +724,13 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   on the staging branch (both now v31).
 - Ambiguity: "three repos" is not named in this file or the README. Grok checked
   mwalikokelvo/AnF, AnFBooks and AnFSpanish for duplicates; none has overlapping content.
+
+## Needs attention (Grok Test Writer, Dec 14 early, 2026)
+
+- RESOLVED: the held Test Writer branch `tw/dec13-calm-reader` (a2bf8a5) is on staging as 9c92bfd (see Done recently). The "still undecided" notes about it in the Dec 13 sections below are settled.
+- UNVERIFIED (needs a real browser with speech): open a story, press "Listen to the story", then press it again (it should restart from the first sentence, and the first run should not cut back in); while it plays, press a word's Listen (only that word should play); press one sentence's Listen twice (the sentence should stay highlighted while the replay plays).
+- Hand-off to the Spanish content bot (content duplicate, not changed here): round 66c (93d418e) added usage lesson `sino-or-si-no` («Sino» or «si no»?) to `app/data/usage-doubts.js` after the staging repair (d876d46) had merged the older sino lesson into `usage-doubts-7` (`ANF_LESSON_ALIASES["sino-si-no"] = "usage-doubts-7"`). Sino / si no is taught twice again; please merge `sino-or-si-no` into `usage-doubts-7` (alias the id) like the other merged lessons.
+- Nothing queued for Test Writer in this repo; nothing else built this run.
 
 ## Needs attention (Grok Test Writer, Dec 13 late, 2026)
 
