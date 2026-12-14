@@ -1700,5 +1700,19 @@ var ANF_DICTATION = [
     { r: 'es', es: 'Por fin hemos podido abrir la puerta.', en: 'At last we have managed to open the door.' },
     { r: 'la', es: 'Por fin pudimos abrir la puerta.', en: 'At last we managed to open the door.' }
   ] }
+  ,{ id: 'ticket', title: 'Buying a train ticket', sentences: [
+    { r: 'es', es: 'Quiero un billete a Barcelona, por favor.', en: 'I want a ticket to Barcelona, please.' },
+    { r: 'la', es: 'Quiero un boleto a la Ciudad de México, por favor.', en: 'I want a ticket to Mexico City, please.' },
+    { r: 'all', es: 'Un asiento de ventanilla, si hay.', en: 'A window seat, if there is one.' },
+    { r: 'es', es: '¿Cuánto cuesta el billete de ida y vuelta?', en: 'How much is the return ticket?' },
+    { r: 'la', es: '¿Cuánto cuesta el boleto de ida y vuelta?', en: 'How much is the return ticket?' },
+    { r: 'all', es: '¿De qué andén sale?', en: 'Which platform does it leave from?' },
+    { r: 'all', es: 'El viaje dura unas dos horas.', en: 'The journey takes about two hours.' },
+    { r: 'es', es: '¿Hay que facturar la maleta grande?', en: 'Do I have to check the large suitcase?' },
+    { r: 'la', es: '¿Hay que documentar el equipaje?', en: 'Do I have to check the luggage?' },
+    { r: 'all', es: 'Aquí tiene su billete y el cambio.', en: 'Here is your ticket and the change.' },
+    { r: 'es', es: 'Gracias, que tenga buen viaje.', en: 'Thank you, have a good journey.' },
+    { r: 'la', es: 'Gracias, que tenga un buen viaje.', en: 'Thank you, have a good journey.' }
+  ] }
 
 ];
