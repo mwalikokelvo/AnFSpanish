@@ -3394,6 +3394,120 @@ var ANF_V6 = {
           "w": "Cachorro is a young dog."
         }
       ]
+    },
+{
+  "id": "zoo",
+  "title": "At the zoo — Spain, Mexico, Argentina",
+  "intro": "A day at the zoo uses the same animal names in Spain, Mexico and Argentina. «Zoo» or «zoológico» works everywhere; tickets and feeding times are easy to ask about.",
+  "items": [
+    {
+      "es": "¿A qué hora abre el zoo?",
+      "en": "What time does the zoo open?",
+      "note": "«Zoo» is common; the full word is «zoológico» in all three countries."
+    },
+    {
+      "es": "Quiero dos entradas de adulto y una de niño.",
+      "en": "I want two adult tickets and one child ticket.",
+      "note": "«Entrada» is the ticket; same in Spain, Mexico and Argentina."
+    },
+    {
+      "es": "¿Dónde están los leones?",
+      "en": "Where are the lions?",
+      "note": "Animal names are the same."
+    },
+    {
+      "es": "No se puede dar de comer a los animales.",
+      "en": "You must not feed the animals.",
+      "note": "The rule is the same everywhere; «dar de comer» is clear."
+    },
+    {
+      "es": "¿A qué hora comen los elefantes?",
+      "en": "What time do the elephants eat?",
+      "note": "Same question works in all three."
+    },
+    {
+      "es": "Los monos están en la jaula de la izquierda.",
+      "en": "The monkeys are in the cage on the left.",
+      "note": "«Jaula» is universal for cage."
+    },
+    {
+      "es": "¿Hay un mapa del zoo?",
+      "en": "Is there a map of the zoo?",
+      "note": "«Mapa» is the same word."
+    },
+    {
+      "es": "Me gustaría ver las jirafas.",
+      "en": "I would like to see the giraffes.",
+      "note": "«Me gustaría» is polite in all three."
+    },
+    {
+      "es": "¿Se pueden hacer fotos?",
+      "en": "Are photos allowed?",
+      "note": "«Hacer fotos» or «sacar fotos»; both understood."
+    },
+    {
+      "es": "Gracias, hasta luego.",
+      "en": "Thank you, see you later.",
+      "note": "Standard closing."
     }
+  ],
+  "quiz": [
+    {
+      "q": "The full word for zoo is…",
+      "o": [
+        "zoológico",
+        "jaula",
+        "entrada",
+        "mapa"
+      ],
+      "a": 0,
+      "w": "Zoológico is the formal word; zoo is also used."
+    },
+    {
+      "q": "A ticket is called…",
+      "o": [
+        "entrada",
+        "jaula",
+        "mapa",
+        "león"
+      ],
+      "a": 0,
+      "w": "Entrada means ticket or entrance."
+    },
+    {
+      "q": "You must not… the animals.",
+      "o": [
+        "dar de comer",
+        "ver",
+        "fotografiar",
+        "preguntar"
+      ],
+      "a": 0,
+      "w": "Dar de comer means to feed."
+    },
+    {
+      "q": "«¿Dónde están los leones?» asks…",
+      "o": [
+        "where the lions are",
+        "what time they eat",
+        "how much a ticket costs",
+        "if photos are allowed"
+      ],
+      "a": 0,
+      "w": "Dónde means where."
+    },
+    {
+      "q": "A cage is…",
+      "o": [
+        "jaula",
+        "entrada",
+        "mapa",
+        "zoo"
+      ],
+      "a": 0,
+      "w": "Jaula is a cage."
+    }
+  ]
+}
 ]
 };
