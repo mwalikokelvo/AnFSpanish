@@ -5099,13 +5099,22 @@
   /* verdict comes from gradeSpoken() (exact / close / no, ñ-sensitive);
      words is a positional per-word diff for display: ok / wrong (shows
      what was typed) / missed, plus any extra typed words. */
+  function stripAccents(s) {
+    return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
   function gradeListenTyped(typed, expected) {
+    var rawT = (typed || '').toLowerCase().replace(/[¿?¡!.,;:«»""''()]/g, ' ').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+    var rawE = (expected || '').toLowerCase().replace(/[¿?¡!.,;:«»""''()]/g, ' ').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
     var t = listenClean(typed).split(' ').filter(Boolean);
     var e = listenClean(expected).split(' ').filter(Boolean);
     var words = [], i;
     for (i = 0; i < e.length; i++) {
-      if (t[i] === e[i]) words.push({ w: e[i], state: 'ok' });
-      else if (t[i]) words.push({ w: e[i], state: 'wrong', typed: t[i] });
+      var rt = rawT[i] || '', re = rawE[i] || '';
+      var accentHint = stripAccents(rt) === stripAccents(re) && rt !== re && !/[ñÑ]/.test(re + rt);
+      if (t[i] === e[i]) words.push({ w: e[i], state: 'ok', hint: accentHint ? 'accent' : null });
+      else if (t[i]) {
+        words.push({ w: e[i], state: 'wrong', typed: t[i], hint: accentHint ? 'accent' : null });
+      }
       else words.push({ w: e[i], state: 'missed' });
     }
     return {
@@ -5258,8 +5267,8 @@
       // Accent hints: flag tilde-only differences without changing the score
       var accentHints = [];
       g.words.forEach(function (wd) {
-        if (wd.state === 'wrong' && wd.typed && norm(wd.typed) === norm(wd.w) && wd.typed !== wd.w) {
-          accentHints.push(wd.w + ' (you typed ' + wd.typed + ' — check the accent)');
+        if (wd.hint === 'accent') {
+          accentHints.push(wd.w + ' (accent only — score unchanged)');
         }
       });
       if (accentHints.length) {

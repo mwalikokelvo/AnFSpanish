@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Listen dictation: after Check, a tilde-only difference (hablo / habló) shows an accent hint without changing the existing score; ñ differences stay wrong; case and punctuation alone do not trigger it. Covered by `verify-accent-hints.js`. (Grok, Builder)
 - Street pack "At the train station — Spain, Mexico, Argentina" (id station, 10 items + 5-question quiz). Original content with regional notes (billete/boleto/pasaje, maleta/valija). Sources: pan-Hispanic vocabulary (RAE DLE).
 - Dictation set "Buying a train ticket" (id ticket, 12+ sentences, all/es/la tags). Original content.
 - Usage-doubts lesson «Haber» or «a ver»? (id alrededor-de, 3-question quiz). Original content in our own words from RAE DLE/DPD.
