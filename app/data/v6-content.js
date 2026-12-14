@@ -3140,6 +3140,120 @@ var ANF_V6 = {
           "w": "It is carry-on luggage."
         }
       ]
+    },
+    {
+      "id": "dry-cleaner",
+      "title": "At the dry cleaner — Spain, Mexico, Argentina",
+      "intro": "Bakeries are everyday stops. The words for bread and the way you order change a little by country, but the core requests are the same.",
+      "items": [
+        {
+          "es": "Buenos días, vengo a recoger la ropa.",
+          "en": "Good morning, I've come to pick up the clothes.",
+          "note": "«Recoger» is universal for collecting cleaned items."
+        },
+        {
+          "es": "¿Está lista mi chaqueta?",
+          "en": "Is my jacket ready?",
+          "note": "The question works in all three."
+        },
+        {
+          "es": "¿Me puede planchar esta camisa?",
+          "en": "Can you iron this shirt?",
+          "note": "«Planchar» is shared; Spain also says «plancha»."
+        },
+        {
+          "es": "¿Cuánto tarda el lavado en seco?",
+          "en": "How long does the dry cleaning take?",
+          "note": "«Lavado en seco» is the standard term."
+        },
+        {
+          "es": "¿Tiene alguna mancha que no salga?",
+          "en": "Is there a stain that won't come out?",
+          "note": "A common concern."
+        },
+        {
+          "es": "¿Me la puede dejar para el viernes?",
+          "en": "Can you have it ready by Friday?",
+          "note": "Polite request for a date."
+        },
+        {
+          "es": "¿Aceptan tarjeta o solo efectivo?",
+          "en": "Do you take cards or only cash?",
+          "note": "Same everywhere."
+        },
+        {
+          "es": "¿Me pone el ticket, por favor?",
+          "en": "Could I have the ticket, please?",
+          "note": "«Ticket» or «boleta» in some places."
+        },
+        {
+          "es": "Gracias, hasta luego.",
+          "en": "Thanks, see you later.",
+          "note": "Normal goodbye."
+        },
+        {
+          "es": "¿Me puede quitar esta mancha de café?",
+          "en": "Can you remove this coffee stain?",
+          "note": "Specific request."
+        }
+      ],
+      "quiz": [
+        {
+          "q": "«Recoger la ropa» means…",
+          "o": [
+            "pick up the clothes",
+            "wash the clothes",
+            "buy clothes",
+            "iron clothes"
+          ],
+          "a": 0,
+          "w": "It is collecting the finished items."
+        },
+        {
+          "q": "Dry cleaning is called…",
+          "o": [
+            "lavado en seco",
+            "lavado húmedo",
+            "plancha",
+            "mancha"
+          ],
+          "a": 0,
+          "w": "Lavado en seco is the term."
+        },
+        {
+          "q": "Which verb is used for ironing?",
+          "o": [
+            "planchar",
+            "lavar",
+            "secar",
+            "recoger"
+          ],
+          "a": 0,
+          "w": "Planchar is to iron."
+        },
+        {
+          "q": "A stain is…",
+          "o": [
+            "una mancha",
+            "un ticket",
+            "una chaqueta",
+            "un viernes"
+          ],
+          "a": 0,
+          "w": "Mancha is a stain."
+        },
+        {
+          "q": "«¿Está lista?» asks if…",
+          "o": [
+            "it is ready",
+            "it is expensive",
+            "it is new",
+            "it is broken"
+          ],
+          "a": 0,
+          "w": "It checks readiness."
+        }
+      ]
     }
 ]
 };
