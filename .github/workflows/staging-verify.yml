@@ -1,0 +1,35 @@
+# Staging checks for integration/grok-kevo: every content check plus a guard
+# against wipe commits (marker word, files losing over half their lines).
+# The slow python audio check is not run here.
+name: Staging verify
+
+on:
+  push:
+    branches: [integration/grok-kevo]
+  pull_request:
+    branches: [integration/grok-kevo]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Guard against wiped files and leftover markers
+        env:
+          GUARD_BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: node tools/guard-check.js
+      - name: All content checks
+        run: bash tools/run-all-checks.sh
