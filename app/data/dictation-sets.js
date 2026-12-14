@@ -1499,5 +1499,23 @@ var ANF_DICTATION = [
         "en": "Thank you, here is the receipt."
       }
     ]
+  },
+  {
+    "id": "leaving-message",
+    "title": "Making a phone call",
+    "sentences": [
+      {"r": "all", "es": "Hola, ¿puedo hablar con María, por favor?", "en": "Hello, may I speak to María, please?"},
+      {"r": "es", "es": "¿De parte de quién?", "en": "Who is calling?"},
+      {"r": "la", "es": "Soy de la oficina, ¿está disponible?", "en": "I'm from the office, is she available?"},
+      {"r": "all", "es": "Un momento, por favor, ya se pone.", "en": "One moment please, she'll be right with you."},
+      {"r": "all", "es": "Lo siento, está en una reunión.", "en": "I'm sorry, she's in a meeting."},
+      {"r": "es", "es": "¿Le puedo dejar un recado?", "en": "May I leave a message?"},
+      {"r": "all", "es": "Sí, dígale que llamé a las tres.", "en": "Yes, tell her I called at three."},
+      {"r": "la", "es": "¿Me puede repetir el número, por favor?", "en": "Can you repeat the number, please?"},
+      {"r": "all", "es": "Gracias, lo anoto.", "en": "Thanks, I'll note it down."},
+      {"r": "es", "es": "¿A qué hora puedo volver a llamar?", "en": "What time can I call back?"},
+      {"r": "all", "es": "Después de las cinco está libre.", "en": "She's free after five."},
+      {"r": "la", "es": "Perfecto, muchas gracias. Hasta luego.", "en": "Perfect, thank you very much. See you later."}
+    ]
   }
 ];
