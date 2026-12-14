@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Dictation set "Locked out" (id locked-out, 12 sentences, all/es/la tags, Listen radio added). Original content, no sentences repeated from other sets.
 - Street pack "At the butcher's — Spain, Mexico, Argentina" (id butcher, 10 items + 5-question quiz). Original content with regional notes (filete/bistec/bife, carne picada/molida, nevera/refrigerador/heladera). Sources: pan-Hispanic vocabulary (RAE DLE).
 - Conjugator: huir now shows hui (yo preterite) and huis (vosotros present) with no accent, following the RAE 2010 rule that monosyllables carry no written accent; the same for the other one-syllable -uir verbs (muir, gruir). Longer -uir verbs keep construí / construís. desdecir and contradecir keep desdiré / contradiré, now pinned. Checked by `verify-spellings-dec13.js`. (Grok, Test Writer; Kelvin approved Dec 13)
 - Usage-doubts lesson «Sino» or «si no»? (id sino-or-si-no, 3-question quiz). Original content in our own words from RAE DPD.

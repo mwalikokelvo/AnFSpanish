@@ -1686,5 +1686,19 @@ var ANF_DICTATION = [
     { r: 'es', es: '¿Tomamos café después?', en: 'Shall we have coffee afterwards?' },
     { r: 'la', es: '¿Nos tomamos un cafecito después?', en: 'Shall we have a little coffee afterwards?' }
   ] }
+  ,{ id: 'locked-out', title: 'Locked out', sentences: [
+    { r: 'es', es: 'Me he dejado las llaves dentro del piso.', en: 'I have left my keys inside the flat.' },
+    { r: 'la', es: 'Me dejé las llaves adentro de la casa.', en: 'I left my keys inside the house.' },
+    { r: 'all', es: 'No puedo entrar y no hay nadie en casa.', en: 'I can’t get in and nobody is home.' },
+    { r: 'es', es: '¿Tienes un duplicado de la llave?', en: 'Do you have a spare copy of the key?' },
+    { r: 'la', es: '¿Tenés una copia de la llave?', en: 'Do you have a copy of the key?' },
+    { r: 'all', es: 'Voy a llamar a un cerrajero.', en: 'I’m going to call a locksmith.' },
+    { r: 'all', es: '¿Cuánto tardará en llegar?', en: 'How long will he take to arrive?' },
+    { r: 'es', es: 'Dice que llegará en unos veinte minutos.', en: 'He says he will arrive in about twenty minutes.' },
+    { r: 'la', es: 'Dice que llega en unos veinte minutos.', en: 'He says he is arriving in about twenty minutes.' },
+    { r: 'all', es: 'El vecino tiene una llave de repuesto.', en: 'The neighbour has a spare key.' },
+    { r: 'es', es: 'Por fin hemos podido abrir la puerta.', en: 'At last we have managed to open the door.' },
+    { r: 'la', es: 'Por fin pudimos abrir la puerta.', en: 'At last we managed to open the door.' }
+  ] }
 
 ];
