@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Dictation set "At the park" (id park, 12 sentences, all/es/mx/la tags, Listen radio added). Original content with regional notes (banco / banca, césped / pasto). Sources: RAE for vocabulary, regional usage from common Latin American variants.
 - Street pack "At the zoo — Spain, Mexico, Argentina" (id zoo, 10 items + 5-question quiz). Original content. Sources: pan-Hispanic animal vocabulary (RAE DLE).
 - Staging repair: restored v6-content.js, sw.js and CHANGELOG.md after placeholder commits; renamed duplicate ids (dictation pharmacy to pharmacy-counter, street pack pharmacy to pharmacy-visit); reworded repeated dictation lines in pharmacy-counter, cinema and cooking-home; added Listen radios for weather, leaving-message and dentist; added a 4th example to usage-doubts-15 to 24; SW cache v78.
 - Usage-doubts lesson «Vaya», «valla» and «baya»; «haya», «halla» and «aya» (id usage-doubts-25, 3-question quiz). Original content in our own words.

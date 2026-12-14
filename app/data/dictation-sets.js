@@ -1605,4 +1605,70 @@ var ANF_DICTATION = [
       }
     ]
   }
-];
+,
+{
+  "id": "park",
+  "title": "At the park",
+  "sentences": [
+    {
+      "r": "all",
+      "es": "Vamos a dar un paseo por el parque.",
+      "en": "Let's go for a walk in the park."
+    },
+    {
+      "r": "es",
+      "es": "Hay un banco libre bajo aquel árbol grande.",
+      "en": "There is a free bench under that big tree."
+    },
+    {
+      "r": "mx",
+      "es": "Hay una banca libre bajo aquel árbol grande.",
+      "en": "There is a free bench under that big tree."
+    },
+    {
+      "r": "la",
+      "es": "Hay un banco libre bajo aquel árbol grande.",
+      "en": "There is a free bench under that big tree."
+    },
+    {
+      "r": "all",
+      "es": "Los niños están jugando en el columpio.",
+      "en": "The children are playing on the swing."
+    },
+    {
+      "r": "all",
+      "es": "¿Se puede hacer un pícnic aquí?",
+      "en": "Is it allowed to have a picnic here?"
+    },
+    {
+      "r": "es",
+      "es": "El césped está mojado, mejor nos sentamos en el banco.",
+      "en": "The grass is wet, better we sit on the bench."
+    },
+    {
+      "r": "mx",
+      "es": "El pasto está mojado, mejor nos sentamos en la banca.",
+      "en": "The grass is wet, better we sit on the bench."
+    },
+    {
+      "r": "la",
+      "es": "El pasto está mojado, mejor nos sentamos en el banco.",
+      "en": "The grass is wet, better we sit on the bench."
+    },
+    {
+      "r": "all",
+      "es": "Hay una fuente en el centro del parque.",
+      "en": "There is a fountain in the centre of the park."
+    },
+    {
+      "r": "all",
+      "es": "No tires basura en el suelo, por favor.",
+      "en": "Please do not throw rubbish on the ground."
+    },
+    {
+      "r": "all",
+      "es": "¿A qué hora cierra el parque?",
+      "en": "What time does the park close?"
+    }
+  ]
+}];
