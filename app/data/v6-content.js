@@ -3314,5 +3314,94 @@ var ANF_V6 = {
     }
   ]
 }
+  ,{
+    id: "museum",
+    title: "At the museum — Spain, Mexico, Argentina",
+    intro: "Museums use the same words in Spain, Mexico and Argentina. «Museo» is universal; ask about tickets, audio guides and closing time the same way everywhere.",
+    items: [
+      {
+        es: "¿Cuánto cuesta la entrada al museo?",
+        en: "How much is the entrance to the museum?",
+        note: "«Entrada» is the ticket price in all three countries."
+      },
+      {
+        es: "Quiero una entrada de estudiante, por favor.",
+        en: "I would like a student ticket, please.",
+        note: "Student discount is common; show your card."
+      },
+      {
+        es: "¿A qué hora cierra el museo?",
+        en: "What time does the museum close?",
+        note: "Same question works in Spain, Mexico and Argentina."
+      },
+      {
+        es: "¿Hay una audioguía en español?",
+        en: "Is there an audio guide in Spanish?",
+        note: "«Audioguía» is the usual word; some places say «guía de audio»."
+      },
+      {
+        es: "¿Se puede hacer fotos?",
+        en: "Can one take photos?",
+        note: "«Hacer fotos» is clear; in Mexico and Argentina «tomar fotos» is also common."
+      },
+      {
+        es: "¿Dónde está la sala de arte moderno?",
+        en: "Where is the modern art room?",
+        note: "«Sala» is the gallery or room."
+      },
+      {
+        es: "Me gustaría ver la exposición temporal.",
+        en: "I would like to see the temporary exhibition.",
+        note: "«Exposición» is the same everywhere."
+      },
+      {
+        es: "¿Hay un mapa del museo?",
+        en: "Is there a map of the museum?",
+        note: "«Mapa» is universal."
+      },
+      {
+        es: "La tienda del museo está al final.",
+        en: "The museum shop is at the end.",
+        note: "«Tienda» works in all three; Spain also says «tienda del museo»."
+      },
+      {
+        es: "Gracias por la visita.",
+        en: "Thanks for the visit.",
+        note: "A polite close; same in Spain, Mexico and Argentina."
+      }
+    ],
+    quiz: [
+      {
+        q: "What is the usual word for a museum ticket?",
+        o: ["entrada", "boleto", "pase", "ticket"],
+        a: 0,
+        w: "Entrada is the standard word for the admission ticket."
+      },
+      {
+        q: "«Hacer fotos» means…",
+        o: ["take photos", "buy postcards", "see the map", "close the room"],
+        a: 0,
+        w: "Hacer fotos is to take photographs."
+      },
+      {
+        q: "A temporary exhibition is…",
+        o: ["exposición temporal", "sala permanente", "audioguía", "entrada"],
+        a: 0,
+        w: "Exposición temporal is the temporary show."
+      },
+      {
+        q: "Where is the shop usually?",
+        o: ["al final", "al principio", "en la entrada", "en la cafetería"],
+        a: 0,
+        w: "Often at the end of the visit."
+      },
+      {
+        q: "«Sala» in a museum is…",
+        o: ["a room or gallery", "a ticket", "a guide", "a map"],
+        a: 0,
+        w: "Sala is the gallery or exhibition room."
+      }
+    ]
+  }
 ]
 };
