@@ -4,4 +4,4 @@
 
 - Initial learning setup.
 - Seeded three lessons from the Dec 13 wipe (commits 93346ee, db7cd70), each linked to evidence.
-- Added the promotion gate: lessons/skills promote, change or are removed only via evidence + branch/PR + green CI + independent review; `AGENTS.md` standing rules are human/Kelvin-only and are never overridden by `.learn/LESSONS.md` or `.learn/skills/*`; no free self-editing.
+- Added the promotion gate: lessons/skills promote, change or are removed only via evidence + branch/PR + green CI + independent review; `AGENTS.md` standing rules are human-only (the user) and are never overridden by `.learn/LESSONS.md` or `.learn/skills/*`; no free self-editing.
