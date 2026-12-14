@@ -1684,7 +1684,7 @@ var ANF_DICTATION = [
     { r: 'all', es: 'Gracias por la invitación, abuela.', en: 'Thanks for the invitation, grandma.' },
     { r: 'all', es: 'El postre es de chocolate.', en: 'The dessert is chocolate.' },
     { r: 'es', es: '¿Tomamos café después?', en: 'Shall we have coffee afterwards?' },
-    { r: 'la', es: '¿Tomamos café después?', en: 'Shall we have coffee afterwards?' }
+    { r: 'la', es: '¿Nos tomamos un cafecito después?', en: 'Shall we have a little coffee afterwards?' }
   ] }
 
 ];
