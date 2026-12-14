@@ -1,6 +1,6 @@
 # AnF Spanish — release notes (DRAFT)
 
-**Status: draft, nothing published.** This repo has no version numbers or tags, so these notes cover everything merged to `main` from Dec 8 to Dec 11, 2026 (PRs #1 to #47). The site is live at anf-spanish.vercel.app; a deploy is Kevo's and Kelvin's call.
+**Status: draft, nothing published.** This repo has no version numbers or tags, so these notes cover everything merged to `main` from Dec 8 to Dec 11, 2026 (PRs #1 to #47). The site is live at anf-spanish.vercel.app; a deploy is Kevo's and the user's call.
 Not included: content round 30, story audio for rounds 16–30, the street packs. They are staged on `integration/grok-kevo` and not merged.
 
 ## New

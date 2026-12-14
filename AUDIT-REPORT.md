@@ -57,7 +57,7 @@ proposed rather than done.
 - Outside `grok/*`: of the other 37 remote branches (`kevo/*`, `codex/*`, `integration/grok-kevo`),
   the only one with commits not in main is `integration/grok-kevo` itself.
 
-## Needs Kelvin's decision before anything is deleted
+## Needs the user's decision before anything is deleted
 
 1. Archive or remove the 20 per-round `gen-story-audio-*.py` copies, keeping `gen-story-audio-missing.py`.
 2. Replace the 10 `dict-check-c*.js` copies with one parameterised check, plus a single `run-checks`

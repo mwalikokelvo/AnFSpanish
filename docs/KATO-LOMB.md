@@ -2,10 +2,10 @@
 
 Prompt Pyramid gate
 - Outcome: AnFSpanish teaches the way Lomb actually learned, not dabbling.
-- Pass/fail: slices below merged green+reviewed; Kelvin device/ears UNVERIFIED.
+- Pass/fail: slices below merged green+reviewed; User device/ears UNVERIFIED.
 - Research: Lomb's own book (free English translation, TESL-EJ 2008), UW–Madison
   review, Krashen (1982/1985), Hu & Nation (2000), Nation (2001/2006/2015).
-- Interview: Kelvin dialect/level already Mexico+Spain+Argentina, A1–B1 path.
+- Interview: User dialect/level already Mexico+Spain+Argentina, A1–B1 path.
 - Examples: detective/love/technical novel she chose by interest; Gogol novel
   deciphered with dictionary at elbow, grammar deduced from sentences.
 
@@ -76,7 +76,7 @@ dictation, teach-back core (KevoRoom #31).
    habit chain, switch-form suggestion when enthusiasm drops.
 
 Reuse: AnFBooks coverage meter + skip-boldly for Spanish books; AnF
-autologia dictation later (queued, Kelvin said leave); teach-back =
+autologia dictation later (queued, the user said leave); teach-back =
 production check recognition≠production.
 
 Rejected: headline polyglot counts as promise, input-only sufficiency,

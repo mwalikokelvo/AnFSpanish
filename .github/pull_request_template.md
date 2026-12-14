@@ -6,9 +6,9 @@
       Cervantes, established academies/teachers, reputable media); original
       wording, nothing copied verbatim.
 - [ ] Dialect and level clear (region, tú/vos/vosotros, register, CEFR), or
-      Kelvin was asked — no guessing.
+      the user was asked — no guessing.
 - [ ] Real examples shown (sample sentences/items or a screenshot/mock)
-      matching Kelvin's taste; dictionary examples do not recycle story
+      matching the user's taste; dictionary examples do not recycle story
       sentences.
 - [ ] No massive prompt, all-caps pressure, or "think hard / keep going"
       standing in for the checks above.
