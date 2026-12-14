@@ -3002,6 +3002,24 @@
     check.addEventListener('click', function () {
       var correct = drillForm(q.verb, q.p, q.tense);
       var ok = norm(input.value) === norm(correct);
+      // Accept both RAE-listed future/conditional stems for predecir without changing the displayed model
+      if (!ok && q.verb === 'predecir' && (q.tense === 'future' || q.tense === 'conditional')) {
+        var pairs = {
+          'predeciré': 'prediré', 'prediré': 'predeciré',
+          'predecirás': 'predirás', 'predirás': 'predecirás',
+          'predecirá': 'predirá', 'predirá': 'predecirá',
+          'predeciremos': 'prediremos', 'prediremos': 'predeciremos',
+          'predeciréis': 'prediréis', 'prediréis': 'predeciréis',
+          'predecirán': 'predirán', 'predirán': 'predecirán',
+          'predeciría': 'prediría', 'prediría': 'predeciría',
+          'predecirías': 'predirías', 'predirías': 'predecirías',
+          'predeciríamos': 'prediríamos', 'prediríamos': 'predeciríamos',
+          'predeciríais': 'prediríais', 'prediríais': 'predeciríais',
+          'predecirían': 'predirían', 'predirían': 'predecirían'
+        };
+        var alt = pairs[correct];
+        if (alt && norm(input.value) === norm(alt)) ok = true;
+      }
       input.disabled = true;
       check.disabled = true;
       if (ok) {
@@ -3859,6 +3877,34 @@
       sents.appendChild(wrap);
     });
     wireReaderTools(st);
+    // Beginner story retell without a grade — only for La Navidad en casa
+    if (st.id === 'christmas') {
+      var retell = el('div', 'card');
+      retell.appendChild(el('h4', null, 'Retell it in your own words'));
+      retell.appendChild(el('p', 'muted small', 'Hide the story. Type a short retell of two facts. No score, no badge.'));
+      var ta = document.createElement('textarea');
+      ta.setAttribute('aria-label', 'Your retell');
+      ta.rows = 3;
+      retell.appendChild(ta);
+      var ask = el('button', 'btn', 'Done — one tip if needed');
+      ask.type = 'button';
+      var tip = el('p', 'muted small', '');
+      ask.addEventListener('click', function () {
+        var txt = ta.value.trim().toLowerCase();
+        var facts = ['árbol', 'luces', 'turrón', 'cena', 'abuela', 'regalos', 'fuegos', 'reyes'];
+        var found = facts.filter(function (f) { return txt.indexOf(f) !== -1; });
+        if (found.length >= 2) {
+          tip.textContent = 'Nice — you covered the main parts. No grade, just practice.';
+        } else if (found.length === 1) {
+          tip.textContent = 'You mentioned one thing. Try adding what the family did after dinner.';
+        } else {
+          tip.textContent = 'Start with the tree or the dinner. One more fact is enough.';
+        }
+      });
+      retell.appendChild(ask);
+      retell.appendChild(tip);
+      reader.appendChild(retell);
+    }
     reader.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
@@ -5209,6 +5255,16 @@
         diff.appendChild(span);
         diff.appendChild(document.createTextNode(' '));
       });
+      // Accent hints: flag tilde-only differences without changing the score
+      var accentHints = [];
+      g.words.forEach(function (wd) {
+        if (wd.state === 'wrong' && wd.typed && norm(wd.typed) === norm(wd.w) && wd.typed !== wd.w) {
+          accentHints.push(wd.w + ' (you typed ' + wd.typed + ' — check the accent)');
+        }
+      });
+      if (accentHints.length) {
+        feedback.appendChild(el('p', 'muted small', 'Accent hint: ' + accentHints.join('; ') + '. The score is unchanged.'));
+      }
       g.extra.forEach(function (w) { diff.appendChild(el('span', 'w-extra', w)); diff.appendChild(document.createTextNode(' ')); });
       feedback.appendChild(diff);
       feedback.appendChild(el('p', null, item.es));
