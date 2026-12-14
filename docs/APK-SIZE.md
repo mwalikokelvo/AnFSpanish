@@ -26,7 +26,7 @@ Speech does not need 96 kbps MP3. Mono Opus at 24 kHz sample rate:
 
 *Audio + ~7 MB dictionary (deflated) + ~14 MB rest. Estimated until a real
 build is measured. Quality at 24k Opus for clean speech is normally
-transparent; 16k is intelligible with slight artefacts. Kelvin's ears on his
+transparent; 16k is intelligible with slight artefacts. The user's ears on their
 phone are the gate — A/B samples before committing.
 
 ## Recommendation: two phases, no dilemma
@@ -34,7 +34,7 @@ phone are the gate — A/B samples before committing.
 Phase 1 (do first, zero UX change): re-encode all bundled audio to Opus
 24k mono, keep everything bundled. ~103 MB APK, still full offline, both
 dialects, no downloader, no account, no new failure modes. WebView2/Chromium
-and modern Android WebView play Opus-in-Ogg; verify on Kelvin's phone and
+and modern Android WebView play Opus-in-Ogg; verify on the user's phone and
 the Windows/Linux builds before release (UNVERIFIED until then).
 
 Phase 2 (only if <50 MB install is wanted): packs on top of Opus.
@@ -55,7 +55,7 @@ Phase 2 (only if <50 MB install is wanted): packs on top of Opus.
 
 Separate from size: native lib LOAD align is 4 KB, not 16 KB ready (proven
 in PR #54 audit). Fix is NDK r28 or linker flags + CI alignment assert,
-size-neutral, but it touches workflow/CI files — Kelvin's go-ahead needed
+size-neutral, but it touches workflow/CI files — user go-ahead needed
 separately. Do not bundle that decision into the audio choice.
 
 ## Tooling

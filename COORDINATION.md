@@ -1,5 +1,25 @@
 # COORDINATION.md — AnF Spanish
 
+## Open claim — a holder never blocks (Kelvin, Dec 14, 2026)
+
+A queued item held, assigned, paused, or reserved for Codex — or anyone —
+does **not** block Grok bot, Kevo, or anyone Kelvin sends. Anyone Kelvin
+sends may claim and build any queued item, including one naming another
+holder. This supersedes any "holds / assigned / paused / no duplicate
+assignee / resume the same task" language below; holder names are a
+suggestion, never a lock.
+
+- Claim by moving the item to In flight with your name + date in the same
+  PR/commit that starts the work. No permission or handoff needed.
+- If the holder is idle or stale, take it. Never report "built nothing
+  because X holds it" — build it, or name a real blocker (gate, Kelvin-only
+  decision, failing proof), never the holder.
+- First merged PR wins. Duplicate PRs are closed referencing the winner;
+  salvage anything better from the duplicate before closing.
+- Unchanged: Prompt Pyramid gate (ungated = Proposed, unclaimable),
+  branch + PR, merge only green after independent review, one at a time,
+  Ponytail, hazard branches never merge, no secrets, no spending.
+
 Queue file for the agents working on this repo. There is no direct channel
 between the dot, Codex, Grok, and Kevo — this file and PRs are the handoff.
 
@@ -20,6 +40,17 @@ secrets. Never add or edit `.github/workflows/`. Never add or change a licence, 
 price, or a paywall. Learn ideas across platforms; adapt in original code, never copy.
 Before building anything: pull latest main, search the repo, read this file. If the
 feature already exists or is already in flight, pick something else.
+
+Prompt Pyramid gate (Kelvin, Dec 12–13, 2026 — forever, until he changes it;
+full text in `PROMPTING.md`): every task, study, build, queue item and PR
+states the outcome + pass/fail (including what stays UNVERIFIED), researches
+credible Spanish sources first (RAE/ASALE, FundéuRAE, Instituto Cervantes,
+established academies/teachers, reputable media; never copy verbatim, no
+random accounts), interviews Kelvin when dialect or level is unclear
+(region, tú/vos/vosotros, register, CEFR) instead of guessing, and shows
+real examples matched to his taste. Massive detailed prompts, all-caps
+emphasis, "think hard" and "keep going, don't be lazy" are not substitutes:
+the dot does not brief, and Kevo does not merge, work that skips a check.
 
 Repo: ad-free Spanish learning web app, live at anf-spanish.vercel.app. The web
 build is static — no local AI in it. Ad-free, no premium upsell (Kelvin's current
@@ -84,7 +115,8 @@ separate, later question and is untouched by this.
   real Windows machine.
 
 ## Proposed
-- APK size, better way (Dec 12, 2026, docs/APK-SIZE.md): Phase 1 re-encode bundled audio MP3 ~96k to Opus 24k mono (measured ratio 0.254, projected APK ~103 MB, still full offline both dialects, A/B quality on Kelvin's phone first). Phase 2 only if <50 MB wanted: core ~40 MB + per-dialect story packs (mx ~33.7 MiB, es ~28.6 MiB Opus) via resumable SHA-256 downloader, manifest scripts/audio-packs.py. 16 KB align fix is separate, needs Kelvin go-ahead (workflow/CI).
+- APK size, better way (Dec 12, 2026, docs/APK-SIZE.md): Phase 1 re-encode bundled audio MP3 ~96k to Opus 24k mono (measured ratio 0.254, projected APK ~103 MB, still full offline both dialects, A/B quality on the user's phone first). Phase 2 only if <50 MB wanted: core ~40 MB + per-dialect story packs (mx ~33.7 MiB, es ~28.6 MiB Opus) via resumable SHA-256 downloader, manifest scripts/audio-packs.py. 16 KB align fix is separate, needs user go-ahead (workflow/CI).
+- Micro-lesson formats (2minspanish/Subyz format study, Dec 12 2026 — ideas only, original content, source itself rejected as tracked source: brand funnel, synthetic voice, no teacher credentials): (1) 2-minute grammar cheat-sheet lessons (one trap, rule, examples, recap card) for hace/desde/desde hace, preposition a, telling time — written from RAE/Instituto Cervantes, tagged Mexico/Spain/Argentina; (2) "10 ways to say it" phrase sets with tap-to-reveal translation and save-summary, original phrases per region; (3) 9-word picture test grid, 2-second countdown reveal with CEFR tag, using our dictionary/audio. No copied text, images, voice or branding.
 - Usage-doubts lesson: «cerca de», not «cerca a», for something near in place, time or amount, in our own words from FundéuRAE's recommendation of Dec 11 2026, with a short quiz. (Competitor Watch, Dec 11 AM)
 - Usage-doubts lesson: «a bordo» (on board) is written as two words, while «abordo» is a form of abordar; in our own words from FundéuRAE's recommendation of Dec 4 2026, with a short quiz. (Competitor Watch, Dec 11 AM)
 - Accent hints in dictation: after checking, point out words that were right except for a missing or extra accent (esta/está, hablo/habló), without changing the score, since dictation grading ignores accents today. (Competitor Watch, Dec 11 AM)
@@ -159,6 +191,41 @@ separate, later question and is untouched by this.
 
 ## Queued
 
+Dec. 14, 2026 — rank is the claim order within this repo, subject to the shared three-feature limit. Recheck current main, open PRs and Grok staging before claiming. No UI passes are asserted by this queue-only change.
+
+### 1. Show accent hints in Listen dictation
+- Outcome: After Check, flag a tilde-only difference without changing the existing score.
+- Pass/fail: ‘hablo’/‘habló’ shows a hint, case/punctuation alone do not, and ‘ano’/‘año’ stays wrong; insertions/omissions do not cause misleading hints.
+- Research: Existing proposed item; main and staging gradeListenTyped normalize accents before comparing; open PRs #55/#56 are not this. [RAE Ortografía](https://www.rae.es/diccionario-estudiante/docs/ortografia.pdf#page=12).
+- Interview: No interview needed: Spelling-only, same grading and regional behavior; no voice or new lessons.
+- Real example/taste: Short fits Kelvin’s class practice; existing calm Listen UI, desktop/mobile screenshots.
+
+### 2. Accept both standard forms of predecir
+- Outcome: The conjugation drill accepts both RAE-listed stems of predecir where applicable without changing the model answer.
+- Pass/fail: The existing drill accepts prediría and predeciría (also predirá/predecirá) for the applicable person and tense; wrong tense/person still fails; displayed model does not change.
+- Research: app/app.js conjugation drill currently compares one answer; #40 already merged; [RAE–ASALE conjugation](https://dle.rae.es/predecir#conjugacion) lists both.
+- Interview: No interview needed: Authoritative spelling and narrow behavior; no locale preference or lesson expansion needed.
+- Real example/taste: Existing astrologer prompt plus its future counterpart; use fixed quiz fixture.
+
+### 3. Beginner story retell without a grade
+- Outcome: After La Navidad en casa, hide the source for one short typed retell and give at most one local follow-up.
+- Pass/fail: Correct short answer has no length penalty; an omitted second fact prompts once; reversing the order never displays a correctness badge; review state is unchanged.
+- Research: KevoRoom #31 and TEACHBACK.md allocation; existing Self-Talk/Recall are keyed or show models; [Cervantes A1–A2 genres](https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/07_generos_discursivos_inventario_a1-a2.htm). Reuse shared contract, no new engine or hosted checker; name static shared path before coding.
+- Interview: No interview needed: Kelvin delegated small feedback choice; one existing Beginner story with neutral wording, not a new curriculum or proficiency claim.
+- Real example/taste: La familia de Ana cena en casa de su abuela. Follow up: ¿Qué hacen los niños después de cenar? Hidden-source desktop/mobile proof.
+
+### Capacity and review notes (Dec. 14)
+
+The Codex accent-hint task was opened and then paused before branch or edits after full Grok staging diffs showed the global cap was already full. Keep it first and resume that same task when a slot is confirmed; no duplicate assignee. #36, #40 and #49 are merged, not live claims. #55 and #56 are existing review work; audio compression still needs Kelvin’s ears, with no audio conversion or release from this queue. #63 confirms the Cloudflare copy comparison can proceed in parallel under its own gate; keep production Vercel and the domain unchanged. No deployment was run.
+
+Staging review handoff: after AnF #398 landed, current Spanish staging was still 74 commits ahead of main and carried three separate unmerged content families (street packs, Listen sets, usage doubts), alongside the separate #59 companion PR. The recorded staging run at `2c3e86a` had 27 failing scripts; that count is not a fresh run. Prioritize existing content-owner fixes before review: remove or vary the two identical lines in `cooking-home` and add a fourth original, level-appropriate example to usage-doubts 15–22 rather than weakening the shape check. Separately reconcile stale service-worker pins without changing cache behavior. Review the three content families independently. These are review findings, not new claims; keep the paused accent-hint task unchanged. Round 65 at `622a8f16` also stages `usage-doubts-26`, which re-teaches the same four porque spellings as `usage-doubts-5` in `app/data/grammar-lessons-3.js`; recommend keeping the existing lesson’s ID, folding in only examples that add something, and not shipping the duplicate card. The new verifier checks the new entry, not overlap with the old lesson. Cache verifier changes are already on staging; rerun before treating the prior failures as current.
+
+Hold for separate review: Spanish staging `93d418e8` adds `.github/workflows/staging-verify.yml`, absent from main. Do not include that workflow in this content handoff or ask a builder to edit it. No workflow runs were listed for this head; rerun the content checks independently before calling it green. Round 66c also repeats the existing `usage-doubts-7` teaching of *sino* vs. *si no* in the new `sino-or-si-no` card. As for round 65, retain the existing ID and keep only examples that add value; the new-ID verifier does not detect that overlap.
+
+## Proposed — legacy queue intake (not claimable without a complete gate)
+
+Preserve the existing records and their dependencies. Only fully gated tasks are claimable; the 0.1.67 release gate does not block otherwise ready improvements.
+
 - Dedicated apps email wired Dec 12, 2026: feedback card email fallback is
   alwaysnforeverapps@gmail.com (Always&Forever), resolving the UNVERIFIED Ko-fi-page
   address notes below; Ko-fi link unchanged; never Kelvin's personal Gmail.
@@ -230,7 +297,7 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   Avocards, Geocaching, Komoot Morphe, shared with all three repos): offline
   dictionary, lessons and downloads with no "offline mode" toggle — the
   free/local promise made concrete.
-- Test Cloudflare Pages after release (Kelvin, Dec 11, 2026; AFTER release and after staging PR #36 deploy is verified — do not disturb production before then): deploy a copy of the static AnF Spanish web build to Cloudflare Pages as a Vercel backup/replacement candidate. Compare build/deploy reliability, storage limits, audio/data loading, cache/headers, rollback and custom-domain path. Keep Vercel until Pages proves itself. No private data; R2 only for public assets/downloads if needed, never for personal vault/files.
+- Test Cloudflare Pages copy in parallel (Kelvin, Dec 11, 2026; unpaused Dec 13, 2026 — 1.0.0 released Dec 11 and staging PR #36 merged Dec 12, so this proceeds in parallel; do not disturb production): deploy a copy of the static AnF Spanish web build to Cloudflare Pages as a Vercel backup/replacement candidate. Compare build/deploy reliability, storage limits, audio/data loading, cache/headers, rollback and custom-domain path. Keep Vercel until Pages proves itself. No private data; R2 only for public assets/downloads if needed, never for personal vault/files.
 
 
 - Quiz builder from your own Spanish (99-projects list: quiz-app shape,
