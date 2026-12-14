@@ -349,6 +349,24 @@ var ANF_USAGE_DOUBTS = [
       { q: '“No lo hice yo, ___ él” — which?', o: ['sino', 'si no', 'both', 'neither'], a: 0, w: 'But rather him: sino.' }
     ]
   }
+
+  ,{
+    id: 'quepo-caber',
+    title: '«Quepo», not «cabo»: the verb «caber»',
+    body: 'The verb «caber» (to fit) is irregular in the first person. The standard form is «quepo», not «cabo»: «En este coche no quepo» (I do not fit in this car). The same irregular stem gives the present subjunctive «quepa», «quepas», «quepamos»…: «Espero que quepa en la maleta». The past is also irregular («cupe», «cupo»: «No cupo nadie más») and the future is «cabré». Only in the other present forms does the regular «cab-» stay: «cabes», «cabe», «cabemos», «caben». The form «cabo» is not the verb «caber» in standard Spanish: it is a noun (un cabo: a cape, an end or a corporal). «Cabe» in «no cabe duda» (there is no doubt) is the third person, which is correct. Our source is the Real Academia Española\'s conjugation of «caber» in the DLE and the Diccionario panhispánico de dudas, in our own words. The rule is the same in Spain, Mexico and Argentina; with vos in Argentina the present is «cabés».',
+    examples: [
+      { es: 'En este coche no quepo.', en: 'I do not fit in this car.' },
+      { es: 'Espero que quepa todo en la maleta.', en: 'I hope everything fits in the suitcase.' },
+      { es: 'Aquí caben cuatro personas.', en: 'Four people fit here.' },
+      { es: 'No cupo nadie más en el ascensor.', en: 'Nobody else fitted in the lift.' }
+    ],
+    quiz: [
+      { q: 'Which is standard: “En esa silla no ___.”?', o: ['quepo', 'cabo', 'cupo', 'cabío'], a: 0, w: 'The first person present of caber is quepo.' },
+      { q: 'Which fits: “Quiero que todo ___ en la mochila.”?', o: ['quepa', 'cabe', 'cabo', 'cupa'], a: 0, w: 'Present subjunctive of caber: quepa.' },
+      { q: 'Which is correct: “Ellos no ___ en la furgoneta.”?', o: ['caben', 'quepen', 'cupen', 'cabéis'], a: 0, w: 'Third person plural present is regular: caben.' }
+    ]
+  }
+
 ];
 
 /* Merged lessons (Dec 13, 2026): old id -> the lesson that now holds all of its examples and quiz items.
