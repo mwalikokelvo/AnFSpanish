@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- Usage-doubts lesson «Vaya», «valla» and «baya»; «haya», «halla» and «aya» (id usage-doubts-25, 3-question quiz). Original content in our own words.
+- Dictation set "Planning a barbecue" (id barbecue, 12 sentences, all/es/la tags, Listen radio added). Original content.
+- Street pack "Pets and the vet — Spain, Mexico, Argentina" (id pets, 10 items + 5-question quiz). Original content with regional notes (cita / turno, pienso / croquetas / alimento balanceado).
 - Usage-doubts lesson «En vez de» or «en vez»? (id en-vez-de, 3-question quiz). Original content in our own words.
 - Dictation set "At the dentist" (id dentist, 12 sentences, all/es/la tags). Original content.
 - Street pack "At the pharmacy — Spain, Mexico, Argentina" (id pharmacy, 10 items + 5-question quiz). Original content with regional notes (receta, hace falta / se necesita).

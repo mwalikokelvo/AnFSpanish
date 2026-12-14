@@ -3280,6 +3280,120 @@ var ANF_V6 = {
         { q: "What should you say when leaving if the pharmacist helped you?", o: ["Gracias, que se mejore.", "Adiós, no vuelvo.", "Hasta nunca.", "Nada."], a: 0, w: "A polite well-wish is appreciated." }
       ]
     }
-
+,
+    {
+      "id": "pets",
+      "title": "Pets and the vet — Spain, Mexico, Argentina",
+      "intro": "Talking about pets is easy in all three countries, with a few regional touches: «el perro» and «el gato» are universal, «el veterinario» is the usual vet, and Argentina uses «vos» forms such as «tenés». «Paseo» for a walk is the same everywhere.",
+      "items": [
+        {
+          "es": "Tengo una cita con el veterinario para mi perro.",
+          "en": "I have an appointment with the vet for my dog.",
+          "note": "«Cita» is the word in Spain and Mexico; in Argentina «turno» is more usual: «tengo turno»."
+        },
+        {
+          "es": "Mi gato no quiere comer desde ayer.",
+          "en": "My cat hasn't wanted to eat since yesterday.",
+          "note": "Same in all three countries; «desde ayer» fits the present tense for something still going on."
+        },
+        {
+          "es": "¿Le ha puesto las vacunas al cachorro?",
+          "en": "Have you given the puppy its vaccinations?",
+          "note": "Spain uses «ha puesto» naturally; Mexico and Argentina often prefer «le puso». «Cachorro» is universal."
+        },
+        {
+          "es": "Hay que sacar al perro a pasear dos veces al día.",
+          "en": "You have to take the dog out for a walk twice a day.",
+          "note": "«Sacar a pasear» is common everywhere; Argentina also says «sacar al perro»."
+        },
+        {
+          "es": "¿Qué pienso le doy? Es un perro pequeño.",
+          "en": "What food should I give him? He's a small dog.",
+          "note": "«Pienso» is the dry pet food in Spain; Mexico says «croquetas» and Argentina «alimento balanceado»."
+        },
+        {
+          "es": "Se me ha escapado el gato por la ventana.",
+          "en": "The cat has escaped through the window.",
+          "note": "The «se me» form says it happened by accident; it works in all three countries."
+        },
+        {
+          "es": "Perdone, ¿se pueden llevar mascotas en el autobús?",
+          "en": "Excuse me, are pets allowed on the bus?",
+          "note": "«Mascota» is the general word in all three countries; formal rules may say «animales de compañía»."
+        },
+        {
+          "es": "Mi perro ladra mucho cuando se queda solo.",
+          "en": "My dog barks a lot when he's left alone.",
+          "note": "«Ladrar» is the verb for barking everywhere; «quedarse solo» means to be left alone."
+        },
+        {
+          "es": "Necesito una correa nueva y un collar.",
+          "en": "I need a new lead and a collar.",
+          "note": "«Correa» is the lead in all three countries, and «collar» is universal."
+        },
+        {
+          "es": "Gracias, doctor; ¿cuánto le debo por la consulta?",
+          "en": "Thank you, doctor; how much do I owe you for the visit?",
+          "note": "«Cuánto le debo» is a polite way to pay in all three countries."
+        }
+      ],
+      "quiz": [
+        {
+          "q": "In Spain, dry food for pets is called…",
+          "o": [
+            "el pienso",
+            "la correa",
+            "el turno",
+            "el collar"
+          ],
+          "a": 0,
+          "w": "Pienso is the Spanish word."
+        },
+        {
+          "q": "«Sacar al perro a pasear» means…",
+          "o": [
+            "to take the dog for a walk",
+            "to feed the dog",
+            "to wash the dog",
+            "to buy a dog"
+          ],
+          "a": 0,
+          "w": "It is the usual phrase for a walk."
+        },
+        {
+          "q": "In Argentina, an appointment is often called…",
+          "o": [
+            "un turno",
+            "una cita",
+            "una correa",
+            "un pienso"
+          ],
+          "a": 0,
+          "w": "Turno is the common Argentine word."
+        },
+        {
+          "q": "«Mi gato no quiere comer» means…",
+          "o": [
+            "my cat won't eat",
+            "my cat is hungry",
+            "my cat is lost",
+            "my cat is sleeping"
+          ],
+          "a": 0,
+          "w": "Querer comer is to want to eat."
+        },
+        {
+          "q": "«Cachorro» is a…",
+          "o": [
+            "puppy",
+            "cat",
+            "collar",
+            "vaccine"
+          ],
+          "a": 0,
+          "w": "Cachorro is a young dog."
+        }
+      ]
+    }
 ]
 };

@@ -1538,5 +1538,71 @@ var ANF_DICTATION = [
       {"r": "la", "es": "¿Me receta algo para el dolor?", "en": "Can you prescribe something for the pain?"}
     ]
   }
-
+,
+  {
+    "id": "barbecue",
+    "title": "Planning a barbecue",
+    "sentences": [
+      {
+        "r": "all",
+        "es": "Este domingo vamos a hacer una barbacoa en casa.",
+        "en": "This Sunday we're going to have a barbecue at home."
+      },
+      {
+        "r": "es",
+        "es": "¿Quién se encarga de comprar la carne y el carbón?",
+        "en": "Who's in charge of buying the meat and the charcoal?"
+      },
+      {
+        "r": "la",
+        "es": "¿Quién se encarga de comprar la carne y el carbón? Yo traigo el chorizo.",
+        "en": "Who's in charge of buying the meat and the charcoal? I'll bring the sausage."
+      },
+      {
+        "r": "all",
+        "es": "Hay que encender el fuego con tiempo.",
+        "en": "You have to light the fire early."
+      },
+      {
+        "r": "es",
+        "es": "Pon la mesa en el jardín, que hace buen día.",
+        "en": "Set the table in the garden, it's a nice day."
+      },
+      {
+        "r": "la",
+        "es": "Poné la mesa en el patio, que hace buen día.",
+        "en": "Set the table in the yard, it's a nice day."
+      },
+      {
+        "r": "all",
+        "es": "Yo me ocupo de la ensalada y del postre.",
+        "en": "I'll take care of the salad and the dessert."
+      },
+      {
+        "r": "all",
+        "es": "¿Quieres la carne muy hecha o jugosa?",
+        "en": "Do you want the meat well done or juicy?"
+      },
+      {
+        "r": "la",
+        "es": "¿La querés bien cocida o jugosa?",
+        "en": "Do you want it well done or juicy?"
+      },
+      {
+        "r": "all",
+        "es": "No te olvides de traer las bebidas frías.",
+        "en": "Don't forget to bring the cold drinks."
+      },
+      {
+        "r": "all",
+        "es": "Los invitados llegarán a eso de las dos.",
+        "en": "The guests will arrive around two o'clock."
+      },
+      {
+        "r": "all",
+        "es": "Después de comer, nos quedamos de sobremesa.",
+        "en": "After eating, we stay talking at the table."
+      }
+    ]
+  }
 ];

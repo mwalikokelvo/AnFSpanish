@@ -4508,4 +4508,15 @@ ANF_GRAMMAR_LESSONS['Dudas de Uso: Usage Doubts'] = [
     { q: 'Which is NOT a meaning of «sendos»?', options: ['very large', 'one each', 'respective', 'one apiece'], a: 0, why: 'It does not mean very large or huge.' },
     { q: '«Recibieron sendos premios» means…', options: ['each received a prize', 'they received two prizes', 'they received huge prizes', 'they received no prizes'], a: 0, why: 'One prize for each person.' }
   ] }
+,{ id: 'usage-doubts-25', title: '«Vaya», «valla» and «baya»; «haya», «halla» and «aya»', body: 'These words sound the same in most of Spain, Mexico and Argentina, so check the meaning. «Vaya» comes from «ir»: «Quiero que vayas conmigo» and «¡Vaya sorpresa!». «Valla» is a fence or a hoarding: «una valla publicitaria». «Baya» is a small fruit such as a berry. In the same way, «haya» is from «haber» («espero que haya pan») or a kind of tree; «halla» comes from «hallar» («lo halla fácil», he finds it easy); «aya» is an old word for a child minder. A quick test: if you could swap in «encuentra», it is «halla»; if you could swap in «cerca», it is «valla».', examples: [
+    { es: 'Quiero que vayas conmigo al mercado.', en: 'I want you to go with me to the market.' },
+    { es: 'Hay una valla alrededor del jardín.', en: 'There is a fence around the garden.' },
+    { es: 'Espero que haya sitio para todos.', en: 'I hope there is room for everyone.' },
+    { es: 'Ella siempre halla una solución.', en: 'She always finds a solution.' }
+  ], quiz: [
+    { q: '«Quiero que ___ a la fiesta.» (go)', options: ['vayas', 'vallas', 'bayas', 'baias'], a: 0, why: 'Vayas is the subjunctive of ir.' },
+    { q: '«Han puesto una ___ alrededor de la obra.» (fence)', options: ['valla', 'vaya', 'baya', 'balla'], a: 0, why: 'Valla is a fence or barrier.' },
+    { q: '«Ojalá ___ suerte.» (hope there is luck)', options: ['haya', 'halla', 'aya', 'haia'], a: 0, why: 'Haya is the subjunctive of haber.' }
+  ] }
+
 ];
