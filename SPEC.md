@@ -548,7 +548,7 @@ deck. Single file `anf-spanish.html`: 5,072 KB.
 
 ## 18. Content + voices round — items 2–5 (Dec 7, 2026)
 
-Kelvin picked items 2, 3, 4 and 5 from the improvement list (not item 1 —
+The user picked items 2, 3, 4 and 5 from the improvement list (not item 1 —
 no repo/GitHub Pages/PWA work this round). Work happened in the main
 directory directly, sequenced so no two specialists touched the same files
 at once; the coordinator re-ran verification itself.
@@ -645,7 +645,7 @@ at once; the coordinator re-ran verification itself.
 
 ## 19. Content round 2 — items 1–6 (Dec 7, 2026)
 
-Kelvin was out for the day and said to keep improving everything
+The user was out for the day and said to keep improving everything
 autonomously. Work happened in the main directory directly, sequenced so
 no two specialists touched the same files at once; the coordinator did
 the final rebuild and verification itself.
@@ -706,7 +706,7 @@ the final rebuild and verification itself.
   "nino" for "niño" — in either direction — return `'no'` before the
   loose word-match scoring runs, via a new `enyeMismatch()` check that
   reuses `norm()` (which preserves ñ through NFD). The rest of the loose
-  grading is untouched. Kelvin can flip this back by removing the
+  grading is untouched. The user can flip this back by removing the
   `enyeMismatch()` check.
 
 ### More stories (item 6)

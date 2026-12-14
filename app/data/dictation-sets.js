@@ -162,7 +162,7 @@ var ANF_DICTATION = [
     { r: 'la', es: 'Ustedes son de Rosario, ¿verdad?', en: 'You (plural) are from Rosario, right?' }
   ] }
   ,{ id: 'hotel-stay', title: 'At the hotel', sentences: [
-    { r: 'all', es: 'Tengo una reserva a nombre de Mwaliko.', en: 'I have a booking in the name of Mwaliko.' },
+    { r: 'all', es: 'Tengo una reserva a nombre de García.', en: 'I have a booking in the name of García.' },
     { r: 'all', es: '¿A qué hora es el desayuno?', en: 'What time is breakfast?' },
     { r: 'es', es: '¿Me puede dar la llave de la habitación, por favor?', en: 'Could you give me the room key, please?' },
     { r: 'la', es: '¿Me puede dar la llave del cuarto, por favor?', en: 'Could you give me the room key, please?' },

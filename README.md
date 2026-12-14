@@ -452,7 +452,7 @@ Two real bugs were found and fixed while merging:
 
 ## Content + voices round (Dec 7, 2026) — items 2–5
 
-Kelvin picked items 2, 3, 4 and 5 from the improvement list (not item 1 —
+The user picked items 2, 3, 4 and 5 from the improvement list (not item 1 —
 no repo/GitHub Pages/PWA work this round). All work happened in this
 directory directly, sequenced so no two specialists touched the same files
 at once.
@@ -516,7 +516,7 @@ at once.
 
 ## Content round 2 (Dec 7, 2026) — items 1–6
 
-Kelvin was out for the day and said to keep improving everything
+The user was out for the day and said to keep improving everything
 autonomously. All work happened in this directory directly, sequenced so
 no two specialists touched the same files at once.
 
@@ -564,7 +564,7 @@ no two specialists touched the same files at once.
   **wrong**, not "close" — "un ano" for "un año", "manana" for "mañana",
   "nino" for "niño" all grade wrong in either direction, before the
   loose word-match scoring runs. Verified headless on the shipped
-  `gradeSpoken()`: 10/10 cases. Kelvin can flip this back (one function,
+  `gradeSpoken()`: 10/10 cases. The user can flip this back (one function,
   `enyeMismatch()` in `gradeSpoken()`) if he disagrees.
 - **Item 6 — more stories**: 8 new original micro-stories (gym, cinema,
   football, haircut, post office, hotel, museum, bank) — **16 → 24

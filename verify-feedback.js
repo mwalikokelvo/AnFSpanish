@@ -1,5 +1,5 @@
 // More page: feedback links, the no-GitHub fallback note and the voluntary tip jar (Queued
-// "In-app feedback + tip jar", Kelvin Dec 9; built in round 33 and Dec 10 staging commits).
+// "In-app feedback + tip jar", the user Dec 9; built in round 33 and Dec 10 staging commits).
 // Usage: node verify-feedback.js <repo-root>
 const fs = require('fs');
 const ROOT = process.argv[2];
@@ -25,7 +25,7 @@ check(note.includes('mailto:alwaysnforeverapps@gmail.com') && note.includes('alw
 check(!/Ko-fi page/.test(note), 'fallback no longer points at the Ko-fi page for an address');
 
 // Voluntary tip only.
-check(/href="https:\/\/ko-fi\.com\/alwaysnforever1"/.test(tip), 'tip jar links to Kelvin\'s Ko-fi page');
+check(/href="https:\/\/ko-fi\.com\/alwaysnforever1"/.test(tip), 'tip jar links to the user\'s Ko-fi page');
 check(/voluntary/i.test(tip) && /nothing is locked/i.test(tip), 'tip jar says voluntary, nothing locked');
 check(!/premium|unlock|subscribe/i.test(tip), 'no paywall wording in tip jar');
 

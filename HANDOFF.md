@@ -2,7 +2,7 @@
 
 ## Round 31 (Dec 9, 2026) — conjugation fix + drill (Grok Test Writer, staged on `integration/grok-kevo`, not merged — Kevo reviews)
 
-Queued item approved by Kelvin Dec 9, 2026. Failing checks first (`verify-round31.js`: 598 checks, 345 failing before the fix), then the smallest fix in `app/app.js`:
+Queued item approved by the user Dec 9, 2026. Failing checks first (`verify-round31.js`: 598 checks, 345 failing before the fix), then the smallest fix in `app/app.js`:
 
 1. **-uir preterite** — `preteriteEndings()` gives -uir verbs (not -guir) the unaccented diphthong endings: construí, construiste, construyó, construimos, construisteis, construyeron (huir, destruir, incluir the same). Vowel-stem hiatus verbs keep the accent (leíste, creímos, caísteis); seguir unchanged.
 2. **tener/poner/venir/decir compounds** — the round-12 hacer/traer compound rule now covers all yo-go bases (`YO_GO_COMPOUND_BASES`): prefix + base present (detengo, compongo, convengo, predigo, bendigo), subjunctive from the base yo stem (detenga, prediga), short future/conditional for tener/poner/venir (detendré, compondría, convendré), tú imperative detén / compón / convén / predice, participle compuesto / supuesto / propuesto / predicho / contradicho (bendecido, maldecido stay regular), gerund conviniendo / prediciendo / bendiciendo. Same rule in `drillForm()` and `drillParticiple()`. Andar compounds untouched.
