@@ -3516,6 +3516,95 @@ var ANF_V6 = {
           "w": "Heladera in Argentina, nevera in Spain, refrigerador in Mexico."
         }
       ]
+    },
+    {
+      "id": "station",
+      "title": "At the train station — Spain, Mexico, Argentina",
+      "intro": "The train station is «la estación de tren» everywhere. You buy a ticket at «la taquilla» or a machine. In Spain long-distance trains are «AVE» or «larga distancia»; in Mexico «el tren» covers both; in Argentina «el subte» is the metro but trains are «trenes». Ask for the platform with «¿De qué andén sale?».",
+      "items": [
+        {
+          "es": "¿A qué hora sale el próximo tren a Madrid? / ¿A qué hora sale el próximo tren a la Ciudad de México? / ¿A qué hora sale el próximo tren a Buenos Aires?",
+          "en": "What time does the next train to the capital leave?",
+          "note": "Spain: Madrid. Mexico: Ciudad de México. Argentina: Buenos Aires. «Sale» is leaves."
+        },
+        {
+          "es": "Un billete de ida y vuelta, por favor. / Un boleto de ida y vuelta, por favor. / Un pasaje de ida y vuelta, por favor.",
+          "en": "A return ticket, please.",
+          "note": "Spain: billete. Mexico: boleto. Argentina: pasaje. Ida y vuelta is return."
+        },
+        {
+          "es": "¿De qué andén sale?",
+          "en": "Which platform does it leave from?",
+          "note": "Andén is the platform in all three countries."
+        },
+        {
+          "es": "¿Hay asientos libres?",
+          "en": "Are there free seats?",
+          "note": "Libres means free/available."
+        },
+        {
+          "es": "Quiero un asiento junto a la ventana.",
+          "en": "I want a window seat.",
+          "note": "Junto a la ventana is next to the window."
+        },
+        {
+          "es": "¿Cuánto tarda el viaje?",
+          "en": "How long does the journey take?",
+          "note": "Tarda is takes (time)."
+        },
+        {
+          "es": "El tren llega con retraso.",
+          "en": "The train is delayed.",
+          "note": "Retraso is delay in all regions."
+        },
+        {
+          "es": "¿Dónde está el control de equipaje? / ¿Dónde está la revisión de equipaje?",
+          "en": "Where is the baggage check?",
+          "note": "Control or revisión both work."
+        },
+        {
+          "es": "Perdí mi billete. / Perdí mi boleto. / Perdí mi pasaje.",
+          "en": "I lost my ticket.",
+          "note": "Perdí is I lost; regional ticket words."
+        },
+        {
+          "es": "¿Me puede ayudar con la maleta? / ¿Me ayudas con la valija?",
+          "en": "Can you help me with the suitcase?",
+          "note": "Maleta in Spain/Mexico, valija in Argentina. Vos form in AR."
+        }
+      ],
+      "quiz": [
+        {
+          "q": "The usual word for a train ticket in Spain is…",
+          "o": ["un billete", "un boleto", "un pasaje", "un ticket"],
+          "a": 0,
+          "w": "Billete in Spain, boleto in Mexico, pasaje in Argentina."
+        },
+        {
+          "q": "«¿De qué andén sale?» asks for…",
+          "o": ["the platform", "the price", "the time", "the seat"],
+          "a": 0,
+          "w": "Andén is the platform."
+        },
+        {
+          "q": "In Argentina a suitcase is often…",
+          "o": ["la valija", "la maleta", "el equipaje", "la bolsa"],
+          "a": 0,
+          "w": "Valija in Argentina, maleta in Spain and Mexico."
+        },
+        {
+          "q": "A return ticket is…",
+          "o": ["de ida y vuelta", "solo ida", "abierto", "de grupo"],
+          "a": 0,
+          "w": "Ida y vuelta means return."
+        },
+        {
+          "q": "«El tren llega con retraso» means…",
+          "o": ["the train is delayed", "the train is cancelled", "the train is early", "the train is full"],
+          "a": 0,
+          "w": "Retraso is delay."
+        }
+      ]
     }
 ]
 };
