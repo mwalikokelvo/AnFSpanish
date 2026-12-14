@@ -196,6 +196,8 @@ Dec. 14, 2026 — rank is the claim order within this repo, subject to the share
 
 The Codex accent-hint task was opened and then paused before branch or edits after full Grok staging diffs showed the global cap was already full. Keep it first and resume that same task when a slot is confirmed; no duplicate assignee. #36, #40 and #49 are merged, not live claims. #55 and #56 are existing review work; audio compression still needs Kelvin’s ears, with no audio conversion or release from this queue. #63 confirms the Cloudflare copy comparison can proceed in parallel under its own gate; keep production Vercel and the domain unchanged. No deployment was run.
 
+Staging review handoff: after AnF #398 landed, current Spanish staging was still 74 commits ahead of main and carried three separate unmerged content families (street packs, Listen sets, usage doubts), alongside the separate #59 companion PR. The recorded staging run at `2c3e86a` had 27 failing scripts; that count is not a fresh run. Prioritize existing content-owner fixes before review: remove or vary the two identical lines in `cooking-home` and add a fourth original, level-appropriate example to usage-doubts 15–22 rather than weakening the shape check. Separately reconcile stale service-worker pins without changing cache behavior. Review the three content families independently. These are review findings, not new claims; keep the paused accent-hint task unchanged.
+
 ## Proposed — legacy queue intake (not claimable without a complete gate)
 
 Preserve the existing records and their dependencies. Only fully gated tasks are claimable; the 0.1.67 release gate does not block otherwise ready improvements.
