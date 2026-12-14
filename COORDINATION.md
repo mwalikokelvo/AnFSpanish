@@ -176,6 +176,10 @@ separate, later question and is untouched by this.
 - Usage-doubts lesson: words with two correct stresses, such as «omóplato» and «omoplato» (the DPD prefers the first), in our own words with a short quiz (FundéuRAE, Dec 8, 2026; any extra pair goes in only after it is checked in the DPD, UNVERIFIED). (Competitor Watch, Dec 13 AM)
 - Usage-doubts lesson: a foreign word kept as it is goes in italics («suite»), while the RAE's Spanish spelling goes in plain type («suit»), with a few everyday examples (FundéuRAE, Dec 7, 2026; each extra example to be checked in the DLE, UNVERIFIED). (Competitor Watch, Dec 13 AM)
 - "Your Spanish year" card in December: words learned, lessons and dictations finished, minutes listened, and the toughest word you now know, all from local data and with no streak pressure (seen in Duolingo's 2026 Year in Review, Dec 9). (Competitor Watch, Dec 13 AM)
+- Usage-doubts lesson: scientific names of animals and plants, genus with a capital and species in lower case, both in italics (Canis lupus), and the common name in plain type, in our own words from FundéuRAE's current recommendations (fundeu.es, Dec 2026). (Competitor Watch, Dec 13 PM)
+- Usage-doubts lesson: «parque nacional» in lower case as a general term, but capitals inside a real name (el Parque Nacional de Doñana), with a short quiz, in our own words from FundéuRAE's current recommendations (Dec 2026). (Competitor Watch, Dec 13 PM)
+- Usage-doubts lesson: every esdrújula takes a written accent, even when the stressed syllable has a diphthong (murciélago, huérfano, cuídate), and the accent goes on the strong vowel, in our own words from FundéuRAE's current recommendations (Dec 2026). (Competitor Watch, Dec 13 PM)
+- Expressions card: «montar un pollo» (Spain, colloquial: to make a scene), spelled «pollo» and not «poyo», with one example and a note that it is informal, in our own words from FundéuRAE's Radio 5 slot of Dec 9, 2026. (Competitor Watch, Dec 13 PM)
 
 ## Queued
 
