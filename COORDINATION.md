@@ -95,6 +95,7 @@ separate, later question and is untouched by this.
   real Windows machine.
 
 ## Proposed
+- Micro-lesson formats (2minspanish/Subyz format study, Dec 12 2026 — ideas only, original content, source itself rejected as tracked source: brand funnel, synthetic voice, no teacher credentials): (1) 2-minute grammar cheat-sheet lessons (one trap, rule, examples, recap card) for hace/desde/desde hace, preposition a, telling time — written from RAE/Instituto Cervantes, tagged Mexico/Spain/Argentina; (2) "10 ways to say it" phrase sets with tap-to-reveal translation and save-summary, original phrases per region; (3) 9-word picture test grid, 2-second countdown reveal with CEFR tag, using our dictionary/audio. No copied text, images, voice or branding.
 - Usage-doubts lesson: «cerca de», not «cerca a», for something near in place, time or amount, in our own words from FundéuRAE's recommendation of Dec 11 2026, with a short quiz. (Competitor Watch, Dec 11 AM)
 - Usage-doubts lesson: «a bordo» (on board) is written as two words, while «abordo» is a form of abordar; in our own words from FundéuRAE's recommendation of Dec 4 2026, with a short quiz. (Competitor Watch, Dec 11 AM)
 - Accent hints in dictation: after checking, point out words that were right except for a missing or extra accent (esta/está, hablo/habló), without changing the score, since dictation grading ignores accents today. (Competitor Watch, Dec 11 AM)
