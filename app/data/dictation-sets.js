@@ -1518,4 +1518,25 @@ var ANF_DICTATION = [
       {"r": "la", "es": "Perfecto, muchas gracias. Hasta luego.", "en": "Perfect, thank you very much. See you later."}
     ]
   }
+,
+
+  {
+    "id": "dentist",
+    "title": "At the dentist",
+    "sentences": [
+      {"r": "all", "es": "Tengo una cita a las cuatro.", "en": "I have an appointment at four."},
+      {"r": "all", "es": "Me duele esta muela desde ayer.", "en": "This tooth has been hurting since yesterday."},
+      {"r": "es", "es": "¿Me puede mirar la muela del juicio?", "en": "Can you look at my wisdom tooth?"},
+      {"r": "la", "es": "¿Me revisa la muela del juicio, por favor?", "en": "Can you check my wisdom tooth, please?"},
+      {"r": "all", "es": "¿Necesito una radiografía?", "en": "Do I need an X-ray?"},
+      {"r": "all", "es": "Tengo miedo al taladro.", "en": "I am afraid of the drill."},
+      {"r": "es", "es": "¿Cuánto va a doler?", "en": "How much is it going to hurt?"},
+      {"r": "la", "es": "¿Va a doler mucho?", "en": "Is it going to hurt a lot?"},
+      {"r": "all", "es": "¿Me pone anestesia?", "en": "Will you give me anesthesia?"},
+      {"r": "all", "es": "¿Cuándo tengo que volver?", "en": "When do I have to come back?"},
+      {"r": "es", "es": "¿Me da la receta para el analgésico?", "en": "Can you give me the prescription for the painkiller?"},
+      {"r": "la", "es": "¿Me receta algo para el dolor?", "en": "Can you prescribe something for the pain?"}
+    ]
+  }
+
 ];
