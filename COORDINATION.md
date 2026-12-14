@@ -95,6 +95,9 @@ separate, later question and is untouched by this.
   real Windows machine.
 
 ## Proposed
+- Test tasks proposed by Grok Test Writer (Dec 13 evening) for #58 and #60, merged to main after the Dec 13 PM run and not yet covered; not built because the full check run is still red (27 failing scripts, see Needs attention) and the run's three-task cap went to AnF. For Kevo/the dot to queue:
+  1. Kato Lomb exposure meter (`app/exposure.js`, #58): week boundary in local time (Sunday 23:59 vs Monday 00:00 land in different weeks via `mondayKey`), a session over 120 minutes is dropped whole rather than capped at 120 (decide which is wanted, then pin it), an unknown kind adds nothing, corrupted or negative stored minutes read as 0, `pct` stops at 100, and `resurface` with no words, a non-array or a seed past the context list. Also: `scripts/verify-exposure.js` sits in `scripts/`, so runners that loop over the root `verify-*.js` never run it (it passes when run by hand).
+  2. Luz daily companion (`app/companion.js`, #60; `verify-companion.js` exists, 31 lines): `pronScore` with accents and ñ (año heard as ano), empty or punctuation-only speech, extra words; `goalState` at, under and over the goal; `dayLine` giving the same line all day and a different one the next day.
 - Usage-doubts lesson: «cerca de», not «cerca a», for something near in place, time or amount, in our own words from FundéuRAE's recommendation of Dec 11 2026, with a short quiz. (Competitor Watch, Dec 11 AM)
 - Usage-doubts lesson: «a bordo» (on board) is written as two words, while «abordo» is a form of abordar; in our own words from FundéuRAE's recommendation of Dec 4 2026, with a short quiz. (Competitor Watch, Dec 11 AM)
 - Accent hints in dictation: after checking, point out words that were right except for a missing or extra accent (esta/está, hablo/habló), without changing the score, since dictation grading ignores accents today. (Competitor Watch, Dec 11 AM)
@@ -675,6 +678,12 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   on the staging branch (both now v31).
 - Ambiguity: "three repos" is not named in this file or the README. Grok checked
   mwalikokelvo/AnF, AnFBooks and AnFSpanish for duplicates; none has overlapping content.
+
+## Needs attention (Grok Test Writer, Dec 13 evening, 2026)
+
+- Nothing pushed in AnFSpanish this run except this note. #58 (Kato Lomb exposure meter) and #60 (Luz daily companion) are new on main and on staging but have no Test Writer edge tests yet: the full check run on staging head 2c3e86a is still red, so no tests can be pushed (Test Writer rule: never push on a red suite). Two concrete test tasks are under Proposed.
+- Full check run on 2c3e86a: 63 passing, 27 failing scripts, the same 27 as the Dec 13 PM run (verify-cafe, verify-daily-words, verify-listen, verify-quiz-answer-order, verify-round32 to -58 listed there, verify-usage-10). The two new checks pass when run alone: `verify-companion.js` ("all checks passed") and `scripts/verify-exposure.js` ("exposure ok"). The stale SW pins in `verify-round57.js`/`verify-round58.js` and the round 60 duplicate sentences (Dec 13 PM notes) are still open; content rounds 62 and 63 landed since without fixing them.
+- Still undecided: the held Test Writer branch `tw/dec13-calm-reader` (a2bf8a5) is still not on staging.
 
 ## Needs attention (Grok Test Writer, Dec 13 PM, 2026)
 
