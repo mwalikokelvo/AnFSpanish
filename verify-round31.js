@@ -47,7 +47,7 @@ function drill(verb, tense, want) {
 // 1. -uir preterite.
 const PRET = {
   construir: ['construí', 'construiste', 'construyó', 'construimos', 'construisteis', 'construyeron'],
-  huir: ['huí', 'huiste', 'huyó', 'huimos', 'huisteis', 'huyeron'],
+  huir: ['hui', 'huiste', 'huyó', 'huimos', 'huisteis', 'huyeron'],
   destruir: ['destruí', 'destruiste', 'destruyó', 'destruimos', 'destruisteis', 'destruyeron'],
   incluir: ['incluí', 'incluiste', 'incluyó', 'incluimos', 'incluisteis', 'incluyeron'],
   // regression guards: vowel-stem hiatus keeps the accent; -guir is plain

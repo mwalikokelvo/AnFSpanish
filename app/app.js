@@ -1681,9 +1681,16 @@
      construisteis; huiste, huimos, huisteis), the same -u exclusion
      round 14 applied to participles. Yo and 3rd person keep the
      vowel-stem endings (construí, construyó, construyeron). */
+  /* RAE 2010: monosyllables carry no written accent, so a one-syllable
+     -uir verb (huir, muir, gruir: only consonants before the u) writes
+     its yo preterite hui and its vosotros present huis without tilde.
+     Longer -uir verbs keep the accent on the stressed í (construí). */
+  function monosyllabicUir(verb) {
+    return /^[^aeiouáéíóúü]*uir$/.test(verb) && verb.slice(-4) !== 'guir';
+  }
   function preteriteEndings(type, stem, verb) {
     if (type === 'ir' && /u$/.test(stem) && verb.slice(-4) !== 'guir') {
-      return ['í', 'iste', 'yó', 'imos', 'isteis', 'yeron'];
+      return [monosyllabicUir(verb) ? 'i' : 'í', 'iste', 'yó', 'imos', 'isteis', 'yeron'];
     }
     if ((type === 'er' || type === 'ir') && /[aeiouáéíóú]$/.test(stem) && verb.slice(-3) !== 'eír' && verb.slice(-4) !== 'guir') {
       if (verb.slice(-3) === 'uir') return ['í', 'iste', 'yó', 'imos', 'isteis', 'yeron'];
@@ -2033,6 +2040,7 @@
        is a diphthong, not a hiatus, so construido / huido take no
        accent. The hacer/traer compound override below still wins
        for those verbs (deshecho, atraído). */
+    if (monosyllabicUir(v)) present[4] = stem + 'is'; // huis (RAE 2010)
     var participle = ((type === 'er' || type === 'ir') && /[aeioáéíó]$/.test(stem))
       ? stem + 'ído' : stem + E.participle;
     if ((compBase === 'hacer' || compBase === 'traer' || compBase === 'poner' || (compBase === 'decir' && v !== 'bendecir' && v !== 'maldecir')) && typeof ANF_V3 !== 'undefined' && ANF_V3.IRREGULAR[compBase] && ANF_V3.IRREGULAR[compBase].participle) {
@@ -2710,6 +2718,7 @@
       return v5.slice(0, -2) + ENDINGS[type5].imperative[4];
     }
     if (tense === 'present') {
+      if (idx === 4 && monosyllabicUir(norm(verb))) return norm(verb).slice(0, -2) + 'is'; // huis (RAE 2010)
       if (IRREG_PRESENT[verb]) return IRREG_PRESENT[verb][idx];
       var v0 = norm(verb);
       /* Content round 12: hacer/traer compounds take prefix + base

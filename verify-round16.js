@@ -52,7 +52,10 @@ function uirPret(stem3) { // stem3 = 3rd-person singular minus -ó, e.g. 'constr
   };
 }
 const UIR = {
-  construir: uirPret('construy'), huir: uirPret('huy'),
+  construir: uirPret('construy'),
+  // huir's yo preterite is hui, no accent (RAE 2010 monosyllables; Kelvin approved Dec 13).
+  huir: { conj: ['hui', 'huiste', 'huyó', 'huimos', 'huisteis', 'huyeron'],
+    drill: ['hui', 'huiste', 'huyó', 'huimos', 'huyeron', 'huisteis'] },
   incluir: uirPret('incluy'), distribuir: uirPret('distribuy'),
   contribuir: uirPret('contribuy'), sustituir: uirPret('sustituy'),
   destruir: uirPret('destruy'), influir: uirPret('influy')
@@ -214,7 +217,7 @@ const FRAME_WANT = {
   'construir|0|impSubjunctive': 'construyera',
   'huir|3|present': 'huimos', 'huir|3|preterite': 'huimos',
   'huir|3|imperfect': 'huíamos', 'huir|3|future': 'huiremos',
-  'huir|5|present': 'huís', 'huir|5|preterite': 'huisteis',
+  'huir|5|present': 'huis', 'huir|5|preterite': 'huisteis',
   'huir|5|imperfect': 'huíais', 'huir|5|future': 'huiréis',
   'huir|1|preterite': 'huiste', 'huir|2|preterite': 'huyó',
   'huir|0|conditional': 'huiría', 'huir|4|perfect': 'han huido',

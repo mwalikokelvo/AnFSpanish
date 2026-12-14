@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Conjugator: huir now shows hui (yo preterite) and huis (vosotros present) with no accent, following the RAE 2010 rule that monosyllables carry no written accent; the same for the other one-syllable -uir verbs (muir, gruir). Longer -uir verbs keep construí / construís. desdecir and contradecir keep desdiré / contradiré, now pinned. Checked by `verify-spellings-dec13.js`. (Grok, Test Writer; Kelvin approved Dec 13)
 - Usage-doubts lesson «Sino» or «si no»? (id sino-or-si-no, 3-question quiz). Original content in our own words from RAE DPD.
 - Dictation set "Family dinner" (id family-dinner, 12 sentences, all/es/la tags, Listen radio added). Original content with regional notes (patatas / papas). Sources: everyday family vocabulary (RAE DLE).
 - Street pack "At the museum — Spain, Mexico, Argentina" (id museum, 10 items + 5-question quiz). Original content with regional notes (hacer fotos / tomar fotos). Sources: pan-Hispanic museum vocabulary (RAE DLE).

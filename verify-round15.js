@@ -129,7 +129,7 @@ const PARTIAL = {
   'reír': ['reís', 'reísteis', 'reíais', 'reiréis', 'reiríais', 'habéis reído', null, 'reíd'],
   'freír': ['freís', 'freísteis', 'freíais', 'freiréis', 'freiríais', 'habéis freído', null, 'freíd'],
   construir: ['construís', 'construisteis', 'construíais', 'construiréis', 'construiríais', 'habéis construido', 'construyerais', 'construid'],
-  huir: ['huís', 'huisteis', 'huíais', 'huiréis', 'huiríais', 'habéis huido', 'huyerais', 'huid'],
+  huir: ['huis', 'huisteis', 'huíais', 'huiréis', 'huiríais', 'habéis huido', 'huyerais', 'huid'],
 };
 const PTENSES = ['present', 'preterite', 'imperfect', 'future', 'conditional', 'perfect', 'impSubjunctive', 'imperative'];
 for (const v of Object.keys(PARTIAL)) {

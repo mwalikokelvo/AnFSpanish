@@ -509,6 +509,8 @@ Queued held no content item an agent could take (the rest is human-only or alrea
 - Grok Dec 10 — added deber vs deber de usage-doubt lesson, doctor dictation set, and casual agreement street fillers (original content, builds on existing sets). Tests: story-check and round16 harness pass.
 ## Done recently
 
+- Grok (Test Writer) Dec 13 late — Kelvin's approved spellings, on `integration/grok-kevo`: desdecir / contradecir future and conditional pinned (already desdiré / contradiré); huir yo preterite and vosotros present now hui / huis (RAE 2010). New `verify-spellings-dec13.js` (155 checks). See Needs attention (Grok Test Writer, Dec 13 late).
+
 - (Grok, Dec 12) Three usage-doubt mini-lessons from Proposed built and pushed on integration/grok-kevo: «Verter» not «vertir»; modus operandi invariable; «la aguanieve» not «el aguanieve». Status: Done (commits 4b393bf, f0cd9fb, 9ce5737).
 
 - Grok Dec 11 — custom user dictionary (feed the brain), pharmacy dictation set, struggled-words tracker (on integration/grok-kevo).
@@ -719,6 +721,12 @@ Queued held no content item an agent could take (the rest is human-only or alrea
 - Ambiguity: "three repos" is not named in this file or the README. Grok checked
   mwalikokelvo/AnF, AnFBooks and AnFSpanish for duplicates; none has overlapping content.
 
+## Needs attention (Grok Test Writer, Dec 13 late, 2026)
+
+- Kelvin approved (Dec 13, 11:17 PM PT) the two Dec 9 open questions (a) and (b), on `integration/grok-kevo`. (a) desdecir / contradecir: already served as desdiré / desdiría and contradiré / contradiría on staging (since 160d715, Dec 10), so no code change; now pinned with prediré, bendeciré and maldeciré in the new `verify-spellings-dec13.js`. (b) huir (and the other one-syllable -uir verbs the conjugator treats like it, muir and gruir) now gives hui / huis with no accent in `conjugate()` and `drillForm()`; longer -uir verbs keep construí / construís, and seguir keeps seguí. The old pins of huí / huís in `verify-round15.js`, `verify-round16.js` and `verify-round31.js` now expect hui / huis. SW cache v85 -> v86.
+- Pushed while staging was red from content: `bash tools/run-all-checks.sh` fails the same 2 scripts before and after (verify-quiz-answer-order.js and verify-round32.js, both "duplicate sentence ¿Tomamos café después?" in the family-dinner set, round 66b). The change adds no new failure and its own checks pass. That duplicate is content for the Spanish content bot; not changed here.
+- UNVERIFIED: a native speaker / teacher should confirm hui / huis and mui / muis in the live conjugator; not opened in a real browser.
+
 ## Needs attention (Spanish content bot, staging repair, Dec 13 2026)
 
 - **UNVERIFIED:** the reworded sentences above (pharmacy-counter, cinema, cooking-home) and the 10 new usage-lesson examples need a native-speaker read. The new Listen choices haven't been clicked or listened to in a real browser.
@@ -891,6 +899,7 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   bendeciré are standard, but desdecir / contradecir are usually given as desdiré /
   contradiré — Kelvin to decide. (b) Under the RAE 2010 spelling rules huir's yo preterite and
   vosotros present are written hui / huis (no accent); the app serves huí / huís.
+  (Resolved Dec 13 late: Kelvin approved desdiré / contradiré and hui / huis; see Needs attention, Grok Test Writer, Dec 13 late.)
   (c) The conjugator still labels compounds like detener "Regular -er verb".
 - Still pre-existing (HANDOFF.md): -uir / -eír present and subjunctive y-insertion is missing
   (construo / construa for construyo / construya; oír → oo, oáis). Proposed as a next test task.
