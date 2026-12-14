@@ -1671,4 +1671,20 @@ var ANF_DICTATION = [
       "en": "What time does the park close?"
     }
   ]
-}];
+}
+  ,{ id: 'family-dinner', title: 'Family dinner', sentences: [
+    { r: 'all', es: '¿A qué hora es la cena en casa de los abuelos?', en: 'What time is dinner at the grandparents’ house?' },
+    { r: 'es', es: 'Voy a llevar un postre casero.', en: 'I am going to bring a homemade dessert.' },
+    { r: 'la', es: 'Voy a llevar un postre de la casa.', en: 'I am going to bring a homemade dessert.' },
+    { r: 'all', es: '¿Me pasas la sal, por favor?', en: 'Could you pass me the salt, please?' },
+    { r: 'all', es: 'La sopa está muy rica.', en: 'The soup is very tasty.' },
+    { r: 'es', es: '¿Quieres más patatas?', en: 'Do you want more potatoes?' },
+    { r: 'la', es: '¿Quieres más papas?', en: 'Do you want more potatoes?' },
+    { r: 'all', es: 'Voy a ayudar a recoger la mesa.', en: 'I am going to help clear the table.' },
+    { r: 'all', es: 'Gracias por la invitación, abuela.', en: 'Thanks for the invitation, grandma.' },
+    { r: 'all', es: 'El postre es de chocolate.', en: 'The dessert is chocolate.' },
+    { r: 'es', es: '¿Tomamos café después?', en: 'Shall we have coffee afterwards?' },
+    { r: 'la', es: '¿Tomamos café después?', en: 'Shall we have coffee afterwards?' }
+  ] }
+
+];

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Dictation set "Family dinner" (id family-dinner, 12 sentences, all/es/la tags, Listen radio added). Original content with regional notes (patatas / papas). Sources: everyday family vocabulary (RAE DLE).
 - Street pack "At the museum — Spain, Mexico, Argentina" (id museum, 10 items + 5-question quiz). Original content with regional notes (hacer fotos / tomar fotos). Sources: pan-Hispanic museum vocabulary (RAE DLE).
 - Merged repeated usage lessons (all examples and quiz items kept): usage-doubts-19 into «Sobre todo» (sobre-todo, now also covers «a veces»), usage-doubts-22 into «Asimismo» (asimismo), sino-si-no and usage-doubts-17 into usage-doubts-7 (sino / si no), usage-doubts-15 into «Aún» or «aun» (aun-aun). Old ids still resolve through ANF_LESSON_ALIASES, and saved progress carries over.
 - Distinct scenarios: street packs dentist ("a check-up and cleaning") and dentist-visit ("toothache and an urgent visit"); pharmacy ("over-the-counter advice") and pharmacy-visit ("filling a prescription"). Dictation sets pharmacy ("a cough and a sick child") and pharmacy-counter ("pain, skin and flu remedies") retitled.
