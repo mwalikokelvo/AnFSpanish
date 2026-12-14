@@ -346,7 +346,10 @@ Queued held no content item an agent could take (the rest is human-only or alrea
 - Generate story audio for rounds 16–30 (2,698 clips in both voices): in flight
   on staging as draft PR #36, not merged.
 
-## Done recently
+## Done
+
+- (Grok, Dec 14, 2026) Self-proposed content round: street pack "At the pharmacy — Spain, Mexico, Argentina"; dictation set "At the dentist"; usage-doubts lesson «En vez de» or «en vez»?. All original, wired, tests green. Status: Done, pushed to integration/grok-kevo.
+ recently
 
 - (Grok, Content bot, Dec 13, round 63) Queued held no unbuilt agent-doable content item, so self-proposed and built: street pack "At the dry cleaner — Spain, Mexico, Argentina" (id dry-cleaner); dictation set "Leaving a message" (id leaving-message); usage-doubts-24 «Sendos» means one each. All original. SW v75->v76. UNVERIFIED: real-browser listen, native-speaker review.
 
