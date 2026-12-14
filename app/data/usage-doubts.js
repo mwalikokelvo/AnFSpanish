@@ -334,6 +334,21 @@ var ANF_USAGE_DOUBTS = [
     ]
   }
 
+  ,{
+    id: 'sino-or-si-no',
+    title: '«Sino» or «si no»?',
+    body: 'Sino (one word) means “but rather” or “but instead” after a negative: No es verde, sino azul (It is not green, but rather blue). Si no (two words) means “if not”: Si no llueve, salimos (If it does not rain, we go out). They sound the same but the spelling and the meaning differ. A quick test: if you can replace the words with “if not”, write si no; if the sentence has a negative and you mean “but rather”, write sino. Spain, Mexico and Argentina follow the same rule.',
+    examples: [
+      { es: 'No quiero té, sino café.', en: 'I do not want tea, but rather coffee.' },
+      { es: 'Si no vienes, te llamo.', en: 'If you do not come, I will call you.' },
+      { es: 'No es caro, sino barato.', en: 'It is not expensive, but rather cheap.' }
+    ],
+    quiz: [
+      { q: 'Which fits: “No es lunes, ___ martes”?', o: ['sino', 'si no', 'both', 'neither'], a: 0, w: 'Sino means but rather after the negative.' },
+      { q: 'Which fits: “___ estudias, no apruebas”?', o: ['Sino', 'Si no', 'both', 'neither'], a: 1, w: 'Si no means if not.' },
+      { q: '“No lo hice yo, ___ él” — which?', o: ['sino', 'si no', 'both', 'neither'], a: 0, w: 'But rather him: sino.' }
+    ]
+  }
 ];
 
 /* Merged lessons (Dec 13, 2026): old id -> the lesson that now holds all of its examples and quiz items.
