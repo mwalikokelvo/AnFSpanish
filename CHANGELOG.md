@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Street pack "At the pharmacy — Spain, Mexico, Argentina" (id pharmacy, 10 items + 5-question quiz). Original content with regional notes (receta, hace falta / se necesita).
 - Street pack "At the dry cleaner — Spain, Mexico, Argentina" (id dry-cleaner, 10 items + 5-question quiz). Original content with regional notes.
 - Dictation set "Leaving a message" (id leaving-message, 12 sentences, all/es/la tags). Original content.
 - Usage-doubts lesson «Sendos» means one each (id usage-doubts-24, 3-question quiz). Original content in our own words from RAE/FundéuRAE.

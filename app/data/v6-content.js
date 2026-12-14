@@ -3254,6 +3254,32 @@ var ANF_V6 = {
           "w": "It checks readiness."
         }
       ]
+    },
+
+    {
+      id: "pharmacy",
+      title: "At the pharmacy — Spain, Mexico, Argentina",
+      intro: "Getting medicine or advice at the pharmacy is a common real-life task. Phrases are mostly shared, with small regional differences in words for prescription, receipt and some medicines.",
+      items: [
+        { es: "¿Tiene algo para el dolor de cabeza?", en: "Do you have something for a headache?", note: "Universal request." },
+        { es: "Necesito un analgésico.", en: "I need a painkiller.", note: "Analgésico is standard; Spain also uses «un calmante»." },
+        { es: "¿Me puede dar la receta?", en: "Can you give me the prescription?", note: "Receta is shared. In Mexico you may also hear «la orden»." },
+        { es: "¿Cuánto cuesta este jarabe?", en: "How much does this syrup cost?", note: "Jarabe for cough syrup is common everywhere." },
+        { es: "¿Hay que receta para esto?", en: "Is a prescription needed for this?", note: "Spain: «¿Hace falta receta?» Mexico: «¿Se necesita receta?»" },
+        { es: "Tengo alergia a la penicilina.", en: "I am allergic to penicillin.", note: "Important safety phrase, same wording." },
+        { es: "¿Me lo puede preparar?", en: "Can you prepare it for me?", note: "For compounded or measured medicines." },
+        { es: "¿Aceptan tarjeta?", en: "Do you take cards?", note: "Same as in shops." },
+        { es: "¿Me da el ticket, por favor?", en: "Could I have the receipt, please?", note: "Ticket in Spain; boleta or factura in some Latin American places." },
+        { es: "Gracias, que se mejore.", en: "Thanks, get well soon.", note: "Polite closing if helping someone else." }
+      ],
+      quiz: [
+        { q: "How do you ask for something for a headache?", o: ["¿Tiene algo para el dolor de cabeza?", "¿Dónde está el banco?", "¿Cuánto es el kilo?", "¿Me corta el pelo?"], a: 0, w: "Direct and polite request for pain relief." },
+        { q: "«Receta» means…", o: ["prescription", "receipt", "recipe for cooking only", "appointment"], a: 0, w: "In a pharmacy, receta is the doctor’s prescription." },
+        { q: "A safe way to mention an allergy is…", o: ["Tengo alergia a la penicilina.", "No me gusta el color.", "Estoy cansado.", "Quiero dos kilos."], a: 0, w: "Always state allergies clearly." },
+        { q: "«¿Hace falta receta?» is typical of…", o: ["Spain", "Mexico only", "Argentina only", "nowhere"], a: 0, w: "Spain prefers «hace falta» for “is needed”." },
+        { q: "What should you say when leaving if the pharmacist helped you?", o: ["Gracias, que se mejore.", "Adiós, no vuelvo.", "Hasta nunca.", "Nada."], a: 0, w: "A polite well-wish is appreciated." }
+      ]
     }
+
 ]
 };
