@@ -26,7 +26,7 @@ check(/value="hairdresser-visit"/.test(rd('app/index.html')), 'hairdresser-visit
 
 const U = ANF_USAGE_DOUBTS.filter(d => d.id === 'sobre-todo')[0];
 check(!!U, 'sobre-todo lesson exists');
-check(U && U.quiz.length === 3 && U.quiz.every(q => q.o.length === 4 && q.a < 4 && q.w), 'sobre-todo quiz ok');
+check(U && U.quiz.length >= 3 && U.quiz.every(q => q.o.length === 4 && q.a < 4 && q.w), 'sobre-todo quiz ok');
 
 console.log(n + ' checks, ' + fail + ' failed');
 if (fail) process.exit(1);

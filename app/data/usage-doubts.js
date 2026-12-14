@@ -44,21 +44,6 @@ var ANF_USAGE_DOUBTS = [
       { q: '“He ___ estar en casa” (I think he is at home) — which?', o: ['debe', 'debe de', 'both equally clear', 'neither'], a: 1, w: 'Debe de signals probability.' },
       { q: '“___ terminar el trabajo hoy” (obligation) — which?', o: ['Debo', 'Debo de', 'both', 'neither'], a: 0, w: 'Obligation uses deber without de.' }
     ]
-  },
-  {
-    id: 'sino-si-no',
-    title: '«Sino» or «si no»?',
-    body: 'Sino (one word) means “but rather” or “except” after a negative: No quiero café, sino té (I do not want coffee, but rather tea). Si no (two words) means “if not”: Si no llueve, salimos (If it does not rain, we go out). The single word sino never starts a sentence that means “if not”; that is always si no. A quick check: if you can replace the phrase with “but rather”, write sino; if you can replace it with “if not”, write si no.',
-    examples: [
-      { es: 'No es grande, sino pequeño.', en: 'It is not big, but rather small.' },
-      { es: 'Si no vienes, te llamo.', en: 'If you do not come, I will call you.' },
-      { es: 'No lo hizo él, sino ella.', en: 'He did not do it, but rather she did.' }
-    ],
-    quiz: [
-      { q: 'Which fits: “No quiero agua, ___ zumo”?', o: ['sino', 'si no', 'both', 'neither'], a: 0, w: 'Sino means “but rather” after a negative.' },
-      { q: 'Which fits: “___ estudias, no apruebas”?', o: ['Sino', 'Si no', 'both', 'neither'], a: 1, w: 'Si no means “if not”.' },
-      { q: '“No es rojo, ___ azul” — which?', o: ['sino', 'si no', 'both', 'neither'], a: 0, w: 'But rather = sino.' }
-    ]
   }
 
 
@@ -76,22 +61,23 @@ var ANF_USAGE_DOUBTS = [
       { q: "Which is correct for “we are on board”?", o: ["Estamos a bordo", "Estamos abordo", "Estamos a bordo de", "Estamos abordamos"], a: 0, w: "Always a bordo for the place." }
     ]
   }
-  ,{
-    id: 'asimismo',
-    title: "«Asimismo», «así mismo» and «a sí mismo»",
-    body: "Three spellings sound almost the same, but they do different jobs. «Asimismo» in one word is an adverb meaning also or likewise: «Se subió el precio del billete; asimismo, cambiaron los horarios». The Diccionario panhispánico de dudas also accepts «así mismo» in two words with that meaning, although the one-word form is preferred. «Así mismo» in two words can also mean in this very way, with «mismo» stressing «así»: «Hazlo así mismo, como te enseñé». «A sí mismo» (three words) is the reflexive: to oneself, with «a» and «sí» marking the same person as the subject: «Se habla a sí mismo en el coche». A quick test: if you can replace it with «también», write «asimismo»; if you can replace it with «a él mismo» or «a ella misma», write «a sí mismo». The same advice holds in Spain, Mexico and Argentina. This lesson is explained in our own words from the dictionary's guidance.",
-    examples: [
-      { es: "El museo abre los lunes; asimismo, ofrece visitas guiadas.", en: "The museum opens on Mondays; it also offers guided tours." },
-      { es: "Hazlo así mismo, tal como te lo mostré.", en: "Do it just like this, the way I showed you." },
-      { es: "Mi abuela se cuida a sí misma desde hace años.", en: "My grandmother has looked after herself for years." },
-      { es: "Compró pan y asimismo un poco de queso.", en: "He bought bread and also a little cheese." }
-    ],
-    quiz: [
-      { q: "Which word means «also» and is preferred in one word?", o: ["asimismo", "a sí mismo", "así mismo siempre", "a simismo"], a: 0, w: "Asimismo is the preferred one-word adverb for also." },
-      { q: "«Se habla ___ en el espejo.» Which fits?", o: ["a sí mismo", "asimismo", "a simismo", "así mismos"], a: 0, w: "A sí mismo is reflexive: the same person speaks and is spoken to." },
-      { q: "«Hazlo ___ y saldrá bien», meaning in this very way.", o: ["así mismo", "a sí mismo", "asimismos", "a si mismo"], a: 0, w: "Así mismo (two words) can stress «así» in the sense in this very way." }
-    ]
-  }
+  ,{ id: "asimismo", title: "«Asimismo», «así mismo» and «a sí mismo»", body: "Three spellings sound almost the same, but they do different jobs. «Asimismo» in one word is an adverb meaning also or likewise: «Se subió el precio del billete; asimismo, cambiaron los horarios». The Diccionario panhispánico de dudas also accepts «así mismo» in two words with that meaning, although the one-word form is preferred. «Así mismo» in two words can also mean in this very way, with «mismo» stressing «así»: «Hazlo así mismo, como te enseñé». «A sí mismo» (three words) is the reflexive: to oneself, with «a» and «sí» marking the same person as the subject: «Se habla a sí mismo en el coche». A quick test: if you can replace it with «también», write «asimismo»; if you can replace it with «a él mismo» or «a ella misma», write «a sí mismo». The same advice holds in Spain, Mexico and Argentina. This lesson is explained in our own words from the dictionary's guidance. Between commas it works like «likewise»: «Compró pan y, asimismo, leche».", examples: [
+    {"es":"El museo abre los lunes; asimismo, ofrece visitas guiadas.","en":"The museum opens on Mondays; it also offers guided tours."},
+    {"es":"Hazlo así mismo, tal como te lo mostré.","en":"Do it just like this, the way I showed you."},
+    {"es":"Mi abuela se cuida a sí misma desde hace años.","en":"My grandmother has looked after herself for years."},
+    {"es":"Compró pan y asimismo un poco de queso.","en":"He bought bread and also a little cheese."},
+    {"es":"Revisaron el motor y, asimismo, los frenos.","en":"They checked the engine and, likewise, the brakes."},
+    {"es":"Es importante ser amable, y asimismo ser puntual.","en":"It is important to be kind, and also to be on time."},
+    {"es":"Mi abuelo se hablaba a sí mismo mientras cocinaba.","en":"My grandfather talked to himself while cooking."},
+    {"es":"Lo hizo así mismo, tal como se lo explicaron.","en":"He did it just that way, exactly as they explained it to him."}
+  ], quiz: [
+    {"q":"Which word means «also» and is preferred in one word?","o":["asimismo","a sí mismo","así mismo siempre","a simismo"],"a":0,"w":"Asimismo is the preferred one-word adverb for also."},
+    {"q":"«Se habla ___ en el espejo.» Which fits?","o":["a sí mismo","asimismo","a simismo","así mismos"],"a":0,"w":"A sí mismo is reflexive: the same person speaks and is spoken to."},
+    {"q":"«Hazlo ___ y saldrá bien», meaning in this very way.","o":["así mismo","a sí mismo","asimismos","a si mismo"],"a":0,"w":"Así mismo (two words) can stress «así» in the sense in this very way."},
+    {"q":"«Trajo fruta y, ___, pan.» (also) Which is preferred?","o":["asimismo","a si mismo","asi mismo","asímismo"],"a":0,"w":"Asimismo (one word) is the preferred form for \"also\"."},
+    {"q":"«Se miró ___ en el espejo.» (at himself) Which?","o":["a sí mismo","asimismo","así mismo","a si mismo"],"a":0,"w":"A sí mismo is preposition plus reflexive, with the accent on «sí»."},
+    {"q":"Which can you replace with «también»?","o":["asimismo","a sí mismo","sí mismo","a mismo"],"a":0,"w":"Asimismo means also; a sí mismo does not."}
+  ] }
 
 
   ,{
@@ -110,38 +96,40 @@ var ANF_USAGE_DOUBTS = [
       { q: "«El ___ de su enojo» meaning the reason for his anger.", o: ["porqué", "por qué", "porque", "por que"], a: 0, w: "Porqué is the noun the reason." }
     ]
   }
-  ,{
-    id: 'sobre-todo',
-    title: "«Sobre todo» or «sobretodo»?",
-    body: "Written as two words, «sobre todo» means above all or especially: «Me gusta el campo, sobre todo en otoño». It is a fixed phrase and it is what you want almost every time. Written as one word, «sobretodo» is a noun for a loose coat worn over other clothes, a sort of overcoat: «Se puso el sobretodo y salió». It is a rare word today, so a one-word «sobretodo» in the sense of especially is a spelling mistake. A quick test: if you can swap it for «especialmente» or «principalmente», write two words; if you mean a coat, one word. The same holds in Spain, Mexico and Argentina. The related «sobre todo, no te olvides» (above all, do not forget) also stays in two words.",
-    examples: [
-      { es: "Me encanta viajar, sobre todo en tren.", en: "I love travelling, especially by train." },
-      { es: "Estudia mucho, sobre todo antes de los exámenes.", en: "She studies a lot, above all before exams." },
-      { es: "Hacía frío y mi abuelo sacó el viejo sobretodo.", en: "It was cold and my grandfather took out his old overcoat." },
-      { es: "Sobre todo, lleguen a tiempo.", en: "Above all, arrive on time." }
-    ],
-    quiz: [
-      { q: "Which spelling means «especially»?", o: ["sobre todo", "sobretodo", "sobre-todo", "sobretodos"], a: 0, w: "Two words: sobre todo means above all or especially." },
-      { q: "«Se puso el ___ porque llovía.» Meaning a coat:", o: ["sobretodo", "sobre todo", "sobre-tó", "sobretodo,"], a: 0, w: "One word, sobretodo, is an overcoat." },
-      { q: "Quick test: can you swap it for «especialmente»?", o: ["Then write sobre todo", "Then write sobretodo", "Then write sobre-todo", "Then it has no accent"], a: 0, w: "If especialmente fits, it is the two-word phrase." }
-    ]
-  }
-  ,{
-    id: 'aun-aun',
-    title: "«Aún» or «aun»?",
-    body: "With an accent, «aún» means «todavía» (still, yet): «Aún no ha llegado» is the same as «Todavía no ha llegado». Without an accent, «aun» is a different word: it means «incluso», «hasta» or «siquiera» (even): «Aun así, fuimos». The old rule that «aun» takes a tilde only when it can be swapped for «todavía» still gives you the quick test, and the RAE's current spelling rules (2010) keep this difference. In the phrase «aun cuando» (even though) there is never an accent. If you can say «todavía», write «aún»; if you can say «incluso», write «aun».",
-    examples: [
-      { es: "Aún no he desayunado.", en: "I have not had breakfast yet." },
-      { es: "Aun con lluvia, salimos a pasear.", en: "Even with rain, we went out for a walk." },
-      { es: "Es aún más barato en el mercado.", en: "It is even cheaper at the market." },
-      { es: "Aun cuando llegues tarde, te esperamos.", en: "Even if you arrive late, we will wait for you." }
-    ],
-    quiz: [
-      { q: "Which form means «todavía»?", o: ["aún", "aun", "aun cuando", "aúm"], a: 0, w: "With an accent, aún means still or yet." },
-      { q: "«___ así, fue una buena tarde.» Meaning «even so»:", o: ["Aun", "Aún", "Aún,", "Aúm"], a: 0, w: "Aun without accent means even; aun así is a set phrase." },
-      { q: "«Todavía no» can be replaced with:", o: ["aún no", "aun no", "aun cuando no", "aún cuando"], a: 0, w: "If todavía fits, it is aún with an accent." }
-    ]
-  }
+  ,{ id: "sobre-todo", title: "«Sobre todo» or «sobretodo»? Also «a veces», never «aveces»", body: "Written as two words, «sobre todo» means above all or especially: «Me gusta el campo, sobre todo en otoño». It is a fixed phrase and it is what you want almost every time. Written as one word, «sobretodo» is a noun for a loose coat worn over other clothes, a sort of overcoat: «Se puso el sobretodo y salió». It is a rare word today, so a one-word «sobretodo» in the sense of especially is a spelling mistake. A quick test: if you can swap it for «especialmente» or «principalmente», write two words; if you mean a coat, one word. The same holds in Spain, Mexico and Argentina. The related «sobre todo, no te olvides» (above all, do not forget) also stays in two words. In the same way, «a veces» (sometimes) is always two words: «A veces voy en bus». «Aveces» does not exist. A quick test: if you can swap it for «en ocasiones», keep the words apart.", examples: [
+    {"es":"Me encanta viajar, sobre todo en tren.","en":"I love travelling, especially by train."},
+    {"es":"Estudia mucho, sobre todo antes de los exámenes.","en":"She studies a lot, above all before exams."},
+    {"es":"Hacía frío y mi abuelo sacó el viejo sobretodo.","en":"It was cold and my grandfather took out his old overcoat."},
+    {"es":"Sobre todo, lleguen a tiempo.","en":"Above all, arrive on time."},
+    {"es":"Me encanta el campo, sobre todo en primavera.","en":"I love the countryside, especially in spring."},
+    {"es":"Hacía frío y se puso el sobretodo.","en":"It was cold and he put on his overcoat."},
+    {"es":"A veces cenamos tarde los fines de semana.","en":"Sometimes we eat late at weekends."},
+    {"es":"Sobre todo, no olvides el pasaporte.","en":"Above all, do not forget your passport."}
+  ], quiz: [
+    {"q":"Which spelling means «especially»?","o":["sobre todo","sobretodo","sobre-todo","sobretodos"],"a":0,"w":"Two words: sobre todo means above all or especially."},
+    {"q":"«Se puso el ___ porque llovía.» Meaning a coat:","o":["sobretodo","sobre todo","sobre-tó","sobretodo,"],"a":0,"w":"One word, sobretodo, is an overcoat."},
+    {"q":"Quick test: can you swap it for «especialmente»?","o":["Then write sobre todo","Then write sobretodo","Then write sobre-todo","Then it has no accent"],"a":0,"w":"If especialmente fits, it is the two-word phrase."},
+    {"q":"«Me gusta cantar, ___ en la ducha.» Which?","o":["sobre todo","sobretodo","sobre-todo","sobrtodo"],"a":0,"w":"Especially: two words."},
+    {"q":"«___ llego tarde al trabajo.» Which?","o":["A veces","Aveces","Haveces","Abeces"],"a":0,"w":"\"Sometimes\" is always a veces, two words."},
+    {"q":"What does «sobretodo» (one word) name?","o":["an overcoat","an adverb of degree","a meal","a holiday"],"a":0,"w":"A sobretodo is a long coat worn over other clothes."}
+  ] }
+  ,{ id: "aun-aun", title: "«Aún» or «aun»?", body: "With an accent, «aún» means «todavía» (still, yet): «Aún no ha llegado» is the same as «Todavía no ha llegado». Without an accent, «aun» is a different word: it means «incluso», «hasta» or «siquiera» (even): «Aun así, fuimos». The old rule that «aun» takes a tilde only when it can be swapped for «todavía» still gives you the quick test, and the RAE's current spelling rules (2010) keep this difference. In the phrase «aun cuando» (even though) there is never an accent. If you can say «todavía», write «aún»; if you can say «incluso», write «aun». Another example: «Aun los niños lo sabían» (Even the children knew it). In older writing you may still see the accented form for both meanings, but the Academies recommend keeping them apart.", examples: [
+    {"es":"Aún no he desayunado.","en":"I have not had breakfast yet."},
+    {"es":"Aun con lluvia, salimos a pasear.","en":"Even with rain, we went out for a walk."},
+    {"es":"Es aún más barato en el mercado.","en":"It is even cheaper at the market."},
+    {"es":"Aun cuando llegues tarde, te esperamos.","en":"Even if you arrive late, we will wait for you."},
+    {"es":"Aún está lloviendo.","en":"It is still raining."},
+    {"es":"Aun así, salimos.","en":"Even so, we went out."},
+    {"es":"No ha llamado aún.","en":"He has not called yet."},
+    {"es":"Aun con el paraguas, llegué empapado.","en":"Even with the umbrella, I arrived soaked."}
+  ], quiz: [
+    {"q":"Which form means «todavía»?","o":["aún","aun","aun cuando","aúm"],"a":0,"w":"With an accent, aún means still or yet."},
+    {"q":"«___ así, fue una buena tarde.» Meaning «even so»:","o":["Aun","Aún","Aún,","Aúm"],"a":0,"w":"Aun without accent means even; aun así is a set phrase."},
+    {"q":"«Todavía no» can be replaced with:","o":["aún no","aun no","aun cuando no","aún cuando"],"a":0,"w":"If todavía fits, it is aún with an accent."},
+    {"q":"«Aún no termino» means…","o":["I have not finished yet","Even I do not finish","I never finish","I already finished"],"a":0,"w":"Aún = still / yet."},
+    {"q":"«Aun los expertos se equivocan» means…","o":["Even the experts make mistakes","The experts still make mistakes","Only the experts","The experts never"],"a":0,"w":"Aun = even."},
+    {"q":"Which takes the accent when it means still?","o":["aún","aun","both","neither"],"a":0,"w":"The accent marks the still/yet meaning."}
+  ] }
   ,{
     id: 'demas',
     title: "«Demás» or «de más»?",
@@ -347,3 +335,13 @@ var ANF_USAGE_DOUBTS = [
   }
 
 ];
+
+/* Merged lessons (Dec 13, 2026): old id -> the lesson that now holds all of its examples and quiz items.
+   app.js resolveLessonId() follows these so saved progress and links keep working. */
+var ANF_LESSON_ALIASES = {
+  "usage-doubts-19": "sobre-todo",
+  "usage-doubts-22": "asimismo",
+  "sino-si-no": "usage-doubts-7",
+  "usage-doubts-17": "usage-doubts-7",
+  "usage-doubts-15": "aun-aun"
+};

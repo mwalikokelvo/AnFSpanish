@@ -25,9 +25,10 @@ if (D) {
   check(regions.has('all') && regions.has('es') && regions.has('la'), 'doctor has all/es/la tags');
 }
 
-const U = ANF_USAGE_DOUBTS.filter(d => d.id === 'sino-si-no')[0];
-check(!!U, 'sino-si-no lesson exists');
-check(U && U.quiz && U.quiz.length === 3, 'sino-si-no has 3 quiz questions');
+// sino-si-no was merged into usage-doubts-7 (Dec 13); follow the alias.
+const U = (() => { const f = require(ROOT + '/tools/lesson-lookup.js').findLesson(ROOT, 'sino-si-no'); return f && { quiz: f.quiz }; })();
+check(!!U, 'sino-si-no lesson exists (directly or through its alias)');
+check(U && U.quiz && U.quiz.length >= 3, 'sino-si-no has 3 or more quiz questions');
 if (U) {
   U.quiz.forEach((q, i) => check(q.a >= 0 && q.a < q.o.length, 'sino quiz ' + i + ' answer in range'));
 }

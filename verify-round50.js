@@ -17,7 +17,7 @@ if (D) { const r = new Set(D.sentences.map(s => s.r)); check(r.has('all') && r.h
 check(new Set(ANF_DICTATION.map(s => s.id)).size === ANF_DICTATION.length, 'unique dictation ids');
 check(/value="home-repairs"/.test(rd('app/index.html')), 'Listen radio present');
 const U = ANF_USAGE_DOUBTS.filter(d => d.id === 'aun-aun')[0];
-check(!!U && U.quiz.length === 3 && U.quiz.every(q => q.o.length === 4 && q.a < 4 && q.w), 'aun lesson quiz ok');
+check(!!U && U.quiz.length >= 3 && U.quiz.every(q => q.o.length === 4 && q.a < 4 && q.w), 'aun lesson quiz ok');
 check(new Set(ANF_USAGE_DOUBTS.map(d => d.id)).size === ANF_USAGE_DOUBTS.length, 'unique usage ids');
 check((+(rd('app/sw.js').match(/anf-spanish-v(\d+)/)||[])[1] >= 59), 'SW v58');
 console.log(n + ' checks, ' + fail + ' fail');

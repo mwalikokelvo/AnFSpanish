@@ -538,7 +538,7 @@ var ANF_DICTATION = [
 ,
   {
     id: "pharmacy",
-    title: "At the pharmacy",
+    title: "At the pharmacy: a cough and a sick child",
     sentences: [
       { r: "all", es: "Necesito algo para el dolor de cabeza.", en: "I need something for a headache." },
       { r: "all", es: "¿Tiene paracetamol sin receta?", en: "Do you have paracetamol without a prescription?" },
@@ -1088,7 +1088,7 @@ var ANF_DICTATION = [
 
   ,{
     id: 'pharmacy-counter',
-    title: 'At the pharmacy counter',
+    title: 'At the pharmacy counter: pain, skin and flu remedies',
     sentences: [
       { r: 'all', es: 'Busco algo para el dolor de cabeza.', en: 'I am looking for something for a headache.' },
       { r: 'es', es: '¿Me puede dar un analgésico sin receta?', en: 'Can you give me a painkiller without a prescription?' },
@@ -1617,18 +1617,18 @@ var ANF_DICTATION = [
     },
     {
       "r": "es",
-      "es": "Hay un banco libre bajo aquel árbol grande.",
-      "en": "There is a free bench under that big tree."
-    },
-    {
-      "r": "mx",
-      "es": "Hay una banca libre bajo aquel árbol grande.",
-      "en": "There is a free bench under that big tree."
+      "es": "Allí hay un banco libre, junto al estanque.",
+      "en": "There is a free bench over there, next to the pond."
     },
     {
       "r": "la",
-      "es": "Hay un banco libre bajo aquel árbol grande.",
-      "en": "There is a free bench under that big tree."
+      "es": "Allí hay una banca libre, junto al estanque.",
+      "en": "There is a free bench over there, next to the pond."
+    },
+    {
+      "r": "all",
+      "es": "Busquemos un banco a la sombra.",
+      "en": "Let us look for a bench in the shade."
     },
     {
       "r": "all",
@@ -1646,14 +1646,14 @@ var ANF_DICTATION = [
       "en": "The grass is wet, better we sit on the bench."
     },
     {
-      "r": "mx",
+      "r": "la",
       "es": "El pasto está mojado, mejor nos sentamos en la banca.",
       "en": "The grass is wet, better we sit on the bench."
     },
     {
-      "r": "la",
-      "es": "El pasto está mojado, mejor nos sentamos en el banco.",
-      "en": "The grass is wet, better we sit on the bench."
+      "r": "all",
+      "es": "La hierba está húmeda; la próxima vez traemos una manta.",
+      "en": "The grass is damp; next time we will bring a blanket."
     },
     {
       "r": "all",

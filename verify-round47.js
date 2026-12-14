@@ -26,7 +26,7 @@ check(/value="petrol-station"/.test(rd('app/index.html')), 'petrol-station Liste
 
 const U = ANF_USAGE_DOUBTS.filter(d => d.id === 'asimismo')[0];
 check(!!U, 'asimismo lesson exists');
-check(U && U.quiz.length === 3 && U.quiz.every(q => q.o.length === 4 && q.a < 4 && q.w), 'asimismo quiz ok');
+check(U && U.quiz.length >= 3 && U.quiz.every(q => q.o.length === 4 && q.a < 4 && q.w), 'asimismo quiz ok');
 
 console.log(n + ' checks, ' + fail + ' failed');
 if (fail) process.exit(1);

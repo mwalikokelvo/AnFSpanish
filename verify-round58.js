@@ -14,8 +14,9 @@ const D = ANF_DICTATION.filter(d => d.id === 'weekend-plans')[0];
 check(!!D && D.sentences.length === 12 && D.sentences.every(s => ['all','es','la'].includes(s.r) && s.es && s.en), 'dictation 12 sentences');
 check(ANF_DICTATION.filter(d => d.id === 'weekend-plans').length === 1, 'weekend-plans id unique');
 check(rd('app/index.html').includes('value="weekend-plans"'), 'listen radio');
-const g = rd('app/data/grammar-lessons-3.js');
-check(g.includes("usage-doubts-19") && g.includes('«Sobre todo» or «sobretodo»?'), 'lesson present');
+// usage-doubts-19 was merged into sobre-todo (Dec 13); follow the alias.
+const F = require(require('path').resolve(ROOT, 'tools/lesson-lookup.js')).findLesson(ROOT, 'usage-doubts-19');
+check(!!F && F.lesson.title.includes('«Sobre todo» or «sobretodo»?') && F.lesson.examples.some(e => e.es === 'A veces cenamos tarde los fines de semana.'), 'lesson present');
 check((+(rd('app/sw.js').match(/anf-spanish-v(\d+)/)||[])[1] >= 71), 'SW v71+');
 console.log(fail ? fail + ' of ' + n + ' FAILED' : 'PASS ' + n + ' checks');
 process.exit(fail ? 1 : 0);

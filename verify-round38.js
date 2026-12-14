@@ -23,7 +23,7 @@ ANF_DICTATION.forEach(s => check(html.includes('name="listen-set" value="' + s.i
 const L = ANF_GRAMMAR_LESSONS['Dudas de Uso: Usage Doubts'];
 const l7 = L && L.filter(l => l.id === 'usage-doubts-7')[0];
 check(L && L.length >= 14 && l7, 'usage-doubts-7 present, 8 lessons');
-check(l7 && l7.examples.length >= 4 && l7.quiz.length === 5, 'lesson shape');
+check(l7 && l7.examples.length >= 4 && l7.quiz.length >= 5, 'lesson shape (5 or more since sino-si-no and usage-doubts-17 merged in)');
 check(l7 && /sino que/.test(l7.body) && /si no/i.test(l7.body) && /tampoco/.test(l7.body), 'lesson covers sino que, si no, tampoco');
 (l7 ? l7.quiz : []).forEach(q => check(q.options.length === 4 && q.a >= 0 && q.a < 4 && q.why, 'lesson quiz: ' + q.q));
 check(((m) => !!m && !!L && +m[1] === L.length)(rd('app/app.js').match(/Dudas de Uso: Usage Doubts', lessons: (\d+)/)), 'app.js declares 8 lessons');

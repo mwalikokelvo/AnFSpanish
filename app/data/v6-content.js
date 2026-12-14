@@ -1187,92 +1187,27 @@ var ANF_V6 = {
       ]
     },
     {
-      "id": "pharmacy",
-      "title": "At the pharmacy — Spain, Mexico, Argentina",
-      "intro": "You need medicine or advice for a minor problem. The pharmacist can recommend something over the counter or tell you when to see a doctor. Words differ a little by country: Spain says la farmacia and el medicamento; Mexico and Argentina also say la farmacia, and Mexico often says la medicina for the drug itself. Bring the box or the name if you have it.",
-      "items": [
-        {
-          "es": "¿Dónde está la farmacia más cercana?",
-          "en": "Where is the nearest pharmacy?",
-          "note": "Farmacia is the everyday word in Spain, Mexico and Argentina."
-        },
-        {
-          "es": "Necesito algo para el dolor de cabeza.",
-          "en": "I need something for a headache.",
-          "note": "A simple request; the pharmacist will ask more if needed."
-        },
-        {
-          "es": "¿Me puede dar algo sin receta?",
-          "en": "Can you give me something without a prescription?",
-          "note": "Receta is the prescription in all three countries."
-        },
-        {
-          "es": "Tengo alergia a la penicilina.",
-          "en": "I am allergic to penicillin.",
-          "note": "Say this early so the pharmacist avoids that family of drugs."
-        },
-        {
-          "es": "¿Cómo se toma esto?",
-          "en": "How do I take this?",
-          "note": "Ask for the dose and how often; the box also has instructions."
-        },
-        {
-          "es": "¿Tiene algún efecto secundario?",
-          "en": "Does it have any side effects?",
-          "note": "Efecto secundario is the standard term everywhere."
-        },
-        {
-          "es": "¿Es para niños o solo para adultos?",
-          "en": "Is it for children or only for adults?",
-          "note": "Important if you are buying for someone else."
-        },
-        {
-          "es": "¿Puedo tomarlo con el estómago vacío?",
-          "en": "Can I take it on an empty stomach?",
-          "note": "Some medicines need food; ask before you leave."
-        },
-        {
-          "es": "¿Cuánto cuesta la caja?",
-          "en": "How much does the box cost?",
-          "note": "Caja is the box or package of the medicine."
-        },
-        {
-          "es": "Gracias, me llevo esta.",
-          "en": "Thanks, I will take this one.",
-          "note": "A clear close; you can also ask if there is a generic version."
-        }
+      id: "pharmacy",
+      title: "At the pharmacy: over-the-counter advice — Spain, Mexico, Argentina",
+      intro: "You need medicine or advice for a minor problem. The pharmacist can recommend something over the counter or tell you when to see a doctor. Words differ a little by country: Spain says la farmacia and el medicamento; Mexico and Argentina also say la farmacia, and Mexico often says la medicina for the drug itself. Bring the box or the name if you have it.",
+      items: [
+        {"es":"¿Dónde está la farmacia más cercana?","en":"Where is the nearest pharmacy?","note":"Farmacia is the everyday word in Spain, Mexico and Argentina."},
+        {"es":"Necesito algo para el dolor de cabeza.","en":"I need something for a headache.","note":"A simple request; the pharmacist will ask more if needed."},
+        {"es":"¿Me puede dar algo sin receta?","en":"Can you give me something without a prescription?","note":"Receta is the prescription in all three countries."},
+        {"es":"Tengo alergia a la penicilina.","en":"I am allergic to penicillin.","note":"Say this early so the pharmacist avoids that family of drugs."},
+        {"es":"¿Cómo se toma esto?","en":"How do I take this?","note":"Ask for the dose and how often; the box also has instructions."},
+        {"es":"¿Tiene algún efecto secundario?","en":"Does it have any side effects?","note":"Efecto secundario is the standard term everywhere."},
+        {"es":"¿Es para niños o solo para adultos?","en":"Is it for children or only for adults?","note":"Important if you are buying for someone else."},
+        {"es":"¿Puedo tomarlo con el estómago vacío?","en":"Can I take it on an empty stomach?","note":"Some medicines need food; ask before you leave."},
+        {"es":"¿Cuánto cuesta la caja?","en":"How much does the box cost?","note":"Caja is the box or package of the medicine."},
+        {"es":"Gracias, me llevo esta.","en":"Thanks, I will take this one.","note":"A clear close; you can also ask if there is a generic version."}
       ],
-      "quiz": [
-        {
-          "q": "In Spain, Mexico and Argentina the place that sells medicine is…",
-          "o": ["la farmacia", "el hospital", "la clínica", "el consultorio"],
-          "a": 0,
-          "w": "Farmacia is the pharmacy in all three."
-        },
-        {
-          "q": "A written order from the doctor is…",
-          "o": ["la receta", "el medicamento", "la caja", "el efecto"],
-          "a": 0,
-          "w": "Receta means prescription."
-        },
-        {
-          "q": "«¿Me puede dar algo sin receta?» asks for…",
-          "o": ["something over the counter", "a hospital appointment", "a cheaper brand", "a refund"],
-          "a": 0,
-          "w": "Sin receta means without a prescription."
-        },
-        {
-          "q": "Side effects are…",
-          "o": ["efectos secundarios", "recetas", "cajas", "alergias"],
-          "a": 0,
-          "w": "Efectos secundarios is the usual phrase."
-        },
-        {
-          "q": "«¿Cómo se toma esto?» means…",
-          "o": ["How do I take this?", "How much does it cost?", "Where is the pharmacy?", "Is it for children?"],
-          "a": 0,
-          "w": "Tomar here means to take the medicine."
-        }
+      quiz: [
+        {"q":"In Spain, Mexico and Argentina the place that sells medicine is…","o":["la farmacia","el hospital","la clínica","el consultorio"],"a":0,"w":"Farmacia is the pharmacy in all three."},
+        {"q":"A written order from the doctor is…","o":["la receta","el medicamento","la caja","el efecto"],"a":0,"w":"Receta means prescription."},
+        {"q":"«¿Me puede dar algo sin receta?» asks for…","o":["something over the counter","a hospital appointment","a cheaper brand","a refund"],"a":0,"w":"Sin receta means without a prescription."},
+        {"q":"Side effects are…","o":["efectos secundarios","recetas","cajas","alergias"],"a":0,"w":"Efectos secundarios is the usual phrase."},
+        {"q":"«¿Cómo se toma esto?» means…","o":["How do I take this?","How much does it cost?","Where is the pharmacy?","Is it for children?"],"a":0,"w":"Tomar here means to take the medicine."}
       ]
     },
     {
@@ -1532,66 +1467,26 @@ var ANF_V6 = {
 
     ,{
       id: "dentist",
-      title: "At the dentist — Spain, Mexico, Argentina",
-      intro: "A dental visit uses a few fixed words for the chair, the cleaning and the filling. The word for the dentist and for the appointment change a little from one country to the next.",
+      title: "At the dentist: a check-up and cleaning — Spain, Mexico, Argentina",
+      intro: "A routine visit: the regular check-up, a cleaning and perhaps a small filling. The chair, the cleaning and the filling use a few fixed words; the words for the appointment and the check-up change a little from one country to the next.",
       items: [
-        {
-          es: "Quiero una cita con el dentista. / Quiero un turno con el dentista.",
-          en: "I want an appointment with the dentist.",
-          note: "Spain and Mexico: «una cita». Argentina: «un turno» is the everyday word for an appointment."
-        },
-        {
-          es: "Me duele esta muela. / Me duele este diente.",
-          en: "This molar hurts. / This tooth hurts.",
-          note: "«Muela» is a back tooth in all three countries. «Diente» is any tooth."
-        },
-        {
-          es: "¿Me puede hacer una limpieza? / ¿Me puede hacer una profilaxis?",
-          en: "Can you do a cleaning for me?",
-          note: "Everyday word is «limpieza» everywhere. «Profilaxis» is the formal term you may see on a bill."
-        },
-        {
-          es: "Tengo una caries. / Tengo una cavidad.",
-          en: "I have a cavity.",
-          note: "Spain, Mexico and Argentina all use «caries». «Cavidad» is less common."
-        },
-        {
-          es: "¿Me va a poner anestesia? / ¿Me va a anestesiar?",
-          en: "Are you going to give me anaesthetic?",
-          note: "«Anestesia» is understood everywhere. In Argentina you may hear «anestesia local»."
-        },
-        {
-          es: "El empaste se me cayó. / El relleno se me cayó.",
-          en: "The filling came out.",
-          note: "Spain and Argentina: «empaste». Mexico: both «empaste» and «relleno» are used."
-        },
-        {
-          es: "¿Cuánto cuesta la endodoncia? / ¿Cuánto cuesta el tratamiento de conducto?",
-          en: "How much does the root canal cost?",
-          note: "«Endodoncia» is the formal word in all three. Mexico also says «tratamiento de conducto»."
-        },
-        {
-          es: "Me sangran las encías. / Me sangran las encías cuando me cepillo.",
-          en: "My gums bleed when I brush.",
-          note: "«Encías» is the same word in Spain, Mexico and Argentina."
-        },
-        {
-          es: "¿Puedo pagar con tarjeta? / ¿Aceptan tarjeta?",
-          en: "Can I pay by card?",
-          note: "Both phrases work everywhere. In Argentina «tarjeta» is clear; «débito» or «crédito» if you need to specify."
-        },
-        {
-          es: "Gracias, nos vemos en la próxima revisión. / Gracias, nos vemos en el próximo control.",
-          en: "Thanks, see you at the next check-up.",
-          note: "Spain: «revisión». Mexico and Argentina: «control» is also common for a check-up."
-        }
+        {"es":"Quiero una cita con el dentista. / Quiero un turno con el dentista.","en":"I want an appointment with the dentist.","note":"Spain and Mexico: «una cita». Argentina: «un turno» is the everyday word for an appointment."},
+        {"es":"Hoy no me duele nada; vengo solo a la revisión. / Hoy no me duele nada; vengo solo al control.","en":"Nothing hurts today; I am just here for the check-up.","note":"Spain: «la revisión». Mexico and Argentina: «el control» or «el chequeo». «Muela» (back tooth) and «diente» (any tooth) are the same in all three."},
+        {"es":"¿Me puede hacer una limpieza? / ¿Me puede hacer una profilaxis?","en":"Can you do a cleaning for me?","note":"Everyday word is «limpieza» everywhere. «Profilaxis» is the formal term you may see on a bill."},
+        {"es":"Tengo una caries. / Tengo una cavidad.","en":"I have a cavity.","note":"Spain, Mexico and Argentina all use «caries». «Cavidad» is less common."},
+        {"es":"¿Me va a poner anestesia? / ¿Me va a anestesiar?","en":"Are you going to give me anaesthetic?","note":"«Anestesia» is understood everywhere. In Argentina you may hear «anestesia local»."},
+        {"es":"¿Hay que cambiar algún empaste? / ¿Hay que cambiar algún relleno?","en":"Does any filling need replacing?","note":"Spain and Argentina: «empaste». Mexico: both «empaste» and «relleno» are used."},
+        {"es":"¿Cuánto cuesta la endodoncia? / ¿Cuánto cuesta el tratamiento de conducto?","en":"How much does the root canal cost?","note":"«Endodoncia» is the formal word in all three. Mexico also says «tratamiento de conducto»."},
+        {"es":"Me sangran un poco las encías cuando me cepillo. ¿Es normal?","en":"My gums bleed a little when I brush. Is that normal?","note":"«Encías» is the same word in Spain, Mexico and Argentina. A good question to ask at a check-up."},
+        {"es":"¿Puedo pagar con tarjeta? / ¿Aceptan tarjeta?","en":"Can I pay by card?","note":"Both phrases work everywhere. In Argentina «tarjeta» is clear; «débito» or «crédito» if you need to specify."},
+        {"es":"Gracias, nos vemos en la próxima revisión. / Gracias, nos vemos en el próximo control.","en":"Thanks, see you at the next check-up.","note":"Spain: «revisión». Mexico and Argentina: «control» is also common for a check-up."}
       ],
       quiz: [
-        { q: "In Argentina an appointment is usually…", o: ["un turno", "una cita", "un boleto", "una fianza"], a: 0, w: "Argentina uses «turno» for an appointment." },
-        { q: "A back tooth is called…", o: ["una muela", "un diente de leche", "una encía", "un empaste"], a: 0, w: "Muela is a molar or back tooth." },
-        { q: "The formal word for a cleaning is…", o: ["profilaxis", "caries", "endodoncia", "anestesia"], a: 0, w: "Profilaxis is the formal term for a cleaning." },
-        { q: "A filling that fell out is…", o: ["el empaste se me cayó", "la muela se me cayó", "la cita se me cayó", "el turno se me cayó"], a: 0, w: "Empaste is a filling." },
-        { q: "Root-canal treatment is…", o: ["endodoncia", "limpieza", "revisión", "turno"], a: 0, w: "Endodoncia is a root-canal treatment." }
+        {"q":"In Argentina an appointment is usually…","o":["un turno","una cita","un boleto","una fianza"],"a":0,"w":"Argentina uses «turno» for an appointment."},
+        {"q":"A back tooth is called…","o":["una muela","un diente de leche","una encía","un empaste"],"a":0,"w":"Muela is a molar or back tooth."},
+        {"q":"The formal word for a cleaning is…","o":["profilaxis","caries","endodoncia","anestesia"],"a":0,"w":"Profilaxis is the formal term for a cleaning."},
+        {"q":"To ask whether a filling needs replacing you say…","o":["¿Hay que cambiar algún empaste?","¿Hay que cambiar alguna cita?","¿Hay que cambiar algún turno?","¿Hay que cambiar alguna encía?"],"a":0,"w":"Empaste is a filling; cambiar here means to replace."},
+        {"q":"Root-canal treatment is…","o":["endodoncia","limpieza","revisión","turno"],"a":0,"w":"Endodoncia is a root-canal treatment."}
       ]
     },
     {
@@ -1937,117 +1832,27 @@ var ANF_V6 = {
       ]
     },
     {
-      "id": "dentist-visit",
-      "title": "At the dentist — Spain, Mexico, Argentina",
-      "intro": "A dental visit mixes booking, describing pain and following instructions. Most words are shared; what changes is how you book, how you ask about cost and what a filling or a check-up is called.",
-      "items": [
-        {
-          "es": "Quería pedir cita para una revisión. / Quisiera agendar una cita para una revisión.",
-          "en": "I'd like to book an appointment for a check-up.",
-          "note": "«Pedir cita» is the usual phrase in Spain and Argentina («sacar turno» in Argentina). Mexico prefers «agendar una cita» or «hacer una cita»."
-        },
-        {
-          "es": "Me duele una muela desde hace dos días.",
-          "en": "I've had a toothache for two days.",
-          "note": "«Muela» is a molar and is the everyday word for a sore tooth; «diente» is a front tooth. The same in all three countries."
-        },
-        {
-          "es": "Creo que se me ha caído un empaste. / Creo que se me cayó una resina.",
-          "en": "I think a filling has come out.",
-          "note": "Spain: «empaste». Mexico: «resina» or «amalgama»; Argentina: «arreglo» or «empaste»."
-        },
-        {
-          "es": "¿Me va a tener que poner anestesia?",
-          "en": "Will you have to give me an anaesthetic?",
-          "note": "«Anestesia» is the standard word everywhere; «la inyección» is also understood."
-        },
-        {
-          "es": "¿Cuánto me va a costar el tratamiento? / ¿Cuánto sale el tratamiento?",
-          "en": "How much will the treatment cost?",
-          "note": "«Costar» is neutral. «Salir» for price is very common in Argentina and also heard in Spain."
-        },
-        {
-          "es": "¿Trabajan con mi seguro? / ¿Trabajan con mi obra social?",
-          "en": "Do you work with my insurance?",
-          "note": "Argentina: «la obra social» or «la prepaga». Spain: «el seguro» or «la mutua». Mexico: «el seguro»."
-        },
-        {
-          "es": "Abra bien la boca y no cierre hasta que le diga.",
-          "en": "Open wide and don't close until I tell you.",
-          "note": "The dentist uses «usted». «Abrir bien la boca» is a standard instruction in all three countries."
-        },
-        {
-          "es": "Tengo la encía inflamada y me sangra al cepillarme.",
-          "en": "My gum is swollen and bleeds when I brush.",
-          "note": "«Encía» is gum. «Cepillarse los dientes» (all) and «lavarse los dientes» (very common in Mexico and Argentina)."
-        },
-        {
-          "es": "Le recomiendo usar hilo dental todos los días.",
-          "en": "I recommend you use dental floss every day.",
-          "note": "«Hilo dental» is the standard term; «seda dental» is also heard in Mexico."
-        },
-        {
-          "es": "No coma nada durante dos horas, hasta que pase la anestesia.",
-          "en": "Don't eat anything for two hours, until the anaesthetic wears off.",
-          "note": "«Pasar el efecto» or «pasar la anestesia» is the natural way to say it wears off."
-        }
+      id: "dentist-visit",
+      title: "At the dentist: toothache and an urgent visit — Spain, Mexico, Argentina",
+      intro: "Something hurts and you need to be seen today. You book an urgent appointment, describe the pain, ask about cost and cover, and follow the dentist's instructions afterwards. Most words are shared; what changes is how you book and what a filling is called.",
+      items: [
+        {"es":"Quería pedir cita para hoy; es una urgencia. / Quisiera agendar una cita para hoy; es una urgencia.","en":"I would like an appointment for today; it is an emergency.","note":"«Pedir cita» is the usual phrase in Spain («sacar turno» in Argentina). Mexico prefers «agendar una cita» or «hacer una cita». «Urgencia» is understood everywhere."},
+        {"es":"Me duele una muela desde hace dos días.","en":"I've had a toothache for two days.","note":"«Muela» is a molar and is the everyday word for a sore tooth; «diente» is a front tooth. The same in all three countries."},
+        {"es":"Creo que se me ha caído un empaste. / Creo que se me cayó una resina.","en":"I think a filling has come out.","note":"Spain: «empaste». Mexico: «resina» or «amalgama»; Argentina: «arreglo» or «empaste»."},
+        {"es":"¿Me va a tener que poner anestesia?","en":"Will you have to give me an anaesthetic?","note":"«Anestesia» is the standard word everywhere; «la inyección» is also understood."},
+        {"es":"¿Cuánto me va a costar el tratamiento? / ¿Cuánto sale el tratamiento?","en":"How much will the treatment cost?","note":"«Costar» is neutral. «Salir» for price is very common in Argentina and also heard in Spain."},
+        {"es":"¿Trabajan con mi seguro? / ¿Trabajan con mi obra social?","en":"Do you work with my insurance?","note":"Argentina: «la obra social» or «la prepaga». Spain: «el seguro» or «la mutua». Mexico: «el seguro»."},
+        {"es":"Abra bien la boca y no cierre hasta que le diga.","en":"Open wide and don't close until I tell you.","note":"The dentist uses «usted». «Abrir bien la boca» is a standard instruction in all three countries."},
+        {"es":"Tengo la encía inflamada y me sangra al cepillarme.","en":"My gum is swollen and bleeds when I brush.","note":"«Encía» is gum. «Cepillarse los dientes» (all) and «lavarse los dientes» (very common in Mexico and Argentina)."},
+        {"es":"Le recomiendo usar hilo dental todos los días.","en":"I recommend you use dental floss every day.","note":"«Hilo dental» is the standard term; «seda dental» is also heard in Mexico."},
+        {"es":"No coma nada durante dos horas, hasta que pase la anestesia.","en":"Don't eat anything for two hours, until the anaesthetic wears off.","note":"«Pasar el efecto» or «pasar la anestesia» is the natural way to say it wears off."}
       ],
-      "quiz": [
-        {
-          "q": "A filling is «un empaste» in…",
-          "o": [
-            "Spain",
-            "Mexico only",
-            "nowhere",
-            "only Peru"
-          ],
-          "a": 0,
-          "w": "Spain: empaste. Mexico often says resina."
-        },
-        {
-          "q": "«Sacar turno» is how you book in…",
-          "o": [
-            "Argentina",
-            "Spain only",
-            "never",
-            "only on the phone"
-          ],
-          "a": 0,
-          "w": "Argentina: sacar turno. Spain: pedir cita."
-        },
-        {
-          "q": "Which word is the gum?",
-          "o": [
-            "la encía",
-            "la muela",
-            "el hilo",
-            "el empaste"
-          ],
-          "a": 0,
-          "w": "Encía = gum."
-        },
-        {
-          "q": "«Hilo dental» is…",
-          "o": [
-            "dental floss",
-            "a toothbrush",
-            "toothpaste",
-            "a filling"
-          ],
-          "a": 0,
-          "w": "Hilo dental = dental floss."
-        },
-        {
-          "q": "In Argentina, health cover through an employer is often…",
-          "o": [
-            "la obra social",
-            "la comunidad",
-            "la expensa",
-            "la bodega"
-          ],
-          "a": 0,
-          "w": "Obra social (or prepaga) is the Argentine term."
-        }
+      quiz: [
+        {"q":"A filling is «un empaste» in…","o":["Spain","Mexico only","nowhere","only Peru"],"a":0,"w":"Spain: empaste. Mexico often says resina."},
+        {"q":"«Sacar turno» is how you book in…","o":["Argentina","Spain only","never","only on the phone"],"a":0,"w":"Argentina: sacar turno. Spain: pedir cita."},
+        {"q":"Which word is the gum?","o":["la encía","la muela","el hilo","el empaste"],"a":0,"w":"Encía = gum."},
+        {"q":"«Hilo dental» is…","o":["dental floss","a toothbrush","toothpaste","a filling"],"a":0,"w":"Hilo dental = dental floss."},
+        {"q":"In Argentina, health cover through an employer is often…","o":["la obra social","la comunidad","la expensa","la bodega"],"a":0,"w":"Obra social (or prepaga) is the Argentine term."}
       ]
     },
     {
@@ -3258,26 +3063,26 @@ var ANF_V6 = {
 
     {
       id: "pharmacy-visit",
-      title: "At the pharmacy: a second visit — Spain, Mexico, Argentina",
-      intro: "Getting medicine or advice at the pharmacy is a common real-life task. Phrases are mostly shared, with small regional differences in words for prescription, receipt and some medicines.",
+      title: "At the pharmacy: filling a prescription — Spain, Mexico, Argentina",
+      intro: "You bring a prescription from the doctor and pick up the medicine. You may need to say what the doctor prescribed, mention an allergy, ask whether your insurance covers it and keep the receipt. Phrases are mostly shared; the words for insurance and receipt change by country.",
       items: [
-        { es: "¿Tiene algo para el dolor de cabeza?", en: "Do you have something for a headache?", note: "Universal request." },
-        { es: "Necesito un analgésico.", en: "I need a painkiller.", note: "Analgésico is standard; Spain also uses «un calmante»." },
-        { es: "¿Me puede dar la receta?", en: "Can you give me the prescription?", note: "Receta is shared. In Mexico you may also hear «la orden»." },
-        { es: "¿Cuánto cuesta este jarabe?", en: "How much does this syrup cost?", note: "Jarabe for cough syrup is common everywhere." },
-        { es: "¿Hace falta receta para esto?", en: "Is a prescription needed for this?", note: "Spain: «¿Hace falta receta?» Mexico: «¿Se necesita receta?»" },
-        { es: "Tengo alergia a la penicilina.", en: "I am allergic to penicillin.", note: "Important safety phrase, same wording." },
-        { es: "¿Me lo puede preparar?", en: "Can you prepare it for me?", note: "For compounded or measured medicines." },
-        { es: "¿Aceptan tarjeta?", en: "Do you take cards?", note: "Same as in shops." },
-        { es: "¿Me da el ticket, por favor?", en: "Could I have the receipt, please?", note: "Ticket in Spain; boleta or factura in some Latin American places." },
-        { es: "Gracias, que se mejore.", en: "Thanks, get well soon.", note: "Polite closing if helping someone else." }
+        {"es":"Traigo una receta del médico. ¿Tiene este medicamento?","en":"I have a prescription from the doctor. Do you have this medicine?","note":"Receta is the prescription in all three countries. Mexico also says «la medicina» for the drug itself."},
+        {"es":"El médico me ha recetado un analgésico. / El médico me recetó un analgésico.","en":"The doctor has prescribed me a painkiller.","note":"Spain often uses the perfect «me ha recetado» for today; Mexico and Argentina prefer «me recetó». «Analgésico» is standard; Spain also says «un calmante»."},
+        {"es":"¿Me devuelve la receta, por favor?","en":"Can you give me back the prescription, please?","note":"Receta is shared. Ask for it back if it covers more than one box."},
+        {"es":"¿El seguro me cubre este jarabe? / ¿La obra social me cubre este jarabe?","en":"Does my insurance cover this syrup?","note":"Spain and Mexico: «el seguro». Argentina: «la obra social» or «la prepaga». Jarabe (syrup) is the same everywhere."},
+        {"es":"¿Hace falta receta para esto?","en":"Is a prescription needed for this?","note":"Spain: «¿Hace falta receta?» Mexico: «¿Se necesita receta?»"},
+        {"es":"Soy alérgico a la penicilina. ¿Este antibiótico la lleva?","en":"I am allergic to penicillin. Does this antibiotic contain it?","note":"Important safety phrase, the same in all three countries. «Llevar» is the everyday way to say a product contains something."},
+        {"es":"¿Me lo puede preparar?","en":"Can you prepare it for me?","note":"For compounded or measured medicines."},
+        {"es":"¿Aceptan tarjeta?","en":"Do you take cards?","note":"Same as in shops."},
+        {"es":"¿Me da el ticket, por favor?","en":"Could I have the receipt, please?","note":"Ticket in Spain; boleta or factura in some Latin American places. Keep it if you claim the cost back from your insurance."},
+        {"es":"Gracias, que se mejore.","en":"Thanks, get well soon.","note":"Polite closing if helping someone else."}
       ],
       quiz: [
-        { q: "How do you ask for something for a headache?", o: ["¿Tiene algo para el dolor de cabeza?", "¿Dónde está el banco?", "¿Cuánto es el kilo?", "¿Me corta el pelo?"], a: 0, w: "Direct and polite request for pain relief." },
-        { q: "«Receta» means…", o: ["prescription", "receipt", "recipe for cooking only", "appointment"], a: 0, w: "In a pharmacy, receta is the doctor’s prescription." },
-        { q: "A safe way to mention an allergy is…", o: ["Tengo alergia a la penicilina.", "No me gusta el color.", "Estoy cansado.", "Quiero dos kilos."], a: 0, w: "Always state allergies clearly." },
-        { q: "«¿Hace falta receta?» is typical of…", o: ["Spain", "Mexico only", "Argentina only", "nowhere"], a: 0, w: "Spain prefers «hace falta» for “is needed”." },
-        { q: "What should you say when leaving if the pharmacist helped you?", o: ["Gracias, que se mejore.", "Adiós, no vuelvo.", "Hasta nunca.", "Nada."], a: 0, w: "A polite well-wish is appreciated." }
+        {"q":"How do you hand over a prescription?","o":["Traigo una receta del médico.","¿Dónde está el banco?","¿Cuánto es el kilo?","¿Me corta el pelo?"],"a":0,"w":"Traigo una receta: I have (I bring) a prescription."},
+        {"q":"«Receta» means…","o":["prescription","receipt","recipe for cooking only","appointment"],"a":0,"w":"In a pharmacy, receta is the doctor’s prescription."},
+        {"q":"A safe way to mention an allergy is…","o":["Tengo alergia a la penicilina.","No me gusta el color.","Estoy cansado.","Quiero dos kilos."],"a":0,"w":"Always state allergies clearly."},
+        {"q":"«¿Hace falta receta?» is typical of…","o":["Spain","Mexico only","Argentina only","nowhere"],"a":0,"w":"Spain prefers «hace falta» for “is needed”."},
+        {"q":"What should you say when leaving if the pharmacist helped you?","o":["Gracias, que se mejore.","Adiós, no vuelvo.","Hasta nunca.","Nada."],"a":0,"w":"A polite well-wish is appreciated."}
       ]
     }
 ,

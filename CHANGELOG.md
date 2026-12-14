@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- Merged repeated usage lessons (all examples and quiz items kept): usage-doubts-19 into «Sobre todo» (sobre-todo, now also covers «a veces»), usage-doubts-22 into «Asimismo» (asimismo), sino-si-no and usage-doubts-17 into usage-doubts-7 (sino / si no), usage-doubts-15 into «Aún» or «aun» (aun-aun). Old ids still resolve through ANF_LESSON_ALIASES, and saved progress carries over.
+- Distinct scenarios: street packs dentist ("a check-up and cleaning") and dentist-visit ("toothache and an urgent visit"); pharmacy ("over-the-counter advice") and pharmacy-visit ("filling a prescription"). Dictation sets pharmacy ("a cough and a sick child") and pharmacy-counter ("pain, skin and flu remedies") retitled.
+- Park dictation set: fixed the unsupported 'mx' tags (now 'la') and reworded lines that repeated the park-walk set.
+- CI: .github/workflows/staging-verify.yml runs every check plus tools/guard-check.js (no marker word, no core file losing over half its lines without [allow-shrink]).
 - Usage-doubts lesson «Porque», «por qué», «porqué» and «por que» (id usage-doubts-26, 3-question quiz). Original content in our own words from RAE Español al día and DPD.
 - Dictation set "At the park" (id park, 12 sentences, all/es/mx/la tags, Listen radio added). Original content with regional notes (banco / banca, césped / pasto). Sources: RAE for vocabulary, regional usage from common Latin American variants.
 - Street pack "At the zoo — Spain, Mexico, Argentina" (id zoo, 10 items + 5-question quiz). Original content. Sources: pan-Hispanic animal vocabulary (RAE DLE).
