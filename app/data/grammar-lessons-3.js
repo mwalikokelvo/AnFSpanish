@@ -4528,5 +4528,15 @@ ANF_GRAMMAR_LESSONS['Dudas de Uso: Usage Doubts'] = [
     { q: '«Han puesto una ___ alrededor de la obra.» (fence)', options: ['valla', 'vaya', 'baya', 'balla'], a: 0, why: 'Valla is a fence or barrier.' },
     { q: '«Ojalá ___ suerte.» (hope there is luck)', options: ['haya', 'halla', 'aya', 'haia'], a: 0, why: 'Haya is the subjunctive of haber.' }
   ] }
+,{ id: 'usage-doubts-26', title: '«Porque», «por qué», «porqué» and «por que»', body: 'These four forms look similar but do different jobs. «Porque» is the conjunction that gives a reason: «No vine porque estaba cansado» (you can swap it for «ya que»). «Por qué» (two words, accent on qué) is used in questions, direct or indirect: «¿Por qué no viniste?». «Porqué» (one word, accent) is a noun meaning the reason: «No entiendo el porqué de tu decisión». «Por que» (two words, no accent) is the preposition «por» plus the relative «que», often with an article in between: «Esta es la razón por la que te llamé». A quick test: if it answers «why», it is «porque»; if it asks «why», it is «por qué»; if you can put «el» in front, it is «porqué»; if you can put «el» between the words, it is «por que».', examples: [
+    { es: 'No vine porque estaba cansado.', en: 'I did not come because I was tired.' },
+    { es: '¿Por qué no viniste?', en: 'Why did you not come?' },
+    { es: 'No entiendo el porqué de tu decisión.', en: 'I do not understand the reason for your decision.' },
+    { es: 'Esta es la razón por la que te llamé.', en: 'This is the reason why I called you.' }
+  ], quiz: [
+    { q: '«No vine ___ estaba cansado.» (because)', options: ['porque', 'por qué', 'porqué', 'por que'], a: 0, why: 'Porque is the causal conjunction.' },
+    { q: '«¿___ no viniste?» (why)', options: ['Por qué', 'Porque', 'Porqué', 'Por que'], a: 0, why: 'Por qué is used in questions.' },
+    { q: '«No entiendo el ___ de tu decisión.» (the reason)', options: ['porqué', 'porque', 'por qué', 'por que'], a: 0, why: 'Porqué is the noun for reason.' }
+  ] }
 
 ];
