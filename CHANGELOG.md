@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- Street pack "At the train station — Spain, Mexico, Argentina" (id station, 10 items + 5-question quiz). Original content with regional notes (billete/boleto/pasaje, maleta/valija). Sources: pan-Hispanic vocabulary (RAE DLE).
+- Dictation set "Buying a train ticket" (id ticket, 12+ sentences, all/es/la tags). Original content.
+- Usage-doubts lesson «Haber» or «a ver»? (id alrededor-de, 3-question quiz). Original content in our own words from RAE DLE/DPD.
 - Usage-doubts lesson «Quepo», not «cabo»: the verb «caber» (id quepo-caber, 3-question quiz). Original content in our own words from the RAE DLE conjugation of caber and the Diccionario panhispánico de dudas.
 - Dictation set "Locked out" (id locked-out, 12 sentences, all/es/la tags, Listen radio added). Original content, no sentences repeated from other sets.
 - Street pack "At the butcher's — Spain, Mexico, Argentina" (id butcher, 10 items + 5-question quiz). Original content with regional notes (filete/bistec/bife, carne picada/molida, nevera/refrigerador/heladera). Sources: pan-Hispanic vocabulary (RAE DLE).

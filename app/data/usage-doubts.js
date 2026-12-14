@@ -365,6 +365,21 @@ var ANF_USAGE_DOUBTS = [
       { q: 'Which fits: “Quiero que todo ___ en la mochila.”?', o: ['quepa', 'cabe', 'cabo', 'cupa'], a: 0, w: 'Present subjunctive of caber: quepa.' },
       { q: 'Which is correct: “Ellos no ___ en la furgoneta.”?', o: ['caben', 'quepen', 'cupen', 'cabéis'], a: 0, w: 'Third person plural present is regular: caben.' }
     ]
+  },
+  {
+    id: 'alrededor-de',
+    title: '«Alrededor de», not «alrededor a»',
+    body: 'When something is around or about a number, time or place, Spanish uses «alrededor de». The preposition is de, never a. You say «alrededor de las tres» (around three o’clock), «alrededor de cien personas» (about a hundred people), «alrededor de la mesa» (around the table). «Alrededor a» is not standard.',
+    examples: [
+      { es: 'Llegaremos alrededor de las ocho.', en: 'We will arrive around eight o’clock.' },
+      { es: 'Había alrededor de cincuenta invitados.', en: 'There were about fifty guests.' },
+      { es: 'Nos sentamos alrededor de la mesa.', en: 'We sat around the table.' }
+    ],
+    quiz: [
+      { q: 'Which is correct: “alrededor ___ las diez”?', o: ['de', 'a', 'en', 'por'], a: 0, w: 'Alrededor de is the fixed phrase.' },
+      { q: '«Alrededor de» can mean…', o: ['about / around', 'instead of', 'because of', 'in front of'], a: 0, w: 'It means about or around.' },
+      { q: 'Which is standard?', o: ['alrededor de', 'alrededor a', 'alrededor en', 'al rededor de'], a: 0, w: 'One word alrededor + de.' }
+    ]
   }
 
 ];
