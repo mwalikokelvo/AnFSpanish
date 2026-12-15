@@ -199,6 +199,20 @@ separate, later question and is untouched by this.
 
 Dec. 14, 2026 — rank is the claim order within this repo, subject to the shared three-feature limit. Recheck current main, open PRs and Grok staging before claiming. No UI passes are asserted by this queue-only change.
 
+### Priority repair: Keep a fresh profile ready for vocabulary restore
+- Outcome: Home still welcomes a new reader with a suggested story, but never writes vocabulary cards before the reader asks to save them. The existing empty-deck restore works on a fresh profile.
+- Pass/fail: In a real browser, open Home with clean storage, restore a one-card synthetic backup including its original schedule, and verify exact card/schedule. A second restore into that now nonempty profile is refused with no change. Existing cards are never removed. No new starter-card action is needed in this repair.
+- Research: #34 intentionally rejects nonempty destinations; #70 calls ensureStarterDeck on initial render and synthetic reproduction confirmed rejection. [Mozilla new-profile recovery](https://support.mozilla.org/en-US/kb/restore-bookmarks-passwords-and-data-from-an-old-firefox-profile) illustrates preserving the backup while transferring, not replacing existing data.
+- Interview: No interview needed: restores the existing transfer contract and the user's rule that installs start empty, without a migration or reset.
+- Real example/taste: An invented deck with ventana / window and a scheduled review. Keep the “Start here” story, never claim a learner saved anything automatically.
+
+### Next repair: Keep graded story answers faithful to the selected level
+- Outcome: Each existing graded story question and model answer matches the text visible at A1, A2 or B1. A shared question stays shared only when all versions support its answer.
+- Pass/fail: Spot no unsupported detail in all existing graded question sets; in Una carta para la abuela, A1 supports a smile, A2 supports saving the letter by the bed, and B1 supports preparing a reply. Switching levels refreshes any differing question/answer without resetting progress. Verify desktop/mobile graded reader only; no grading or new story.
+- Research: #68 added graded versions of each story but uses a shared question list; app/data/graded-stories.js shows the letter's three endings. The [Council of Europe reading descriptors](https://rm.coe.int/cefr-companion-volume-with-new-descriptors-2020/16809ea0d4#page=54) ground keeping checks appropriate to each text and level.
+- Interview: No interview needed: correct misplaced answers using the existing story, voice and dialect. No new dialect, rewrites, or scoring.
+- Real example/taste: For A2 “¿Dónde guarda la carta?”, use “Junto a su cama.” A shared alternative, if supported in all versions: “¿Qué hace con la carta?” → “La lee.”
+
 ### 1. Accept both standard forms of predecir
 - Outcome: The conjugation drill accepts both RAE-listed stems of predecir where applicable without changing the model answer.
 - Pass/fail: The existing drill accepts prediría and predeciría (also predirá/predecirá) for the applicable person and tense; wrong tense/person still fails; displayed model does not change.
