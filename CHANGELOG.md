@@ -1,4 +1,5 @@
 # Changelog
+- Usage-doubts lesson «Quizá» or «quizás»? (id quiza-quizas, 3-question quiz). Original content in our own words from RAE DPD / DLE.
 - Dictation set "Ordering flowers" (id flowers, 12 sentences, all/es/la tags, Listen radio added). Original content.
 - Street pack "At the florist — Spain, Mexico, Argentina" (id florist, 10 items + 5-question quiz). Original content with regional notes (floristería / florería).
 

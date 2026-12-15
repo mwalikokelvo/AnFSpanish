@@ -382,6 +382,22 @@ var ANF_USAGE_DOUBTS = [
     ]
   }
 
+  ,{
+    id: 'quiza-quizas',
+    title: '«Quizá» or «quizás»?',
+    body: 'Both «quizá» and «quizás» are correct and mean the same thing: perhaps or maybe. The Real Academia Española accepts them as interchangeable in every context. «Quizá» is the older form, closer to the original «qui sab» (who knows); «quizás» appeared later by analogy with other adverbs ending in -s. In careful writing «quizá» is slightly more frequent, but you may choose either. Keep one form inside a single text. Both take the accent.',
+    examples: [
+      { es: 'Quizá llueva mañana.', en: 'Perhaps it will rain tomorrow.' },
+      { es: 'Quizás lleguemos tarde.', en: 'Maybe we will arrive late.' },
+      { es: 'No sé si viene; quizá sí.', en: 'I do not know if he is coming; perhaps he is.' }
+    ],
+    quiz: [
+      { q: 'Which forms does the RAE accept?', o: ['only quizá', 'only quizás', 'both', 'neither'], a: 2, w: 'Both are valid and interchangeable.' },
+      { q: 'Which is the older form?', o: ['quizá', 'quizás', 'both the same age', 'neither'], a: 0, w: 'Quizá is closer to the original expression.' },
+      { q: 'Do they mean the same thing?', o: ['yes', 'no, one is formal', 'no, one is regional', 'only in questions'], a: 0, w: 'They express the same possibility.' }
+    ]
+  }
+
 ];
 
 /* Merged lessons (Dec 13, 2026): old id -> the lesson that now holds all of its examples and quiz items.
