@@ -1750,13 +1750,13 @@ var ANF_DICTATION = [
     { r: "all", es: "¿Puede acortar estos pantalones cinco centímetros?", en: "Can you shorten these trousers by five centimetres?" },
     { r: "all", es: "Necesito un arreglo en la chaqueta.", en: "I need an alteration on the jacket." },
     { r: "es", es: "¿Me puede poner un parche en el codo?", en: "Can you put a patch on the elbow for me?" },
-    { r: "la", es: "¿Me puede poner un parche en el codo, por favor?", en: "Can you put a patch on the elbow for me, please?" },
+    { r: "la", es: "¿Puede poner un parche en el codo?", en: "Can you put a patch on the elbow for me, please?" },
     { r: "all", es: "¿Cuánto tarda el arreglo?", en: "How long does the alteration take?" },
     { r: "all", es: "Quiero que me lo deje listo para el viernes.", en: "I want it ready by Friday." },
     { r: "all", es: "¿Tienen hilo del mismo color?", en: "Do you have thread of the same colour?" },
     { r: "all", es: "¿Me puede ensanchar la cintura un poco?", en: "Can you let out the waist a little for me?" },
     { r: "all", es: "Gracias, lo recogeré mañana por la tarde.", en: "Thank you, I will pick it up tomorrow afternoon." },
-    { r: "all", es: "¿Aceptan tarjeta o solo efectivo?", en: "Do you take cards or only cash?" },
+    { r: "all", es: "¿Puede coser el botón de la chaqueta?", en: "Can you sew the jacket button?" },
     { r: "all", es: "El botón se ha caído.", en: "The button has fallen off." },
     { r: "all", es: "¿Puede coserlo de nuevo?", en: "Can you sew it back on?" }
   ] }

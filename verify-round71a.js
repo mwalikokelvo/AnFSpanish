@@ -13,6 +13,6 @@ if (L) {
 }
 check(new Set(ANF_USAGE_DOUBTS.map(l => l.id)).size === ANF_USAGE_DOUBTS.length, 'unique lesson ids');
 check(rd('CHANGELOG.md').includes('id cerca-de'), 'changelog');
-check(rd('app/sw.js').includes('anf-spanish-v97'), 'sw cache');
+check(rd('app/sw.js').includes('anf-spanish-v99'), 'sw cache');
 console.log(fail ? fail + ' of ' + n + ' FAILED' : 'PASS ' + n + ' checks');
 process.exit(fail ? 1 : 0);
