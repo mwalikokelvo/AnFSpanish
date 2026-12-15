@@ -199,32 +199,32 @@ separate, later question and is untouched by this.
 
 Dec. 14, 2026 — rank is the claim order within this repo, subject to the shared three-feature limit. Recheck current main, open PRs and Grok staging before claiming. No UI passes are asserted by this queue-only change.
 
-### 1. Show accent hints in Listen dictation
-- Outcome: After Check, flag a tilde-only difference without changing the existing score.
-- Pass/fail: ‘hablo’/‘habló’ shows a hint, case/punctuation alone do not, and ‘ano’/‘año’ stays wrong; insertions/omissions do not cause misleading hints.
-- Research: Existing proposed item; main and staging gradeListenTyped normalize accents before comparing; open PRs #55/#56 are not this. [RAE Ortografía](https://www.rae.es/diccionario-estudiante/docs/ortografia.pdf#page=12).
-- Interview: No interview needed: Spelling-only, same grading and regional behavior; no voice or new lessons.
-- Real example/taste: Short fits the user’s class practice; existing calm Listen UI, desktop/mobile screenshots.
-
-### 2. Accept both standard forms of predecir
+### 1. Accept both standard forms of predecir
 - Outcome: The conjugation drill accepts both RAE-listed stems of predecir where applicable without changing the model answer.
 - Pass/fail: The existing drill accepts prediría and predeciría (also predirá/predecirá) for the applicable person and tense; wrong tense/person still fails; displayed model does not change.
 - Research: app/app.js conjugation drill currently compares one answer; #40 already merged; [RAE–ASALE conjugation](https://dle.rae.es/predecir#conjugacion) lists both.
 - Interview: No interview needed: Authoritative spelling and narrow behavior; no locale preference or lesson expansion needed.
 - Real example/taste: Existing astrologer prompt plus its future counterpart; use fixed quiz fixture.
 
-### 3. Beginner story retell without a grade
+### 2. Beginner story retell without a grade
 - Outcome: After La Navidad en casa, hide the source for one short typed retell and give at most one local follow-up.
 - Pass/fail: Correct short answer has no length penalty; an omitted second fact prompts once; reversing the order never displays a correctness badge; review state is unchanged.
 - Research: KevoRoom #31 and TEACHBACK.md allocation; existing Self-Talk/Recall are keyed or show models; [Cervantes A1–A2 genres](https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/07_generos_discursivos_inventario_a1-a2.htm). Reuse shared contract, no new engine or hosted checker; name static shared path before coding.
 - Interview: No interview needed: the user delegated small feedback choice; one existing Beginner story with neutral wording, not a new curriculum or proficiency claim.
 - Real example/taste: La familia de Ana cena en casa de su abuela. Follow up: ¿Qué hacen los niños después de cenar? Hidden-source desktop/mobile proof.
 
+### 3. Make story text larger without changing the rest of the app
+- Outcome: Story reading has a small text size control so the learner can enlarge the original Spanish and its existing translation together.
+- Pass/fail: In the existing Beginner story La Navidad en casa, larger text wraps on narrow mobile without hiding accents, translation, or audio controls; returning to default restores the original layout. No change to progress or quiz scoring.
+- Research: Existing Toolbox story typography proposal. Checked main/staged story controls in app/index.html and app/app.js; no dedicated story text size setting surfaced. Use the [W3C Resize Text guidance](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html) and existing view styles, not a second reader.
+- Interview: No interview needed: one reversible presentation control using existing design and stories; no new lesson, typography overhaul, or change to device zoom.
+- Real example/taste: A quiet “Text size” control for La Navidad en casa, including readable accented words and both lines on a narrow phone. Desktop/mobile screenshots.
+
 ### Capacity and review notes (Dec. 14)
 
-The Codex accent-hint task was opened and then paused before branch or edits after full Grok staging diffs showed the global cap was already full. Keep it first and resume that same task when a slot is confirmed; no duplicate assignee. #36, #40 and #49 are merged, not live claims. #55 and #56 are existing review work; audio compression still needs the user’s ears, with no audio conversion or release from this queue. #63 confirms the Cloudflare copy comparison can proceed in parallel under its own gate; keep production Vercel and the domain unchanged. No deployment was run.
+Grok has implemented Listen accent hints and added verify-accent-hints.js on staging. The old Codex draft never created a branch or edits and should not be resumed for this feature; see In flight. #36, #40 and #49 are merged, not live claims. #55 and #56 are existing review work; audio compression still needs the user’s ears, with no audio conversion or release from this queue. #63 confirms the Cloudflare copy comparison can proceed in parallel under its own gate; keep production Vercel and the domain unchanged. No deployment was run.
 
-Staging review handoff: after AnF #398 landed, current Spanish staging was still 74 commits ahead of main and carried three separate unmerged content families (street packs, Listen sets, usage doubts), alongside the separate #59 companion PR. The recorded staging run at `2c3e86a` had 27 failing scripts; that count is not a fresh run. Prioritize existing content-owner fixes before review: remove or vary the two identical lines in `cooking-home` and add a fourth original, level-appropriate example to usage-doubts 15–22 rather than weakening the shape check. Separately reconcile stale service-worker pins without changing cache behavior. Review the three content families independently. These are review findings, not new claims; keep the paused accent-hint task unchanged. Round 65 at `622a8f16` also stages `usage-doubts-26`, which re-teaches the same four porque spellings as `usage-doubts-5` in `app/data/grammar-lessons-3.js`; recommend keeping the existing lesson’s ID, folding in only examples that add something, and not shipping the duplicate card. The new verifier checks the new entry, not overlap with the old lesson. Cache verifier changes are already on staging; rerun before treating the prior failures as current.
+Staging review handoff: after AnF #398 landed, current Spanish staging was still 74 commits ahead of main and carried three separate unmerged content families (street packs, Listen sets, usage doubts), alongside the separate #59 companion PR. The recorded staging run at `2c3e86a` had 27 failing scripts; that count is not a fresh run. Prioritize existing content-owner fixes before review: remove or vary the two identical lines in `cooking-home` and add a fourth original, level-appropriate example to usage-doubts 15–22 rather than weakening the shape check. Separately reconcile stale service-worker pins without changing cache behavior. Review the three content families independently. These are review findings, not new claims; do not duplicate the staged accent work. Round 65 at `622a8f16` also stages `usage-doubts-26`, which re-teaches the same four porque spellings as `usage-doubts-5` in `app/data/grammar-lessons-3.js`; recommend keeping the existing lesson’s ID, folding in only examples that add something, and not shipping the duplicate card. The new verifier checks the new entry, not overlap with the old lesson. Cache verifier changes are already on staging; rerun before treating the prior failures as current.
 
 Hold for separate review: Spanish staging `93d418e8` adds `.github/workflows/staging-verify.yml`, absent from main. Do not include that workflow in this content handoff or ask a builder to edit it. No workflow runs were listed for this head; rerun the content checks independently before calling it green. Round 66c also repeats the existing `usage-doubts-7` teaching of *sino* vs. *si no* in the new `sino-or-si-no` card. As for round 65, retain the existing ID and keep only examples that add value; the new-ID verifier does not detect that overlap.
 
@@ -329,6 +329,8 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   Spanish slice, no bloat. Reading UI fixes first.
 
 ## In flight
+
+- **Listen accent hints (Grok, staged; no standalone PR verified):** existing score and bare n/ñ distinction must stay intact. Add a synthetic ‘Este año.’ test for precomposed ñ and n followed by combining tilde, both correct, alongside truly bare n, which remains wrong. Check `hablo`/`habló` gives honest accent feedback, with no hint for punctuation/case, diaeresis-only differences, or insertions/omissions. Exercise Listen via Check on desktop and mobile. No voice or local AI change. Keep this feature separate from the three staged content lanes and any workflow file.
 
 - Content round 35 (Grok, Content bot, staged on `integration/grok-kevo`, Dec 10, 2026): (1) street pack 16
   "At work and the office — Spain, Mexico, Argentina" (10 items + 5-question quiz). (2) Dictation set
