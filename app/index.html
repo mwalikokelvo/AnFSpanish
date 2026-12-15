@@ -131,17 +131,18 @@
     <div class="r2-sec-head">
       <span class="r2-sec-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-1-1-2.5-1.5-4.5-1.5C5 4.5 3 5 2 6v13c1-1 3-1.5 5.5-1.5 2 0 3.5.5 4.5 1.5 1-1 2.5-1.5 4.5-1.5C19 17.5 21 18 22 19V6c-1-1-3-1.5-5.5-1.5C14.5 4.5 13 5 12 6z"/><path d="M12 6v13"/></svg></span>
       <div>
-        <p class="r2-sec-kicker">Read · 152 stories</p>
+        <p class="r2-sec-kicker">Read · graded A1–B1 + 152 stories · Spanish → English</p>
         <h2 class="section-title">Stories</h2>
       </div>
     </div>
-    <p class="muted">Short stories in everyday Spanish. Tap any word to take it apart — its root, its tense, and one pattern note — without leaving the page.</p>
+    <p class="muted">Start with a graded story: the same plot at A1, A2 and B1. Read in Spanish first, answer the questions, then check the English. Tap any word to take it apart — its root, its tense, and one pattern note — without leaving the page.</p>
     <div id="story-list"></div>
     <div id="story-reader" class="card" hidden>
       <button class="btn small back" type="button" id="story-back">← All stories</button>
       <p class="kicker" id="story-level"></p>
       <h3 id="story-title"></h3>
       <p id="story-en" class="muted" hidden></p>
+      <div id="graded-levels" class="reader-tools" role="group" aria-label="Story level" hidden></div>
       <div class="reader-tools" role="group" aria-label="Reading settings">
         <button id="reader-font-down" class="btn small" type="button" aria-label="Smaller text">A−</button>
         <button id="reader-font-up" class="btn small" type="button" aria-label="Larger text">A+</button>
@@ -156,6 +157,7 @@
         <button id="story-listen" class="btn small" type="button">Listen to the story</button>
         <button id="story-translate" class="btn small" type="button">Show English</button>
       </div>
+      <div id="graded-extra" hidden></div>
       <h4>Key sentences — shadow these out loud</h4>
       <div id="story-sentences"></div>
     </div>
@@ -670,6 +672,7 @@
 <script src="data/street-fillers.js"></script>
 <script src="data/daily-words.js"></script>
 <script src="data/learn-levels.js"></script>
+<script src="data/graded-stories.js"></script>
 <script src="app.js"></script>
 <script src="exposure.js"></script>
 <script src="companion.js"></script>
