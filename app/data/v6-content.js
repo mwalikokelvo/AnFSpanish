@@ -3695,6 +3695,95 @@ var ANF_V6 = {
         }
       ]
     }
+    ,{
+      "id": "library",
+      "title": "At the library — Spain, Mexico, Argentina",
+      "intro": "Borrowing a book is straightforward, but the card and a few words for the building or the loan vary a little by country. «La biblioteca» is the same everywhere; the library card is «el carné» in Spain and often «la credencial» or «el carnet» in Mexico and Argentina.",
+      "items": [
+        {
+          "es": "¿Dónde está la biblioteca más cercana?",
+          "en": "Where is the nearest library?",
+          "note": "Biblioteca is the same word in Spain, Mexico and Argentina."
+        },
+        {
+          "es": "Quiero hacerme el carné de la biblioteca. / Quiero la credencial.",
+          "en": "I would like to get a library card.",
+          "note": "Spain: el carné. Mexico and Argentina: la credencial or el carnet are common."
+        },
+        {
+          "es": "¿Tienen este libro disponible?",
+          "en": "Do you have this book available?",
+          "note": "Disponible works in all three countries."
+        },
+        {
+          "es": "Me gustaría pedir prestado este libro.",
+          "en": "I would like to borrow this book.",
+          "note": "Pedir prestado is the standard phrase everywhere."
+        },
+        {
+          "es": "¿Cuánto tiempo puedo quedármelo?",
+          "en": "How long can I keep it?",
+          "note": "Quedárselo is natural in Spain, Mexico and Argentina."
+        },
+        {
+          "es": "¿Puedo renovar el préstamo?",
+          "en": "Can I renew the loan?",
+          "note": "Renovar el préstamo is understood in all three countries."
+        },
+        {
+          "es": "¿Hay que pagar una multa si me retraso?",
+          "en": "Is there a fine if I am late?",
+          "note": "Multa is the usual word; retraso is delay."
+        },
+        {
+          "es": "¿Tienen una sala de estudio silenciosa?",
+          "en": "Do you have a quiet study room?",
+          "note": "Sala de estudio is common; silenciosa means quiet."
+        },
+        {
+          "es": "Me llevo este, por favor.",
+          "en": "I will take this one, please.",
+          "note": "A simple phrase used in Spain, Mexico and Argentina."
+        },
+        {
+          "es": "Gracias, lo devolveré a tiempo.",
+          "en": "Thank you, I will return it on time.",
+          "note": "Devolver means to return; a tiempo is on time everywhere."
+        }
+      ],
+      "quiz": [
+        {
+          "q": "The library is called…",
+          "o": ["la biblioteca", "la librería", "el archivo", "la sala"],
+          "a": 0,
+          "w": "Biblioteca is the public library."
+        },
+        {
+          "q": "In Spain the library card is usually…",
+          "o": ["el carné", "la credencial", "el pase", "la tarjeta"],
+          "a": 0,
+          "w": "Carné is the everyday name in Spain."
+        },
+        {
+          "q": "To borrow a book you say…",
+          "o": ["pedir prestado", "pedir regalado", "pedir vendido", "pedir alquilado"],
+          "a": 0,
+          "w": "Pedir prestado means to borrow."
+        },
+        {
+          "q": "«¿Puedo renovar el préstamo?» asks if you can…",
+          "o": ["renew the loan", "pay the fine", "reserve a room", "return the book"],
+          "a": 0,
+          "w": "Renovar means to renew."
+        },
+        {
+          "q": "A late fee is called…",
+          "o": ["una multa", "un recargo", "un impuesto", "un costo"],
+          "a": 0,
+          "w": "Multa is the fine."
+        }
+      ]
+    }
 
 ]
 };

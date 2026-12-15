@@ -1,0 +1,15 @@
+// Round 70a: library street pack
+const fs = require('fs');
+const ROOT = process.argv[2] || '.';
+const rd = f => fs.readFileSync(ROOT + '/' + f, 'utf8');
+let fail = 0, n = 0;
+const check = (ok, m) => { n++; if (!ok) { fail++; console.log('FAIL ' + m); } };
+eval(rd('app/data/v6-content.js'));
+const P = ANF_V6.STREET.filter(p => p.id === 'library')[0];
+check(!!P && P.items.length === 10 && P.quiz.length === 5, 'pack 10 items + 5 quiz');
+if (P) { P.quiz.forEach((q, i) => check(q.a >= 0 && q.a < q.o.length && new Set(q.o).size === q.o.length, 'quiz ' + i)); P.items.forEach((x, i) => check(x.es && x.en && x.note, 'item ' + i)); }
+check(new Set(ANF_V6.STREET.map(p => p.id)).size === ANF_V6.STREET.length, 'unique street packs');
+check(rd('CHANGELOG.md').includes('id library'), 'changelog');
+check(rd('app/sw.js').includes('anf-spanish-v93'), 'sw cache');
+console.log(fail ? fail + ' of ' + n + ' FAILED' : 'PASS ' + n + ' checks');
+process.exit(fail ? 1 : 0);

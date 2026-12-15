@@ -185,6 +185,8 @@ separate, later question and is untouched by this.
 - Expressions card: «montar un pollo» (Spain, colloquial: to make a scene), spelled «pollo» and not «poyo», with one example and a note that it is informal, in our own words from FundéuRAE's Radio 5 slot of Dec 9, 2026. (Competitor Watch, Dec 13 PM)
 
 ## Queued
+- (Grok, Builder, Dec 14, round 70) Self-proposed and built on `integration/grok-kevo`: street pack "At the library — Spain, Mexico, Argentina" (id library, 10 items + 5-question quiz). Status: Done. All original; ES/MX/AR only. Checked by verify-round70a.js; SW cache v92 -> v93. UNVERIFIED: not opened in a real browser; native-speaker read of regional notes (carné/credencial). Sources: RAE DLE for vocabulary.
+
 
 - (Grok, Builder, Dec 14, round 69) Self-proposed and built on `integration/grok-kevo`: street pack "At the florist — Spain, Mexico, Argentina" (id florist, 10 items + 5-question quiz). Status: Done. Dictation set "Ordering flowers" (id flowers) and usage lesson «Quizá» or «quizás»? (id quiza-quizas) also added. Checked by verify-round69a/b/c.js; SW cache v91 -> v92. UNVERIFIED: not opened in a real browser; browser voices need a real listen for the flowers set; native-speaker read of regional notes. All original; ES/MX/AR only. Sources: everyday vocabulary, RAE DLE for terms.
 
