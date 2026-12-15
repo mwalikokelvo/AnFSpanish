@@ -17,6 +17,27 @@ copied text, art, code or look. All story text in this app is original.
 - Rejected: PRO locks, paywalls, empty 0-everywhere first run — the
   library opens full and free.
 
+## Built in the home-loop slice (AnFSpanish)
+
+- Home loop surface: Explore opens with continue-reading (story,
+  level, % + progress bar), next-story suggestion, today's streak /
+  retrieval / deck words / points, and the three card queues.
+- Cards split with live counts from the on-device deck: Ready to
+  learn (new, reps 0) vs Ready to practice (due, already practised)
+  vs Games from your words (own-deck multiple-choice game). Each
+  tile routes into the existing Review flow. A fresh profile is
+  seeded with the first graded story's glossary as real starter
+  cards — never 0-everywhere, never invented numbers, existing
+  decks untouched.
+- Analytics in More: total cards, day streak, active days, and a
+  Monday-first month calendar from an on-device activity log
+  (visits, reading, reviews, cards), backfilled once only from
+  dated evidence the app already kept.
+- Allocation: AnFSpanish owns this loop; the cards-split +
+  analytics-calendar pattern (queue tiles with live counts,
+  activity log, calendar) is reusable in AnFBooks as a shared
+  core later — ship each app only its slice.
+
 ## Gated queue (outcome + pass/fail attached, ready to claim)
 
 Allocation: AnFSpanish owns the learning loop; cards/analytics
@@ -25,29 +46,15 @@ each app needs). Personal book import is a later shared
 AnFSpanish + AnFBooks core (local import of the user's own copy,
 tap-to-translate, words to Review) — not in this slice.
 
-1. **Home loop surface** (AnFSpanish). Outcome: Home shows
-   continue-reading with % progress, story suggestions/recommended,
-   and the read → words → cards → games loop in one place.
-   Pass/fail: fresh profile sees a seeded first story and words,
-   never 0-everywhere; returning user resumes in one tap.
-2. **Cards split with counts** (AnFSpanish; pattern reusable in
-   AnFBooks). Outcome: Ready to learn (new) vs Ready to practice
-   (review) vs Games from own words, each with live counts.
-   Pass/fail: counts match the Review deck exactly after saving a
-   story word.
-3. **Analytics calendar** (AnFSpanish; pattern reusable in
-   AnFBooks). Outcome: month calendar + total cards, day streak,
-   active days. Pass/fail: a review session today marks today and
-   increments the streak once.
-4. **Per-story offline state** (AnFSpanish). Outcome: each graded
+1. **Per-story offline state** (AnFSpanish). Outcome: each graded
    story shows downloaded/offline-ready state honestly.
    Pass/fail: airplane-mode read of a marked story works end to end.
-5. **Ten-chapter graded novel** (AnFSpanish). Outcome: one original
+2. **Ten-chapter graded novel** (AnFSpanish). Outcome: one original
    continuous story in 10 chapters, each chapter Spanish first,
    questions, glossary, translation check last, at A1/A2/B1.
    Pass/fail: chapter progress and level switching keep the reader's
    place. Original text only.
-6. **Personal book import** (shared AnFSpanish + AnFBooks core).
+3. **Personal book import** (shared AnFSpanish + AnFBooks core).
    Outcome: import the user's own PDF/EPUB locally, chapter reader,
    tap word/sentence translation, words to Review. Pass/fail: no
    imported text ever leaves the device or enters the repo.

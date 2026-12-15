@@ -3803,6 +3803,7 @@
     if (!st) return;
     currentStory = st;
     recordStoryOpen(id);
+    recordActivity('reading', 1);
     $('story-list').hidden = true;
     var reader = $('story-reader');
     reader.hidden = false;
@@ -3921,7 +3922,8 @@
     var pseudo = gradedPseudo(st, level);
     currentStory = pseudo;
     recordStoryOpen(pseudo.id);
-    var saved = gradedSaved(); saved[st.id] = { level: level }; storeSet('anf-spanish-graded', saved);
+    var saved = gradedSaved(); saved[st.id] = { level: level, at: Date.now() }; storeSet('anf-spanish-graded', saved);
+    recordActivity('reading', 1);
     $('story-list').hidden = true;
     var reader = $('story-reader');
     reader.hidden = false;
@@ -4123,23 +4125,344 @@
     if (changed) storeSet('anf-spanish-fsrs', all);
   }
 
+
+  /* ----- home loop + cards split + analytics -----
+     One connected loop on Home: continue reading, today's streak and
+     words, next story, then the same three card queues as Review.
+     Every count comes from the on-device stores (FSRS deck, graded
+     progress, streaks, activity log) — nothing is invented, and a
+     fresh profile is seeded with the first graded story's glossary
+     as real starter cards instead of opening at 0 everywhere.
+     The cards/analytics pattern is reusable in AnFBooks later;
+     see docs/graded-stories-harvest.md. */
+  function activityGet() {
+    var a = storeGet('anf-spanish-activity', null);
+    if (!a || typeof a !== 'object' || Array.isArray(a)) a = {};
+    if (!a.__backfilled) {
+      /* One-time honest backfill from dated evidence the app already
+         kept: weekly points days, stories opened, badges earned,
+         streak dates, saved chains. Marks days active only — it does
+         not invent counts for those days. */
+      var mark = function (d) {
+        if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d) || a[d] || d > todayKey()) return;
+        var dt = new Date(d + 'T12:00:00');
+        if (isNaN(dt) || dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' +
+            String(dt.getDate()).padStart(2, '0') !== d) return; /* impossible date */
+        a[d] = { backfilled: true };
+      };
+      var w = storeGet('anf-spanish-week', {});
+      Object.keys((w && w.days) || {}).forEach(mark);
+      var opened = storeGet('anf-spanish-stories', {});
+      Object.keys((opened && opened.opened) || {}).forEach(function (k) { mark(opened.opened[k]); });
+      var lv = storeGet('anf-spanish-levels', {});
+      Object.keys((lv && lv.badges) || {}).forEach(function (k) { mark(lv.badges[k]); });
+      var s = streaksGet(); mark(s.lastVisit); mark(s.lastRetrieval);
+      (storeGet('anf-spanish-chains', []) || []).forEach(function (c) { if (c) mark(c.date); });
+      var ch = storeGet('anf-spanish-challenge', {}); if (ch && ch.done) mark(ch.date);
+      a.__backfilled = true;
+      storeSet('anf-spanish-activity', a);
+    }
+    return a;
+  }
+  function recordActivity(kind, n) {
+    var a = activityGet();
+    var t = todayKey();
+    if (!a[t] || typeof a[t] !== 'object') a[t] = {};
+    a[t][kind] = (a[t][kind] || 0) + (n || 1);
+    storeSet('anf-spanish-activity', a);
+  }
+  function activeDays() {
+    return Object.keys(activityGet()).filter(function (k) { return /^\d{4}-\d{2}-\d{2}$/.test(k); });
+  }
+  /* Fresh profile only (no deck key at all): seed real starter cards
+     from the first graded story's glossary, labelled as starters in
+     the UI. Existing decks — even empty ones — are never touched. */
+  function ensureStarterDeck() {
+    var raw = null;
+    try { raw = localStorage.getItem('anf-spanish-fsrs'); } catch (e) {}
+    if (raw !== null) return false;
+    if (!GRADED.length || !Array.isArray(GRADED[0].glossary)) return false;
+    GRADED[0].glossary.slice(0, 8).forEach(function (g) { if (g && g.es) fsrsAdd(g.es, g.en || ''); });
+    storeSet('anf-spanish-starter', { story: GRADED[0].title, at: todayKey() });
+    return true;
+  }
+  function startCardQueue(kind) {
+    reviewMode = 'cards';
+    reviewSession = { queue: buildCardQueue(kind), i: 0, done: 0 };
+    if (reviewSession.queue.length) { showView('review'); return; }
+    reviewSession = null;
+    showView('review');
+    var body = $('review-body');
+    if (body) {
+      body.innerHTML = '';
+      body.appendChild(el('p', null, kind === 'practice'
+        ? 'Nothing due for practice right now — practised words come back when your memory needs them.'
+        : 'No new words waiting. Read a story and tap a word to save it here.'));
+      var go = el('button', 'btn primary', 'Read a story');
+      go.type = 'button';
+      go.addEventListener('click', function () { showView('stories'); });
+      body.appendChild(go);
+    }
+  }
+  function loopTile(title, count, sub, onTap) {
+    var b = el('button', 'loop-tile');
+    b.type = 'button';
+    b.appendChild(el('span', 'loop-tile-count', String(count)));
+    b.appendChild(el('span', 'loop-tile-title', title));
+    b.appendChild(el('span', 'loop-tile-sub muted small', sub));
+    b.addEventListener('click', onTap);
+    return b;
+  }
+  function cardsTiles() {
+    var c = reviewCounts();
+    var row = el('div', 'loop-tiles');
+    row.appendChild(loopTile('Ready to learn', c.fresh, 'new words from stories', function () { startCardQueue('learn'); }));
+    row.appendChild(loopTile('Ready to practice', c.practice, 'due for review now', function () { startCardQueue('practice'); }));
+    row.appendChild(loopTile('Games from your words', c.gameWords, 'play with your own deck', function () {
+      reviewMode = 'game'; ownGame = null; showView('review');
+    }));
+    return row;
+  }
+  function renderCardsSplit() {
+    var wrap = $('cards-split');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    wrap.appendChild(cardsTiles());
+  }
+  function gradedPick() {
+    /* Continue = most recently opened graded story with progress
+       (saves from before timestamps existed fall back to list order);
+       suggestion = first graded story not finished at its last level
+       (or the daily rotation on a fresh profile). */
+    var saved = gradedSaved();
+    var cont = null, suggestion = null;
+    GRADED.forEach(function (st) {
+      if (!st || !st.levels || !Array.isArray(st.levels.A1)) return;
+      var last = saved[st.id];
+      var lv = (last && GRADED_LEVELS.indexOf(last.level) !== -1) ? last.level : 'A1';
+      var total = st.levels[lv].length;
+      var done = Math.min(storyProgress(gradedPseudo(st, lv)).sentence || 0, total);
+      var item = { st: st, level: lv, done: done, total: total,
+        pct: total ? Math.round(done / total * 100) : 0, at: (last && last.at) || 0 };
+      if (last && done > 0 && done < total && (!cont || item.at >= cont.at)) cont = item;
+      if (!suggestion && done < total && (!cont || cont.st.id !== st.id)) suggestion = item;
+    });
+    if (cont && suggestion && suggestion.st.id === cont.st.id) suggestion = null;
+    if (!suggestion && GRADED.length) {
+      /* Daily rotation, but only ever an unfinished story — never
+         present a finished story as next. */
+      var start = daySeed('graded-next-' + todayKey()) % GRADED.length;
+      for (var n = 0; n < GRADED.length && !suggestion; n++) {
+        var st2 = GRADED[(start + n) % GRADED.length];
+        if (!st2 || !st2.levels || !Array.isArray(st2.levels.A1)) continue;
+        if (cont && cont.st.id === st2.id) continue;
+        var last2 = saved[st2.id];
+        var lv2 = (last2 && GRADED_LEVELS.indexOf(last2.level) !== -1) ? last2.level : 'A1';
+        var done2 = storyProgress(gradedPseudo(st2, lv2)).sentence || 0;
+        if (done2 < st2.levels[lv2].length) {
+          suggestion = { st: st2, level: lv2, done: done2, total: st2.levels[lv2].length,
+            pct: Math.round(done2 / st2.levels[lv2].length * 100), at: 0 };
+        }
+      }
+    }
+    return { cont: cont, suggestion: suggestion };
+  }
+  function renderHomeLoop() {
+    var wrap = $('home-loop-body');
+    if (!wrap) return;
+    ensureStarterDeck();
+    recordVisit();
+    var c = reviewCounts();
+    var s = streaksGet();
+    var p = pointsGet();
+    var pick = gradedPick();
+    wrap.innerHTML = '';
+    var today = el('p', 'home-loop-today',
+      '🔥 ' + s.attend + '-day streak · 🎯 ' + s.retrieval + ' retrieval · ' +
+      c.total + ' words in your deck · ' + p.today + ' points today');
+    wrap.appendChild(today);
+    if (pick.cont) {
+      var contBtn = el('button', 'btn primary home-loop-continue',
+        'Continue reading — ' + pick.cont.st.title + ' · ' + pick.cont.level + ' · ' + pick.cont.pct + '%');
+      contBtn.type = 'button';
+      (function (item) {
+        contBtn.addEventListener('click', function () { showView('stories'); openGraded(item.st, item.level); });
+      })(pick.cont);
+      wrap.appendChild(contBtn);
+      var bar = el('div', 'progress');
+      var fill = el('div', 'progress-fill');
+      fill.style.width = pick.cont.pct + '%';
+      bar.appendChild(fill);
+      wrap.appendChild(bar);
+    }
+    if (pick.suggestion) {
+      var sug = el('p', 'muted small home-loop-next');
+      sug.appendChild(document.createTextNode((pick.cont ? 'Next story: ' : 'Start here: ') +
+        pick.suggestion.st.title + ' (' + pick.suggestion.level + ') — ' + (pick.suggestion.st.about || '') + ' '));
+      var sugBtn = el('button', 'btn small', pick.cont ? 'Read next' : 'Start reading');
+      sugBtn.type = 'button';
+      (function (item) {
+        sugBtn.addEventListener('click', function () { showView('stories'); openGraded(item.st, item.level); });
+      })(pick.suggestion);
+      sug.appendChild(sugBtn);
+      wrap.appendChild(sug);
+    }
+    wrap.appendChild(cardsTiles());
+    var foot = el('p', 'muted small');
+    var starter = storeGet('anf-spanish-starter', null);
+    foot.appendChild(document.createTextNode(
+      (starter && c.fresh ? 'Starter words from “' + starter.story + '” are in Ready to learn. ' : '') +
+      'Words you save while reading land in Ready to learn. '));
+    var anBtn = el('button', 'linklike', 'See your analytics');
+    anBtn.type = 'button';
+    anBtn.addEventListener('click', function () { showView('more'); });
+    foot.appendChild(anBtn);
+    wrap.appendChild(foot);
+  }
+  /* Own-words game: five multiple-choice questions built only from
+     the user's own deck (lemma -> its saved English). */
+  var ownGame = null;
+  function renderOwnWordsGame(body) {
+    var all = fsrsGet();
+    var keys = Object.keys(all).filter(function (k) { return all[k].en; });
+    var distinctGlosses = {};
+    keys.forEach(function (k) { distinctGlosses[norm(all[k].en)] = true; });
+    if (keys.length < 4 || Object.keys(distinctGlosses).length < 4) {
+      body.appendChild(el('p', null, 'Save at least 4 words with translations while reading, then this game builds itself from your own deck. You have ' + keys.length + ' so far.'));
+      var go = el('button', 'btn primary', 'Read a story');
+      go.type = 'button';
+      go.addEventListener('click', function () { showView('stories'); });
+      body.appendChild(go);
+      return;
+    }
+    if (!ownGame) {
+      var rnd = mulberry32(daySeed('own-game-' + todayKey() + '-' + keys.length));
+      var pool = keys.slice().sort(function () { return rnd() - 0.5; });
+      ownGame = { items: pool.slice(0, Math.min(5, pool.length)), i: 0, score: 0, answered: {}, recorded: false };
+    }
+    if (ownGame.i >= ownGame.items.length) {
+      body.appendChild(el('h3', null, 'Game complete'));
+      body.appendChild(el('p', 'gloss', 'You scored ' + ownGame.score + ' of ' + ownGame.items.length + ' with your own words.'));
+      var again = el('button', 'btn primary', 'Play again');
+      again.type = 'button';
+      again.addEventListener('click', function () { ownGame = null; renderReview(); });
+      body.appendChild(again);
+      return;
+    }
+    var key = ownGame.items[ownGame.i];
+    var node = all[key];
+    if (!node || !node.en) { ownGame = null; renderOwnWordsGame(body); return; }
+    body.appendChild(el('p', 'kicker', 'Your words · ' + (ownGame.i + 1) + ' of ' + ownGame.items.length));
+    body.appendChild(el('h3', null, 'What does “' + node.lemma + '” mean?'));
+    var seenGloss = {}; seenGloss[norm(node.en)] = true;
+    var others = keys.filter(function (k) {
+        var g = norm(all[k].en);
+        if (k === key || seenGloss[g]) return false;
+        seenGloss[g] = true; return true;
+      }).sort(function () { return Math.random() - 0.5; }).slice(0, 3);
+    var opts = others.map(function (k) { return all[k].en; }).concat([node.en])
+      .sort(function () { return Math.random() - 0.5; });
+    var grid = el('div', 'quiz-opts');
+    var feedback = el('p', null, '');
+    var chosen = ownGame.answered[ownGame.i];
+    opts.forEach(function (en) {
+      var b = el('button', null, en);
+      b.type = 'button';
+      if (chosen !== undefined) {
+        b.disabled = true;
+        if (en === chosen) b.classList.add(en === node.en ? 'correct' : 'wrong');
+      }
+      b.addEventListener('click', function () {
+        if (ownGame.answered[ownGame.i] !== undefined) return; /* score once per item */
+        ownGame.answered[ownGame.i] = en;
+        if (en === node.en) ownGame.score++;
+        renderReview();
+      });
+      grid.appendChild(b);
+    });
+    body.appendChild(grid);
+    body.appendChild(feedback);
+    if (chosen !== undefined) {
+      feedback.textContent = chosen === node.en
+        ? 'Yes — ' + node.lemma + ' = ' + node.en + '.'
+        : 'Not yet — ' + node.lemma + ' = ' + node.en + '.';
+      var next = el('button', 'btn', ownGame.i + 1 >= ownGame.items.length ? 'See score' : 'Next');
+      next.type = 'button';
+      next.addEventListener('click', function () {
+        ownGame.i++;
+        if (ownGame.i >= ownGame.items.length && !ownGame.recorded) {
+          ownGame.recorded = true;
+          recordRetrieval(); /* once, at completion — never on re-render */
+        }
+        renderReview();
+      });
+      body.appendChild(next);
+    }
+  }
+  function renderAnalytics() {
+    var wrap = $('personal-stats');
+    if (!wrap) return;
+    ensureStarterDeck();
+    recordVisit();
+    var c = reviewCounts();
+    var s = streaksGet();
+    var p = pointsGet();
+    var days = activeDays();
+    var act = activityGet();
+    wrap.innerHTML = '';
+    var stats = el('div', 'loop-tiles analytics-tiles');
+    stats.appendChild(loopTile('Total cards', c.total, c.solid + ' Solid', function () { showView('review'); }));
+    stats.appendChild(loopTile('Day streak', s.attend, '🎯 ' + s.retrieval + ' retrieval', function () { showView('explore'); }));
+    stats.appendChild(loopTile('Active days', days.length, p.total + ' total points', function () { showView('explore'); }));
+    wrap.appendChild(stats);
+    var now = new Date();
+    var year = now.getFullYear(), month = now.getMonth();
+    var monthName = now.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+    wrap.appendChild(el('h4', null, monthName));
+    var cal = el('div', 'analytics-cal');
+    cal.setAttribute('role', 'img');
+    cal.setAttribute('aria-label', 'Activity calendar for ' + monthName + ': ' + days.length + ' active days in total');
+    ['M', 'T', 'W', 'T', 'F', 'S', 'S'].forEach(function (d) {
+      cal.appendChild(el('span', 'analytics-dow muted small', d));
+    });
+    var first = new Date(year, month, 1);
+    var lead = (first.getDay() + 6) % 7; /* Monday-first */
+    for (var i = 0; i < lead; i++) cal.appendChild(el('span', 'analytics-day analytics-blank', ''));
+    var lastDay = new Date(year, month + 1, 0).getDate();
+    for (var d = 1; d <= lastDay; d++) {
+      var key = year + '-' + String(month + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+      var cell = el('span', 'analytics-day' + (act[key] ? ' analytics-active' : '') +
+        (key === todayKey() ? ' analytics-today' : '') + (d > now.getDate() ? ' analytics-future' : ''), String(d));
+      if (act[key]) cell.title = key + ' — active';
+      cal.appendChild(cell);
+    }
+    wrap.appendChild(cal);
+    wrap.appendChild(el('p', 'muted small',
+      'Filled days are days you actually used the app (visits, reading, reviews, cards). ' +
+      'Days before this calendar existed are marked only where the app already had dated evidence.'));
+  }
+
   /* ----- review UI ----- */
   var reviewMode = 'cards';
   var reviewSession = null;
   function reviewCounts() {
     var all = fsrsGet();
-    var now = Date.now(), due = 0, fresh = 0, solid = 0, total = 0;
+    var now = Date.now(), due = 0, fresh = 0, solid = 0, total = 0, practice = 0, gameWords = 0;
     Object.keys(all).forEach(function (k) {
       total++;
       var n = all[k];
       if (n.due <= now) due++;
       if (n.reps === 0) fresh++;
+      if (n.reps > 0 && n.due <= now) practice++;
+      if (n.en) gameWords++;
       if (fsrsMastery(n) === 'Solid') solid++;
     });
-    return { due: due, fresh: fresh, solid: solid, total: total };
+    return { due: due, fresh: fresh, solid: solid, total: total, practice: practice, gameWords: gameWords };
   }
   function renderReview() {
+    ensureStarterDeck();
     fsrsSeedFromLearned();
+    renderCardsSplit();
     var c = reviewCounts();
     $('review-stats').textContent = c.total + ' words in review · ' + c.due + ' due now · ' + c.solid + ' Solid';
     document.querySelectorAll('[data-review-mode]').forEach(function (t) {
@@ -4150,6 +4473,7 @@
     if (reviewMode === 'cards') renderReviewCards(body);
     else if (reviewMode === 'recall') renderRecall(body);
     else if (reviewMode === 'cloze') renderCloze(body);
+    else if (reviewMode === 'game') renderOwnWordsGame(body);
     else renderChain(body);
   }
   var backupLimit = 10 * 1024 * 1024;
@@ -4220,16 +4544,21 @@
       } catch (e) { status.textContent = 'Could not restore this vocabulary backup.'; }
     };
   }
-  function buildCardQueue() {
+  function buildCardQueue(kind) {
     var all = fsrsGet();
     var now = Date.now();
     var due = [], fresh = [];
     Object.keys(all).forEach(function (k) {
       var n = all[k];
-      if (n.due <= now) due.push(k);
+      if (kind === 'learn') { if (n.reps === 0) fresh.push(k); }
+      else if (kind === 'practice') { if (n.reps > 0 && n.due <= now) due.push(k); }
+      else if (n.due <= now) due.push(k);
       else if (n.reps === 0) fresh.push(k);
     });
     due.sort(function (a, b) { return all[a].due - all[b].due; });
+    fresh.sort(function (a, b) { return (all[a].added || 0) - (all[b].added || 0); });
+    if (kind === 'learn') return fresh.slice(0, 20);
+    if (kind === 'practice') return due.slice(0, 20);
     var queue = due.slice(0, 20);
     fresh.slice(0, 5).forEach(function (k) { if (queue.indexOf(k) === -1) queue.push(k); });
     return queue;
@@ -4302,6 +4631,7 @@
           var all2 = fsrsGet();
           fsrsApply(all2[key], g[0], Date.now());
           storeSet('anf-spanish-fsrs', all2);
+          recordActivity('cards', 1);
           reviewSession.done++;
           reviewSession.i++;
           renderReview();
@@ -4680,6 +5010,7 @@
     s.attend = (s.lastVisit === yesterdayKey()) ? s.attend + 1 : 1;
     s.lastVisit = t;
     storeSet('anf-spanish-streaks', s);
+    recordActivity('visit', 1);
     return s;
   }
   /* Call this when a review round is actually finished. Opening the app
@@ -4691,6 +5022,7 @@
     s.retrieval = (s.lastRetrieval === yesterdayKey()) ? s.retrieval + 1 : 1;
     s.lastRetrieval = t;
     storeSet('anf-spanish-streaks', s);
+    recordActivity('review', 1);
     return s;
   }
   function renderStreaks() {
@@ -5818,7 +6150,8 @@
     if (name === 'stories') renderStories();
     if (name === 'review') renderReview();
     if (name === 'selftalk') renderSelfTalk();
-    if (name === 'explore') renderToday();
+    if (name === 'explore') { renderToday(); renderHomeLoop(); }
+    if (name === 'more') renderAnalytics();
     if (name === 'speak') renderSpeak();
     if (name === 'shadow') renderShadow();
     if (name === 'listen') renderListen();
@@ -5894,6 +6227,8 @@
     renderReview();
     renderSelfTalk();
     renderToday();
+    renderHomeLoop();
+    renderAnalytics();
     renderDailyChallenge();
     refreshProgress(true);
     $('vocab-count').textContent = state.wordlists.beginner.length + ' words';
@@ -6211,17 +6546,7 @@
   }
   renderConjugationSteps();
   /* ---------- Personal statistics ---------- */
-  function renderPersonalStats() {
-    var wrap = $("personal-stats");
-    if (!wrap) return;
-    var fsrs = (typeof fsrsGet === "function") ? fsrsGet() : {};
-    var count = Object.keys(fsrs).length;
-    var points = storeGet('anf-spanish-points', { total: 0 });
-    wrap.innerHTML = "";
-    wrap.appendChild(el("p", null, "Review cards: " + count));
-    wrap.appendChild(el("p", null, "Total points: " + (points.total || 0)));
-    wrap.appendChild(el("p", "muted small", "These numbers come only from what you have done in this app."));
-  }
+  function renderPersonalStats() { renderAnalytics(); }
   renderPersonalStats();
   /* ---------- Filler cloze drills ---------- */
   var CLOZE = (typeof ANF_FILLER_CLOZE !== "undefined") ? ANF_FILLER_CLOZE : [];
