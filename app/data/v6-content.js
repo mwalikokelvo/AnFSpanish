@@ -3606,5 +3606,95 @@ var ANF_V6 = {
         }
       ]
     }
+    ,{
+      "id": "florist",
+      "title": "At the florist — Spain, Mexico, Argentina",
+      "intro": "Buying flowers is simple, but the shop name and a few everyday words shift by country. «La floristería» is the usual name in Spain; Mexico and Argentina also say «la florería». You ask for a bouquet or a bunch, and you can name the occasion.",
+      "items": [
+        {
+          "es": "¿Dónde hay una floristería por aquí? / ¿Dónde hay una florería?",
+          "en": "Where is there a florist near here?",
+          "note": "Spain: la floristería. Mexico and Argentina: la florería is more common, though floristería is understood."
+        },
+        {
+          "es": "Quiero un ramo de rosas, por favor.",
+          "en": "I would like a bouquet of roses, please.",
+          "note": "Ramo is the word for a bouquet in Spain, Mexico and Argentina."
+        },
+        {
+          "es": "¿Tienen flores frescas de temporada?",
+          "en": "Do you have fresh seasonal flowers?",
+          "note": "Fresco means fresh; de temporada means in season. Works in all three countries."
+        },
+        {
+          "es": "Me gustaría algo para un cumpleaños.",
+          "en": "I would like something for a birthday.",
+          "note": "A natural way to say the occasion. Cumpleaños is the same everywhere."
+        },
+        {
+          "es": "¿Me puede hacer un ramo mixto? / ¿Me puede armar un ramo?",
+          "en": "Could you make me a mixed bouquet?",
+          "note": "Hacer un ramo is universal. In Mexico and Argentina you will also hear «armar un ramo»."
+        },
+        {
+          "es": "¿Cuánto cuesta este ramo?",
+          "en": "How much does this bouquet cost?",
+          "note": "A direct question that works in Spain, Mexico and Argentina."
+        },
+        {
+          "es": "Quiero que se las entreguen mañana. / ¿Pueden entregarlas mañana?",
+          "en": "I would like them delivered tomorrow.",
+          "note": "Entregar is the verb for deliver in all three countries. Spain often says «que se las entreguen»."
+        },
+        {
+          "es": "¿Tienen papel de regalo? / ¿Tienen papel para envolver?",
+          "en": "Do you have gift wrapping paper?",
+          "note": "Papel de regalo is understood everywhere. Mexico also says «papel para envolver»."
+        },
+        {
+          "es": "Me llevo este, por favor.",
+          "en": "I will take this one, please.",
+          "note": "A simple closing phrase used in Spain, Mexico and Argentina."
+        },
+        {
+          "es": "Gracias, están muy bonitas.",
+          "en": "Thank you, they look very pretty.",
+          "note": "Bonitas works for the flowers in all three countries."
+        }
+      ],
+      "quiz": [
+        {
+          "q": "In Spain the florist is usually called…",
+          "o": ["la floristería", "la florería", "el mercado", "la tienda de flores"],
+          "a": 0,
+          "w": "Floristería is the everyday name in Spain."
+        },
+        {
+          "q": "In Mexico and Argentina the more common name is…",
+          "o": ["la florería", "la floristería", "el puesto", "la tienda"],
+          "a": 0,
+          "w": "Florería is preferred in Mexico and Argentina."
+        },
+        {
+          "q": "A bouquet of flowers is…",
+          "o": ["un ramo", "un manojo", "un grupo", "un conjunto"],
+          "a": 0,
+          "w": "Ramo is the standard word."
+        },
+        {
+          "q": "«¿Tienen flores frescas?» asks if the flowers are…",
+          "o": ["fresh", "cheap", "artificial", "scented"],
+          "a": 0,
+          "w": "Frescas means fresh."
+        },
+        {
+          "q": "To ask for delivery tomorrow you can say…",
+          "o": ["¿Pueden entregarlas mañana?", "¿Pueden venderlas mañana?", "¿Pueden cortarlas mañana?", "¿Pueden regarlas mañana?"],
+          "a": 0,
+          "w": "Entregar means to deliver."
+        }
+      ]
+    }
+
 ]
 };

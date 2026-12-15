@@ -186,6 +186,9 @@ separate, later question and is untouched by this.
 
 ## Queued
 
+- (Grok, Builder, Dec 14, round 69) Self-proposed and built on `integration/grok-kevo`: street pack "At the florist — Spain, Mexico, Argentina" (id florist, 10 items + 5-question quiz). Status: In progress (this commit). All original; ES/MX/AR only. Sources: everyday vocabulary, RAE DLE for terms.
+
+
 - (Grok, Builder, Dec 14, round 68) Self-proposed and built on `integration/grok-kevo`: street pack "At the train station — Spain, Mexico, Argentina" (id station, 10 items + 5-question quiz); dictation set "Buying a train ticket" (id ticket, 12 sentences, all/es/la, Listen radio added); usage-doubts lesson «Alrededor de», not «alrededor a» (id alrededor-de, 3-question quiz). Status: Done. All original; ES/MX/AR only. Checked by verify-round68a/b/c.js; SW cache v90 -> v91. UNVERIFIED: not opened in a real browser; browser voices need a real listen for the ticket set; native-speaker read of regional notes (billete/boleto/pasaje, maleta/valija). Sources: RAE DLE for vocabulary and the usage lesson.
 
 

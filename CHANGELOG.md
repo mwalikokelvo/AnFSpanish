@@ -1,4 +1,5 @@
 # Changelog
+- Street pack "At the florist — Spain, Mexico, Argentina" (id florist, 10 items + 5-question quiz). Original content with regional notes (floristería / florería).
 
 ## Unreleased
 - Listen dictation: after Check, a tilde-only difference (hablo / habló) shows an accent hint without changing the existing score; ñ differences stay wrong; case and punctuation alone do not trigger it. Covered by `verify-accent-hints.js`. (Grok, Builder)
