@@ -213,12 +213,12 @@ Dec. 14, 2026 — rank is the claim order within this repo, subject to the share
 - Interview: No interview needed: the user delegated small feedback choice; one existing Beginner story with neutral wording, not a new curriculum or proficiency claim.
 - Real example/taste: La familia de Ana cena en casa de su abuela. Follow up: ¿Qué hacen los niños después de cenar? Hidden-source desktop/mobile proof.
 
-### 3. Make story text larger without changing the rest of the app
-- Outcome: Story reading has a small text size control so the learner can enlarge the original Spanish and its existing translation together.
-- Pass/fail: In the existing Beginner story La Navidad en casa, larger text wraps on narrow mobile without hiding accents, translation, or audio controls; returning to default restores the original layout. No change to progress or quiz scoring.
-- Research: Existing Toolbox story typography proposal. Checked main/staged story controls in app/index.html and app/app.js; no dedicated story text size setting surfaced. Use the [W3C Resize Text guidance](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html) and existing view styles, not a second reader.
-- Interview: No interview needed: one reversible presentation control using existing design and stories; no new lesson, typography overhaul, or change to device zoom.
-- Real example/taste: A quiet “Text size” control for La Navidad en casa, including readable accented words and both lines on a narrow phone. Desktop/mobile screenshots.
+### 3. Apply the existing story text size to English translations
+- Outcome: The existing A−/A+ setting also scales the English translation and English example lines in the story reader. No new control or preference.
+- Pass/fail: With Show English on in La Navidad en casa, at maximum size and 320 CSS px both languages wrap without clipping accents or hiding word and audio controls. Return to the starting size; reload preserves the selected size. Theme, bookmarks, progress and quiz data remain unchanged. Check browser text enlargement separately.
+- Research: [#54](https://github.com/mwalikokelvo/AnFSpanish/pull/54) already shipped the approved A−/A+ controls and saved 16–30 px preference. Main and staging app/style.css apply it to Spanish story/example text; app/app.js renders the English translation separately. Reuse the existing size variable and follow [W3C Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) and [Resize Text](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html).
+- Interview: No interview needed: small, reversible bilingual styling using the user's approved control. No lesson, design overhaul, new AI, or change to device zoom.
+- Real example/taste: The existing Beginner story La Navidad en casa and its English translation, with desktop/mobile screenshots. No real learner data needed.
 
 ### Capacity and review notes (Dec. 14)
 
