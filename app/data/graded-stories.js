@@ -25,8 +25,8 @@ var ANF_GRADED = [
     "a": "Sonríe y le da/regala un mango más."
    },
    {
-    "q": "¿Cómo termina la historia?",
-    "a": "La familia disfruta los mangos / el postre y Lucía cuenta lo que pasó."
+    "q": "¿Cómo están los mangos?",
+    "a": "Muy dulces."
    }
   ],
   "glossary": [
@@ -86,7 +86,7 @@ var ANF_GRADED = [
      "en": "Lucía looks for her money in her bag."
     },
     {
-     "es": "¡No tiene una moneda!",
+     "es": "¡Le falta una moneda!",
      "en": "One coin is missing!"
     },
     {
@@ -208,11 +208,11 @@ var ANF_GRADED = [
     "a": "Cerca/junto a la ventana."
    },
    {
-    "q": "¿A quién va a ver la señora?",
-    "a": "A su nieta."
+    "q": "¿Quién está al lado de Diego en el tren?",
+    "a": "Una señora."
    },
    {
-    "q": "¿Qué ve Diego entre las colinas?",
+    "q": "¿Qué ve Diego desde el tren?",
     "a": "El mar."
    }
   ],
@@ -222,7 +222,7 @@ var ANF_GRADED = [
     "en": "station"
    },
    {
-    "es": "boleto",
+    "es": "billete",
     "en": "ticket"
    },
    {
@@ -257,7 +257,7 @@ var ANF_GRADED = [
      "en": "Diego goes to the station early."
     },
     {
-     "es": "Compra un boleto para la costa.",
+     "es": "Compra un billete para la costa.",
      "en": "He buys a ticket to the coast."
     },
     {
@@ -299,7 +299,7 @@ var ANF_GRADED = [
      "en": "Last Saturday, Diego got up very early to take the train to the coast."
     },
     {
-     "es": "En la estación compró un boleto y un café caliente.",
+     "es": "En la estación compró un billete y un café caliente.",
      "en": "At the station he bought a ticket and a hot coffee."
     },
     {
@@ -421,8 +421,8 @@ var ANF_GRADED = [
     "en": "neighbor"
    },
    {
-    "es": "bomba de aire",
-    "en": "air pump"
+    "es": "bomba",
+    "en": "pump"
    },
    {
     "es": "clavo",
@@ -460,7 +460,7 @@ var ANF_GRADED = [
      "en": "A neighbor comes out of his house."
     },
     {
-     "es": "El vecino tiene una bomba de aire.",
+     "es": "El vecino tiene una bomba.",
      "en": "The neighbor has an air pump."
     },
     {
@@ -472,8 +472,8 @@ var ANF_GRADED = [
      "en": "In ten minutes, the tire is fine."
     },
     {
-     "es": "Tomás dice gracias y sigue su camino.",
-     "en": "Tomás says thank you and continues on his way."
+     "es": "Tomás da las gracias y sigue su camino.",
+     "en": "Tomás thanks him and continues on his way."
     },
     {
      "es": "Llega al trabajo a tiempo.",
@@ -582,12 +582,12 @@ var ANF_GRADED = [
     "a": "En un pueblo (lejos de la ciudad)."
    },
    {
-    "q": "¿Qué dibuja Ana en la carta?",
-    "a": "Una flor."
+    "q": "¿Qué compra Ana en la oficina de correos?",
+    "a": "Un sello bonito."
    },
    {
     "q": "¿Qué hace la abuela al final?",
-    "a": "Lee la carta y se prepara para responder."
+    "a": "Lee la carta y sonríe."
    }
   ],
   "glossary": [
@@ -631,8 +631,8 @@ var ANF_GRADED = [
      "en": "Ana writes a letter for her grandmother."
     },
     {
-     "es": "La abuela vive en un pueblo lejos.",
-     "en": "Her grandmother lives in a village far away."
+     "es": "La abuela vive en un pueblo lejos de la ciudad.",
+     "en": "Her grandmother lives in a village far from the city."
     },
     {
      "es": "Ana escribe con un bolígrafo azul.",
@@ -826,8 +826,8 @@ var ANF_GRADED = [
      "en": "The sky is gray and it is raining a little."
     },
     {
-     "es": "El equipo rojo tiene un gol.",
-     "en": "The red team has one goal."
+     "es": "El equipo rojo va ganando.",
+     "en": "The red team is winning."
     },
     {
      "es": "El equipo azul corre mucho.",
@@ -956,12 +956,12 @@ var ANF_GRADED = [
     "a": "Un libro de animales."
    },
    {
-    "q": "¿Dónde está el libro?",
-    "a": "Detrás de unas cajas, junto a un estante bajo."
+    "q": "¿Dónde se sienta Simón?",
+    "a": "Cerca de un estante bajo, donde está el libro."
    },
    {
     "q": "¿Qué hace la niña después?",
-    "a": "Lee toda la tarde con Simón a su lado."
+    "a": "Lee con Simón a su lado."
    }
   ],
   "glossary": [
@@ -994,7 +994,7 @@ var ANF_GRADED = [
     "en": "hidden"
    },
    {
-    "es": "muebles",
+    "es": "mobiliario",
     "en": "furniture"
    }
   ],

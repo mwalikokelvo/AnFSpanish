@@ -37,6 +37,7 @@ def main():
     gl3 = (APP / "data" / "grammar-lessons-3.js").read_text(encoding="utf-8")
     v6 = (APP / "data" / "v6-content.js").read_text(encoding="utf-8")
     learn = (APP / "data" / "learn-levels.js").read_text(encoding="utf-8")
+    graded = (APP / "data" / "graded-stories.js").read_text(encoding="utf-8")
     irreg = (APP / "data" / "irregular-tenses.js").read_text(encoding="utf-8")
     freq = (APP / "data" / "freq-rank.json").read_text(encoding="utf-8")
     subset = APP / "data" / "dictionary-subset.json"
@@ -80,6 +81,10 @@ def main():
     html = html.replace(
         '<script src="data/learn-levels.js"></script>',
         "<script>\n" + learn + "\n</script>",
+    )
+    html = html.replace(
+        '<script src="data/graded-stories.js"></script>',
+        "<script>\n" + graded + "\n</script>",
     )
     html = html.replace(
         '<script src="data/irregular-tenses.js"></script>',

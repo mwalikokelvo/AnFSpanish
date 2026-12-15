@@ -3864,6 +3864,7 @@
     wrap.appendChild(el('p', 'muted small', 'The same story at three levels. Read in Spanish first, answer the questions, then check the English. Tap any word to take it apart and save it to Review.'));
     var grid = el('div', 'graded-grid');
     GRADED.forEach(function (st) {
+      if (!st.levels || !st.levels.A1 || !st.levels.A2 || !st.levels.B1) return;
       var card = el('div', 'graded-card');
       var cover = el('button', 'graded-cover', null);
       cover.type = 'button';
@@ -3872,6 +3873,7 @@
       cover.appendChild(el('span', 'graded-cover-title', st.title));
       cover.appendChild(el('span', 'graded-cover-brand', 'Always&Forever · graded'));
       var last = saved[st.id];
+      if (last && GRADED_LEVELS.indexOf(last.level) === -1) last = null;
       cover.addEventListener('click', function () { openGraded(st, (last && last.level) || 'A1'); });
       card.appendChild(cover);
       card.appendChild(el('p', 'muted small graded-about', st.about));
@@ -3937,8 +3939,10 @@
       reveal.addEventListener('click', function () {
         en.hidden = !en.hidden;
         reveal.textContent = en.hidden ? 'EN' : 'Hide';
-        saveStoryProgress(pseudo, { sentence: Math.max(storyProgress(pseudo).sentence || 0, i + 1) });
-        updateStoryProgress(pseudo, storyProgress(pseudo).sentence);
+        if (!en.hidden) {
+          saveStoryProgress(pseudo, { sentence: Math.max(storyProgress(pseudo).sentence || 0, i + 1) });
+          updateStoryProgress(pseudo, storyProgress(pseudo).sentence);
+        }
       });
       line.appendChild(document.createTextNode(' '));
       line.appendChild(reveal);
@@ -3979,10 +3983,12 @@
       var blocks = document.querySelectorAll('#story-sentences .sentence-block');
       var storyBtn = $('story-listen'); setPlaying(storyBtn, true);
       speakSeq(pseudo.sentences.map(function (s) { return s.es; }), 'es-ES', null, function (i) {
+        if (currentStory !== pseudo) return; /* level switched mid-listen */
         setPlaying(storyBtn, true);
         blocks.forEach(function (x) { x.classList.remove('playing'); });
         if (blocks[i]) { blocks[i].classList.add('playing'); preserveHighlight = blocks[i]; blocks[i].scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
-        saveStoryProgress(pseudo, { sentence: i + 1 }); updateStoryProgress(pseudo, i + 1);
+        var done = Math.max(storyProgress(pseudo).sentence || 0, i + 1);
+        saveStoryProgress(pseudo, { sentence: done }); updateStoryProgress(pseudo, done);
       }, function () { blocks.forEach(function (x) { x.classList.remove('playing'); }); if (playingBtn) setPlaying(playingBtn, false); });
     };
     var sents = $('story-sentences');
@@ -3991,7 +3997,13 @@
       var wrapB = el('div', 'sentence-block');
       var row = el('div', 'listen-row');
       row.appendChild(el('span', 'w', s.es));
-      row.appendChild(el('span', 't', '— ' + s.en));
+      var ten = el('span', 't', '— ' + s.en);
+      ten.hidden = true;
+      row.appendChild(ten);
+      var eb = el('button', 'btn small', 'EN');
+      eb.type = 'button';
+      eb.addEventListener('click', function () { ten.hidden = !ten.hidden; eb.textContent = ten.hidden ? 'EN' : 'Hide'; });
+      row.appendChild(eb);
       var lb = el('button', 'btn small', 'Listen');
       lb.type = 'button';
       lb.addEventListener('click', function () {
