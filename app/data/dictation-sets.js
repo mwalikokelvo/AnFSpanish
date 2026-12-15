@@ -1722,12 +1722,12 @@ var ANF_DICTATION = [
     { r: 'all', es: '¿Cuánto cuesta este ramo?', en: 'How much does this bouquet cost?' },
     { r: 'all', es: '¿Me puede hacer un ramo mixto?', en: 'Could you make me a mixed bouquet?' },
     { r: 'es', es: '¿Pueden entregarlo mañana por la tarde?', en: 'Can you deliver it tomorrow afternoon?' },
-    { r: 'la', es: '¿Pueden entregarlo mañana por la tarde?', en: 'Can you deliver it tomorrow afternoon?' },
+    { r: 'la', es: '¿Lo pueden entregar mañana por la tarde?', en: 'Can you deliver it tomorrow afternoon?' },
     { r: 'all', es: 'Quiero que vaya con una tarjeta.', en: 'I would like it to include a card.' },
     { r: 'all', es: '¿Tienen papel de regalo?', en: 'Do you have gift wrapping paper?' },
     { r: 'all', es: 'Me lo llevo, por favor.', en: 'I will take it, please.' },
     { r: 'es', es: '¿Hay que pagar ahora?', en: 'Do I have to pay now?' },
-    { r: 'la', es: '¿Hay que pagar ahora?', en: 'Do I have to pay now?' }
+    { r: 'la', es: '¿Se paga ahora?', en: 'Do I have to pay now?' }
   ] }
 
   ,{ id: 'library-book', title: 'Borrowing a book', sentences: [
