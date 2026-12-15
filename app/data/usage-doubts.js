@@ -398,6 +398,22 @@ var ANF_USAGE_DOUBTS = [
     ]
   }
 
+  ,{
+    id: 'a-pesar-de',
+    title: '«A pesar de», not «a pesar a»',
+    body: 'When you mean in spite of or despite, Spanish uses «a pesar de». The preposition is de. You say «a pesar de la lluvia» (despite the rain), «a pesar de todo» (in spite of everything). «A pesar a» is not standard.',
+    examples: [
+      { es: 'Salió a pesar de la lluvia.', en: 'He went out despite the rain.' },
+      { es: 'A pesar de todo, llegamos a tiempo.', en: 'In spite of everything, we arrived on time.' },
+      { es: 'Estudió a pesar del cansancio.', en: 'She studied in spite of the tiredness.' }
+    ],
+    quiz: [
+      { q: 'Which is correct: “a pesar ___ la lluvia”?', o: ['de', 'a', 'en', 'por'], a: 0, w: 'A pesar de is the fixed phrase.' },
+      { q: '«A pesar de» means…', o: ['despite / in spite of', 'because of', 'instead of', 'next to'], a: 0, w: 'It means despite or in spite of.' },
+      { q: 'Which is standard?', o: ['a pesar de', 'a pesar a', 'a pesar en', 'a pesar por'], a: 0, w: 'The preposition is de.' }
+    ]
+  }
+
 ];
 
 /* Merged lessons (Dec 13, 2026): old id -> the lesson that now holds all of its examples and quiz items.

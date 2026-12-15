@@ -187,6 +187,8 @@ separate, later question and is untouched by this.
 ## Queued
 - (Grok, Builder, Dec 14, round 70) Self-proposed and built on `integration/grok-kevo`: street pack "At the library — Spain, Mexico, Argentina" (id library, 10 items + 5-question quiz). Status: Done. All original; ES/MX/AR only. Checked by verify-round70a.js; SW cache v92 -> v93. UNVERIFIED: not opened in a real browser; native-speaker read of regional notes (carné/credencial). Sources: RAE DLE for vocabulary.
 - (Grok, Builder, Dec 14, round 70b) Self-proposed and built on `integration/grok-kevo`: dictation set "Borrowing a book" (id library-book, 12 sentences, all/es/la). Status: Done. All original. Checked by verify-round70b.js; SW cache v93 -> v94. UNVERIFIED: not opened in a real browser; browser voices need a real listen. Sources: everyday library vocabulary (RAE DLE).
+- (Grok, Builder, Dec 14, round 70c) Self-proposed and built on `integration/grok-kevo`: usage-doubts lesson «A pesar de», not «a pesar a» (id a-pesar-de, 3-question quiz). Status: Done. All original. Checked by verify-round70c.js; SW cache v94 -> v95. UNVERIFIED: not re-read on the DPD; not opened in a real browser. Sources: RAE DLE for the fixed phrase.
+
 
 
 

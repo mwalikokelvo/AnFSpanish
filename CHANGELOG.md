@@ -4,6 +4,7 @@
 - Street pack "At the florist — Spain, Mexico, Argentina" (id florist, 10 items + 5-question quiz). Original content with regional notes (floristería / florería).
 
 ## Unreleased
+- Usage-doubts lesson «A pesar de», not «a pesar a» (id a-pesar-de, 3-question quiz). Original content in our own words from RAE DLE/DPD.
 - Dictation set "Borrowing a book" (id library-book, 12 sentences, all/es/la tags, Listen radio added). Original content.
 - Street pack "At the library — Spain, Mexico, Argentina" (id library, 10 items + 5-question quiz). Original content with regional notes (carné / credencial). Sources: pan-Hispanic vocabulary (RAE DLE).
 - Listen dictation: after Check, a tilde-only difference (hablo / habló) shows an accent hint without changing the existing score; ñ differences stay wrong; case and punctuation alone do not trigger it. Covered by `verify-accent-hints.js`. (Grok, Builder)
