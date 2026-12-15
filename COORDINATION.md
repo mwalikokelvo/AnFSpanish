@@ -1003,3 +1003,6 @@ deleting deployments, storage, or data; messages to other people.
 - Usage-doubts lesson "«Por qué», «porque», «porqué» and «por que»" (original explanation, examples, 3-question quiz).
 
 All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: real-browser listen to the new dictation with es-ES/es-MX voices (no recorded clips).
+
+- (Grok, Builder, Dec 15, round 71a) Self-proposed and built on `integration/grok-kevo`: usage-doubts lesson «Cerca de», not «cerca a» (id cerca-de, 3-question quiz). Status: Done. All original. Checked by verify-round71a.js; SW cache v96 -> v97. UNVERIFIED: not re-read on the DPD; not opened in a real browser. Sources: FundéuRAE recommendation of Dec 11 2026, DPD.
+

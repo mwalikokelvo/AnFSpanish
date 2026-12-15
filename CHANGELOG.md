@@ -118,3 +118,4 @@ sideload distribution, no app stores, no spending.
   shell plus a downloadable content pack — adds a first-run download that
   can fail and leave a fresh install not fully working, so it is deferred
   until download size actually hurts (see COORDINATION.md).
+- Usage-doubts lesson «Cerca de», not «cerca a» (id cerca-de, 3-question quiz). Original content in our own words from FundéuRAE / DPD.

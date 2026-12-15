@@ -414,6 +414,23 @@ var ANF_USAGE_DOUBTS = [
     ]
   }
 
+  ,
+  {
+    id: "cerca-de",
+    title: "«Cerca de», not «cerca a»",
+    body: "To say that something is near a place, a time or a quantity, use cerca de. Cerca is an adverb of place that takes the preposition de. Cerca a is not standard. Cercano a is a different expression that is correct for “close to”, but it is an adjective. The same rule holds in Spain, Mexico and Argentina.",
+    examples: [
+      { es: "El parque está cerca de la escuela.", en: "The park is near the school." },
+      { es: "Llegamos cerca de las ocho.", en: "We arrived around eight." },
+      { es: "Hay cerca de cien personas.", en: "There are nearly a hundred people." }
+    ],
+    quiz: [
+      { q: "Which is correct for “near the station”?", o: ["cerca de la estación", "cerca a la estación", "cerca la estación", "cerca en la estación"], a: 0, w: "Cerca takes de." },
+      { q: "«Cerca a» is…", o: ["not standard", "correct", "only in Mexico", "only in formal writing"], a: 0, w: "The standard form is cerca de." },
+      { q: "For a quantity, “nearly fifty” is…", o: ["cerca de cincuenta", "cerca a cincuenta", "cercano a cincuenta", "cerca cincuenta"], a: 0, w: "Cerca de works for quantities too." }
+    ]
+  }
+
 ];
 
 /* Merged lessons (Dec 13, 2026): old id -> the lesson that now holds all of its examples and quiz items.
