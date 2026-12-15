@@ -95,6 +95,27 @@ separate, later question and is untouched by this.
   real Windows machine.
 
 ## Proposed
+- (Grok Builder, Dec 14 2026) Usage-doubts lesson: «verter», not «vertir».
+  - Outcome: A short original lesson and quiz teach the correct forms of verter (vierto, vertió, vertiendo) with no copied text.
+  - Pass/fail: The lesson appears in the usage-doubts list; the quiz accepts the correct forms and rejects the common wrong ones; dictionary examples come from labelled sources only.
+  - Research: Existing competitor-watch item; FundéuRAE current recommendation list. Write all content in original words.
+  - Interview: none — clear RAE/Fundéu guidance, no dialect choice.
+  - Real example/taste: calm short lesson matching existing usage-doubts style; original examples.
+
+- (Grok Builder, Dec 14 2026) Usage-doubts lesson: «modus operandi» is invariable in the plural.
+  - Outcome: A short original lesson and quiz teach that the plural stays «modus operandi» and mention other invariable Latin phrases.
+  - Pass/fail: Quiz accepts the unchanged plural and rejects «modus operandis»; no story-sentence recycling; content is original.
+  - Research: Existing proposal; FundéuRAE Radio 5 slot of Dec 9 2026. Original wording only.
+  - Interview: none — clear authoritative guidance.
+  - Real example/taste: existing calm lesson style; short original examples.
+
+- (Grok Builder, Dec 14 2026) Usage-doubts lesson: «la aguanieve», not «el aguanieve».
+  - Outcome: A short original lesson and quiz teach the feminine gender of aguanieve and the limited use of «el» before stressed a-.
+  - Pass/fail: Quiz accepts «la aguanieve» and rejects «el aguanieve»; examples are original and do not reuse story sentences.
+  - Research: Existing proposal; FundéuRAE (fundeu.es, Dec 2026). Original wording.
+  - Interview: none — clear gender rule.
+  - Real example/taste: calm short lesson; original weather examples.
+
 - Test tasks proposed by Grok Test Writer (Dec 13 evening) for #58 and #60, merged to main after the Dec 13 PM run and not yet covered; not built because the full check run is still red (27 failing scripts, see Needs attention) and the run's three-task cap went to AnF. For Kevo/the dot to queue:
   1. Kato Lomb exposure meter (`app/exposure.js`, #58): week boundary in local time (Sunday 23:59 vs Monday 00:00 land in different weeks via `mondayKey`), a session over 120 minutes is dropped whole rather than capped at 120 (decide which is wanted, then pin it), an unknown kind adds nothing, corrupted or negative stored minutes read as 0, `pct` stops at 100, and `resurface` with no words, a non-array or a seed past the context list. Also: `scripts/verify-exposure.js` sits in `scripts/`, so runners that loop over the root `verify-*.js` never run it (it passes when run by hand).
   2. Luz daily companion (`app/companion.js`, #60; `verify-companion.js` exists, 31 lines): `pronScore` with accents and ñ (año heard as ano), empty or punctuation-only speech, extra words; `goalState` at, under and over the goal; `dayLine` giving the same line all day and a different one the next day.
