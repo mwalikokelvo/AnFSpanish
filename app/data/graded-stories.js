@@ -765,7 +765,7 @@ var ANF_GRADED = [
     "a": "Llueve un poco / cielo gris."
    },
    {
-    "q": "¿Qué equipo marca primero?",
+    "q": "¿Qué equipo va ganando al principio?",
     "a": "El equipo rojo."
    },
    {

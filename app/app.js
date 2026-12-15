@@ -3954,7 +3954,7 @@
     extra.innerHTML = '';
     extra.appendChild(el('h4', null, 'Comprueba — comprehension questions'));
     extra.appendChild(el('p', 'muted small', 'Answer in Spanish first, then check.'));
-    st.questions.forEach(function (qa) {
+    (Array.isArray(st.questions) ? st.questions : []).forEach(function (qa) {
       var row = el('div', 'graded-qa');
       row.appendChild(el('p', null, qa.q));
       var ans = el('p', 'muted small', qa.a);
@@ -3972,7 +3972,7 @@
     extra.appendChild(el('h4', null, 'Glosario — chapter words'));
     extra.appendChild(el('p', 'muted small', 'Tap a word for its breakdown and to save it to Review.'));
     var gloss = el('div', 'graded-glossary');
-    st.glossary.forEach(function (g) {
+    (Array.isArray(st.glossary) ? st.glossary : []).forEach(function (g) {
       var chip = el('button', 'btn small graded-gloss-chip', g.es + ' — ' + g.en);
       chip.type = 'button';
       chip.addEventListener('click', function () { openSheet(g.es, pseudo); });
@@ -4009,7 +4009,8 @@
       lb.addEventListener('click', function () {
         document.querySelectorAll('.sentence-block.playing').forEach(function (x) { x.classList.remove('playing'); });
         wrapB.classList.add('playing'); preserveHighlight = wrapB;
-        saveStoryProgress(pseudo, { sentence: sIdx + 1 }); updateStoryProgress(pseudo, sIdx + 1);
+        var doneS = Math.max(storyProgress(pseudo).sentence || 0, sIdx + 1);
+        saveStoryProgress(pseudo, { sentence: doneS }); updateStoryProgress(pseudo, doneS);
         speak(s.es, 'es-ES', null, function () { wrapB.classList.remove('playing'); });
       });
       row.appendChild(lb);
