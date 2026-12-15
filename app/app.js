@@ -3847,9 +3847,9 @@
      Review), speakSeq listen route, story progress store. English is a
      check, not a crutch: per-line reveal + comprehension questions and
      a glossary come before the full translation. */
-  var GRADED = (typeof ANF_GRADED !== 'undefined') ? ANF_GRADED : [];
+  var GRADED = (typeof ANF_GRADED !== 'undefined' && Array.isArray(ANF_GRADED)) ? ANF_GRADED : [];
   var GRADED_LEVELS = ['A1', 'A2', 'B1'];
-  function gradedSaved() { return storeGet('anf-spanish-graded', {}); }
+  function gradedSaved() { var s = storeGet('anf-spanish-graded', {}); return (s && typeof s === 'object' && !Array.isArray(s)) ? s : {}; }
   function gradedPseudo(st, level) {
     var sentences = st.levels[level];
     return { id: 'graded-' + st.id + '-' + level, title: st.title,
@@ -3864,7 +3864,7 @@
     wrap.appendChild(el('p', 'muted small', 'The same story at three levels. Read in Spanish first, answer the questions, then check the English. Tap any word to take it apart and save it to Review.'));
     var grid = el('div', 'graded-grid');
     GRADED.forEach(function (st) {
-      if (!st.levels || !st.levels.A1 || !st.levels.A2 || !st.levels.B1) return;
+      if (!st || !st.id || !st.title || !st.levels || !Array.isArray(st.levels.A1) || !Array.isArray(st.levels.A2) || !Array.isArray(st.levels.B1)) return;
       var card = el('div', 'graded-card');
       var cover = el('button', 'graded-cover', null);
       cover.type = 'button';
@@ -3873,7 +3873,7 @@
       cover.appendChild(el('span', 'graded-cover-title', st.title));
       cover.appendChild(el('span', 'graded-cover-brand', 'Always&Forever · graded'));
       var last = saved[st.id];
-      if (last && GRADED_LEVELS.indexOf(last.level) === -1) last = null;
+      if (!last || typeof last !== 'object' || GRADED_LEVELS.indexOf(last.level) === -1) last = null;
       cover.addEventListener('click', function () { openGraded(st, (last && last.level) || 'A1'); });
       card.appendChild(cover);
       card.appendChild(el('p', 'muted small graded-about', st.about));
@@ -3901,7 +3901,8 @@
     wrap.appendChild(el('h3', 'graded-head', 'More stories'));
   }
   function openGraded(st, level) {
-    if (!st.levels[level]) level = 'A1';
+    if (!st || !st.levels || !Array.isArray(st.levels[level])) level = 'A1';
+    if (!st || !st.levels || !Array.isArray(st.levels.A1)) return;
     var pseudo = gradedPseudo(st, level);
     currentStory = pseudo;
     recordStoryOpen(pseudo.id);
