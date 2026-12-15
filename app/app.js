@@ -3886,6 +3886,14 @@
       ta.setAttribute('aria-label', 'Your retell');
       ta.rows = 3;
       retell.appendChild(ta);
+      var hideBtn = el('button', 'btn small', 'Hide the story');
+      hideBtn.type = 'button';
+      hideBtn.addEventListener('click', function () {
+        var sents = document.getElementById('story-sentences');
+        if (sents) sents.style.display = sents.style.display === 'none' ? '' : 'none';
+        hideBtn.textContent = sents && sents.style.display === 'none' ? 'Show the story' : 'Hide the story';
+      });
+      retell.appendChild(hideBtn);
       var ask = el('button', 'btn', 'Done — one tip if needed');
       ask.type = 'button';
       var tip = el('p', 'muted small', '');
