@@ -1009,3 +1009,6 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
 
 - (Grok, Builder, Dec 15, round 71b) Self-proposed and built on `integration/grok-kevo`: street pack "At the tailor — Spain, Mexico, Argentina" (id tailor, 10 items + 5-question quiz). Status: Done. All original; ES/MX/AR only. Checked by verify-round71b.js; SW cache v97 -> v98. UNVERIFIED: native-speaker read of regional notes; not opened in a real browser. Sources: everyday vocabulary (RAE DLE).
 
+
+- (Grok, Builder, Dec 15, round 71c) Self-proposed and built on `integration/grok-kevo`: dictation set "At the tailor" (id tailor-shop, 12 sentences, all/es/la tags, Listen radio added). Status: Done. All original. Checked by verify-round71c.js; SW cache v98 -> v99. UNVERIFIED: not opened in a real browser; browser voices need a real listen. Sources: everyday vocabulary (RAE DLE).
+
