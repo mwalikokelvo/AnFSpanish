@@ -121,6 +121,18 @@
       setTimeout(function () { var speaking = ('speechSynthesis' in window) && speechSynthesis.speaking; if (playingBtn === b && !currentAudio && !speaking) setPlaying(b, false); }, 4000);
     }
   }, true);
+  var speakSeqToken = 0;
+  /* Stop a listen-all sequence for good: bumping the token makes its
+     pending onend/onerror/watchdog a no-op, so cancelling the current
+     line cannot advance it to the next one. Also resets the Playing
+     button/highlight state. speak() calls stopAudio() per line, so the
+     token bump must live here, not in stopAudio(). */
+  function stopListenAll() {
+    speakSeqToken++;
+    preserveHighlight = null;
+    stopAudio();
+    if (playingBtn) setPlaying(playingBtn, false);
+  }
   function stopAudio() { window.__anfListening = false;
     try { if (currentAudio) { currentAudio.pause(); currentAudio = null; } } catch (e) {}
     document.querySelectorAll('.sentence-block.playing').forEach(function (x) { if (x !== preserveHighlight) x.classList.remove('playing'); });
@@ -233,15 +245,16 @@
      never fires onend (headless / no voices), so players never hang. */
   function speakSeq(lines, lang, rate, onLine, onDone) {
     if (!lines.length) { if (onDone) onDone(); return; }
+    var mySeq = ++speakSeqToken;
     var i = 0, done = false;
     try { speechSynthesis.cancel(); } catch (e) { /* ignore */ }
     function next() {
-      if (done) return;
+      if (done || mySeq !== speakSeqToken) return;
       if (i >= lines.length) { done = true; if (onDone) onDone(); return; }
       if (onLine) onLine(i);
       var line = lines[i];
       var advanced = false;
-      function advance() { if (advanced) return; advanced = true; clearTimeout(watchdog); i++; next(); }
+      function advance() { if (advanced || mySeq !== speakSeqToken) return; advanced = true; clearTimeout(watchdog); i++; next(); }
       var watchdog = setTimeout(advance, Math.max(5000, line.split(/\s+/).length * 700 / (rate || 1)));
       speak(line, lang, rate, advance);
     }
@@ -3752,6 +3765,7 @@
     btn.textContent = 'Hide breakdown';
   }
   function renderStories() {
+    stopListenAll(); /* leaving the reader for the list ends listen-all */
     var wrap = $('story-list');
     wrap.hidden = false;
     $('story-reader').hidden = true;
@@ -3903,6 +3917,7 @@
   function openGraded(st, level) {
     if (!st || !st.levels || !Array.isArray(st.levels[level])) level = 'A1';
     if (!st || !st.levels || !Array.isArray(st.levels.A1)) return;
+    stopListenAll(); /* level switch (or a fresh open) ends listen-all */
     var pseudo = gradedPseudo(st, level);
     currentStory = pseudo;
     recordStoryOpen(pseudo.id);
@@ -5790,6 +5805,7 @@
 
   /* ---------- navigation ---------- */
   function showView(name) {
+    if (name !== 'stories' && document.querySelector('#view-stories.active')) stopListenAll();
     document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
     var target = $('view-' + name);
     if (target) target.classList.add('active');
