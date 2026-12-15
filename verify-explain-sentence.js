@@ -46,6 +46,8 @@ check(explainCloudAllowed(explainProvider('groq'), true), 'private -> Groq allow
 check(!explainCloudAllowed(explainProvider('gemini'), true), 'private -> Gemini blocked');
 check(explainCloudAllowed(explainProvider('gemini'), false), 'public -> Gemini allowed');
 check(!explainCloudAllowed(null, false), 'no provider blocked');
+check(!explainCloudAllowed(explainProvider('openrouter'), true), 'private OpenRouter needs opt-out attestation');
+check(explainCloudAllowed(explainProvider('openrouter'), true, true), 'private OpenRouter with attestation allowed');
 
 // Local explanation: meaning, verb, gloss, unknown named not guessed.
 const lines = localExplainSentence({ es: 'Ellos fueron al zorblax.', en: 'They went to the zorblax.' }, null);
@@ -63,6 +65,7 @@ check(JSON.parse(req.options.body).messages[1].content === 'Ellos fueron al merc
 let fetched = null;
 const mockOk = (url, options) => { fetched = { url, options }; return Promise.resolve({ ok: true, json: () => Promise.resolve({ choices: [{ message: { content: 'They went to the market.' } }] }) }); };
 const mockFail = () => Promise.resolve({ ok: false, status: 429, json: () => Promise.resolve({}) });
+const mockNet = () => Promise.reject(new TypeError('Failed to fetch'));
 
 Promise.all([
   fetchExplainCloud(explainProvider('groq'), 'test-key', 'Ellos fueron.', true, mockOk)
@@ -72,7 +75,9 @@ Promise.all([
   fetchExplainCloud(explainProvider('groq'), '', 'Ellos fueron.', true, mockOk)
     .then(() => check(false, 'empty key must reject'), e => check(/none is bundled/.test(e.message), 'empty key rejection')),
   fetchExplainCloud(explainProvider('cerebras'), 'test-key', 'Ellos fueron.', true, mockFail)
-    .then(() => check(false, '429 must reject'), e => check(/429/.test(e.message) && /local explanation/.test(e.message), 'honest failure, local stands'))
+    .then(() => check(false, '429 must reject'), e => check(/429/.test(e.message) && /local explanation/.test(e.message), 'honest failure, local stands')),
+  fetchExplainCloud(explainProvider('groq'), 'test-key', 'Ellos fueron.', true, mockNet)
+    .then(() => check(false, 'network must reject'), e => check(/could not be reached/.test(e.message), 'network error wrapped friendly'))
 ]).then(() => {
   if (failures) { console.error(failures + ' failure(s)'); process.exit(1); }
   console.log('verify-explain-sentence: all checks pass');
