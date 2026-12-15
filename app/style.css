@@ -718,3 +718,26 @@ button[aria-pressed="true"] { outline: 2px solid var(--accent); }
 
 .sentence-block .w { font-size: calc(var(--reader-size, 20px) - 2px); line-height: 1.7; }
 .bottomnav { padding-left: calc(2px + env(safe-area-inset-left)); padding-right: calc(2px + env(safe-area-inset-right)); }
+
+/* Graded stories: cover-led library, original Always&Forever covers
+   (CSS gradients + type, no copied art). */
+.graded-head { margin: 18px 0 6px; }
+.graded-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin: 12px 0 8px; }
+@media (min-width: 720px) { .graded-grid { grid-template-columns: repeat(3, 1fr); } }
+.graded-card { display: flex; flex-direction: column; gap: 8px; }
+.graded-cover { border: none; border-radius: var(--radius); color: #fff; text-align: left;
+  aspect-ratio: 3 / 4; padding: 14px; display: flex; flex-direction: column; gap: 8px;
+  cursor: pointer; box-shadow: var(--shadow); font: inherit; }
+.graded-cover-place { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; opacity: .85; }
+.graded-cover-title { font-family: Georgia, 'Times New Roman', serif; font-size: 24px; line-height: 1.2; font-weight: 700; }
+.graded-cover-brand { margin-top: auto; font-size: 11px; letter-spacing: .08em; opacity: .8; }
+.graded-about { margin: 0; }
+.graded-chips { display: flex; gap: 6px; }
+.graded-chip-on { background: var(--accent); color: #fff; }
+.graded-continue { margin: 0; color: var(--good-ink); font-weight: 600; }
+.graded-line { display: block; margin: 0 0 10px; }
+.graded-reveal { font-size: 11px; padding: 2px 8px; vertical-align: middle; }
+.graded-en { font-size: 16px; }
+.graded-qa { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.graded-qa p { margin: 4px 0; }
+.graded-glossary { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
