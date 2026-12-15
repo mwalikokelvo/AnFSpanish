@@ -3761,8 +3761,131 @@
       if (info.verb && info !== bd.mainVerb) text += ' · verb: ' + info.verb.inf + (info.verb.tense ? ', ' + info.verb.tense : '');
       panel.appendChild(el('p', 'muted small', text));
     });
+    panel.appendChild(explainSection(s, story));
     wrap.appendChild(panel);
     btn.textContent = 'Hide breakdown';
+  }
+
+  /* Explain this sentence — three tiers, local first.
+     Tier 1 (default, offline): deterministic glossary + grammar from the
+     breakdown above; unknown words are named, never guessed.
+     Tier 2 (optional cloud): the user's own provider key, entered here,
+     kept on this device only, never bundled or sent anywhere except the
+     chosen provider. Tier A providers (no training / training opt-out)
+     may receive private text; Tier B providers (free tiers that may
+     train on or review prompts) are public text only. Failover never
+     crosses A to B — there is no automatic failover at all: one provider,
+     chosen by the user, or the local explanation stays.
+     Tier 3 (real Claude) lives outside the app and is untouched. */
+  var EXPLAIN_PROVIDERS = [
+    { id: 'groq', name: 'Groq', tier: 'A', privacy: 'no training on prompts', url: 'https://api.groq.com/openai/v1/chat/completions', model: 'llama-3.3-70b-versatile' },
+    { id: 'cerebras', name: 'Cerebras', tier: 'A', privacy: 'no training on prompts', url: 'https://api.cerebras.ai/v1/chat/completions', model: 'llama-3.3-70b' },
+    { id: 'openrouter', name: 'OpenRouter', tier: 'A', privacy: 'only with training opt-out ON in your account', url: 'https://openrouter.ai/api/v1/chat/completions', model: 'openrouter/free' },
+    { id: 'gemini', name: 'Gemini (free)', tier: 'B', privacy: 'free tier may train on / review prompts — public text only', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', model: 'gemini-2.5-flash' },
+    { id: 'mistral', name: 'Mistral (free)', tier: 'B', privacy: 'free tier trains unless opt-out toggled — public text only', url: 'https://api.mistral.ai/v1/chat/completions', model: 'mistral-small-latest' },
+    { id: 'nvidia', name: 'NVIDIA (trial)', tier: 'B', privacy: 'trial terms, may train — public text only', url: 'https://integrate.api.nvidia.com/v1/chat/completions', model: 'meta/llama-3.3-70b-instruct' }
+  ];
+  function explainProvider(id) {
+    for (var i = 0; i < EXPLAIN_PROVIDERS.length; i++) if (EXPLAIN_PROVIDERS[i].id === id) return EXPLAIN_PROVIDERS[i];
+    return null;
+  }
+  function explainCloudAllowed(provider, isPrivate) {
+    if (!provider) return false;
+    return !isPrivate || provider.tier === 'A';
+  }
+  function localExplainSentence(s, story) {
+    var bd = sentenceBreakdown(s, story);
+    var lines = [];
+    if (s.en) lines.push('Meaning: ' + s.en);
+    if (bd.mainVerb) {
+      var mv = bd.mainVerb.verb;
+      lines.push('Main verb: ' + bd.mainVerb.w + ' (from ' + mv.inf + (mv.tense ? ', ' + mv.tense : '') + (mv.person ? ', ' + mv.person : '') + ').');
+      if (mv.note) lines.push(mv.note);
+    }
+    var gloss = bd.words.map(function (w) { return w.w + ' = ' + (w.en || '?'); }).join(' · ');
+    if (gloss) lines.push('Word by word: ' + gloss);
+    var unknown = bd.words.filter(function (w) { return !w.en; }).map(function (w) { return w.w; });
+    if (unknown.length) lines.push('Not in the dictionary yet: ' + unknown.join(', ') + ' — left unguessed.');
+    return lines;
+  }
+  function buildExplainRequest(provider, key, sentenceEs) {
+    return {
+      url: provider.url,
+      options: {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+        body: JSON.stringify({
+          model: provider.model,
+          messages: [
+            { role: 'system', content: 'Explain this Spanish sentence to a learner in plain English: meaning, main verb and tense, word order, and any idiom. Be brief. Do not invent grammar you are unsure of.' },
+            { role: 'user', content: sentenceEs }
+          ]
+        })
+      }
+    };
+  }
+  function fetchExplainCloud(provider, key, sentenceEs, isPrivate, fetchFn) {
+    if (!explainCloudAllowed(provider, isPrivate)) {
+      return Promise.reject(new Error('Private text goes to Tier A providers only. Pick Groq, Cerebras or OpenRouter (opt-out on), or untick private for public text.'));
+    }
+    if (!key) return Promise.reject(new Error('Add your own provider key first — none is bundled with the app.'));
+    var req = buildExplainRequest(provider, key, sentenceEs);
+    return (fetchFn || fetch)(req.url, req.options).then(function (r) {
+      if (!r.ok) throw new Error(provider.name + ' answered ' + r.status + ' — local explanation above still stands.');
+      return r.json();
+    }).then(function (d) {
+      var text = d && d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content;
+      if (!text) throw new Error(provider.name + ' sent no explanation — local explanation above still stands.');
+      return text;
+    });
+  }
+  function explainSection(s, story) {
+    var box = el('div', 'explain-box');
+    box.appendChild(el('p', 'gloss', 'Explain — local, offline, free'));
+    localExplainSentence(s, story).forEach(function (line) { box.appendChild(el('p', 'muted small', line)); });
+    var details = el('details', 'explain-cloud');
+    details.appendChild(el('summary', 'muted small', 'Optional cloud explain — your own key, labelled by privacy tier'));
+    var saved = storeGet('anf-spanish-explain', {});
+    var select = el('select', 'explain-provider');
+    EXPLAIN_PROVIDERS.forEach(function (pr) {
+      var o = el('option', null, 'Tier ' + pr.tier + ' · ' + pr.name + ' — ' + pr.privacy);
+      o.value = pr.id;
+      select.appendChild(o);
+    });
+    if (saved.provider && explainProvider(saved.provider)) select.value = saved.provider;
+    var keyInput = el('input', 'explain-key');
+    keyInput.type = 'password';
+    keyInput.placeholder = 'Your provider key (stays on this device)';
+    keyInput.autocomplete = 'off';
+    if (saved.key) keyInput.value = saved.key;
+    var remember = el('input'); remember.type = 'checkbox'; remember.checked = !!saved.key;
+    var rememberLabel = el('label', 'muted small'); rememberLabel.appendChild(remember);
+    rememberLabel.appendChild(document.createTextNode(' Remember key on this device only'));
+    var priv = el('input'); priv.type = 'checkbox'; priv.checked = true;
+    var privLabel = el('label', 'muted small'); privLabel.appendChild(priv);
+    privLabel.appendChild(document.createTextNode(' Treat as private (Tier A only)'));
+    var ask = el('button', 'btn small', 'Ask cloud');
+    ask.type = 'button';
+    var out = el('p', 'muted small explain-out');
+    ask.addEventListener('click', function () {
+      var provider = explainProvider(select.value);
+      storeSet('anf-spanish-explain', { provider: provider.id, key: remember.checked ? keyInput.value : '' });
+      out.textContent = 'Asking ' + provider.name + ' (Tier ' + provider.tier + ')…';
+      ask.disabled = true;
+      fetchExplainCloud(provider, keyInput.value.trim(), s.es, priv.checked).then(function (text) {
+        out.textContent = provider.name + ' (Tier ' + provider.tier + '): ' + text;
+      }).catch(function (e) {
+        out.textContent = e.message;
+      }).then(function () { ask.disabled = false; });
+    });
+    details.appendChild(select);
+    details.appendChild(keyInput);
+    details.appendChild(rememberLabel);
+    details.appendChild(privLabel);
+    details.appendChild(ask);
+    details.appendChild(out);
+    box.appendChild(details);
+    return box;
   }
   function renderStories() {
     stopListenAll(); /* leaving the reader for the list ends listen-all */
