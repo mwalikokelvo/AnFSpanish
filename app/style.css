@@ -718,3 +718,4 @@ button[aria-pressed="true"] { outline: 2px solid var(--accent); }
 
 .sentence-block .w { font-size: calc(var(--reader-size, 20px) - 2px); line-height: 1.7; }
 .bottomnav { padding-left: calc(2px + env(safe-area-inset-left)); padding-right: calc(2px + env(safe-area-inset-right)); }
+.accent-hint { color: var(--amber, #FF9500); }

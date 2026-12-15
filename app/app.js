@@ -5280,7 +5280,7 @@
         }
       });
       if (accentHints.length) {
-        feedback.appendChild(el('p', 'muted small', 'Accent hint: ' + accentHints.join('; ') + '. The score is unchanged.'));
+        feedback.appendChild(el('p', 'muted small accent-hint', 'Accent hint: ' + accentHints.join('; ') + '. The score is unchanged.'));
       }
       g.extra.forEach(function (w) { diff.appendChild(el('span', 'w-extra', w)); diff.appendChild(document.createTextNode(' ')); });
       feedback.appendChild(diff);
