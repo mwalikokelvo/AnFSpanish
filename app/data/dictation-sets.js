@@ -1730,4 +1730,19 @@ var ANF_DICTATION = [
     { r: 'la', es: '¿Hay que pagar ahora?', en: 'Do I have to pay now?' }
   ] }
 
+  ,{ id: 'library-book', title: 'Borrowing a book', sentences: [
+    { r: 'all', es: 'Buenos días, quiero hacerme el carné de la biblioteca.', en: 'Good morning, I would like to get a library card.' },
+    { r: 'all', es: '¿Tienen este libro disponible?', en: 'Do you have this book available?' },
+    { r: 'all', es: 'Me gustaría pedir prestado este libro.', en: 'I would like to borrow this book.' },
+    { r: 'all', es: '¿Cuánto tiempo puedo quedármelo?', en: 'How long can I keep it?' },
+    { r: 'all', es: '¿Puedo renovar el préstamo si lo necesito?', en: 'Can I renew the loan if I need to?' },
+    { r: 'all', es: '¿Hay que pagar una multa si me retraso?', en: 'Is there a fine if I am late?' },
+    { r: 'all', es: '¿Tienen una sala de estudio silenciosa?', en: 'Do you have a quiet study room?' },
+    { r: 'all', es: 'Me llevo este, por favor.', en: 'I will take this one, please.' },
+    { r: 'all', es: 'Gracias, lo devolveré a tiempo.', en: 'Thank you, I will return it on time.' },
+    { r: 'es', es: 'El carné es gratis para los residentes.', en: 'The card is free for residents.' },
+    { r: 'la', es: 'La credencial es gratis para los residentes.', en: 'The card is free for residents.' },
+    { r: 'all', es: '¿Puedo reservar un libro que no está?', en: 'Can I reserve a book that is not here?' }
+  ] }
+
 ];
