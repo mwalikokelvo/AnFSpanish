@@ -119,3 +119,4 @@ sideload distribution, no app stores, no spending.
   can fail and leave a fresh install not fully working, so it is deferred
   until download size actually hurts (see COORDINATION.md).
 - Usage-doubts lesson «Cerca de», not «cerca a» (id cerca-de, 3-question quiz). Original content in our own words from FundéuRAE / DPD.
+- Street pack "At the tailor — Spain, Mexico, Argentina" (id tailor, 10 items + 5-question quiz). Original content with regional notes. Sources: everyday vocabulary (RAE DLE).

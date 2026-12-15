@@ -3785,5 +3785,30 @@ var ANF_V6 = {
       ]
     }
 
+    ,{
+      id: "tailor",
+      title: "At the tailor — Spain, Mexico, Argentina",
+      intro: "A tailor (sastre) or clothing repair shop helps with alterations. Spain, Mexico and Argentina share most words; a few service names and how you ask for a hem differ slightly.",
+      items: [
+        { es: "¿Puede acortar estos pantalones?", en: "Can you shorten these trousers?", note: "Acortar is clear everywhere for shortening." },
+        { es: "Necesito un arreglo en la chaqueta.", en: "I need an alteration on the jacket.", note: "Arreglo is the repair/alteration in all three." },
+        { es: "¿Cuánto tarda el arreglo?", en: "How long does the alteration take?", note: "Tarda is standard for how long it takes." },
+        { es: "¿Me puede poner un parche?", en: "Can you put a patch on it for me?", note: "Parche works in Spain, Mexico and Argentina." },
+        { es: "Quiero que me lo deje listo para el viernes.", en: "I want it ready by Friday.", note: "Dejar listo is clear everywhere." },
+        { es: "¿Tienen hilo del mismo color?", en: "Do you have thread of the same colour?", note: "Hilo is the thread in all three." },
+        { es: "¿Me puede ensanchar la cintura?", en: "Can you let out the waist for me?", note: "Ensanchar is standard for making wider." },
+        { es: "Gracias, lo recogeré mañana.", en: "Thank you, I will pick it up tomorrow.", note: "Recoger is universal for picking up." },
+        { es: "¿Aceptan tarjeta?", en: "Do you take cards?", note: "Same question everywhere." },
+        { es: "Hasta luego.", en: "See you later.", note: "Universal closing." }
+      ],
+      quiz: [
+        { q: "To shorten trousers you say…", o: ["acortar", "alargar", "teñir", "planchar"], a: 0, w: "Acortar = shorten." },
+        { q: "An alteration is called…", o: ["un arreglo", "un parche", "un hilo", "un botón"], a: 0, w: "Arreglo is the alteration." },
+        { q: "Thread is…", o: ["hilo", "tela", "botón", "cierre"], a: 0, w: "Hilo = thread." },
+        { q: "To make the waist wider is…", o: ["ensanchar", "acortar", "zurcir", "remendar"], a: 0, w: "Ensanchar = let out / make wider." },
+        { q: "To pick something up later is…", o: ["recoger", "dejar", "pedir", "pagar"], a: 0, w: "Recoger = pick up." }
+      ]
+    }
+
 ]
 };

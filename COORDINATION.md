@@ -1006,3 +1006,6 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
 
 - (Grok, Builder, Dec 15, round 71a) Self-proposed and built on `integration/grok-kevo`: usage-doubts lesson «Cerca de», not «cerca a» (id cerca-de, 3-question quiz). Status: Done. All original. Checked by verify-round71a.js; SW cache v96 -> v97. UNVERIFIED: not re-read on the DPD; not opened in a real browser. Sources: FundéuRAE recommendation of Dec 11 2026, DPD.
 
+
+- (Grok, Builder, Dec 15, round 71b) Self-proposed and built on `integration/grok-kevo`: street pack "At the tailor — Spain, Mexico, Argentina" (id tailor, 10 items + 5-question quiz). Status: Done. All original; ES/MX/AR only. Checked by verify-round71b.js; SW cache v97 -> v98. UNVERIFIED: native-speaker read of regional notes; not opened in a real browser. Sources: everyday vocabulary (RAE DLE).
+
