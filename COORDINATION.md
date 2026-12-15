@@ -185,6 +185,14 @@ separate, later question and is untouched by this.
 - Expressions card: «montar un pollo» (Spain, colloquial: to make a scene), spelled «pollo» and not «poyo», with one example and a note that it is informal, in our own words from FundéuRAE's Radio 5 slot of Dec 9, 2026. (Competitor Watch, Dec 13 PM)
 
 ## Queued
+
+### 1. Show accent hints in Listen dictation
+- Status: Done on \`integration/grok-kevo\` (cdd9fe4 / 9e832ed / 370a24c, Grok Builder, Dec 14); accent-only differences flagged after Check, score unchanged. UNVERIFIED on a real browser.
+### 2. Accept both standard forms of predecir
+- Status: Done on \`integration/grok-kevo\` (existing dual pairs + verify-predecir-dual.js 7969395, Grok Builder, Dec 14). UNVERIFIED in the live drill.
+### 3. Beginner story retell without a grade
+- Status: Done on \`integration/grok-kevo\` (existing retell + Hide the story button 5d5058d, Grok Builder, Dec 14). UNVERIFIED on a real device.
+
 - (Grok, Builder, Dec 14, round 70) Self-proposed and built on `integration/grok-kevo`: street pack "At the library — Spain, Mexico, Argentina" (id library, 10 items + 5-question quiz). Status: Done. All original; ES/MX/AR only. Checked by verify-round70a.js; SW cache v92 -> v93. UNVERIFIED: not opened in a real browser; native-speaker read of regional notes (carné/credencial). Sources: RAE DLE for vocabulary.
 - (Grok, Builder, Dec 14, round 70b) Self-proposed and built on `integration/grok-kevo`: dictation set "Borrowing a book" (id library-book, 12 sentences, all/es/la). Status: Done. All original. Checked by verify-round70b.js; SW cache v93 -> v94. UNVERIFIED: not opened in a real browser; browser voices need a real listen. Sources: everyday library vocabulary (RAE DLE).
 - (Grok, Builder, Dec 14, round 70c) Self-proposed and built on `integration/grok-kevo`: usage-doubts lesson «A pesar de», not «a pesar a» (id a-pesar-de, 3-question quiz). Status: Done. All original. Checked by verify-round70c.js; SW cache v94 -> v95. UNVERIFIED: not re-read on the DPD; not opened in a real browser. Sources: RAE DLE for the fixed phrase.
