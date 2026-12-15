@@ -4143,7 +4143,13 @@
          kept: weekly points days, stories opened, badges earned,
          streak dates, saved chains. Marks days active only — it does
          not invent counts for those days. */
-      var mark = function (d) { if (d && /^\d{4}-\d{2}-\d{2}$/.test(d) && !a[d]) a[d] = { backfilled: true }; };
+      var mark = function (d) {
+        if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d) || a[d] || d > todayKey()) return;
+        var dt = new Date(d + 'T12:00:00');
+        if (isNaN(dt) || dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' +
+            String(dt.getDate()).padStart(2, '0') !== d) return; /* impossible date */
+        a[d] = { backfilled: true };
+      };
       var w = storeGet('anf-spanish-week', {});
       Object.keys((w && w.days) || {}).forEach(mark);
       var opened = storeGet('anf-spanish-stories', {});
@@ -4177,13 +4183,26 @@
     if (raw !== null) return false;
     if (!GRADED.length || !Array.isArray(GRADED[0].glossary)) return false;
     GRADED[0].glossary.slice(0, 8).forEach(function (g) { if (g && g.es) fsrsAdd(g.es, g.en || ''); });
+    storeSet('anf-spanish-starter', { story: GRADED[0].title, at: todayKey() });
     return true;
   }
   function startCardQueue(kind) {
     reviewMode = 'cards';
     reviewSession = { queue: buildCardQueue(kind), i: 0, done: 0 };
-    if (!reviewSession.queue.length) reviewSession = null;
+    if (reviewSession.queue.length) { showView('review'); return; }
+    reviewSession = null;
     showView('review');
+    var body = $('review-body');
+    if (body) {
+      body.innerHTML = '';
+      body.appendChild(el('p', null, kind === 'practice'
+        ? 'Nothing due for practice right now — practised words come back when your memory needs them.'
+        : 'No new words waiting. Read a story and tap a word to save it here.'));
+      var go = el('button', 'btn primary', 'Read a story');
+      go.type = 'button';
+      go.addEventListener('click', function () { showView('stories'); });
+      body.appendChild(go);
+    }
   }
   function loopTile(title, count, sub, onTap) {
     var b = el('button', 'loop-tile');
@@ -4211,7 +4230,8 @@
     wrap.appendChild(cardsTiles());
   }
   function gradedPick() {
-    /* Continue = most recently opened graded story with progress;
+    /* Continue = most recently opened graded story with progress
+       (saves from before timestamps existed fall back to list order);
        suggestion = first graded story not finished at its last level
        (or the daily rotation on a fresh profile). */
     var saved = gradedSaved();
@@ -4229,10 +4249,20 @@
     });
     if (cont && suggestion && suggestion.st.id === cont.st.id) suggestion = null;
     if (!suggestion && GRADED.length) {
-      var idx = daySeed('graded-next-' + todayKey()) % GRADED.length;
-      var st2 = GRADED[idx];
-      if (st2 && st2.levels && Array.isArray(st2.levels.A1) && (!cont || cont.st.id !== st2.id)) {
-        suggestion = { st: st2, level: 'A1', done: 0, total: st2.levels.A1.length, pct: 0, at: 0 };
+      /* Daily rotation, but only ever an unfinished story — never
+         present a finished story as next. */
+      var start = daySeed('graded-next-' + todayKey()) % GRADED.length;
+      for (var n = 0; n < GRADED.length && !suggestion; n++) {
+        var st2 = GRADED[(start + n) % GRADED.length];
+        if (!st2 || !st2.levels || !Array.isArray(st2.levels.A1)) continue;
+        if (cont && cont.st.id === st2.id) continue;
+        var last2 = saved[st2.id];
+        var lv2 = (last2 && GRADED_LEVELS.indexOf(last2.level) !== -1) ? last2.level : 'A1';
+        var done2 = storyProgress(gradedPseudo(st2, lv2)).sentence || 0;
+        if (done2 < st2.levels[lv2].length) {
+          suggestion = { st: st2, level: lv2, done: done2, total: st2.levels[lv2].length,
+            pct: Math.round(done2 / st2.levels[lv2].length * 100), at: 0 };
+        }
       }
     }
     return { cont: cont, suggestion: suggestion };
@@ -4279,7 +4309,10 @@
     }
     wrap.appendChild(cardsTiles());
     var foot = el('p', 'muted small');
-    foot.appendChild(document.createTextNode('Words you save while reading land in Ready to learn. '));
+    var starter = storeGet('anf-spanish-starter', null);
+    foot.appendChild(document.createTextNode(
+      (starter && c.fresh ? 'Starter words from “' + starter.story + '” are in Ready to learn. ' : '') +
+      'Words you save while reading land in Ready to learn. '));
     var anBtn = el('button', 'linklike', 'See your analytics');
     anBtn.type = 'button';
     anBtn.addEventListener('click', function () { showView('more'); });
@@ -4292,7 +4325,9 @@
   function renderOwnWordsGame(body) {
     var all = fsrsGet();
     var keys = Object.keys(all).filter(function (k) { return all[k].en; });
-    if (keys.length < 4) {
+    var distinctGlosses = {};
+    keys.forEach(function (k) { distinctGlosses[norm(all[k].en)] = true; });
+    if (keys.length < 4 || Object.keys(distinctGlosses).length < 4) {
       body.appendChild(el('p', null, 'Save at least 4 words with translations while reading, then this game builds itself from your own deck. You have ' + keys.length + ' so far.'));
       var go = el('button', 'btn primary', 'Read a story');
       go.type = 'button';
@@ -4303,10 +4338,9 @@
     if (!ownGame) {
       var rnd = mulberry32(daySeed('own-game-' + todayKey() + '-' + keys.length));
       var pool = keys.slice().sort(function () { return rnd() - 0.5; });
-      ownGame = { items: pool.slice(0, Math.min(5, pool.length)), i: 0, score: 0 };
+      ownGame = { items: pool.slice(0, Math.min(5, pool.length)), i: 0, score: 0, answered: {}, recorded: false };
     }
     if (ownGame.i >= ownGame.items.length) {
-      recordRetrieval();
       body.appendChild(el('h3', null, 'Game complete'));
       body.appendChild(el('p', 'gloss', 'You scored ' + ownGame.score + ' of ' + ownGame.items.length + ' with your own words.'));
       var again = el('button', 'btn primary', 'Play again');
@@ -4317,34 +4351,53 @@
     }
     var key = ownGame.items[ownGame.i];
     var node = all[key];
+    if (!node || !node.en) { ownGame = null; renderOwnWordsGame(body); return; }
     body.appendChild(el('p', 'kicker', 'Your words · ' + (ownGame.i + 1) + ' of ' + ownGame.items.length));
     body.appendChild(el('h3', null, 'What does “' + node.lemma + '” mean?'));
-    var others = keys.filter(function (k) { return k !== key && all[k].en !== node.en; })
-      .sort(function () { return Math.random() - 0.5; }).slice(0, 3);
+    var seenGloss = {}; seenGloss[norm(node.en)] = true;
+    var others = keys.filter(function (k) {
+        var g = norm(all[k].en);
+        if (k === key || seenGloss[g]) return false;
+        seenGloss[g] = true; return true;
+      }).sort(function () { return Math.random() - 0.5; }).slice(0, 3);
     var opts = others.map(function (k) { return all[k].en; }).concat([node.en])
       .sort(function () { return Math.random() - 0.5; });
     var grid = el('div', 'quiz-opts');
     var feedback = el('p', null, '');
+    var chosen = ownGame.answered[ownGame.i];
     opts.forEach(function (en) {
       var b = el('button', null, en);
       b.type = 'button';
+      if (chosen !== undefined) {
+        b.disabled = true;
+        if (en === chosen) b.classList.add(en === node.en ? 'correct' : 'wrong');
+      }
       b.addEventListener('click', function () {
-        var ok = en === node.en;
-        if (ok) ownGame.score++;
-        grid.querySelectorAll('button').forEach(function (x) { x.disabled = true; });
-        b.classList.add(ok ? 'correct' : 'wrong');
-        feedback.textContent = ok ? 'Yes — ' + node.lemma + ' = ' + node.en + '.'
-          : 'Not yet — ' + node.lemma + ' = ' + node.en + '.';
-        var next = el('button', 'btn', ownGame.i + 1 >= ownGame.items.length ? 'See score' : 'Next');
-        next.type = 'button';
-        next.addEventListener('click', function () { ownGame.i++; renderReview(); });
-        body.appendChild(next);
-        next.focus();
+        if (ownGame.answered[ownGame.i] !== undefined) return; /* score once per item */
+        ownGame.answered[ownGame.i] = en;
+        if (en === node.en) ownGame.score++;
+        renderReview();
       });
       grid.appendChild(b);
     });
     body.appendChild(grid);
     body.appendChild(feedback);
+    if (chosen !== undefined) {
+      feedback.textContent = chosen === node.en
+        ? 'Yes — ' + node.lemma + ' = ' + node.en + '.'
+        : 'Not yet — ' + node.lemma + ' = ' + node.en + '.';
+      var next = el('button', 'btn', ownGame.i + 1 >= ownGame.items.length ? 'See score' : 'Next');
+      next.type = 'button';
+      next.addEventListener('click', function () {
+        ownGame.i++;
+        if (ownGame.i >= ownGame.items.length && !ownGame.recorded) {
+          ownGame.recorded = true;
+          recordRetrieval(); /* once, at completion — never on re-render */
+        }
+        renderReview();
+      });
+      body.appendChild(next);
+    }
   }
   function renderAnalytics() {
     var wrap = $('personal-stats');
