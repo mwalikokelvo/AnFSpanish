@@ -1715,4 +1715,19 @@ var ANF_DICTATION = [
     { r: 'la', es: 'Gracias, que tenga un buen viaje.', en: 'Thank you, have a good journey.' }
   ] }
 
+  ,{ id: 'flowers', title: 'Ordering flowers', sentences: [
+    { r: 'all', es: 'Buenos días, quiero un ramo de flores.', en: 'Good morning, I would like a bouquet of flowers.' },
+    { r: 'all', es: '¿Tienen rosas frescas?', en: 'Do you have fresh roses?' },
+    { r: 'all', es: 'Me gustaría un ramo para un cumpleaños.', en: 'I would like a bouquet for a birthday.' },
+    { r: 'all', es: '¿Cuánto cuesta este ramo?', en: 'How much does this bouquet cost?' },
+    { r: 'all', es: '¿Me puede hacer un ramo mixto?', en: 'Could you make me a mixed bouquet?' },
+    { r: 'es', es: '¿Pueden entregarlo mañana por la tarde?', en: 'Can you deliver it tomorrow afternoon?' },
+    { r: 'la', es: '¿Pueden entregarlo mañana por la tarde?', en: 'Can you deliver it tomorrow afternoon?' },
+    { r: 'all', es: 'Quiero que vaya con una tarjeta.', en: 'I would like it to include a card.' },
+    { r: 'all', es: '¿Tienen papel de regalo?', en: 'Do you have gift wrapping paper?' },
+    { r: 'all', es: 'Me lo llevo, por favor.', en: 'I will take it, please.' },
+    { r: 'es', es: '¿Hay que pagar ahora?', en: 'Do I have to pay now?' },
+    { r: 'la', es: '¿Hay que pagar ahora?', en: 'Do I have to pay now?' }
+  ] }
+
 ];
