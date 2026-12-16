@@ -1761,4 +1761,20 @@ var ANF_DICTATION = [
     { r: "all", es: "¿Puede coserlo de nuevo?", en: "Can you sew it back on?" }
   ] }
 
+
+  ,{ id: "pharmacy-visit", title: "Pharmacy visit", sentences: [
+    { r: "all", es: "Busco un remedio suave para la garganta irritada.", en: "I am looking for a mild remedy for a sore throat." },
+    { r: "all", es: "¿Me puede recomendar algo sin azúcar para la tos?", en: "Can you recommend something sugar-free for the cough?" },
+    { r: "all", es: "¿Este jarabe es apto para niños mayores de seis años?", en: "Is this syrup suitable for children over six?" },
+    { r: "all", es: "¿Cuánto tiempo debo esperar entre dosis?", en: "How long should I wait between doses?" },
+    { r: "all", es: "¿Puedo combinarlo con mi medicación habitual?", en: "Can I combine it with my usual medication?" },
+    { r: "all", es: "¿Tiene una versión en pastillas en lugar de líquido?", en: "Do you have a tablet version instead of liquid?" },
+    { r: "all", es: "¿Dónde guardan los termómetros digitales?", en: "Where do you keep the digital thermometers?" },
+    { r: "all", es: "¿Venden mascarillas reutilizables?", en: "Do you sell reusable face masks?" },
+    { r: "all", es: "¿La caja grande de paracetamol está de oferta?", en: "Is the large box of paracetamol on offer?" },
+    { r: "all", es: "¿Aceptan el pago contactless?", en: "Do you accept contactless payment?" },
+    { r: "all", es: "Que se recupere pronto, gracias.", en: "Get well soon, thank you." },
+    { r: "all", es: "¿Hay alguna promoción si llevo dos productos?", en: "Is there a promotion if I take two products?" }
+  ] }
 ];
+
