@@ -746,6 +746,22 @@ button[aria-pressed="true"] { outline: 2px solid var(--accent); }
 .graded-offline-ok { color: var(--good-ink); font-weight: 600; font-size: 14px; }
 .graded-offline-err { color: var(--bad-ink); font-size: 13px; }
 .graded-offline-note { margin: 0 0 4px; }
+.graded-line-here { background: var(--fill); border-radius: 8px; padding: 4px 6px; }
+
+/* Graded novel: one cover, chapter list, same reader. */
+.novel-card { display: grid; grid-template-columns: 150px 1fr; gap: 14px; margin: 12px 0; align-items: start; }
+@media (max-width: 520px) { .novel-card { grid-template-columns: 110px 1fr; } }
+.novel-cover { width: 100%; }
+.novel-cover .graded-cover-title { font-size: 20px; }
+.novel-body { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.novel-continue { align-self: flex-start; text-align: left; }
+.novel-chapters { display: grid; grid-template-columns: 1fr; gap: 8px; margin: 8px 0 16px; }
+@media (min-width: 720px) { .novel-chapters { grid-template-columns: 1fr 1fr; } }
+.novel-chapter { display: flex; flex-direction: column; gap: 6px; background: var(--fill);
+  border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; }
+.novel-chapter-head { border: none; background: none; color: var(--ink); font: inherit;
+  font-weight: 700; text-align: left; padding: 0; cursor: pointer; min-height: 28px; }
+.novel-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
 
 /* Home loop + cards split + analytics (original Always&Forever surface) */
 .home-loop-today { font-weight: 600; }
