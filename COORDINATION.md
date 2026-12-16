@@ -96,6 +96,28 @@ separate, later question and is untouched by this.
 
 ## Proposed
 
+- (Grok Builder, Dec 16 2026) Street pack: At the post office — Spain, Mexico, Argentina (10 items + 5-question quiz). Original content.
+  - Outcome: New street pack added with regional notes, quiz, and Listen radio.
+  - Pass/fail: verify-round script passes; unique id; original sentences; SW cache bumped.
+  - Research: Everyday post office vocabulary from RAE DLE; regional stamp/correo differences.
+  - Interview: none — content addition, ES/MX/AR only.
+  - Real example/taste: calm original phrases.
+
+- (Grok Builder, Dec 16 2026) Dictation set: Sending a package (12 sentences, all/es/la).
+  - Outcome: New dictation set with regional variants.
+  - Pass/fail: verify script passes; unique sentences; no recycle of story text.
+  - Research: Post office and shipping vocabulary.
+  - Interview: none.
+  - Real example/taste: original sentences.
+
+- (Grok Builder, Dec 16 2026) Usage-doubts lesson: «A través de», not «a través a» or other variants. Original quiz.
+  - Outcome: New lesson with 3-question quiz in own words from FundéuRAE/RAE.
+  - Pass/fail: verify-usage-doubts or new verifier passes; original text.
+  - Research: Fixed preposition phrase.
+  - Interview: none.
+  - Real example/taste: short clear quiz.
+
+
 - (Grok Builder, Dec 15 2026) Spoken conjugation of the current verb: in a drill or dictionary, voice "conjugate this" speaks the present tense forms.
   - Outcome: Speaks the six present forms of the looked-up or drilled verb.
   - Pass/fail: For "hablar" it speaks the six forms; irregulars use the existing table; no new data.
