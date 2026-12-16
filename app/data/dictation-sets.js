@@ -1791,6 +1791,22 @@ var ANF_DICTATION = [
     { r: "all", es: "Aquí tiene el paquete y el formulario.", en: "Here is the package and the form." },
     { r: "all", es: "¿Venden sellos para cartas nacionales?", en: "Do you sell stamps for domestic letters?" }
   ] }
+
+  ,{ id: "bank-visit", title: "Bank visit", sentences: [
+    { r: "all", es: "Me gustaría abrir una cuenta de ahorros.", en: "I would like to open a savings account." },
+    { r: "all", es: "¿Puede decirme el saldo disponible hoy?", en: "Can you tell me the available balance today?" },
+    { r: "all", es: "¿Es posible hacer una transferencia a otro banco?", en: "Is it possible to make a transfer to another bank?" },
+    { r: "all", es: "¿Qué comisión aplica a las transferencias internacionales?", en: "What fee applies to international transfers?" },
+    { r: "all", es: "¿Basta con el pasaporte para identificarme?", en: "Is the passport enough to identify myself?" },
+    { r: "all", es: "¿Hay un cajero en la esquina de esta calle?", en: "Is there an ATM on the corner of this street?" },
+    { r: "all", es: "¿Cuál es el máximo que puedo retirar en un día?", en: "What is the maximum I can withdraw in a day?" },
+    { r: "all", es: "¿Puedo domiciliar el pago de la luz desde aquí?", en: "Can I set up direct debit for the electricity from here?" },
+    { r: "all", es: "¿Abren media jornada los sábados por la mañana?", en: "Do you open half-day on Saturday mornings?" },
+    { r: "all", es: "¿El cambio de divisas está en la planta baja?", en: "Is the currency exchange on the ground floor?" },
+    { r: "all", es: "Muchas gracias por la explicación.", en: "Thank you very much for the explanation." },
+    { r: "all", es: "¿Puedo solicitar un extracto de los últimos tres meses?", en: "Can I request a statement for the last three months?" }
+  ] }
 ];
+
 
 
