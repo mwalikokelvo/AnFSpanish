@@ -1247,7 +1247,7 @@ var ANF_NOVEL = {
      },
      {
       "en": "Her mother remembered that Rosa cooked for everyone on Sundays at home.",
-      "es": "Su madre recordó que Rosa cocinaba para todos los domingos en casa."
+      "es": "Su madre recordó que Rosa cocinaba para todos, los domingos, en casa."
      },
      {
       "en": "Then Ana decided to travel to the coast to see that mysterious place.",
@@ -1264,7 +1264,7 @@ var ANF_NOVEL = {
     ],
     "B1": [
      {
-      "en": "On Saturday, Ana was helping her mother clean the house, although she would have preferred to go out for a quiet walk.",
+      "en": "On Saturday, Ana was helping her mother clean the house, although she preferred to go out for a quiet walk.",
       "es": "El sábado, Ana ayudaba a su madre a limpiar la casa, aunque prefería salir a caminar tranquila."
      },
      {
@@ -1386,7 +1386,7 @@ var ANF_NOVEL = {
      },
      {
       "en": "Tomás laughs and says: ask Carmen.",
-      "es": "Tomás ríe y dice: pregunta a Carmen."
+      "es": "Tomás ríe y dice: «Pregunta a Carmen»."
      },
      {
       "en": "Carmen lives near the address.",
@@ -1752,11 +1752,11 @@ var ANF_NOVEL = {
      },
      {
       "en": "The bus stops; Ana has coffee.",
-      "es": "El autobús para; Ana toma café."
+      "es": "El autobús para en un pueblo; Ana toma café."
      },
      {
       "en": "The driver says: the coast is near.",
-      "es": "El conductor dice: la costa está cerca."
+      "es": "El conductor dice: «La costa está cerca»."
      },
      {
       "en": "Ana smells the salt in the air.",
@@ -1772,7 +1772,7 @@ var ANF_NOVEL = {
      },
      {
       "en": "She walks with her bag and her heart racing.",
-      "es": "Camina con su bolsa y el corazón rápido."
+      "es": "Camina con su bolsa y el corazón acelerado."
      }
     ],
     "A2": [
@@ -1921,7 +1921,7 @@ var ANF_NOVEL = {
     "A1": [
      {
       "en": "The white house has a blue door.",
-      "es": "La casa blanca tiene puerta azul."
+      "es": "La casa blanca tiene una puerta azul."
      },
      {
       "en": "Ana knocks on the door, but nobody answers.",
@@ -1933,7 +1933,7 @@ var ANF_NOVEL = {
      },
      {
       "en": "A neighbor boy says: Carmen is at the port.",
-      "es": "Un niño vecino dice: Carmen está en el puerto."
+      "es": "Un niño vecino dice: «Carmen está en el puerto»."
      },
      {
       "en": "Ana waits and eats bread.",
@@ -2106,7 +2106,7 @@ var ANF_NOVEL = {
     "A1": [
      {
       "en": "Carmen says: Rosa cooks at the port.",
-      "es": "Carmen dice: Rosa cocina en el puerto."
+      "es": "Carmen dice: «Rosa cocinaba en el puerto»."
      },
      {
       "en": "Miguel is a fisherman and her first love.",
@@ -2130,7 +2130,7 @@ var ANF_NOVEL = {
      },
      {
       "en": "Rosa misses the sea very much.",
-      "es": "Rosa extraña mucho el mar."
+      "es": "Rosa extrañaba mucho el mar."
      },
      {
       "en": "Carmen gives the apron to Ana.",
@@ -2244,8 +2244,8 @@ var ANF_NOVEL = {
      "q": "¿Qué da Carmen a Ana?"
     },
     {
-     "a": "Ana decide cocinar la sopa el domingo.",
-     "q": "¿Cuándo decide Ana cocinar la sopa?"
+     "a": "La sopa de Rosa.",
+     "q": "¿Qué decide cocinar Ana el domingo?"
     }
    ],
    "title": "Capítulo 6 · La vecina Carmen"
@@ -2327,7 +2327,7 @@ var ANF_NOVEL = {
      },
      {
       "en": "Carmen says: Rosa is proud.",
-      "es": "Carmen dice: Rosa está orgullosa."
+      "es": "Carmen sonríe: «Rosa está orgullosa»."
      }
     ],
     "A2": [
@@ -2417,16 +2417,16 @@ var ANF_NOVEL = {
    },
    "questions": [
     {
-     "a": "Falta una palabra importante.",
-     "q": "¿Qué falta en la página?"
+     "a": "Una mancha grande.",
+     "q": "¿Qué tiene la página?"
     },
     {
      "a": "Carmen recuerda el pimentón ahumado y el limón.",
      "q": "¿Qué recuerda Carmen?"
     },
     {
-     "a": "Compran en el mercado del puerto.",
-     "q": "¿Dónde compran Ana y Carmen?"
+     "a": "Van al mercado.",
+     "q": "¿Adónde van Ana y Carmen?"
     },
     {
      "a": "Ana escribe la palabra en el cuaderno.",
@@ -2476,7 +2476,7 @@ var ANF_NOVEL = {
     "A1": [
      {
       "en": "On Saturday there is a party in the street.",
-      "es": "El sábado hay fiesta en la calle."
+      "es": "El sábado hay fiesta en el barrio."
      },
      {
       "en": "Ana helps Carmen with the pot.",
@@ -2496,7 +2496,7 @@ var ANF_NOVEL = {
      },
      {
       "en": "The old people remember Rosa.",
-      "es": "Los viejos recuerdan a Rosa."
+      "es": "Las personas mayores recuerdan a Rosa."
      },
      {
       "en": "Everyone makes a toast to Rosa.",
@@ -2644,8 +2644,8 @@ var ANF_NOVEL = {
      "es": "letra"
     },
     {
-     "en": "to share",
-     "es": "compartir"
+     "en": "shares",
+     "es": "comparte"
     },
     {
      "en": "slowly",
@@ -2669,7 +2669,7 @@ var ANF_NOVEL = {
      },
      {
       "en": "Rosa knows: someone is coming one day.",
-      "es": "Rosa sabe: alguien viene un día."
+      "es": "Rosa sabe que alguien vendrá algún día."
      },
      {
       "en": "Cook slowly, share, call your mom.",
@@ -2697,7 +2697,7 @@ var ANF_NOVEL = {
      },
      {
       "en": "Ana sleeps with the sound of the sea.",
-      "es": "Ana duerme con sonido del mar."
+      "es": "Ana duerme con el sonido del mar."
      }
     ],
     "A2": [
@@ -2707,7 +2707,7 @@ var ANF_NOVEL = {
      },
      {
       "en": "Inside there was a letter from Rosa for the granddaughter who would one day read it.",
-      "es": "Dentro había una carta de Rosa para la nieta que algún día leería."
+      "es": "Dentro había una carta de Rosa para la nieta que algún día la leería."
      },
      {
       "en": "Rosa wrote that she knew someone from her family would return to the town.",
@@ -2825,8 +2825,8 @@ var ANF_NOVEL = {
      "es": "verano"
     },
     {
-     "en": "cooking classes",
-     "es": "clases de cocina"
+     "en": "table",
+     "es": "mesa"
     },
     {
      "en": "next",
@@ -2850,7 +2850,7 @@ var ANF_NOVEL = {
      },
      {
       "en": "The table is under the lemon tree.",
-      "es": "La mesa está bajo el limonero."
+      "es": "La mesa está en el jardín, bajo el limonero."
      },
      {
       "en": "Ana cooks soup and fish.",
@@ -2858,7 +2858,7 @@ var ANF_NOVEL = {
      },
      {
       "en": "Carmen tells about the photo and Mom laughs.",
-      "es": "Carmen cuenta la foto y mamá ríe."
+      "es": "Carmen cuenta la historia de la foto y mamá ríe."
      },
      {
       "en": "Everyone toasts to the family.",
@@ -2874,7 +2874,7 @@ var ANF_NOVEL = {
      },
      {
       "en": "Ana comes back here every summer.",
-      "es": "Ana vuelve cada verano aquí."
+      "es": "Ana vuelve aquí cada verano."
      },
      {
       "en": "The family eats together and is happy.",

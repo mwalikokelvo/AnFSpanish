@@ -4040,12 +4040,14 @@
      data/graded-stories.js file, so the offline check stays truthful. */
   var NOVEL = (typeof ANF_NOVEL !== 'undefined' && ANF_NOVEL && Array.isArray(ANF_NOVEL.chapters)) ? ANF_NOVEL : null;
   var NOVEL_CHAPTERS = NOVEL ? NOVEL.chapters.filter(function (ch) {
-    return ch && ch.id && ch.title && ch.levels && Array.isArray(ch.levels.A1) &&
-      Array.isArray(ch.levels.A2) && Array.isArray(ch.levels.B1);
+    return ch && ch.id && ch.title && ch.levels && GRADED_LEVELS.every(function (lv) {
+      return Array.isArray(ch.levels[lv]) && ch.levels[lv].length &&
+        ch.levels[lv].every(function (s) { return s && s.es && s.en; });
+    });
   }).map(function (ch, i) {
-    return { id: 'novel-' + ch.id, title: ch.title, place: NOVEL.place,
-      hue: NOVEL.hue, about: ch.about, questions: ch.questions,
-      glossary: ch.glossary, levels: ch.levels, novelIndex: i };
+    return { id: 'novel-' + ch.id, title: ch.title, place: NOVEL.place || '',
+      hue: (typeof NOVEL.hue === 'number' ? NOVEL.hue : 205), about: ch.about || '',
+      questions: ch.questions, glossary: ch.glossary, levels: ch.levels, novelIndex: i };
   }) : [];
 
   /* ----- graded stories: honest offline state -----
@@ -4101,7 +4103,7 @@
            page under every URL. The stories file must really be it. */
         var stories = hits[GRADED_OFFLINE_CORE.indexOf('data/graded-stories.js')];
         return stories.clone().text().then(function (t) {
-          return t.indexOf('ANF_GRADED') !== -1;
+          return t.indexOf('ANF_GRADED') !== -1 && t.indexOf('ANF_NOVEL') !== -1;
         });
       });
     }).catch(function () { return false; }).then(function (ready) {
@@ -4200,7 +4202,12 @@
     NOVEL_CHAPTERS.forEach(function (ch) {
       var lv = novelChapterLevel(ch, saved);
       var t = ch.levels[lv].length;
-      var d = Math.min(storyProgress(gradedPseudo(ch, lv)).sentence || 0, t);
+      /* Best progress at any level: peeking at a harder level must
+         never regress novel progress or move Continue backwards. */
+      var d = 0;
+      GRADED_LEVELS.forEach(function (l2) {
+        d = Math.max(d, Math.min(Math.max(storyProgress(gradedPseudo(ch, l2)).sentence || 0, 0), t));
+      });
       done += d; total += t;
       if (!next && d < t) next = { st: ch, level: lv, done: d, total: t };
     });
@@ -4210,7 +4217,8 @@
   function renderNovel(wrap, saved) {
     if (!NOVEL || !NOVEL_CHAPTERS.length) return;
     var overall = novelOverall(saved);
-    wrap.appendChild(el('h3', 'graded-head', 'Graded novel · 10 chapters · A1 → B1'));
+    wrap.appendChild(el('h3', 'graded-head',
+      'Graded novel · ' + NOVEL_CHAPTERS.length + ' chapters · A1 → B1'));
     wrap.appendChild(el('p', 'muted small',
       'One continuous story. Pick a chapter and a level, read in Spanish first, answer the questions, then check the English. Your place is kept across chapters and level switches.'));
     var card = el('div', 'novel-card');
@@ -4220,7 +4228,13 @@
     cover.appendChild(el('span', 'graded-cover-place', NOVEL.place));
     cover.appendChild(el('span', 'graded-cover-title', NOVEL.title));
     cover.appendChild(el('span', 'graded-cover-brand', 'Always&Forever · graded novel'));
-    var target = overall.next || { st: NOVEL_CHAPTERS[0], level: novelChapterLevel(NOVEL_CHAPTERS[0], saved) };
+    var target = overall.next;
+    if (!target) {
+      /* Finished: reread from chapter 1 one level harder (cap B1). */
+      var lastLv = novelChapterLevel(NOVEL_CHAPTERS[0], saved);
+      var harder = GRADED_LEVELS[Math.min(GRADED_LEVELS.indexOf(lastLv) + 1, GRADED_LEVELS.length - 1)];
+      target = { st: NOVEL_CHAPTERS[0], level: harder };
+    }
     cover.setAttribute('aria-label', 'Read ' + NOVEL.title + ', ' + target.st.title + ' at level ' + target.level);
     cover.addEventListener('click', function () { openGraded(target.st, target.level); });
     card.appendChild(cover);
@@ -4251,7 +4265,7 @@
       var lv = novelChapterLevel(ch, saved);
       var p = storyProgress(gradedPseudo(ch, lv));
       var t = ch.levels[lv].length;
-      var d = Math.min(p.sentence || 0, t);
+      var d = Math.min(Math.max(p.sentence || 0, 0), t);
       var head = el('button', 'novel-chapter-head', ch.title);
       head.type = 'button';
       head.setAttribute('aria-label', 'Read ' + ch.title + ' at level ' + lv);
@@ -4324,11 +4338,18 @@
     wrap.appendChild(grid);
     wrap.appendChild(el('h3', 'graded-head', 'More stories'));
   }
+  var gradedReadPlace = 0; /* furthest sentence seen this open */
+  var gradedPlaceObserver = null;
   function openGraded(st, level, keepSentence) {
     if (!st || !st.levels || !Array.isArray(st.levels[level])) level = 'A1';
     if (!st || !st.levels || !Array.isArray(st.levels.A1)) return;
     stopListenAll(); /* level switch (or a fresh open) ends listen-all */
     var pseudo = gradedPseudo(st, level);
+    gradedReadPlace = keepSentence || 0;
+    if (keepSentence) {
+      saveStoryProgress(pseudo, { sentence: Math.max(
+        storyProgress(pseudo).sentence || 0, Math.min(keepSentence, pseudo.sentences.length)) });
+    }
     currentStory = pseudo;
     recordStoryOpen(pseudo.id);
     var saved = gradedSaved(); saved[st.id] = { level: level, at: Date.now() }; storeSet('anf-spanish-graded', saved);
@@ -4356,7 +4377,10 @@
       b.type = 'button';
       b.setAttribute('aria-pressed', lv === level ? 'true' : 'false');
       b.addEventListener('click', function () {
-        if (lv !== level) openGraded(st, lv, storyProgress(pseudo).sentence || 0);
+        if (lv === level) return;
+        var place = Math.max(storyProgress(pseudo).sentence || 0, gradedReadPlace);
+        if (place) saveStoryProgress(pseudo, { sentence: place });
+        openGraded(st, lv, place);
       });
       bar.appendChild(b);
     });
@@ -4383,6 +4407,21 @@
       line.appendChild(en);
       textP.appendChild(line);
     });
+    if (gradedPlaceObserver) gradedPlaceObserver.disconnect();
+    if (window.IntersectionObserver) {
+      gradedPlaceObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) {
+            gradedReadPlace = Math.max(gradedReadPlace,
+              Number(e.target.getAttribute('data-sentence')) || 0);
+          }
+        });
+      }, { threshold: 0.4 });
+      textP.querySelectorAll('.graded-line').forEach(function (line, i) {
+        line.setAttribute('data-sentence', String(i + 1));
+        gradedPlaceObserver.observe(line);
+      });
+    }
     var extra = $('graded-extra');
     extra.hidden = false;
     extra.innerHTML = '';
@@ -4419,14 +4458,23 @@
         var prevCh = NOVEL_CHAPTERS[st.novelIndex - 1];
         var prevBtn = el('button', 'btn small', '← ' + prevCh.title);
         prevBtn.type = 'button';
-        prevBtn.addEventListener('click', function () { openGraded(prevCh, level); });
+        prevBtn.addEventListener('click', function () {
+          var place = Math.max(storyProgress(pseudo).sentence || 0, gradedReadPlace);
+          if (place) saveStoryProgress(pseudo, { sentence: place });
+          openGraded(prevCh, level);
+        });
         nav.appendChild(prevBtn);
       }
       if (st.novelIndex < NOVEL_CHAPTERS.length - 1) {
         var nextCh = NOVEL_CHAPTERS[st.novelIndex + 1];
         var nextBtn = el('button', 'btn primary small', 'Next chapter — ' + nextCh.title + ' →');
         nextBtn.type = 'button';
-        nextBtn.addEventListener('click', function () { openGraded(nextCh, level); });
+        nextBtn.addEventListener('click', function () {
+          /* Advancing chapters counts this chapter as read, even
+             Spanish-only with no EN reveal or listen. */
+          saveStoryProgress(pseudo, { sentence: pseudo.sentences.length });
+          openGraded(nextCh, level);
+        });
         nav.appendChild(nextBtn);
       } else {
         nav.appendChild(el('p', 'muted small graded-continue',
@@ -4684,7 +4732,7 @@
        (or the daily rotation on a fresh profile). */
     var saved = gradedSaved();
     var cont = null, suggestion = null;
-    var pool = NOVEL_CHAPTERS.concat(GRADED);
+    var pool = GRADED.concat(NOVEL_CHAPTERS);
     pool.forEach(function (st) {
       if (!st || !st.levels || !Array.isArray(st.levels.A1)) return;
       var last = saved[st.id];
@@ -6736,6 +6784,10 @@
     });
     /* v3 wiring */
     $('story-back').addEventListener('click', function () {
+      if (currentStory && currentStory.id && currentStory.id.indexOf('graded-') === 0 &&
+          gradedReadPlace > (storyProgress(currentStory).sentence || 0)) {
+        saveStoryProgress(currentStory, { sentence: gradedReadPlace });
+      }
       renderStories(); /* refresh continue-reading progress on the cards */
     });
     $('story-translate').addEventListener('click', function () {
