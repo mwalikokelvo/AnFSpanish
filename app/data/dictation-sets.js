@@ -1776,5 +1776,21 @@ var ANF_DICTATION = [
     { r: "all", es: "Que se recupere pronto, gracias.", en: "Get well soon, thank you." },
     { r: "all", es: "¿Hay alguna promoción si llevo dos productos?", en: "Is there a promotion if I take two products?" }
   ] }
+
+  ,{ id: "post-office-visit", title: "Post office visit", sentences: [
+    { r: "all", es: "Necesito mandar un paquete pequeño a Argentina.", en: "I need to send a small package to Argentina." },
+    { r: "all", es: "¿Cuánto tarda un envío certificado a Europa?", en: "How long does a registered shipment to Europe take?" },
+    { r: "all", es: "¿Puedo asegurarlo por un valor extra?", en: "Can I insure it for an extra value?" },
+    { r: "all", es: "¿Hay que rellenar un formulario de aduanas para este país?", en: "Do I have to fill in a customs form for this country?" },
+    { r: "all", es: "¿El seguimiento funciona con el número de este recibo?", en: "Does tracking work with the number on this receipt?" },
+    { r: "all", es: "¿Tienen cajas planas para documentos?", en: "Do you have flat boxes for documents?" },
+    { r: "all", es: "¿Cuál es el peso límite para el sobre?", en: "What is the weight limit for the envelope?" },
+    { r: "all", es: "¿Puedo pagar la diferencia si excede el peso?", en: "Can I pay the difference if it exceeds the weight?" },
+    { r: "all", es: "¿Dónde está el mostrador de paquetes internacionales?", en: "Where is the international parcels counter?" },
+    { r: "all", es: "¿Cierran a las cinco y media los viernes?", en: "Do you close at half past five on Fridays?" },
+    { r: "all", es: "Aquí tiene el paquete y el formulario.", en: "Here is the package and the form." },
+    { r: "all", es: "¿Venden sellos para cartas nacionales?", en: "Do you sell stamps for domestic letters?" }
+  ] }
 ];
+
 
