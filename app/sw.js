@@ -3,7 +3,7 @@
    (data/dict-*.json, data/dict-examples.json) are cached on first use
    (cache-first). Audio is NEVER cached (110 MB) — it always goes to the
    network. No telemetry, no backend. Bump CACHE when the shell changes. */
-var CACHE = 'anf-spanish-v62';
+var CACHE = 'anf-spanish-v63';
 
 var PRECACHE = [
   './',
@@ -12,6 +12,7 @@ var PRECACHE = [
   'app.js',
   'exposure.js',
   'companion.js',
+  'safe-links.js',
   'manifest.webmanifest',
   'icons/icon-192.png',
   'icons/icon-512.png',
@@ -24,6 +25,11 @@ var PRECACHE = [
   'data/grammar-lessons-3.js',
   'data/learn-levels.js',
   'data/v3-content.js',
+  'data/conjugation-steps.js',
+  'data/filler-cloze.js',
+  'data/usage-doubts.js',
+  'data/street-fillers.js',
+  'data/daily-words.js',
   'data/graded-stories.js',
   'data/v6-content.js',
   'data/dictation-sets.js',
@@ -51,11 +57,25 @@ self.addEventListener('activate', function (event) {
   event.waitUntil(
     caches.keys().then(function (keys) {
       return Promise.all(keys.map(function (key) {
-        if (key !== CACHE) return caches.delete(key);
+        /* Keep the user's offline downloads (graded stories) across
+           shell updates — deleting them would silently un-download. */
+        if (key !== CACHE && key !== 'anf-spanish-offline') return caches.delete(key);
       }));
     }).then(function () { return self.clients.claim(); })
   );
 });
+
+/* Current shell cache first, any other cache (the user's preserved
+   offline download) only as fallback — otherwise a download made
+   before an update would shadow every newer file forever, because
+   caches.match searches in cache-creation order. */
+function matchCurrentFirst(req) {
+  return caches.open(CACHE).then(function (cache) {
+    return cache.match(req);
+  }).then(function (hit) {
+    return hit || caches.match(req);
+  });
+}
 
 self.addEventListener('fetch', function (event) {
   var req = event.request;
@@ -67,7 +87,7 @@ self.addEventListener('fetch', function (event) {
   if (isDictShard(url)) {
     // Offline core: cache-first, populate on first online use.
     event.respondWith(
-      caches.match(req).then(function (cached) {
+      matchCurrentFirst(req).then(function (cached) {
         if (cached) return cached;
         return fetch(req).then(function (res) {
           if (res && res.ok) {
@@ -84,7 +104,7 @@ self.addEventListener('fetch', function (event) {
   if (isStatic(url)) {
     // JS/CSS: stale-while-revalidate.
     event.respondWith(
-      caches.match(req).then(function (cached) {
+      matchCurrentFirst(req).then(function (cached) {
         var network = fetch(req).then(function (res) {
           if (res && res.ok) {
             var copy = res.clone();
@@ -100,8 +120,19 @@ self.addEventListener('fetch', function (event) {
 
   // App shell + everything else same-origin: cache-first, fall back to network.
   event.respondWith(
-    caches.match(req).then(function (cached) {
-      return cached || fetch(req);
+    matchCurrentFirst(req).then(function (cached) {
+      if (cached) return cached;
+      return fetch(req).catch(function (err) {
+        /* A reopened link with a query string must still open offline:
+           navigations fall back to the cached shell. */
+        if (req.mode === 'navigate') {
+          return matchCurrentFirst(new Request('./')).then(function (shell) {
+            if (shell) return shell;
+            throw err;
+          });
+        }
+        throw err;
+      });
     })
   );
 });
