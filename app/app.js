@@ -4224,22 +4224,31 @@
     var card = el('div', 'novel-card');
     var cover = el('button', 'graded-cover novel-cover', null);
     cover.type = 'button';
-    cover.style.background = 'linear-gradient(160deg, hsl(' + NOVEL.hue + ',55%,42%), hsl(' + ((NOVEL.hue + 40) % 360) + ',60%,26%))';
-    cover.appendChild(el('span', 'graded-cover-place', NOVEL.place));
-    cover.appendChild(el('span', 'graded-cover-title', NOVEL.title));
+    var novelHue = (typeof NOVEL.hue === 'number' ? NOVEL.hue : 205);
+    cover.style.background = 'linear-gradient(160deg, hsl(' + novelHue + ',55%,42%), hsl(' + ((novelHue + 40) % 360) + ',60%,26%))';
+    cover.appendChild(el('span', 'graded-cover-place', NOVEL.place || ''));
+    cover.appendChild(el('span', 'graded-cover-title', NOVEL.title || 'Graded novel'));
     cover.appendChild(el('span', 'graded-cover-brand', 'Always&Forever · graded novel'));
     var target = overall.next;
     if (!target) {
-      /* Finished: reread from chapter 1 one level harder (cap B1). */
-      var lastLv = novelChapterLevel(NOVEL_CHAPTERS[0], saved);
-      var harder = GRADED_LEVELS[Math.min(GRADED_LEVELS.indexOf(lastLv) + 1, GRADED_LEVELS.length - 1)];
-      target = { st: NOVEL_CHAPTERS[0], level: harder };
+      /* Finished: reread at the first harder level with an
+         unfinished chapter, in chapter order. */
+      for (var li = 1; li < GRADED_LEVELS.length && !target; li++) {
+        for (var ci = 0; ci < NOVEL_CHAPTERS.length && !target; ci++) {
+          var chx = NOVEL_CHAPTERS[ci];
+          var dx = storyProgress(gradedPseudo(chx, GRADED_LEVELS[li])).sentence || 0;
+          if (dx < chx.levels[GRADED_LEVELS[li]].length) {
+            target = { st: chx, level: GRADED_LEVELS[li] };
+          }
+        }
+      }
+      if (!target) target = { st: NOVEL_CHAPTERS[0], level: 'B1' };
     }
     cover.setAttribute('aria-label', 'Read ' + NOVEL.title + ', ' + target.st.title + ' at level ' + target.level);
     cover.addEventListener('click', function () { openGraded(target.st, target.level); });
     card.appendChild(cover);
     var body = el('div', 'novel-body');
-    body.appendChild(el('p', 'muted small graded-about', NOVEL.about));
+    body.appendChild(el('p', 'muted small graded-about', NOVEL.about || ''));
     body.appendChild(el('p', 'muted small graded-continue',
       overall.done >= overall.total && overall.total
         ? 'Finished · 100% — reread it at a harder level'
@@ -4348,7 +4357,8 @@
     gradedReadPlace = keepSentence || 0;
     if (keepSentence) {
       saveStoryProgress(pseudo, { sentence: Math.max(
-        storyProgress(pseudo).sentence || 0, Math.min(keepSentence, pseudo.sentences.length)) });
+        storyProgress(pseudo).sentence || 0,
+        Math.min(keepSentence, pseudo.sentences.length - 1)) });
     }
     currentStory = pseudo;
     recordStoryOpen(pseudo.id);
@@ -4411,12 +4421,18 @@
     if (window.IntersectionObserver) {
       gradedPlaceObserver = new IntersectionObserver(function (entries) {
         entries.forEach(function (e) {
-          if (e.isIntersecting) {
-            gradedReadPlace = Math.max(gradedReadPlace,
-              Number(e.target.getAttribute('data-sentence')) || 0);
+          if (!e.isIntersecting) return;
+          var n = Number(e.target.getAttribute('data-sentence')) || 0;
+          if (n > gradedReadPlace) {
+            gradedReadPlace = n;
+            /* Persist at once (max-only): tab nav, app close or a
+               home-loop open must not lose a Spanish-only reader. */
+            if (n > (storyProgress(pseudo).sentence || 0)) {
+              saveStoryProgress(pseudo, { sentence: n });
+            }
           }
         });
-      }, { threshold: 0.4 });
+      }, { rootMargin: '-35% 0px -60% 0px' });
       textP.querySelectorAll('.graded-line').forEach(function (line, i) {
         line.setAttribute('data-sentence', String(i + 1));
         gradedPlaceObserver.observe(line);

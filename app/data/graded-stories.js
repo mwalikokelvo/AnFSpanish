@@ -1740,7 +1740,7 @@ var ANF_NOVEL = {
      },
      {
       "en": "The old man beside her talks about the sea.",
-      "es": "El viejo a su lado habla del mar."
+      "es": "El hombre mayor a su lado habla del mar."
      },
      {
       "en": "Ana reads her notebook.",
@@ -1751,7 +1751,7 @@ var ANF_NOVEL = {
       "es": "Una receta tiene una mancha y falta una palabra."
      },
      {
-      "en": "The bus stops; Ana has coffee.",
+      "en": "The bus stops in a town; Ana has coffee.",
       "es": "El autobús para en un pueblo; Ana toma café."
      },
      {
@@ -1867,7 +1867,7 @@ var ANF_NOVEL = {
     },
     {
      "a": "Del mar.",
-     "q": "¿De qué habla el viejo?"
+     "q": "¿De qué habla el hombre mayor?"
     },
     {
      "a": "Una palabra.",
@@ -2105,7 +2105,7 @@ var ANF_NOVEL = {
    "levels": {
     "A1": [
      {
-      "en": "Carmen says: Rosa cooks at the port.",
+      "en": "Carmen says: “Rosa used to cook at the port.”",
       "es": "Carmen dice: «Rosa cocinaba en el puerto»."
      },
      {
@@ -2129,7 +2129,7 @@ var ANF_NOVEL = {
       "es": "Ana lee una carta despacio."
      },
      {
-      "en": "Rosa misses the sea very much.",
+      "en": "Rosa used to miss the sea very much.",
       "es": "Rosa extrañaba mucho el mar."
      },
      {
@@ -2326,7 +2326,7 @@ var ANF_NOVEL = {
       "es": "¡Perfecta! Ana escribe la palabra."
      },
      {
-      "en": "Carmen says: Rosa is proud.",
+      "en": "Carmen smiles: “Rosa is proud.”",
       "es": "Carmen sonríe: «Rosa está orgullosa»."
      }
     ],
@@ -2475,7 +2475,7 @@ var ANF_NOVEL = {
    "levels": {
     "A1": [
      {
-      "en": "On Saturday there is a party in the street.",
+      "en": "On Saturday there is a party in the neighborhood.",
       "es": "El sábado hay fiesta en el barrio."
      },
      {
@@ -2644,7 +2644,7 @@ var ANF_NOVEL = {
      "es": "letra"
     },
     {
-     "en": "shares",
+     "en": "share",
      "es": "comparte"
     },
     {
@@ -2849,7 +2849,7 @@ var ANF_NOVEL = {
       "es": "Su madre y Tomás llegan hoy."
      },
      {
-      "en": "The table is under the lemon tree.",
+      "en": "The table is in the garden, under the lemon tree.",
       "es": "La mesa está en el jardín, bajo el limonero."
      },
      {
@@ -2857,7 +2857,7 @@ var ANF_NOVEL = {
       "es": "Ana cocina sopa y pescado."
      },
      {
-      "en": "Carmen tells about the photo and Mom laughs.",
+      "en": "Carmen tells the story of the photo and Mom laughs.",
       "es": "Carmen cuenta la historia de la foto y mamá ríe."
      },
      {
