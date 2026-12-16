@@ -38,6 +38,31 @@ copied text, art, code or look. All story text in this app is original.
   activity log, calendar) is reusable in AnFBooks as a shared
   core later — ship each app only its slice.
 
+## Built in the per-story offline slice (AnFSpanish)
+
+- Each graded story card and the reader show offline state checked
+  live against Cache Storage — every file the reader needs to boot
+  (shell + data/graded-stories.js with all levels, questions and
+  glossary) must actually be stored on the device before "Offline
+  ready ✓" appears. No stored flag, no faked download.
+- Architecture truth, stated in the library: all graded stories
+  travel in one small on-device file, so they become ready together;
+  "Make available offline" downloads exactly the reader core into a
+  dedicated cache the service worker now preserves across shell
+  updates, then re-checks before claiming ready. A failed download
+  says so and leaves the button to retry.
+- Scope, stated in the library: reading, questions and glossary
+  work offline; recorded audio and full dictionary lookups still
+  need a connection. Ready also requires an active service worker
+  (cached files alone open nothing offline) and the cached stories
+  file must really contain the stories, not a portal page.
+- Native shell reads "On this device ✓" (bundled); single-file build
+  reads "In this file ✓"; a browser without Cache Storage says the
+  state can't be checked instead of guessing.
+- Allocation: AnFSpanish owns this; the checked-state pattern
+  (verify against real storage, dedicated preserved cache) is
+  reusable in AnFBooks later — ship each app only its slice.
+
 ## Gated queue (outcome + pass/fail attached, ready to claim)
 
 Allocation: AnFSpanish owns the learning loop; cards/analytics
@@ -46,15 +71,12 @@ each app needs). Personal book import is a later shared
 AnFSpanish + AnFBooks core (local import of the user's own copy,
 tap-to-translate, words to Review) — not in this slice.
 
-1. **Per-story offline state** (AnFSpanish). Outcome: each graded
-   story shows downloaded/offline-ready state honestly.
-   Pass/fail: airplane-mode read of a marked story works end to end.
-2. **Ten-chapter graded novel** (AnFSpanish). Outcome: one original
+1. **Ten-chapter graded novel** (AnFSpanish). Outcome: one original
    continuous story in 10 chapters, each chapter Spanish first,
    questions, glossary, translation check last, at A1/A2/B1.
    Pass/fail: chapter progress and level switching keep the reader's
    place. Original text only.
-3. **Personal book import** (shared AnFSpanish + AnFBooks core).
+2. **Personal book import** (shared AnFSpanish + AnFBooks core).
    Outcome: import the user's own PDF/EPUB locally, chapter reader,
    tap word/sentence translation, words to Review. Pass/fail: no
    imported text ever leaves the device or enters the repo.
