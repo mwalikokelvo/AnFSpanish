@@ -63,6 +63,27 @@ copied text, art, code or look. All story text in this app is original.
   (verify against real storage, dedicated preserved cache) is
   reusable in AnFBooks later — ship each app only its slice.
 
+## Built in the ten-chapter graded novel slice (AnFSpanish)
+
+- One original continuous novel, *El cuaderno de la abuela Rosa*:
+  10 chapters, each chapter the same plot at A1 / A2 / B1 with
+  measured rising sentence length, Spanish first, sentence-per-line,
+  tap-word deconstruction + Save to Review, listen, 4 comprehension
+  questions, 8-word glossary, full English only after attempting.
+  Original text only — no published novel text or look.
+- Novel is data + chapter grouping over the graded reader, not a
+  second reader: chapters travel in the same
+  `data/graded-stories.js` file, so the checked offline state from
+  the offline slice covers the novel truthfully.
+- Continue-reading across chapters: novel progress % on the cover
+  card, per-chapter progress, prev/next chapter in the reader,
+  level switching keeps the reader's sentence place, and the Home
+  loop continue/suggestion pool includes novel chapters.
+- Allocation: AnFSpanish owns the graded novel; the
+  chapter/progress core (chapter list, overall %, next-chapter,
+  place-keeping) is reusable in AnFBooks later — ship each app
+  only its slice.
+
 ## Gated queue (outcome + pass/fail attached, ready to claim)
 
 Allocation: AnFSpanish owns the learning loop; cards/analytics
@@ -71,12 +92,7 @@ each app needs). Personal book import is a later shared
 AnFSpanish + AnFBooks core (local import of the user's own copy,
 tap-to-translate, words to Review) — not in this slice.
 
-1. **Ten-chapter graded novel** (AnFSpanish). Outcome: one original
-   continuous story in 10 chapters, each chapter Spanish first,
-   questions, glossary, translation check last, at A1/A2/B1.
-   Pass/fail: chapter progress and level switching keep the reader's
-   place. Original text only.
-2. **Personal book import** (shared AnFSpanish + AnFBooks core).
+1. **Personal book import** (shared AnFSpanish + AnFBooks core).
    Outcome: import the user's own PDF/EPUB locally, chapter reader,
    tap word/sentence translation, words to Review. Pass/fail: no
    imported text ever leaves the device or enters the repo.
