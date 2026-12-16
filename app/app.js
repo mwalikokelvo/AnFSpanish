@@ -53,6 +53,18 @@
     var d = new Date();
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
+  /* fetch with a deadline, same AbortController pattern as explain-cloud:
+     a hung connection must fail into the caller's existing error path
+     instead of spinning forever. Success is unchanged — callers keep
+     their own ok/json handling; the timer firing after a completed
+     fetch is a no-op. */
+  function fetchWithTimeout(url, ms) {
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    if (!ctrl) return fetch(url);
+    var timer = setTimeout(function () { ctrl.abort(); }, ms);
+    if (timer && timer.unref) timer.unref();
+    return fetch(url, { signal: ctrl.signal });
+  }
   /* ---------- v5/v6: real audio + voice switch (Mexico / Spain) ---------- */
   /* Manifests come from data/audio-manifest*.js (multi-file app only).
      The single-file build drops those scripts, so every manifest is null
@@ -968,7 +980,7 @@
 
   function loadDictionaryShards() {
     return Promise.all(DATA_SHARDS.map(function (u) {
-      return fetch(u).then(function (r) {
+      return fetchWithTimeout(u, 30000).then(function (r) {
         if (!r.ok) throw new Error('dictionary shard failed to load: ' + u);
         return r.json();
       });
@@ -1006,7 +1018,7 @@
          only. The single-file build embeds it as window.__FREQ_RANK__, so
          do not fetch (it would 404 against the single file's location). */
       if (typeof window.__FREQ_RANK__ === 'undefined') {
-        fetch('data/freq-rank.json').then(function (r) { return r.json(); }).then(function (d) {
+        fetchWithTimeout('data/freq-rank.json', 15000).then(function (r) { return r.json(); }).then(function (d) {
           FREQ = freqNormalize(d);
           if ($('view-freq').classList.contains('active')) renderFreq();
         }).catch(function () { /* deck unavailable — the view explains itself */ });
@@ -1320,7 +1332,7 @@
     btn.disabled = true;
     btn.textContent = 'Translating…';
     var dir = /[áéíóúñ¿¡]/.test(q) || lookupSpanish(q) ? 'es|en' : 'en|es';
-    fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(q) + '&langpair=' + dir)
+    fetchWithTimeout('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(q) + '&langpair=' + dir, 15000)
       .then(function (r) { return r.json(); })
       .then(function (j) {
         var t = j && j.responseData && j.responseData.translatedText;
@@ -1334,11 +1346,14 @@
         }
         btn.remove();
       })
-      .catch(function () {
+      .catch(function (e) {
         btn.disabled = false;
         btn.textContent = 'Try online translation';
         var box = $('result');
-        box.appendChild(el('div', 'notice', 'Could not reach the translation service — check your connection.'));
+        var timedOut = e && e.name === 'AbortError';
+        box.appendChild(el('div', 'notice', timedOut
+          ? 'The translation service took too long to answer — check your connection and try again.'
+          : 'Could not reach the translation service — check your connection.'));
       });
   }
 

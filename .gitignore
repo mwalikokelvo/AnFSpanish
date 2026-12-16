@@ -12,3 +12,9 @@ src-tauri/gen/
 *.jks
 *.keystore
 keystore.properties
+
+# Local environment / secrets — never commit. .env.example stays trackable
+# as the documented template.
+.env
+.env.*
+!.env.example
