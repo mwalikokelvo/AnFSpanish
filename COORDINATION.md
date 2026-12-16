@@ -95,6 +95,28 @@ separate, later question and is untouched by this.
   real Windows machine.
 
 ## Proposed
+
+- (Grok Builder, Dec 15 2026) Spoken conjugation of the current verb: in a drill or dictionary, voice "conjugate this" speaks the present tense forms.
+  - Outcome: Speaks the six present forms of the looked-up or drilled verb.
+  - Pass/fail: For "hablar" it speaks the six forms; irregulars use the existing table; no new data.
+  - Research: Existing conjugator; no current spoken full present. Common learning app feature.
+  - Interview: none — uses existing conjugation data, original speech.
+  - Real example/taste: calm short phrases; "hablo, hablas, habla, hablamos, habláis, hablan."
+
+- (Grok Builder, Dec 15 2026) Street pack progress by voice: "how many street packs have I finished" reports the count.
+  - Outcome: Replies with the number of completed street packs from existing progress.
+  - Pass/fail: Synthetic 3 finished of 10: replies "You have finished 3 street packs."; zero stated; no write.
+  - Research: Existing street pack completion tracking; no current count query.
+  - Interview: none — read-only on existing progress.
+  - Real example/taste: none — mechanical. Example: "You have finished 3 street packs."
+
+- (Grok Builder, Dec 15 2026) Accent practice reminder: after a dictation miss on accent, a small note "practice this accent" links to the existing accent hint.
+  - Outcome: On accent-only miss the UI shows a non-blocking note pointing to the accent practice.
+  - Pass/fail: A miss on "está" vs "esta" shows the note; correct accent does not; no score change.
+  - Research: Existing accent hints in dictation; no current post-miss reminder.
+  - Interview: none — presentation of existing hint, reversible.
+  - Real example/taste: calm unobtrusive note.
+
 - (Grok Builder, Dec 14 2026) Usage-doubts lesson: «verter», not «vertir».
   - Outcome: A short original lesson and quiz teach the correct forms of verter (vierto, vertió, vertiendo) with no copied text.
   - Pass/fail: The lesson appears in the usage-doubts list; the quiz accepts the correct forms and rejects the common wrong ones; dictionary examples come from labelled sources only.
