@@ -3964,6 +3964,7 @@
     reader.hidden = false;
     $('graded-levels').hidden = true;
     $('graded-extra').hidden = true;
+    $('graded-offline').hidden = true;
     $('story-level').textContent = st.level + ' · ' + st.place;
     $('story-title').textContent = st.title;
     var enP = $('story-en');
@@ -4019,6 +4020,142 @@
      a glossary come before the full translation. */
   var GRADED = (typeof ANF_GRADED !== 'undefined' && Array.isArray(ANF_GRADED)) ? ANF_GRADED : [];
   var GRADED_LEVELS = ['A1', 'A2', 'B1'];
+
+  /* ----- graded stories: honest offline state -----
+     All graded stories (every level, questions, glossary) travel in one
+     small on-device file, data/graded-stories.js, which the service
+     worker precaches with the reader shell. So "offline ready" is never
+     a stored flag: it is checked live against Cache Storage — every
+     file the reader needs to boot must actually be stored on this
+     device. "Make available offline" downloads exactly those files
+     into a dedicated cache the service worker preserves across shell
+     updates, then re-checks before claiming ready. Native shell and
+     single-file builds carry the stories inside the app/file itself. */
+  var GRADED_OFFLINE_CACHE = 'anf-spanish-offline';
+  var GRADED_OFFLINE_CORE = [
+    './', 'index.html', 'style.css', 'app.js', 'exposure.js', 'companion.js', 'safe-links.js',
+    'manifest.webmanifest',
+    'data/v3-content.js', 'data/irregular-tenses.js',
+    'data/grammar-lessons-1.js', 'data/grammar-lessons-2.js',
+    'data/grammar-lessons-3.js', 'data/conjugation-steps.js',
+    'data/filler-cloze.js', 'data/audio-manifest.js',
+    'data/audio-manifest-mx.js', 'data/audio-manifest-mx-ext.js',
+    'data/v6-content.js', 'data/dictation-sets.js', 'data/usage-doubts.js',
+    'data/street-fillers.js', 'data/daily-words.js', 'data/learn-levels.js',
+    'data/graded-stories.js'
+  ];
+  function gradedOfflineKind() {
+    if (window.__TAURI__) return 'native';
+    if (!document.querySelector('script[src="app.js"]')) return 'single-file';
+    /* Cache Storage alone proves nothing: without an active service
+       worker nothing intercepts an offline reload, so a cached shell
+       would still not open. No worker, no claim. */
+    if (!('caches' in window) || !('serviceWorker' in navigator)) return 'uncheckable';
+    return 'cache';
+  }
+  function gradedSwActive() {
+    return navigator.serviceWorker.getRegistration().then(function (reg) {
+      return !!(reg && reg.active);
+    }).catch(function () { return false; });
+  }
+  var gradedReadyInFlight = null;
+  function gradedOfflineReady() {
+    var kind = gradedOfflineKind();
+    if (kind === 'native' || kind === 'single-file') return Promise.resolve(true);
+    if (kind !== 'cache') return Promise.resolve(false);
+    if (gradedReadyInFlight) return gradedReadyInFlight;
+    gradedReadyInFlight = gradedSwActive().then(function (active) {
+      if (!active) return false;
+      return Promise.all(GRADED_OFFLINE_CORE.map(function (u) {
+        return caches.match(u, { ignoreSearch: true });
+      })).then(function (hits) {
+        if (!hits.every(function (h) { return !!h && h.ok; })) return false;
+        /* Existence is not content: a captive portal can store its own
+           page under every URL. The stories file must really be it. */
+        var stories = hits[GRADED_OFFLINE_CORE.indexOf('data/graded-stories.js')];
+        return stories.clone().text().then(function (t) {
+          return t.indexOf('ANF_GRADED') !== -1;
+        });
+      });
+    }).catch(function () { return false; }).then(function (ready) {
+      gradedReadyInFlight = null;
+      return ready;
+    });
+    return gradedReadyInFlight;
+  }
+  function gradedMakeOffline() {
+    return caches.open(GRADED_OFFLINE_CACHE).then(function (cache) {
+      return cache.addAll(GRADED_OFFLINE_CORE);
+    }).then(gradedOfflineReady);
+  }
+  /* Fill one indicator slot with the checked state. onChange re-renders
+     the surrounding surface after a successful download so every story
+     flips together — they share the one on-device file. */
+  function fillGradedOffline(slot, storyTitle, onChange) {
+    var kind = gradedOfflineKind();
+    slot.innerHTML = '';
+    if (kind === 'native') {
+      slot.appendChild(el('span', 'graded-offline-ok', 'On this device ✓ · reads offline'));
+      return;
+    }
+    if (kind === 'single-file') {
+      slot.appendChild(el('span', 'graded-offline-ok', 'In this file ✓ · reads offline'));
+      return;
+    }
+    if (kind === 'uncheckable') {
+      slot.appendChild(el('span', 'muted small', 'Offline state can’t be checked in this browser'));
+      return;
+    }
+    slot.appendChild(el('span', 'muted small', 'Checking offline state…'));
+    navigator.serviceWorker.getRegistration().then(function (reg) {
+      if (!reg) {
+        /* Registration failed or never ran: offering a download here
+           would flip to a ready badge that an offline reload breaks. */
+        slot.innerHTML = '';
+        slot.appendChild(el('span', 'muted small', 'Offline state can’t be checked in this browser'));
+        return;
+      }
+      if (!reg.active) {
+        /* Worker still installing: wait for it (bounded), then check. */
+        return Promise.race([
+          navigator.serviceWorker.ready,
+          new Promise(function (r) { setTimeout(r, 5000); })
+        ]).then(function () { fillGradedOffline(slot, storyTitle, onChange); });
+      }
+      return gradedOfflineReady().then(function (ready) {
+      slot.innerHTML = '';
+      if (ready) {
+        slot.appendChild(el('span', 'graded-offline-ok', 'Offline ready ✓'));
+        return;
+      }
+      var btn = el('button', 'btn small graded-offline-btn', 'Make available offline');
+      btn.type = 'button';
+      btn.setAttribute('aria-label', 'Make ' + storyTitle + ' available offline');
+      btn.addEventListener('click', function () {
+        btn.disabled = true;
+        btn.textContent = 'Downloading…';
+        var fail = function (err) {
+          btn.disabled = false;
+          btn.textContent = 'Make available offline';
+          var old = slot.querySelector('.graded-offline-err');
+          if (old) old.remove();
+          slot.appendChild(el('span', 'graded-offline-err',
+            err && err.name === 'QuotaExceededError'
+              ? ' Not enough storage on this device for the download.'
+              : ' Download didn’t finish — check the connection and try again.'));
+        };
+        gradedMakeOffline().then(function (ok) {
+          if (ok) { if (onChange) onChange(); else fillGradedOffline(slot, storyTitle, onChange); return; }
+          fail(null);
+        }).catch(fail);
+      });
+      slot.appendChild(btn);
+      });
+    }).catch(function () {
+      slot.innerHTML = '';
+      slot.appendChild(el('span', 'muted small', 'Offline state can’t be checked in this browser'));
+    });
+  }
   function gradedSaved() { var s = storeGet('anf-spanish-graded', {}); return (s && typeof s === 'object' && !Array.isArray(s)) ? s : {}; }
   function gradedPseudo(st, level) {
     var sentences = st.levels[level];
@@ -4032,6 +4169,7 @@
     var saved = gradedSaved();
     wrap.appendChild(el('h3', 'graded-head', 'Graded stories · A1 → B1'));
     wrap.appendChild(el('p', 'muted small', 'The same story at three levels. Read in Spanish first, answer the questions, then check the English. Tap any word to take it apart and save it to Review.'));
+    wrap.appendChild(el('p', 'muted small graded-offline-note', 'Offline state is checked against what is actually stored on this device — all graded stories travel in one small file, so they become ready together. Making them available downloads the reader once (a few MB). Reading, questions and glossary then work offline; recorded audio and full dictionary lookups still need a connection.'));
     var grid = el('div', 'graded-grid');
     GRADED.forEach(function (st) {
       if (!st || !st.id || !st.title || !st.levels || !Array.isArray(st.levels.A1) || !Array.isArray(st.levels.A2) || !Array.isArray(st.levels.B1)) return;
@@ -4057,6 +4195,9 @@
         chips.appendChild(chip);
       });
       card.appendChild(chips);
+      var offSlot = el('div', 'graded-offline');
+      card.appendChild(offSlot);
+      fillGradedOffline(offSlot, st.title, function () { renderStories(); });
       if (last && last.level) {
         var p = storyProgress(gradedPseudo(st, last.level));
         var total = st.levels[last.level].length;
@@ -4083,6 +4224,9 @@
     var reader = $('story-reader');
     reader.hidden = false;
     $('story-level').textContent = level + ' · ' + st.place + ' · graded story · Spanish → English';
+    var offReader = $('graded-offline');
+    offReader.hidden = false;
+    fillGradedOffline(offReader, st.title, null); /* refill in place: keep reveals/progress */
     $('story-title').textContent = st.title;
     var enP = $('story-en');
     enP.textContent = pseudo.en;

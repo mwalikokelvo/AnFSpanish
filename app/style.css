@@ -741,6 +741,11 @@ button[aria-pressed="true"] { outline: 2px solid var(--accent); }
 .graded-qa { padding: 8px 0; border-bottom: 1px solid var(--line); }
 .graded-qa p { margin: 4px 0; }
 .graded-glossary { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.graded-offline { min-height: 30px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.graded-offline-reader { margin: 4px 0 8px; }
+.graded-offline-ok { color: var(--good-ink); font-weight: 600; font-size: 14px; }
+.graded-offline-err { color: var(--bad-ink); font-size: 13px; }
+.graded-offline-note { margin: 0 0 4px; }
 
 /* Home loop + cards split + analytics (original Always&Forever surface) */
 .home-loop-today { font-weight: 600; }
