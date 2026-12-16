@@ -4354,7 +4354,7 @@
     if (!st || !st.levels || !Array.isArray(st.levels.A1)) return;
     stopListenAll(); /* level switch (or a fresh open) ends listen-all */
     var pseudo = gradedPseudo(st, level);
-    gradedReadPlace = keepSentence || 0;
+    gradedReadPlace = Math.min(keepSentence || 0, pseudo.sentences.length - 1);
     if (keepSentence) {
       saveStoryProgress(pseudo, { sentence: Math.max(
         storyProgress(pseudo).sentence || 0,
