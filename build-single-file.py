@@ -36,6 +36,7 @@ def main():
     js = (APP / "app.js").read_text(encoding="utf-8")
     book_import = (APP / "book-import.js").read_text(encoding="utf-8")
     phrase_frames = (APP / "phrase-frames.js").read_text(encoding="utf-8")
+    micro_lessons = (APP / "micro-lessons.js").read_text(encoding="utf-8")
     exposure = (APP / "exposure.js").read_text(encoding="utf-8")
     companion = (APP / "companion.js").read_text(encoding="utf-8")
     progress_backup = (APP / "progress-backup.js").read_text(encoding="utf-8")
@@ -70,6 +71,7 @@ def main():
     html = html.replace('<script src="book-import.js"></script>',
         "<script>window.__ANF_SINGLE_FILE__ = true;</script>\n<script>\n" + book_import + "\n</script>")
     html = html.replace('<script src="phrase-frames.js"></script>', "<script>\n" + phrase_frames + "\n</script>")
+    html = html.replace('<script src="micro-lessons.js"></script>', "<script>\n" + micro_lessons + "\n</script>")
     html = html.replace('<script src="exposure.js"></script>', "<script>\n" + exposure + "\n</script>")
     html = html.replace('<script src="companion.js"></script>', "<script>\n" + companion + "\n</script>")
     html = html.replace('<script src="progress-backup.js"></script>', "<script>\n" + progress_backup + "\n</script>")
