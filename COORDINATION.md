@@ -1105,3 +1105,27 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
   - Research: Existing listen sets; original phrases. Sources: labelled dictionary examples only.
   - Interview: none.
   - Real example/taste: calm short phrase.
+
+## Proposed by Grok research Dec 17 2026 (queue empty — waiting for claim)
+
+- (Grok Builder, Dec 17 2026) Street pack: Ordering coffee — Spain, Mexico, Argentina (10 items + 5-question quiz). Original content.
+  - Outcome: New street pack added with regional notes, quiz, and Listen radio; wired into the shipped static app.
+  - Pass/fail: The pack appears in the street list; quiz scores correctly on synthetic answers; original sentences only, no copied text.
+  - Research: Existing street packs; high-frequency cafe speech from RAE/Fundéu style, original examples. Sources: labelled only, never recycle app stories.
+  - Interview: none — standard regional differences (tú/vos).
+  - Real example/taste: calm short dialogues matching beginner-intermediate.
+
+- (Grok Builder, Dec 17 2026) Cloze drill for common prepositions in place phrases. Original sentences.
+  - Outcome: New cloze set for "en", "a", "de" in location contexts; progress saved only on explicit save; static web.
+  - Pass/fail: Synthetic cloze match succeeds; mismatch shows the correct; no local AI.
+  - Research: Existing cloze drills; high-frequency prepositions. Original content only.
+  - Interview: none.
+  - Real example/taste: short original place phrases.
+
+- (Grok Builder, Dec 17 2026) Conjugation drill for the verb "tener" in present tense, all persons. Original examples.
+  - Outcome: New drill set with original example sentences; feedback on accuracy; static.
+  - Pass/fail: Correct form accepted; wrong form shows the right one; original text only.
+  - Research: Existing conjugation drills; RAE standard forms. Original sentences, labelled sources if any dictionary.
+  - Interview: none — standard present tense.
+  - Real example/taste: short original sentences.
+
