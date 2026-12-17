@@ -381,6 +381,87 @@ const EN_FILL = 'The house on the hill is big and the garden has flowers of many
     rh2.chapters.flatMap(c => c.sentences.map(BI.sentenceText)).join(' ')),
     'margin line on only 2 pages is not stripped as running head');
 
+  /* narrow right gloss column: empty margin must not win */
+  const glossItems = [];
+  for (let i = 0; i < 10; i++) {
+    glossItems.push({ str: 'La casa grande de la colina ' + i,
+      transform: [12, 0, 0, 12, 60, 700 - i * 18], width: 200, height: 12, hasEOL: true });
+    glossItems.push({ str: 'house ' + i,
+      transform: [12, 0, 0, 12, 340, 700 - i * 18], width: 60, height: 12, hasEOL: true });
+  }
+  const glossCols = BI.pdfPageLines(
+    { page: 1, width: 612, height: 792, items: glossItems });
+  ok(glossCols.length === 20 &&
+     glossCols.slice(0, 10).every(l => l.text.startsWith('La casa')) &&
+     glossCols.slice(10).every(l => l.text.startsWith('house')),
+    'narrow gloss column split at real gutter, not empty margin');
+  /* indented columns with margins both sides */
+  const indentedItems = [];
+  for (let i = 0; i < 8; i++) {
+    indentedItems.push({ str: 'Izquierda ' + i + ' de la casa',
+      transform: [12, 0, 0, 12, 150, 700 - i * 18], width: 170, height: 12, hasEOL: true });
+    indentedItems.push({ str: 'Derecha ' + i + ' de la casa',
+      transform: [12, 0, 0, 12, 380, 700 - i * 18], width: 150, height: 12, hasEOL: true });
+  }
+  const indentedCols = BI.pdfPageLines(
+    { page: 1, width: 612, height: 792, items: indentedItems });
+  ok(indentedCols.length === 16 &&
+     indentedCols[0].text.startsWith('Izquierda 0') &&
+     indentedCols[8].text.startsWith('Derecha 0'),
+    'indented columns read column-wise');
+  /* 4-row column block still splits */
+  const fourRowItems = [];
+  for (let i = 0; i < 4; i++) {
+    fourRowItems.push({ str: 'Izquierda ' + i + ' de la casa grande',
+      transform: [12, 0, 0, 12, 60, 700 - i * 18], width: 180, height: 12, hasEOL: true });
+    fourRowItems.push({ str: 'Derecha ' + i + ' de la casa grande',
+      transform: [12, 0, 0, 12, 340, 700 - i * 18], width: 180, height: 12, hasEOL: true });
+  }
+  const fourRows = BI.pdfPageLines(
+    { page: 1, width: 612, height: 792, items: fourRowItems });
+  ok(fourRows.length === 8 && fourRows[4].text.startsWith('Derecha 0'),
+    '4-row columns still split');
+
+  /* outline heading diacritics fold */
+  const folded = BI.bookFromPdfPages({ title: 'F', pages: [
+    page(1, ['Introducción', ES_FILL, ES_FILL, 'Capítulo final', ES_FILL, ES_FILL]),
+    page(2, [ES_FILL, ES_FILL, ES_FILL])
+  ], outline: [
+    { title: 'Introduccion', page: 1 }, { title: 'Capitulo final', page: 1 }] });
+  assert.deepStrictEqual(folded.chapters.map(c => c.title),
+    ['Introduccion', 'Capitulo final']);
+  ok(folded.chapters[0].sentences.length === 2,
+    'outline heading search folds diacritics');
+
+  /* timing: many crossing lines + columns stays linear-ish */
+  const crossItems = [];
+  for (let i = 0; i < 2000; i++) {
+    crossItems.push({ str: 'Izquierda ' + i + ' de la casa grande y tranquila',
+      transform: [12, 0, 0, 12, 60, 7000 - i * 18], width: 180, height: 12, hasEOL: true });
+    crossItems.push({ str: 'Derecha ' + i + ' de la casa grande y tranquila',
+      transform: [12, 0, 0, 12, 340, 7000 - i * 18], width: 180, height: 12, hasEOL: true });
+    if (i % 20 === 0) crossItems.push({ str: 'Sección ' + i,
+      transform: [12, 0, 0, 12, 60, 7009 - i * 18], width: 460, height: 12, hasEOL: true });
+  }
+  let t0 = Date.now();
+  const crossLines = BI.pdfPageLines(
+    { page: 1, width: 612, height: 8000, items: crossItems });
+  const crossMs = Date.now() - t0;
+  ok(crossLines.length === 4100 && crossMs < 2000,
+    'crossing-band partition linear-ish (' + crossMs + 'ms)');
+  /* timing: many outline chapters over many pages */
+  const manyPages = [], manyOutline = [];
+  for (let n = 1; n <= 200; n++) {
+    manyPages.push(page(n, ['Capítulo ' + n, ES_FILL, ES_FILL, ES_FILL]));
+    manyOutline.push({ title: 'Capítulo ' + n, page: n });
+  }
+  t0 = Date.now();
+  const manyBook = BI.bookFromPdfPages(
+    { title: 'Muchos', pages: manyPages, outline: manyOutline });
+  const outlineMs = Date.now() - t0;
+  ok(manyBook.chapters.length === 200 && outlineMs < 2000,
+    'outline heading search precomputed (' + outlineMs + 'ms)');
+
   /* vendored engine pin: files, hashes, licence, loading rules */
   const vendor = path.join(__dirname, 'app/vendor/pdfjs-6.5.438');
   const pins = {

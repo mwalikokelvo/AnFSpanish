@@ -113,6 +113,14 @@
   var playingBtn = null;
   var playingToken = 0;
   var preserveHighlight = null;
+  function resetStoryListenLabel() {
+    var btn = $('story-listen');
+    if (!btn) return;
+    btn.textContent = 'Listen to the story';
+    delete btn.dataset.label;
+    btn.classList.remove('playing');
+    btn.removeAttribute('aria-busy');
+  }
   function setPlaying(btn, on) { window.__anfListening = !!on;
     if (playingBtn && playingBtn !== btn) setPlaying(playingBtn, false);
     if (!btn) { playingBtn = null; return; }
@@ -4027,6 +4035,7 @@
     var textP = $('story-text');
     textP.innerHTML = '';
     textP.appendChild(tokenizeStory(st.es, st));
+    resetStoryListenLabel();
     $('story-listen').onclick = function () {
       var blocks = document.querySelectorAll('#story-sentences .sentence-block');
       var storyBtn = $('story-listen'); setPlaying(storyBtn, true);
@@ -4536,6 +4545,7 @@
       }
       extra.appendChild(nav);
     }
+    resetStoryListenLabel();
     $('story-listen').onclick = function () {
       var blocks = document.querySelectorAll('#story-sentences .sentence-block');
       var storyBtn = $('story-listen'); setPlaying(storyBtn, true);
@@ -4634,11 +4644,21 @@
      fallback, and if the worker cannot start we fail honestly
      instead of parsing an untrusted file on the main thread. */
   var pdfEnginePromise = null;
+  var pdfEngineBust = null;
   function evictPdfEngineCache() {
     /* Awaited eviction: a poisoned/partial engine cache must not
-       fail every later import the same way. */
+       fail every later import the same way. After an eviction the
+       retry URL is cache-busted (stable token), so even a cache
+       entry that survived deletion cannot serve the poisoned
+       module/worker again. */
+    pdfEngineBust = Date.now().toString(36);
     if (!window.caches) return Promise.resolve();
     return caches.delete('anf-spanish-pdf').catch(function () {});
+  }
+  function pdfEngineUrl(file) {
+    var url = new URL('vendor/pdfjs-6.5.438/' + file, document.baseURI);
+    if (pdfEngineBust) url.searchParams.set('retry', pdfEngineBust);
+    return url.href;
   }
   function pdfUnavailableHere() {
     return !!window.__ANF_SINGLE_FILE__ ||
@@ -4646,11 +4666,20 @@
   }
   function loadPdfEngine() {
     if (!pdfEnginePromise) {
-      var url = new URL('vendor/pdfjs-6.5.438/pdf.min.mjs', document.baseURI);
-      pdfEnginePromise = import(url.href).catch(function (e) {
-        pdfEnginePromise = null;
-        return evictPdfEngineCache().then(function () { throw e; });
-      });
+      pdfEnginePromise = import(pdfEngineUrl('pdf.min.mjs'))
+        .then(function (pdfjs) {
+          /* Validate the loaded module shape: a poisoned cache can
+             serve a module that imports fine but is not pdf.js. */
+          if (!pdfjs || typeof pdfjs.getDocument !== 'function' ||
+              !pdfjs.GlobalWorkerOptions) {
+            throw new Error('PDF engine module has unexpected shape');
+          }
+          return pdfjs;
+        })
+        .catch(function (e) {
+          pdfEnginePromise = null;
+          return evictPdfEngineCache().then(function () { throw e; });
+        });
     }
     return pdfEnginePromise;
   }
@@ -4711,10 +4740,9 @@
     return guard(loadPdfEngine()).then(function (pdfjs) {
       pdfjsRef = pdfjs;
       checkCancelled();
-      var workerUrl = new URL(
-        'vendor/pdfjs-6.5.438/pdf.worker.min.mjs', document.baseURI);
+      var workerUrl = pdfEngineUrl('pdf.worker.min.mjs');
       try {
-        worker = new Worker(workerUrl.href, { type: 'module' });
+        worker = new Worker(workerUrl, { type: 'module' });
       } catch (e) {
         throw new Error('The PDF engine could not start on this device. ' +
           'Updating Android System WebView / the browser may fix it; ' +
@@ -4735,7 +4763,7 @@
           guardReject(workerFailed);
         });
       });
-      pdfjs.GlobalWorkerOptions.workerSrc = workerUrl.href;
+      pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
       pdfjs.GlobalWorkerOptions.workerPort = worker;
       loadingTask = pdfjs.getDocument({
         data: bytes.slice(),
@@ -4872,6 +4900,15 @@
           });
         });
       });
+    }).catch(function (e) {
+      /* Any engine-start failure evicts + resets, so the next
+         import retries with a cache-busted fresh engine. */
+      var engineStartFailed = !!workerFailed ||
+        /could not start|unexpected shape/.test((e && e.message) || '');
+      var evictP = engineStartFailed
+        ? (pdfEnginePromise = null, evictPdfEngineCache())
+        : Promise.resolve();
+      return evictP.then(function () { throw e; });
     }).catch(function (e) {
       if (passwordNeeded || (e && e.name === 'PasswordException')) {
         throw new Error('That PDF is password-protected, so it cannot be ' +
@@ -5278,11 +5315,8 @@
         'Fin — last chapter of your book.'));
     }
     extra.appendChild(nav);
-    var storyListenBtn = $('story-listen');
-    storyListenBtn.textContent = 'Listen to the story';
-    delete storyListenBtn.dataset.label;
-    storyListenBtn.classList.remove('playing');
-    storyListenBtn.onclick = function () {
+    resetStoryListenLabel();
+    $('story-listen').onclick = function () {
       var blocks = document.querySelectorAll('#story-sentences .sentence-block');
       var storyBtn = $('story-listen'); setPlaying(storyBtn, true);
       var speakList = pseudo.sentences.map(function (s, idx) {

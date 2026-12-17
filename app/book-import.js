@@ -929,7 +929,7 @@
       });
     });
     var width = Number(page && page.width) || 0;
-    if (width > 0 && items.length >= 10) {
+    if (width > 0 && items.length >= 8) {
       /* Side-by-side columns require a real empty gutter band:
          at least ~18pt (1.5x line height) wide with almost no text
          crossing it. A word-level single-column page has only word
@@ -952,14 +952,11 @@
         events.push({ x: b, dChars: -it.str.length });
       });
       events.sort(function (e1, e2) { return e1.x - e2.x; });
-      var best = null, active = 0, prevX = lo, ei = 0;
+      var candidates = [], active = 0, prevX = lo, ei = 0;
       function consider(a, b, crossingChars) {
         if (b - a < minBand || !totalChars ||
             crossingChars / totalChars > 0.1) return;
-        var score = (b - a) - crossingChars;
-        if (!best || score > best.score) {
-          best = { a: a, b: b, score: score };
-        }
+        candidates.push({ a: a, b: b, width: b - a });
       }
       while (ei < events.length) {
         var x = events[ei].x;
@@ -971,12 +968,29 @@
         prevX = x;
       }
       if (hi > prevX) consider(prevX, hi, active);
-      if (best) {
-        var mid = (best.a + best.b) / 2;
+      /* The widest empty band is often just the page margin (a
+         narrow gloss column leaves a huge empty right margin), so
+         candidates are tried in width order — bounded to the top
+         few — and the winner is the passing candidate with the
+         most balanced text on both sides, never the margin. */
+      candidates.sort(function (c1, c2) { return c2.width - c1.width; });
+      candidates = candidates.slice(0, 8);
+      function rows(list) {
+        var seen = {};
+        list.forEach(function (it) { seen[Math.round(it.y)] = 1; });
+        return Object.keys(seen).length;
+      }
+      function yRange(list) {
+        var ys = list.map(function (i) { return i.y; });
+        return [Math.min.apply(null, ys), Math.max.apply(null, ys)];
+      }
+      var best = null;
+      candidates.forEach(function (cand) {
+        var mid = (cand.a + cand.b) / 2;
         var left = [], right = [], crossing = [];
         var lc = 0, rc = 0, cc = 0;
         items.forEach(function (it) {
-          if (it.x < best.a && it.x + it.width > best.b) {
+          if (it.x < cand.a && it.x + it.width > cand.b) {
             crossing.push(it); cc += it.str.length; /* full-width line */
           } else if (it.x + it.width / 2 < mid) {
             left.push(it); lc += it.str.length;
@@ -984,48 +998,73 @@
             right.push(it); rc += it.str.length;
           }
         });
-        function rows(list) {
-          var seen = {};
-          list.forEach(function (it) { seen[Math.round(it.y)] = 1; });
-          return Object.keys(seen).length;
+        /* Substantial text both sides, but a narrow gloss column
+           or a 4-row column block still counts. Substantial
+           crossing text abandons this candidate (single-column
+           reading order) rather than dropping or scattering it. */
+        /* The actual empty gap between the two sides must be
+           gutter-wide: a low-coverage word segment on a word-level
+           page (one short word per row) is not a gutter, because
+           the neighbouring words sit a word-space away. */
+        var leftEnd = left.reduce(function (m, it) {
+          return Math.max(m, it.x + it.width);
+        }, -Infinity);
+        var rightStart = right.reduce(function (m, it) {
+          return Math.min(m, it.x);
+        }, Infinity);
+        if (!totalChars || cc / totalChars > 0.1 ||
+            left.length < 4 || right.length < 4 ||
+            rows(left) < 4 || rows(right) < 4 ||
+            lc / totalChars < 0.08 || rc / totalChars < 0.08 ||
+            rightStart - leftEnd < minBand) return;
+        var lr = yRange(left), rr = yRange(right);
+        var overlap = Math.min(lr[1], rr[1]) - Math.max(lr[0], rr[0]);
+        var span = Math.max(lr[1] - lr[0], rr[1] - rr[0], 1);
+        if (overlap / span <= 0.5) return;
+        var score = Math.min(lc, rc) - cc;
+        if (!best || score > best.score) {
+          best = { left: left, right: right, crossing: crossing,
+            score: score };
         }
-        function yRange(list) {
-          var ys = list.map(function (i) { return i.y; });
-          return [Math.min.apply(null, ys), Math.max.apply(null, ys)];
+      });
+      if (best) {
+        if (!best.crossing.length) {
+          return groupItemsIntoLines(best.left, page.page)
+            .concat(groupItemsIntoLines(best.right, page.page));
         }
-        /* Substantial crossing text abandons column mode entirely
-           (single-column reading order) rather than dropping or
-           scattering it. A few full-width lines (a title) are kept
-           in y-order between the column bands they separate. */
-        if (totalChars && cc / totalChars <= 0.1 &&
-            left.length >= 5 && right.length >= 5 &&
-            rows(left) >= 5 && rows(right) >= 5 &&
-            lc / totalChars >= 0.15 && rc / totalChars >= 0.15) {
-          var lr = yRange(left), rr = yRange(right);
-          var overlap = Math.min(lr[1], rr[1]) - Math.max(lr[0], rr[0]);
-          var span = Math.max(lr[1] - lr[0], rr[1] - rr[0], 1);
-          if (overlap / span > 0.5) {
-            if (!crossing.length) {
-              return groupItemsIntoLines(left, page.page)
-                .concat(groupItemsIntoLines(right, page.page));
-            }
-            var crossLines = groupItemsIntoLines(crossing, page.page);
-            var out = [];
-            var bands = crossLines.length + 1;
-            for (var band = 0; band < bands; band++) {
-              var inBand = function (it) {
-                return crossLines.filter(function (cl) {
-                  return cl.y > it.y + medianH;
-                }).length === band;
-              };
-              out = out.concat(
-                groupItemsIntoLines(left.filter(inBand), page.page),
-                groupItemsIntoLines(right.filter(inBand), page.page));
-              if (band < crossLines.length) out.push(crossLines[band]);
-            }
-            return out;
+        /* A few full-width lines (a title) are kept in y-order
+           between the column bands they separate. Band assignment
+           is a binary search over the sorted crossing lines, so
+           the whole partition stays linear-ish. */
+        var crossLines = groupItemsIntoLines(best.crossing, page.page);
+        var crossYs = crossLines.map(function (cl) { return cl.y; });
+        function bandOf(it) {
+          var threshold = it.y + medianH;
+          var loI = 0, hiI = crossYs.length;
+          while (loI < hiI) {
+            var midI = (loI + hiI) >> 1;
+            if (crossYs[midI] > threshold) loI = midI + 1;
+            else hiI = midI;
           }
+          return loI;
         }
+        var leftBands = [], rightBands = [];
+        best.left.forEach(function (it) {
+          var b = bandOf(it);
+          (leftBands[b] = leftBands[b] || []).push(it);
+        });
+        best.right.forEach(function (it) {
+          var b = bandOf(it);
+          (rightBands[b] = rightBands[b] || []).push(it);
+        });
+        var out = [];
+        for (var band = 0; band <= crossLines.length; band++) {
+          out = out.concat(
+            groupItemsIntoLines(leftBands[band] || [], page.page),
+            groupItemsIntoLines(rightBands[band] || [], page.page));
+          if (band < crossLines.length) out.push(crossLines[band]);
+        }
+        return out;
       }
     }
     return groupItemsIntoLines(items, page && page.page);
@@ -1237,6 +1276,7 @@
          never duplicated. */
       function normHeading(s) {
         return cleanPdfText(s).toLowerCase()
+          .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
           .replace(/^(cap[íi]tulo|chapter|parte|part)\s+/i, '')
           .replace(/^(\d+|[ivxlcdm]+)[.)\-–—:]\s*/i, '')
           .replace(/[^\p{L}\p{N}\s]/gu, ' ')
@@ -1248,15 +1288,27 @@
         stream = stream.concat(p.lines);
         pageEnd[p.page] = stream.length; /* exclusive */
       });
+      /* Normalised stream + heading index computed once, so
+         boundary search is a map lookup + binary search per
+         chapter, not a rescan of every line per chapter. */
+      var normIndex = {};
+      stream.forEach(function (line, idx) {
+        var key = normHeading(line.text);
+        if (key) (normIndex[key] = normIndex[key] || []).push(idx);
+      });
       var bounds = [], prevBound = 0;
       outline.forEach(function (o, i) {
         var from = Math.max(pageStart[o.page] || 0, prevBound);
         var to = pageEnd[o.page] !== undefined ? pageEnd[o.page] : stream.length;
-        var want = normHeading(o.title);
-        var found = -1;
-        for (var k = from; k < to; k++) {
-          if (want && normHeading(stream[k].text) === want) { found = k; break; }
+        var positions = normIndex[normHeading(o.title)] || [];
+        var loI = 0, hiI = positions.length;
+        while (loI < hiI) {
+          var midI = (loI + hiI) >> 1;
+          if (positions[midI] < from) loI = midI + 1;
+          else hiI = midI;
         }
+        var found = (loI < positions.length && positions[loI] < to)
+          ? positions[loI] : -1;
         var bound;
         if (found !== -1) bound = found;
         else if (i > 0 && outline[i - 1].page === o.page) bound = to;
