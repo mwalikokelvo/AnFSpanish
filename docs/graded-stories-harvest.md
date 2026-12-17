@@ -87,17 +87,23 @@ copied text, art, code or look. All story text in this app is original.
 ## Built in the personal book import slice (AnFSpanish)
 
 - Import the user's own book file from the device in Stories:
-  TXT (UTF-8, Windows-1252 fallback) and EPUB, up to 20 MB, parsed
+  TXT (UTF-8, Windows-1252 fallback), EPUB and PDF (text layer), up
+  to 20 MB / 2,000 pages, parsed
   on-device into chapters/sentences and stored only in IndexedDB on
   the device. Library card with continue-reading %, delete from
   device, offline reading after import. Reader reuses the graded
   reader: Spanish-first sentence-per-line, tap-word dictionary
   deconstruction + Save to Review, listen via the existing route,
   chapter list + prev/next.
-- English help is the offline dictionary only, labelled
-  word-by-word gloss (unknown words marked, honest unavailable
-  state). Imported text is never sent to online translation or
-  cloud explain — cloud explain is disabled for imported books.
+- English help stays on-device: a bilingual PDF's own English is
+  paired on-device (stopword/diacritic classification, alternating
+  pattern) and shown labelled "From your book"; otherwise the
+  offline dictionary gloss, labelled word-by-word (unknown words
+  marked, honest unavailable state). English-only lines are muted
+  and labelled English, never glossed or read aloud as Spanish.
+  Imported text is never sent to online translation or cloud
+  explain — cloud explain is disabled for imported books, and
+  listen uses local voices only.
 - Safety: EPUB guards mirror the AnFBooks document core (mimetype
   check, per-entry caps enforced while unpacking, ".." rejection)
   plus entry-count / total-uncompressed / compression-ratio caps;
@@ -112,11 +118,32 @@ copied text, art, code or look. All story text in this app is original.
   chapter/sentence shape); AnFSpanish ships its reader slice only.
   AnFBooks already imports EPUB/PDF in its own stack — reuse its
   guard patterns (done), do not fork its parsers blindly.
-- PDF verdict: NOT supported in this slice, stated honestly in
-  the app. There is no PDF text-layer route in this repo, and
-  vendoring a PDF engine (pdf.js-class, megabytes plus worker)
-  would bloat the offline-first web app; AnFBooks' PDF route lives
-  in its different native stack and is not cheaply portable here.
+- PDF slice (built after TXT/EPUB, same release): vendored Mozilla
+  pdf.js 6.5.438, Apache-2.0, minified main + worker only
+  (`app/vendor/pdfjs-6.5.438/`, version + SHA-256 pinned in its
+  README; ~1.75 MB raw, ~516 KB gzip). Lazy-loaded on the first PDF
+  pick only — never SW-precached, never in the offline core;
+  cache-first in the preserved `anf-spanish-pdf` cache in the PWA
+  (first web import needs network once, stated in the UI), bundled
+  asset in the native shell, honestly unavailable in the
+  single-file build. Extraction only: no rendering, no
+  annotation/form/scripting layers (`enableXfa: false`,
+  `disableFontFace: true`; this version has no `isEvalSupported`
+  option — the CVE-2024-4367 eval path was removed upstream), so
+  PDF JavaScript never runs. Parsing runs in a real module Worker
+  handed to pdf.js as `workerPort` — no main-thread fallback; if
+  the worker cannot start, import fails honestly. Cleanup
+  (lines, header/footer + page-number strip, de-hyphenation,
+  outline/heading/page-chunk chapters, ES/EN classification +
+  pairing) is pure functions in `app/book-import.js` over the
+  extracted `{page, items}` shape, shared-core ready for AnFBooks.
+  Scanned/image-only PDFs fail honestly (no OCR claim),
+  password-protected PDFs fail honestly, partial text imports with
+  a textless-page count; progress + cancel during extraction.
+  Sentences may be `{es, en}` / `{es, lang: 'en'}` objects alongside
+  the plain strings TXT/EPUB already used. UNVERIFIED: real device,
+  the user's own book (never a repo fixture), Tauri CSP/WebView
+  worker behaviour.
 
 ## Gated queue (outcome + pass/fail attached, ready to claim)
 
@@ -124,12 +151,9 @@ Allocation: AnFSpanish owns the learning loop; cards/analytics
 patterns are reusable in AnFBooks later (shared core, ship the slice
 each app needs).
 
-1. **Personal book import — PDF slice** (shared AnFSpanish +
-   AnFBooks core). Outcome: import the user's own PDF locally
-   (text layer only; scanned/image PDFs get an honest no-text
-   error, no OCR claim), same chapter reader, tap word/sentence
-   help, words to Review. Pass/fail: no imported text ever leaves
-   the device or enters the repo; engine size measured against
-   the offline app budget before vendoring; malformed/encrypted
-   PDFs fail honestly. Until then the app says PDF is not
-   supported and points at the EPUB/TXT copy.
+1. **Personal book import — PDF slice: built** (see above).
+   Remaining: on-device verification with the user's own book (his
+   tap, never a fixture), Tauri CSP/WebView worker check, and a
+   later password-prompt slice if wanted. AnFBooks can reuse the
+   cleanup/classification/pairing core; it already has its own
+   pdf.js route, so no second engine copy.

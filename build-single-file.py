@@ -9,12 +9,17 @@ subset, ñ-fixed) as window.__CLARO_DICT__ (replacing the fetch in loadData)
 and app/data/freq-rank.json as window.__FREQ_RANK__. The multi-file app loads
 the full app/data/dictionary.json (~102,000 words) instead. The audio
 manifests are NOT inlined: the single file has no audio clips, so it uses
+
 the speech-synthesis fallback — the Mexico ext manifest alone is 3,971
 entries and would only produce failed clip requests. The voice switch still
 works in the single file: it picks the synthesis language hint (es-MX vs
 es-ES) and never shows a dead play button; Listen buttons speak via the
 browser's speech synthesis. The full audio lives in the multi-file app
-(app/audio/ for Spain, app/audio/mx/ for Mexico). Output is a single
+(app/audio/ for Spain, app/audio/mx/ for Mexico). The vendored PDF
+engine (app/vendor/pdfjs-.../) is likewise NOT inlined — a PDF worker
+is a separate module file — so PDF book import is honestly
+unavailable in the single file (window.__ANF_SINGLE_FILE__ tells the
+app); TXT/EPUB import still works. Output is a single
 self-contained file that runs offline except for the optional MyMemory
 online fallback.
 """
@@ -57,7 +62,9 @@ def main():
         '<link rel="stylesheet" href="style.css">',
         "<style>\n" + css + "\n</style>",
     )
-    html = html.replace('<script src="book-import.js"></script>', "<script>\n" + book_import + "\n</script>")
+    assert "vendor/pdfjs" not in book_import
+    html = html.replace('<script src="book-import.js"></script>',
+        "<script>window.__ANF_SINGLE_FILE__ = true;</script>\n<script>\n" + book_import + "\n</script>")
     html = html.replace('<script src="exposure.js"></script>', "<script>\n" + exposure + "\n</script>")
     html = html.replace('<script src="companion.js"></script>', "<script>\n" + companion + "\n</script>")
     html = html.replace(

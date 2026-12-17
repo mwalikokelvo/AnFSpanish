@@ -13,10 +13,14 @@
  * document core: EPUB mimetype check, per-entry size caps enforced
  * while reading (not just declared sizes), ".." path rejection.
  *
- * PDF is deliberately not parsed here: there is no PDF text-layer
- * route in this repo, and vendoring a PDF engine would add megabytes
- * to an offline-first web app. The UI says so honestly and the
- * harvest doc queues the PDF slice.
+ * PDF text extraction uses the vendored pdf.js engine, lazy-loaded
+ * by the app only when a PDF is picked and injected here as an
+ * extractor (same pattern as the EPUB inflater injection); the pure
+ * cleanup/classification/pairing core below works over its
+ * {page, items} output. Builds without the engine (single-file)
+ * refuse PDF honestly. Sentences are plain strings, except bilingual
+ * PDF lines which may be {es, en} (the book's own translation) or
+ * {es, lang: 'en'} (English-only line).
  */
 (function (root, factory) {
   var api = factory();
@@ -35,7 +39,10 @@
     textChars: 6 * 1000 * 1000,        /* extracted book text */
     markupChars: 8 * 1000 * 1000,     /* cumulative spine XHTML processed */
     chapters: 500,
-    sentencesPerChapter: 400           /* reader render chunk */
+    sentencesPerChapter: 400,          /* reader render chunk */
+    pdfPages: 2000,                    /* PDF page cap */
+    pdfItemsPerPage: 20000,            /* text fragments on one page */
+    pdfItemsTotal: 2000000             /* text fragments in the whole PDF */
   };
 
   function fail(msg) { throw new Error(msg); }
@@ -168,19 +175,26 @@
     var total = 0, chars = 0;
     chapters.forEach(function (c) {
       total += c.sentences.length;
-      c.sentences.forEach(function (s) { chars += s.length; });
+      c.sentences.forEach(function (s) {
+        chars += typeof s === 'string' ? s.length
+          : ((s.es || '').length + (s.en || '').length);
+      });
     });
     if (chars > LIMITS.textChars) {
       fail('That book\'s text is larger than the ' + Math.round(LIMITS.textChars / 1e6) +
         ' million character import limit.');
     }
-    return {
+    var book = {
       title: (meta.title || 'Untitled book').trim().slice(0, 200) || 'Untitled book',
       author: (meta.author || '').trim().slice(0, 200),
       format: meta.format,
       chapters: chapters,
       totalSentences: total
     };
+    if (meta.textlessPages) book.textlessPages = meta.textlessPages;
+    if (meta.totalPages) book.totalPages = meta.totalPages;
+    if (meta.pairedSentences) book.pairedSentences = meta.pairedSentences;
+    return book;
   }
 
   /* ---------- TXT ---------- */
@@ -689,15 +703,714 @@
     });
   }
 
-  /* ---------- entry point ---------- */
+  /* ---------- PDF text cleanup (pure; pdf.js is injected) ----------
+     The engine (vendored pdf.js, lazy-loaded by the app) only extracts
+     positioned text items per page: {page, width, height, items:
+     [{str, transform, width, height, hasEOL}]}. Everything after that
+     — lines, header/footer stripping, de-hyphenation, chapters,
+     Spanish/English classification and pairing — is pure functions
+     here, unit-testable without the engine. Extracted text stays on
+     this device; nothing here renders pages or runs PDF JavaScript. */
 
-  function parseBook(fileName, bytes, inflate) {
-    /* Always a promise: guard failures reject, never throw sync. */
-    return Promise.resolve().then(function () {
-      return parseBookInner(fileName, bytes, inflate);
+  function sentenceText(s) {
+    return typeof s === 'string' ? s : ((s && s.es) || '');
+  }
+
+  var ES_STOP = {};
+  ('el la los las un una unos unas de del en y o que es son esta estan ' +
+   'con por para como mas pero su al lo le les se mi tu nos ya muy ' +
+   'tambien cuando donde quien porque hasta desde sobre entre sin ni ' +
+   'este estos estas ese esa eso hay fue ser tiene tienen quiero puede ' +
+   'vamos gracias hola dia casa vez otro otra todo toda bien mal aqui ' +
+   'alli ahora despues antes siempre nunca luego entonces mientras ' +
+   'cada algo nada alguien nadie').split(' ').forEach(function (w) { ES_STOP[w] = 1; });
+  var EN_STOP = {};
+  ('the of and to in is you that it he was for on are as with his they ' +
+   'at be this have from or one had by but not what all were we when ' +
+   'your can said there use each which she do how their if will up ' +
+   'other about out many then them these so some her would make like ' +
+   'him into time has look two more go see way could people my than ' +
+   'first water been call who oil its now find long down day did get ' +
+   'come made may part am an i me him us here went home goes gone ' +
+   'says said got gets take took see saw know think want give gave').split(' ').forEach(function (w) { EN_STOP[w] = 1; });
+
+  function classifySentence(text) {
+    var t = String(text || '');
+    var words = t.toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-zñ\s']/g, ' ').split(/\s+/).filter(Boolean);
+    var es = 0, en = 0;
+    words.forEach(function (w) {
+      if (ES_STOP[w]) es++;
+      if (EN_STOP[w]) en++;
+    });
+    /* Clearly both languages in one line (e.g. side-by-side columns
+       merged into one item): label it mixed, never gloss as Spanish. */
+    if (es >= 3 && en >= 3) return 'mixed';
+    /* Diacritics: ñ/¿/¡ are strong Spanish markers. A single accented
+       name (María, José) must not outvote English stopwords, so
+       áéíóú only count when there is Spanish stopword support or no
+       English evidence at all. */
+    var strong = (t.match(/[ñ¿¡]/gi) || []).length;
+    var accents = (t.match(/[áéíóúü]/gi) || []).length;
+    var esScore = es + Math.min(strong, 2) +
+      ((es > 0 || en === 0) ? Math.min(accents, 2) : 0);
+    if (esScore === en) return 'unknown';
+    return esScore > en ? 'es' : 'en';
+  }
+
+  /* Pair a bilingual book's alternating sentences. When a stable
+     alternating pattern is present (>=80% of source-language
+     sentences followed by the other language, at least 3 of them),
+     the following sentence becomes the line's real translation
+     {es, en} — shown labelled "From your book". English-only lines
+     are kept as {es: text, lang: 'en'} so the reader can mute and
+     label them instead of glossing/reading them as Spanish. Plain
+     Spanish/unknown sentences stay plain strings, so existing
+     TXT/EPUB books keep the exact same shape. */
+  function pairSentences(sentences) {
+    var langs = sentences.map(classifySentence);
+    var esTotal = 0, esFollowed = 0, enTotal = 0, enFollowed = 0;
+    langs.forEach(function (lang, i) {
+      if (i + 1 >= langs.length) return;
+      if (lang === 'es') { esTotal++; if (langs[i + 1] === 'en') esFollowed++; }
+      if (lang === 'en') { enTotal++; if (langs[i + 1] === 'es') enFollowed++; }
+    });
+    var esFirst = esTotal >= 3 && esFollowed / esTotal >= 0.8;
+    var enFirst = enTotal >= 3 && enFollowed / enTotal >= 0.8;
+    var source = null;
+    if (esFirst && enFirst) {
+      var first = langs.filter(function (l) { return l !== 'unknown'; })[0];
+      source = first === 'en' ? 'en' : 'es';
+    } else if (esFirst) source = 'es';
+    else if (enFirst) source = 'en';
+    var out = [];
+    for (var i = 0; i < sentences.length; i++) {
+      var s = sentences[i], lang = langs[i];
+      /* Pair only with the exact other language: a 'mixed' line is
+         never a translation, it stays labelled mixed. */
+      if (source && lang === source && i + 1 < sentences.length &&
+          langs[i + 1] === (source === 'es' ? 'en' : 'es')) {
+        if (source === 'es') out.push({ es: s, en: sentences[i + 1] });
+        else out.push({ es: sentences[i + 1], en: s });
+        i++;
+      } else if (lang === 'en' || lang === 'mixed') {
+        out.push({ es: s, lang: lang });
+      } else {
+        out.push(s);
+      }
+    }
+    return out;
+  }
+
+  function paragraphLang(sentences) {
+    var es = 0, en = 0;
+    sentences.forEach(function (s) {
+      var l = classifySentence(s);
+      if (l === 'es') es++;
+      else if (l === 'en') en++;
+      /* mixed counts for neither side */
+    });
+    if (es && !en) return 'es';
+    if (en && !es) return 'en';
+    if (es >= 3 && es >= en * 4) return 'es';
+    if (en >= 3 && en >= es * 4) return 'en';
+    return 'unknown';
+  }
+
+  /* Paragraph-alternating bilingual books: a Spanish paragraph
+     followed by an English paragraph with the same sentence count
+     pairs sentence-by-sentence. Applied only with real evidence
+     (>=2 such paragraph pairs, or >=3 paired sentences), so a lone
+     English intro paragraph is labelled, not paired by accident.
+     Unpaired paragraphs fall back to sentence-level pairing. */
+  function pairParagraphs(paragraphs) {
+    var paras = (paragraphs || []).filter(function (p) { return p.length; });
+    if (!paras.length) return [];
+    var langs = paras.map(paragraphLang);
+    var candidates = [], i;
+    function paraClean(para, lang) {
+      /* Every sentence is this language or unknown — a mixed or
+         opposite-language sentence disqualifies the pairing. */
+      return para.every(function (s) {
+        var l = classifySentence(s);
+        return l === lang || l === 'unknown';
+      });
+    }
+    for (i = 0; i + 1 < paras.length; i++) {
+      if (langs[i] !== 'unknown' && langs[i + 1] !== 'unknown' &&
+          langs[i] !== langs[i + 1] && paras[i].length === paras[i + 1].length &&
+          paraClean(paras[i], langs[i]) &&
+          paraClean(paras[i + 1], langs[i + 1])) {
+        candidates.push(i);
+        i++; /* consume both */
+      }
+    }
+    var pairedSents = candidates.reduce(function (n, idx) {
+      return n + paras[idx].length;
+    }, 0);
+    if (!candidates.length || (candidates.length < 2 && pairedSents < 3)) {
+      var flat = [];
+      paras.forEach(function (p) { flat = flat.concat(p); });
+      return pairSentences(flat);
+    }
+    var isCandidate = {};
+    candidates.forEach(function (idx) { isCandidate[idx] = true; });
+    var out = [];
+    for (i = 0; i < paras.length; i++) {
+      if (isCandidate[i]) {
+        for (var j = 0; j < paras[i].length; j++) {
+          out.push(langs[i] === 'es'
+            ? { es: paras[i][j], en: paras[i + 1][j] }
+            : { es: paras[i + 1][j], en: paras[i][j] });
+        }
+        i++;
+      } else {
+        out = out.concat(pairSentences(paras[i]));
+      }
+    }
+    return out;
+  }
+
+  function groupItemsIntoLines(items, pageNum) {
+    var sorted = items.slice().sort(function (a, b) {
+      return (b.y - a.y) || (a.x - b.x);
+    });
+    var lines = [], cur = null, forceNew = true;
+    sorted.forEach(function (it) {
+      var tol = Math.max(2, 0.3 * it.height);
+      if (!cur || forceNew || Math.abs(it.y - cur.y) > tol) {
+        cur = { text: '', x: it.x, y: it.y, width: 0, height: it.height,
+          page: pageNum, parts: [] };
+        lines.push(cur);
+      }
+      cur.parts.push(it);
+      cur.height = Math.max(cur.height, it.height);
+      forceNew = !!it.hasEOL;
+    });
+    return lines.map(function (line) {
+      var parts = line.parts.slice().sort(function (a, b) { return a.x - b.x; });
+      var text = '', endX = null;
+      parts.forEach(function (p) {
+        if (endX !== null && text && !/\s$/.test(text) && !/^\s/.test(p.str) &&
+            p.x - endX > 0.25 * Math.max(p.height, 1)) text += ' ';
+        text += p.str;
+        endX = Math.max(endX === null ? 0 : endX, p.x + p.width);
+      });
+      line.text = text.replace(/[ \t]+/g, ' ').trim();
+      line.x = parts[0].x;
+      line.width = Math.max(0, endX - line.x);
+      delete line.parts;
+      return line;
+    }).filter(function (l) { return l.text; });
+  }
+
+  /* One extracted page -> reading-order lines. A persistent vertical
+     gutter (both halves populated, almost nothing crossing the
+     middle, overlapping vertical ranges) reads column-wise; the
+     expected single-column novel is unaffected. */
+  function pdfPageLines(page) {
+    var raw = (page && page.items) || [];
+    if (raw.length > LIMITS.pdfItemsPerPage) {
+      fail('One page of that PDF has more text fragments than this ' +
+        'importer can handle safely.');
+    }
+    var items = [];
+    raw.forEach(function (it) {
+      if (!it || typeof it.str !== 'string' || !it.str) return;
+      var tr = it.transform || [];
+      items.push({
+        str: it.str,
+        x: Number(tr[4]) || 0,
+        y: Number(tr[5]) || 0,
+        width: Number(it.width) || 0,
+        height: Number(it.height) || Math.abs(Number(tr[3])) || 10,
+        hasEOL: !!it.hasEOL
+      });
+    });
+    var width = Number(page && page.width) || 0;
+    if (width > 0 && items.length >= 8) {
+      /* Side-by-side columns require a real empty gutter band:
+         at least ~18pt (1.5x line height) wide with almost no text
+         crossing it. A word-level single-column page has only word
+         spaces, never such a band, so it is never false-split.
+         The band is found with an O(n log n) coverage sweep, not a
+         per-edge rescan, so a 20k-item page stays cheap. */
+      var heights = items.map(function (it) { return it.height; })
+        .sort(function (a, b) { return a - b; });
+      var medianH = heights[Math.floor(heights.length / 2)] || 12;
+      var minBand = Math.max(18, 1.5 * medianH);
+      var totalChars = items.reduce(function (n, it) {
+        return n + it.str.length;
+      }, 0);
+      var lo = width * 0.2, hi = width * 0.85;
+      var events = [];
+      items.forEach(function (it) {
+        var a = Math.max(it.x, lo), b = Math.min(it.x + it.width, hi);
+        if (b <= a) return;
+        events.push({ x: a, dChars: it.str.length });
+        events.push({ x: b, dChars: -it.str.length });
+      });
+      events.sort(function (e1, e2) { return e1.x - e2.x; });
+      var candidates = [], active = 0, prevX = lo, ei = 0;
+      function consider(a, b, crossingChars) {
+        if (b - a < minBand || !totalChars ||
+            crossingChars / totalChars > 0.1) return;
+        candidates.push({ a: a, b: b, width: b - a });
+      }
+      while (ei < events.length) {
+        var x = events[ei].x;
+        if (x > prevX) consider(prevX, x, active);
+        while (ei < events.length && events[ei].x === x) {
+          active += events[ei].dChars;
+          ei++;
+        }
+        prevX = x;
+      }
+      if (hi > prevX) consider(prevX, hi, active);
+      /* The widest empty band is often just the page margin (a
+         narrow gloss column leaves a huge empty right margin), so
+         candidates are tried in width order — bounded to the top
+         few — and the winner is the passing candidate with the
+         most balanced text on both sides, never the margin. */
+      candidates.sort(function (c1, c2) { return c2.width - c1.width; });
+      candidates = candidates.slice(0, 8);
+      function rows(list) {
+        var seen = {};
+        list.forEach(function (it) { seen[Math.round(it.y)] = 1; });
+        return Object.keys(seen).length;
+      }
+      function yRange(list) {
+        var ys = list.map(function (i) { return i.y; });
+        return [Math.min.apply(null, ys), Math.max.apply(null, ys)];
+      }
+      var best = null;
+      candidates.forEach(function (cand) {
+        var mid = (cand.a + cand.b) / 2;
+        var left = [], right = [], crossing = [];
+        var lc = 0, rc = 0, cc = 0;
+        items.forEach(function (it) {
+          if (it.x < cand.a && it.x + it.width > cand.b) {
+            crossing.push(it); cc += it.str.length; /* full-width line */
+          } else if (it.x + it.width / 2 < mid) {
+            left.push(it); lc += it.str.length;
+          } else {
+            right.push(it); rc += it.str.length;
+          }
+        });
+        /* Substantial text both sides, but a narrow gloss column
+           or a 4-row column block still counts. Substantial
+           crossing text abandons this candidate (single-column
+           reading order) rather than dropping or scattering it. */
+        /* The actual empty gap between the two sides must be
+           gutter-wide: a low-coverage word segment on a word-level
+           page (one short word per row) is not a gutter, because
+           the neighbouring words sit a word-space away. */
+        var leftEnd = left.reduce(function (m, it) {
+          return Math.max(m, it.x + it.width);
+        }, -Infinity);
+        var rightStart = right.reduce(function (m, it) {
+          return Math.min(m, it.x);
+        }, Infinity);
+        if (!totalChars || cc / totalChars > 0.1 ||
+            left.length < 4 || right.length < 4 ||
+            rows(left) < 4 || rows(right) < 4 ||
+            lc / totalChars < 0.08 || rc / totalChars < 0.08 ||
+            rightStart - leftEnd < minBand) return;
+        var lr = yRange(left), rr = yRange(right);
+        var overlap = Math.min(lr[1], rr[1]) - Math.max(lr[0], rr[0]);
+        var span = Math.max(lr[1] - lr[0], rr[1] - rr[0], 1);
+        if (overlap / span <= 0.5) return;
+        var score = Math.min(lc, rc) - cc;
+        if (!best || score > best.score) {
+          best = { left: left, right: right, crossing: crossing,
+            score: score };
+        }
+      });
+      if (best) {
+        if (!best.crossing.length) {
+          return groupItemsIntoLines(best.left, page.page)
+            .concat(groupItemsIntoLines(best.right, page.page));
+        }
+        /* A few full-width lines (a title) are kept in y-order
+           between the column bands they separate. Band assignment
+           is a binary search over the sorted crossing lines, so
+           the whole partition stays linear-ish. */
+        var crossLines = groupItemsIntoLines(best.crossing, page.page);
+        var crossYs = crossLines.map(function (cl) { return cl.y; });
+        function bandOf(it) {
+          var threshold = it.y + medianH;
+          var loI = 0, hiI = crossYs.length;
+          while (loI < hiI) {
+            var midI = (loI + hiI) >> 1;
+            if (crossYs[midI] > threshold) loI = midI + 1;
+            else hiI = midI;
+          }
+          return loI;
+        }
+        var leftBands = [], rightBands = [];
+        best.left.forEach(function (it) {
+          var b = bandOf(it);
+          (leftBands[b] = leftBands[b] || []).push(it);
+        });
+        best.right.forEach(function (it) {
+          var b = bandOf(it);
+          (rightBands[b] = rightBands[b] || []).push(it);
+        });
+        var out = [];
+        for (var band = 0; band <= crossLines.length; band++) {
+          out = out.concat(
+            groupItemsIntoLines(leftBands[band] || [], page.page),
+            groupItemsIntoLines(rightBands[band] || [], page.page));
+          if (band < crossLines.length) out.push(crossLines[band]);
+        }
+        return out;
+      }
+    }
+    return groupItemsIntoLines(items, page && page.page);
+  }
+
+  var PAGE_NUMBER = /^\s*[-–—]?\s*\d{1,4}\s*[-–—]?\s*$|^(página|pagina|page)\s+\d{1,4}$/i;
+
+  /* Strip running headers/footers: margin-band lines whose text
+     (digits normalised) repeats on >=30% of pages, plus standalone
+     page-number lines. A line that appears once is never stripped. */
+  function stripHeadersFooters(pagesLines) {
+    function inMarginBand(p, l) {
+      var height = p.height || 0;
+      /* Tight bands: body text commonly starts at the 72pt margin
+         (y=720 on a 792pt page), so only the outer ~8% counts as
+         header/footer territory, and only for short lines. */
+      return !!height && l.text.length <= 80 &&
+        (l.y > height * 0.92 || l.y < height * 0.08);
+    }
+    function keyOf(l) {
+      return l.text.toLowerCase().replace(/\d+/g, '#')
+        .replace(/\s+/g, ' ').trim();
+    }
+    /* Count margin-band occurrences only: a phrase repeating in the
+       body must not make its one margin appearance a running head. */
+    /* Null-prototype maps: a margin line reading "Constructor"
+       (or "__proto__") is a key, not Object.prototype baggage. */
+    var counts = Object.create(null);
+    pagesLines.forEach(function (p) {
+      var seen = Object.create(null);
+      p.lines.forEach(function (l) {
+        if (!inMarginBand(p, l)) return;
+        var key = keyOf(l);
+        if (!seen[key]) { seen[key] = 1; counts[key] = (counts[key] || 0) + 1; }
+      });
+    });
+    /* Truly 3+ pages: repeating on 1-2 pages is never stripped as a
+       running head (standalone page numbers still are). */
+    var threshold = 3;
+    return pagesLines.map(function (p) {
+      return {
+        page: p.page, width: p.width, height: p.height,
+        lines: p.lines.filter(function (l) {
+          if (PAGE_NUMBER.test(l.text)) return false;
+          if (!inMarginBand(p, l)) return true;
+          return (counts[keyOf(l)] || 0) < threshold;
+        })
+      };
     });
   }
-  function parseBookInner(fileName, bytes, inflate) {
+
+  function cleanPdfText(s) {
+    return String(s || '')
+      .replace(/\uFB00/g, 'ff').replace(/\uFB01/g, 'fi')
+      .replace(/\uFB02/g, 'fl').replace(/\uFB03/g, 'ffi')
+      .replace(/\uFB04/g, 'ffl').replace(/\u00AD/g, '')
+      .replace(/[ \t]+/g, ' ').trim();
+  }
+
+  /* Lines -> paragraph blocks. A large vertical gap or a heading
+     line starts a new block; end-of-line hyphens rejoin when the
+     next line continues the word. */
+  function blocksFromLines(lines) {
+    var blocks = [], cur = null, prev = null;
+    /* Parts joined once at flush, hyphen state tracked from the
+       last line only: testing/concatenating a growing cur.text per
+       line is quadratic on a long indent-style chapter with no
+       paragraph gaps (one block for hundreds of pages). */
+    function flush() {
+      if (cur) {
+        var text = cur.parts.join('');
+        if (text) blocks.push({ text: text, heading: false, page: cur.page });
+      }
+      cur = null;
+    }
+    lines.forEach(function (line) {
+      var text = cleanPdfText(line.text);
+      if (!text) return;
+      if (isHeadingLine(text)) {
+        flush();
+        blocks.push({ text: text, heading: true, page: line.page });
+        prev = line;
+        return;
+      }
+      var gap = prev ? (prev.y - line.y) : 0;
+      var newPara = !cur || (prev && prev.page === line.page &&
+        gap > 1.9 * Math.max(line.height, prev.height, 1));
+      if (newPara) {
+        flush();
+        cur = { parts: [text], page: line.page, endsHyphen: false };
+      } else if (cur.endsHyphen && /^[a-záéíóúüñ]/.test(text)) {
+        var last = cur.parts.length - 1;
+        cur.parts[last] = cur.parts[last].slice(0, -1); /* pala- + bra */
+        cur.parts.push(text);
+      } else if (cur.endsHyphen) {
+        cur.parts.push(text); /* keep the hyphen of a compound/name */
+      } else {
+        cur.parts.push(' ' + text);
+      }
+      cur.endsHyphen = /[-‐‑]$/.test(text);
+      prev = line;
+    });
+    flush();
+    return blocks;
+  }
+
+  function finalizePdfChapters(raw, meta) {
+    var chapters = [], totalSents = 0, paired = 0;
+    raw.forEach(function (r) {
+      if (!r.sentences.length) return;
+      var pairedSents = r.paragraphs ? pairParagraphs(r.paragraphs)
+        : pairSentences(r.sentences);
+      pairedSents.forEach(function (s) {
+        if (s && typeof s === 'object' && s.en && s.lang !== 'en') paired++;
+      });
+      totalSents += pairedSents.length;
+      if (totalSents > LIMITS.chapters * LIMITS.sentencesPerChapter) {
+        fail('That book has too many sentences to import safely.');
+      }
+      chunkChapter(r.title, pairedSents, chapters);
+    });
+    meta.pairedSentences = paired;
+    return finishBook(meta, chapters);
+  }
+
+  /* Extracted pages + optional outline -> the same chapter/sentence
+     shape as TXT/EPUB (sentences may be {es, en} / {es, lang:'en'}
+     objects for bilingual books). */
+  /* Blocks -> {sentences, paragraphs} for pairing. Heading blocks
+     are their own one-sentence paragraph so they never pair. */
+  function rawFromBlocks(title, blocks) {
+    var paragraphs = blocks.map(function (b) {
+      return b.heading ? [b.text] : splitSentences(b.text);
+    }).filter(function (p) { return p.length; });
+    var sentences = [];
+    paragraphs.forEach(function (p) { sentences = sentences.concat(p); });
+    return { title: title, sentences: sentences, paragraphs: paragraphs };
+  }
+
+  function bookFromPdfPages(input) {
+    var pages = (input && input.pages) || [];
+    if (!pages.length) fail('That PDF could not be read (no pages found).');
+    if (pages.length > LIMITS.pdfPages) {
+      fail('That PDF has ' + pages.length + ' pages — over the ' +
+        LIMITS.pdfPages + ' page import limit.');
+    }
+    /* Pages may arrive as raw items (tests) or already converted to
+       lines per page by the extractor, which enforces the caps
+       while extracting and drops raw items. Either way the caps are
+       re-checked here with early failure, never after retaining
+       everything. */
+    var totalItemChars = 0, totalItems = 0;
+    var pagesLines = pages.map(function (p, i) {
+      var lines;
+      if (p && p.lines) {
+        lines = p.lines;
+        lines.forEach(function (l) { totalItemChars += (l.text || '').length; });
+      } else {
+        var items = (p && p.items) || [];
+        totalItems += items.length;
+        if (totalItems > LIMITS.pdfItemsTotal) {
+          fail('That PDF has more text fragments than this importer ' +
+            'can handle safely.');
+        }
+        items.forEach(function (it) {
+          if (it && typeof it.str === 'string') totalItemChars += it.str.length;
+        });
+        lines = pdfPageLines(p);
+      }
+      if (totalItemChars > LIMITS.textChars) {
+        fail('That book\'s text is larger than the ' +
+          Math.round(LIMITS.textChars / 1e6) +
+          ' million character import limit.');
+      }
+      return { page: (p && p.page) || (i + 1), width: p && p.width,
+        height: p && p.height, lines: lines };
+    });
+    var totalChars = 0, textlessPages = 0;
+    pagesLines.forEach(function (p) {
+      var chars = p.lines.reduce(function (n, l) { return n + l.text.length; }, 0);
+      totalChars += chars;
+      if (chars < 5) textlessPages++;
+    });
+    /* A short genuine PDF (a poem, a few short pages each with
+       text) is not "scanned" just for being under 200 characters;
+       only a longer PDF where most pages have no text layer at
+       all earns that label. */
+    if (totalChars < 10 ||
+        (pages.length > 3 && totalChars < 200 &&
+          textlessPages >= Math.ceil(pages.length / 2))) {
+      fail('This PDF has no text layer (it looks scanned). OCR is not ' +
+        'available in this app; import a text PDF, EPUB, or TXT copy instead.');
+    }
+    pagesLines = stripHeadersFooters(pagesLines);
+    var meta = {
+      title: input.title ||
+        String(input.fileName || 'Book').replace(/\.[^.]+$/, ''),
+      author: input.author || '', format: 'PDF',
+      textlessPages: textlessPages, totalPages: pages.length
+    };
+
+    var outline = (input.outline || []).filter(function (o) {
+      return o && o.title && o.page >= 1 && o.page <= pages.length;
+    }).sort(function (a, b) { return a.page - b.page; });
+    /* Same-page chapters are real (short chapters sharing a page):
+       dedupe only exact page+title repeats. */
+    var seenOutline = {};
+    outline = outline.filter(function (o) {
+      var key = o.page + '|' + String(o.title).trim().toLowerCase();
+      if (seenOutline[key]) return false;
+      seenOutline[key] = 1;
+      return true;
+    }).slice(0, LIMITS.chapters);
+
+    var raw = [];
+    if (outline.length) {
+      /* Chapter boundaries in one line stream. A chapter's heading
+         is searched (normalised: numbering/punctuation stripped, so
+         outline "Uno" matches a printed "1. Uno") on its start
+         page, including mid-page starts — lines above the heading
+         belong to the previous chapter. If a same-page chapter's
+         heading is not found, the page is assigned once to the
+         earlier chapter and this chapter starts on the next page:
+         never duplicated. */
+      function normHeading(s) {
+        /* Fold diacritics (Introduccion ≡ Introducción) but keep ñ
+           distinct from n — año is not ano. Park ñ on a private-use
+           placeholder across the NFD strip, then restore it. */
+        return cleanPdfText(s).toLowerCase().normalize('NFC')
+          .replace(/ñ/g, '\uE000')
+          .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+          .replace(/\uE000/g, 'ñ')
+          .replace(/^(cap[íi]tulo|chapter|parte|part)\s+/i, '')
+          .replace(/^(\d+|[ivxlcdm]+)[.)\-–—:]\s*/i, '')
+          .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+          .replace(/\s+/g, ' ').trim();
+      }
+      var stream = [], pageStart = {}, pageEnd = {};
+      pagesLines.forEach(function (p) {
+        pageStart[p.page] = stream.length;
+        stream = stream.concat(p.lines);
+        pageEnd[p.page] = stream.length; /* exclusive */
+      });
+      /* Normalised stream + heading index computed once, so
+         boundary search is a map lookup + binary search per
+         chapter, not a rescan of every line per chapter. */
+      /* Null-prototype: a standalone "Constructor" line is a key,
+         not the inherited Object constructor. */
+      var normIndex = Object.create(null);
+      stream.forEach(function (line, idx) {
+        var key = normHeading(line.text);
+        if (key) (normIndex[key] = normIndex[key] || []).push(idx);
+      });
+      var bounds = [], prevBound = 0;
+      outline.forEach(function (o, i) {
+        var from = Math.max(pageStart[o.page] || 0, prevBound);
+        var to = pageEnd[o.page] !== undefined ? pageEnd[o.page] : stream.length;
+        var positions = normIndex[normHeading(o.title)] || [];
+        var loI = 0, hiI = positions.length;
+        while (loI < hiI) {
+          var midI = (loI + hiI) >> 1;
+          if (positions[midI] < from) loI = midI + 1;
+          else hiI = midI;
+        }
+        var found = (loI < positions.length && positions[loI] < to)
+          ? positions[loI] : -1;
+        var bound;
+        if (found !== -1) bound = found;
+        else if (i > 0 && outline[i - 1].page === o.page) bound = to;
+        else bound = Math.max(pageStart[o.page] || 0, prevBound);
+        bounds.push(bound);
+        prevBound = bound;
+      });
+      if (bounds[0] > 0) {
+        raw.push(rawFromBlocks('Inicio',
+          blocksFromLines(stream.slice(0, bounds[0]))));
+      }
+      outline.forEach(function (o, i) {
+        var title = String(o.title).trim().slice(0, 120);
+        var lines = stream.slice(bounds[i],
+          i + 1 < bounds.length ? bounds[i + 1] : stream.length);
+        /* Drop the matched heading line itself before block
+           building, or a numbered heading ("1. Uno") merges into
+           the first paragraph. */
+        if (lines.length > 1 &&
+            normHeading(lines[0].text) === normHeading(title)) {
+          lines = lines.slice(1);
+        }
+        var blocks = blocksFromLines(lines);
+        /* Drop a leading heading that just repeats the outline
+           title (normalised, so "1. Uno" under "Uno" goes too). */
+        if (blocks.length > 1 &&
+            normHeading(blocks[0].text) === normHeading(title)) {
+          blocks.shift();
+        }
+        raw.push(rawFromBlocks(title, blocks));
+      });
+      return finalizePdfChapters(raw, meta);
+    }
+
+    var allBlocks = [];
+    pagesLines.forEach(function (p) {
+      allBlocks = allBlocks.concat(blocksFromLines(p.lines));
+    });
+    if (allBlocks.some(function (b) { return b.heading; })) {
+      var cur = null;
+      allBlocks.forEach(function (b) {
+        if (b.heading) {
+          cur = { title: b.text.replace(/^#{1,3}\s+/, ''), blocks: [] };
+          raw.push(cur);
+        } else {
+          if (!cur) { cur = { title: 'Inicio', blocks: [] }; raw.push(cur); }
+          cur.blocks.push(b);
+        }
+      });
+      raw = raw.map(function (r) { return rawFromBlocks(r.title, r.blocks); });
+      return finalizePdfChapters(raw, meta);
+    }
+
+    /* No outline, no headings: chunk by pages so continue-reading
+       still has a place to point at. */
+    var PAGES_PER_CHUNK = 20;
+    for (var start = 0; start < pagesLines.length; start += PAGES_PER_CHUNK) {
+      var slice = pagesLines.slice(start, start + PAGES_PER_CHUNK);
+      var blocks2 = [];
+      slice.forEach(function (p) { blocks2 = blocks2.concat(blocksFromLines(p.lines)); });
+      var first = slice[0].page, last = slice[slice.length - 1].page;
+      raw.push(rawFromBlocks(
+        first === last ? 'Page ' + first : 'Pages ' + first + '–' + last,
+        blocks2));
+    }
+    return finalizePdfChapters(raw, meta);
+  }
+
+  /* ---------- entry point ---------- */
+
+  function parseBook(fileName, bytes, inflate, opts) {
+    /* Always a promise: guard failures reject, never throw sync.
+       opts.pdfExtractor (injected by the app) extracts {title, author,
+       pages, outline} from PDF bytes; opts.onProgress / opts.isCancelled
+       are passed through to it. */
+    return Promise.resolve().then(function () {
+      return parseBookInner(fileName, bytes, inflate, opts || {});
+    });
+  }
+  function parseBookInner(fileName, bytes, inflate, opts) {
     if (!bytes || !bytes.length) fail('That file is empty.');
     if (bytes.length > LIMITS.fileBytes) {
       fail('That file is larger than the ' + mb(LIMITS.fileBytes) +
@@ -707,9 +1420,19 @@
     var isPdf = bytes.length > 4 && bytes[0] === 0x25 && bytes[1] === 0x50 &&
       bytes[2] === 0x44 && bytes[3] === 0x46; /* %PDF */
     if (isPdf || /\.pdf$/.test(name)) {
-      fail('PDF import is not supported yet — this app has no PDF reader built in, ' +
-        'and adding one would bloat the offline app. Import the EPUB or TXT copy ' +
-        'of the book instead; PDF is queued as its own slice.');
+      if (!isPdf) fail('That PDF file is damaged (it does not start like a PDF).');
+      if (!opts.pdfExtractor) {
+        fail('PDF import is unavailable in this build — the single-file ' +
+          'build does not include the PDF engine. Import the EPUB or TXT ' +
+          'copy here, or use the full app for PDF.');
+      }
+      return Promise.resolve()
+        .then(function () { return opts.pdfExtractor(bytes, opts); })
+        .then(function (extracted) {
+          extracted = extracted || {};
+          extracted.fileName = fileName;
+          return bookFromPdfPages(extracted);
+        });
     }
     var isZip = bytes.length > 4 && bytes[0] === 0x50 && bytes[1] === 0x4B &&
       bytes[2] === 0x03 && bytes[3] === 0x04;
@@ -720,8 +1443,7 @@
     if (/\.txt$/.test(name) || /\.text$/.test(name) || /\.md$/.test(name)) {
       return Promise.resolve().then(function () { return parseTxt(bytes, fileName); });
     }
-    fail('Only TXT and EPUB books can be imported right now. ' +
-      'PDF is not supported yet (queued as its own slice).');
+    fail('Only TXT, EPUB and PDF books can be imported right now.');
     return null; /* unreachable */
   }
 
@@ -920,6 +1642,14 @@
     xhtmlToText: xhtmlToText,
     resolveHref: resolveHref,
     parseBook: parseBook,
+    sentenceText: sentenceText,
+    classifySentence: classifySentence,
+    pairSentences: pairSentences,
+    pairParagraphs: pairParagraphs,
+    pdfPageLines: pdfPageLines,
+    stripHeadersFooters: stripHeadersFooters,
+    blocksFromLines: blocksFromLines,
+    bookFromPdfPages: bookFromPdfPages,
     progressPct: progressPct,
     makeStore: makeStore,
     memoryAdapter: memoryAdapter,
