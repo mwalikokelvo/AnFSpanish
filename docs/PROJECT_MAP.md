@@ -4,7 +4,7 @@ One index for planning, architecture, flows, acceptance, testing, security,
 backup and release. It points at the documents that already hold the detail
 instead of copying them. Audited against a generic 11-step app roadmap
 (steps 1–9 and 11; step 10 was not supplied) on 2026-12-17, `main` at
-`a51c9819`. Status words: **Done** (evidence in repo), **Partial**,
+`7a4e8485`. Status words: **Done** (evidence in repo), **Partial**,
 **N/A-local** (deliberately absent in a local-first app), **Gap** (worth
 doing, not done), **UNVERIFIED** (not proven on a real device/live).
 
@@ -109,8 +109,8 @@ allowlisted in the Tauri opener capability — not an email API.
 
 Partial — lots of checks, thin CI.
 
-- **Existing:** 58 root `verify-*` scripts (content rounds, graded
-  stories/novel/offline/answers, book/PDF import, phrase frames, listen,
+- **Existing:** 59 root `verify-*` scripts (content rounds, graded
+  stories/novel/offline/answers, book/PDF import, phrase frames, vocabulary budgets (`docs/measured-reading.md`), listen,
   home loop, fresh-profile restore, explain-sentence, safe routes…), plus
   `tools/` and `scripts/` checks (`test-safe-links.js`, `story-check.js`,
   `test-vocabulary-backup.py`, `verify-exposure.js`, `check-version.py`)
