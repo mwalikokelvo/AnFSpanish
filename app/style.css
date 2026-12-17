@@ -829,3 +829,36 @@ button[aria-pressed="true"] { outline: 2px solid var(--accent); }
 .frames-cue { padding: 6px 10px; border: 1px solid var(--border, #ccc); border-radius: 999px; font-size: 13px; opacity: .65; }
 .frames-cue.active { opacity: 1; font-weight: 800; border-color: var(--accent); color: var(--accent); }
 .frames-field .kicker { display: block; }
+
+/* Free Reading: timer bar, shelf card, analytics lines. */
+.fr-bar { border-left: 3px solid var(--accent); }
+.fr-bar.fr-done { border-left-color: var(--good-ink, var(--accent)); }
+.fr-clock { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; margin: 4px 0; }
+.fr-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; margin: 8px 0; }
+.fr-field { display: block; margin: 8px 0; font-size: 14px; }
+.fr-field select, .fr-field input, .fr-row select, .fr-minutes {
+  display: block; width: 100%; max-width: 520px; padding: 10px; border-radius: 8px;
+  font: inherit; min-height: 44px; margin-top: 4px; box-sizing: border-box;
+}
+.fr-row .fr-field { flex: 1 1 160px; margin: 0; }
+.fr-row .fr-minutes, .fr-row select { flex: 1 1 120px; width: auto; margin-top: 0; }
+.fr-recent { padding-left: 18px; margin: 6px 0; }
+/* Story Circles + 5-second grammar */
+.grammar-span { text-decoration: underline dotted var(--accent); text-underline-offset: 3px; }
+.grammar-chip { font-size: 12px; padding: 2px 8px; vertical-align: middle; }
+.grammar-note { display: inline; margin-left: 6px; }
+.grammar-note[hidden] { display: none; }
+.circles-stage { margin: 8px 0 14px; }
+.circles-line { font-size: 19px; font-weight: 700; line-height: 1.4; margin: 10px 0; }
+.circles-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+.circles-chip { min-height: 44px; }
+.circles-typed { flex: 1 1 160px; max-width: 320px; padding: 10px; border-radius: 8px; font: inherit; min-height: 44px; }
+.circles-said { min-height: 22px; font-weight: 600; }
+.circles-foot { opacity: .85; }
+
+/* Retell + Next to Read */
+.retell-text { width: 100%; max-width: 640px; padding: 10px; border-radius: 8px; font: inherit; line-height: 1.5; box-sizing: border-box; }
+.retell-bank { opacity: .92; }
+.retell-word { font: inherit; }
+.next-read-card { margin: 8px 0; }
+.next-read-imported { margin: 8px 0 14px; }

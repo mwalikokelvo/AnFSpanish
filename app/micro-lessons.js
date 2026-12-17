@@ -162,7 +162,7 @@
       { level: 'A1', es: 'Perdón, ¿la plaza?', en: 'Excuse me, the square?', note: 'A word and a polite face get you pointed the right way.' },
       { level: 'A2', es: 'Disculpe, ¿dónde está la plaza? ¿Está lejos?', en: 'Excuse me, where is the square? Is it far?', note: 'Disculpe (usted) to a stranger.' },
       { level: 'B1', es: 'Disculpe, ando buscando la plaza. ¿Voy bien por aquí o me pasé?', en: 'Excuse me, I am looking for the square. Am I going the right way or did I pass it?', note: 'Ando buscando and ¿me pasé? are how people actually ask.' },
-      { level: 'Natural', es: 'Perdone que lo moleste: me dijeron que la plaza quedaba por aquí, pero ya di dos vueltas. ¿Me orienta?', en: 'Sorry to bother you: they told me the square was around here, but I have gone around twice. Can you point me right?', note: 'A small story earns a fuller answer than a bare question.' }] }
+      { level: 'Natural', es: 'Perdone la molestia: me dijeron que la plaza quedaba por aquí, pero ya di dos vueltas. ¿Me orienta?', en: 'Sorry to bother you: they told me the square was around here, but I have gone around twice. Can you point me right?', note: 'A small story earns a fuller answer than a bare question.' }] }
   ];
 
   var api = { CHEATS: CHEATS, SAY: SAY, GRIDS: GRIDS, LADDERS: LADDERS };

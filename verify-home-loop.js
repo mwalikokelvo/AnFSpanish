@@ -1,7 +1,7 @@
 /* Home loop + cards split + analytics wiring check.
    Static checks only: the loop surfaces exist, counts come from the
-   on-device stores, tiles route to the existing flows, the starter
-   seed only fires on a fresh profile, and no paywall crept in.
+   on-device stores, tiles route to the existing flows, no starter
+   seed writes cards for a fresh profile, and no paywall crept in.
    Run: node verify-home-loop.js */
 'use strict';
 const fs = require('fs');
@@ -30,8 +30,17 @@ check('tiles route to existing flows',
   app.includes("reviewMode = 'game'"));
 check('continue reading opens graded reader at saved level',
   app.includes('Continue reading') && app.includes('openGraded(item.st, item.level)'));
-check('starter seed fresh-profile only',
-  app.includes("localStorage.getItem('anf-spanish-fsrs')") && app.includes('if (raw !== null) return false'));
+/* The starter seed was removed on purpose: a fresh profile is
+   welcomed with a suggested story but never has vocabulary cards
+   written for it, so installs start empty and the empty-deck
+   restore works. Stale verifier, not an app bug. The only
+   anf-spanish-starter touch left is a read of the legacy note. */
+check('no starter seed - installs start empty',
+  !app.includes("storeSet('anf-spanish-starter'") &&
+  (app.match(/anf-spanish-starter/g) || []).length === 1 &&
+  app.includes("storeGet('anf-spanish-starter', null)") &&
+  /never has\s+vocabulary cards written for it/.test(app) &&
+  app.includes('installs start empty'));
 check('activity log + honest backfill', app.includes('anf-spanish-activity') && app.includes('__backfilled'));
 check('analytics calendar + totals', app.includes('analytics-cal') && app.includes('Total cards') &&
   app.includes('Day streak') && app.includes('Active days'));
