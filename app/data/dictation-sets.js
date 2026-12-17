@@ -1770,8 +1770,8 @@ var ANF_DICTATION = [
     { r: "all", es: "¿Puedo combinarlo con mi medicación habitual?", en: "Can I combine it with my usual medication?" },
     { r: "all", es: "¿Tiene una versión en pastillas en lugar de líquido?", en: "Do you have a tablet version instead of liquid?" },
     { r: "all", es: "¿Dónde guardan los termómetros digitales?", en: "Where do you keep the digital thermometers?" },
-    { r: "all", es: "¿Venden mascarillas reutilizables?", en: "Do you sell reusable face masks?" },
-    { r: "all", es: "¿La caja grande de paracetamol está de oferta?", en: "Is the large box of paracetamol on offer?" },
+    { r: "es", es: "¿Venden mascarillas reutilizables?", en: "Do you sell reusable face masks?" },
+    { r: "la", es: "¿La caja grande de acetaminofén está en oferta?", en: "Is the large box of paracetamol on offer?" },
     { r: "all", es: "¿Aceptan el pago contactless?", en: "Do you accept contactless payment?" },
     { r: "all", es: "Que se recupere pronto, gracias.", en: "Get well soon, thank you." },
     { r: "all", es: "¿Hay alguna promoción si llevo dos productos?", en: "Is there a promotion if I take two products?" }
@@ -1781,7 +1781,7 @@ var ANF_DICTATION = [
     { r: "all", es: "Necesito mandar un paquete pequeño a Argentina.", en: "I need to send a small package to Argentina." },
     { r: "all", es: "¿Cuánto tarda un envío certificado a Europa?", en: "How long does a registered shipment to Europe take?" },
     { r: "all", es: "¿Puedo asegurarlo por un valor extra?", en: "Can I insure it for an extra value?" },
-    { r: "all", es: "¿Hay que rellenar un formulario de aduanas para este país?", en: "Do I have to fill in a customs form for this country?" },
+    { r: "la", es: "¿Hay que llenar un formulario de aduanas para este país?", en: "Do I have to fill in a customs form for this country?" },
     { r: "all", es: "¿El seguimiento funciona con el número de este recibo?", en: "Does tracking work with the number on this receipt?" },
     { r: "all", es: "¿Tienen cajas planas para documentos?", en: "Do you have flat boxes for documents?" },
     { r: "all", es: "¿Cuál es el peso límite para el sobre?", en: "What is the weight limit for the envelope?" },
@@ -1789,18 +1789,18 @@ var ANF_DICTATION = [
     { r: "all", es: "¿Dónde está el mostrador de paquetes internacionales?", en: "Where is the international parcels counter?" },
     { r: "all", es: "¿Cierran a las cinco y media los viernes?", en: "Do you close at half past five on Fridays?" },
     { r: "all", es: "Aquí tiene el paquete y el formulario.", en: "Here is the package and the form." },
-    { r: "all", es: "¿Venden sellos para cartas nacionales?", en: "Do you sell stamps for domestic letters?" }
+    { r: "es", es: "¿Venden sellos para cartas nacionales?", en: "Do you sell stamps for domestic letters?" }
   ] }
 
   ,{ id: "bank-visit", title: "Bank visit", sentences: [
-    { r: "all", es: "Me gustaría abrir una cuenta de ahorros.", en: "I would like to open a savings account." },
+    { r: "la", es: "Me gustaría abrir una cuenta de ahorros.", en: "I would like to open a savings account." },
     { r: "all", es: "¿Puede decirme el saldo disponible hoy?", en: "Can you tell me the available balance today?" },
     { r: "all", es: "¿Es posible hacer una transferencia a otro banco?", en: "Is it possible to make a transfer to another bank?" },
     { r: "all", es: "¿Qué comisión aplica a las transferencias internacionales?", en: "What fee applies to international transfers?" },
     { r: "all", es: "¿Basta con el pasaporte para identificarme?", en: "Is the passport enough to identify myself?" },
     { r: "all", es: "¿Hay un cajero en la esquina de esta calle?", en: "Is there an ATM on the corner of this street?" },
     { r: "all", es: "¿Cuál es el máximo que puedo retirar en un día?", en: "What is the maximum I can withdraw in a day?" },
-    { r: "all", es: "¿Puedo domiciliar el pago de la luz desde aquí?", en: "Can I set up direct debit for the electricity from here?" },
+    { r: "es", es: "¿Puedo domiciliar el pago de la luz desde aquí?", en: "Can I set up direct debit for the electricity from here?" },
     { r: "all", es: "¿Abren media jornada los sábados por la mañana?", en: "Do you open half-day on Saturday mornings?" },
     { r: "all", es: "¿El cambio de divisas está en la planta baja?", en: "Is the currency exchange on the ground floor?" },
     { r: "all", es: "Muchas gracias por la explicación.", en: "Thank you very much for the explanation." },
