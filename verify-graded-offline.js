@@ -15,8 +15,11 @@ const sw = read('app/sw.js');
 let fails = 0;
 const check = (name, ok) => { console.log((ok ? 'PASS ' : 'FAIL ') + name); if (!ok) fails++; };
 
+/* The offline engine only: later reader code legitimately stores
+   progress and a pilot verdict, and must not be read as a downloaded
+   flag. Everything checked below lives inside this slice. */
 const slice = app.slice(app.indexOf('graded stories: honest offline state'),
-                        app.indexOf('function renderGraded'));
+                        app.indexOf('function gradedSaved()'));
 
 check('offline engine defined', ['function gradedOfflineKind()', 'function gradedOfflineReady()',
   'function gradedMakeOffline()', 'function fillGradedOffline('].every(s => app.includes(s)));

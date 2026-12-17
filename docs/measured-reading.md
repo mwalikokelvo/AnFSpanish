@@ -18,9 +18,11 @@ A book may declare, per level:
 maxNewPerChapterAfter: { after, max }, structureMinimums: { name: n },
 waivers: [{ rule, reason }] } }`.
 Surface forms are the gate; the lemma estimate is reported, never
-gated. A waiver without a reason fails. Nothing declares a budget yet
-— the current texts were measured first so later books can be written
-to a declared size instead of a label.
+gated. A waiver without a reason fails. The measured series
+(`docs/series-valdeluz.md`) is the first text written to a declared
+budget: a pilot book declares its pilot budget as the enforceable one,
+the complete-book budget is reported as what it still owes, and
+`node verify-series-budgets.js` enforces both sides of that honesty.
 
 Honesty rules carried in the UI: short texts are called short, A1/A2/B1
 describe authored sentence shape and have not been checked against any

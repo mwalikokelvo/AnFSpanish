@@ -18,6 +18,10 @@ var ANF_VOCAB_REPORT = {
    "sha256": "cdf500c69c627b925ea4b9e3eff89e7c72da68749707e93c60c958f1b82479ca",
    "stories": 0,
    "note": "no story collection (scripts, recall, roleplay, street material)"
+  },
+  "series": {
+   "file": "app/data/series-valdeluz.js",
+   "sha256": "384f554f3039633685375a88d75f25a3a68d7a23ce5175aeaabbd916d6d32563"
   }
  },
  "novel": {
@@ -624,5 +628,149 @@ var ANF_VOCAB_REPORT = {
    }
   }
  },
- "budgetsDeclared": []
+ "series": {
+  "books": {
+   "valdeluz-1-sombreros": {
+    "level": 0,
+    "status": "pilot",
+    "chaptersPlanned": 8,
+    "chaptersPresent": 1,
+    "sentences": 76,
+    "tokens": 470,
+    "uniqueSurface": 110,
+    "tokensPerForm": 4.27,
+    "hapaxPct": 12.7,
+    "meanSentenceTokens": 6.18,
+    "structures": {
+     "hay / había (existence)": 8,
+     "ser (forms listed)": 11,
+     "estar (forms listed)": 2,
+     "tener (forms listed)": 11,
+     "ir (forms listed)": 5,
+     "ir a + infinitive": 5,
+     "tener que + infinitive": 6,
+     "acabar de + infinitive": 0,
+     "querer + infinitive": 6,
+     "poder + infinitive": 0,
+     "volver a + infinitive": 0,
+     "empezar a + infinitive": 0,
+     "estar + gerund": 0,
+     "seguir + gerund": 0,
+     "gustar / encantar": 0,
+     "se + verb-like (se before a word)": 1,
+     "porque": 0,
+     "cuando": 0,
+     "aunque": 0,
+     "pero": 2,
+     "después": 0,
+     "entonces": 0,
+     "primero": 2,
+     "sin embargo": 0,
+     "más": 0,
+     "muy": 3,
+     "negation no / nunca / nadie / nada": 6,
+     "infinitive-looking tokens": 24,
+     "gerund-looking tokens": 0
+    },
+    "supplementary": {
+     "tokens": 62,
+     "formsNotInMain": 4,
+     "scope": "chapter titles, questions and glossary (about lines are English UI copy)"
+    },
+    "units": [
+     {
+      "id": "valdeluz-1-c1",
+      "tokens": 470,
+      "sentences": 76,
+      "uniqueSurface": 110,
+      "newSurface": 110,
+      "hapaxPct": 12.7,
+      "meanSentenceTokens": 6.18,
+      "structures": {
+       "hay / había (existence)": 8,
+       "ser (forms listed)": 11,
+       "estar (forms listed)": 2,
+       "tener (forms listed)": 11,
+       "ir (forms listed)": 5,
+       "ir a + infinitive": 5,
+       "tener que + infinitive": 6,
+       "acabar de + infinitive": 0,
+       "querer + infinitive": 6,
+       "poder + infinitive": 0,
+       "volver a + infinitive": 0,
+       "empezar a + infinitive": 0,
+       "estar + gerund": 0,
+       "seguir + gerund": 0,
+       "gustar / encantar": 0,
+       "se + verb-like (se before a word)": 1,
+       "porque": 0,
+       "cuando": 0,
+       "aunque": 0,
+       "pero": 2,
+       "después": 0,
+       "entonces": 0,
+       "primero": 2,
+       "sin embargo": 0,
+       "más": 0,
+       "muy": 3,
+       "negation no / nunca / nadie / nada": 6,
+       "infinitive-looking tokens": 24,
+       "gerund-looking tokens": 0
+      }
+     }
+    ],
+    "bookBudget": {
+     "maxSurface": 170,
+     "minTokens": 2000,
+     "maxTokens": 2600,
+     "minTokensPerForm": 13,
+     "maxHapaxPct": 15,
+     "maxNewPerChapterAfter": {
+      "after": 2,
+      "max": 10
+     },
+     "structureMinimums": {
+      "querer + infinitive": 12,
+      "ir a + infinitive": 12,
+      "tener que + infinitive": 12
+     },
+     "waivers": []
+    },
+    "pilotBudget": {
+     "maxSurface": 115,
+     "minTokens": 350,
+     "maxTokens": 550,
+     "minTokensPerForm": 3.5,
+     "maxHapaxPct": 20,
+     "structureMinimums": {
+      "querer + infinitive": 5,
+      "ir a + infinitive": 4,
+      "tener que + infinitive": 4
+     },
+     "waivers": []
+    }
+   }
+  }
+ },
+ "budgetsDeclared": [
+  {
+   "collection": "series",
+   "book": "valdeluz-1-sombreros",
+   "level": "L0-pilot",
+   "status": "pilot",
+   "budget": {
+    "maxSurface": 115,
+    "minTokens": 350,
+    "maxTokens": 550,
+    "minTokensPerForm": 3.5,
+    "maxHapaxPct": 20,
+    "structureMinimums": {
+     "querer + infinitive": 5,
+     "ir a + infinitive": 4,
+     "tener que + infinitive": 4
+    },
+    "waivers": []
+   }
+  }
+ ]
 };

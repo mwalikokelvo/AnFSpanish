@@ -68,12 +68,17 @@ check('waiver without a reason fails',
 
 /* Whatever budgets the data declares are enforced here. */
 for (const d of r.budgetsDeclared || []) {
-  const res = A.checkBudget(r[d.collection].levels[d.level], d.budget);
+  const measured = d.collection === 'series'
+    ? r.series && r.series.books[d.book]
+    : r[d.collection].levels[d.level];
+  if (!measured) { check('declared budget ' + d.collection + ' ' + d.level, false, 'no measured text'); continue; }
+  const res = A.checkBudget(measured, d.budget);
   check('declared budget ' + d.collection + ' ' + d.level,
     res.failures.length === 0, res.failures.join('; '));
 }
-console.log('declared budgets: ' + (r.budgetsDeclared || []).length +
-  ' (machinery fixture-tested; nothing declares one yet is a fact, not a pass claim)');
+console.log('declared budgets enforced: ' + (r.budgetsDeclared || []).length +
+  ' (a pilot declares its pilot budget; the complete-book budget is ' +
+  'reported as owed by verify-series-budgets.js, never quietly waived)');
 
 /* UI honesty + four-place tax. */
 const app = read('app/app.js'), html = read('app/index.html'),
@@ -97,8 +102,8 @@ check('four-place tax: index + precache + offline core + single-file',
   html.includes('<script src="data/vocab-report.js"></script>') &&
   sw.includes("'data/vocab-report.js'") && app.includes("'data/vocab-report.js'") &&
   build.includes('vocab_report') && css.includes('.vocab-method'));
-check('service worker cache bumped past v71',
-  Number((sw.match(/anf-spanish-v(\d+)/) || [])[1]) > 71);
+check('service worker cache at least the v72 that shipped the report (a floor, not a freshness proof)',
+  Number((sw.match(/anf-spanish-v(\d+)/) || [])[1]) >= 72);
 check('no PRO/paywall in label code', !/\bPRO\b|paywall|premium/i.test(labelSlice));
 
 console.log(fails ? fails + ' FAILURES' : 'ALL PASS');
