@@ -294,6 +294,93 @@ const EN_FILL = 'The house on the hill is big and the garden has flowers of many
   ok(linesBook.chapters[0].sentences.length === 3,
     'pre-converted lines pages import (raw items dropped upstream)');
 
+  /* columns: full-width title kept in y-order, never dropped */
+  const titleColItems = [{ str: 'Título ancho de la página entera',
+    transform: [14, 0, 0, 14, 60, 740], width: 480, height: 14, hasEOL: true }];
+  for (let i = 0; i < 10; i++) {
+    titleColItems.push({ str: 'Izquierda ' + i + ' de la casa grande',
+      transform: [12, 0, 0, 12, 60, 700 - i * 18], width: 180, height: 12, hasEOL: true });
+    titleColItems.push({ str: 'Derecha ' + i + ' de la casa grande',
+      transform: [12, 0, 0, 12, 340, 700 - i * 18], width: 180, height: 12, hasEOL: true });
+  }
+  const titleCols = BI.pdfPageLines(
+    { page: 1, width: 612, height: 792, items: titleColItems });
+  ok(titleCols.length === 21 &&
+     titleCols[0].text.startsWith('Título ancho') &&
+     titleCols[1].text.startsWith('Izquierda 0') &&
+     titleCols[11].text.startsWith('Derecha 0'),
+    'full-width line kept before columns, nothing dropped');
+
+  /* word-level single-column page is never false-split */
+  const wordItems = [];
+  for (let r = 0; r < 12; r++) {
+    let x = 60;
+    ['La', 'casa', 'grande', 'de', 'la', 'colina', 'es', 'muy',
+     'tranquila', 'y', 'bonita', 'siempre'].forEach(w => {
+      wordItems.push({ str: w, transform: [12, 0, 0, 12, x, 700 - r * 18],
+        width: w.length * 6, height: 12, hasEOL: false });
+      x += w.length * 6 + 7;
+    });
+    wordItems[wordItems.length - 1].hasEOL = true;
+  }
+  const wordLines = BI.pdfPageLines(
+    { page: 1, width: 612, height: 792, items: wordItems });
+  ok(wordLines.length === 12 &&
+     wordLines.every(l => l.text ===
+       'La casa grande de la colina es muy tranquila y bonita siempre'),
+    'word-level single-column page reads in line order, no false split');
+
+  /* mixed lines are never paired as a translation */
+  const mixedPair = BI.pairSentences([
+    ES_FILL, ES_FILL + ' ' + EN_FILL,
+    ES_FILL, ES_FILL + ' ' + EN_FILL,
+    ES_FILL, ES_FILL + ' ' + EN_FILL]);
+  ok(!mixedPair.some(s => s && s.en) &&
+     mixedPair.filter(s => s && s.lang === 'mixed').length === 3,
+    'mixed line never paired as translation (sentence level)');
+  const mixedPara = BI.pairParagraphs([
+    ['La casa es grande y tranquila.', 'El jardín tiene flores de colores.'],
+    [ES_FILL + ' ' + EN_FILL, ES_FILL + ' ' + EN_FILL],
+    ['La puerta de la casa es azul.', 'La ventana mira al jardín verde.'],
+    [ES_FILL + ' ' + EN_FILL, ES_FILL + ' ' + EN_FILL]
+  ]);
+  ok(!mixedPara.some(s => s && s.en),
+    'mixed paragraph never paired as translation (paragraph level)');
+
+  /* same-page outline: printed numbering vs outline titles */
+  const numbered = BI.bookFromPdfPages({ title: 'N', pages: [
+    page(1, ['1. Uno', ES_FILL, ES_FILL, '2. Dos', ES_FILL, ES_FILL]),
+    page(2, [ES_FILL, ES_FILL, ES_FILL])
+  ], outline: [{ title: 'Uno', page: 1 }, { title: 'Dos', page: 1 }] });
+  assert.deepStrictEqual(numbered.chapters.map(c => c.title), ['Uno', 'Dos']);
+  ok(numbered.chapters[0].sentences.length === 2 &&
+     numbered.chapters[1].sentences.length === 5,
+    'same-page outline matches numbered headings, split once');
+  /* same-page heading not found: page assigned once, no duplication */
+  const noHeading = BI.bookFromPdfPages({ title: 'NH', pages: [
+    page(1, [ES_FILL, ES_FILL, ES_FILL]),
+    page(2, [ES_FILL, ES_FILL, ES_FILL])
+  ], outline: [{ title: 'Uno', page: 1 }, { title: 'Dos', page: 1 }] });
+  const nhTotal = noHeading.chapters.reduce(
+    (n, c) => n + c.sentences.length, 0);
+  ok(nhTotal === 6 && noHeading.chapters[0].sentences.length === 3,
+    'same-page heading missing: page assigned once, no duplication');
+
+  /* short genuine 4-page PDF under 200 chars, text on every page */
+  const short4 = BI.bookFromPdfPages({ title: 'Corto4', pages: [1, 2, 3, 4].map(n =>
+    page(n, ['La luna sale sobre la casa tranquila.'])) });
+  ok(short4.chapters.length >= 1,
+    'short 4-page PDF with per-page text is not called scanned');
+
+  /* running head: 2 pages is not enough; body repeats do not count */
+  const rh2 = BI.bookFromPdfPages({ title: 'RH2', pages: [1, 2].map(n =>
+    page(n, [{ str: 'Revista sintética semanal',
+      transform: [10, 0, 0, 10, 72, 750], width: 140, height: 10, hasEOL: true },
+      ES_FILL, ES_FILL, ES_FILL])) });
+  ok(/Revista sintética/.test(
+    rh2.chapters.flatMap(c => c.sentences.map(BI.sentenceText)).join(' ')),
+    'margin line on only 2 pages is not stripped as running head');
+
   /* vendored engine pin: files, hashes, licence, loading rules */
   const vendor = path.join(__dirname, 'app/vendor/pdfjs-6.5.438');
   const pins = {

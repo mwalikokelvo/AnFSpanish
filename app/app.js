@@ -4634,6 +4634,12 @@
      fallback, and if the worker cannot start we fail honestly
      instead of parsing an untrusted file on the main thread. */
   var pdfEnginePromise = null;
+  function evictPdfEngineCache() {
+    /* Awaited eviction: a poisoned/partial engine cache must not
+       fail every later import the same way. */
+    if (!window.caches) return Promise.resolve();
+    return caches.delete('anf-spanish-pdf').catch(function () {});
+  }
   function pdfUnavailableHere() {
     return !!window.__ANF_SINGLE_FILE__ ||
       !document.querySelector('script[src="app.js"]');
@@ -4643,13 +4649,7 @@
       var url = new URL('vendor/pdfjs-6.5.438/pdf.min.mjs', document.baseURI);
       pdfEnginePromise = import(url.href).catch(function (e) {
         pdfEnginePromise = null;
-        /* A poisoned/partial engine cache must not fail every later
-           import the same way: evict it so a retry refetches. */
-        if (window.caches) {
-          try { caches.delete('anf-spanish-pdf').catch(function () {}); }
-          catch (err) {}
-        }
-        throw e;
+        return evictPdfEngineCache().then(function () { throw e; });
       });
     }
     return pdfEnginePromise;
@@ -4727,7 +4727,13 @@
             'Updating Android System WebView / the browser may fix it; ' +
             'TXT and EPUB import still work.');
         }
-        guardReject(workerFailed);
+        /* A worker that cannot start may be a poisoned cached
+           worker file: evict (awaited) and forget the loaded
+           engine so a retry refetches both. */
+        pdfEnginePromise = null;
+        evictPdfEngineCache().then(function () {
+          guardReject(workerFailed);
+        });
       });
       pdfjs.GlobalWorkerOptions.workerSrc = workerUrl.href;
       pdfjs.GlobalWorkerOptions.workerPort = worker;
@@ -5272,7 +5278,11 @@
         'Fin — last chapter of your book.'));
     }
     extra.appendChild(nav);
-    $('story-listen').onclick = function () {
+    var storyListenBtn = $('story-listen');
+    storyListenBtn.textContent = 'Listen to the story';
+    delete storyListenBtn.dataset.label;
+    storyListenBtn.classList.remove('playing');
+    storyListenBtn.onclick = function () {
       var blocks = document.querySelectorAll('#story-sentences .sentence-block');
       var storyBtn = $('story-listen'); setPlaying(storyBtn, true);
       var speakList = pseudo.sentences.map(function (s, idx) {

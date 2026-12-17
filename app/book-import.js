@@ -787,8 +787,10 @@
     var out = [];
     for (var i = 0; i < sentences.length; i++) {
       var s = sentences[i], lang = langs[i];
+      /* Pair only with the exact other language: a 'mixed' line is
+         never a translation, it stays labelled mixed. */
       if (source && lang === source && i + 1 < sentences.length &&
-          langs[i + 1] !== source && langs[i + 1] !== 'unknown') {
+          langs[i + 1] === (source === 'es' ? 'en' : 'es')) {
         if (source === 'es') out.push({ es: s, en: sentences[i + 1] });
         else out.push({ es: sentences[i + 1], en: s });
         i++;
@@ -807,7 +809,7 @@
       var l = classifySentence(s);
       if (l === 'es') es++;
       else if (l === 'en') en++;
-      else if (l === 'mixed') { es++; en++; }
+      /* mixed counts for neither side */
     });
     if (es && !en) return 'es';
     if (en && !es) return 'en';
@@ -827,9 +829,19 @@
     if (!paras.length) return [];
     var langs = paras.map(paragraphLang);
     var candidates = [], i;
+    function paraClean(para, lang) {
+      /* Every sentence is this language or unknown — a mixed or
+         opposite-language sentence disqualifies the pairing. */
+      return para.every(function (s) {
+        var l = classifySentence(s);
+        return l === lang || l === 'unknown';
+      });
+    }
     for (i = 0; i + 1 < paras.length; i++) {
       if (langs[i] !== 'unknown' && langs[i + 1] !== 'unknown' &&
-          langs[i] !== langs[i + 1] && paras[i].length === paras[i + 1].length) {
+          langs[i] !== langs[i + 1] && paras[i].length === paras[i + 1].length &&
+          paraClean(paras[i], langs[i]) &&
+          paraClean(paras[i + 1], langs[i + 1])) {
         candidates.push(i);
         i++; /* consume both */
       }
@@ -918,47 +930,101 @@
     });
     var width = Number(page && page.width) || 0;
     if (width > 0 && items.length >= 10) {
-      /* Find a persistent vertical gutter anywhere in the middle
-         band, not only at the page midpoint: side-by-side bilingual
-         columns are often unequal (Spanish wider than English), and
-         a midpoint-only check merges them line-by-line into mixed
-         ES+EN lines. Candidate gutters are item edges; the winner
-         maximises the smaller side's text with almost nothing
-         crossing it and overlapping vertical ranges. */
-      var totalChars = items.reduce(function (n, it) { return n + it.str.length; }, 0);
-      var edges = {};
+      /* Side-by-side columns require a real empty gutter band:
+         at least ~18pt (1.5x line height) wide with almost no text
+         crossing it. A word-level single-column page has only word
+         spaces, never such a band, so it is never false-split.
+         The band is found with an O(n log n) coverage sweep, not a
+         per-edge rescan, so a 20k-item page stays cheap. */
+      var heights = items.map(function (it) { return it.height; })
+        .sort(function (a, b) { return a - b; });
+      var medianH = heights[Math.floor(heights.length / 2)] || 12;
+      var minBand = Math.max(18, 1.5 * medianH);
+      var totalChars = items.reduce(function (n, it) {
+        return n + it.str.length;
+      }, 0);
+      var lo = width * 0.2, hi = width * 0.85;
+      var events = [];
       items.forEach(function (it) {
-        [it.x, it.x + it.width].forEach(function (e) {
-          if (e > width * 0.25 && e < width * 0.8) edges[Math.round(e)] = 1;
-        });
+        var a = Math.max(it.x, lo), b = Math.min(it.x + it.width, hi);
+        if (b <= a) return;
+        events.push({ x: a, dChars: it.str.length });
+        events.push({ x: b, dChars: -it.str.length });
       });
-      var best = null;
-      Object.keys(edges).forEach(function (key) {
-        var g = Number(key);
-        var left = [], right = [], crossing = 0, lc = 0, rc = 0;
-        items.forEach(function (it) {
-          if (it.x + it.width <= g + 2) { left.push(it); lc += it.str.length; }
-          else if (it.x >= g - 2) { right.push(it); rc += it.str.length; }
-          else crossing += it.str.length;
-        });
-        if (left.length < 5 || right.length < 5 || !totalChars ||
-            crossing / totalChars >= 0.1) return;
-        var score = Math.min(lc, rc);
+      events.sort(function (e1, e2) { return e1.x - e2.x; });
+      var best = null, active = 0, prevX = lo, ei = 0;
+      function consider(a, b, crossingChars) {
+        if (b - a < minBand || !totalChars ||
+            crossingChars / totalChars > 0.1) return;
+        var score = (b - a) - crossingChars;
         if (!best || score > best.score) {
-          best = { left: left, right: right, score: score };
+          best = { a: a, b: b, score: score };
         }
-      });
+      }
+      while (ei < events.length) {
+        var x = events[ei].x;
+        if (x > prevX) consider(prevX, x, active);
+        while (ei < events.length && events[ei].x === x) {
+          active += events[ei].dChars;
+          ei++;
+        }
+        prevX = x;
+      }
+      if (hi > prevX) consider(prevX, hi, active);
       if (best) {
+        var mid = (best.a + best.b) / 2;
+        var left = [], right = [], crossing = [];
+        var lc = 0, rc = 0, cc = 0;
+        items.forEach(function (it) {
+          if (it.x < best.a && it.x + it.width > best.b) {
+            crossing.push(it); cc += it.str.length; /* full-width line */
+          } else if (it.x + it.width / 2 < mid) {
+            left.push(it); lc += it.str.length;
+          } else {
+            right.push(it); rc += it.str.length;
+          }
+        });
+        function rows(list) {
+          var seen = {};
+          list.forEach(function (it) { seen[Math.round(it.y)] = 1; });
+          return Object.keys(seen).length;
+        }
         function yRange(list) {
           var ys = list.map(function (i) { return i.y; });
           return [Math.min.apply(null, ys), Math.max.apply(null, ys)];
         }
-        var lr = yRange(best.left), rr = yRange(best.right);
-        var overlap = Math.min(lr[1], rr[1]) - Math.max(lr[0], rr[0]);
-        var span = Math.max(lr[1] - lr[0], rr[1] - rr[0], 1);
-        if (overlap / span > 0.5) {
-          return groupItemsIntoLines(best.left, page.page)
-            .concat(groupItemsIntoLines(best.right, page.page));
+        /* Substantial crossing text abandons column mode entirely
+           (single-column reading order) rather than dropping or
+           scattering it. A few full-width lines (a title) are kept
+           in y-order between the column bands they separate. */
+        if (totalChars && cc / totalChars <= 0.1 &&
+            left.length >= 5 && right.length >= 5 &&
+            rows(left) >= 5 && rows(right) >= 5 &&
+            lc / totalChars >= 0.15 && rc / totalChars >= 0.15) {
+          var lr = yRange(left), rr = yRange(right);
+          var overlap = Math.min(lr[1], rr[1]) - Math.max(lr[0], rr[0]);
+          var span = Math.max(lr[1] - lr[0], rr[1] - rr[0], 1);
+          if (overlap / span > 0.5) {
+            if (!crossing.length) {
+              return groupItemsIntoLines(left, page.page)
+                .concat(groupItemsIntoLines(right, page.page));
+            }
+            var crossLines = groupItemsIntoLines(crossing, page.page);
+            var out = [];
+            var bands = crossLines.length + 1;
+            for (var band = 0; band < bands; band++) {
+              var inBand = function (it) {
+                return crossLines.filter(function (cl) {
+                  return cl.y > it.y + medianH;
+                }).length === band;
+              };
+              out = out.concat(
+                groupItemsIntoLines(left.filter(inBand), page.page),
+                groupItemsIntoLines(right.filter(inBand), page.page));
+              if (band < crossLines.length) out.push(crossLines[band]);
+            }
+            return out;
+          }
         }
       }
     }
@@ -971,36 +1037,39 @@
      (digits normalised) repeats on >=30% of pages, plus standalone
      page-number lines. A line that appears once is never stripped. */
   function stripHeadersFooters(pagesLines) {
+    function inMarginBand(p, l) {
+      var height = p.height || 0;
+      /* Tight bands: body text commonly starts at the 72pt margin
+         (y=720 on a 792pt page), so only the outer ~8% counts as
+         header/footer territory, and only for short lines. */
+      return !!height && l.text.length <= 80 &&
+        (l.y > height * 0.92 || l.y < height * 0.08);
+    }
+    function keyOf(l) {
+      return l.text.toLowerCase().replace(/\d+/g, '#')
+        .replace(/\s+/g, ' ').trim();
+    }
+    /* Count margin-band occurrences only: a phrase repeating in the
+       body must not make its one margin appearance a running head. */
     var counts = {};
     pagesLines.forEach(function (p) {
       var seen = {};
       p.lines.forEach(function (l) {
-        var key = l.text.toLowerCase().replace(/\d+/g, '#')
-          .replace(/\s+/g, ' ').trim();
+        if (!inMarginBand(p, l)) return;
+        var key = keyOf(l);
         if (!seen[key]) { seen[key] = 1; counts[key] = (counts[key] || 0) + 1; }
       });
     });
-    /* A margin-band line repeating on >=3 pages is a running head
-       even in a long book where that is under 30%. */
-    var threshold = Math.min(3,
-      Math.max(2, Math.ceil(pagesLines.length * 0.3)));
+    /* Truly 3+ pages: repeating on 1-2 pages is never stripped as a
+       running head (standalone page numbers still are). */
+    var threshold = 3;
     return pagesLines.map(function (p) {
-      var height = p.height || 0;
       return {
         page: p.page, width: p.width, height: p.height,
         lines: p.lines.filter(function (l) {
           if (PAGE_NUMBER.test(l.text)) return false;
-          if (!height) return true;
-          /* Tight bands: body text commonly starts at the 72pt
-             margin (y=720 on a 792pt page), so only the outer
-             ~8% counts as header/footer territory, and only for
-             short running-head-sized lines. */
-          var inMargin = l.text.length <= 80 &&
-            (l.y > height * 0.92 || l.y < height * 0.08);
-          if (!inMargin) return true;
-          var key = l.text.toLowerCase().replace(/\d+/g, '#')
-            .replace(/\s+/g, ' ').trim();
-          return (counts[key] || 0) < threshold;
+          if (!inMarginBand(p, l)) return true;
+          return (counts[keyOf(l)] || 0) < threshold;
         })
       };
     });
@@ -1125,12 +1194,13 @@
       totalChars += chars;
       if (chars < 5) textlessPages++;
     });
-    /* A short genuine PDF (a poem, a one-page story) is not
-       "scanned" just for being under 200 characters; only a longer
-       PDF with almost no text layer earns that label. */
+    /* A short genuine PDF (a poem, a few short pages each with
+       text) is not "scanned" just for being under 200 characters;
+       only a longer PDF where most pages have no text layer at
+       all earns that label. */
     if (totalChars < 10 ||
-        (pages.length > 3 && (totalChars < 200 ||
-          totalChars / pages.length < 5))) {
+        (pages.length > 3 && totalChars < 200 &&
+          textlessPages >= Math.ceil(pages.length / 2))) {
       fail('This PDF has no text layer (it looks scanned). OCR is not ' +
         'available in this app; import a text PDF, EPUB, or TXT copy instead.');
     }
@@ -1157,57 +1227,63 @@
 
     var raw = [];
     if (outline.length) {
-      var byPage = {};
-      pagesLines.forEach(function (p) { byPage[p.page] = p; });
-      function linesFor(from, to) {
-        var out = [];
-        for (var pg = from; pg <= to; pg++) {
-          if (byPage[pg]) out = out.concat(byPage[pg].lines);
-        }
-        return out;
+      /* Chapter boundaries in one line stream. A chapter's heading
+         is searched (normalised: numbering/punctuation stripped, so
+         outline "Uno" matches a printed "1. Uno") on its start
+         page, including mid-page starts — lines above the heading
+         belong to the previous chapter. If a same-page chapter's
+         heading is not found, the page is assigned once to the
+         earlier chapter and this chapter starts on the next page:
+         never duplicated. */
+      function normHeading(s) {
+        return cleanPdfText(s).toLowerCase()
+          .replace(/^(cap[íi]tulo|chapter|parte|part)\s+/i, '')
+          .replace(/^(\d+|[ivxlcdm]+)[.)\-–—:]\s*/i, '')
+          .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+          .replace(/\s+/g, ' ').trim();
       }
-      function headingIndex(lines, title) {
-        var want = String(title).trim().toLowerCase();
-        for (var i = 0; i < lines.length; i++) {
-          if (cleanPdfText(lines[i].text).toLowerCase() === want) return i;
+      var stream = [], pageStart = {}, pageEnd = {};
+      pagesLines.forEach(function (p) {
+        pageStart[p.page] = stream.length;
+        stream = stream.concat(p.lines);
+        pageEnd[p.page] = stream.length; /* exclusive */
+      });
+      var bounds = [], prevBound = 0;
+      outline.forEach(function (o, i) {
+        var from = Math.max(pageStart[o.page] || 0, prevBound);
+        var to = pageEnd[o.page] !== undefined ? pageEnd[o.page] : stream.length;
+        var want = normHeading(o.title);
+        var found = -1;
+        for (var k = from; k < to; k++) {
+          if (want && normHeading(stream[k].text) === want) { found = k; break; }
         }
-        return -1;
-      }
-      if (outline[0].page > 1) {
+        var bound;
+        if (found !== -1) bound = found;
+        else if (i > 0 && outline[i - 1].page === o.page) bound = to;
+        else bound = Math.max(pageStart[o.page] || 0, prevBound);
+        bounds.push(bound);
+        prevBound = bound;
+      });
+      if (bounds[0] > 0) {
         raw.push(rawFromBlocks('Inicio',
-          blocksFromLines(linesFor(1, outline[0].page - 1))));
+          blocksFromLines(stream.slice(0, bounds[0]))));
       }
       outline.forEach(function (o, i) {
         var title = String(o.title).trim().slice(0, 120);
-        var next = outline[i + 1];
-        var lines;
-        if (next && next.page === o.page) {
-          /* Two chapters start on this page: split at the next
-             chapter's heading line on the page when it is there. */
-          var pageLines = linesFor(o.page, o.page);
-          var ownAt = headingIndex(pageLines, title);
-          var nextAt = headingIndex(pageLines, next.title);
-          if (nextAt !== -1 && (ownAt === -1 || nextAt > ownAt)) {
-            lines = pageLines.slice(ownAt === -1 ? 0 : ownAt, nextAt);
-          } else {
-            lines = pageLines;
-          }
-        } else {
-          lines = linesFor(o.page, next ? next.page - 1 : pages.length);
-          /* A previous same-page chapter already consumed the top
-             of this page up to this chapter's heading. */
-          var prev = outline[i - 1];
-          if (prev && prev.page === o.page) {
-            var at = headingIndex(lines, title);
-            if (at > 0) lines = lines.slice(at);
-          }
+        var lines = stream.slice(bounds[i],
+          i + 1 < bounds.length ? bounds[i + 1] : stream.length);
+        /* Drop the matched heading line itself before block
+           building, or a numbered heading ("1. Uno") merges into
+           the first paragraph. */
+        if (lines.length > 1 &&
+            normHeading(lines[0].text) === normHeading(title)) {
+          lines = lines.slice(1);
         }
         var blocks = blocksFromLines(lines);
-        /* Drop a leading heading that just repeats the outline title. */
-        if (blocks.length > 1 && blocks[0].heading &&
-            blocks[0].text.toLowerCase() === title.toLowerCase()) blocks.shift();
-        else if (blocks.length > 1 &&
-            cleanPdfText(blocks[0].text).toLowerCase() === title.toLowerCase()) {
+        /* Drop a leading heading that just repeats the outline
+           title (normalised, so "1. Uno" under "Uno" goes too). */
+        if (blocks.length > 1 &&
+            normHeading(blocks[0].text) === normHeading(title)) {
           blocks.shift();
         }
         raw.push(rawFromBlocks(title, blocks));
