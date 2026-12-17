@@ -4111,7 +4111,7 @@
   var GRADED_OFFLINE_CACHE = 'anf-spanish-offline';
   var GRADED_OFFLINE_CORE = [
     './', 'index.html', 'style.css', 'app.js', 'exposure.js', 'companion.js', 'safe-links.js', 'book-import.js',
-    'manifest.webmanifest',
+    'progress-backup.js', 'story-circles.js', 'manifest.webmanifest',
     'data/v3-content.js', 'data/irregular-tenses.js',
     'data/grammar-lessons-1.js', 'data/grammar-lessons-2.js',
     'data/grammar-lessons-3.js', 'data/conjugation-steps.js',
@@ -4119,7 +4119,8 @@
     'data/audio-manifest-mx.js', 'data/audio-manifest-mx-ext.js',
     'data/v6-content.js', 'data/dictation-sets.js', 'data/usage-doubts.js',
     'data/street-fillers.js', 'data/daily-words.js', 'data/learn-levels.js',
-    'data/graded-stories.js', 'data/series-valdeluz.js', 'data/vocab-report.js', 'phrase-frames.js'
+    'data/graded-stories.js', 'data/series-valdeluz.js', 'data/vocab-report.js',
+    'data/reading-practice.js', 'phrase-frames.js'
   ];
   function gradedOfflineKind() {
     if (window.__TAURI__) return 'native';
@@ -4240,6 +4241,27 @@
       level: level, place: st.place, sentences: sentences,
       es: sentences.map(function (s) { return s.es; }).join(' '),
       en: sentences.map(function (s) { return s.en; }).join(' ') };
+  }
+
+  /* Story Circles + 5-second grammar (app/story-circles.js, authored
+     metadata in data/reading-practice.js). Thin wiring only: the
+     module sequences authored Spanish, it never forms a question
+     from a raw sentence, and imported books never reach it. */
+  function mountReadingPractice(extra, textP, pseudo) {
+    var SC = (typeof ANF_STORY_CIRCLES !== 'undefined') ? ANF_STORY_CIRCLES : null;
+    var all = (typeof ANF_READING_PRACTICE !== 'undefined' && ANF_READING_PRACTICE.units) || {};
+    if (!SC || !extra || !pseudo) return;
+    var practice = all[pseudo.id] || null;
+    var deps = { el: el, storeGet: storeGet, storeSet: storeSet, todayKey: todayKey,
+      speak: function (text) { speak(text, 'es-ES'); },
+      openFrames: function (frameId) {
+        if (typeof framesState !== 'undefined' && framesState) {
+          framesState.frame = frameId; framesState.level = 'all';
+        }
+        showView('frames');
+      } };
+    if (practice) SC.mountGrammar(textP, practice.grammarSpans || [], deps);
+    SC.mountCircles(extra, pseudo.id, practice, deps);
   }
   function novelChapterLevel(ch, saved) {
     var last = saved[ch.id];
@@ -4528,6 +4550,7 @@
       gloss.appendChild(chip);
     });
     extra.appendChild(gloss);
+    mountReadingPractice(extra, textP, pseudo);
     if (idx < book.chapters.length - 1) {
       var nextCh = book.chapters[idx + 1];
       var nav = el('div', 'novel-nav');
@@ -4910,6 +4933,7 @@
       gloss.appendChild(chip);
     });
     extra.appendChild(gloss);
+    mountReadingPractice(extra, textP, pseudo);
     if (typeof st.novelIndex === 'number') {
       var nav = el('div', 'novel-nav');
       if (st.novelIndex > 0) {
