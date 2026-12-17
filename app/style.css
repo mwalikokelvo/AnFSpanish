@@ -746,6 +746,10 @@ button[aria-pressed="true"] { outline: 2px solid var(--accent); }
 .graded-offline-ok { color: var(--good-ink); font-weight: 600; font-size: 14px; }
 .graded-offline-err { color: var(--bad-ink); font-size: 13px; }
 .graded-offline-note { margin: 0 0 4px; }
+.vocab-line { margin: 0; }
+.vocab-method { margin: 2px 0 6px; }
+.vocab-method summary { cursor: pointer; }
+.vocab-method p { margin: 6px 0; max-width: 65ch; }
 .graded-line-here { background: var(--fill); border-radius: 8px; padding: 4px 6px; }
 
 /* Graded novel: one cover, chapter list, same reader. */
