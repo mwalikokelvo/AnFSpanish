@@ -36,6 +36,37 @@
     if (text !== undefined && text !== null) n.textContent = text;
     return n;
   }
+
+  /* ---------- design gate helpers (tools/design-probe.js) ---------- */
+  function reducedMotion() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+  /* One door for every programmatic scroll: smooth normally, an instant
+     jump under reduced motion. Auto-scroll during reading playback is
+     exactly the vestibular case, so no call site may bypass this. */
+  function scrollToEl(node, block) {
+    if (!node) return;
+    node.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: block || 'start' });
+  }
+  /* A clickable card/row that is not a <button> still owes the keyboard
+     the same door: focusable, Enter/Space, and a button role unless it
+     contains real buttons of its own (nested interactive roles confuse
+     screen readers, so those keep tabindex + keys only). Keys act only
+     when the card itself is focused, never when a child button is. */
+  function onActivate(node, fn, role) {
+    node.addEventListener('click', fn);
+    node.tabIndex = 0;
+    if (role !== false) node.setAttribute('role', 'button');
+    node.addEventListener('keydown', function (ev) {
+      if (ev.target !== node) return;
+      if (ev.key === 'Enter' || ev.key === ' ' || ev.key === 'Spacebar') {
+        ev.preventDefault();
+        fn(ev);
+      }
+    });
+    return node;
+  }
+
   function daySeed(str) {
     var h = 2166136261;
     for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
@@ -1626,7 +1657,7 @@
       var li = el('li', learned[norm(es)] ? 'learned' : '');
       var left = el('span');
       left.style.cursor = 'pointer';
-      left.addEventListener('click', function () { openSheet(es); });
+      onActivate(left, function () { openSheet(es); });
       left.appendChild(el('span', 'w', es));
       left.appendChild(document.createTextNode(' — '));
       left.appendChild(el('span', 't', e.en));
@@ -2387,7 +2418,7 @@
           body.appendChild(el('p', 'muted small', t.lessons + ' lessons in this topic · 0 complete · full lessons coming soon.'));
         }
         card.appendChild(body);
-        card.addEventListener('click', function () { body.hidden = !body.hidden; });
+        onActivate(card, function () { body.hidden = !body.hidden; card.setAttribute('aria-expanded', String(!body.hidden)); }, false);
         grp.appendChild(card);
       });
       wrap.appendChild(grp);
@@ -2449,7 +2480,7 @@
     back.type = 'button';
     back.addEventListener('click', function (ev) { ev.stopPropagation(); detail.innerHTML = ''; });
     detail.appendChild(back);
-    detail.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    scrollToEl(detail, 'start');
   }
 
   /* ---------- v2: learn roadmap ---------- */
@@ -2486,10 +2517,10 @@
         : '🔒 Coming soon';
       row.appendChild(el('span', 'lstat', stat));
       if (open) {
-        row.addEventListener('click', function () {
+        onActivate(row, function () {
           renderLevelLessons(n);
           var card = $('level1-card');
-          card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          scrollToEl(card, 'start');
         });
       }
       wrap.appendChild(row);
@@ -2518,7 +2549,7 @@
         var e = state.byEs[norm(es)];
         var li = el('li');
         li.style.cursor = 'pointer';
-        li.addEventListener('click', function () { openSheet(es); });
+        onActivate(li, function () { openSheet(es); }, false); /* contains a Listen button */
         var left = el('span');
         left.appendChild(el('span', 'w', es));
         left.appendChild(document.createTextNode(' — '));
@@ -2542,7 +2573,7 @@
       quiz.type = 'button';
       quiz.addEventListener('click', function () {
         renderVocabQuiz(present);
-        $('vocab-quiz-box').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        scrollToEl($('vocab-quiz-box'), 'start');
       });
       card.appendChild(quiz);
       wrap.appendChild(card);
@@ -3133,7 +3164,7 @@
       var card = el('div', 'card pronun-card');
       card.appendChild(el('h4', null, s.title));
       card.appendChild(el('p', 'muted small', s.intro));
-      card.addEventListener('click', function () { showPronunSection(s.id); });
+      onActivate(card, function () { showPronunSection(s.id); });
       home.appendChild(card);
     });
   }
@@ -3457,7 +3488,7 @@
         var li = el('li');
         li.appendChild(el('span', 'cnum', String(p.num) + '.'));
         li.appendChild(document.createTextNode(p.en));
-        li.addEventListener('click', function () { xwSelectPlacement(data.placed.indexOf(p)); });
+        onActivate(li, function () { xwSelectPlacement(data.placed.indexOf(p)); });
         li.setAttribute('data-xw', data.placed.indexOf(p));
         ul.appendChild(li);
       });
@@ -3994,7 +4025,7 @@
       card.appendChild(el('p', 'kicker', st.level + ' · ' + st.place));
       card.appendChild(el('h3', null, st.title));
       card.appendChild(el('p', 'muted small', st.sentences.length + ' key sentences · tap words to take them apart · break down any sentence · ' + storyKnownPct(st) + '% of its words you already know'));
-      card.addEventListener('click', function () { openStory(st.id); });
+      onActivate(card, function () { openStory(st.id); });
       wrap.appendChild(card);
     });
   }
@@ -4045,7 +4076,7 @@
       speakSeq(st.sentences.map(function (s) { return s.es; }), 'es-ES', null, function (i) {
         setPlaying(storyBtn, true);
         blocks.forEach(function (x) { x.classList.remove('playing'); });
-        if (blocks[i]) { blocks[i].classList.add('playing'); preserveHighlight = blocks[i]; blocks[i].scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+        if (blocks[i]) { blocks[i].classList.add('playing'); preserveHighlight = blocks[i]; scrollToEl(blocks[i], 'nearest'); }
         saveStoryProgress(st, { sentence: i + 1 }); updateStoryProgress(st, i + 1);
       }, function () { blocks.forEach(function (x) { x.classList.remove('playing'); }); if (playingBtn) setPlaying(playingBtn, false); });
     };
@@ -4073,7 +4104,7 @@
       sents.appendChild(wrap);
     });
     wireReaderTools(st);
-    reader.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    scrollToEl(reader, 'start');
   }
 
 
@@ -4757,7 +4788,7 @@
         if (currentStory !== pseudo) return;
         setPlaying(storyBtn, true);
         blocks.forEach(function (x) { x.classList.remove('playing'); });
-        if (blocks[i]) { blocks[i].classList.add('playing'); preserveHighlight = blocks[i]; blocks[i].scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+        if (blocks[i]) { blocks[i].classList.add('playing'); preserveHighlight = blocks[i]; scrollToEl(blocks[i], 'nearest'); }
         var done = Math.max(storyProgress(pseudo).sentence || 0, i + 1);
         saveStoryProgress(pseudo, { sentence: done }); updateStoryProgress(pseudo, done);
       }, function () { blocks.forEach(function (x) { x.classList.remove('playing'); }); if (playingBtn) setPlaying(playingBtn, false); });
@@ -4786,7 +4817,7 @@
       sents.appendChild(wrapB);
     });
     wireReaderTools(pseudo);
-    reader.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    scrollToEl(reader, 'start');
   }
   function renderNovel(wrap, saved) {
     if (!NOVEL || !NOVEL_CHAPTERS.length) return;
@@ -5120,7 +5151,7 @@
         if (currentStory !== pseudo) return; /* level switched mid-listen */
         setPlaying(storyBtn, true);
         blocks.forEach(function (x) { x.classList.remove('playing'); });
-        if (blocks[i]) { blocks[i].classList.add('playing'); preserveHighlight = blocks[i]; blocks[i].scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+        if (blocks[i]) { blocks[i].classList.add('playing'); preserveHighlight = blocks[i]; scrollToEl(blocks[i], 'nearest'); }
         var done = Math.max(storyProgress(pseudo).sentence || 0, i + 1);
         saveStoryProgress(pseudo, { sentence: done }); updateStoryProgress(pseudo, done);
       }, function () { blocks.forEach(function (x) { x.classList.remove('playing'); }); if (playingBtn) setPlaying(playingBtn, false); });
@@ -5165,11 +5196,11 @@
       var here = lines[Math.min(keepSentence, lines.length) - 1];
       if (here) {
         here.classList.add('graded-line-here');
-        here.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        scrollToEl(here, 'center');
         return;
       }
     }
-    reader.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    scrollToEl(reader, 'start');
   }
 
   /* ----- personal book import (TXT / EPUB / PDF, on-device only) -----
@@ -5932,7 +5963,7 @@
         var idx = speakList[i].idx;
         setPlaying(storyBtn, true);
         blocks.forEach(function (x) { x.classList.remove('playing'); });
-        if (blocks[idx]) { blocks[idx].classList.add('playing'); preserveHighlight = blocks[idx]; blocks[idx].scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+        if (blocks[idx]) { blocks[idx].classList.add('playing'); preserveHighlight = blocks[idx]; scrollToEl(blocks[idx], 'nearest'); }
         markRead(idx + 1);
       }, function (ok) { blocks.forEach(function (x) { x.classList.remove('playing'); }); if (playingBtn) setPlaying(playingBtn, false);
         if (ok === false) storyBtn.textContent = 'No on-device voice'; }, true);
@@ -5994,11 +6025,11 @@
       var here = lines[Math.min(keepSentence, lines.length) - 1];
       if (here) {
         here.classList.add('graded-line-here');
-        here.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        scrollToEl(here, 'center');
         return;
       }
     }
-    reader.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    scrollToEl(reader, 'start');
   }
 
   /* ----- FSRS (simplified) -----
@@ -6261,7 +6292,7 @@
     foot.appendChild(document.createTextNode(
       (starter && c.fresh ? 'Starter words from “' + starter.story + '” are in Ready to learn. ' : '') +
       'Words you save while reading land in Ready to learn. '));
-    var anBtn = el('button', 'linklike', 'See your analytics');
+    var anBtn = el('button', 'linklike standalone', 'See your analytics');
     anBtn.type = 'button';
     anBtn.addEventListener('click', function () { showView('more'); });
     foot.appendChild(anBtn);
@@ -9310,7 +9341,7 @@
       body.appendChild(quizBtn);
       body.appendChild(el("div", "lesson-detail"));
       card.appendChild(body);
-      card.addEventListener("click", function () { body.hidden = !body.hidden; });
+      onActivate(card, function () { body.hidden = !body.hidden; card.setAttribute("aria-expanded", String(!body.hidden)); }, false);
       wrap.appendChild(card);
     });
   }
@@ -9363,7 +9394,7 @@
       body.appendChild(quizBtn);
       body.appendChild(el("div", "lesson-detail"));
       card.appendChild(body);
-      card.addEventListener("click", function () { body.hidden = !body.hidden; });
+      onActivate(card, function () { body.hidden = !body.hidden; card.setAttribute("aria-expanded", String(!body.hidden)); }, false);
       wrap.appendChild(card);
     });
   }
@@ -9387,7 +9418,7 @@
       body.appendChild(ol);
       body.appendChild(el("p", "muted small", d.example));
       card.appendChild(body);
-      card.addEventListener("click", function () { body.hidden = !body.hidden; });
+      onActivate(card, function () { body.hidden = !body.hidden; card.setAttribute("aria-expanded", String(!body.hidden)); }, false);
       wrap.appendChild(card);
     });
   }
