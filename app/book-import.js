@@ -185,12 +185,20 @@
       fail('That does not look like a plain text file (it contains binary data).');
     }
     var text = decodeText(bytes);
-    var firstLines = text.split(/\r?\n/).map(function (l) { return l.trim(); })
-      .filter(Boolean);
+    if (text.length > LIMITS.textChars) {
+      fail('That book\'s text is larger than the ' +
+        Math.round(LIMITS.textChars / 1e6) + ' million character import limit.');
+    }
+    var rawLines = text.split(/\r?\n/);
+    var firstIdx = rawLines.findIndex(function (l) { return l.trim(); });
+    var firstLine = firstIdx === -1 ? '' : rawLines[firstIdx].trim();
+    var nextRaw = firstIdx === -1 ? '' : (rawLines[firstIdx + 1] || '');
+    var separated = !nextRaw.trim() || isHeadingLine(nextRaw.trim());
     var title = '';
-    if (firstLines.length && firstLines[0].length <= 80 &&
-        !/[.!?…]$/.test(firstLines[0]) && !isHeadingLine(firstLines[0])) {
-      title = firstLines[0];
+    if (firstLine && separated && rawLines.filter(function (l) { return l.trim(); }).length > 1 &&
+        firstLine.length <= 80 &&
+        !/[.!?…]$/.test(firstLine) && !isHeadingLine(firstLine)) {
+      title = firstLine;
       /* The title line is the cover, not the first sentence. */
       text = text.replace(/^\s*[^\n]*\n?/, '');
     }
@@ -430,6 +438,52 @@
     return out.join('');
   }
 
+
+  var BLOCK_TAGS = { p:1, div:1, section:1, article:1, h1:1, h2:1, h3:1,
+    h4:1, h5:1, h6:1, li:1, blockquote:1, tr:1, br:1, hr:1 };
+  /* Single-pass tag stripper: block tags become paragraph breaks,
+     other tags a space. An unclosed '<' restarts at the next '<'
+     instead of rescanning to end of input (quadratic freeze). */
+  function stripTagsLinear(s) {
+    var out = [], i = 0;
+    while (i < s.length) {
+      var lt = s.indexOf('<', i);
+      if (lt === -1) { out.push(s.slice(i)); break; }
+      out.push(s.slice(i, lt));
+      var gt = s.indexOf('>', lt + 1);
+      var nextLt = s.indexOf('<', lt + 1);
+      if (gt === -1) { out.push(s.slice(lt)); break; }
+      if (nextLt !== -1 && nextLt < gt) { i = nextLt; continue; }
+      if (gt - lt > 4000) { out.push('<'); i = lt + 1; continue; }
+      var inner = s.slice(lt + 1, gt).trim().toLowerCase();
+      var name = inner.replace(/^\//, '').split(/[\s/>]/)[0];
+      out.push(BLOCK_TAGS[name] ? '\n\n' : ' ');
+      i = gt + 1;
+    }
+    return out.join('');
+  }
+  /* Single-pass extraction of <name ...> tag strings (OPF/container).
+     Bounded count and tag length; unclosed tags restart, never rescan. */
+  function extractTags(xml, name, cap) {
+    var lower = xml.toLowerCase();
+    var open = '<' + name;
+    var out = [], i = 0;
+    while (i < xml.length && out.length < (cap || 5000)) {
+      var lt = lower.indexOf(open, i);
+      if (lt === -1) break;
+      var after = xml.charAt(lt + open.length);
+      if (after !== '' && !/[\s/>]/.test(after)) { i = lt + open.length; continue; }
+      var gt = xml.indexOf('>', lt + 1);
+      var nextLt = xml.indexOf('<', lt + 1);
+      if (gt === -1) break;
+      if (nextLt !== -1 && nextLt < gt) { i = nextLt; continue; }
+      if (gt - lt > 4000) { i = lt + 1; continue; }
+      out.push(xml.slice(lt, gt + 1));
+      i = gt + 1;
+    }
+    return out;
+  }
+
   function xhtmlToText(xhtml) {
     var s = stripDangerousBlocks(String(xhtml || ''));
     var heading = '';
@@ -441,12 +495,11 @@
       var hGt = s.indexOf('>', hStart);
       var hClose = hLower.indexOf('</h', hGt + 1);
       if (hGt !== -1 && hClose !== -1 && hClose - hGt < 2000) {
-        heading = decodeEntities(s.slice(hGt + 1, hClose).replace(/<[^>]+>/g, ' '))
+        heading = decodeEntities(stripTagsLinear(s.slice(hGt + 1, hClose)))
           .replace(/\s+/g, ' ').trim().slice(0, 120);
       }
     }
-    s = s.replace(/<\/?(p|div|section|article|h[1-6]|li|blockquote|tr|br|hr)\b[^>]*>/gi, '\n\n');
-    s = s.replace(/<[^>]+>/g, ' ');
+    s = stripTagsLinear(s);
     s = decodeEntities(s);
     s = s.replace(/[ \t]+/g, ' ').replace(/ ?\n ?/g, '\n')
       .replace(/\n{3,}/g, '\n\n').trim();
@@ -459,9 +512,28 @@
     return m ? decodeEntities(m[1]) : '';
   }
   function xmlText(xml, localName) {
-    var re = new RegExp('<(?:[a-zA-Z0-9_-]+:)?' + localName + '\\b[^>]*>([\\s\\S]*?)</(?:[a-zA-Z0-9_-]+:)?' + localName + '\\s*>');
-    var m = xml.match(re);
-    return m ? decodeEntities(m[1].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim() : '';
+    var lower = xml.toLowerCase();
+    var needle = localName.toLowerCase();
+    var i = 0;
+    while (i < xml.length) {
+      var lt = lower.indexOf('<', i);
+      if (lt === -1) return '';
+      var gt = xml.indexOf('>', lt + 1);
+      var nextLt = xml.indexOf('<', lt + 1);
+      if (gt === -1) return '';
+      if (nextLt !== -1 && nextLt < gt) { i = nextLt; continue; }
+      var inner = lower.slice(lt + 1, gt).trim();
+      var name = inner.split(/[\s/>]/)[0];
+      var local = name.indexOf(':') !== -1 ? name.split(':').pop() : name;
+      if (local === needle && inner.charAt(inner.length - 1) !== '/') {
+        var close = lower.indexOf('</', gt + 1);
+        if (close === -1 || close - gt > 4000) return '';
+        return decodeEntities(stripTagsLinear(xml.slice(gt + 1, close)))
+          .replace(/\s+/g, ' ').trim();
+      }
+      i = gt + 1;
+    }
+    return '';
   }
 
   /* Resolve a manifest href against the OPF folder; reject anything
@@ -486,7 +558,7 @@
   function parseEpub(bytes, fileName, inflate) {
     inflate = inflate || platformInflate;
     var entries = readZipDirectory(bytes);
-    var byName = {};
+    var byName = Object.create(null);
     entries.forEach(function (e) { byName[e.name] = e; });
 
     function readEntry(name) {
@@ -509,7 +581,7 @@
     }).then(function (containerBytes) {
       if (!containerBytes) fail('That EPUB is missing its container file and cannot be read.');
       var container = decodeText(containerBytes);
-      var rootTag = (container.match(/<rootfile\b[^>]*>/) || [])[0] || '';
+      var rootTag = extractTags(container, 'rootfile', 10)[0] || '';
       var opfPath = resolveHref('', xmlAttr(rootTag, 'full-path'));
       if (!opfPath || !byName[opfPath]) {
         fail('That EPUB points at a missing or unsafe package file.');
@@ -521,8 +593,8 @@
         var title = xmlText(opf, 'title') ||
           String(fileName || 'Book').replace(/\.[^.]+$/, '');
         var author = xmlText(opf, 'creator');
-        var manifest = {};
-        (opf.match(/<item\b[^>]*>/g) || []).forEach(function (tag) {
+        var manifest = Object.create(null);
+        extractTags(opf, 'item', 5000).forEach(function (tag) {
           var id = xmlAttr(tag, 'id');
           if (id) manifest[id] = {
             href: resolveHref(opfDir, xmlAttr(tag, 'href')),
@@ -531,7 +603,7 @@
           };
         });
         var spine = [];
-        (opf.match(/<itemref\b[^>]*>/g) || []).forEach(function (tag) {
+        extractTags(opf, 'itemref', 5000).forEach(function (tag) {
           var item = manifest[xmlAttr(tag, 'idref')];
           if (!item || !item.href || !byName[item.href]) return;
           if (/nav/.test(item.properties)) return;
@@ -539,17 +611,17 @@
           spine.push(item.href);
         });
         if (!spine.length) fail('That EPUB has no readable chapters in its spine.');
-        if (spine.length > LIMITS.chapters) {
-          fail('That EPUB has more than ' + LIMITS.chapters + ' chapter files — too many to import safely.');
-        }
         /* Dedupe repeated spine entries: a crafted EPUB repeating one
            chapter hundreds of times must not re-inflate/re-process it
            or manufacture hundreds of duplicate chapters. */
-        var seenHref = {};
+        var seenHref = Object.create(null);
         spine = spine.filter(function (href) {
           if (seenHref[href]) return false;
           seenHref[href] = true; return true;
         });
+        if (spine.length > LIMITS.chapters) {
+          fail('That EPUB has more than ' + LIMITS.chapters + ' chapter files — too many to import safely.');
+        }
         var chapters = [];
         var totalChars = 0, totalSents = 0;
         var chain = Promise.resolve();

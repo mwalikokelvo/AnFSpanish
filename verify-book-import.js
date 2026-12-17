@@ -250,5 +250,40 @@ async function rejects(promiseOrFn, pattern, label) {
   assert.strictEqual((await store2.list()).length, 0);
   console.log('ok - progress after delete does not resurrect');
 
+  /* unclosed block/inline tags + OPF items: linear, no freeze */
+  for (const pat of ['<p foo ', '<a foo ', '<div ']) {
+    const t1 = Date.now();
+    const out = BI.xhtmlToText('<p>Hola.</p>' + pat.repeat(80000));
+    assert.ok(Date.now() - t1 < 2000, pat + ' strip too slow');
+    assert.match(out.text, /Hola/);
+  }
+  const evilOpf = makeZip([
+    { name: 'mimetype', data: 'application/epub+zip', method: 0 },
+    { name: 'META-INF/container.xml', data: CONTAINER },
+    { name: 'OEBPS/content.opf', data: opf('<item '.repeat(40000), '') },
+    { name: 'OEBPS/cap0.xhtml', data: CH1 }
+  ]);
+  const t2 = Date.now();
+  await rejects(BI.parseBook('evilopf.epub', evilOpf, inflate),
+    /no readable chapters|damaged|missing/, 'crafted OPF rejected without freeze');
+  assert.ok(Date.now() - t2 < 5000, 'OPF parse too slow');
+  console.log('ok - unclosed block/inline/OPF tags linear');
+
+  /* 501 repeats of one chapter dedupe to one, not rejected */
+  const rep501 = makeZip([
+    { name: 'mimetype', data: 'application/epub+zip', method: 0 },
+    { name: 'META-INF/container.xml', data: CONTAINER },
+    { name: 'OEBPS/content.opf', data: opf(repItems, '<itemref idref="c0"/>'.repeat(501)) },
+    { name: 'OEBPS/cap0.xhtml', data: CH1 }
+  ]);
+  assert.strictEqual((await BI.parseBook('rep501.epub', rep501, inflate)).chapters.length, 1);
+  console.log('ok - 501 spine repeats deduped');
+
+  /* one-line TXT without punctuation is a book, not just a title */
+  const oneLine = await BI.parseBook('una.txt',
+    new TextEncoder().encode('Lucía camina hacia la farola'), inflate);
+  assert.strictEqual(oneLine.totalSentences, 1);
+  console.log('ok - one-line TXT kept');
+
   console.log('\nAll book-import checks passed.');
 })().catch(e => { console.error(e); process.exit(1); });

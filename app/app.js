@@ -210,7 +210,7 @@
        synthesis with that voice's language hint (es-MX / es-ES). A
        non-Spanish lang passes through untouched. */
     var effLang = (!lang || lang.slice(0, 2) === 'es') ? voiceLang() : lang;
-    if (effLang.slice(0, 2) === 'es' && audioManifests().length) {
+    if (!localOnly && effLang.slice(0, 2) === 'es' && audioManifests().length) {
       var f = audioFileFor(text);
       if (f) {
         try {
@@ -230,6 +230,9 @@
   /* localOnly: imported-book text must never leave the device, so only
      a localService voice may speak it; remote (network) voices and an
      unknown default voice are refused honestly. Returns false then. */
+  if ('speechSynthesis' in window) {
+    try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = function () {}; } catch (e) {}
+  }
   function speakSynth(text, lang, rate, onEnd, localOnly) {
     var myToken = playingToken;
     if (!('speechSynthesis' in window)) { if (onEnd && !localOnly) onEnd(); return false; }
@@ -4773,6 +4776,8 @@
   function saveImportedProgress(rec, chapterIdx, sentenceIdx) {
     var progress = { chapter: chapterIdx, sentence: sentenceIdx,
       doneSentences: importedDoneSentences(rec, chapterIdx, sentenceIdx) };
+    var existing = rec.meta.progress || {};
+    if ((existing.doneSentences || 0) > progress.doneSentences) return; /* furthest point wins */
     rec.meta.progress = progress;
     importedPendingProgress = { id: rec.meta.id, progress: progress };
     if (!importedFlushWired && typeof window !== 'undefined') {
@@ -4943,9 +4948,10 @@
       lb.addEventListener('click', function () {
         document.querySelectorAll('.sentence-block.playing').forEach(function (x) { x.classList.remove('playing'); });
         wrapB.classList.add('playing'); preserveHighlight = wrapB;
-        markRead(sIdx + 1);
         if (speak(s.es, 'es-ES', null, function () { wrapB.classList.remove('playing'); }, true) === false) {
           lb.textContent = 'No on-device voice'; wrapB.classList.remove('playing');
+        } else {
+          markRead(sIdx + 1);
         }
       });
       row.appendChild(lb);
