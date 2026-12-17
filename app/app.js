@@ -6946,6 +6946,306 @@
     });
   }
 
+  /* ----- Phrase Frames: one frame + one verb = a full sentence -----
+     Data and verified Spanish live in phrase-frames.js; this is only
+     the UI, reusing speak()/speakSeq(), the shadowing recorder and
+     FSRS Review. Own Review verbs join the curated list when they are
+     real infinitives; gerund frames only offer verbs whose gerund is
+     safely known, and English is never invented for own words. */
+  var PF = (typeof ANF_PHRASE_FRAMES !== 'undefined') ? ANF_PHRASE_FRAMES : null;
+  var framesState = { person: 'yo', gender: 'm', level: 'all', frame: 'acabo-de',
+    verb: 'trabajar', adj: 'cansado', chain: ['trabajar', 'correr', 'descansar'],
+    chainAdj: 'cansado', mid: 'pero', end: 'así que' };
+  var framesTimer = null;
+  function framesOwnVerbs() {
+    if (!PF) return [];
+    var curated = {};
+    PF.VERBS.forEach(function (v) { curated[v.es] = true; });
+    var out = [];
+    var deck = fsrsGet();
+    Object.keys(deck).forEach(function (k) {
+      var lemma = String((deck[k] && deck[k].lemma) || '').toLowerCase().trim();
+      if (!PF.isInfinitive(lemma) || curated[lemma]) return;
+      var entry = state.byEs[norm(lemma)];
+      /* A dictionary entry must say verb (lugar and mujer end like
+         infinitives but are not); an unknown own card is trusted on
+         shape alone. */
+      if (entry && entry.pos && entry.pos.split(', ').indexOf('verb') === -1) return;
+      out.push({ es: lemma, comp: '', gloss: (deck[k] && deck[k].en) || (entry && entry.en) || '', own: true });
+    });
+    return out.sort(function (a, b) { return a.es < b.es ? -1 : 1; });
+  }
+  function framesVerb(es, own) {
+    var all = PF.VERBS.concat(own || []);
+    for (var i = 0; i < all.length; i++) if (all[i].es === es) return all[i];
+    return PF.VERBS[0];
+  }
+  function framesSelect(label, options, value, onChange) {
+    var wrap = el('label', 'frames-field');
+    wrap.appendChild(el('span', 'kicker', label));
+    var sel = document.createElement('select');
+    options.forEach(function (o) {
+      if (o.group) {
+        var g = document.createElement('optgroup');
+        g.label = o.group;
+        o.items.forEach(function (i) {
+          var op = el('option', null, i.label); op.value = i.value; g.appendChild(op);
+        });
+        sel.appendChild(g);
+      } else {
+        var op2 = el('option', null, o.label); op2.value = o.value; sel.appendChild(op2);
+      }
+    });
+    sel.value = value;
+    sel.addEventListener('change', function () { onChange(sel.value); });
+    wrap.appendChild(sel);
+    return { wrap: wrap, sel: sel };
+  }
+  function framesActions(box, result, meaning) {
+    var row = el('div', 'timer-row');
+    var listen = el('button', 'btn small primary', 'Listen');
+    listen.type = 'button';
+    listen.addEventListener('click', function () { speak(result.es, 'es-ES'); });
+    var slow = el('button', 'btn small', 'Slow');
+    slow.type = 'button';
+    slow.addEventListener('click', function () { speak(result.es, 'es-ES', 0.75); });
+    var shadow = el('button', 'btn small', 'Shadow ×3');
+    shadow.type = 'button';
+    shadow.title = 'Plays three times — speak along, half a second behind';
+    shadow.addEventListener('click', function () {
+      speakSeq([result.es, result.es, result.es], 'es-ES', 0.9, null, null);
+    });
+    var rec = el('button', 'btn small', 'Record my take');
+    rec.type = 'button';
+    rec.addEventListener('click', function () { shadowRecord(rec, box); });
+    var save = el('button', 'btn small', 'Save to Review');
+    save.type = 'button';
+    save.addEventListener('click', function () {
+      if (fsrsGet()[norm(result.es)]) { save.textContent = 'Already in Review ✓'; return; }
+      fsrsAdd(result.es, result.en || meaning || 'Phrase Frames');
+      save.textContent = 'Saved to Review ✓';
+    });
+    [listen, slow, shadow, rec, save].forEach(function (b) { row.appendChild(b); });
+    box.appendChild(row);
+  }
+  function framesSentenceBox(result, ownNote) {
+    var box = el('div', 'frames-sentence');
+    box.appendChild(el('p', 'frames-es', result.es));
+    box.appendChild(el('p', 'muted', result.en || ownNote ||
+      'English forms of your own words are not guessed — the Spanish is exact.'));
+    return box;
+  }
+  function renderFrames() {
+    var body = $('frames-body');
+    if (!body) return;
+    if (framesTimer) { clearInterval(framesTimer); framesTimer = null; }
+    body.innerHTML = '';
+    if (!PF) { body.appendChild(el('p', 'muted', 'Phrase Frames data did not load — reopen the app once you are online.')); return; }
+    var own = framesOwnVerbs();
+    var S = framesState;
+
+    /* Who is speaking — applies to the builder and the chain. */
+    var who = el('div', 'card');
+    who.appendChild(el('h3', null, 'Who is speaking?'));
+    var whoRow = el('div', 'frames-row');
+    whoRow.appendChild(framesSelect('Person', PF.PERSONS.map(function (p) {
+      return { value: p.id, label: p.es.m === p.es.f ? p.es.m : p.es.m + ' / ' + p.es.f };
+    }), S.person, function (v) { S.person = v; renderFrames(); }).wrap);
+    whoRow.appendChild(framesSelect('Agreement', [
+      { value: 'm', label: 'cansado (masculine)' }, { value: 'f', label: 'cansada (feminine)' }
+    ], S.gender, function (v) { S.gender = v; renderFrames(); }).wrap);
+    who.appendChild(whoRow);
+    who.appendChild(el('p', 'muted small', 'The pronoun is shown while you learn; in real speech Spanish usually drops it — the verb already says who. Vosotros is Spain; ustedes is used everywhere else.'));
+    body.appendChild(who);
+
+    /* ---- one frame, one verb ---- */
+    var card = el('div', 'card');
+    card.appendChild(el('h3', null, 'Build a sentence'));
+    var levels = el('div', 'timer-row');
+    ['all', 'A1', 'A2', 'B1'].forEach(function (lv) {
+      var b = el('button', 'btn small' + (S.level === lv ? ' primary' : ''), lv === 'all' ? 'All levels' : lv);
+      b.type = 'button';
+      b.addEventListener('click', function () {
+        S.level = lv;
+        if (lv !== 'all' && PF.frame(S.frame).level !== lv) {
+          S.frame = PF.FRAMES.filter(function (f) { return f.level === lv; })[0].id;
+        }
+        renderFrames();
+      });
+      levels.appendChild(b);
+    });
+    card.appendChild(levels);
+    card.appendChild(el('p', 'muted small', 'A1: now and next. A2: just did, was going to, starting and stopping. B1: intention, effort, on doing. Nothing is locked — the levels are a path, not a gate.'));
+    var shown = PF.FRAMES.filter(function (f) { return S.level === 'all' || f.level === S.level; });
+    var groups = ['A1', 'A2', 'B1'].filter(function (lv) {
+      return shown.some(function (f) { return f.level === lv; });
+    }).map(function (lv) {
+      return { group: lv, items: shown.filter(function (f) { return f.level === lv; }).map(function (f) {
+        return { value: f.id, label: f.title + ' — ' + f.meaning };
+      }) };
+    });
+    var f = PF.frame(S.frame);
+    card.appendChild(framesSelect('Frame (' + PF.FRAMES.length + ' in all)', groups, S.frame,
+      function (v) { S.frame = v; renderFrames(); }).wrap);
+    if (f.kind === 'impersonal') {
+      card.appendChild(el('p', 'muted small', 'No person for this one — hay que says what needs doing, never who does it.'));
+    }
+    var item, ownNote = null;
+    if (f.kind === 'adj') {
+      card.appendChild(framesSelect('Adjective', PF.ADJECTIVES.map(function (a) {
+        return { value: a.es, label: a.es + ' — ' + a.en };
+      }), S.adj, function (v) { S.adj = v; renderFrames(); }).wrap);
+      item = PF.ADJECTIVES.filter(function (a) { return a.es === S.adj; })[0] || PF.ADJECTIVES[0];
+    } else {
+      var usable = function (v) { return f.kind !== 'ger' || !!PF.verbPhrase(v, PF.person(S.person), 'ger'); };
+      var cur = PF.VERBS.filter(usable), mine = own.filter(usable);
+      if (!cur.concat(mine).some(function (v) { return v.es === S.verb; })) S.verb = cur[0].es;
+      var opts = [{ group: 'Everyday verbs', items: cur.map(function (v) {
+        return { value: v.es, label: v.es + (v.comp ? ' ' + v.comp : '') };
+      }) }];
+      if (mine.length) opts.push({ group: 'Your Review words', items: mine.map(function (v) {
+        return { value: v.es, label: v.es + (v.gloss ? ' — ' + v.gloss : '') };
+      }) });
+      card.appendChild(framesSelect('Verb — it never changes', opts, S.verb,
+        function (v) { S.verb = v; renderFrames(); }).wrap);
+      if (!own.length) {
+        card.appendChild(el('p', 'muted small', 'No verbs in your Review deck yet — save verbs from stories or the dictionary and they will appear here, in your own sentences.'));
+      } else if (f.kind === 'ger' && mine.length < own.length) {
+        card.appendChild(el('p', 'muted small', (own.length - mine.length) + ' of your verbs are hidden in gerund frames: their -ando/-iendo form is not safely known (dormir → durmiendo is why guessing is banned here). They still work in every infinitive frame.'));
+      }
+      item = framesVerb(S.verb, own);
+      if (item.own) ownNote = 'Frame meaning: “' + f.meaning + '” + your word «' + item.es +
+        (item.gloss ? ' — ' + item.gloss : '') + '». English forms of your own words are not guessed.';
+    }
+    var result = PF.build(f.id, S.person, S.gender, item);
+    if (result) {
+      var sbox = framesSentenceBox(result, ownNote);
+      card.appendChild(sbox);
+      framesActions(sbox, result, f.meaning + ': ' + (item.es || ''));
+    }
+    card.appendChild(el('p', 'muted small frames-note', f.note));
+    body.appendChild(card);
+
+    /* ---- the four anchors chained ---- */
+    var chain = el('div', 'card');
+    chain.appendChild(el('h3', null, 'Chain the four anchors — a mini-story'));
+    chain.appendChild(el('p', 'muted small', 'Just did → was going to → pero estoy… → así que voy a… Four frames, three verbs you choose, and the connectors do the storytelling. Count them on your fingers as you speak.'));
+    var verbOpts = function () {
+      var o = [{ group: 'Everyday verbs', items: PF.VERBS.map(function (v) {
+        return { value: v.es, label: v.es + (v.comp ? ' ' + v.comp : '') };
+      }) }];
+      if (own.length) o.push({ group: 'Your Review words', items: own.map(function (v) {
+        return { value: v.es, label: v.es };
+      }) });
+      return o;
+    };
+    ['1 · Acabo de… (just did)', '2 · Iba a… (was going to)', '4 · Voy a… (so, next)'].forEach(function (label, i) {
+      chain.appendChild(framesSelect(label, verbOpts(), S.chain[i], function (v) {
+        S.chain[i] = v; renderFrames();
+      }).wrap);
+      if (i === 1) {
+        var crow = el('div', 'frames-row');
+        crow.appendChild(framesSelect('Connector', [
+          { value: 'pero', label: 'pero — but' }, { value: 'y', label: 'y — and' }
+        ], S.mid, function (v) { S.mid = v; renderFrames(); }).wrap);
+        crow.appendChild(framesSelect('3 · Estoy… (now)', PF.ADJECTIVES.map(function (a) {
+          return { value: a.es, label: a.es + ' — ' + a.en };
+        }), S.chainAdj, function (v) { S.chainAdj = v; renderFrames(); }).wrap);
+        crow.appendChild(framesSelect('Then', [
+          { value: 'así que', label: 'así que — so' }, { value: 'por eso', label: 'por eso — that is why' }
+        ], S.end, function (v) { S.end = v; renderFrames(); }).wrap);
+        chain.appendChild(crow);
+      }
+    });
+    var chainResult = PF.buildChain(S.person, S.gender,
+      S.chain.map(function (es) { return framesVerb(es, own); }),
+      PF.ADJECTIVES.filter(function (a) { return a.es === S.chainAdj; })[0] || PF.ADJECTIVES[0],
+      { mid: S.mid, end: S.end });
+    if (chainResult) {
+      var cbox = framesSentenceBox(chainResult, 'Your own words are in this story, so no English is invented — the Spanish is exact.');
+      chain.appendChild(cbox);
+      framesActions(cbox, chainResult, 'Four-anchor mini-story');
+    }
+    body.appendChild(chain);
+
+    /* ---- daily one-minute speak ---- */
+    var daily = el('div', 'card');
+    daily.appendChild(el('h3', null, 'Today’s one minute'));
+    var rnd = mulberry32(daySeed('frames-' + todayKey()));
+    var pool = PF.VERBS.slice();
+    var picks = [];
+    while (picks.length < 3) picks.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
+    var dAdj = PF.ADJECTIVES[Math.floor(rnd() * 8)]; /* the agreeing eight */
+    var model = PF.buildChain('yo', S.gender, picks, dAdj, {});
+    daily.appendChild(el('p', 'muted small', 'One minute, four anchors, out loud. Fifteen seconds each — just did, was going to, now, next. Say more than the model if you can; stopping mid-sentence to think is allowed, switching to English is the only foul.'));
+    var cues = el('div', 'frames-cues');
+    var cueLabels = ['1 · Acabo de…', '2 · Iba a…', '3 · Pero estoy…', '4 · Así que voy a…'];
+    var cueEls = cueLabels.map(function (c) {
+      var s = el('span', 'frames-cue', c); cues.appendChild(s); return s;
+    });
+    daily.appendChild(cues);
+    daily.appendChild(el('p', 'muted small', 'Today’s verbs: ' + picks.map(function (v) { return v.es; }).join(' · ') + ' — or use your real day instead. That is better.'));
+    var trow = el('div', 'timer-row');
+    var clock = el('span', 'timer', '1:00');
+    trow.appendChild(clock);
+    var start = el('button', 'btn small primary', 'Start my minute');
+    start.type = 'button';
+    start.addEventListener('click', function () {
+      if (framesTimer) { clearInterval(framesTimer); framesTimer = null; start.textContent = 'Start my minute'; clock.textContent = '1:00'; cueEls.forEach(function (c) { c.classList.remove('active'); }); return; }
+      var left = 60;
+      start.textContent = 'Stop';
+      var tick = function () {
+        clock.textContent = fmtTime(left);
+        var idx = Math.min(3, Math.floor((60 - left) / 15));
+        cueEls.forEach(function (c, i) { c.classList.toggle('active', i === idx && left > 0); });
+      };
+      tick();
+      framesTimer = setInterval(function () {
+        left--;
+        if (left <= 0) {
+          clearInterval(framesTimer); framesTimer = null;
+          clock.textContent = '0:00'; start.textContent = 'Done — one full minute ✓';
+          cueEls.forEach(function (c) { c.classList.remove('active'); });
+          return;
+        }
+        tick();
+      }, 1000);
+    });
+    trow.appendChild(start);
+    var doneStore = storeGet('anf-spanish-frames-daily', {});
+    var doneBtn = el('button', 'btn small', doneStore[todayKey()] ? 'Spoken today ✓' : 'Mark spoken');
+    doneBtn.type = 'button';
+    doneBtn.disabled = !!doneStore[todayKey()];
+    doneBtn.addEventListener('click', function () {
+      var d = storeGet('anf-spanish-frames-daily', {});
+      if (d[todayKey()]) return;
+      d[todayKey()] = true;
+      storeSet('anf-spanish-frames-daily', d);
+      recordActivity('speaking', 1);
+      renderFrames();
+    });
+    trow.appendChild(doneBtn);
+    daily.appendChild(trow);
+    var days = Object.keys(doneStore).length;
+    if (days) daily.appendChild(el('p', 'muted small', days + (days === 1 ? ' day' : ' days') + ' of one-minute speaking so far.'));
+    if (model) {
+      var det = document.createElement('details');
+      det.appendChild(el('summary', null, 'A model, if you want one first'));
+      var mbox = framesSentenceBox(model, null);
+      det.appendChild(mbox);
+      framesActions(mbox, model, 'One-minute model');
+      daily.appendChild(det);
+    }
+    var recRow = el('div', 'timer-row');
+    var recBtn = el('button', 'btn small', 'Record my minute (60s max)');
+    recBtn.type = 'button';
+    recBtn.addEventListener('click', function () { shadowRecord(recBtn, daily); });
+    recRow.appendChild(recBtn);
+    daily.appendChild(recRow);
+    daily.appendChild(el('p', 'muted small', 'Recordings stay on this device and are never uploaded.'));
+    body.appendChild(daily);
+  }
+
   /* ----- v6.7: listening dictation ----- */
   /* The gap the rest of the app never tests: decoding speech. A sentence
      from the stories is played (real Piper clip when one exists, synthesis
@@ -7551,6 +7851,7 @@
     if (name === 'more') renderAnalytics();
     if (name === 'speak') renderSpeak();
     if (name === 'shadow') renderShadow();
+    if (name === 'frames') renderFrames();
     if (name === 'listen') renderListen();
     if (name === 'think') renderThink();
     if (name === 'freq') renderFreq();

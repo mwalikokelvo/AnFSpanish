@@ -35,6 +35,7 @@ def main():
     css = (APP / "style.css").read_text(encoding="utf-8")
     js = (APP / "app.js").read_text(encoding="utf-8")
     book_import = (APP / "book-import.js").read_text(encoding="utf-8")
+    phrase_frames = (APP / "phrase-frames.js").read_text(encoding="utf-8")
     exposure = (APP / "exposure.js").read_text(encoding="utf-8")
     companion = (APP / "companion.js").read_text(encoding="utf-8")
     v3 = (APP / "data" / "v3-content.js").read_text(encoding="utf-8")
@@ -65,6 +66,7 @@ def main():
     assert "vendor/pdfjs" not in book_import
     html = html.replace('<script src="book-import.js"></script>',
         "<script>window.__ANF_SINGLE_FILE__ = true;</script>\n<script>\n" + book_import + "\n</script>")
+    html = html.replace('<script src="phrase-frames.js"></script>', "<script>\n" + phrase_frames + "\n</script>")
     html = html.replace('<script src="exposure.js"></script>', "<script>\n" + exposure + "\n</script>")
     html = html.replace('<script src="companion.js"></script>', "<script>\n" + companion + "\n</script>")
     html = html.replace(
