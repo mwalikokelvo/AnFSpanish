@@ -15,4 +15,5 @@ check('random word beginner pool', js.includes('Useful words only'));
 check('listen playing state', js.includes("btn.textContent = 'Playing…'") && js.includes('aria-pressed'));
 check('daily-word renderer null-guarded', js.includes('if (!body || !DAILY.length) return;'));
 check('install/update honesty', html.includes('Install &amp; updates, honestly'));
+check('hidden always wins over component display rules (series English stays hidden until EN)', /^\[hidden\] \{ display: none !important; \}$/m.test(css) && /series-para-en[^\n]*\n\s*en\.hidden = true;/.test(js));
 process.exit(fails ? 1 : 0);
