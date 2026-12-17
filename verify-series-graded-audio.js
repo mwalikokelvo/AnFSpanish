@@ -96,5 +96,7 @@ for (const v of voices) {
     ' sentences recorded, ' + files.size + ' distinct clips, ' +
     (bytes / 1048576).toFixed(1) + ' MiB');
 }
+/* Same audio gate: pack samples SHA-pinned, fallback warned. */
+failures += require('./verify-voice-pack-es.js').run(ROOT);
 console.log(failures ? failures + ' failure(s)' : 'PASS');
 process.exit(failures ? 1 : 0);

@@ -90,6 +90,11 @@
     if (engine === 'recorded') return 'Stop · recorded voice';
     if (engine === 'local') return 'Stop · on-device voice';
     if (engine === 'device') return 'Stop · device voice';
+    if (engine === 'pack-sample') return 'Stop · original pack sample';
+    /* A pack voice is picked but no clone engine is in this build:
+       the fallback says so on the button itself, never silently. */
+    if (engine === 'warned-device') return 'Stop · device voice (not the pack voice)';
+    if (engine === 'warned-local') return 'Stop · on-device voice (not the pack voice)';
     return 'Stop';
   }
 
