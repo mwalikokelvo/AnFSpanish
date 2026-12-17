@@ -18,3 +18,5 @@ jobs:
         run: node verify-examples-no-story.js .
       - name: Design probe (targets, contrast, type, reduced motion, keyboard)
         run: node tools/design-probe.js .
+      - name: Recorded clips cover series Level 0 + graded A1 (exact text)
+        run: node verify-series-graded-audio.js .
