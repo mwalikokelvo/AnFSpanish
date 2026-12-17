@@ -56,6 +56,15 @@ a logged imported title does, like any other progress).
   ≤ 120 chars; beyond 1,000 sessions the oldest fold into `monthly`
   totals so totals stay true and the store stays small. Damaged or
   foreign data normalizes to an empty log, never invented minutes.
+- Backup merge is the log's own (`merge` in the core, special-cased in
+  `progress-backup.js`): the generic file-wins nested-list merge would
+  delete this device's sessions. Sessions union by id (exact copies
+  dedupe, so re-importing the same file changes nothing), the shelf
+  keeps the later `updatedAt`, a timer running here wins, and folded
+  `monthly` totals take the per-month max. Honest limit: if both
+  devices passed 1,000 sessions and folded different history into the
+  same month, the max undercounts that month's folded part — folded
+  sittings no longer have ids to union. Listed sessions never lose.
 
 ## Reuse in the sister reading app, stated plainly
 

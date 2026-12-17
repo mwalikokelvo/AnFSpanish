@@ -6274,10 +6274,11 @@
         clock.textContent = 'Time is up — keep reading if you like. ' +
           'Nothing is logged until you choose.';
         bar.classList.add('fr-done');
+        if (frTick) { clearInterval(frTick); frTick = null; } /* nothing left to count */
       }
     }
     tick();
-    frTick = setInterval(tick, 1000);
+    if (!bar.classList.contains('fr-done')) frTick = setInterval(tick, 1000);
   }
   function frStopForm(bar, minutes) {
     var state = frLoad(), a = state.active;

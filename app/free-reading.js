@@ -81,7 +81,6 @@
       it.manual = x.manual === true;
       s.sessions.push(it);
     });
-    s.sessions = s.sessions.slice(-MAX_SESSIONS);
     if (isObj(raw.shelf)) Object.keys(raw.shelf).forEach(function (k) {
       var e = raw.shelf[k];
       if (k !== '__proto__' && isObj(e) &&
@@ -97,7 +96,63 @@
           sessions: Math.max(0, Math.round(Number(e.sessions)) || 0) };
       }
     });
+    /* Over the cap the oldest fold into monthly (never a plain slice,
+       which would silently lose their minutes from every total). */
+    s.sessions.sort(byDayId);
+    prune(s);
     return s;
+  }
+  function byDayId(a, b) {
+    return a.day < b.day ? -1 : a.day > b.day ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+  }
+  function canonical(v) {
+    if (Array.isArray(v)) return '[' + v.map(canonical).join(',') + ']';
+    if (isObj(v)) return '{' + Object.keys(v).sort().map(function (k) {
+      return JSON.stringify(k) + ':' + canonical(v[k]);
+    }).join(',') + '}';
+    return JSON.stringify(v);
+  }
+
+  /* Backup merge for this store. The generic backup merge lets the
+     file win nested lists, which would silently delete this device's
+     sessions — so the log merges itself: sessions union by id (an id
+     collision with different contents keeps both, told apart
+     canonically; exact copies dedupe, so re-importing the same file
+     changes nothing), shelf keeps the later updatedAt, a timer
+     running here beats the file's, and folded monthly totals take
+     the per-month max. Honest limit: if both devices passed 1,000
+     sessions and folded different history into the same month, the
+     max undercounts that month's folded part — folded sittings no
+     longer have ids to union. Sessions still listed never lose. */
+  function merge(current, incoming) {
+    var cur = normalize(current), inc = normalize(incoming), out = empty();
+    out.active = cur.active || inc.active;
+    var seen = Object.create(null);
+    cur.sessions.concat(inc.sessions).forEach(function (x) {
+      /* Exact copies dedupe canonically; same-id copies whose facts
+         agree dedupe too even if a title or meta drifted; a same-id
+         collision with different facts keeps both sittings. */
+      var keys = [x.id + '\n' + canonical(x),
+        x.id + '\n' + x.day + '\n' + x.itemId + '\n' + x.minutes + '\n' + x.outcome];
+      if (keys.some(function (k) { return seen[k]; })) return;
+      keys.forEach(function (k) { seen[k] = 1; });
+      out.sessions.push(x);
+    });
+    out.sessions.sort(byDayId);
+    [cur, inc].forEach(function (side) {
+      Object.keys(side.shelf).forEach(function (k) {
+        if (!out.shelf[k] || side.shelf[k].updatedAt >= out.shelf[k].updatedAt) {
+          out.shelf[k] = side.shelf[k];
+        }
+      });
+      Object.keys(side.monthly).forEach(function (k) {
+        var m = out.monthly[k] = out.monthly[k] || { minutes: 0, sessions: 0 };
+        m.minutes = Math.max(m.minutes, side.monthly[k].minutes);
+        m.sessions = Math.max(m.sessions, side.monthly[k].sessions);
+      });
+    });
+    prune(out);
+    return out;
   }
 
   function manualItem(title) {
@@ -170,6 +225,8 @@
     var monday = new Date(d.getFullYear(), d.getMonth(), d.getDate());
     monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
     var weekStart = dayKey(monday.getTime());
+    monday.setDate(monday.getDate() + 7);
+    var weekEnd = dayKey(monday.getTime()); /* exclusive: a future-dated sitting is not this week */
     var out = { weekMinutes: 0, weekSessions: 0, totalMinutes: 0, totalSessions: 0,
       finished: 0, abandoned: 0, reading: 0, recent: [] };
     Object.keys(state.monthly).forEach(function (k) {
@@ -178,7 +235,7 @@
     });
     state.sessions.forEach(function (x) {
       out.totalMinutes += x.minutes; out.totalSessions += 1;
-      if (x.day >= weekStart) { out.weekMinutes += x.minutes; out.weekSessions += 1; }
+      if (x.day >= weekStart && x.day < weekEnd) { out.weekMinutes += x.minutes; out.weekSessions += 1; }
     });
     Object.keys(state.shelf).forEach(function (k) {
       var st = state.shelf[k].status;
@@ -196,7 +253,7 @@
   }
 
   var api = { KEY: KEY, SCHEMA: SCHEMA, CAP_MIN: CAP_MIN, MAX_SESSIONS: MAX_SESSIONS,
-    empty: empty, normalize: normalize, manualItem: manualItem, start: start,
+    empty: empty, normalize: normalize, merge: merge, manualItem: manualItem, start: start,
     assess: assess, log: log, discard: discard, summarize: summarize,
     clampMinutes: clampMinutes, dayKey: dayKey, load: load, save: save };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

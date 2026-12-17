@@ -104,6 +104,68 @@ const made = P.exportProgress(src, T);
 ok(made.file.stores[F.KEY] && !JSON.stringify(made.file).includes('BOOK TEXT'),
   'log exports, imported book text does not');
 
+/* Backup merge keeps what is here: session union, not file-wins list */
+const cur = F.empty();
+F.log(cur, 10, 'stopped', T, F.manualItem('Aqui'), true);
+F.start(cur, { itemId: 'x', kind: 'graded', title: 'X' }, 10, T);
+cur.monthly = { '2026-11': { minutes: 100, sessions: 10 } };
+const inc = F.empty();
+inc.sessions.push(JSON.parse(JSON.stringify(cur.sessions[0]))); /* shared sitting */
+F.log(inc, 20, 'finished', T + 3600000, F.manualItem('Alla'), true);
+F.start(inc, { itemId: 'y', kind: 'graded', title: 'Y' }, 10, T + 9999);
+inc.shelf['manual:aqui'] = { status: 'finished', updatedAt: T + 5000 };
+inc.monthly = { '2026-11': { minutes: 80, sessions: 12 }, '2026-10': { minutes: 30, sessions: 3 } };
+const merged = F.merge(cur, inc);
+ok(merged.sessions.length === 2 &&
+   merged.sessions.map(x => x.title).join(',') === 'Aqui,Alla',
+  'merge unions sessions by id — this device\'s sitting survives, shared one dedupes');
+ok(merged.active.itemId === 'x' && merged.shelf['manual:aqui'].status === 'finished' &&
+   merged.shelf.y.status === 'reading',
+  'merge: timer here wins, later shelf updatedAt wins, new shelf kept');
+ok(merged.monthly['2026-11'].minutes === 100 && merged.monthly['2026-11'].sessions === 12 &&
+   merged.monthly['2026-10'].minutes === 30 &&
+   F.summarize(merged, T).totalMinutes === 160, 'monthly per-month max, totals true');
+ok(JSON.stringify(F.merge(merged, inc)) === JSON.stringify(merged) &&
+   JSON.stringify(F.merge(merged, merged)) === JSON.stringify(merged),
+  're-importing the same file is idempotent');
+const clash = F.merge(cur, { v: 1, active: null, shelf: {}, monthly: {}, sessions: [
+  Object.assign({}, cur.sessions[0], { minutes: 45, title: 'Otro' })] });
+ok(clash.sessions.length === 2, 'same-id collision with different facts keeps both sittings');
+/* End to end through the real backup import, not just the core */
+const dev = { m: { [F.KEY]: JSON.stringify(cur) },
+  getItem(k) { return k in this.m ? this.m[k] : null; },
+  setItem(k, v) { this.m[k] = String(v); }, removeItem(k) { delete this.m[k]; } };
+const fileOf = st => P.parseProgress(JSON.stringify(P.exportProgress(
+  { getItem: k => k === F.KEY ? JSON.stringify(st) : null }, T).file));
+P.applyProgress(dev, fileOf(inc), 'merge');
+const after = F.normalize(JSON.parse(dev.m[F.KEY]));
+ok(after.sessions.length === 2 && after.active.itemId === 'x',
+  'applyProgress merge: local sessions not silently deleted');
+P.applyProgress(dev, fileOf(inc), 'merge');
+ok(JSON.stringify(F.normalize(JSON.parse(dev.m[F.KEY]))) === JSON.stringify(after),
+  'applyProgress re-merge idempotent');
+
+/* Normalize over the cap folds into monthly — a slice would lose totals */
+const raw = { v: 1, active: null, shelf: {},
+  monthly: { '2026-12': { minutes: 20, sessions: 2 } },
+  sessions: Array.from({ length: 1005 }, (_, i) => ({ id: String(i).padStart(5, '0'),
+    itemId: 'manual:b', kind: 'manual', title: 'B', day: '2026-12-01',
+    minutes: 10, outcome: 'stopped', manual: true })) };
+const folded = F.normalize(raw);
+ok(folded.sessions.length === 1000 && folded.monthly['2026-12'].minutes === 70 &&
+   F.summarize(folded, T).totalMinutes === 10070 &&
+   F.summarize(folded, T).totalSessions === 1007,
+  'normalize 1005 sessions: oldest fold in, existing monthly kept, totals true');
+
+/* Week bounded both ends: Sunday counts, next Monday does not */
+const fut = F.empty();
+F.log(fut, 10, 'stopped', T, F.manualItem('Hoy'), true);
+F.log(fut, 5, 'stopped', T + 3 * 86400000, F.manualItem('Domingo'), true);
+F.log(fut, 30, 'stopped', T + 4 * 86400000, F.manualItem('Futuro'), true);
+ok(F.summarize(fut, T).weekMinutes === 15 && F.summarize(fut, T).weekSessions === 2 &&
+   F.summarize(fut, T).totalMinutes === 45,
+  'future session (next Monday) excluded from this week, kept in total');
+
 /* Static pins */
 const read = p => fs.readFileSync(path.join(root, p), 'utf8');
 const core = read('app/free-reading.js');
