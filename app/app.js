@@ -4119,7 +4119,7 @@
     'data/audio-manifest-mx.js', 'data/audio-manifest-mx-ext.js',
     'data/v6-content.js', 'data/dictation-sets.js', 'data/usage-doubts.js',
     'data/street-fillers.js', 'data/daily-words.js', 'data/learn-levels.js',
-    'data/graded-stories.js', 'data/vocab-report.js', 'phrase-frames.js'
+    'data/graded-stories.js', 'data/series-valdeluz.js', 'data/vocab-report.js', 'phrase-frames.js'
   ];
   function gradedOfflineKind() {
     if (window.__TAURI__) return 'native';
@@ -4306,6 +4306,317 @@
     });
     if (any) { var m = vocabMethod(extra); if (m) wrap.appendChild(m); }
   }
+  /* Measured series — La oficina de objetos perdidos (data in
+     data/series-valdeluz.js, counts in the generated vocab report).
+     Paragraphs, not ten sentences; English is one check per paragraph,
+     never a translation of every sentence. Same reader, tap-a-word,
+     listen route, progress store and offline check as graded stories.
+     A pilot is called a pilot everywhere: the finished book's budget is
+     stated as what it still owes, and whether this prose is enjoyable
+     is the reader's verdict, stored on this device only. */
+  var SERIES = (typeof ANF_SERIES !== 'undefined' && ANF_SERIES &&
+    Array.isArray(ANF_SERIES.books)) ? ANF_SERIES : null;
+  function seriesBookReport(book) {
+    return (VOCAB && VOCAB.series && VOCAB.series.books &&
+      VOCAB.series.books[book.id]) || null;
+  }
+  function seriesSentences(ch) {
+    var out = [];
+    (ch.paragraphs || []).forEach(function (p) {
+      (p.es || []).forEach(function (es) { out.push({ es: es, en: '' }); });
+    });
+    return out;
+  }
+  function seriesPseudo(book, ch) {
+    var sentences = seriesSentences(ch);
+    return { id: 'graded-series-' + ch.id, title: ch.title,
+      level: 'Level ' + book.level, place: book.place || '', sentences: sentences,
+      es: sentences.map(function (s) { return s.es; }).join(' '),
+      en: (ch.paragraphs || []).map(function (p) { return p.en; }).join('\n\n') };
+  }
+  function seriesMeasuredLine(book, ch) {
+    var r = seriesBookReport(book);
+    if (!r) return null;
+    var u = ch && (r.units || []).filter(function (x) { return x.id === ch.id; })[0];
+    var m = u || r;
+    return (u ? 'This chapter: ' : 'Measured so far: ') + vocabNum(m.tokens) +
+      ' words · ' + vocabNum(m.uniqueSurface) + ' different word forms · ' +
+      (u ? '' : r.tokensPerForm + ' words per form · ') + m.hapaxPct +
+      '% of forms met once · sentences average ' + m.meanSentenceTokens + ' words';
+  }
+  function seriesTargetsLine(book, ch) {
+    var r = seriesBookReport(book);
+    var u = r && (r.units || []).filter(function (x) { return x.id === ch.id; })[0];
+    if (!u || !(ch.targets || []).length) return null;
+    return 'Structures this chapter keeps meeting: ' + ch.targets.map(function (t) {
+      return t.label + ' ×' + ((u.structures || {})[t.structure] || 0);
+    }).join(' · ') + '.';
+  }
+  function renderSeries(wrap) {
+    if (!SERIES) return;
+    SERIES.books.forEach(function (book) {
+      if (!book || !(book.chapters || []).length) return;
+      var r = seriesBookReport(book);
+      var pilot = book.status !== 'complete';
+      wrap.appendChild(el('h3', 'graded-head',
+        'Measured series · Level ' + book.level + (pilot ? ' · pilot' : '')));
+      wrap.appendChild(el('p', 'muted small', SERIES.about));
+      var card = el('div', 'novel-card series-card');
+      var cover = el('button', 'graded-cover novel-cover', null);
+      cover.type = 'button';
+      var hue = (typeof book.hue === 'number' ? book.hue : 8);
+      cover.style.background = 'linear-gradient(160deg, hsl(' + hue + ',55%,42%), hsl(' +
+        ((hue + 40) % 360) + ',60%,26%))';
+      cover.appendChild(el('span', 'graded-cover-place', SERIES.title));
+      cover.appendChild(el('span', 'graded-cover-title', book.title));
+      cover.appendChild(el('span', 'graded-cover-brand',
+        'Always&Forever · Level ' + book.level + (pilot ? ' pilot' : '')));
+      var next = null;
+      book.chapters.forEach(function (ch) {
+        var total = seriesSentences(ch).length;
+        if (!next && (storyProgress(seriesPseudo(book, ch)).sentence || 0) < total) next = ch;
+      });
+      next = next || book.chapters[0];
+      cover.setAttribute('aria-label', 'Read ' + book.title + ', ' + next.title);
+      cover.addEventListener('click', function () { openSeriesChapter(book, next); });
+      card.appendChild(cover);
+      var body = el('div', 'novel-body');
+      body.appendChild(el('p', 'muted small graded-about', book.about || ''));
+      if (pilot) body.appendChild(el('p', 'muted small series-pilot',
+        'Pilot chapter only — ' + book.chapters.length + ' of ' + book.chaptersPlanned +
+        ' planned chapters exist. Read it and judge: the rest of the book is written ' +
+        'only if this chapter is worth reading. Level ' + book.level + ' is a measured ' +
+        'internal level, not a CEFR claim.'));
+      var line = seriesMeasuredLine(book, null);
+      if (line) body.appendChild(el('p', 'muted small vocab-line', line + '.'));
+      if (r && r.bookBudget) body.appendChild(el('p', 'muted small vocab-line',
+        'The finished book must land at ' + vocabNum(r.bookBudget.minTokens) + '–' +
+        vocabNum(r.bookBudget.maxTokens) + ' words in at most ' +
+        vocabNum(r.bookBudget.maxSurface) + ' word forms — it is not there yet, ' +
+        'and this card will keep saying so until it is measured there.'));
+      var targets = seriesTargetsLine(book, next);
+      if (targets) body.appendChild(el('p', 'muted small vocab-line', targets));
+      var m = vocabMethod('Series text is counted the same way: Spanish chapter ' +
+        'text only, with chapter titles, questions and glossary separate.');
+      if (m) body.appendChild(m);
+      var prog = storyProgress(seriesPseudo(book, next)).sentence || 0;
+      var btn = el('button', 'btn primary novel-continue',
+        (prog ? 'Continue — ' : 'Read the pilot — ') + next.title);
+      btn.type = 'button';
+      btn.addEventListener('click', function () { openSeriesChapter(book, next); });
+      body.appendChild(btn);
+      var offSlot = el('div', 'graded-offline');
+      body.appendChild(offSlot);
+      fillGradedOffline(offSlot, book.title, function () { renderStories(); });
+      card.appendChild(body);
+      wrap.appendChild(card);
+    });
+  }
+  function openSeriesChapter(book, ch) {
+    stopListenAll();
+    var pseudo = seriesPseudo(book, ch);
+    if (!pseudo.sentences.length) return;
+    gradedReadPlace = 0;
+    currentStory = pseudo;
+    recordStoryOpen(pseudo.id);
+    recordActivity('reading', 1);
+    $('story-list').hidden = true;
+    var reader = $('story-reader');
+    reader.hidden = false;
+    var idx = book.chapters.indexOf(ch);
+    $('story-level').textContent = 'Level ' + book.level + ' · ' + SERIES.title +
+      ' · chapter ' + (idx + 1) + ' of ' + book.chaptersPlanned + ' planned' +
+      (book.status !== 'complete' ? ' · pilot' : '') + ' · Spanish first';
+    var offReader = $('graded-offline');
+    offReader.hidden = false;
+    fillGradedOffline(offReader, book.title, null);
+    $('story-title').textContent = book.title + ' — ' + ch.title;
+    var enP = $('story-en');
+    enP.textContent = pseudo.en;
+    enP.hidden = true;
+    $('story-translate').textContent = 'Check English translation';
+    $('graded-levels').hidden = true;
+    var vslot = $('graded-vocab');
+    if (vslot) {
+      vslot.innerHTML = '';
+      var line = seriesMeasuredLine(book, ch);
+      if (line) vslot.appendChild(el('p', 'muted small vocab-line', line + '.'));
+      var targets = seriesTargetsLine(book, ch);
+      if (targets) vslot.appendChild(el('p', 'muted small vocab-line', targets));
+      var vm3 = vocabMethod(null); if (vm3) vslot.appendChild(vm3);
+      vslot.hidden = !line;
+    }
+    /* Paragraphs of tappable Spanish; one English check per paragraph,
+       revealed only when asked for. */
+    var textP = $('story-text');
+    textP.innerHTML = '';
+    var sentenceNo = 0;
+    (ch.paragraphs || []).forEach(function (para, pi) {
+      var block = el('span', 'series-para');
+      (para.es || []).forEach(function (es) {
+        sentenceNo++;
+        var line = el('span', 'series-sentence');
+        line.setAttribute('data-sentence', String(sentenceNo));
+        line.appendChild(tokenizeStory(es, pseudo));
+        block.appendChild(line);
+        block.appendChild(document.createTextNode(' '));
+      });
+      var en = el('span', 'series-para-en muted', para.en || '');
+      en.hidden = true;
+      var reveal = el('button', 'btn small graded-reveal', 'EN');
+      reveal.type = 'button';
+      reveal.setAttribute('aria-label', 'Show English check for paragraph ' + (pi + 1));
+      var upTo = sentenceNo;
+      reveal.addEventListener('click', function () {
+        en.hidden = !en.hidden;
+        reveal.textContent = en.hidden ? 'EN' : 'Hide';
+        if (!en.hidden) {
+          saveStoryProgress(pseudo,
+            { sentence: Math.max(storyProgress(pseudo).sentence || 0, upTo) });
+          updateStoryProgress(pseudo, storyProgress(pseudo).sentence);
+        }
+      });
+      block.appendChild(reveal);
+      block.appendChild(en);
+      textP.appendChild(block);
+    });
+    if (gradedPlaceObserver) gradedPlaceObserver.disconnect();
+    if (window.IntersectionObserver) {
+      gradedPlaceObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          var n = Number(e.target.getAttribute('data-sentence')) || 0;
+          if (n > gradedReadPlace) {
+            gradedReadPlace = n;
+            if (n > (storyProgress(pseudo).sentence || 0)) {
+              saveStoryProgress(pseudo, { sentence: n });
+            }
+          }
+        });
+      }, { rootMargin: '-35% 0px -60% 0px' });
+      textP.querySelectorAll('.series-sentence').forEach(function (line) {
+        gradedPlaceObserver.observe(line);
+      });
+    }
+    var extra = $('graded-extra');
+    extra.hidden = false;
+    extra.innerHTML = '';
+    extra.appendChild(el('h4', null, 'Comprueba — comprehension questions'));
+    extra.appendChild(el('p', 'muted small',
+      'Answer in Spanish first, then check. The questions use the chapter’s own words.'));
+    (ch.questions || []).forEach(function (qa) {
+      var row = el('div', 'graded-qa');
+      row.appendChild(el('p', null, qa.q));
+      var ans = el('p', 'muted small', qa.a);
+      ans.hidden = true;
+      var b = el('button', 'btn small', 'Show answer');
+      b.type = 'button';
+      b.addEventListener('click', function () {
+        ans.hidden = !ans.hidden;
+        b.textContent = ans.hidden ? 'Show answer' : 'Hide answer';
+      });
+      row.appendChild(b);
+      row.appendChild(ans);
+      extra.appendChild(row);
+    });
+    extra.appendChild(el('h4', null, 'Glosario — chapter words'));
+    var gloss = el('div', 'graded-glossary');
+    (ch.glossary || []).forEach(function (g) {
+      var chip = el('button', 'btn small graded-gloss-chip', g.es + ' — ' + g.en);
+      chip.type = 'button';
+      chip.addEventListener('click', function () { openSheet(g.es, pseudo); });
+      gloss.appendChild(chip);
+    });
+    extra.appendChild(gloss);
+    if (idx < book.chapters.length - 1) {
+      var nextCh = book.chapters[idx + 1];
+      var nav = el('div', 'novel-nav');
+      var nextBtn = el('button', 'btn primary small', 'Next chapter — ' + nextCh.title + ' →');
+      nextBtn.type = 'button';
+      nextBtn.addEventListener('click', function () {
+        saveStoryProgress(pseudo, { sentence: pseudo.sentences.length });
+        openSeriesChapter(book, nextCh);
+      });
+      nav.appendChild(nextBtn);
+      extra.appendChild(nav);
+    } else if (book.status !== 'complete') {
+      /* Taste is a gate, not a courtesy. On this device only. */
+      extra.appendChild(el('h4', null, 'That is the pilot — your verdict'));
+      extra.appendChild(el('p', 'muted small',
+        'No counter can tell whether constrained prose like this is actually ' +
+        'enjoyable for an adult. Say it plainly; it decides whether the other ' +
+        (book.chaptersPlanned - book.chapters.length) + ' chapters get written ' +
+        'this way, easier, harder, or not at all. Stored on this device only, ' +
+        'sent nowhere.'));
+      var verdicts = storeGet('anf-spanish-series-verdict', {});
+      if (!verdicts || typeof verdicts !== 'object' || Array.isArray(verdicts)) verdicts = {};
+      var row2 = el('div', 'graded-chips series-verdict');
+      var said = el('p', 'muted small', '');
+      var showVerdict = function () {
+        var v = verdicts[book.id];
+        said.textContent = v ? 'Your verdict on this device: ' + v.verdict +
+          '. Tap another any time to change it.' : '';
+        row2.querySelectorAll('button').forEach(function (b) {
+          b.classList.toggle('graded-chip-on', !!v && b.textContent === v.verdict);
+          b.setAttribute('aria-pressed', v && b.textContent === v.verdict ? 'true' : 'false');
+        });
+      };
+      ['Worth a whole book', 'Too easy', 'Too hard', 'Too wooden', 'Not for me']
+        .forEach(function (label) {
+          var b = el('button', 'btn small graded-chip', label);
+          b.type = 'button';
+          b.addEventListener('click', function () {
+            verdicts[book.id] = { verdict: label, at: Date.now() };
+            storeSet('anf-spanish-series-verdict', verdicts);
+            saveStoryProgress(pseudo, { sentence: pseudo.sentences.length });
+            updateStoryProgress(pseudo, pseudo.sentences.length);
+            showVerdict();
+          });
+          row2.appendChild(b);
+        });
+      extra.appendChild(row2);
+      extra.appendChild(said);
+      showVerdict();
+    }
+    resetStoryListenLabel();
+    $('story-listen').onclick = function () {
+      var blocks = document.querySelectorAll('#story-sentences .sentence-block');
+      var storyBtn = $('story-listen'); setPlaying(storyBtn, true);
+      speakSeq(pseudo.sentences.map(function (s) { return s.es; }), 'es-ES', null, function (i) {
+        if (currentStory !== pseudo) return;
+        setPlaying(storyBtn, true);
+        blocks.forEach(function (x) { x.classList.remove('playing'); });
+        if (blocks[i]) { blocks[i].classList.add('playing'); preserveHighlight = blocks[i]; blocks[i].scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+        var done = Math.max(storyProgress(pseudo).sentence || 0, i + 1);
+        saveStoryProgress(pseudo, { sentence: done }); updateStoryProgress(pseudo, done);
+      }, function () { blocks.forEach(function (x) { x.classList.remove('playing'); }); if (playingBtn) setPlaying(playingBtn, false); });
+    };
+    var sents = $('story-sentences');
+    sents.innerHTML = '';
+    pseudo.sentences.forEach(function (s, sIdx) {
+      var wrapB = el('div', 'sentence-block');
+      var row = el('div', 'listen-row');
+      row.appendChild(el('span', 'w', s.es));
+      var lb = el('button', 'btn small', 'Listen');
+      lb.type = 'button';
+      lb.addEventListener('click', function () {
+        document.querySelectorAll('.sentence-block.playing').forEach(function (x) { x.classList.remove('playing'); });
+        wrapB.classList.add('playing'); preserveHighlight = wrapB;
+        var doneS = Math.max(storyProgress(pseudo).sentence || 0, sIdx + 1);
+        saveStoryProgress(pseudo, { sentence: doneS }); updateStoryProgress(pseudo, doneS);
+        speak(s.es, 'es-ES', null, function () { wrapB.classList.remove('playing'); });
+      });
+      row.appendChild(lb);
+      var bb = el('button', 'btn small', 'Break down');
+      bb.type = 'button';
+      bb.addEventListener('click', function () { toggleSentenceBreakdown(wrapB, s, pseudo, bb); });
+      row.appendChild(bb);
+      wrapB.appendChild(row);
+      sents.appendChild(wrapB);
+    });
+    wireReaderTools(pseudo);
+    reader.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
   function renderNovel(wrap, saved) {
     if (!NOVEL || !NOVEL_CHAPTERS.length) return;
     var overall = novelOverall(saved);
@@ -4343,7 +4654,7 @@
     body.appendChild(el('p', 'muted small graded-about', NOVEL.about || ''));
     var novelA1 = vocabLevel('novel', 'A1');
     vocabLines(body, 'novel', novelA1 && novelA1.supplementary
-      ? 'Titles, questions and glossary are largely shared across levels (' +
+      ? 'Titles, about lines, questions and glossary are largely shared across levels (' +
         vocabNum(novelA1.supplementary.tokens) + ' words) and can use words the A1 story ' +
         'itself never used (' + vocabNum(novelA1.supplementary.formsNotInMain) +
         ' forms) — shared, not levelled, until they are rewritten per level.'
@@ -4399,13 +4710,14 @@
     wrap.appendChild(list);
   }
   function renderGraded(wrap) {
-    if (!GRADED.length && !NOVEL_CHAPTERS.length) return;
+    if (!GRADED.length && !NOVEL_CHAPTERS.length && !SERIES) return;
     var saved = gradedSaved();
+    renderSeries(wrap);
     renderNovel(wrap, saved);
     wrap.appendChild(el('h3', 'graded-head', 'Graded stories · A1 → B1'));
     wrap.appendChild(el('p', 'muted small', 'The same story at three levels. Read in Spanish first, answer the questions, then check the English. Tap any word to take it apart and save it to Review.'));
     vocabLines(wrap, 'gradedStories',
-      'All six stories together, per level. Ten sentences each: a first read and tap-a-word work, not a reading dose.');
+      'All ' + GRADED.length + ' stories together, per level: a first read and tap-a-word work, not a reading dose.');
     wrap.appendChild(el('p', 'muted small graded-offline-note', 'Offline state is checked against what is actually stored on this device — all graded stories travel in one small file, so they become ready together. Making them available downloads the reader once (a few MB). Reading, questions and glossary then work offline; recorded audio and full dictionary lookups still need a connection.'));
     var grid = el('div', 'graded-grid');
     GRADED.forEach(function (st) {

@@ -46,6 +46,7 @@ def main():
     learn = (APP / "data" / "learn-levels.js").read_text(encoding="utf-8")
     graded = (APP / "data" / "graded-stories.js").read_text(encoding="utf-8")
     vocab_report = (APP / "data" / "vocab-report.js").read_text(encoding="utf-8")
+    series_valdeluz = (APP / "data" / "series-valdeluz.js").read_text(encoding="utf-8")
     irreg = (APP / "data" / "irregular-tenses.js").read_text(encoding="utf-8")
     freq = (APP / "data" / "freq-rank.json").read_text(encoding="utf-8")
     subset = APP / "data" / "dictionary-subset.json"
@@ -97,6 +98,10 @@ def main():
     html = html.replace(
         '<script src="data/graded-stories.js"></script>',
         "<script>\n" + graded + "\n</script>",
+    )
+    html = html.replace(
+        '<script src="data/series-valdeluz.js"></script>',
+        "<script>\n" + series_valdeluz + "\n</script>",
     )
     html = html.replace(
         '<script src="data/vocab-report.js"></script>',

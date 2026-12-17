@@ -642,6 +642,9 @@ function checkBudget(level, budget) {
   if (budget.minTokens != null)
     rule('minTokens', level.tokens >= budget.minTokens,
       level.tokens + ' tokens < ' + budget.minTokens);
+  if (budget.maxTokens != null)
+    rule('maxTokens', level.tokens <= budget.maxTokens,
+      level.tokens + ' tokens > ' + budget.maxTokens);
   if (budget.minTokensPerForm != null)
     rule('minTokensPerForm', level.tokensPerForm >= budget.minTokensPerForm,
       level.tokensPerForm + ' tokens/form < ' + budget.minTokensPerForm);
@@ -651,7 +654,13 @@ function checkBudget(level, budget) {
   if (budget.maxNewPerChapterAfter) {
     const { after, max } = budget.maxNewPerChapterAfter;
     (level.units || []).forEach((u, i) => {
-      if (i >= after) rule('maxNewPerChapterAfter', u.newSurface <= max,
+      if (i < after) return;
+      /* A missing newSurface is a broken report, not a pass and not a
+         confusing "adds undefined": name it as what it is. */
+      if (typeof u.newSurface !== 'number')
+        rule('maxNewPerChapterAfter', false,
+          (u.id || 'unit ' + (i + 1)) + ' has no measured newSurface');
+      else rule('maxNewPerChapterAfter', u.newSurface <= max,
         (u.id || 'unit ' + (i + 1)) + ' adds ' + u.newSurface + ' new forms > ' + max);
     });
   }
@@ -680,6 +689,69 @@ function loadDataFile(file) {
   vm.createContext(ctx); vm.runInContext(raw.toString('utf8'), ctx);
   return { ctx, sha256: sha256(raw) };
 }
+/* Measured series (app/data/series-valdeluz.js): paragraphs of Spanish
+   sentences, English only as a paragraph check. Main text is chapter
+   Spanish alone; titles/about/questions/glossary are supplementary and
+   never mixed in. A pilot book declares its pilot budget as the
+   enforceable one; the complete-book budget travels in the report as
+   bookBudget so a verifier can print what is still owed, and becomes
+   the enforceable budget the moment status is 'complete'. */
+function measureSeries() {
+  const file = 'app/data/series-valdeluz.js';
+  if (!fs.existsSync(file)) return null;
+  const loaded = loadDataFile(file);
+  const series = loaded.ctx.ANF_SERIES;
+  if (!series || !Array.isArray(series.books)) return null;
+  const books = {};
+  const declared = [];
+  for (const book of series.books) {
+    const seen = new Set();
+    const units = [];
+    const all = [];
+    for (const ch of book.chapters || []) {
+      const texts = (ch.paragraphs || []).flatMap(p => p.es || []);
+      all.push(...texts);
+      const m = measure(texts, null, new Set());
+      const fresh = [...new Set(m._tokens)].filter(w => !seen.has(w));
+      fresh.forEach(w => seen.add(w));
+      units.push({ id: ch.id, tokens: m.tokens, sentences: m.sentences,
+        uniqueSurface: m.unique_surface, newSurface: fresh.length,
+        hapaxPct: m.repetition_surface.pct_types_once,
+        meanSentenceTokens: m.sentence_tokens.mean,
+        structures: Object.fromEntries(Object.entries(
+          structureCounts(m._per_sentence)).map(([k, v]) => [k, v.count])) });
+    }
+    const agg = measure(all, null, new Set());
+    /* About lines are English UI copy here, so supplementary Spanish is
+       titles, questions and glossary only -- labelled as exactly that. */
+    const suppSpanish = (book.chapters || []).flatMap(ch =>
+      [ch.title].concat((ch.questions || []).flatMap(q => [q.q, q.a]),
+        (ch.glossary || []).map(g => g.es)));
+    const supp = measure(suppSpanish, null, new Set());
+    const mainForms = new Set(agg._tokens);
+    books[book.id] = {
+      level: book.level, status: book.status,
+      chaptersPlanned: book.chaptersPlanned,
+      chaptersPresent: (book.chapters || []).length,
+      sentences: agg.sentences, tokens: agg.tokens,
+      uniqueSurface: agg.unique_surface,
+      tokensPerForm: agg.tokens_per_unique_surface,
+      hapaxPct: agg.repetition_surface.pct_types_once,
+      meanSentenceTokens: agg.sentence_tokens.mean,
+      structures: Object.fromEntries(Object.entries(
+        structureCounts(agg._per_sentence)).map(([k, v]) => [k, v.count])),
+      supplementary: { tokens: supp.tokens,
+        formsNotInMain: [...new Set(supp._tokens)].filter(w => !mainForms.has(w)).length,
+        scope: 'chapter titles, questions and glossary (about lines are English UI copy)' },
+      units, bookBudget: book.budget || null, pilotBudget: book.pilotBudget || null
+    };
+    const enforceable = book.status === 'complete' ? book.budget : book.pilotBudget;
+    if (enforceable) declared.push({ collection: 'series', book: book.id,
+      level: 'L' + book.level + (book.status === 'complete' ? '' : '-pilot'),
+      status: book.status, budget: enforceable });
+  }
+  return { file, sha256: loaded.sha256, books, declared };
+}
 function buildReport() {
   const r = run();
   const levels = coll => Object.fromEntries(LEVELS.map(l => [l, compactLevel(coll.levels[l])]));
@@ -697,6 +769,7 @@ function buildReport() {
     hapaxPct: m.repetition_surface.pct_types_once }; };
   const byLevel = {};
   for (const st of stories) (byLevel[st.level || 'Unlabelled'] ||= []).push(st);
+  const series = measureSeries();
   return {
     method: 'Counted by tools/analyze-vocab.js from the Spanish story text only ' +
       '(titles, questions and glossaries counted separately). A word form is a run of ' +
@@ -716,13 +789,15 @@ function buildReport() {
       graded: { file: 'app/data/graded-stories.js', sha256: r.meta.input_sha256 },
       v3: { file: 'app/data/v3-content.js', sha256: v3.sha256 },
       v6: { file: 'app/data/v6-content.js', sha256: v6.sha256,
-        stories: 0, note: 'no story collection (scripts, recall, roleplay, street material)' }
+        stories: 0, note: 'no story collection (scripts, recall, roleplay, street material)' },
+      series: series ? { file: series.file, sha256: series.sha256 } : null
     },
     novel: { levels: levels(r.collections.novel) },
     gradedStories: { levels: levels(r.collections.graded_stories) },
     libraryStories: { total: flat(stories),
       levels: Object.fromEntries(Object.entries(byLevel).map(([k, v]) => [k, flat(v)])) },
-    budgetsDeclared: r.budgets_declared
+    series: series ? { books: series.books } : null,
+    budgetsDeclared: r.budgets_declared.concat(series ? series.declared : [])
   };
 }
 function reportText() {
@@ -745,4 +820,4 @@ if (require.main === module) {
       ? markdown(r) : JSON.stringify(r, null, 2) + '\n');
   }
 }
-module.exports = { tokens, measure, structureCounts, norm, checkBudget, buildReport, reportText, selfTest };
+module.exports = { tokens, measure, structureCounts, norm, checkBudget, buildReport, reportText, selfTest, measureSeries };

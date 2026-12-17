@@ -747,6 +747,10 @@ button[aria-pressed="true"] { outline: 2px solid var(--accent); }
 .graded-offline-err { color: var(--bad-ink); font-size: 13px; }
 .graded-offline-note { margin: 0 0 4px; }
 .vocab-line { margin: 0; }
+.series-para { display: block; margin: 0 0 16px; }
+.series-para-en { display: block; margin: 6px 0 0; font-size: 0.85em; line-height: 1.5; }
+.series-pilot { margin: 0; }
+.series-verdict { flex-wrap: wrap; }
 .vocab-method { margin: 2px 0 6px; }
 .vocab-method summary { cursor: pointer; }
 .vocab-method p { margin: 6px 0; max-width: 65ch; }
