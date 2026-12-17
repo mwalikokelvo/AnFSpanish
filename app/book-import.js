@@ -386,16 +386,65 @@
      block tags become paragraph breaks, every other tag is dropped
      (attributes such as onerror never survive), and entities decode
      to literal characters that the reader renders via textContent. */
+  /* Linear scan removing comments and script/style/head/svg/math
+     blocks whole. Regexes with lazy [\s\S]*? rescanned to end of
+     input per unclosed opener (quadratic freeze on a crafted EPUB);
+     this walks the string once with indexOf. Unclosed dangerous
+     blocks drop the rest of the document (safe side). */
+  function stripDangerousBlocks(s) {
+    var lower = s.toLowerCase();
+    var out = [], i = 0;
+    var DANGER = ['script', 'style', 'head', 'svg', 'math'];
+    while (i < s.length) {
+      var lt = s.indexOf('<', i);
+      if (lt === -1) { out.push(s.slice(i)); break; }
+      out.push(s.slice(i, lt));
+      if (lower.startsWith('<!--', lt)) {
+        var cEnd = s.indexOf('-->', lt + 4);
+        if (cEnd === -1) break;
+        out.push(' '); i = cEnd + 3; continue;
+      }
+      if (lower.startsWith('<![cdata[', lt)) {
+        var dEnd = s.indexOf(']]>', lt + 9);
+        if (dEnd === -1) break;
+        out.push(s.slice(lt + 9, dEnd)); i = dEnd + 3; continue;
+      }
+      var tag = null;
+      for (var d = 0; d < DANGER.length; d++) {
+        var open = '<' + DANGER[d];
+        if (lower.startsWith(open, lt)) {
+          var after = s.charAt(lt + open.length);
+          if (after === '' || /[\s/>]/.test(after)) { tag = DANGER[d]; break; }
+        }
+      }
+      if (!tag) { out.push('<'); i = lt + 1; continue; }
+      var gt = s.indexOf('>', lt);
+      if (gt === -1) break;
+      if (s.charAt(gt - 1) === '/') { out.push(' '); i = gt + 1; continue; }
+      var close = lower.indexOf('</' + tag, gt + 1);
+      if (close === -1) break; /* unclosed: drop the rest, safe side */
+      var closeGt = s.indexOf('>', close);
+      if (closeGt === -1) break;
+      out.push(' '); i = closeGt + 1;
+    }
+    return out.join('');
+  }
+
   function xhtmlToText(xhtml) {
-    var s = String(xhtml || '');
-    s = s.replace(/<!--[\s\S]*?-->/g, ' ');
-    s = s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1');
-    s = s.replace(/<(script|style|head|svg|math)\b[\s\S]*?<\/\1\s*>/gi, ' ');
-    s = s.replace(/<(script|style)\b[^>]*\/?>/gi, ' ');
+    var s = stripDangerousBlocks(String(xhtml || ''));
     var heading = '';
-    var hm = s.match(/<h[12]\b[^>]*>([\s\S]*?)<\/h[12]\s*>/i);
-    if (hm) heading = decodeEntities(hm[1].replace(/<[^>]+>/g, ' '))
-      .replace(/\s+/g, ' ').trim().slice(0, 120);
+    var hLower = s.toLowerCase();
+    var hStart = Math.min(
+      hLower.indexOf('<h1') === -1 ? Infinity : hLower.indexOf('<h1'),
+      hLower.indexOf('<h2') === -1 ? Infinity : hLower.indexOf('<h2'));
+    if (hStart !== Infinity) {
+      var hGt = s.indexOf('>', hStart);
+      var hClose = hLower.indexOf('</h', hGt + 1);
+      if (hGt !== -1 && hClose !== -1 && hClose - hGt < 2000) {
+        heading = decodeEntities(s.slice(hGt + 1, hClose).replace(/<[^>]+>/g, ' '))
+          .replace(/\s+/g, ' ').trim().slice(0, 120);
+      }
+    }
     s = s.replace(/<\/?(p|div|section|article|h[1-6]|li|blockquote|tr|br|hr)\b[^>]*>/gi, '\n\n');
     s = s.replace(/<[^>]+>/g, ' ');
     s = decodeEntities(s);
@@ -493,15 +542,34 @@
         if (spine.length > LIMITS.chapters) {
           fail('That EPUB has more than ' + LIMITS.chapters + ' chapter files — too many to import safely.');
         }
+        /* Dedupe repeated spine entries: a crafted EPUB repeating one
+           chapter hundreds of times must not re-inflate/re-process it
+           or manufacture hundreds of duplicate chapters. */
+        var seenHref = {};
+        spine = spine.filter(function (href) {
+          if (seenHref[href]) return false;
+          seenHref[href] = true; return true;
+        });
         var chapters = [];
+        var totalChars = 0, totalSents = 0;
         var chain = Promise.resolve();
         spine.forEach(function (href, idx) {
           chain = chain.then(function () {
             return readEntry(href).then(function (docBytes) {
               var doc = xhtmlToText(decodeText(docBytes));
-              if (doc.text.length < 40) return; /* cover / blank page */
+              totalChars += doc.text.length;
+              if (totalChars > LIMITS.textChars) {
+                fail('That book expands past the extracted-text safety limit and was not imported.');
+              }
               var sents = splitSentences(doc.text);
-              if (!sents.length) return;
+              if (!sents.length) return; /* blank page; short chapters kept */
+              totalSents += sents.length;
+              if (totalSents > LIMITS.chapters * LIMITS.sentencesPerChapter) {
+                fail('That book has too many sentences to import safely.');
+              }
+              if (chapters.length >= LIMITS.chapters) {
+                fail('That book has more than ' + LIMITS.chapters + ' chapters — too many to import safely.');
+              }
               var name = doc.heading || ('Chapter ' + (chapters.length + 1));
               /* Drop a leading heading repeated as its own sentence. */
               if (doc.heading && sents.length > 1 &&
@@ -588,6 +656,15 @@
         });
       },
       setProgress: function (id, progress) {
+        /* Single read-modify-write: interleaving with delete must not
+           resurrect a meta record with no chapters. */
+        if (adapter.updateMeta) {
+          return adapter.updateMeta(id, function (meta) {
+            if (!meta) return null;
+            meta.progress = progress;
+            return meta;
+          });
+        }
         return adapter.getMeta(id).then(function (meta) {
           if (!meta) return null;
           meta.progress = progress;
@@ -617,6 +694,12 @@
       putMeta: function (meta) {
         metas[meta.id] = JSON.parse(JSON.stringify(meta));
         return Promise.resolve();
+      },
+      updateMeta: function (id, fn) {
+        var meta = metas[id] ? JSON.parse(JSON.stringify(metas[id])) : null;
+        var next = fn(meta);
+        if (next) metas[id] = JSON.parse(JSON.stringify(next));
+        return Promise.resolve(next);
       },
       get: function (id) {
         if (!metas[id]) return Promise.resolve(null);
@@ -685,6 +768,17 @@
       putMeta: function (meta) {
         return tx(['meta'], 'readwrite', function (t) {
           t.objectStore('meta').put(meta);
+        });
+      },
+      updateMeta: function (id, fn) {
+        return tx(['meta'], 'readwrite', function (t, set) {
+          var store = t.objectStore('meta');
+          var req = store.get(id);
+          req.onsuccess = function () {
+            var next = fn(req.result || null);
+            if (next) store.put(next);
+            set(next);
+          };
         });
       },
       get: function (id) {

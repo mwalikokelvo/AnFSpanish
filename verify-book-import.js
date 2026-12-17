@@ -212,5 +212,43 @@ async function rejects(promiseOrFn, pattern, label) {
   await rejects(store.get(meta.id), /no longer on this device/, 'deleted book is gone');
   console.log('ok - persistence, progress %, delete');
 
+  /* repeated spine entries deduped (no manufactured chapters) */
+  const repItems = '<item id="c0" href="cap0.xhtml" media-type="application/xhtml+xml"/>';
+  const repRefs = '<itemref idref="c0"/>'.repeat(500);
+  const repeated = makeZip([
+    { name: 'mimetype', data: 'application/epub+zip', method: 0 },
+    { name: 'META-INF/container.xml', data: CONTAINER },
+    { name: 'OEBPS/content.opf', data: opf(repItems, repRefs) },
+    { name: 'OEBPS/cap0.xhtml', data: CH1 }
+  ]);
+  const repBook = await BI.parseBook('rep.epub', repeated, inflate);
+  assert.strictEqual(repBook.chapters.length, 1);
+  console.log('ok - repeated spine entries deduped');
+
+  /* unclosed script openers: linear strip, no quadratic freeze */
+  const nasty = '<p>Hola mundo.</p>' + '<script foo '.repeat(80000);
+  const t0 = Date.now();
+  const stripped = BI.xhtmlToText(nasty);
+  assert.ok(Date.now() - t0 < 2000, 'xhtml strip too slow: ' + (Date.now() - t0) + 'ms');
+  assert.match(stripped.text, /Hola mundo/);
+  assert.ok(!/script/.test(stripped.text));
+  console.log('ok - unclosed-tag XHTML stripped in linear time');
+
+  /* short chapter (poem/interlude) is kept, not silently dropped */
+  const shortBook = await BI.parseBook('short.epub',
+    sampleEpub(['<html><body><h1>Interludio</h1><p>La luna sube.</p></body></html>']), inflate);
+  assert.strictEqual(shortBook.chapters.length, 1);
+  assert.match(shortBook.chapters[0].sentences.join(' '), /La luna sube/);
+  console.log('ok - short chapter kept');
+
+  /* progress write after delete does not resurrect the book */
+  const store2 = BI.makeStore(BI.memoryAdapter());
+  const meta2 = await store2.save(book);
+  await store2.remove(meta2.id);
+  const after = await store2.setProgress(meta2.id, { chapter: 0, sentence: 1, doneSentences: 1 });
+  assert.strictEqual(after, null);
+  assert.strictEqual((await store2.list()).length, 0);
+  console.log('ok - progress after delete does not resurrect');
+
   console.log('\nAll book-import checks passed.');
 })().catch(e => { console.error(e); process.exit(1); });

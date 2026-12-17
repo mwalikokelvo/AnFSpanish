@@ -203,7 +203,7 @@
      otherwise. rate is honoured for both (clip playbackRate / synth rate).
      onEnd fires when the audio finishes (or at once if speech is
      unavailable), so speakSeq can chain lines. */
-  function speak(text, lang, rate, onEnd) {
+  function speak(text, lang, rate, onEnd, localOnly) {
     var myToken = playingToken;
     stopAudio();
     /* Any Spanish request uses the selected voice: its clips first, then
@@ -217,7 +217,7 @@
           currentAudio = new Audio(audioBase() + f); window.__anfListening = true;
           if (rate) currentAudio.playbackRate = rate;
           var fellBack = false;
-          var fallback = function () { if (fellBack) return; fellBack = true; speakSynth(text, effLang, rate, onEnd); };
+          var fallback = function () { if (fellBack) return; fellBack = true; speakSynth(text, effLang, rate, onEnd, localOnly); };
           currentAudio.addEventListener('ended', function () { if (playingBtn && playingToken === myToken) setPlaying(playingBtn, false); if (onEnd) onEnd(); });
           currentAudio.addEventListener('error', fallback);
           currentAudio.play().catch(fallback);
@@ -225,11 +225,14 @@
         } catch (e) { /* fall through to synthesis */ }
       }
     }
-    speakSynth(text, effLang, rate, onEnd);
+    return speakSynth(text, effLang, rate, onEnd, localOnly);
   }
-  function speakSynth(text, lang, rate, onEnd) {
+  /* localOnly: imported-book text must never leave the device, so only
+     a localService voice may speak it; remote (network) voices and an
+     unknown default voice are refused honestly. Returns false then. */
+  function speakSynth(text, lang, rate, onEnd, localOnly) {
     var myToken = playingToken;
-    if (!('speechSynthesis' in window)) { if (onEnd) onEnd(); return; }
+    if (!('speechSynthesis' in window)) { if (onEnd) onEnd(); return false; }
     try {
       var u = new SpeechSynthesisUtterance(text);
       u.lang = lang;
@@ -240,22 +243,26 @@
          Spanish voice, so the switch still changes the sound even where
          no recorded clip exists (including the single-file build). */
       for (i = 0; i < vs.length; i++) {
+        if (localOnly && !vs[i].localService) continue;
         if (vs[i].lang && vs[i].lang.toLowerCase() === lang.toLowerCase()) { picked = vs[i]; break; }
       }
       if (!picked) for (i = 0; i < vs.length; i++) {
+        if (localOnly && !vs[i].localService) continue;
         if (vs[i].lang && vs[i].lang.toLowerCase().indexOf(lang.slice(0, 2)) === 0) { picked = vs[i]; break; }
       }
+      if (localOnly && !picked) { if (onEnd) onEnd(); return false; }
       if (picked) u.voice = picked;
       u.onend = function () { if (playingBtn && playingToken === myToken) setPlaying(playingBtn, false); if (onEnd) onEnd(); };
       u.onerror = function () { if (playingBtn && playingToken === myToken) setPlaying(playingBtn, false); if (onEnd) onEnd(); };
       speechSynthesis.cancel();
       speechSynthesis.speak(u);
-    } catch (e) { if (onEnd) onEnd(); }
+      return true;
+    } catch (e) { if (onEnd) onEnd(); return false; }
   }
   /* Speak a list of lines in order, calling onLine(i) as each starts and
      onDone() at the end. A watchdog advances the line even if the browser
      never fires onend (headless / no voices), so players never hang. */
-  function speakSeq(lines, lang, rate, onLine, onDone) {
+  function speakSeq(lines, lang, rate, onLine, onDone, localOnly) {
     if (!lines.length) { if (onDone) onDone(); return; }
     var mySeq = ++speakSeqToken;
     var i = 0, done = false;
@@ -268,7 +275,7 @@
       var advanced = false;
       function advance() { if (advanced || mySeq !== speakSeqToken) return; advanced = true; clearTimeout(watchdog); i++; next(); }
       var watchdog = setTimeout(advance, Math.max(5000, line.split(/\s+/).length * 700 / (rate || 1)));
-      speak(line, lang, rate, advance);
+      if (speak(line, lang, rate, advance, localOnly) === false && localOnly) { done = true; clearTimeout(watchdog); if (onDone) onDone(false); }
     }
     next();
   }
@@ -3573,7 +3580,9 @@
       body.appendChild(el('p', 'gloss', entry.en));
     }
     if (!ann && !entry) {
-      body.appendChild(el('p', null, 'Not in the offline dictionary — try the online translation from Explore.'));
+      body.appendChild(el('p', null, (story && story.imported)
+        ? 'Not in the offline dictionary. Imported-book words are never sent online.'
+        : 'Not in the offline dictionary — try the online translation from Explore.'));
     }
     if (!ann && entry && !found.formOf && entry.pos && entry.pos.split(', ').indexOf('verb') !== -1 && /^(ar|er|ir)$/.test(norm(entry.es).slice(-2)) && entry.es.length > 2) {
       body.appendChild(el('p', 'muted small', 'This is the dictionary form (infinitive) of the verb.'));
@@ -3599,7 +3608,11 @@
     }
     var listen = el('button', 'btn small', 'Listen');
     listen.type = 'button';
-    listen.addEventListener('click', function () { speak(w, 'es-ES'); });
+    listen.addEventListener('click', function () {
+      if (speak(w, 'es-ES', null, null, !!(story && story.imported)) === false && story && story.imported) {
+        listen.textContent = 'No on-device voice on this device';
+      }
+    });
     body.appendChild(listen);
     /* memory hook */
     var hooks = hooksGet();
@@ -4581,6 +4594,7 @@
   var importedRenderToken = 0;
   var importedProgressTimer = null;
   var importedPendingProgress = null;
+  var importedFlushWired = false;
   function flushImportedProgress() {
     if (importedProgressTimer) clearTimeout(importedProgressTimer);
     importedProgressTimer = null;
@@ -4633,6 +4647,11 @@
       var file = input.files && input.files[0];
       input.value = '';
       if (!file) return;
+      if (file.size > BI.LIMITS.fileBytes) {
+        status.textContent = 'That file is larger than the 20 MB import limit. ' +
+          'Split it or import a smaller copy.';
+        return;
+      }
       pick.disabled = true;
       status.textContent = 'Reading "' + file.name + '" on this device…';
       file.arrayBuffer().then(function (buf) {
@@ -4726,6 +4745,11 @@
     var BI = bookImport();
     if (!BI) return;
     BI.store().get(meta.id).then(function (rec) {
+      if (!rec.chapters || !rec.chapters.length) {
+        window.alert('That imported book has no readable chapters on this device. Delete it and import it again.');
+        renderStories();
+        return;
+      }
       var p = rec.meta.progress || {};
       var chapter = Math.min(Math.max(p.chapter || 0, 0), rec.chapters.length - 1);
       openImportedChapter(rec, chapter, p.sentence || 0);
@@ -4746,6 +4770,13 @@
       doneSentences: importedDoneSentences(rec, chapterIdx, sentenceIdx) };
     rec.meta.progress = progress;
     importedPendingProgress = { id: rec.meta.id, progress: progress };
+    if (!importedFlushWired && typeof window !== 'undefined') {
+      importedFlushWired = true;
+      window.addEventListener('pagehide', flushImportedProgress);
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'hidden') flushImportedProgress();
+      });
+    }
     if (importedProgressTimer) clearTimeout(importedProgressTimer);
     importedProgressTimer = setTimeout(flushImportedProgress, 600);
   }
@@ -4881,7 +4912,8 @@
         blocks.forEach(function (x) { x.classList.remove('playing'); });
         if (blocks[i]) { blocks[i].classList.add('playing'); preserveHighlight = blocks[i]; blocks[i].scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
         markRead(i + 1);
-      }, function () { blocks.forEach(function (x) { x.classList.remove('playing'); }); if (playingBtn) setPlaying(playingBtn, false); });
+      }, function (ok) { blocks.forEach(function (x) { x.classList.remove('playing'); }); if (playingBtn) setPlaying(playingBtn, false);
+        if (ok === false) storyBtn.textContent = 'No on-device voice'; }, true);
     };
     var sents = $('story-sentences');
     sents.innerHTML = '';
@@ -4907,7 +4939,9 @@
         document.querySelectorAll('.sentence-block.playing').forEach(function (x) { x.classList.remove('playing'); });
         wrapB.classList.add('playing'); preserveHighlight = wrapB;
         markRead(sIdx + 1);
-        speak(s.es, 'es-ES', null, function () { wrapB.classList.remove('playing'); });
+        if (speak(s.es, 'es-ES', null, function () { wrapB.classList.remove('playing'); }, true) === false) {
+          lb.textContent = 'No on-device voice'; wrapB.classList.remove('playing');
+        }
       });
       row.appendChild(lb);
       var bb = el('button', 'btn small', 'Break down');
