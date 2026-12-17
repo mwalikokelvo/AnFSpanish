@@ -242,6 +242,14 @@ Dec. 14, 2026 — rank is the claim order within this repo, subject to the share
 - Interview: No interview needed: small, reversible bilingual styling using the user's approved control. No lesson, design overhaul, new AI, or change to device zoom.
 - Real example/taste: The existing Beginner story La Navidad en casa and its English translation, with desktop/mobile screenshots. No real learner data needed.
 
+### Reserve: Hide the graded offline badge in the ordinary story reader
+
+- Outcome: A regular story never inherits the previous graded story’s offline badge or download button.
+- Pass/fail: Start with a warmed, synthetic graded-story cache, open a graded story where its offline badge is visible, then open the ordinary La Navidad en casa. No graded badge is visible or keyboard-focusable. Return to the graded story and its true status is visible again. Capture desktop and mobile-browser proof. No change to what is cached or to imported-book status.
+- Research: The [#75 review](https://github.com/mwalikokelvo/AnFSpanish/pull/75#discussion_r4938919450) identifies the current main mismatch: openStory sets hidden, but the graded offline row has a flex display rule. The [HTML standard](https://html.spec.whatwg.org/multipage/interaction.html#the-hidden-attribute) explains the hidden rendering contract and how CSS can override it. Staging has no graded offline reader to duplicate this repair.
+- Interview: No interview needed: restores the scope of an existing indicator and changes no copy or storage.
+- Real example/taste: Switch from El cuaderno de la abuela Rosa to La Navidad en casa. Keep “Offline ready” honest; no claim that audio or dictionary lookups work offline.
+
 ### Capacity and review notes (Dec. 14)
 
 Grok has implemented Listen accent hints and added verify-accent-hints.js on staging. The old Codex draft never created a branch or edits and should not be resumed for this feature; see In flight. #36, #40 and #49 are merged, not live claims. #55 and #56 are existing review work; audio compression still needs the user’s ears, with no audio conversion or release from this queue. #63 confirms the Cloudflare copy comparison can proceed in parallel under its own gate; keep production Vercel and the domain unchanged. No deployment was run.
