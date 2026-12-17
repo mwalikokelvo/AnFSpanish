@@ -3986,6 +3986,7 @@
     $('story-reader').hidden = true;
     wrap.innerHTML = '';
     renderNextToRead(wrap);
+    renderFreeReading(wrap);
     renderImportedBooks(wrap);
     renderGraded(wrap);
     V3.STORIES.forEach(function (st) {
@@ -4111,8 +4112,8 @@
      single-file builds carry the stories inside the app/file itself. */
   var GRADED_OFFLINE_CACHE = 'anf-spanish-offline';
   var GRADED_OFFLINE_CORE = [
-    './', 'index.html', 'style.css', 'app.js', 'exposure.js', 'companion.js', 'safe-links.js', 'book-import.js',
-    'progress-backup.js', 'story-circles.js', 'retell.js', 'reading-path.js', 'manifest.webmanifest',
+    './', 'index.html', 'style.css', 'app.js', 'exposure.js', 'companion.js', 'progress-backup.js', 'free-reading.js', 'story-circles.js', 'retell.js', 'reading-path.js', 'safe-links.js', 'book-import.js',
+    'manifest.webmanifest',
     'data/v3-content.js', 'data/irregular-tenses.js',
     'data/grammar-lessons-1.js', 'data/grammar-lessons-2.js',
     'data/grammar-lessons-3.js', 'data/conjugation-steps.js',
@@ -4121,7 +4122,7 @@
     'data/v6-content.js', 'data/dictation-sets.js', 'data/usage-doubts.js',
     'data/street-fillers.js', 'data/daily-words.js', 'data/learn-levels.js',
     'data/graded-stories.js', 'data/series-valdeluz.js', 'data/vocab-report.js',
-    'data/reading-practice.js', 'phrase-frames.js'
+    'data/reading-practice.js', 'phrase-frames.js', 'keep-talking.js'
   ];
   function gradedOfflineKind() {
     if (window.__TAURI__) return 'native';
@@ -6346,6 +6347,323 @@
       body.appendChild(next);
     }
   }
+  /* ----- Free Reading: gentle timer + a log the reader controls -----
+     Core and schema: free-reading.js / docs/free-reading.md. The log
+     writes only its own store. The automatic exposure counter already
+     counts visible-story minutes, so the two are shown as separate
+     labelled lines and never added together, and logging calls no
+     activity, reward or progress function — abandoning a book loses
+     nothing, and a timer found after a reload is offered, not assumed. */
+  var frState = null, frTick = null, frLive = false, frNotice = '';
+  function fr() { return window.AnFFreeReading || null; }
+  function frLoad() { if (!frState) frState = fr().load(localStorage); return frState; }
+  function frSave() { fr().save(localStorage, frState); }
+  function frBtn(label, cls, fn) {
+    var b = el('button', 'btn small' + (cls ? ' ' + cls : ''), label);
+    b.type = 'button'; b.addEventListener('click', fn); return b;
+  }
+  function frAfterLog(session) {
+    frLive = false;
+    frNotice = 'Logged ' + session.minutes + ' minutes of “' + session.title + '”' +
+      (session.outcome === 'abandoned' ? ' — put down, no penalty. Your place in it is kept.'
+        : session.outcome === 'finished' ? ' — finished.' : '.');
+    renderFreeReadingBar();
+    if ($('story-reader').hidden) renderStories();
+  }
+  function renderFreeReadingBar() {
+    if (!fr()) return;
+    var list = $('story-list');
+    var bar = $('free-reading-bar');
+    if (!bar) {
+      bar = el('div', 'card fr-bar'); bar.id = 'free-reading-bar';
+      list.parentNode.insertBefore(bar, list);
+    }
+    if (frTick) { clearInterval(frTick); frTick = null; }
+    bar.innerHTML = '';
+    var state = frLoad();
+    var found = fr().assess(state, Date.now());
+    if (found && found.status === 'backwards') {
+      frSave();
+      frNotice = 'A reading timer was discarded because the clock had moved backwards. Nothing was logged.';
+      found = null;
+    }
+    if (!found) {
+      bar.hidden = !frNotice;
+      if (frNotice) {
+        var note = el('p', 'fr-note', frNotice);
+        note.setAttribute('aria-live', 'polite');
+        bar.appendChild(note);
+        bar.appendChild(frBtn('OK', '', function () { frNotice = ''; renderFreeReadingBar(); }));
+      }
+      return;
+    }
+    bar.hidden = false;
+    var a = found.active;
+    bar.appendChild(el('p', 'kicker', 'Free Reading'));
+    if (!frLive) { /* found after a reload or a killed tab: offer, never assume */
+      bar.appendChild(el('p', 'fr-note',
+        'You started “' + a.title + '” ' + found.elapsedMin + ' minute' +
+        (found.elapsedMin === 1 ? '' : 's') + ' ago, for ' + a.plannedMin +
+        '. Nothing was logged — the app does not know how much of that was reading.'));
+      var row = el('div', 'fr-row');
+      row.appendChild(frBtn('Log ' + a.plannedMin + ' min', 'primary',
+        function () { frStopForm(bar, a.plannedMin); }));
+      if (found.cappedMin !== a.plannedMin) {
+        row.appendChild(frBtn('Log ' + found.cappedMin + ' min' +
+          (found.elapsedMin > fr().CAP_MIN ? ' (capped)' : ''), '',
+          function () { frStopForm(bar, found.cappedMin); }));
+      }
+      row.appendChild(frBtn('Keep reading', '', function () { frLive = true; renderFreeReadingBar(); }));
+      row.appendChild(frBtn('Discard timer', '', function () {
+        fr().discard(state); frSave(); frNotice = ''; renderFreeReadingBar();
+        if ($('story-reader').hidden) renderStories();
+      }));
+      bar.appendChild(row);
+      return;
+    }
+    var clock = el('p', 'fr-clock');
+    clock.setAttribute('aria-live', 'off');
+    bar.appendChild(el('p', 'fr-note', 'Reading “' + a.title + '” — just read. No quiz at the end.'));
+    bar.appendChild(clock);
+    var row2 = el('div', 'fr-row');
+    row2.appendChild(frBtn('Stop and log', 'primary', function () {
+      var now = fr().assess(state, Date.now());
+      if (frTick) { clearInterval(frTick); frTick = null; }
+      frStopForm(bar, now ? Math.max(1, Math.round((Date.now() - a.startedAt) / 60000)) : a.plannedMin);
+    }));
+    row2.appendChild(frBtn('Discard timer', '', function () {
+      fr().discard(state); frSave(); frLive = false; renderFreeReadingBar();
+      if ($('story-reader').hidden) renderStories();
+    }));
+    bar.appendChild(row2);
+    function tick() {
+      var left = a.startedAt + a.plannedMin * 60000 - Date.now();
+      if (left > 0) {
+        var s = Math.ceil(left / 1000);
+        clock.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + ' left';
+      } else {
+        clock.textContent = 'Time is up — keep reading if you like. ' +
+          'Nothing is logged until you choose.';
+        bar.classList.add('fr-done');
+        if (frTick) { clearInterval(frTick); frTick = null; } /* nothing left to count */
+      }
+    }
+    tick();
+    if (!bar.classList.contains('fr-done')) frTick = setInterval(tick, 1000);
+  }
+  function frStopForm(bar, minutes) {
+    var state = frLoad(), a = state.active;
+    if (!a) { renderFreeReadingBar(); return; }
+    bar.innerHTML = '';
+    bar.classList.remove('fr-done');
+    bar.appendChild(el('p', 'kicker', 'Free Reading'));
+    var label = el('label', 'fr-field', 'Minutes you actually read — “' + a.title + '”');
+    var input = el('input', 'fr-minutes');
+    input.type = 'number'; input.min = '1'; input.max = String(fr().CAP_MIN);
+    input.value = String(fr().clampMinutes(minutes) || 1);
+    label.appendChild(input);
+    bar.appendChild(label);
+    var status = el('p', 'muted small'); status.setAttribute('aria-live', 'polite');
+    function choose(outcome) {
+      var session = fr().log(state, Number(input.value), outcome, Date.now());
+      if (!session) { status.textContent = 'Give minutes between 1 and ' + fr().CAP_MIN + '.'; return; }
+      frSave(); frAfterLog(session);
+    }
+    var row = el('div', 'fr-row');
+    row.appendChild(frBtn('Stopped for now', 'primary', function () { choose('stopped'); }));
+    row.appendChild(frBtn('Finished it', '', function () { choose('finished'); }));
+    row.appendChild(frBtn('Abandon it — that is fine', '', function () { choose('abandoned'); }));
+    row.appendChild(frBtn('Keep reading', '', function () { frLive = true; renderFreeReadingBar(); }));
+    bar.appendChild(row);
+    bar.appendChild(el('p', 'muted small',
+      'Abandoning loses nothing: your place and words stay, and there is nothing to keep up.'));
+    bar.appendChild(status);
+  }
+  function renderFreeReading(wrap) {
+    if (!fr()) return;
+    renderFreeReadingBar();
+    var state = frLoad();
+    var card = el('div', 'card fr-card');
+    card.appendChild(el('p', 'kicker', 'Read for pleasure'));
+    card.appendChild(el('h3', null, 'Free Reading'));
+    card.appendChild(el('p', 'muted small',
+      'Pick anything, read for a few minutes with a gentle timer, and log it ' +
+      'yourself. No quiz, no book report, nothing to keep up — putting a book ' +
+      'down for good is a normal choice. The log stays on this device and ' +
+      'travels in your progress backup; imported book text never does.'));
+    var sum = fr().summarize(state, Date.now());
+    if (sum.totalSessions) {
+      card.appendChild(el('p', 'muted small fr-summary',
+        'You logged ' + sum.weekMinutes + ' minutes this week · ' + sum.totalMinutes +
+        ' minutes in ' + sum.totalSessions + ' sittings altogether · ' + sum.finished +
+        ' finished · ' + sum.abandoned + ' put down.'));
+    }
+    if (state.active) {
+      card.appendChild(el('p', 'muted small',
+        'A timer is already set for “' + state.active.title + '” — it is at the top of this page.'));
+      wrap.appendChild(card);
+      return;
+    }
+    var entries = {};
+    var select = el('select', 'fr-item');
+    select.setAttribute('aria-label', 'What to read');
+    function group(label) {
+      var g = document.createElement('optgroup'); g.label = label; select.appendChild(g); return g;
+    }
+    function add(g, value, label, entry) {
+      var o = el('option', null, label); o.value = value; g.appendChild(o); entries[value] = entry;
+    }
+    if (SERIES) {
+      var gs = group('Story series');
+      SERIES.books.forEach(function (book) {
+        (book.chapters || []).forEach(function (ch) {
+          add(gs, 'series:' + ch.id, book.title + ' — ' + ch.title, {
+            make: function () { return { itemId: seriesPseudo(book, ch).id, kind: 'series',
+              title: ch.title, meta: { level: 'Level ' + book.level } }; },
+            open: function () { openSeriesChapter(book, ch); } });
+        });
+      });
+    }
+    function gradedEntry(st, kind) {
+      return {
+        make: function (level) { return { itemId: gradedPseudo(st, level).id, kind: kind,
+          title: st.title, meta: { level: level } }; },
+        open: function (level) { openGraded(st, level); } };
+    }
+    if (NOVEL_CHAPTERS.length) {
+      var gn = group((NOVEL && NOVEL.title) || 'Short novel');
+      NOVEL_CHAPTERS.forEach(function (ch) {
+        add(gn, 'novel:' + ch.id, ch.title, gradedEntry(ch, 'novel'));
+      });
+    }
+    if (GRADED.length) {
+      var gg = group('Graded stories');
+      GRADED.forEach(function (st) {
+        if (st && st.id && st.title && st.levels) add(gg, 'graded:' + st.id, st.title, gradedEntry(st, 'graded'));
+      });
+    }
+    if (V3.STORIES && V3.STORIES.length) {
+      var gv = group('More stories');
+      V3.STORIES.forEach(function (st) {
+        add(gv, 'story:' + st.id, st.title, {
+          make: function () { return { itemId: st.id, kind: 'story', title: st.title,
+            meta: { level: st.level || '' } }; },
+          open: function () { openStory(st.id); } });
+      });
+    }
+    var BI = bookImport();
+    if (BI) BI.store().list().then(function (metas) {
+      if (!metas.length || !select.isConnected) return;
+      var gi = group('Your imported books');
+      metas.forEach(function (meta) {
+        add(gi, 'imported:' + meta.id, meta.title, {
+          make: function () { return { itemId: meta.id, kind: 'imported', title: meta.title }; },
+          open: function () { openImportedBook(meta); } });
+      });
+    }).catch(function () { /* shelf below already reports import trouble */ });
+
+    var level = el('select', 'fr-level');
+    level.setAttribute('aria-label', 'Level for graded stories and the short novel');
+    GRADED_LEVELS.forEach(function (lv) { var o = el('option', null, lv); o.value = lv; level.appendChild(o); });
+    var planned = el('select', 'fr-planned');
+    planned.setAttribute('aria-label', 'Timer length');
+    [5, 10, 15].forEach(function (m) {
+      var o = el('option', null, m + ' minutes'); o.value = String(m);
+      if (m === 10) o.selected = true;
+      planned.appendChild(o);
+    });
+    function field(labelText, control) {
+      var l = el('label', 'fr-field', labelText); l.appendChild(control); return l;
+    }
+    card.appendChild(field('What to read', select));
+    var row = el('div', 'fr-row');
+    row.appendChild(field('Level (graded + novel)', level));
+    row.appendChild(field('Timer', planned));
+    card.appendChild(row);
+    var status = el('p', 'muted small'); status.setAttribute('aria-live', 'polite');
+    card.appendChild(frBtn('Start reading', 'primary', function () {
+      var entry = entries[select.value];
+      if (!entry) { status.textContent = 'Pick something to read first.'; return; }
+      frNotice = '';
+      fr().start(state, entry.make(level.value), Number(planned.value), Date.now());
+      frSave(); frLive = true;
+      entry.open(level.value);
+      renderFreeReadingBar();
+    }));
+
+    card.appendChild(el('h4', null, 'Read anything else'));
+    card.appendChild(el('p', 'muted small',
+      'A paper book, a library book, anything. Reading outside this app exists ' +
+      'only in this log — the automatic counter never sees it.'));
+    var title = el('input', 'fr-manual-title');
+    title.type = 'text'; title.maxLength = 120; title.placeholder = 'Title';
+    card.appendChild(field('Title', title));
+    var mrow = el('div', 'fr-row');
+    mrow.appendChild(frBtn('Start timer for it', '', function () {
+      var item = fr().manualItem(title.value);
+      if (!item) { status.textContent = 'Give it a title first.'; return; }
+      frNotice = '';
+      fr().start(state, item, Number(planned.value), Date.now());
+      frSave(); frLive = true; renderStories();
+    }));
+    var did = el('input', 'fr-minutes');
+    did.type = 'number'; did.min = '1'; did.max = String(fr().CAP_MIN); did.placeholder = 'Minutes';
+    did.setAttribute('aria-label', 'Minutes already read');
+    var outcome = el('select', 'fr-outcome');
+    outcome.setAttribute('aria-label', 'How it ended');
+    [['stopped', 'Stopped for now'], ['finished', 'Finished it'],
+     ['abandoned', 'Abandoned it — fine']].forEach(function (p) {
+      var o = el('option', null, p[1]); o.value = p[0]; outcome.appendChild(o);
+    });
+    mrow.appendChild(did); mrow.appendChild(outcome);
+    mrow.appendChild(frBtn('Log reading I already did', '', function () {
+      var item = fr().manualItem(title.value);
+      if (!item) { status.textContent = 'Give it a title first.'; return; }
+      var session = fr().log(state, Number(did.value), outcome.value, Date.now(), item, true);
+      if (!session) { status.textContent = 'Give minutes between 1 and ' + fr().CAP_MIN + '.'; return; }
+      frSave(); frAfterLog(session);
+    }));
+    card.appendChild(mrow);
+    card.appendChild(status);
+    wrap.appendChild(card);
+  }
+  function renderFreeReadingAnalytics(wrap) {
+    if (!fr()) return;
+    var sum = fr().summarize(frLoad(), Date.now());
+    var d = new Date();
+    var monday = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+    var exposure = storeGet('anf-spanish-exposure-v1', {});
+    var week = (exposure.weeks || {})[fr().dayKey(monday.getTime())] || {};
+    function num(v) { return (typeof v === 'number' && isFinite(v) && v > 0) ? v : 0; }
+    var box = el('div', 'fr-analytics');
+    box.appendChild(el('h4', null, 'Reading, two honest lines'));
+    box.appendChild(el('p', 'fr-line',
+      'App exposure (counted automatically) this week: ' + num(week.reading) +
+      ' minutes reading · ' + num(week.listening) + ' minutes listening.'));
+    box.appendChild(el('p', 'fr-line',
+      'Free reading you logged this week: ' + sum.weekMinutes + ' minutes in ' +
+      sum.weekSessions + ' sittings. Altogether: ' + sum.totalMinutes + ' minutes · ' +
+      sum.finished + ' finished · ' + sum.abandoned + ' put down · ' + sum.reading + ' on the go.'));
+    box.appendChild(el('p', 'muted small',
+      'These two lines can overlap — a timed story in the app is counted ' +
+      'automatically too — so they are never added together. Reading outside ' +
+      'the app exists only in the log you keep. Both lines just describe what ' +
+      'happened; neither asks anything of you.'));
+    if (sum.recent.length) {
+      var ul = el('ul', 'fr-recent');
+      sum.recent.forEach(function (x) {
+        ul.appendChild(el('li', 'muted small', x.day + ' · ' + x.minutes + ' min · ' + x.title +
+          (x.meta && x.meta.level ? ' (' + x.meta.level + ')' : '') + ' · ' +
+          (x.outcome === 'stopped' ? 'stopped for now' : x.outcome) +
+          (x.manual ? ' · logged by hand' : '')));
+      });
+      box.appendChild(ul);
+    }
+    wrap.appendChild(box);
+  }
+  /* ----- end Free Reading ----- */
+
   function renderAnalytics() {
     var wrap = $('personal-stats');
     if (!wrap) return;
@@ -6386,6 +6704,7 @@
     wrap.appendChild(el('p', 'muted small',
       'Filled days are days you actually used the app (visits, reading, reviews, cards). ' +
       'Days before this calendar existed are marked only where the app already had dated evidence.'));
+    renderFreeReadingAnalytics(wrap);
   }
 
   /* ----- review UI ----- */
@@ -7814,6 +8133,256 @@
     body.appendChild(daily);
   }
 
+  /* ----- Keep Talking: conversation control on Phrase Frames -----
+     Data and verified Spanish live in keep-talking.js; this is only
+     the UI, reusing the Frames selects, sentence box and actions
+     (Listen / Slow / Shadow / Record / Save to Review). "My lines"
+     are stored only in this device's localStorage — never uploaded,
+     never bundled, and the scaffolds ship with blanks. */
+  var KT = (typeof ANF_KEEP_TALKING !== 'undefined') ? ANF_KEEP_TALKING : null;
+  var ktState = { person: 'yo', gender: 'm', frame: 'a-punto-de', verb: 'salir',
+    cost: 'verbos', hayTense: 'habia', hayNoun: 'gente', decline: 'gustaria',
+    declineVerb: 'ir', reason: 'cansado', register: 'tu', question: 'por-que',
+    stall: 'lo-que-pasa', opener: 'casa', greeting: 'que-tal', mente: 'sinceramente',
+    scene: 'maquina', timeline: 'hablar' };
+  var ktTimer = null;
+  function ktCard(body, title, desc) {
+    var c = el('div', 'card');
+    c.appendChild(el('h3', null, title));
+    if (desc) c.appendChild(el('p', 'muted small', desc));
+    body.appendChild(c);
+    return c;
+  }
+  function ktSay(card, result, meaning) {
+    if (!result) {
+      card.appendChild(el('p', 'muted small', 'That verb cannot go in this frame safely — its form is not known, and guessing is banned here. Pick another verb.'));
+      return;
+    }
+    var box = framesSentenceBox(result, null);
+    card.appendChild(box);
+    framesActions(box, result, meaning);
+  }
+  function ktSelect(card, label, items, value, key) {
+    card.appendChild(framesSelect(label, items.map(function (i) {
+      return { value: i.id || i.es, label: i.label || i.title || i.es };
+    }), value, function (v) { ktState[key] = v; renderKeepTalking(); }).wrap);
+  }
+  function renderKeepTalking() {
+    var body = $('keeptalking-body');
+    if (!body) return;
+    if (ktTimer) { clearInterval(ktTimer); ktTimer = null; }
+    body.innerHTML = '';
+    if (!PF || !KT) {
+      body.appendChild(el('p', 'muted', 'Keep Talking data did not load — reopen the app once you are online.'));
+      return;
+    }
+    var S = ktState, own = framesOwnVerbs();
+
+    var who = ktCard(body, 'Who is speaking?', 'Applies to the frames, the decline and the scenes. Nothing here is locked, and no timer is a promise — these are moves to practise, not fluency in a minute.');
+    var whoRow = el('div', 'frames-row');
+    whoRow.appendChild(framesSelect('Person', PF.PERSONS.map(function (p) {
+      return { value: p.id, label: p.es.m === p.es.f ? p.es.m : p.es.m + ' / ' + p.es.f };
+    }), S.person, function (v) { S.person = v; renderKeepTalking(); }).wrap);
+    whoRow.appendChild(framesSelect('Agreement', [
+      { value: 'm', label: 'cansado / listo' }, { value: 'f', label: 'cansada / lista' }
+    ], S.gender, function (v) { S.gender = v; renderKeepTalking(); }).wrap);
+    who.appendChild(whoRow);
+
+    /* Frames+ */
+    var f = KT.FRAMES.filter(function (x) { return x.id === S.frame; })[0] || KT.FRAMES[0];
+    var fc = ktCard(body, 'More frames — about to, feel like, would, was doing',
+      'The same trick as Phrase Frames, one shelf higher: one conjugated piece, one verb that never changes.');
+    ktSelect(fc, 'Frame (' + KT.FRAMES.length + ' new)', KT.FRAMES.map(function (x) {
+      return { id: x.id, label: x.level + ' · ' + x.title + ' — ' + x.meaning };
+    }), S.frame, 'frame');
+    if (f.kind === 'dative-plural') {
+      ktSelect(fc, 'Plural thing', KT.COST_NOUNS, S.cost, 'cost');
+      ktSay(fc, KT.buildFrame(f.id, S.person, S.gender,
+        KT.COST_NOUNS.filter(function (n) { return n.id === S.cost; })[0]), f.meaning);
+    } else {
+      var usable = function (v) {
+        if (f.verbs) return f.verbs.indexOf(v.es) !== -1;
+        return f.kind !== 'ger' || !!PF.verbPhrase(v, PF.person(S.person), 'ger');
+      };
+      var pool = PF.VERBS.filter(usable).concat(f.verbs ? [] : own.filter(usable));
+      if (!pool.some(function (v) { return v.es === S.verb; })) S.verb = pool[0].es;
+      fc.appendChild(framesSelect('Verb — it never changes', pool.map(function (v) {
+        return { value: v.es, label: v.es + (v.comp ? ' ' + v.comp : '') + (v.own ? '  · your word' : '') };
+      }), S.verb, function (v) { S.verb = v; renderKeepTalking(); }).wrap);
+      if (f.verbs) fc.appendChild(el('p', 'muted small', 'Only verbs you would really leave the house for are offered here — fui a oír las noticias is grammatical and strange.'));
+      ktSay(fc, KT.buildFrame(f.id, S.person, S.gender, framesVerb(S.verb, own)), f.meaning + ': ' + S.verb);
+    }
+    fc.appendChild(el('p', 'muted small frames-note', f.note));
+
+    /* hay / había / habrá */
+    var hc = ktCard(body, 'Hay, había, habrá — there is, there was, there will be',
+      'No subject, so it never agrees with what follows: había mucha gente, había dos sillas. The plural form is one of the most corrected errors in Spanish — this builder cannot make it.');
+    ktSelect(hc, 'When', KT.HAY_TENSES, S.hayTense, 'hayTense');
+    ktSelect(hc, 'What there is', KT.HAY_NOUNS, S.hayNoun, 'hayNoun');
+    ktSay(hc, KT.buildHay(S.hayTense, S.hayNoun), 'Hay / había / habrá');
+
+    /* Polite decline */
+    var dc = ktCard(body, 'Say no warmly', 'The wish first, the reason second. Me gustaría…, pero… keeps the friendship; iría, pero… is the same move in one word.');
+    dc.appendChild(framesSelect('Opening', [
+      { value: 'gustaria', label: 'me gustaría + verb, pero…' },
+      { value: 'iria', label: 'iría, pero… (I would go, but…)' }
+    ], S.decline, function (v) { S.decline = v; renderKeepTalking(); }).wrap);
+    if (S.decline === 'gustaria') {
+      dc.appendChild(framesSelect('Verb', PF.VERBS.concat(own).map(function (v) {
+        return { value: v.es, label: v.es + (v.comp ? ' ' + v.comp : '') + (v.own ? '  · your word' : '') };
+      }), S.declineVerb, function (v) { S.declineVerb = v; renderKeepTalking(); }).wrap);
+    }
+    ktSelect(dc, 'Honest reason', KT.DECLINE_REASONS, S.reason, 'reason');
+    ktSay(dc, KT.buildDecline(S.decline, S.person, S.gender, framesVerb(S.declineVerb, own), S.reason), 'Polite decline');
+
+    /* Buy time */
+    var bc = ktCard(body, 'Buy time — silence is the only real mistake',
+      'Hear the question, take your stall phrase, then land the answer. The model answer is a starter: replace it with your own life as soon as you can.');
+    bc.appendChild(framesSelect('Talking to', [
+      { value: 'tu', label: 'tú — friend, peer' }, { value: 'usted', label: 'usted — elder, official, first meeting' }
+    ], S.register, function (v) { S.register = v; renderKeepTalking(); }).wrap);
+    bc.appendChild(framesSelect('Question you hear', KT.QUESTIONS.map(function (q) {
+      return { value: q.id, label: q[S.register] };
+    }), S.question, function (v) { S.question = v; renderKeepTalking(); }).wrap);
+    var qa = KT.buildStallAnswer(S.stall, S.register, S.question);
+    var qRow = el('div', 'timer-row');
+    var qBtn = el('button', 'btn small', 'Hear the question');
+    qBtn.type = 'button';
+    qBtn.addEventListener('click', function () { speak(qa.question, 'es-ES'); });
+    qRow.appendChild(qBtn);
+    qRow.appendChild(el('span', 'muted', qa.question));
+    bc.appendChild(qRow);
+    bc.appendChild(framesSelect('Your stall phrase (' + KT.STALLS.length + ')', KT.STALLS.map(function (s) {
+      return { value: s.id, label: s[S.register] + ' — ' + s.en };
+    }), S.stall, function (v) { S.stall = v; renderKeepTalking(); }).wrap);
+    ktSay(bc, qa, 'Buy time: ' + qa.stall[S.register]);
+    bc.appendChild(el('p', 'muted small frames-note', qa.stall.note));
+
+    /* Openers + my lines */
+    var op = KT.OPENERS.filter(function (x) { return x.id === S.opener; })[0] || KT.OPENERS[0];
+    var oc = ktCard(body, 'Your openers, your lines',
+      'One true sentence that invites a question, and three sentences ready behind it. What you write stays on this device only — never uploaded, never bundled with the app. Replace every blank; a line that is not true will not survive the follow-up.');
+    ktSelect(oc, 'Topic (' + KT.OPENERS.length + ')', KT.OPENERS.map(function (x) {
+      return { id: x.id, label: x.topic };
+    }), S.opener, 'opener');
+    ktSay(oc, { es: op.opener, en: op.en }, 'Opener: ' + op.topic);
+    oc.appendChild(el('p', 'muted small', op.hint));
+    var lines = storeGet('anf-spanish-my-lines-v1', {});
+    var ta = document.createElement('textarea');
+    ta.rows = 4;
+    ta.value = lines[op.id] || '';
+    ta.placeholder = op.lines;
+    ta.setAttribute('aria-label', 'My prepared lines for ' + op.topic);
+    ta.addEventListener('input', function () {
+      var d = storeGet('anf-spanish-my-lines-v1', {});
+      d[op.id] = ta.value;
+      storeSet('anf-spanish-my-lines-v1', d);
+    });
+    oc.appendChild(ta);
+    var scRow = el('div', 'timer-row');
+    var scBtn = el('button', 'btn small', 'Start from the scaffold');
+    scBtn.type = 'button';
+    scBtn.addEventListener('click', function () {
+      if (ta.value.trim() && !window.confirm('Replace what you wrote here with the blank scaffold?')) return;
+      var d = storeGet('anf-spanish-my-lines-v1', {});
+      d[op.id] = op.lines;
+      storeSet('anf-spanish-my-lines-v1', d);
+      renderKeepTalking();
+    });
+    scRow.appendChild(scBtn);
+    var prBtn = el('button', 'btn small', 'Practise what I wrote');
+    prBtn.type = 'button';
+    prBtn.addEventListener('click', function () { renderKeepTalking(); });
+    scRow.appendChild(prBtn);
+    oc.appendChild(scRow);
+    if ((lines[op.id] || '').trim()) {
+      oc.appendChild(el('p', 'kicker', 'My lines — say them until they are yours'));
+      ktSay(oc, { es: lines[op.id].trim(), en: 'Your own lines, on this device only. No English is invented for them.' }, 'My lines: ' + op.topic);
+    }
+
+    /* Greetings + -mente */
+    var gr = KT.GREETINGS.filter(function (x) { return x.id === S.greeting; })[0] || KT.GREETINGS[0];
+    var gc = ktCard(body, 'Greetings with their labels',
+      'A greeting that is warm in one country can sound borrowed in another, so region and register are part of the card.');
+    gc.appendChild(framesSelect('Greeting (' + KT.GREETINGS.length + ')', KT.GREETINGS.map(function (x) {
+      return { value: x.id, label: x.es + '  ·  ' + x.label };
+    }), S.greeting, function (v) { S.greeting = v; renderKeepTalking(); }).wrap);
+    ktSay(gc, { es: gr.es + ' — ' + gr.reply, en: gr.en + '  (' + gr.label + ')' }, 'Greeting: ' + gr.es);
+    gc.appendChild(el('p', 'muted small frames-note', gr.note));
+    var me = KT.MENTE.filter(function (x) { return x.id === S.mente; })[0] || KT.MENTE[0];
+    gc.appendChild(el('h3', null, '-mente starters'));
+    gc.appendChild(el('p', 'muted small', 'Long words are not hard words — they are slow words, then owned words. Listen slow, shadow, then say the whole sentence.'));
+    gc.appendChild(framesSelect('Starter (' + KT.MENTE.length + ')', KT.MENTE.map(function (x) {
+      return { value: x.id, label: x.word + ' — ' + x.en };
+    }), S.mente, function (v) { S.mente = v; renderKeepTalking(); }).wrap);
+    ktSay(gc, { es: me.es, en: me.sentenceEn }, '-mente: ' + me.word);
+    if (me.note) gc.appendChild(el('p', 'muted small frames-note', me.note));
+
+    /* Survival scenes */
+    var sc = ktCard(body, 'Survival scenes', 'The useful line inside the moment it is needed — both sides of the exchange, so you recognise the reply too.');
+    ktSelect(sc, 'Scene (' + KT.SCENES.length + ')', KT.SCENES.map(function (x) {
+      return { id: x.id, label: x.title + '  ·  ' + x.label };
+    }), S.scene, 'scene');
+    var scene = KT.buildScene(S.scene, S.gender);
+    scene.lines.forEach(function (l, i) {
+      sc.appendChild(el('p', i % 2 ? 'muted' : null, (i % 2 ? '— ' : '') + l));
+    });
+    ktSay(sc, scene, 'Scene: ' + scene.scene.title);
+    sc.appendChild(el('p', 'muted small frames-note', scene.scene.move));
+
+    /* Sixty seconds */
+    var tc = ktCard(body, 'Sixty seconds: ayer, hoy, mañana',
+      'One verb, four times, spoken — not a quiz. Only verbs whose yo forms are written out in full are offered (tengo, fui, hice, tendré and busqué included); unknown verbs are refused, never guessed. Fifteen seconds a cue: say the model, then your own version.');
+    tc.appendChild(framesSelect('Verb (' + KT.TIMELINE.length + ' written out)', KT.TIMELINE.map(function (x) {
+      return { value: x.id, label: x.es + (x.irregular ? '  · irregular, written out' : '') };
+    }), S.timeline, function (v) { S.timeline = v; renderKeepTalking(); }).wrap);
+    var tl = KT.buildTimeline(S.timeline, S.gender);
+    var cues = el('div', 'frames-cues');
+    var cueEls = ['Ayer…', 'Hoy…', 'Mañana…', S.gender === 'f' ? 'Cuando era niña…' : 'Cuando era niño…'].map(function (c) {
+      var s = el('span', 'frames-cue', c); cues.appendChild(s); return s;
+    });
+    tc.appendChild(cues);
+    var tRow = el('div', 'timer-row');
+    var clock = el('span', 'timer', '1:00');
+    var start = el('button', 'btn small primary', 'Start my minute');
+    start.type = 'button';
+    start.addEventListener('click', function () {
+      if (ktTimer) {
+        clearInterval(ktTimer); ktTimer = null;
+        start.textContent = 'Start my minute'; clock.textContent = '1:00';
+        cueEls.forEach(function (c) { c.classList.remove('active'); });
+        return;
+      }
+      var left = 60;
+      start.textContent = 'Stop';
+      var tick = function () {
+        clock.textContent = '0:' + String(left % 60).padStart(2, '0');
+        if (left === 60) clock.textContent = '1:00';
+        var idx = Math.min(3, Math.floor((60 - left) / 15));
+        cueEls.forEach(function (c, i) { c.classList.toggle('active', i === idx && left > 0); });
+      };
+      tick();
+      ktTimer = setInterval(function () {
+        left--;
+        if (left <= 0) {
+          clearInterval(ktTimer); ktTimer = null;
+          clock.textContent = '0:00'; start.textContent = 'Start my minute';
+          cueEls.forEach(function (c) { c.classList.remove('active'); });
+          return;
+        }
+        tick();
+      }, 1000);
+    });
+    tRow.appendChild(clock);
+    tRow.appendChild(start);
+    tc.appendChild(tRow);
+    if (tl) {
+      tl.lines.forEach(function (l) { tc.appendChild(el('p', null, l)); });
+      ktSay(tc, tl, 'Sixty seconds: ' + tl.verb.es);
+    }
+    tc.appendChild(el('p', 'muted small', 'Recordings and your lines stay on this device and are never uploaded.'));
+  }
+
   /* ----- v6.7: listening dictation ----- */
   /* The gap the rest of the app never tests: decoding speech. A sentence
      from the stories is played (real Piper clip when one exists, synthesis
@@ -8420,6 +8989,7 @@
     if (name === 'speak') renderSpeak();
     if (name === 'shadow') renderShadow();
     if (name === 'frames') renderFrames();
+    if (name === 'keeptalking') renderKeepTalking();
     if (name === 'listen') renderListen();
     if (name === 'think') renderThink();
     if (name === 'freq') renderFreq();
