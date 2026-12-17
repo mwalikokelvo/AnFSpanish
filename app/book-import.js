@@ -33,6 +33,7 @@
     ratio: 100,                        /* uncompressed : compressed */
     ratioFloor: 1024 * 1024,           /* ratio guard applies above 1 MB */
     textChars: 6 * 1000 * 1000,        /* extracted book text */
+    markupChars: 12 * 1000 * 1000,     /* cumulative spine XHTML processed */
     chapters: 500,
     sentencesPerChapter: 400           /* reader render chunk */
   };
@@ -646,11 +647,18 @@
           fail('That EPUB has more than ' + LIMITS.chapters + ' chapter files — too many to import safely.');
         }
         var chapters = [];
-        var totalChars = 0, totalSents = 0;
+        var totalChars = 0, totalSents = 0, totalMarkup = 0;
         var chain = Promise.resolve();
         spine.forEach(function (href, idx) {
           chain = chain.then(function () {
             return readEntry(href).then(function (docBytes) {
+              /* Budget markup volume before processing it: dense-tag
+                 XHTML produces almost no text, so the text budget
+                 alone never trips while the linear passes grind. */
+              totalMarkup += docBytes.length;
+              if (totalMarkup > LIMITS.markupChars) {
+                fail('That EPUB contains too much markup to import safely.');
+              }
               var doc = xhtmlToText(decodeText(docBytes));
               totalChars += doc.text.length;
               if (totalChars > LIMITS.textChars) {

@@ -315,5 +315,17 @@ async function rejects(promiseOrFn, pattern, label) {
   assert.ok(mega.length > 100 && mega.every(x => x.length <= 600));
   console.log('ok - mega-sentence bounded');
 
+  /* markup volume budget: dense-tag chapters fail fast, before grinding */
+  let seed = 42;
+  const rand = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed; };
+  const pad = Array.from({ length: 200000 }, () => String.fromCharCode(33 + (rand() % 90))).join('');
+  const dense = '<html><body><!--' + pad + '-->' + '<a'.repeat(2000000) + '<p>Hola.</p></body></html>';
+  const denseBook = sampleEpub([dense, dense, dense, dense]);
+  const t6 = Date.now();
+  await rejects(BI.parseBook('dense.epub', denseBook, inflate),
+    /too much markup|unsafe ratio/, 'markup volume budget rejects dense-tag EPUB');
+  assert.ok(Date.now() - t6 < 5000, 'markup budget check too slow');
+  console.log('ok - markup volume budget');
+
   console.log('\nAll book-import checks passed.');
 })().catch(e => { console.error(e); process.exit(1); });
