@@ -3,7 +3,7 @@
    (data/dict-*.json, data/dict-examples.json) are cached on first use
    (cache-first). Audio is NEVER cached (110 MB) — it always goes to the
    network. No telemetry, no backend. Bump CACHE when the shell changes. */
-var CACHE = 'anf-spanish-v65';
+var CACHE = 'anf-spanish-v66';
 
 var PRECACHE = [
   './',
@@ -13,6 +13,7 @@ var PRECACHE = [
   'exposure.js',
   'companion.js',
   'safe-links.js',
+  'book-import.js',
   'manifest.webmanifest',
   'icons/icon-192.png',
   'icons/icon-512.png',
