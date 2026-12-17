@@ -5,7 +5,7 @@
    exposure/points/streak/badge/progress key, the UI calls no activity
    or reward function and never sums the two lines, analytics copy has
    no quota language, backup allowlist, four-place offline tax.
-   Verifier-enforced, not CI-enforced. Device UNVERIFIED. */
+   Verifier-enforced, CI-enforced. Device UNVERIFIED. */
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -246,7 +246,7 @@ ok(!/TPRS|Teaching Proficiency/i.test(core + ui), 'no method trademark in UI or 
 /* Four-place tax + the pre-existing CORE red */
 ok(read('app/index.html').includes('<script src="free-reading.js"></script>'), 'index script tag');
 const sw = read('app/sw.js');
-ok(sw.includes("'free-reading.js'") && /anf-spanish-v75/.test(sw), 'SW precache + v75 bump');
+ok(sw.includes("'free-reading.js'") && Number((sw.match(/anf-spanish-v(\d+)/) || [])[1]) >= 75, 'SW precache + cache at least v75 (monotonic, later bumps stay green)');
 const coreList = app.slice(app.indexOf('GRADED_OFFLINE_CORE'), app.indexOf('];', app.indexOf('GRADED_OFFLINE_CORE')));
 ok(coreList.includes("'free-reading.js'") && coreList.includes("'progress-backup.js'"),
   'offline CORE: free-reading + pre-existing progress-backup fix');
