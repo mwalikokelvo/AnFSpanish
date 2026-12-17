@@ -808,3 +808,16 @@ button[aria-pressed="true"] { outline: 2px solid var(--accent); }
 .explain-cloud summary { cursor:pointer; }
 .explain-provider, .explain-key { width:100%; padding:8px; border-radius:8px; font:inherit; }
 .explain-out { white-space:pre-wrap; }
+
+/* Phrase Frames */
+.frames-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.frames-row .frames-field { flex: 1 1 160px; }
+.frames-field { display: block; margin: 10px 0; }
+.frames-field select { width: 100%; max-width: 520px; padding: 10px; border-radius: 8px; font: inherit; min-height: 44px; margin-top: 4px; }
+.frames-sentence { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; margin: 14px 0; }
+.frames-es { font-size: 20px; font-weight: 700; line-height: 1.4; margin: 4px 0; }
+.frames-note { margin-top: 10px; }
+.frames-cues { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
+.frames-cue { padding: 6px 10px; border: 1px solid var(--border, #ccc); border-radius: 999px; font-size: 13px; opacity: .65; }
+.frames-cue.active { opacity: 1; font-weight: 800; border-color: var(--accent); color: var(--accent); }
+.frames-field .kicker { display: block; }
