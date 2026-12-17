@@ -1090,9 +1090,11 @@
     }
     /* Count margin-band occurrences only: a phrase repeating in the
        body must not make its one margin appearance a running head. */
-    var counts = {};
+    /* Null-prototype maps: a margin line reading "Constructor"
+       (or "__proto__") is a key, not Object.prototype baggage. */
+    var counts = Object.create(null);
     pagesLines.forEach(function (p) {
-      var seen = {};
+      var seen = Object.create(null);
       p.lines.forEach(function (l) {
         if (!inMarginBand(p, l)) return;
         var key = keyOf(l);
@@ -1127,7 +1129,17 @@
      next line continues the word. */
   function blocksFromLines(lines) {
     var blocks = [], cur = null, prev = null;
-    function flush() { if (cur && cur.text) blocks.push(cur); cur = null; }
+    /* Parts joined once at flush, hyphen state tracked from the
+       last line only: testing/concatenating a growing cur.text per
+       line is quadratic on a long indent-style chapter with no
+       paragraph gaps (one block for hundreds of pages). */
+    function flush() {
+      if (cur) {
+        var text = cur.parts.join('');
+        if (text) blocks.push({ text: text, heading: false, page: cur.page });
+      }
+      cur = null;
+    }
     lines.forEach(function (line) {
       var text = cleanPdfText(line.text);
       if (!text) return;
@@ -1142,14 +1154,17 @@
         gap > 1.9 * Math.max(line.height, prev.height, 1));
       if (newPara) {
         flush();
-        cur = { text: text, heading: false, page: line.page };
-      } else if (/[-‐‑]$/.test(cur.text) && /^[a-záéíóúüñ]/.test(text)) {
-        cur.text = cur.text.slice(0, -1) + text; /* pala- + bra */
-      } else if (/[-‐‑]$/.test(cur.text)) {
-        cur.text += text; /* keep the hyphen of a compound/name */
+        cur = { parts: [text], page: line.page, endsHyphen: false };
+      } else if (cur.endsHyphen && /^[a-záéíóúüñ]/.test(text)) {
+        var last = cur.parts.length - 1;
+        cur.parts[last] = cur.parts[last].slice(0, -1); /* pala- + bra */
+        cur.parts.push(text);
+      } else if (cur.endsHyphen) {
+        cur.parts.push(text); /* keep the hyphen of a compound/name */
       } else {
-        cur.text += ' ' + text;
+        cur.parts.push(' ' + text);
       }
+      cur.endsHyphen = /[-‐‑]$/.test(text);
       prev = line;
     });
     flush();
@@ -1275,8 +1290,13 @@
          earlier chapter and this chapter starts on the next page:
          never duplicated. */
       function normHeading(s) {
-        return cleanPdfText(s).toLowerCase()
+        /* Fold diacritics (Introduccion ≡ Introducción) but keep ñ
+           distinct from n — año is not ano. Park ñ on a private-use
+           placeholder across the NFD strip, then restore it. */
+        return cleanPdfText(s).toLowerCase().normalize('NFC')
+          .replace(/ñ/g, '\uE000')
           .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+          .replace(/\uE000/g, 'ñ')
           .replace(/^(cap[íi]tulo|chapter|parte|part)\s+/i, '')
           .replace(/^(\d+|[ivxlcdm]+)[.)\-–—:]\s*/i, '')
           .replace(/[^\p{L}\p{N}\s]/gu, ' ')
@@ -1291,7 +1311,9 @@
       /* Normalised stream + heading index computed once, so
          boundary search is a map lookup + binary search per
          chapter, not a rescan of every line per chapter. */
-      var normIndex = {};
+      /* Null-prototype: a standalone "Constructor" line is a key,
+         not the inherited Object constructor. */
+      var normIndex = Object.create(null);
       stream.forEach(function (line, idx) {
         var key = normHeading(line.text);
         if (key) (normIndex[key] = normIndex[key] || []).push(idx);

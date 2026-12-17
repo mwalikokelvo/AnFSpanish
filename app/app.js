@@ -4669,9 +4669,15 @@
       pdfEnginePromise = import(pdfEngineUrl('pdf.min.mjs'))
         .then(function (pdfjs) {
           /* Validate the loaded module shape: a poisoned cache can
-             serve a module that imports fine but is not pdf.js. */
+             serve a module that imports fine but is not pdf.js.
+             GlobalWorkerOptions is a class (function) with static
+             properties in pdf.js, not a plain object — accept
+             object-or-function, reject primitives/arrays. */
           if (!pdfjs || typeof pdfjs.getDocument !== 'function' ||
-              !pdfjs.GlobalWorkerOptions) {
+              !pdfjs.GlobalWorkerOptions ||
+              (typeof pdfjs.GlobalWorkerOptions !== 'object' &&
+               typeof pdfjs.GlobalWorkerOptions !== 'function') ||
+              Array.isArray(pdfjs.GlobalWorkerOptions)) {
             throw new Error('PDF engine module has unexpected shape');
           }
           return pdfjs;
@@ -4707,6 +4713,11 @@
       var err = new Error('Import cancelled — nothing was saved.');
       err.code = 'cancelled';
       return err;
+    }
+    function engineStartError() {
+      return new Error('The PDF engine could not start on this device. ' +
+        'Updating Android System WebView / the browser may fix it; ' +
+        'TXT and EPUB import still work.');
     }
     /* Whole-extraction deadline + cancel: EVERY phase (engine
        import, open, metadata, outline, destination resolution,
@@ -4744,17 +4755,10 @@
       try {
         worker = new Worker(workerUrl, { type: 'module' });
       } catch (e) {
-        throw new Error('The PDF engine could not start on this device. ' +
-          'Updating Android System WebView / the browser may fix it; ' +
-          'TXT and EPUB import still work.');
+        throw engineStartError();
       }
       worker.addEventListener('error', function () {
-        if (!workerFailed) {
-          workerFailed = new Error(
-            'The PDF engine could not start on this device. ' +
-            'Updating Android System WebView / the browser may fix it; ' +
-            'TXT and EPUB import still work.');
-        }
+        if (!workerFailed) workerFailed = engineStartError();
         /* A worker that cannot start may be a poisoned cached
            worker file: evict (awaited) and forget the loaded
            engine so a retry refetches both. */
@@ -4763,23 +4767,42 @@
           guardReject(workerFailed);
         });
       });
-      pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
-      pdfjs.GlobalWorkerOptions.workerPort = worker;
-      loadingTask = pdfjs.getDocument({
-        data: bytes.slice(),
-        enableXfa: false,
-        disableFontFace: true,
-        disableWorkerRendering: true,
-        verbosity: 0
-        /* isEvalSupported is not an option in pdfjs-dist 6.5.438:
-           the eval path behind CVE-2024-4367 was removed upstream. */
-      });
-      loadingTask.onPassword = function () {
-        /* Reject the race ourselves: destroying the task/worker
-           first can leave loadingTask.promise pending forever. */
-        passwordNeeded = true;
-        guardReject(new Error('password-protected'));
-      };
+      /* Setup is engine territory, not document territory: a
+         poisoned cache can serve a module that passes the shape
+         check yet throws here (frozen options object, a
+         getDocument that is not really pdf.js, a bogus loading
+         task). Any synchronous setup failure is could-not-start,
+         so the catch below evicts the cache and a retry refetches
+         a fresh engine. Damaged/password PDFs fail asynchronously
+         through loadingTask.promise and never evict. */
+      try {
+        pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
+        pdfjs.GlobalWorkerOptions.workerPort = worker;
+        loadingTask = pdfjs.getDocument({
+          data: bytes.slice(),
+          enableXfa: false,
+          disableFontFace: true,
+          disableWorkerRendering: true,
+          verbosity: 0
+          /* isEvalSupported is not an option in pdfjs-dist 6.5.438:
+             the eval path behind CVE-2024-4367 was removed upstream. */
+        });
+        if (!loadingTask || typeof loadingTask !== 'object' ||
+            !loadingTask.promise ||
+            typeof loadingTask.promise.then !== 'function' ||
+            typeof loadingTask.destroy !== 'function') {
+          loadingTask = null;
+          throw new Error('PDF engine loading task has unexpected shape');
+        }
+        loadingTask.onPassword = function () {
+          /* Reject the race ourselves: destroying the task/worker
+             first can leave loadingTask.promise pending forever. */
+          passwordNeeded = true;
+          guardReject(new Error('password-protected'));
+        };
+      } catch (e) {
+        throw engineStartError();
+      }
       return guard(loadingTask.promise).then(function (pdf) {
         checkCancelled();
         var BI = bookImport();
@@ -4903,8 +4926,13 @@
     }).catch(function (e) {
       /* Any engine-start failure evicts + resets, so the next
          import retries with a cache-busted fresh engine. */
+      /* Version mismatch = main and worker came from different
+         engine builds (half-poisoned cache): evict like any other
+         engine-start failure. Damaged/password errors match none
+         of these and keep the cached engine. */
       var engineStartFailed = !!workerFailed ||
-        /could not start|unexpected shape/.test((e && e.message) || '');
+        /could not start|unexpected shape|does not match the Worker version/i
+          .test((e && e.message) || '');
       var evictP = engineStartFailed
         ? (pdfEnginePromise = null, evictPdfEngineCache())
         : Promise.resolve();
@@ -4916,6 +4944,10 @@
       }
       if (e && (e.code === 'cancelled' ||
           /import limit|took too long|could not start|unavailable in this build|more text fragments|larger than the/.test(e.message || ''))) throw e;
+      if (e && /unexpected shape|does not match the Worker version/i
+          .test(e.message || '')) {
+        throw engineStartError(); /* cache evicted above; retry refetches */
+      }
       if (workerFailed) throw workerFailed;
       throw new Error('That PDF could not be read — it may be damaged or ' +
         'use features this importer does not support. Nothing was saved.');

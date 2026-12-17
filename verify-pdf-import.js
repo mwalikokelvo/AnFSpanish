@@ -462,6 +462,61 @@ const EN_FILL = 'The house on the hill is big and the garden has flowers of many
   ok(manyBook.chapters.length === 200 && outlineMs < 2000,
     'outline heading search precomputed (' + outlineMs + 'ms)');
 
+  /* prototype keys are content, not Object.prototype: a standalone
+     "Constructor" outline heading and a "Constructor" running head */
+  const ctorBook = BI.bookFromPdfPages({ title: 'Ctor', pages: [
+    page(1, ['Constructor', ES_FILL, ES_FILL]),
+    page(2, [ES_FILL, ES_FILL, ES_FILL])
+  ], outline: [{ title: 'Constructor', page: 1 }] });
+  ok(ctorBook.chapters[0].title === 'Constructor' &&
+     ctorBook.chapters[0].sentences.length === 5,
+    'standalone Constructor heading indexed, no prototype crash');
+  const ctorMargin = BI.bookFromPdfPages({ title: 'CtorM',
+    pages: [1, 2, 3, 4].map(n => page(n, [
+      { str: 'Constructor', transform: [10, 0, 0, 10, 72, 750],
+        width: 70, height: 10, hasEOL: true },
+      ES_FILL, ES_FILL, ES_FILL])) });
+  ok(!/Constructor/.test(
+    ctorMargin.chapters.flatMap(c => c.sentences.map(BI.sentenceText)).join(' ')),
+    'margin Constructor counted and stripped as running head');
+
+  /* ñ stays distinct from n in outline heading matching */
+  const enye = BI.bookFromPdfPages({ title: 'Eñe', pages: [
+    page(1, ['Año nuevo', ES_FILL, ES_FILL, 'Ano nuevo', ES_FILL, ES_FILL]),
+    page(2, [ES_FILL, ES_FILL, ES_FILL])
+  ], outline: [{ title: 'Ano nuevo', page: 1 }] });
+  assert.deepStrictEqual(enye.chapters.map(c => c.title),
+    ['Inicio', 'Ano nuevo']);
+  ok(enye.chapters[1].sentences.length === 5,
+    'outline Ano does not match printed Año (ñ not folded to n)');
+  const enyeMatch = BI.bookFromPdfPages({ title: 'Eñe2', pages: [
+    page(1, ['An\u0303o nuevo', ES_FILL, ES_FILL]),
+    page(2, [ES_FILL, ES_FILL, ES_FILL])
+  ], outline: [{ title: 'Año nuevo', page: 1 }] });
+  ok(enyeMatch.chapters.length === 1 &&
+     enyeMatch.chapters[0].title === 'Año nuevo',
+    'outline Año matches decomposed printed Año');
+
+  /* timing: 400-page single outline chapter, indent-style (no
+     paragraph gaps) — one giant block must stay linear */
+  const longPages = [];
+  for (let n = 1; n <= 400; n++) {
+    const lines = [];
+    for (let i = 0; i < 40; i++) {
+      lines.push({ text: ES_FILL, x: i % 10 === 0 ? 90 : 72,
+        y: 720 - i * 16, width: 400, height: 12, page: n });
+    }
+    longPages.push({ page: n, width: 612, height: 792, lines });
+  }
+  t0 = Date.now();
+  const longBook = BI.bookFromPdfPages({ title: 'Largo', pages: longPages,
+    outline: [{ title: 'Capítulo único', page: 1 }] });
+  const longMs = Date.now() - t0;
+  const longSents = longBook.chapters.reduce(
+    (n, c) => n + c.sentences.length, 0);
+  ok(longSents === 16000 && longMs < 2000,
+    '400pp single-chapter no-gap block linear (' + longMs + 'ms)');
+
   /* vendored engine pin: files, hashes, licence, loading rules */
   const vendor = path.join(__dirname, 'app/vendor/pdfjs-6.5.438');
   const pins = {
@@ -484,6 +539,25 @@ const EN_FILL = 'The house on the hill is big and the garden has flowers of many
   ok(/enableXfa: false/.test(appJs) && /disableFontFace: true/.test(appJs) &&
      /workerPort/.test(appJs) && !/getDocument\([^)]*isEvalSupported/.test(appJs),
     'extraction-only flags + workerPort (no main-thread fallback)');
+  /* poisoned-cache shape/eviction rules (static: extractPdf is
+     browser-only, so pin the loader contract in source) */
+  ok(/typeof pdfjs\.GlobalWorkerOptions !== 'object'/.test(appJs) &&
+     /typeof pdfjs\.GlobalWorkerOptions !== 'function'/.test(appJs) &&
+     /Array\.isArray\(pdfjs\.GlobalWorkerOptions\)/.test(appJs),
+    'GlobalWorkerOptions validated object-or-class, not a primitive');
+  ok(/typeof loadingTask\.promise\.then !== 'function'/.test(appJs) &&
+     /typeof loadingTask\.destroy !== 'function'/.test(appJs),
+    'loading-task shape validated (promise + destroy)');
+  const setupAt = appJs.indexOf('pdfjs.GlobalWorkerOptions.workerSrc');
+  const setupSlice = appJs.slice(setupAt - 200, setupAt);
+  ok(/try \{/.test(setupSlice) &&
+     /throw engineStartError\(\)/.test(
+       appJs.slice(setupAt, appJs.indexOf('return guard(loadingTask.promise)'))),
+    'getDocument setup wrapped as could-not-start');
+  const evictLine = (appJs.match(/var engineStartFailed[\s\S]*?;/) || [''])[0];
+  ok(/does not match the Worker version/.test(evictLine) &&
+     !/password|damaged/i.test(evictLine),
+    'version mismatch evicts; damaged/password never evict');
   const single = fs.readFileSync(path.join(__dirname, 'build-single-file.py'), 'utf8');
   ok(/__ANF_SINGLE_FILE__/.test(single) && !/vendor.*read_text|read_text.*vendor/.test(single),
     'single-file build flags PDF unavailable, does not inline engine');
