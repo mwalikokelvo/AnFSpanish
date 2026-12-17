@@ -4592,10 +4592,19 @@
       var line = seriesMeasuredLine(book, null);
       if (line) body.appendChild(el('p', 'muted small vocab-line', line + '.'));
       if (r && r.bookBudget) body.appendChild(el('p', 'muted small vocab-line',
-        'The finished book must land at ' + vocabNum(r.bookBudget.minTokens) + '–' +
-        vocabNum(r.bookBudget.maxTokens) + ' words in at most ' +
-        vocabNum(r.bookBudget.maxSurface) + ' word forms — it is not there yet, ' +
-        'and this card will keep saying so until it is measured there.'));
+        pilot
+          ? 'The finished book must land at ' + vocabNum(r.bookBudget.minTokens) + '–' +
+            vocabNum(r.bookBudget.maxTokens) + ' words in at most ' +
+            vocabNum(r.bookBudget.maxSurface) + ' word forms — it is not there yet, ' +
+            'and this card will keep saying so until it is measured there.'
+          : 'Complete book — all ' + book.chapters.length + ' chapters, measured ' +
+            (r.tokens >= r.bookBudget.minTokens && r.tokens <= r.bookBudget.maxTokens &&
+             r.uniqueSurface <= r.bookBudget.maxSurface
+               ? 'inside' : 'outside') +
+            ' its declared budget of ' + vocabNum(r.bookBudget.minTokens) + '–' +
+            vocabNum(r.bookBudget.maxTokens) + ' words in at most ' +
+            vocabNum(r.bookBudget.maxSurface) + ' word forms. Level ' + book.level +
+            ' is a measured internal level, not a CEFR claim.'));
       var targets = seriesTargetsLine(book, next);
       if (targets) body.appendChild(el('p', 'muted small vocab-line', targets));
       var m = vocabMethod('Series text is counted the same way: Spanish chapter ' +
@@ -4603,7 +4612,7 @@
       if (m) body.appendChild(m);
       var prog = storyProgress(seriesPseudo(book, next)).sentence || 0;
       var btn = el('button', 'btn primary novel-continue',
-        (prog ? 'Continue — ' : 'Read the pilot — ') + next.title);
+        (prog ? 'Continue — ' : (pilot ? 'Read the pilot — ' : 'Read — ')) + next.title);
       btn.type = 'button';
       btn.addEventListener('click', function () { openSeriesChapter(book, next); });
       body.appendChild(btn);
@@ -4627,7 +4636,8 @@
     reader.hidden = false;
     var idx = book.chapters.indexOf(ch);
     $('story-level').textContent = 'Level ' + book.level + ' · ' + SERIES.title +
-      ' · chapter ' + (idx + 1) + ' of ' + book.chaptersPlanned + ' planned' +
+      ' · chapter ' + (idx + 1) + ' of ' + book.chaptersPlanned +
+      (book.status !== 'complete' ? ' planned' : '') +
       (book.status !== 'complete' ? ' · pilot' : '') + ' · Spanish first';
     var offReader = $('graded-offline');
     offReader.hidden = false;
@@ -4742,15 +4752,18 @@
       });
       nav.appendChild(nextBtn);
       extra.appendChild(nav);
-    } else if (book.status !== 'complete') {
+    } else {
       /* Taste is a gate, not a courtesy. On this device only. */
-      extra.appendChild(el('h4', null, 'That is the pilot — your verdict'));
+      extra.appendChild(el('h4', null, book.status === 'complete'
+        ? 'That is the book — your verdict' : 'That is the pilot — your verdict'));
       extra.appendChild(el('p', 'muted small',
         'No counter can tell whether constrained prose like this is actually ' +
-        'enjoyable for an adult. Say it plainly; it decides whether the other ' +
-        (book.chaptersPlanned - book.chapters.length) + ' chapters get written ' +
-        'this way, easier, harder, or not at all. Stored on this device only, ' +
-        'sent nowhere.'));
+        'enjoyable for an adult. Say it plainly; it decides ' +
+        (book.status === 'complete'
+          ? 'whether the next level gets written this way, easier, harder, or not at all. '
+          : 'whether the other ' + (book.chaptersPlanned - book.chapters.length) +
+            ' chapters get written this way, easier, harder, or not at all. ') +
+        'Stored on this device only, sent nowhere.'));
       var verdicts = storeGet('anf-spanish-series-verdict', {});
       if (!verdicts || typeof verdicts !== 'object' || Array.isArray(verdicts)) verdicts = {};
       var row2 = el('div', 'graded-chips series-verdict');
@@ -4764,7 +4777,9 @@
           b.setAttribute('aria-pressed', v && b.textContent === v.verdict ? 'true' : 'false');
         });
       };
-      ['Worth a whole book', 'Too easy', 'Too hard', 'Too wooden', 'Not for me']
+      (book.status === 'complete'
+        ? ['Worth the next level', 'Too easy', 'Too hard', 'Too wooden', 'Not for me']
+        : ['Worth a whole book', 'Too easy', 'Too hard', 'Too wooden', 'Not for me'])
         .forEach(function (label) {
           var b = el('button', 'btn small graded-chip', label);
           b.type = 'button';
