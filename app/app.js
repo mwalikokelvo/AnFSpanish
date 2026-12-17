@@ -2418,6 +2418,7 @@
           body.appendChild(el('p', 'muted small', t.lessons + ' lessons in this topic · 0 complete · full lessons coming soon.'));
         }
         card.appendChild(body);
+        card.setAttribute('aria-expanded', 'false');
         onActivate(card, function () { body.hidden = !body.hidden; card.setAttribute('aria-expanded', String(!body.hidden)); }, false);
         grp.appendChild(card);
       });
@@ -9341,6 +9342,7 @@
       body.appendChild(quizBtn);
       body.appendChild(el("div", "lesson-detail"));
       card.appendChild(body);
+      card.setAttribute("aria-expanded", "false");
       onActivate(card, function () { body.hidden = !body.hidden; card.setAttribute("aria-expanded", String(!body.hidden)); }, false);
       wrap.appendChild(card);
     });
@@ -9394,6 +9396,7 @@
       body.appendChild(quizBtn);
       body.appendChild(el("div", "lesson-detail"));
       card.appendChild(body);
+      card.setAttribute("aria-expanded", "false");
       onActivate(card, function () { body.hidden = !body.hidden; card.setAttribute("aria-expanded", String(!body.hidden)); }, false);
       wrap.appendChild(card);
     });
@@ -9418,6 +9421,7 @@
       body.appendChild(ol);
       body.appendChild(el("p", "muted small", d.example));
       card.appendChild(body);
+      card.setAttribute("aria-expanded", "false");
       onActivate(card, function () { body.hidden = !body.hidden; card.setAttribute("aria-expanded", String(!body.hidden)); }, false);
       wrap.appendChild(card);
     });

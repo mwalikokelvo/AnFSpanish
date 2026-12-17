@@ -700,10 +700,17 @@ textarea {
 }
 
 /* ---------- Learn roadmap: done levels (JS adds .done to the row;
-   dormant until then — rows currently carry no done class) ---------- */
-.level.done .num { background: var(--good); }
+   dormant until then — rows currently carry no done class) ----------
+   The number is white 15px bold, so its disc needs a proven fill, not a
+   text/tint colour: --sec in dark learn (#BF5AF2) is 3.52:1 under white
+   and --good is 2.22:1 light / 2.02:1 dark. --accent-fill and --good-fill
+   are the pairings the design probe proves >=4.5:1 in every theme.
+   Done beats open by specificity, not source order, so an open+done row
+   can never fall back to the open disc if these rules are moved. */
+.level.done .num { background: var(--good-fill); }
 .level.done .lstat { color: var(--good-ink); }
-.level.open .num { background: var(--sec); }
+.level.open .num { background: var(--accent-fill); }
+.level.open.done .num { background: var(--good-fill); }
 
 /* ---------- reading/UI improvement round (Dec 12) ---------- */
 .topbar { padding-top: calc(10px + env(safe-area-inset-top)); }

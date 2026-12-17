@@ -168,6 +168,18 @@ for (const [name, t] of Object.entries(scopes)) {
 /* The pairings above only protect us if the CSS actually uses them. */
 check(decl('.btn.primary', 'background') === 'var(--accent-fill)',
   '.btn.primary must fill with --accent-fill, not --accent (dark text colour)');
+/* Roadmap number discs: white text, so proven fills only. --sec (dark
+ * learn #BF5AF2, 3.52:1) and --good (2.22/2.02:1) both failed here, and
+ * the later .open rule masked .done at equal specificity — hence the
+ * explicit .open.done rule, which wins by specificity wherever it sits. */
+check(decl('.level .num', 'background') === 'var(--accent-fill)',
+  '.level .num must fill with --accent-fill (white number)');
+check(decl('.level.open .num', 'background') === 'var(--accent-fill)',
+  '.level.open .num must fill with --accent-fill, not --sec (3.52:1 in dark)');
+check(decl('.level.done .num', 'background') === 'var(--good-fill)',
+  '.level.done .num must fill with --good-fill, not --good (2.22/2.02:1)');
+check(decl('.level.open.done .num', 'background') === 'var(--good-fill)',
+  '.level.open.done .num must exist and use --good-fill so done wins over open');
 check(decl('.speak-check-result.close', 'color') === 'var(--amber-ink)',
   'amber verdict must use --amber-ink, never the flame colour as text');
 check(!/\.analytics-future\s*\{[^}]*opacity/.test(bare),
@@ -180,9 +192,9 @@ check(!/transition:[^;}]*\b(width|height|top|left|margin|padding)\b/.test(bare),
 {
   /* Exactly one smooth-scroll decision, inside scrollToEl, gated on the
    * setting. A bare scrollIntoView() is instant and allowed. */
-  const smooth = [...js.matchAll(/behavior:\s*[^,}]*'smooth'/g)];
+  const smooth = [...js.matchAll(/behavior:\s*[^,}]*(['"])smooth\1/g)];
   check(smooth.length === 1, `expected 1 gated smooth scroll, found ${smooth.length}`);
-  check(/reducedMotion\(\) \? 'auto' : 'smooth'/.test(js),
+  check(/reducedMotion\(\) \? (['"])auto\1 : (['"])smooth\2/.test(js),
     'scrollToEl must choose auto under reduced motion');
   const direct = [...js.matchAll(/\.scrollIntoView\(\{[^}]*\}\)/g)];
   check(direct.length === 1, `scrollIntoView with options outside the helper: ${direct.length}`);
@@ -202,6 +214,13 @@ for (const [what, re] of [
 ]) check(re.test(js), `${what} are not keyboard-activatable`);
 check(!/card\.addEventListener\((['"])click\1, function \(\) \{ body\.hidden/.test(js),
   'a topic card still listens for click only');
+{ /* A toggle that only sets aria-expanded on first tap announces no
+     state until then: every toggle site owes an initial "false". */
+  const toggles = (js.match(/setAttribute\((['"])aria-expanded\1, String\(!body\.hidden\)\)/g) || []).length;
+  const initials = (js.match(/setAttribute\((['"])aria-expanded\1, (['"])false\2\)/g) || []).length;
+  check(toggles > 0 && initials >= toggles,
+    `aria-expanded: ${toggles} toggle site(s), only ${initials} initial false`);
+}
 check(/:focus-visible/.test(css), 'visible focus style missing');
 
 /* ---------- report ---------- */
