@@ -5527,8 +5527,10 @@
      words, next story, then the same three card queues as Review.
      Every count comes from the on-device stores (FSRS deck, graded
      progress, streaks, activity log) — nothing is invented, and a
-     fresh profile is seeded with the first graded story's glossary
-     as real starter cards instead of opening at 0 everywhere.
+     fresh profile is welcomed with a suggested story but never has
+     vocabulary cards written for it — installs start empty, so the
+     empty-deck vocabulary restore works until the reader saves a
+     word of their own.
      The cards/analytics pattern is reusable in AnFBooks later;
      see docs/graded-stories-harvest.md. */
   function activityGet() {
@@ -5569,18 +5571,6 @@
   }
   function activeDays() {
     return Object.keys(activityGet()).filter(function (k) { return /^\d{4}-\d{2}-\d{2}$/.test(k); });
-  }
-  /* Fresh profile only (no deck key at all): seed real starter cards
-     from the first graded story's glossary, labelled as starters in
-     the UI. Existing decks — even empty ones — are never touched. */
-  function ensureStarterDeck() {
-    var raw = null;
-    try { raw = localStorage.getItem('anf-spanish-fsrs'); } catch (e) {}
-    if (raw !== null) return false;
-    if (!GRADED.length || !Array.isArray(GRADED[0].glossary)) return false;
-    GRADED[0].glossary.slice(0, 8).forEach(function (g) { if (g && g.es) fsrsAdd(g.es, g.en || ''); });
-    storeSet('anf-spanish-starter', { story: GRADED[0].title, at: todayKey() });
-    return true;
   }
   function startCardQueue(kind) {
     reviewMode = 'cards';
@@ -5667,7 +5657,6 @@
   function renderHomeLoop() {
     var wrap = $('home-loop-body');
     if (!wrap) return;
-    ensureStarterDeck();
     recordVisit();
     var c = reviewCounts();
     var s = streaksGet();
@@ -5799,7 +5788,6 @@
   function renderAnalytics() {
     var wrap = $('personal-stats');
     if (!wrap) return;
-    ensureStarterDeck();
     recordVisit();
     var c = reviewCounts();
     var s = streaksGet();
@@ -5857,7 +5845,6 @@
     return { due: due, fresh: fresh, solid: solid, total: total, practice: practice, gameWords: gameWords };
   }
   function renderReview() {
-    ensureStarterDeck();
     fsrsSeedFromLearned();
     renderCardsSplit();
     var c = reviewCounts();
@@ -5922,7 +5909,7 @@
         link.download = 'anf-vocabulary.json';
         link.click();
         setTimeout(function () { URL.revokeObjectURL(link.href); }, 30000);
-        status.textContent = 'Exported ' + backup.cards.length + ' vocabulary cards.';
+        status.textContent = 'Exported ' + backup.cards.length + ' vocabulary card' + (backup.cards.length === 1 ? '' : 's') + '.';
       } catch (e) { status.textContent = 'Could not export this deck.'; }
     };
     $('review-import').onclick = function () { input.click(); };
@@ -5933,11 +5920,31 @@
       try {
         if (file.size > backupLimit) { status.textContent = 'File exceeds 10 MiB.'; return; }
         var deck = validateBackup(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer())));
-        if (Object.keys(readBackupDeck()).length) { status.textContent = 'Restore requires an empty vocabulary deck.'; return; }
+        var existing = Object.keys(readBackupDeck()).length;
+        if (existing) {
+          status.textContent = 'Restore requires an empty vocabulary deck — this profile already has ' +
+            existing + ' card' + (existing === 1 ? '' : 's') + ', so nothing was changed.';
+          return;
+        }
+        /* Words marked learned are folded into the deck whenever Review
+           renders, so a learned word outside the backup would be added
+           back right after restoring and the deck would no longer be
+           the backup. Refuse honestly instead of restoring inexactly
+           (reachable when learned words change in another tab). */
+        var learned = learnedSet();
+        var strayLearned = (learned && typeof learned === 'object' && !Array.isArray(learned))
+          ? Object.keys(learned).filter(function (k) { return learned[k] && !(k in deck); }) : [];
+        if (strayLearned.length) {
+          status.textContent = 'Restore requires an empty vocabulary deck — ' + strayLearned.length +
+            ' word' + (strayLearned.length === 1 ? '' : 's') + ' marked learned on this profile ' +
+            (strayLearned.length === 1 ? 'is' : 'are') + ' not in this backup and would be added back, so nothing was changed.';
+          return;
+        }
         localStorage.setItem('anf-spanish-fsrs', JSON.stringify(deck));
         reviewSession = null;
         renderReview();
-        status.textContent = 'Restored ' + Object.keys(deck).length + ' vocabulary cards.';
+        var restored = Object.keys(deck).length;
+        status.textContent = 'Restored ' + restored + ' vocabulary card' + (restored === 1 ? '' : 's') + '.';
       } catch (e) { status.textContent = 'Could not restore this vocabulary backup.'; }
     };
   }
