@@ -7,7 +7,7 @@
    the shell stays small. Audio is NEVER cached (110 MB) — it always
    goes to the network. No telemetry, no backend. Bump CACHE when
    the shell changes. */
-var CACHE = 'anf-spanish-v67';
+var CACHE = 'anf-spanish-v68';
 var PDF_CACHE = 'anf-spanish-pdf';
 
 var PRECACHE = [
@@ -103,7 +103,14 @@ self.addEventListener('fetch', function (event) {
         return cache.match(req).then(function (cached) {
           if (cached) return cached;
           return fetch(req).then(function (res) {
-            if (res && res.ok) cache.put(req, res.clone());
+            if (res && res.ok) {
+              /* Awaited (and waitUntil): a fire-and-forget put can
+                 be dropped when the worker is killed, leaving the
+                 engine half-cached for offline import. */
+              var put = cache.put(req, res.clone()).catch(function () {});
+              event.waitUntil(put);
+              return put.then(function () { return res; });
+            }
             return res;
           });
         });
@@ -120,7 +127,9 @@ self.addEventListener('fetch', function (event) {
         return fetch(req).then(function (res) {
           if (res && res.ok) {
             var copy = res.clone();
-            caches.open(CACHE).then(function (cache) { cache.put(req, copy); });
+            event.waitUntil(caches.open(CACHE).then(function (cache) {
+              return cache.put(req, copy);
+            }).catch(function () {}));
           }
           return res;
         });
@@ -136,7 +145,9 @@ self.addEventListener('fetch', function (event) {
         var network = fetch(req).then(function (res) {
           if (res && res.ok) {
             var copy = res.clone();
-            caches.open(CACHE).then(function (cache) { cache.put(req, copy); });
+            event.waitUntil(caches.open(CACHE).then(function (cache) {
+              return cache.put(req, copy);
+            }).catch(function () {}));
           }
           return res;
         }).catch(function () { return cached; });

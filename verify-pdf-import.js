@@ -179,6 +179,121 @@ const EN_FILL = 'The house on the hill is big and the garden has flowers of many
   assert.deepStrictEqual(got.chapters, viaExtractor.chapters);
   ok(true, 'paired {es,en} sentences survive storage round-trip');
 
+  /* classification: accented name must not outvote English */
+  ok(BI.classifySentence('María is here.') !== 'es',
+    'María is here is not confidently Spanish');
+  ok(BI.classifySentence('José went home.') !== 'es',
+    'José went home is not confidently Spanish');
+  ok(BI.classifySentence('José corrió rápido.') === 'es',
+    'accented Spanish without English evidence stays Spanish');
+  ok(BI.classifySentence(ES_FILL + ' ' + EN_FILL) === 'mixed',
+    'merged ES+EN line classified mixed, never glossed as Spanish');
+  const mixedLine = BI.pairSentences([ES_FILL + ' ' + EN_FILL]);
+  ok(mixedLine[0].lang === 'mixed', 'mixed line labelled lang=mixed');
+
+  /* paragraph-alternating bilingual blocks of equal count pair up */
+  const paraPairs = BI.pairParagraphs([
+    ['La casa es grande y tranquila.', 'El jardín tiene flores de colores.'],
+    ['The house is big and quiet.', 'The garden has colored flowers.'],
+    ['La puerta de la casa es azul.', 'La ventana mira al jardín verde.'],
+    ['The door of the house is blue.', 'The window looks at the green garden.']
+  ]);
+  ok(paraPairs.length === 4 && paraPairs.every(s => s.en) &&
+     paraPairs[0].en.startsWith('The house') &&
+     paraPairs[3].es.startsWith('La ventana'),
+    'paragraph-alternating ES/EN blocks pair sentence-by-sentence');
+  /* unequal paragraph counts do not pair; English stays labelled */
+  const unequalParas = BI.pairParagraphs([
+    ['La casa es grande y tranquila.', 'El jardín tiene flores de colores.'],
+    ['The house is big and quiet.'],
+    ['La puerta de la casa es azul.', 'La ventana mira al jardín verde.'],
+    ['The door of the house is blue.']
+  ]);
+  ok(!unequalParas.some(s => s && s.en) &&
+     unequalParas.some(s => s && s.lang === 'en'),
+    'unequal paragraph blocks never silently pair');
+  /* same, through a whole book with paragraph gaps */
+  function paraPage(num, paras) {
+    let y = 700; const items = [];
+    paras.forEach(lines => {
+      lines.forEach(line => {
+        items.push({ str: line, transform: [12, 0, 0, 12, 72, y],
+          width: line.length * 6, height: 12, hasEOL: true });
+        y -= 18;
+      });
+      y -= 30; /* paragraph gap */
+    });
+    return { page: num, width: 612, height: 792, items };
+  }
+  const paraBook = BI.bookFromPdfPages({ title: 'Párrafos', pages: [paraPage(1, [
+    ['La casa es grande y tranquila.', 'El jardín tiene flores de colores.'],
+    ['The house is big and quiet.', 'The garden has colored flowers.'],
+    ['La puerta de la casa es azul.', 'La ventana mira al jardín verde.'],
+    ['The door of the house is blue.', 'The window looks at the green garden.']
+  ])] });
+  ok(paraBook.pairedSentences === 4,
+    'paragraph-alternating book pairs 4 sentences (got ' +
+    paraBook.pairedSentences + ')');
+
+  /* unequal side-by-side columns: gutter off-centre, no merging */
+  const unequalItems = [];
+  for (let i = 0; i < 10; i++) {
+    unequalItems.push({ str: 'La casa grande de la colina ' + i + ' es tranquila',
+      transform: [12, 0, 0, 12, 50, 700 - i * 18], width: 330, height: 12, hasEOL: true });
+    unequalItems.push({ str: 'The big house ' + i,
+      transform: [12, 0, 0, 12, 420, 700 - i * 18], width: 130, height: 12, hasEOL: true });
+  }
+  const unequalCols = BI.pdfPageLines(
+    { page: 1, width: 612, height: 792, items: unequalItems });
+  ok(unequalCols.length === 20 &&
+     unequalCols.slice(0, 10).every(l => l.text.startsWith('La casa')) &&
+     unequalCols.slice(10).every(l => l.text.startsWith('The big')),
+    'unequal columns read column-wise, never merged ES+EN');
+
+  /* running head on 3 of 20 pages (<30%) still stripped */
+  const rhPages = [];
+  for (let n = 1; n <= 20; n++) {
+    const lines = [ES_FILL, ES_FILL, ES_FILL];
+    if (n <= 3) lines.unshift({ str: 'Revista sintética semanal',
+      transform: [10, 0, 0, 10, 72, 750], width: 140, height: 10, hasEOL: true });
+    rhPages.push(page(n, lines));
+  }
+  const rhBook = BI.bookFromPdfPages({ title: 'R', pages: rhPages });
+  const rhText = rhBook.chapters.flatMap(c => c.sentences.map(BI.sentenceText)).join(' ');
+  ok(!/Revista sintética/.test(rhText),
+    'running head repeating on 3 pages stripped even under 30%');
+
+  /* outline: two chapters starting on the same page both kept */
+  const samePage = BI.bookFromPdfPages({ title: 'SP', pages: [
+    page(1, ['Capítulo uno', ES_FILL, ES_FILL, 'Capítulo dos', ES_FILL, ES_FILL]),
+    page(2, [ES_FILL, ES_FILL, ES_FILL])
+  ], outline: [
+    { title: 'Capítulo uno', page: 1 },
+    { title: 'Capítulo dos', page: 1 },
+    { title: 'Capítulo dos', page: 1 } /* exact dupe dropped */
+  ] });
+  assert.deepStrictEqual(samePage.chapters.map(c => c.title),
+    ['Capítulo uno', 'Capítulo dos']);
+  ok(samePage.chapters[0].sentences.length === 2 &&
+     samePage.chapters[1].sentences.length >= 4,
+    'same-page outline chapters kept and split at the heading');
+
+  /* short genuine PDF is not called scanned */
+  const shortBook = BI.bookFromPdfPages({ title: 'Corto', pages: [
+    page(1, ['La luna sale sobre la casa.', 'El río canta en la noche.'])
+  ] });
+  ok(shortBook.chapters[0].sentences.length === 2,
+    'short genuine PDF (<200 chars, 1 page) imports, not scanned');
+
+  /* extractor shape: pages pre-converted to lines are accepted */
+  const linesBook = BI.bookFromPdfPages({ title: 'Líneas', pages: [{
+    page: 1, width: 612, height: 792,
+    lines: [0, 1, 2].map(i => ({ text: ES_FILL, x: 72, y: 700 - i * 18,
+      width: 300, height: 12, page: 1 }))
+  }] });
+  ok(linesBook.chapters[0].sentences.length === 3,
+    'pre-converted lines pages import (raw items dropped upstream)');
+
   /* vendored engine pin: files, hashes, licence, loading rules */
   const vendor = path.join(__dirname, 'app/vendor/pdfjs-6.5.438');
   const pins = {

@@ -4643,6 +4643,12 @@
       var url = new URL('vendor/pdfjs-6.5.438/pdf.min.mjs', document.baseURI);
       pdfEnginePromise = import(url.href).catch(function (e) {
         pdfEnginePromise = null;
+        /* A poisoned/partial engine cache must not fail every later
+           import the same way: evict it so a retry refetches. */
+        if (window.caches) {
+          try { caches.delete('anf-spanish-pdf').catch(function () {}); }
+          catch (err) {}
+        }
         throw e;
       });
     }
@@ -4657,17 +4663,54 @@
         'copy here, or use the full app for PDF.'));
     }
     var worker = null, loadingTask = null, passwordNeeded = false;
-    var workerFailed = null;
+    var workerFailed = null, pdfjsRef = null;
     function cleanup() {
       if (loadingTask) { try { loadingTask.destroy(); } catch (e) {} }
       if (worker) { try { worker.terminate(); } catch (e) {} }
+      /* Never leave a terminated worker registered as the port. */
+      if (pdfjsRef && pdfjsRef.GlobalWorkerOptions &&
+          pdfjsRef.GlobalWorkerOptions.workerPort === worker) {
+        pdfjsRef.GlobalWorkerOptions.workerPort = null;
+      }
+      worker = null; loadingTask = null;
     }
     function cancelled() {
       var err = new Error('Import cancelled — nothing was saved.');
       err.code = 'cancelled';
       return err;
     }
-    return loadPdfEngine().then(function (pdfjs) {
+    /* Whole-extraction deadline + cancel: EVERY phase (engine
+       import, open, metadata, outline, destination resolution,
+       each page, each text extraction) races the same guard, so a
+       hung worker or a cancel tap always settles the import and
+       cleanup terminates the worker. */
+    var deadlineMs = hooks.deadlineMs || 5 * 60 * 1000;
+    var guardReject = null;
+    var guardPromise = new Promise(function (resolve, reject) {
+      guardReject = reject;
+    });
+    guardPromise.catch(function () {}); /* raced below */
+    var deadlineTimer = setTimeout(function () {
+      guardReject(new Error(
+        'That PDF took too long to read and was not imported.'));
+    }, deadlineMs);
+    var cancelPoll = null;
+    if (hooks.cancelPromise) {
+      hooks.cancelPromise.then(function () { guardReject(cancelled()); });
+    } else if (hooks.isCancelled) {
+      cancelPoll = setInterval(function () {
+        if (hooks.isCancelled()) guardReject(cancelled());
+      }, 200);
+    }
+    function guard(promise) {
+      return Promise.race([promise, guardPromise]);
+    }
+    function checkCancelled() {
+      if (hooks.isCancelled && hooks.isCancelled()) throw cancelled();
+    }
+    return guard(loadPdfEngine()).then(function (pdfjs) {
+      pdfjsRef = pdfjs;
+      checkCancelled();
       var workerUrl = new URL(
         'vendor/pdfjs-6.5.438/pdf.worker.min.mjs', document.baseURI);
       try {
@@ -4677,137 +4720,171 @@
           'Updating Android System WebView / the browser may fix it; ' +
           'TXT and EPUB import still work.');
       }
-      var workerError = new Promise(function (resolve, reject) {
-        worker.addEventListener('error', function () {
-          if (!workerFailed) {
-            workerFailed = new Error(
-              'The PDF engine could not start on this device. ' +
-              'Updating Android System WebView / the browser may fix it; ' +
-              'TXT and EPUB import still work.');
-          }
-          reject(workerFailed);
-        });
+      worker.addEventListener('error', function () {
+        if (!workerFailed) {
+          workerFailed = new Error(
+            'The PDF engine could not start on this device. ' +
+            'Updating Android System WebView / the browser may fix it; ' +
+            'TXT and EPUB import still work.');
+        }
+        guardReject(workerFailed);
       });
-      workerError.catch(function () {}); /* raced below; avoid noise */
       pdfjs.GlobalWorkerOptions.workerSrc = workerUrl.href;
       pdfjs.GlobalWorkerOptions.workerPort = worker;
       loadingTask = pdfjs.getDocument({
         data: bytes.slice(),
         enableXfa: false,
         disableFontFace: true,
+        disableWorkerRendering: true,
         verbosity: 0
         /* isEvalSupported is not an option in pdfjs-dist 6.5.438:
            the eval path behind CVE-2024-4367 was removed upstream. */
       });
-      var passwordReject = null;
-      var passwordPromise = new Promise(function (resolve, reject) {
-        passwordReject = reject;
-      });
-      passwordPromise.catch(function () {}); /* raced below */
       loadingTask.onPassword = function () {
         /* Reject the race ourselves: destroying the task/worker
            first can leave loadingTask.promise pending forever. */
         passwordNeeded = true;
-        passwordReject(new Error('password-protected'));
+        guardReject(new Error('password-protected'));
       };
-      var deadline = Date.now() + 5 * 60 * 1000;
-      var loadTimeout = new Promise(function (resolve, reject) {
-        setTimeout(function () {
-          reject(new Error('That PDF took too long to open and was not imported.'));
-        }, 60000);
-      });
-      return Promise.race([loadingTask.promise, workerError, loadTimeout, passwordPromise])
-        .then(function (pdf) {
-          if (hooks.isCancelled && hooks.isCancelled()) throw cancelled();
-          var BI = bookImport();
-          if (pdf.numPages > BI.LIMITS.pdfPages) {
-            throw new Error('That PDF has ' + pdf.numPages + ' pages — over the ' +
-              BI.LIMITS.pdfPages + ' page import limit.');
-          }
-          var metaP = pdf.getMetadata().catch(function () { return null; });
-          var outlineP = pdf.getOutline().catch(function () { return null; });
-          return Promise.all([metaP, outlineP]).then(function (both) {
-            var info = (both[0] && both[0].info) || {};
-            var flat = [];
-            (function walk(items) {
-              (items || []).forEach(function (it) {
-                if (flat.length >= 500) return;
-                flat.push(it);
-                if (it.items && it.items.length) walk(it.items);
-              });
-            })(both[1]);
-            var outline = [];
-            var chain = Promise.resolve();
-            flat.forEach(function (it) {
-              chain = chain.then(function () {
-                var destP = typeof it.dest === 'string'
-                  ? pdf.getDestination(it.dest).catch(function () { return null; })
-                  : Promise.resolve(it.dest);
-                return destP.then(function (dest) {
-                  if (!dest || !dest.length) return null;
-                  if (typeof dest[0] === 'number') return dest[0];
-                  return pdf.getPageIndex(dest[0]).catch(function () { return null; });
-                }).then(function (idx) {
-                  if (idx !== null && idx !== undefined && it.title) {
-                    outline.push({ title: String(it.title), page: idx + 1 });
-                  }
-                });
-              });
+      return guard(loadingTask.promise).then(function (pdf) {
+        checkCancelled();
+        var BI = bookImport();
+        if (pdf.numPages > BI.LIMITS.pdfPages) {
+          throw new Error('That PDF has ' + pdf.numPages + ' pages — over the ' +
+            BI.LIMITS.pdfPages + ' page import limit.');
+        }
+        var metaP = guard(pdf.getMetadata())
+          .catch(function (e) {
+            if (e && (e.code === 'cancelled' || /took too long/.test(e.message || ''))) throw e;
+            return null;
+          });
+        var outlineP = guard(pdf.getOutline())
+          .catch(function (e) {
+            if (e && (e.code === 'cancelled' || /took too long/.test(e.message || ''))) throw e;
+            return null;
+          });
+        return Promise.all([metaP, outlineP]).then(function (both) {
+          var info = (both[0] && both[0].info) || {};
+          var flat = [];
+          (function walk(items, depth) {
+            if (depth > 10) return; /* outline depth cap */
+            (items || []).forEach(function (it) {
+              if (flat.length >= 500) return;
+              flat.push(it);
+              if (it.items && it.items.length) walk(it.items, depth + 1);
             });
-            return chain.then(function () {
-              var pages = [];
-              var pageChain = Promise.resolve();
-              var total = pdf.numPages;
-              for (var n = 1; n <= total; n++) {
-                (function (pageNum) {
-                  pageChain = pageChain.then(function () {
-                    if (hooks.isCancelled && hooks.isCancelled()) throw cancelled();
-                    if (Date.now() > deadline) {
-                      throw new Error('That PDF took too long to read and was not imported.');
-                    }
-                    if (hooks.onProgress) hooks.onProgress(pageNum, total);
-                    return pdf.getPage(pageNum).then(function (page) {
-                      var view = page.getViewport({ scale: 1 });
-                      return page.getTextContent().then(function (tc) {
-                        pages.push({
-                          page: pageNum, width: view.width, height: view.height,
-                          items: (tc.items || []).filter(function (it) {
-                            return it && typeof it.str === 'string';
-                          }).map(function (it) {
-                            return { str: it.str, transform: it.transform,
-                              width: it.width, height: it.height,
-                              hasEOL: !!it.hasEOL };
-                          })
-                        });
-                        page.cleanup();
-                      });
-                    });
-                  });
-                })(n);
-              }
-              return pageChain.then(function () {
-                return {
-                  title: info.Title || '', author: info.Author || '',
-                  pages: pages, outline: outline
-                };
+          })(both[1], 0);
+          var outline = [];
+          var chain = Promise.resolve();
+          flat.forEach(function (it) {
+            chain = chain.then(function () {
+              checkCancelled();
+              var destP = typeof it.dest === 'string'
+                ? guard(pdf.getDestination(it.dest)).catch(function (e) {
+                    if (e && (e.code === 'cancelled' || /took too long/.test(e.message || ''))) throw e;
+                    return null;
+                  })
+                : Promise.resolve(it.dest);
+              return destP.then(function (dest) {
+                if (!dest || !dest.length) return null;
+                if (typeof dest[0] === 'number') return dest[0];
+                return guard(pdf.getPageIndex(dest[0])).catch(function (e) {
+                  if (e && (e.code === 'cancelled' || /took too long/.test(e.message || ''))) throw e;
+                  return null;
+                });
+              }).then(function (idx) {
+                if (idx !== null && idx !== undefined && it.title) {
+                  outline.push({ title: String(it.title), page: idx + 1 });
+                }
               });
             });
           });
+          return chain.then(function () {
+            var pages = [];
+            var pageChain = Promise.resolve();
+            var total = pdf.numPages;
+            var totalItems = 0, totalChars = 0;
+            for (var n = 1; n <= total; n++) {
+              (function (pageNum) {
+                pageChain = pageChain.then(function () {
+                  checkCancelled();
+                  if (hooks.onProgress) hooks.onProgress(pageNum, total);
+                  return guard(pdf.getPage(pageNum)).then(function (page) {
+                    var view = page.getViewport({ scale: 1 });
+                    return guard(page.getTextContent()).then(function (tc) {
+                      checkCancelled();
+                      var rawItems = (tc.items || []).filter(function (it) {
+                        return it && typeof it.str === 'string';
+                      });
+                      /* Caps enforced WHILE extracting, with abort
+                         (cleanup terminates the worker) — never
+                         retain everything and cap post-hoc. */
+                      if (rawItems.length > BI.LIMITS.pdfItemsPerPage) {
+                        throw new Error('One page of that PDF has more ' +
+                          'text fragments than this importer can handle safely.');
+                      }
+                      totalItems += rawItems.length;
+                      if (totalItems > BI.LIMITS.pdfItemsTotal) {
+                        throw new Error('That PDF has more text fragments ' +
+                          'than this importer can handle safely.');
+                      }
+                      rawItems.forEach(function (it) {
+                        totalChars += it.str.length;
+                      });
+                      if (totalChars > BI.LIMITS.textChars) {
+                        throw new Error('That book\'s text is larger than ' +
+                          'the ' + Math.round(BI.LIMITS.textChars / 1e6) +
+                          ' million character import limit.');
+                      }
+                      /* Convert to lines now and drop the raw items:
+                         only reading-order lines are retained. */
+                      var lines = BI.pdfPageLines({
+                        page: pageNum, width: view.width, height: view.height,
+                        items: rawItems.map(function (it) {
+                          return { str: it.str, transform: it.transform,
+                            width: it.width, height: it.height,
+                            hasEOL: !!it.hasEOL };
+                        })
+                      });
+                      pages.push({
+                        page: pageNum, width: view.width,
+                        height: view.height, lines: lines
+                      });
+                      page.cleanup();
+                    });
+                  });
+                });
+              })(n);
+            }
+            return pageChain.then(function () {
+              checkCancelled();
+              return {
+                title: info.Title || '', author: info.Author || '',
+                pages: pages, outline: outline
+              };
+            });
+          });
         });
+      });
     }).catch(function (e) {
       if (passwordNeeded || (e && e.name === 'PasswordException')) {
         throw new Error('That PDF is password-protected, so it cannot be ' +
           'imported yet. Import an unprotected copy, or the EPUB/TXT copy.');
       }
-      if (e && (e.code === 'cancelled' || /import limit|took too long|could not start|unavailable in this build/.test(e.message || ''))) throw e;
+      if (e && (e.code === 'cancelled' ||
+          /import limit|took too long|could not start|unavailable in this build|more text fragments|larger than the/.test(e.message || ''))) throw e;
       if (workerFailed) throw workerFailed;
       throw new Error('That PDF could not be read — it may be damaged or ' +
         'use features this importer does not support. Nothing was saved.');
     }).then(function (result) {
+      clearTimeout(deadlineTimer);
+      if (cancelPoll) clearInterval(cancelPoll);
       cleanup();
       return result;
     }, function (e) {
-      cleanup();
+      clearTimeout(deadlineTimer);
+      if (cancelPoll) clearInterval(cancelPoll);
+      cleanup(); /* terminates the worker on cancel/timeout/failure */
       throw e;
     });
   }
@@ -4869,16 +4946,32 @@
       }
       pick.disabled = true;
       var cancelState = { cancelled: false };
-      cancelBtn.hidden = false;
+      var cancelResolve = null;
+      var cancelPromise = new Promise(function (resolve) {
+        cancelResolve = resolve;
+      });
+      /* Cancel is PDF-only: TXT/EPUB parse fast and cannot be
+         interrupted mid-parse, so no cancel button is shown. */
+      cancelBtn.hidden = true;
       cancelBtn.onclick = function () {
         cancelState.cancelled = true;
+        cancelBtn.disabled = true;
         status.textContent = 'Cancelling…';
+        cancelResolve();
       };
       status.textContent = 'Reading "' + file.name + '" on this device…';
       var importedBook = null;
       file.arrayBuffer().then(function (buf) {
-        return BI.parseBook(file.name, new Uint8Array(buf), null, {
+        var bytes = new Uint8Array(buf);
+        var isPdf = bytes.length > 4 && bytes[0] === 0x25 &&
+          bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46;
+        if (isPdf && !pdfUnavailableHere()) {
+          cancelBtn.disabled = false;
+          cancelBtn.hidden = false;
+        }
+        return BI.parseBook(file.name, bytes, null, {
           pdfExtractor: pdfUnavailableHere() ? null : extractPdf,
+          cancelPromise: cancelPromise,
           isCancelled: function () { return cancelState.cancelled; },
           onProgress: function (page, total) {
             status.textContent = 'Reading PDF on this device — page ' +
@@ -4886,6 +4979,12 @@
           }
         });
       }).then(function (book) {
+        /* A cancel that landed after extraction must not save. */
+        if (cancelState.cancelled) {
+          var err = new Error('Import cancelled — nothing was saved.');
+          err.code = 'cancelled';
+          throw err;
+        }
         importedBook = book;
         return BI.store().save(book);
       }).then(function (meta) {
@@ -5083,12 +5182,13 @@
     textP.innerHTML = '';
     pseudo.sentences.forEach(function (s, i) {
       var line = el('span', 'graded-line' +
-        (s.lang === 'en' ? ' imported-en-line' : ''));
-      if (s.lang === 'en') {
-        /* English-only line: plain muted text, labelled, never
+        (s.lang ? ' imported-en-line' : ''));
+      if (s.lang === 'en' || s.lang === 'mixed') {
+        /* English/mixed line: plain muted text, labelled, never
            tap-glossed or read as Spanish. */
         line.appendChild(document.createTextNode(s.es + ' '));
-        line.appendChild(el('span', 'imported-lang-label', 'English'));
+        line.appendChild(el('span', 'imported-lang-label',
+          s.lang === 'en' ? 'English' : 'Mixed ES/EN'));
         textP.appendChild(line);
         return;
       }
@@ -5177,8 +5277,12 @@
       var storyBtn = $('story-listen'); setPlaying(storyBtn, true);
       var speakList = pseudo.sentences.map(function (s, idx) {
         return { text: s.es, idx: idx, lang: s.lang };
-      }).filter(function (x) { return x.lang !== 'en'; });
-      if (!speakList.length) { storyBtn.textContent = 'No Spanish lines'; return; }
+      }).filter(function (x) { return !x.lang; });
+      if (!speakList.length) {
+        setPlaying(storyBtn, false);
+        storyBtn.textContent = 'No Spanish lines';
+        return;
+      }
       speakSeq(speakList.map(function (x) { return x.text; }), 'es-ES', null, function (i) {
         if (currentStory !== pseudo) return;
         var idx = speakList[i].idx;
@@ -5198,8 +5302,9 @@
       var ten = el('span', 't');
       ten.hidden = true;
       row.appendChild(ten);
-      if (s.lang === 'en') {
-        row.appendChild(el('span', 'imported-lang-label', 'English'));
+      if (s.lang === 'en' || s.lang === 'mixed') {
+        row.appendChild(el('span', 'imported-lang-label',
+          s.lang === 'en' ? 'English' : 'Mixed ES/EN'));
         wrapB.classList.add('imported-en-line');
       } else {
         var eb = el('button', 'btn small', 'EN');
@@ -5228,10 +5333,13 @@
         }
       });
       row.appendChild(lb);
-      var bb = el('button', 'btn small', 'Break down');
-      bb.type = 'button';
-      bb.addEventListener('click', function () { toggleSentenceBreakdown(wrapB, s, pseudo, bb); });
-      row.appendChild(bb);
+      /* No Spanish grammar breakdown for English/mixed lines. */
+      if (!s.lang) {
+        var bb = el('button', 'btn small', 'Break down');
+        bb.type = 'button';
+        bb.addEventListener('click', function () { toggleSentenceBreakdown(wrapB, s, pseudo, bb); });
+        row.appendChild(bb);
+      }
       wrapB.appendChild(row);
       sents.appendChild(wrapB);
     });

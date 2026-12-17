@@ -41,7 +41,8 @@
     chapters: 500,
     sentencesPerChapter: 400,          /* reader render chunk */
     pdfPages: 2000,                    /* PDF page cap */
-    pdfItemsPerPage: 20000             /* text fragments on one page */
+    pdfItemsPerPage: 20000,            /* text fragments on one page */
+    pdfItemsTotal: 2000000             /* text fragments in the whole PDF */
   };
 
   function fail(msg) { throw new Error(msg); }
@@ -730,7 +731,8 @@
    'other about out many then them these so some her would make like ' +
    'him into time has look two more go see way could people my than ' +
    'first water been call who oil its now find long down day did get ' +
-   'come made may part am an i me him us').split(' ').forEach(function (w) { EN_STOP[w] = 1; });
+   'come made may part am an i me him us here went home goes gone ' +
+   'says said got gets take took see saw know think want give gave').split(' ').forEach(function (w) { EN_STOP[w] = 1; });
 
   function classifySentence(text) {
     var t = String(text || '');
@@ -742,9 +744,19 @@
       if (ES_STOP[w]) es++;
       if (EN_STOP[w]) en++;
     });
-    if (/[áéíóúñ¿¡]/i.test(t)) es += 2;
-    if (es === en) return 'unknown';
-    return es > en ? 'es' : 'en';
+    /* Clearly both languages in one line (e.g. side-by-side columns
+       merged into one item): label it mixed, never gloss as Spanish. */
+    if (es >= 3 && en >= 3) return 'mixed';
+    /* Diacritics: ñ/¿/¡ are strong Spanish markers. A single accented
+       name (María, José) must not outvote English stopwords, so
+       áéíóú only count when there is Spanish stopword support or no
+       English evidence at all. */
+    var strong = (t.match(/[ñ¿¡]/gi) || []).length;
+    var accents = (t.match(/[áéíóúü]/gi) || []).length;
+    var esScore = es + Math.min(strong, 2) +
+      ((es > 0 || en === 0) ? Math.min(accents, 2) : 0);
+    if (esScore === en) return 'unknown';
+    return esScore > en ? 'es' : 'en';
   }
 
   /* Pair a bilingual book's alternating sentences. When a stable
@@ -780,10 +792,69 @@
         if (source === 'es') out.push({ es: s, en: sentences[i + 1] });
         else out.push({ es: sentences[i + 1], en: s });
         i++;
-      } else if (lang === 'en') {
-        out.push({ es: s, lang: 'en' });
+      } else if (lang === 'en' || lang === 'mixed') {
+        out.push({ es: s, lang: lang });
       } else {
         out.push(s);
+      }
+    }
+    return out;
+  }
+
+  function paragraphLang(sentences) {
+    var es = 0, en = 0;
+    sentences.forEach(function (s) {
+      var l = classifySentence(s);
+      if (l === 'es') es++;
+      else if (l === 'en') en++;
+      else if (l === 'mixed') { es++; en++; }
+    });
+    if (es && !en) return 'es';
+    if (en && !es) return 'en';
+    if (es >= 3 && es >= en * 4) return 'es';
+    if (en >= 3 && en >= es * 4) return 'en';
+    return 'unknown';
+  }
+
+  /* Paragraph-alternating bilingual books: a Spanish paragraph
+     followed by an English paragraph with the same sentence count
+     pairs sentence-by-sentence. Applied only with real evidence
+     (>=2 such paragraph pairs, or >=3 paired sentences), so a lone
+     English intro paragraph is labelled, not paired by accident.
+     Unpaired paragraphs fall back to sentence-level pairing. */
+  function pairParagraphs(paragraphs) {
+    var paras = (paragraphs || []).filter(function (p) { return p.length; });
+    if (!paras.length) return [];
+    var langs = paras.map(paragraphLang);
+    var candidates = [], i;
+    for (i = 0; i + 1 < paras.length; i++) {
+      if (langs[i] !== 'unknown' && langs[i + 1] !== 'unknown' &&
+          langs[i] !== langs[i + 1] && paras[i].length === paras[i + 1].length) {
+        candidates.push(i);
+        i++; /* consume both */
+      }
+    }
+    var pairedSents = candidates.reduce(function (n, idx) {
+      return n + paras[idx].length;
+    }, 0);
+    if (!candidates.length || (candidates.length < 2 && pairedSents < 3)) {
+      var flat = [];
+      paras.forEach(function (p) { flat = flat.concat(p); });
+      return pairSentences(flat);
+    }
+    var isCandidate = {};
+    candidates.forEach(function (idx) { isCandidate[idx] = true; });
+    var out = [];
+    for (i = 0; i < paras.length; i++) {
+      if (isCandidate[i]) {
+        for (var j = 0; j < paras[i].length; j++) {
+          out.push(langs[i] === 'es'
+            ? { es: paras[i][j], en: paras[i + 1][j] }
+            : { es: paras[i + 1][j], en: paras[i][j] });
+        }
+        i++;
+      } else {
+        out = out.concat(pairSentences(paras[i]));
       }
     }
     return out;
@@ -846,26 +917,48 @@
       });
     });
     var width = Number(page && page.width) || 0;
-    if (width > 0 && items.length >= 20) {
-      var mid = width / 2, left = [], right = [], crossing = 0, total = 0;
+    if (width > 0 && items.length >= 10) {
+      /* Find a persistent vertical gutter anywhere in the middle
+         band, not only at the page midpoint: side-by-side bilingual
+         columns are often unequal (Spanish wider than English), and
+         a midpoint-only check merges them line-by-line into mixed
+         ES+EN lines. Candidate gutters are item edges; the winner
+         maximises the smaller side's text with almost nothing
+         crossing it and overlapping vertical ranges. */
+      var totalChars = items.reduce(function (n, it) { return n + it.str.length; }, 0);
+      var edges = {};
       items.forEach(function (it) {
-        total += it.str.length;
-        if (it.x + it.width < mid - 10) left.push(it);
-        else if (it.x > mid + 10) right.push(it);
-        else crossing += it.str.length;
+        [it.x, it.x + it.width].forEach(function (e) {
+          if (e > width * 0.25 && e < width * 0.8) edges[Math.round(e)] = 1;
+        });
       });
-      function yRange(list) {
-        var ys = list.map(function (i) { return i.y; });
-        return [Math.min.apply(null, ys), Math.max.apply(null, ys)];
-      }
-      if (left.length >= 10 && right.length >= 10 && total &&
-          crossing / total < 0.1) {
-        var lr = yRange(left), rr = yRange(right);
+      var best = null;
+      Object.keys(edges).forEach(function (key) {
+        var g = Number(key);
+        var left = [], right = [], crossing = 0, lc = 0, rc = 0;
+        items.forEach(function (it) {
+          if (it.x + it.width <= g + 2) { left.push(it); lc += it.str.length; }
+          else if (it.x >= g - 2) { right.push(it); rc += it.str.length; }
+          else crossing += it.str.length;
+        });
+        if (left.length < 5 || right.length < 5 || !totalChars ||
+            crossing / totalChars >= 0.1) return;
+        var score = Math.min(lc, rc);
+        if (!best || score > best.score) {
+          best = { left: left, right: right, score: score };
+        }
+      });
+      if (best) {
+        function yRange(list) {
+          var ys = list.map(function (i) { return i.y; });
+          return [Math.min.apply(null, ys), Math.max.apply(null, ys)];
+        }
+        var lr = yRange(best.left), rr = yRange(best.right);
         var overlap = Math.min(lr[1], rr[1]) - Math.max(lr[0], rr[0]);
         var span = Math.max(lr[1] - lr[0], rr[1] - rr[0], 1);
         if (overlap / span > 0.5) {
-          return groupItemsIntoLines(left, page.page)
-            .concat(groupItemsIntoLines(right, page.page));
+          return groupItemsIntoLines(best.left, page.page)
+            .concat(groupItemsIntoLines(best.right, page.page));
         }
       }
     }
@@ -887,7 +980,10 @@
         if (!seen[key]) { seen[key] = 1; counts[key] = (counts[key] || 0) + 1; }
       });
     });
-    var threshold = Math.max(2, Math.ceil(pagesLines.length * 0.3));
+    /* A margin-band line repeating on >=3 pages is a running head
+       even in a long book where that is under 30%. */
+    var threshold = Math.min(3,
+      Math.max(2, Math.ceil(pagesLines.length * 0.3)));
     return pagesLines.map(function (p) {
       var height = p.height || 0;
       return {
@@ -956,7 +1052,8 @@
     var chapters = [], totalSents = 0, paired = 0;
     raw.forEach(function (r) {
       if (!r.sentences.length) return;
-      var pairedSents = pairSentences(r.sentences);
+      var pairedSents = r.paragraphs ? pairParagraphs(r.paragraphs)
+        : pairSentences(r.sentences);
       pairedSents.forEach(function (s) {
         if (s && typeof s === 'object' && s.en && s.lang !== 'en') paired++;
       });
@@ -973,6 +1070,17 @@
   /* Extracted pages + optional outline -> the same chapter/sentence
      shape as TXT/EPUB (sentences may be {es, en} / {es, lang:'en'}
      objects for bilingual books). */
+  /* Blocks -> {sentences, paragraphs} for pairing. Heading blocks
+     are their own one-sentence paragraph so they never pair. */
+  function rawFromBlocks(title, blocks) {
+    var paragraphs = blocks.map(function (b) {
+      return b.heading ? [b.text] : splitSentences(b.text);
+    }).filter(function (p) { return p.length; });
+    var sentences = [];
+    paragraphs.forEach(function (p) { sentences = sentences.concat(p); });
+    return { title: title, sentences: sentences, paragraphs: paragraphs };
+  }
+
   function bookFromPdfPages(input) {
     var pages = (input && input.pages) || [];
     if (!pages.length) fail('That PDF could not be read (no pages found).');
@@ -980,20 +1088,36 @@
       fail('That PDF has ' + pages.length + ' pages — over the ' +
         LIMITS.pdfPages + ' page import limit.');
     }
-    var totalItemChars = 0;
-    pages.forEach(function (p) {
-      ((p && p.items) || []).forEach(function (it) {
-        if (it && typeof it.str === 'string') totalItemChars += it.str.length;
-      });
-    });
-    if (totalItemChars > LIMITS.textChars) {
-      fail('That book\'s text is larger than the ' +
-        Math.round(LIMITS.textChars / 1e6) +
-        ' million character import limit.');
-    }
+    /* Pages may arrive as raw items (tests) or already converted to
+       lines per page by the extractor, which enforces the caps
+       while extracting and drops raw items. Either way the caps are
+       re-checked here with early failure, never after retaining
+       everything. */
+    var totalItemChars = 0, totalItems = 0;
     var pagesLines = pages.map(function (p, i) {
-      return { page: p.page || (i + 1), width: p.width, height: p.height,
-        lines: pdfPageLines(p) };
+      var lines;
+      if (p && p.lines) {
+        lines = p.lines;
+        lines.forEach(function (l) { totalItemChars += (l.text || '').length; });
+      } else {
+        var items = (p && p.items) || [];
+        totalItems += items.length;
+        if (totalItems > LIMITS.pdfItemsTotal) {
+          fail('That PDF has more text fragments than this importer ' +
+            'can handle safely.');
+        }
+        items.forEach(function (it) {
+          if (it && typeof it.str === 'string') totalItemChars += it.str.length;
+        });
+        lines = pdfPageLines(p);
+      }
+      if (totalItemChars > LIMITS.textChars) {
+        fail('That book\'s text is larger than the ' +
+          Math.round(LIMITS.textChars / 1e6) +
+          ' million character import limit.');
+      }
+      return { page: (p && p.page) || (i + 1), width: p && p.width,
+        height: p && p.height, lines: lines };
     });
     var totalChars = 0, textlessPages = 0;
     pagesLines.forEach(function (p) {
@@ -1001,7 +1125,12 @@
       totalChars += chars;
       if (chars < 5) textlessPages++;
     });
-    if (totalChars < 200 || totalChars / pages.length < 5) {
+    /* A short genuine PDF (a poem, a one-page story) is not
+       "scanned" just for being under 200 characters; only a longer
+       PDF with almost no text layer earns that label. */
+    if (totalChars < 10 ||
+        (pages.length > 3 && (totalChars < 200 ||
+          totalChars / pages.length < 5))) {
       fail('This PDF has no text layer (it looks scanned). OCR is not ' +
         'available in this app; import a text PDF, EPUB, or TXT copy instead.');
     }
@@ -1016,10 +1145,13 @@
     var outline = (input.outline || []).filter(function (o) {
       return o && o.title && o.page >= 1 && o.page <= pages.length;
     }).sort(function (a, b) { return a.page - b.page; });
-    var seenPage = {};
+    /* Same-page chapters are real (short chapters sharing a page):
+       dedupe only exact page+title repeats. */
+    var seenOutline = {};
     outline = outline.filter(function (o) {
-      if (seenPage[o.page]) return false;
-      seenPage[o.page] = 1;
+      var key = o.page + '|' + String(o.title).trim().toLowerCase();
+      if (seenOutline[key]) return false;
+      seenOutline[key] = 1;
       return true;
     }).slice(0, LIMITS.chapters);
 
@@ -1027,26 +1159,58 @@
     if (outline.length) {
       var byPage = {};
       pagesLines.forEach(function (p) { byPage[p.page] = p; });
-      var ranges = [];
+      function linesFor(from, to) {
+        var out = [];
+        for (var pg = from; pg <= to; pg++) {
+          if (byPage[pg]) out = out.concat(byPage[pg].lines);
+        }
+        return out;
+      }
+      function headingIndex(lines, title) {
+        var want = String(title).trim().toLowerCase();
+        for (var i = 0; i < lines.length; i++) {
+          if (cleanPdfText(lines[i].text).toLowerCase() === want) return i;
+        }
+        return -1;
+      }
       if (outline[0].page > 1) {
-        ranges.push({ title: 'Inicio', from: 1, to: outline[0].page - 1 });
+        raw.push(rawFromBlocks('Inicio',
+          blocksFromLines(linesFor(1, outline[0].page - 1))));
       }
       outline.forEach(function (o, i) {
-        ranges.push({ title: String(o.title).trim().slice(0, 120),
-          from: o.page,
-          to: (i + 1 < outline.length ? outline[i + 1].page - 1 : pages.length) });
-      });
-      ranges.forEach(function (r) {
-        var lines = [];
-        for (var pg = r.from; pg <= r.to; pg++) {
-          if (byPage[pg]) lines = lines.concat(byPage[pg].lines);
+        var title = String(o.title).trim().slice(0, 120);
+        var next = outline[i + 1];
+        var lines;
+        if (next && next.page === o.page) {
+          /* Two chapters start on this page: split at the next
+             chapter's heading line on the page when it is there. */
+          var pageLines = linesFor(o.page, o.page);
+          var ownAt = headingIndex(pageLines, title);
+          var nextAt = headingIndex(pageLines, next.title);
+          if (nextAt !== -1 && (ownAt === -1 || nextAt > ownAt)) {
+            lines = pageLines.slice(ownAt === -1 ? 0 : ownAt, nextAt);
+          } else {
+            lines = pageLines;
+          }
+        } else {
+          lines = linesFor(o.page, next ? next.page - 1 : pages.length);
+          /* A previous same-page chapter already consumed the top
+             of this page up to this chapter's heading. */
+          var prev = outline[i - 1];
+          if (prev && prev.page === o.page) {
+            var at = headingIndex(lines, title);
+            if (at > 0) lines = lines.slice(at);
+          }
         }
         var blocks = blocksFromLines(lines);
         /* Drop a leading heading that just repeats the outline title. */
         if (blocks.length > 1 && blocks[0].heading &&
-            blocks[0].text.toLowerCase() === r.title.toLowerCase()) blocks.shift();
-        var text = blocks.map(function (b) { return b.text; }).join('\n\n');
-        raw.push({ title: r.title, sentences: splitSentences(text) });
+            blocks[0].text.toLowerCase() === title.toLowerCase()) blocks.shift();
+        else if (blocks.length > 1 &&
+            cleanPdfText(blocks[0].text).toLowerCase() === title.toLowerCase()) {
+          blocks.shift();
+        }
+        raw.push(rawFromBlocks(title, blocks));
       });
       return finalizePdfChapters(raw, meta);
     }
@@ -1059,16 +1223,14 @@
       var cur = null;
       allBlocks.forEach(function (b) {
         if (b.heading) {
-          cur = { title: b.text.replace(/^#{1,3}\s+/, ''), body: [] };
+          cur = { title: b.text.replace(/^#{1,3}\s+/, ''), blocks: [] };
           raw.push(cur);
         } else {
-          if (!cur) { cur = { title: 'Inicio', body: [] }; raw.push(cur); }
-          cur.body.push(b.text);
+          if (!cur) { cur = { title: 'Inicio', blocks: [] }; raw.push(cur); }
+          cur.blocks.push(b);
         }
       });
-      raw = raw.map(function (r) {
-        return { title: r.title, sentences: splitSentences(r.body.join('\n\n')) };
-      });
+      raw = raw.map(function (r) { return rawFromBlocks(r.title, r.blocks); });
       return finalizePdfChapters(raw, meta);
     }
 
@@ -1080,10 +1242,9 @@
       var blocks2 = [];
       slice.forEach(function (p) { blocks2 = blocks2.concat(blocksFromLines(p.lines)); });
       var first = slice[0].page, last = slice[slice.length - 1].page;
-      raw.push({
-        title: first === last ? 'Page ' + first : 'Pages ' + first + '–' + last,
-        sentences: splitSentences(blocks2.map(function (b) { return b.text; }).join('\n\n'))
-      });
+      raw.push(rawFromBlocks(
+        first === last ? 'Page ' + first : 'Pages ' + first + '–' + last,
+        blocks2));
     }
     return finalizePdfChapters(raw, meta);
   }
@@ -1334,6 +1495,7 @@
     sentenceText: sentenceText,
     classifySentence: classifySentence,
     pairSentences: pairSentences,
+    pairParagraphs: pairParagraphs,
     pdfPageLines: pdfPageLines,
     stripHeadersFooters: stripHeadersFooters,
     blocksFromLines: blocksFromLines,
