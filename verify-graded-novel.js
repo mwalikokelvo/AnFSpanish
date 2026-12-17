@@ -35,9 +35,11 @@ chapters.forEach((ch, i) => {
     avg.A1 < avg.A2 && avg.A2 < avg.B1);
   check(ch.id + ' A1 stays short (avg <= 8)', avg.A1 <= 8);
   check(ch.id + ' B1 is rich (avg >= 14)', avg.B1 >= 14);
-  check(ch.id + ' 4 questions with answers',
+  check(ch.id + ' 4 questions, q+a resolved at every level',
     Array.isArray(ch.questions) && ch.questions.length === 4 &&
-    ch.questions.every(q => q.q && q.a));
+    ch.questions.every(q => ['A1', 'A2', 'B1'].every(lv => {
+      const r = (q.byLevel && q.byLevel[lv]) || q; return r.q && r.a;
+    })));
   check(ch.id + ' glossary 8 words',
     Array.isArray(ch.glossary) && ch.glossary.length === 8 &&
     ch.glossary.every(g => g.es && g.en));

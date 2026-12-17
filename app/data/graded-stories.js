@@ -3,7 +3,11 @@
    connectors, B1 subordinate clauses and richer vocabulary. Format
    inspiration only from bilingual graded readers: Spanish first,
    comprehension questions, glossary, English as a check after reading.
-   No text from any published book or app. */
+   No text from any published book or app.
+   Questions: a plain {q, a} is shared only when every level's text
+   supports it. Where levels diverge, the question carries
+   byLevel: {A1:{q,a}, A2:{q,a}, B1:{q,a}} and the reader shows the
+   selected level's own question and model answer. */
 var ANF_GRADED = [
  {
   "id": "mercado-manana",
@@ -14,7 +18,7 @@ var ANF_GRADED = [
   "questions": [
    {
     "q": "¿Qué quiere comprar Lucía?",
-    "a": "Mangos dulces para su familia."
+    "a": "Mangos."
    },
    {
     "q": "¿Qué le falta cuando va a pagar?",
@@ -22,7 +26,7 @@ var ANF_GRADED = [
    },
    {
     "q": "¿Qué hace el vendedor?",
-    "a": "Sonríe y le da/regala un mango más."
+    "a": "Le da un mango más."
    },
    {
     "q": "¿Cómo están los mangos?",
@@ -204,8 +208,11 @@ var ANF_GRADED = [
     "a": "A la costa."
    },
    {
-    "q": "¿Dónde se sienta en el tren?",
-    "a": "Cerca/junto a la ventana."
+    "byLevel": {
+     "A1": {"q": "¿Dónde se sienta en el tren?", "a": "Cerca de la ventana."},
+     "A2": {"q": "¿Dónde se sienta en el tren?", "a": "Junto a la ventana."},
+     "B1": {"q": "¿Por dónde mira Diego de vez en cuando?", "a": "Por la ventana."}
+    }
    },
    {
     "q": "¿Quién está al lado de Diego en el tren?",
@@ -388,7 +395,7 @@ var ANF_GRADED = [
   "questions": [
    {
     "q": "¿Qué le pasa a la bicicleta?",
-    "a": "La rueda se pincha / se queda sin aire."
+    "a": "La rueda se queda sin aire."
    },
    {
     "q": "¿Qué no lleva Tomás?",
@@ -578,16 +585,25 @@ var ANF_GRADED = [
     "a": "Para su abuela."
    },
    {
-    "q": "¿Dónde vive la abuela?",
-    "a": "En un pueblo (lejos de la ciudad)."
+    "byLevel": {
+     "A1": {"q": "¿Dónde vive la abuela?", "a": "En un pueblo lejos de la ciudad."},
+     "A2": {"q": "¿Dónde vive la abuela?", "a": "En un pueblo pequeño, a tres horas de la ciudad."},
+     "B1": {"q": "¿Qué dibuja Ana al final de la página?", "a": "Una flor."}
+    }
    },
    {
-    "q": "¿Qué compra Ana en la oficina de correos?",
-    "a": "Un sello bonito."
+    "byLevel": {
+     "A1": {"q": "¿Qué compra Ana en la oficina de correos?", "a": "Un sello bonito."},
+     "A2": {"q": "¿Qué compra Ana en la oficina de correos?", "a": "Un sello con un faro."},
+     "B1": {"q": "¿Qué sello elige el empleado para Ana?", "a": "El sello más bonito que tiene, uno con un faro."}
+    }
    },
    {
-    "q": "¿Qué hace la abuela al final?",
-    "a": "Lee la carta y sonríe."
+    "byLevel": {
+     "A1": {"q": "¿Qué hace la abuela al final?", "a": "Lee la carta y sonríe."},
+     "A2": {"q": "¿Qué hace la abuela al final?", "a": "Lee la carta dos veces y la guarda junto a su cama."},
+     "B1": {"q": "¿Qué hace la abuela al final?", "a": "Lee la carta en voz alta en la cocina y esa misma tarde se pone a responder."}
+    }
    }
   ],
   "glossary": [
@@ -762,7 +778,7 @@ var ANF_GRADED = [
   "questions": [
    {
     "q": "¿Cómo está el tiempo durante el partido?",
-    "a": "Llueve un poco / cielo gris."
+    "a": "Llueve un poco."
    },
    {
     "q": "¿Qué equipo va ganando al principio?",
@@ -774,7 +790,7 @@ var ANF_GRADED = [
    },
    {
     "q": "¿Cómo termina el partido?",
-    "a": "Empatado, uno a uno; comparten naranjas."
+    "a": "Empatado; comparten naranjas."
    }
   ],
   "glossary": [
@@ -957,11 +973,14 @@ var ANF_GRADED = [
    },
    {
     "q": "¿Dónde se sienta Simón?",
-    "a": "Cerca de un estante bajo, donde está el libro."
+    "a": "Junto a un estante bajo, donde está el libro."
    },
    {
-    "q": "¿Qué hace la niña después?",
-    "a": "Lee con Simón a su lado."
+    "byLevel": {
+     "A1": {"q": "¿Qué hace la niña después?", "a": "Lee con Simón a su lado."},
+     "A2": {"q": "¿Qué hace la niña después?", "a": "Lee toda la tarde con Simón dormido a su lado."},
+     "B1": {"q": "¿Qué hacen todos ahora cuando se pierde un libro en la biblioteca?", "a": "Miran primero dónde duerme el gato."}
+    }
    }
   ],
   "glossary": [
@@ -2417,7 +2436,7 @@ var ANF_NOVEL = {
    },
    "questions": [
     {
-     "a": "Una mancha grande.",
+     "a": "Una mancha.",
      "q": "¿Qué tiene la página?"
     },
     {
@@ -2973,7 +2992,7 @@ var ANF_NOVEL = {
    "questions": [
     {
      "a": "Llegan su madre y el tío Tomás.",
-     "q": "¿Quiénes llegan el domingo?"
+     "q": "¿Quiénes llegan?"
     },
     {
      "a": "La mesa está en el jardín.",

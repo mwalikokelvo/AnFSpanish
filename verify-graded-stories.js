@@ -26,9 +26,11 @@ for (const st of stories) {
   check(st.id + ' difficulty rises A1<A2<B1 (' +
     ['A1', 'A2', 'B1'].map(l => avg[l].toFixed(1)).join(' < ') + ')',
     avg.A1 < avg.A2 && avg.A2 < avg.B1);
-  check(st.id + ' 3-5 questions with answers',
+  check(st.id + ' 3-5 questions, q+a resolved at every level',
     st.questions.length >= 3 && st.questions.length <= 5 &&
-    st.questions.every(q => q.q && q.a));
+    st.questions.every(q => ['A1', 'A2', 'B1'].every(lv => {
+      const r = (q.byLevel && q.byLevel[lv]) || q; return r.q && r.a;
+    })));
   check(st.id + ' glossary 6+ words', st.glossary.length >= 6 &&
     st.glossary.every(g => g.es && g.en));
 }
