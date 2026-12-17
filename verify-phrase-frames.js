@@ -40,7 +40,10 @@ const PARADIGMS = {
   pensar: 'pienso piensas piensa pensamos pensáis piensan',
   preferir: 'prefiero prefieres prefiere preferimos preferís prefieren',
   soler: 'suelo sueles suele solemos soléis suelen',
-  hacer: 'hago haces hace hacemos hacéis hacen',
+  sacar: 'saco sacas saca sacamos sacáis sacan',
+  preparar: 'preparo preparas prepara preparamos preparáis preparan',
+  descansar: 'descanso descansas descansa descansamos descansáis descansan',
+  respirar: 'respiro respiras respira respiramos respiráis respiran',
   necesitar: 'necesito necesitas necesita necesitamos necesitáis necesitan',
   dejar: 'dejo dejas deja dejamos dejáis dejan',
   tratar: 'trato tratas trata tratamos tratáis tratan',
@@ -70,7 +73,8 @@ eq('pienso + inf (no en/de)', es('pienso', 'yo', 'm', v('viajar')), 'Yo pienso v
 eq('prefiero', es('prefiero', 'vosotros', 'f', v('caminar')), 'Vosotras preferís caminar por el barrio.');
 eq('antes de', es('antes-de', 'yo', 'm', v('salir')), 'Antes de salir de casa, yo preparo todo con calma.');
 eq('después de', es('despues-de', 'el', 'f', v('trabajar')), 'Después de trabajar, ella descansa un rato.');
-eq('para + irregular hacer', es('para', 'yo', 'm', v('leer')), 'Yo hago tiempo cada día para leer un libro.');
+eq('para + sacar tiempo (never the hacer-tiempo calque)', es('para', 'yo', 'm', v('leer')), 'Yo saco tiempo cada día para leer un libro.');
+check('hacer tiempo trap named in the note', /hacer tiempo means something else/.test(F.frame('para').note));
 eq('al + infinitive', es('al-inf', 'yo', 'm', v('salir')), 'Al salir de casa, yo respiro hondo.');
 
 /* --- gustar / encantar: only the dative changes --- */
@@ -112,6 +116,8 @@ eq('gerundOf -er safe', F.gerundOf('temer'), 'temiendo');
 eq('gerundOf poder irregular', F.gerundOf('poder'), 'pudiendo');
 eq('gerundOf vowel stem', F.gerundOf('construir'), 'construyendo');
 eq('gerundOf unknown -ir refused', F.gerundOf('imprimir'), null);
+eq('gerundOf sonreír = sonriendo', F.gerundOf('sonreír'), 'sonriendo');
+eq('gerundOf unknown -eír refused', F.gerundOf('engreír'), null);
 eq('gerundOf own reflexive refused', F.gerundOf('acostarse'), null);
 check('unknown-gerund verb cannot build a gerund frame',
   F.build('estoy-ger', 'yo', 'm', { es: 'imprimir', comp: '', own: true }) === null);
@@ -126,6 +132,8 @@ check('own-word English never invented',
 eq('EN just did', F.build('acabo-de', 'yo', 'm', v('comer')).en, 'I just ate something light.');
 eq('EN third person -s', F.build('quiero', 'el', 'f', v('leer')).en, 'She wants to read a book.');
 eq('EN has to', F.build('tengo-que', 'el', 'm', v('trabajar')).en, 'He has to work.');
+eq('EN goes, never gos', F.build('suelo', 'el', 'm', v('ir')).en, 'He usually goes to the market.');
+eq('EN does, never dos', F.build('vuelvo-a', 'el', 'f', v('hacer')).en, 'She does exercise again.');
 eq('EN was going to', F.build('iba-a', 'nosotros', 'm', v('salir')).en, 'We were going to leave home.');
 
 /* --- the chain --- */

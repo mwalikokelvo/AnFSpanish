@@ -30,7 +30,7 @@
     aprender: ['aprendo', 'aprendes', 'aprende', 'aprendemos', 'aprendéis', 'aprenden'],
     pensar: ['pienso', 'piensas', 'piensa', 'pensamos', 'pensáis', 'piensan'],
     preferir: ['prefiero', 'prefieres', 'prefiere', 'preferimos', 'preferís', 'prefieren'],
-    hacer: ['hago', 'haces', 'hace', 'hacemos', 'hacéis', 'hacen'],
+    sacar: ['saco', 'sacas', 'saca', 'sacamos', 'sacáis', 'sacan'],
     preparar: ['preparo', 'preparas', 'prepara', 'preparamos', 'preparáis', 'preparan'],
     descansar: ['descanso', 'descansas', 'descansa', 'descansamos', 'descansáis', 'descansan'],
     respirar: ['respiro', 'respiras', 'respira', 'respiramos', 'respiráis', 'respiran']
@@ -58,6 +58,7 @@
   function enS(p, base) { /* want -> wants for he/she only */
     if (!p.third) return base;
     if (base === 'have') return 'has';
+    if (base === 'go' || base === 'do') return base + 'es';
     if (/(s|x|z|ch|sh)$/.test(base)) return base + 'es';
     if (/[^aeiou]y$/.test(base)) return base.slice(0, -1) + 'ies';
     return base + 's';
@@ -130,7 +131,7 @@
     repetir: 'repitiendo', seguir: 'siguiendo', servir: 'sirviendo',
     sentir: 'sintiendo', venir: 'viniendo', preferir: 'prefiriendo',
     mentir: 'mintiendo', morir: 'muriendo', vestir: 'vistiendo',
-    convertir: 'convirtiendo', reír: 'riendo', freír: 'friendo',
+    convertir: 'convirtiendo', reír: 'riendo', freír: 'friendo', sonreír: 'sonriendo',
     poder: 'pudiendo', ser: 'siendo', ver: 'viendo', escribir: 'escribiendo',
     vivir: 'viviendo', salir: 'saliendo', abrir: 'abriendo', subir: 'subiendo',
     recibir: 'recibiendo', decidir: 'decidiendo', existir: 'existiendo',
@@ -152,6 +153,7 @@
     w = (w || '').toLowerCase().trim();
     if (KNOWN_GERUNDS[w]) return KNOWN_GERUNDS[w];
     if (/se$/.test(w) || !isInfinitive(w)) return null;
+    if (/eír$/.test(w)) return null; /* sonreír -> sonriendo, never sonreyendo; known ones are in the map */
     var stem = w.slice(0, -2);
     if (/ar$/.test(w)) return stem + 'ando';
     if (/[aeiouáéíóú](er|ir|ír)$/.test(w) && !/(guir|quir)$/.test(w)) {
@@ -274,9 +276,9 @@
       title: 'después de + infinitive', meaning: 'after doing',
       note: 'Después de + infinitive, same person both sides. The ending is a starter; swap in your own.',
       en: function (p, g, v) { var x = enPhrase(v, 'ing'); return x && 'After ' + x + ', ' + enSubject(p, g) + ' ' + enS(p, 'rest') + ' for a while.'; } },
-    { id: 'para', level: 'A2', kind: 'prep', prep: 'para', leadAux: 'hacer', lead: 'tiempo cada día',
+    { id: 'para', level: 'A2', kind: 'prep', prep: 'para', leadAux: 'sacar', lead: 'tiempo cada día',
       title: 'para + infinitive', meaning: 'in order to',
-      note: 'Para + infinitive is purpose when the person is the same. Hacer is irregular: hago, haces, hace, hacemos, hacéis, hacen.',
+      note: 'Para + infinitive is purpose when the person is the same. Sacar tiempo is to make time — careful, hacer tiempo means something else entirely: to kill time while you wait.',
       en: function (p, g, v) { var x = enPhrase(v, 'en'); return x && cap(enSubject(p, g)) + ' ' + enS(p, 'make') + ' time every day to ' + x + '.'; } },
     /* ---- B1: intention, effort, learning, on doing ---- */
     { id: 'pienso', level: 'B1', kind: 'inf', aux: 'pensar', link: '',
