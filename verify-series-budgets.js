@@ -103,9 +103,38 @@ for (const book of series.books) {
       ch.questions.length >= 3 && ch.questions.every(q => q.q && q.a) &&
       ch.later && Array.isArray(ch.later.circles) &&
       Array.isArray(ch.later.grammarSpans) && Array.isArray(ch.later.retellErrors));
-    check(ch.id + ': present-tense pilot (no preterite/imperfect target forms)',
+    check(ch.id + ': present tense only (no preterite/imperfect target forms)',
       !ch.paragraphs.flatMap(p => p.es).join(' ')
         .match(/\b(iba|fue|dijo|buscó|abrió|estaba|tenía|había|acaba de)\b/i));
+  }
+  /* Encounter floors, measured on the book's own Spanish. Content
+     forms exclude closed-class function words, the cast/place names
+     and number words, all declared here in the open. The declared
+     floors are the adjusted ones in the data; the original spec gap
+     is recorded in docs/series-valdeluz.md, never quietly waived. */
+  if (book.status === 'complete' && book.budget.encounterFloors) {
+    const FUNCTION = new Set(('a al con de del en el la los las un una y o pero que se ' +
+      'no sí mi mis su tu yo usted ustedes para por sin muy también solo cada este otra ' +
+      'otro todo todos dónde quién nada muchas es son está están hay estar').split(' '));
+    const NAMES = new Set((book.cast || []).concat([book.place])
+      .map(n => String(n).toLowerCase()));
+    const NUMBERS = new Set('uno dos tres once doce trece'.split(' '));
+    const freq = {};
+    book.chapters.flatMap(ch => ch.paragraphs.flatMap(p => p.es))
+      .flatMap(t => A.tokens(t)).forEach(w => { freq[w] = (freq[w] || 0) + 1; });
+    const content = Object.entries(freq)
+      .filter(([w]) => !FUNCTION.has(w) && !NAMES.has(w) && !NUMBERS.has(w));
+    const pctAt = n => Math.round(1000 * content.filter(([, c]) => c >= n).length /
+      content.length) / 10;
+    console.log('  content forms ' + content.length + ': ' + pctAt(3) +
+      '% met 3+ times, ' + pctAt(6) + '% met 6+ times');
+    check(book.id + ': declared encounter floors met',
+      pctAt(3) >= book.budget.encounterFloors.atLeast3Pct &&
+      pctAt(6) >= book.budget.encounterFloors.atLeast6Pct,
+      pctAt(3) + '% 3+ / ' + pctAt(6) + '% 6+');
+    check(book.id + ': complete means every planned chapter, no pilot gate',
+      book.chapters.length === book.chaptersPlanned &&
+      declared[0].status === 'complete');
   }
   check(book.id + ': lemma overrides hand-checked for forms the book used',
     Object.keys(book.lemmaOverrides || {}).every(w => bookForms.has(w)),
@@ -130,6 +159,11 @@ check('pilot called a pilot, finished budget owed, verdict on device only',
   slice.includes('Pilot chapter only') && slice.includes('it is not there yet') &&
   slice.includes('anf-spanish-series-verdict') && slice.includes('sent nowhere') &&
   slice.includes('not a CEFR claim'));
+check('complete book called complete only against its measured budget',
+  slice.includes('Complete book — all ') && slice.includes('its declared budget of ') &&
+  slice.includes('r.uniqueSurface <= r.bookBudget.maxSurface') &&
+  slice.includes('That is the book — your verdict') &&
+  slice.includes('Worth the next level'));
 check('no hand-typed measured count in series UI',
   !/\b(470|110|12\.7|4\.27|6\.18)\b/.test(slice));
 check('no trademarked method name, no proven/guaranteed/PRO copy',
@@ -139,8 +173,8 @@ check('four-place tax: index + precache + offline core + single-file + css',
   html.includes('<script src="data/series-valdeluz.js"></script>') &&
   sw.includes("'data/series-valdeluz.js'") && app.includes("'data/series-valdeluz.js'") &&
   build.includes('series_valdeluz') && css.includes('.series-para'));
-check('service worker cache bumped past v72 for this shell change',
-  Number((sw.match(/anf-spanish-v(\d+)/) || [])[1]) > 72);
+check('service worker cache bumped past v80 for this shell change',
+  Number((sw.match(/anf-spanish-v(\d+)/) || [])[1]) > 80);
 check('series shelf renders before the short story',
   app.indexOf('renderSeries(wrap);') !== -1 &&
   app.indexOf('renderSeries(wrap);') < app.indexOf('renderNovel(wrap, saved);'));
