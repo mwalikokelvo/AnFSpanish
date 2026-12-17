@@ -3776,7 +3776,20 @@
       if (info.verb && info !== bd.mainVerb) text += ' · verb: ' + info.verb.inf + (info.verb.tense ? ', ' + info.verb.tense : '');
       panel.appendChild(el('p', 'muted small', text));
     });
-    panel.appendChild(explainSection(s, story));
+    if (story && story.imported) {
+      /* Imported books never leave the device: no cloud explain, no
+         online translation — local dictionary only, stated plainly. */
+      var localOnly = el('div', 'explain-box');
+      localOnly.appendChild(el('p', 'gloss', 'Explain — local, offline, free'));
+      localExplainSentence(s, story).forEach(function (line) {
+        localOnly.appendChild(el('p', 'muted small', line));
+      });
+      localOnly.appendChild(el('p', 'muted small',
+        'Your imported book stays on this device, so cloud explain is off for it.'));
+      panel.appendChild(localOnly);
+    } else {
+      panel.appendChild(explainSection(s, story));
+    }
     wrap.appendChild(panel);
     btn.textContent = 'Hide breakdown';
   }
@@ -3940,6 +3953,7 @@
     wrap.hidden = false;
     $('story-reader').hidden = true;
     wrap.innerHTML = '';
+    renderImportedBooks(wrap);
     renderGraded(wrap);
     V3.STORIES.forEach(function (st) {
       var card = el('div', 'card story-card');
@@ -4062,7 +4076,7 @@
      single-file builds carry the stories inside the app/file itself. */
   var GRADED_OFFLINE_CACHE = 'anf-spanish-offline';
   var GRADED_OFFLINE_CORE = [
-    './', 'index.html', 'style.css', 'app.js', 'exposure.js', 'companion.js', 'safe-links.js',
+    './', 'index.html', 'style.css', 'app.js', 'exposure.js', 'companion.js', 'safe-links.js', 'book-import.js',
     'manifest.webmanifest',
     'data/v3-content.js', 'data/irregular-tenses.js',
     'data/grammar-lessons-1.js', 'data/grammar-lessons-2.js',
@@ -4544,6 +4558,368 @@
     if (keepSentence && keepSentence > 0) {
       /* Level switch keeps the reader's place: same sentence, harder
          (or easier) words, scrolled back into view and marked. */
+      var lines = textP.querySelectorAll('.graded-line');
+      var here = lines[Math.min(keepSentence, lines.length) - 1];
+      if (here) {
+        here.classList.add('graded-line-here');
+        here.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+    }
+    reader.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  /* ----- personal book import (TXT / EPUB, on-device only) -----
+     The user's own book file is parsed by app/book-import.js into
+     chapters of sentences and stored in IndexedDB on this device.
+     Imported text is rendered only via textContent/DOM APIs (never
+     innerHTML), never uploaded, and never sent to online translation
+     or cloud explain. English help is the offline dictionary gloss,
+     labelled as word-by-word; PDF is honestly not supported yet.
+     The parse/storage core is the shared-core candidate for
+     AnFBooks; see docs/graded-stories-harvest.md. */
+  var importedRenderToken = 0;
+  var importedProgressTimer = null;
+  var importedPendingProgress = null;
+  function flushImportedProgress() {
+    if (importedProgressTimer) clearTimeout(importedProgressTimer);
+    importedProgressTimer = null;
+    if (!importedPendingProgress || !bookImport()) return Promise.resolve();
+    var pending = importedPendingProgress;
+    importedPendingProgress = null;
+    return bookImport().store().setProgress(pending.id, pending.progress)
+      .catch(function () {});
+  }
+  function bookImport() {
+    return (typeof AnFBookImport !== 'undefined') ? AnFBookImport : null;
+  }
+  function offlineGloss(es, pseudo) {
+    var bd = sentenceBreakdown({ es: es }, pseudo);
+    var known = bd.words.filter(function (w) { return w.en; }).length;
+    if (!bd.words.length || !known) {
+      return 'English unavailable offline for this sentence — none of its ' +
+        'words are in the offline dictionary yet. Tap a word to check it.';
+    }
+    return 'Offline dictionary gloss (word by word, not a full translation): ' +
+      bd.words.map(function (w) {
+        return w.w + ' = ' + (w.en ? w.en.split(';')[0] : '?');
+      }).join(' · ');
+  }
+  function renderImportedBooks(wrap) {
+    var BI = bookImport();
+    wrap.appendChild(el('h3', 'graded-head', 'Your books · import your own'));
+    wrap.appendChild(el('p', 'muted small',
+      'Import a Spanish book you own as TXT or EPUB (up to 20 MB). It is ' +
+      'parsed and stored only on this device — never uploaded — and reads ' +
+      'offline after import, sentence by sentence, with tap-word help. ' +
+      'PDF is not supported yet; import the EPUB or TXT copy instead.'));
+    var card = el('div', 'card imported-import-card');
+    var status = el('p', 'muted small imported-status');
+    status.setAttribute('aria-live', 'polite');
+    if (!BI) {
+      status.textContent = 'Book import is unavailable in this build.';
+      card.appendChild(status);
+      wrap.appendChild(card);
+      return;
+    }
+    var input = el('input', 'imported-file');
+    input.type = 'file';
+    input.accept = '.txt,.text,.md,.epub,text/plain,application/epub+zip';
+    input.setAttribute('aria-label', 'Choose a TXT or EPUB book file from this device');
+    var pick = el('button', 'btn primary', 'Import a book (TXT or EPUB)');
+    pick.type = 'button';
+    pick.addEventListener('click', function () { input.click(); });
+    input.addEventListener('change', function () {
+      var file = input.files && input.files[0];
+      input.value = '';
+      if (!file) return;
+      pick.disabled = true;
+      status.textContent = 'Reading "' + file.name + '" on this device…';
+      file.arrayBuffer().then(function (buf) {
+        return BI.parseBook(file.name, new Uint8Array(buf));
+      }).then(function (book) {
+        return BI.store().save(book);
+      }).then(function (meta) {
+        status.textContent = 'Imported "' + meta.title + '" — stored only on this device.';
+        renderStories();
+      }).catch(function (e) {
+        status.textContent = (e && e.message) ? e.message
+          : 'That book could not be imported.';
+        pick.disabled = false;
+      });
+    });
+    card.appendChild(pick);
+    card.appendChild(input);
+    card.appendChild(status);
+    wrap.appendChild(card);
+    var list = el('div', 'imported-list');
+    wrap.appendChild(list);
+    var token = ++importedRenderToken;
+    BI.store().list().then(function (metas) {
+      if (token !== importedRenderToken || !list.isConnected) return;
+      if (!metas.length) {
+        list.appendChild(el('p', 'muted small',
+          'No imported books yet. Your first import will live here, on this device only.'));
+        return;
+      }
+      metas.forEach(function (meta) { list.appendChild(importedBookCard(meta)); });
+    }).catch(function (e) {
+      if (token !== importedRenderToken || !list.isConnected) return;
+      list.appendChild(el('p', 'muted small',
+        (e && e.message) ? e.message : 'Imported books could not be loaded.'));
+    });
+  }
+  function importedBookCard(meta) {
+    var BI = bookImport();
+    var pct = BI.progressPct(meta);
+    var card = el('div', 'novel-card imported-card');
+    var hue = daySeed(meta.title) % 360;
+    var cover = el('button', 'graded-cover novel-cover', null);
+    cover.type = 'button';
+    cover.style.background = 'linear-gradient(160deg, hsl(' + hue +
+      ',45%,40%), hsl(' + ((hue + 40) % 360) + ',50%,25%))';
+    cover.appendChild(el('span', 'graded-cover-place', meta.format + ' · your book'));
+    cover.appendChild(el('span', 'graded-cover-title', meta.title));
+    cover.appendChild(el('span', 'graded-cover-brand', 'On this device · offline'));
+    cover.setAttribute('aria-label', 'Read ' + meta.title);
+    cover.addEventListener('click', function () { openImportedBook(meta); });
+    card.appendChild(cover);
+    var body = el('div', 'novel-body');
+    if (meta.author) body.appendChild(el('p', 'muted small graded-about', meta.author));
+    body.appendChild(el('p', 'muted small graded-about',
+      meta.chapterCount + ' chapters · ' + meta.totalSentences +
+      ' sentences · Spanish → English (offline dictionary)'));
+    body.appendChild(el('p', 'muted small graded-continue',
+      pct >= 100 ? 'Finished · 100%'
+        : (pct > 0 ? 'Continue · ' + pct + '% read' : 'Not started yet')));
+    var bar = el('div', 'progress');
+    var fill = el('div', 'progress-fill');
+    fill.style.width = pct + '%';
+    bar.appendChild(fill);
+    body.appendChild(bar);
+    var row = el('div', 'imported-actions');
+    var read = el('button', 'btn primary', pct > 0 && pct < 100 ? 'Continue reading' : 'Read');
+    read.type = 'button';
+    read.addEventListener('click', function () { openImportedBook(meta); });
+    row.appendChild(read);
+    var del = el('button', 'btn small imported-delete', 'Delete from device');
+    del.type = 'button';
+    del.addEventListener('click', function () {
+      if (!window.confirm('Delete "' + meta.title + '" from this device? ' +
+          'The imported copy and its reading progress will be removed.')) return;
+      del.disabled = true;
+      bookImport().store().remove(meta.id).then(function () {
+        var saved = storeGet('anf-spanish-story-progress', {});
+        Object.keys(saved).forEach(function (k) {
+          if (k.indexOf('imported-' + meta.id) === 0) delete saved[k];
+        });
+        storeSet('anf-spanish-story-progress', saved);
+        renderStories();
+      }).catch(function () { del.disabled = false; });
+    });
+    row.appendChild(del);
+    body.appendChild(row);
+    card.appendChild(body);
+    return card;
+  }
+  function openImportedBook(meta) {
+    var BI = bookImport();
+    if (!BI) return;
+    BI.store().get(meta.id).then(function (rec) {
+      var p = rec.meta.progress || {};
+      var chapter = Math.min(Math.max(p.chapter || 0, 0), rec.chapters.length - 1);
+      openImportedChapter(rec, chapter, p.sentence || 0);
+    }).catch(function (e) {
+      window.alert((e && e.message) ? e.message : 'That book could not be opened.');
+      renderStories();
+    });
+  }
+  function importedDoneSentences(rec, chapterIdx, sentenceIdx) {
+    var done = 0;
+    for (var i = 0; i < chapterIdx && i < rec.chapters.length; i++) {
+      done += rec.chapters[i].sentences.length;
+    }
+    return done + Math.min(sentenceIdx, rec.chapters[chapterIdx].sentences.length);
+  }
+  function saveImportedProgress(rec, chapterIdx, sentenceIdx) {
+    var progress = { chapter: chapterIdx, sentence: sentenceIdx,
+      doneSentences: importedDoneSentences(rec, chapterIdx, sentenceIdx) };
+    rec.meta.progress = progress;
+    importedPendingProgress = { id: rec.meta.id, progress: progress };
+    if (importedProgressTimer) clearTimeout(importedProgressTimer);
+    importedProgressTimer = setTimeout(flushImportedProgress, 600);
+  }
+  function openImportedChapter(rec, chapterIdx, keepSentence) {
+    stopListenAll();
+    var chapter = rec.chapters[chapterIdx];
+    if (!chapter) return;
+    var pseudo = {
+      id: 'imported-' + rec.meta.id + '-' + chapterIdx,
+      title: chapter.title,
+      level: rec.meta.format,
+      place: rec.meta.title,
+      imported: true,
+      sentences: chapter.sentences.map(function (es) { return { es: es, en: '' }; }),
+      es: chapter.sentences.join(' '),
+      en: ''
+    };
+    currentStory = pseudo;
+    gradedReadPlace = Math.min(keepSentence || 0, pseudo.sentences.length);
+    recordStoryOpen(pseudo.id);
+    recordActivity('reading', 1);
+    $('story-list').hidden = true;
+    var reader = $('story-reader');
+    reader.hidden = false;
+    $('graded-levels').hidden = true;
+    $('story-level').textContent = rec.meta.title + ' · chapter ' +
+      (chapterIdx + 1) + ' of ' + rec.chapters.length +
+      ' · your imported book · Spanish → English';
+    var offReader = $('graded-offline');
+    offReader.hidden = false;
+    offReader.innerHTML = '';
+    offReader.appendChild(el('span', 'graded-offline-ok',
+      'On this device ✓ · imported book, reads offline'));
+    $('story-title').textContent = chapter.title;
+    var enP = $('story-en');
+    enP.textContent = 'English help for your book comes from the offline ' +
+      'dictionary only (tap EN under a sentence for a word-by-word gloss). ' +
+      'Nothing from your book is sent online for translation.';
+    enP.hidden = true;
+    $('story-translate').textContent = 'About English help';
+    function markRead(n) {
+      var done = Math.max(storyProgress(pseudo).sentence || 0, n);
+      saveStoryProgress(pseudo, { sentence: done });
+      updateStoryProgress(pseudo, done);
+      saveImportedProgress(rec, chapterIdx, done);
+      return done;
+    }
+    var textP = $('story-text');
+    textP.innerHTML = '';
+    pseudo.sentences.forEach(function (s, i) {
+      var line = el('span', 'graded-line');
+      line.appendChild(tokenizeStory(s.es, pseudo));
+      var en = el('span', 'graded-en muted');
+      en.hidden = true;
+      var reveal = el('button', 'btn small graded-reveal', 'EN');
+      reveal.type = 'button';
+      reveal.setAttribute('aria-label',
+        'Show offline English gloss for sentence ' + (i + 1));
+      reveal.addEventListener('click', function () {
+        if (en.hidden && !en.textContent) en.textContent = ' — ' + offlineGloss(s.es, pseudo);
+        en.hidden = !en.hidden;
+        reveal.textContent = en.hidden ? 'EN' : 'Hide';
+        if (!en.hidden) markRead(i + 1);
+      });
+      line.appendChild(document.createTextNode(' '));
+      line.appendChild(reveal);
+      line.appendChild(en);
+      textP.appendChild(line);
+    });
+    if (gradedPlaceObserver) gradedPlaceObserver.disconnect();
+    if (window.IntersectionObserver) {
+      gradedPlaceObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (!e.isIntersecting || currentStory !== pseudo) return;
+          var n = Number(e.target.getAttribute('data-sentence')) || 0;
+          if (n > gradedReadPlace) {
+            gradedReadPlace = n;
+            if (n > (storyProgress(pseudo).sentence || 0)) markRead(n);
+          }
+        });
+      }, { rootMargin: '-35% 0px -60% 0px' });
+      textP.querySelectorAll('.graded-line').forEach(function (line, i) {
+        line.setAttribute('data-sentence', String(i + 1));
+        gradedPlaceObserver.observe(line);
+      });
+    }
+    var extra = $('graded-extra');
+    extra.hidden = false;
+    extra.innerHTML = '';
+    extra.appendChild(el('h4', null, 'Chapters'));
+    var select = el('select', 'imported-chapter-select');
+    select.setAttribute('aria-label', 'Choose a chapter');
+    rec.chapters.forEach(function (c, i) {
+      var opt = el('option', null, (i + 1) + '. ' + c.title);
+      opt.value = String(i);
+      select.appendChild(opt);
+    });
+    select.value = String(chapterIdx);
+    select.addEventListener('change', function () {
+      openImportedChapter(rec, Number(select.value), 0);
+    });
+    extra.appendChild(select);
+    var nav = el('div', 'novel-nav');
+    if (chapterIdx > 0) {
+      var prevBtn = el('button', 'btn small',
+        '← ' + rec.chapters[chapterIdx - 1].title);
+      prevBtn.type = 'button';
+      prevBtn.addEventListener('click', function () {
+        openImportedChapter(rec, chapterIdx - 1, 0);
+      });
+      nav.appendChild(prevBtn);
+    }
+    if (chapterIdx < rec.chapters.length - 1) {
+      var nextBtn = el('button', 'btn primary small',
+        'Next chapter — ' + rec.chapters[chapterIdx + 1].title + ' →');
+      nextBtn.type = 'button';
+      nextBtn.addEventListener('click', function () {
+        markRead(pseudo.sentences.length);
+        openImportedChapter(rec, chapterIdx + 1, 0);
+      });
+      nav.appendChild(nextBtn);
+    } else {
+      nav.appendChild(el('p', 'muted small graded-continue',
+        'Fin — last chapter of your book.'));
+    }
+    extra.appendChild(nav);
+    $('story-listen').onclick = function () {
+      var blocks = document.querySelectorAll('#story-sentences .sentence-block');
+      var storyBtn = $('story-listen'); setPlaying(storyBtn, true);
+      speakSeq(pseudo.sentences.map(function (s) { return s.es; }), 'es-ES', null, function (i) {
+        if (currentStory !== pseudo) return;
+        setPlaying(storyBtn, true);
+        blocks.forEach(function (x) { x.classList.remove('playing'); });
+        if (blocks[i]) { blocks[i].classList.add('playing'); preserveHighlight = blocks[i]; blocks[i].scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+        markRead(i + 1);
+      }, function () { blocks.forEach(function (x) { x.classList.remove('playing'); }); if (playingBtn) setPlaying(playingBtn, false); });
+    };
+    var sents = $('story-sentences');
+    sents.innerHTML = '';
+    pseudo.sentences.forEach(function (s, sIdx) {
+      var wrapB = el('div', 'sentence-block');
+      var row = el('div', 'listen-row');
+      row.appendChild(el('span', 'w', s.es));
+      var ten = el('span', 't');
+      ten.hidden = true;
+      row.appendChild(ten);
+      var eb = el('button', 'btn small', 'EN');
+      eb.type = 'button';
+      eb.addEventListener('click', function () {
+        if (ten.hidden && !ten.textContent) ten.textContent = '— ' + offlineGloss(s.es, pseudo);
+        ten.hidden = !ten.hidden;
+        eb.textContent = ten.hidden ? 'EN' : 'Hide';
+        if (!ten.hidden) markRead(sIdx + 1);
+      });
+      row.appendChild(eb);
+      var lb = el('button', 'btn small', 'Listen');
+      lb.type = 'button';
+      lb.addEventListener('click', function () {
+        document.querySelectorAll('.sentence-block.playing').forEach(function (x) { x.classList.remove('playing'); });
+        wrapB.classList.add('playing'); preserveHighlight = wrapB;
+        markRead(sIdx + 1);
+        speak(s.es, 'es-ES', null, function () { wrapB.classList.remove('playing'); });
+      });
+      row.appendChild(lb);
+      var bb = el('button', 'btn small', 'Break down');
+      bb.type = 'button';
+      bb.addEventListener('click', function () { toggleSentenceBreakdown(wrapB, s, pseudo, bb); });
+      row.appendChild(bb);
+      wrapB.appendChild(row);
+      sents.appendChild(wrapB);
+    });
+    wireReaderTools(pseudo);
+    updateStoryProgress(pseudo, storyProgress(pseudo).sentence || 0);
+    if (keepSentence && keepSentence > 1) {
       var lines = textP.querySelectorAll('.graded-line');
       var here = lines[Math.min(keepSentence, lines.length) - 1];
       if (here) {
@@ -6804,12 +7180,19 @@
           gradedReadPlace > (storyProgress(currentStory).sentence || 0)) {
         saveStoryProgress(currentStory, { sentence: gradedReadPlace });
       }
-      renderStories(); /* refresh continue-reading progress on the cards */
+      /* Flush imported-book progress first so the library % is fresh. */
+      flushImportedProgress().then(function () { renderStories(); });
     });
     $('story-translate').addEventListener('click', function () {
       var en = $('story-en');
       en.hidden = !en.hidden;
-      $('story-translate').textContent = en.hidden ? 'Show English' : 'Hide English';
+      if (currentStory && currentStory.imported) {
+        $('story-translate').textContent = en.hidden ? 'About English help' : 'Hide';
+      } else if (currentStory && currentStory.id && currentStory.id.indexOf('graded-') === 0) {
+        $('story-translate').textContent = en.hidden ? 'Check English translation' : 'Hide English';
+      } else {
+        $('story-translate').textContent = en.hidden ? 'Show English' : 'Hide English';
+      }
     });
     $('selftalk-next').addEventListener('click', function () { selfTalkIdx++; renderSelfTalk(); });
     $('selftalk-save').addEventListener('click', selfTalkSave);

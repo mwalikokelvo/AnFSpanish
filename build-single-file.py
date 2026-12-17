@@ -29,6 +29,7 @@ def main():
     html = (APP / "index.html").read_text(encoding="utf-8")
     css = (APP / "style.css").read_text(encoding="utf-8")
     js = (APP / "app.js").read_text(encoding="utf-8")
+    book_import = (APP / "book-import.js").read_text(encoding="utf-8")
     exposure = (APP / "exposure.js").read_text(encoding="utf-8")
     companion = (APP / "companion.js").read_text(encoding="utf-8")
     v3 = (APP / "data" / "v3-content.js").read_text(encoding="utf-8")
@@ -56,6 +57,7 @@ def main():
         '<link rel="stylesheet" href="style.css">',
         "<style>\n" + css + "\n</style>",
     )
+    html = html.replace('<script src="book-import.js"></script>', "<script>\n" + book_import + "\n</script>")
     html = html.replace('<script src="exposure.js"></script>', "<script>\n" + exposure + "\n</script>")
     html = html.replace('<script src="companion.js"></script>', "<script>\n" + companion + "\n</script>")
     html = html.replace(

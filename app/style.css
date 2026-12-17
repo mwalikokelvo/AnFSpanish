@@ -763,6 +763,15 @@ button[aria-pressed="true"] { outline: 2px solid var(--accent); }
   font-weight: 700; text-align: left; padding: 0; cursor: pointer; min-height: 28px; }
 .novel-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
 
+/* Personal book import: your own TXT/EPUB, on this device only. */
+.imported-import-card { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; margin: 12px 0; }
+.imported-file { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.imported-status { margin: 0; min-height: 20px; }
+.imported-list { display: flex; flex-direction: column; gap: 4px; }
+.imported-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.imported-delete { color: var(--bad-ink); }
+.imported-chapter-select { width: 100%; max-width: 520px; padding: 10px; border-radius: 8px; font: inherit; min-height: 44px; }
+
 /* Home loop + cards split + analytics (original Always&Forever surface) */
 .home-loop-today { font-weight: 600; }
 .home-loop-continue { display: block; width: 100%; margin: 8px 0 6px; text-align: left; }
