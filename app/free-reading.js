@@ -22,10 +22,11 @@
   var SCHEMA = 1;
   var CAP_MIN = 120;
   var MAX_SESSIONS = 1000;
+  var MAX_FOLDED_KEYS = 5000;
   var TITLE_MAX = 120;
   var OUTCOMES = ['finished', 'abandoned', 'stopped'];
 
-  function empty() { return { v: SCHEMA, active: null, sessions: [], shelf: {}, monthly: {} }; }
+  function empty() { return { v: SCHEMA, active: null, sessions: [], shelf: {}, monthly: {}, folded: [] }; }
   function str(v, max) { return typeof v === 'string' ? v.slice(0, max) : ''; }
   function isObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
   function dayKey(ms) {
@@ -58,6 +59,24 @@
     return out;
   }
 
+  /* Identity of a sitting: its id plus its facts. Exact copies and
+     same-id copies whose facts agree (even if a title drifted) share
+     a key; a same-id collision with different facts does not. When a
+     sitting folds into monthly its key is kept in folded[], so a
+     backup that still lists it can never add its minutes a second
+     time. Keys are capped (newest kept): honest limit below. */
+  function sessionKey(x) {
+    return x.id + '\n' + x.day + '\n' + x.itemId + '\n' + x.minutes + '\n' + x.outcome;
+  }
+  function cleanFolded(list) {
+    var out = [], seen = Object.create(null);
+    (Array.isArray(list) ? list : []).forEach(function (k) {
+      if (typeof k !== 'string' || !k || k.length > 400 || seen[k]) return;
+      seen[k] = 1; out.push(k);
+    });
+    return out.slice(-MAX_FOLDED_KEYS);
+  }
+
   /* Damaged or foreign data becomes an empty log, never a crash and
      never invented minutes. Unknown fields are dropped. */
   function normalize(raw) {
@@ -71,6 +90,9 @@
         s.active = a;
       }
     }
+    s.folded = cleanFolded(raw.folded);
+    var seenSessions = Object.create(null);
+    s.folded.forEach(function (k) { seenSessions[k] = 1; });
     (Array.isArray(raw.sessions) ? raw.sessions : []).forEach(function (x) {
       var it = isObj(x) && cleanItem(x);
       var minutes = it && clampMinutes(x.minutes);
@@ -79,6 +101,10 @@
       it.id = str(x.id, 80) || (x.day + '-' + s.sessions.length);
       it.day = x.day; it.minutes = minutes; it.outcome = x.outcome;
       it.manual = x.manual === true;
+      /* Already folded into monthly, or a duplicate copy in the same
+         data: its minutes are counted once, never again. */
+      if (seenSessions[sessionKey(it)]) return;
+      seenSessions[sessionKey(it)] = 1;
       s.sessions.push(it);
     });
     if (isObj(raw.shelf)) Object.keys(raw.shelf).forEach(function (k) {
@@ -105,14 +131,6 @@
   function byDayId(a, b) {
     return a.day < b.day ? -1 : a.day > b.day ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
   }
-  function canonical(v) {
-    if (Array.isArray(v)) return '[' + v.map(canonical).join(',') + ']';
-    if (isObj(v)) return '{' + Object.keys(v).sort().map(function (k) {
-      return JSON.stringify(k) + ':' + canonical(v[k]);
-    }).join(',') + '}';
-    return JSON.stringify(v);
-  }
-
   /* Backup merge for this store. The generic backup merge lets the
      file win nested lists, which would silently delete this device's
      sessions — so the log merges itself: sessions union by id (an id
@@ -120,22 +138,29 @@
      canonically; exact copies dedupe, so re-importing the same file
      changes nothing), shelf keeps the later updatedAt, a timer
      running here beats the file's, and folded monthly totals take
-     the per-month max. Honest limit: if both devices passed 1,000
-     sessions and folded different history into the same month, the
-     max undercounts that month's folded part — folded sittings no
-     longer have ids to union. Sessions still listed never lose. */
+     the per-month max. Folded session keys union too, and a listed
+     sitting whose key is folded on either side is dropped — its
+     minutes already live in monthly, so re-importing a backup from
+     before the fold changes nothing instead of inventing minutes
+     every time. Honest limits: (1) if both devices folded different
+     history into the same month, the per-month max undercounts that
+     month's folded part (monthly keeps totals, not per-sitting
+     minutes, so the keys cannot rebuild the sum); (2) only the
+     newest 5,000 folded keys are kept, so re-importing a backup
+     older than that could recount sittings whose keys were dropped.
+     Sessions still listed never lose. */
   function merge(current, incoming) {
     var cur = normalize(current), inc = normalize(incoming), out = empty();
     out.active = cur.active || inc.active;
+    /* Seed from every folded key on both sides before the cap, so a
+       sitting folded here but still listed in the file (or the
+       reverse) is never re-added in this merge. */
     var seen = Object.create(null);
+    cur.folded.concat(inc.folded).forEach(function (k) { seen[k] = 1; });
+    out.folded = cleanFolded(cur.folded.concat(inc.folded));
     cur.sessions.concat(inc.sessions).forEach(function (x) {
-      /* Exact copies dedupe canonically; same-id copies whose facts
-         agree dedupe too even if a title or meta drifted; a same-id
-         collision with different facts keeps both sittings. */
-      var keys = [x.id + '\n' + canonical(x),
-        x.id + '\n' + x.day + '\n' + x.itemId + '\n' + x.minutes + '\n' + x.outcome];
-      if (keys.some(function (k) { return seen[k]; })) return;
-      keys.forEach(function (k) { seen[k] = 1; });
+      if (seen[sessionKey(x)]) return;
+      seen[sessionKey(x)] = 1;
       out.sessions.push(x);
     });
     out.sessions.sort(byDayId);
@@ -188,12 +213,15 @@
   /* Beyond ~1,000 sessions the oldest fold into per-month totals, so
      the log stays small and totals stay true. */
   function prune(state) {
+    if (!Array.isArray(state.folded)) state.folded = [];
     while (state.sessions.length > MAX_SESSIONS) {
       var x = state.sessions.shift();
       var m = state.monthly[x.day.slice(0, 7)] =
         state.monthly[x.day.slice(0, 7)] || { minutes: 0, sessions: 0 };
       m.minutes += x.minutes; m.sessions += 1;
+      if (state.folded.indexOf(sessionKey(x)) < 0) state.folded.push(sessionKey(x));
     }
+    state.folded = state.folded.slice(-MAX_FOLDED_KEYS);
   }
 
   /* The only way minutes enter the log: the reader chose them.
@@ -252,7 +280,7 @@
     try { storage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* full/blocked: log stays in memory */ }
   }
 
-  var api = { KEY: KEY, SCHEMA: SCHEMA, CAP_MIN: CAP_MIN, MAX_SESSIONS: MAX_SESSIONS,
+  var api = { KEY: KEY, SCHEMA: SCHEMA, CAP_MIN: CAP_MIN, MAX_SESSIONS: MAX_SESSIONS, MAX_FOLDED_KEYS: MAX_FOLDED_KEYS,
     empty: empty, normalize: normalize, merge: merge, manualItem: manualItem, start: start,
     assess: assess, log: log, discard: discard, summarize: summarize,
     clampMinutes: clampMinutes, dayKey: dayKey, load: load, save: save };
