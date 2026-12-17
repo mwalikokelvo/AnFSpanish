@@ -3985,6 +3985,7 @@
     wrap.hidden = false;
     $('story-reader').hidden = true;
     wrap.innerHTML = '';
+    renderFreeReading(wrap);
     renderImportedBooks(wrap);
     renderGraded(wrap);
     V3.STORIES.forEach(function (st) {
@@ -4110,7 +4111,7 @@
      single-file builds carry the stories inside the app/file itself. */
   var GRADED_OFFLINE_CACHE = 'anf-spanish-offline';
   var GRADED_OFFLINE_CORE = [
-    './', 'index.html', 'style.css', 'app.js', 'exposure.js', 'companion.js', 'safe-links.js', 'book-import.js',
+    './', 'index.html', 'style.css', 'app.js', 'exposure.js', 'companion.js', 'progress-backup.js', 'free-reading.js', 'safe-links.js', 'book-import.js',
     'manifest.webmanifest',
     'data/v3-content.js', 'data/irregular-tenses.js',
     'data/grammar-lessons-1.js', 'data/grammar-lessons-2.js',
@@ -6175,6 +6176,323 @@
       body.appendChild(next);
     }
   }
+  /* ----- Free Reading: gentle timer + a log the reader controls -----
+     Core and schema: free-reading.js / docs/free-reading.md. The log
+     writes only its own store. The automatic exposure counter already
+     counts visible-story minutes, so the two are shown as separate
+     labelled lines and never added together, and logging calls no
+     activity, reward or progress function — abandoning a book loses
+     nothing, and a timer found after a reload is offered, not assumed. */
+  var frState = null, frTick = null, frLive = false, frNotice = '';
+  function fr() { return window.AnFFreeReading || null; }
+  function frLoad() { if (!frState) frState = fr().load(localStorage); return frState; }
+  function frSave() { fr().save(localStorage, frState); }
+  function frBtn(label, cls, fn) {
+    var b = el('button', 'btn small' + (cls ? ' ' + cls : ''), label);
+    b.type = 'button'; b.addEventListener('click', fn); return b;
+  }
+  function frAfterLog(session) {
+    frLive = false;
+    frNotice = 'Logged ' + session.minutes + ' minutes of “' + session.title + '”' +
+      (session.outcome === 'abandoned' ? ' — put down, no penalty. Your place in it is kept.'
+        : session.outcome === 'finished' ? ' — finished.' : '.');
+    renderFreeReadingBar();
+    if ($('story-reader').hidden) renderStories();
+  }
+  function renderFreeReadingBar() {
+    if (!fr()) return;
+    var list = $('story-list');
+    var bar = $('free-reading-bar');
+    if (!bar) {
+      bar = el('div', 'card fr-bar'); bar.id = 'free-reading-bar';
+      list.parentNode.insertBefore(bar, list);
+    }
+    if (frTick) { clearInterval(frTick); frTick = null; }
+    bar.innerHTML = '';
+    var state = frLoad();
+    var found = fr().assess(state, Date.now());
+    if (found && found.status === 'backwards') {
+      frSave();
+      frNotice = 'A reading timer was discarded because the clock had moved backwards. Nothing was logged.';
+      found = null;
+    }
+    if (!found) {
+      bar.hidden = !frNotice;
+      if (frNotice) {
+        var note = el('p', 'fr-note', frNotice);
+        note.setAttribute('aria-live', 'polite');
+        bar.appendChild(note);
+        bar.appendChild(frBtn('OK', '', function () { frNotice = ''; renderFreeReadingBar(); }));
+      }
+      return;
+    }
+    bar.hidden = false;
+    var a = found.active;
+    bar.appendChild(el('p', 'kicker', 'Free Reading'));
+    if (!frLive) { /* found after a reload or a killed tab: offer, never assume */
+      bar.appendChild(el('p', 'fr-note',
+        'You started “' + a.title + '” ' + found.elapsedMin + ' minute' +
+        (found.elapsedMin === 1 ? '' : 's') + ' ago, for ' + a.plannedMin +
+        '. Nothing was logged — the app does not know how much of that was reading.'));
+      var row = el('div', 'fr-row');
+      row.appendChild(frBtn('Log ' + a.plannedMin + ' min', 'primary',
+        function () { frStopForm(bar, a.plannedMin); }));
+      if (found.cappedMin !== a.plannedMin) {
+        row.appendChild(frBtn('Log ' + found.cappedMin + ' min' +
+          (found.elapsedMin > fr().CAP_MIN ? ' (capped)' : ''), '',
+          function () { frStopForm(bar, found.cappedMin); }));
+      }
+      row.appendChild(frBtn('Keep reading', '', function () { frLive = true; renderFreeReadingBar(); }));
+      row.appendChild(frBtn('Discard timer', '', function () {
+        fr().discard(state); frSave(); frNotice = ''; renderFreeReadingBar();
+        if ($('story-reader').hidden) renderStories();
+      }));
+      bar.appendChild(row);
+      return;
+    }
+    var clock = el('p', 'fr-clock');
+    clock.setAttribute('aria-live', 'off');
+    bar.appendChild(el('p', 'fr-note', 'Reading “' + a.title + '” — just read. No quiz at the end.'));
+    bar.appendChild(clock);
+    var row2 = el('div', 'fr-row');
+    row2.appendChild(frBtn('Stop and log', 'primary', function () {
+      var now = fr().assess(state, Date.now());
+      if (frTick) { clearInterval(frTick); frTick = null; }
+      frStopForm(bar, now ? Math.max(1, Math.round((Date.now() - a.startedAt) / 60000)) : a.plannedMin);
+    }));
+    row2.appendChild(frBtn('Discard timer', '', function () {
+      fr().discard(state); frSave(); frLive = false; renderFreeReadingBar();
+      if ($('story-reader').hidden) renderStories();
+    }));
+    bar.appendChild(row2);
+    function tick() {
+      var left = a.startedAt + a.plannedMin * 60000 - Date.now();
+      if (left > 0) {
+        var s = Math.ceil(left / 1000);
+        clock.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + ' left';
+      } else {
+        clock.textContent = 'Time is up — keep reading if you like. ' +
+          'Nothing is logged until you choose.';
+        bar.classList.add('fr-done');
+        if (frTick) { clearInterval(frTick); frTick = null; } /* nothing left to count */
+      }
+    }
+    tick();
+    if (!bar.classList.contains('fr-done')) frTick = setInterval(tick, 1000);
+  }
+  function frStopForm(bar, minutes) {
+    var state = frLoad(), a = state.active;
+    if (!a) { renderFreeReadingBar(); return; }
+    bar.innerHTML = '';
+    bar.classList.remove('fr-done');
+    bar.appendChild(el('p', 'kicker', 'Free Reading'));
+    var label = el('label', 'fr-field', 'Minutes you actually read — “' + a.title + '”');
+    var input = el('input', 'fr-minutes');
+    input.type = 'number'; input.min = '1'; input.max = String(fr().CAP_MIN);
+    input.value = String(fr().clampMinutes(minutes) || 1);
+    label.appendChild(input);
+    bar.appendChild(label);
+    var status = el('p', 'muted small'); status.setAttribute('aria-live', 'polite');
+    function choose(outcome) {
+      var session = fr().log(state, Number(input.value), outcome, Date.now());
+      if (!session) { status.textContent = 'Give minutes between 1 and ' + fr().CAP_MIN + '.'; return; }
+      frSave(); frAfterLog(session);
+    }
+    var row = el('div', 'fr-row');
+    row.appendChild(frBtn('Stopped for now', 'primary', function () { choose('stopped'); }));
+    row.appendChild(frBtn('Finished it', '', function () { choose('finished'); }));
+    row.appendChild(frBtn('Abandon it — that is fine', '', function () { choose('abandoned'); }));
+    row.appendChild(frBtn('Keep reading', '', function () { frLive = true; renderFreeReadingBar(); }));
+    bar.appendChild(row);
+    bar.appendChild(el('p', 'muted small',
+      'Abandoning loses nothing: your place and words stay, and there is nothing to keep up.'));
+    bar.appendChild(status);
+  }
+  function renderFreeReading(wrap) {
+    if (!fr()) return;
+    renderFreeReadingBar();
+    var state = frLoad();
+    var card = el('div', 'card fr-card');
+    card.appendChild(el('p', 'kicker', 'Read for pleasure'));
+    card.appendChild(el('h3', null, 'Free Reading'));
+    card.appendChild(el('p', 'muted small',
+      'Pick anything, read for a few minutes with a gentle timer, and log it ' +
+      'yourself. No quiz, no book report, nothing to keep up — putting a book ' +
+      'down for good is a normal choice. The log stays on this device and ' +
+      'travels in your progress backup; imported book text never does.'));
+    var sum = fr().summarize(state, Date.now());
+    if (sum.totalSessions) {
+      card.appendChild(el('p', 'muted small fr-summary',
+        'You logged ' + sum.weekMinutes + ' minutes this week · ' + sum.totalMinutes +
+        ' minutes in ' + sum.totalSessions + ' sittings altogether · ' + sum.finished +
+        ' finished · ' + sum.abandoned + ' put down.'));
+    }
+    if (state.active) {
+      card.appendChild(el('p', 'muted small',
+        'A timer is already set for “' + state.active.title + '” — it is at the top of this page.'));
+      wrap.appendChild(card);
+      return;
+    }
+    var entries = {};
+    var select = el('select', 'fr-item');
+    select.setAttribute('aria-label', 'What to read');
+    function group(label) {
+      var g = document.createElement('optgroup'); g.label = label; select.appendChild(g); return g;
+    }
+    function add(g, value, label, entry) {
+      var o = el('option', null, label); o.value = value; g.appendChild(o); entries[value] = entry;
+    }
+    if (SERIES) {
+      var gs = group('Story series');
+      SERIES.books.forEach(function (book) {
+        (book.chapters || []).forEach(function (ch) {
+          add(gs, 'series:' + ch.id, book.title + ' — ' + ch.title, {
+            make: function () { return { itemId: seriesPseudo(book, ch).id, kind: 'series',
+              title: ch.title, meta: { level: 'Level ' + book.level } }; },
+            open: function () { openSeriesChapter(book, ch); } });
+        });
+      });
+    }
+    function gradedEntry(st, kind) {
+      return {
+        make: function (level) { return { itemId: gradedPseudo(st, level).id, kind: kind,
+          title: st.title, meta: { level: level } }; },
+        open: function (level) { openGraded(st, level); } };
+    }
+    if (NOVEL_CHAPTERS.length) {
+      var gn = group((NOVEL && NOVEL.title) || 'Short novel');
+      NOVEL_CHAPTERS.forEach(function (ch) {
+        add(gn, 'novel:' + ch.id, ch.title, gradedEntry(ch, 'novel'));
+      });
+    }
+    if (GRADED.length) {
+      var gg = group('Graded stories');
+      GRADED.forEach(function (st) {
+        if (st && st.id && st.title && st.levels) add(gg, 'graded:' + st.id, st.title, gradedEntry(st, 'graded'));
+      });
+    }
+    if (V3.STORIES && V3.STORIES.length) {
+      var gv = group('More stories');
+      V3.STORIES.forEach(function (st) {
+        add(gv, 'story:' + st.id, st.title, {
+          make: function () { return { itemId: st.id, kind: 'story', title: st.title,
+            meta: { level: st.level || '' } }; },
+          open: function () { openStory(st.id); } });
+      });
+    }
+    var BI = bookImport();
+    if (BI) BI.store().list().then(function (metas) {
+      if (!metas.length || !select.isConnected) return;
+      var gi = group('Your imported books');
+      metas.forEach(function (meta) {
+        add(gi, 'imported:' + meta.id, meta.title, {
+          make: function () { return { itemId: meta.id, kind: 'imported', title: meta.title }; },
+          open: function () { openImportedBook(meta); } });
+      });
+    }).catch(function () { /* shelf below already reports import trouble */ });
+
+    var level = el('select', 'fr-level');
+    level.setAttribute('aria-label', 'Level for graded stories and the short novel');
+    GRADED_LEVELS.forEach(function (lv) { var o = el('option', null, lv); o.value = lv; level.appendChild(o); });
+    var planned = el('select', 'fr-planned');
+    planned.setAttribute('aria-label', 'Timer length');
+    [5, 10, 15].forEach(function (m) {
+      var o = el('option', null, m + ' minutes'); o.value = String(m);
+      if (m === 10) o.selected = true;
+      planned.appendChild(o);
+    });
+    function field(labelText, control) {
+      var l = el('label', 'fr-field', labelText); l.appendChild(control); return l;
+    }
+    card.appendChild(field('What to read', select));
+    var row = el('div', 'fr-row');
+    row.appendChild(field('Level (graded + novel)', level));
+    row.appendChild(field('Timer', planned));
+    card.appendChild(row);
+    var status = el('p', 'muted small'); status.setAttribute('aria-live', 'polite');
+    card.appendChild(frBtn('Start reading', 'primary', function () {
+      var entry = entries[select.value];
+      if (!entry) { status.textContent = 'Pick something to read first.'; return; }
+      frNotice = '';
+      fr().start(state, entry.make(level.value), Number(planned.value), Date.now());
+      frSave(); frLive = true;
+      entry.open(level.value);
+      renderFreeReadingBar();
+    }));
+
+    card.appendChild(el('h4', null, 'Read anything else'));
+    card.appendChild(el('p', 'muted small',
+      'A paper book, a library book, anything. Reading outside this app exists ' +
+      'only in this log — the automatic counter never sees it.'));
+    var title = el('input', 'fr-manual-title');
+    title.type = 'text'; title.maxLength = 120; title.placeholder = 'Title';
+    card.appendChild(field('Title', title));
+    var mrow = el('div', 'fr-row');
+    mrow.appendChild(frBtn('Start timer for it', '', function () {
+      var item = fr().manualItem(title.value);
+      if (!item) { status.textContent = 'Give it a title first.'; return; }
+      frNotice = '';
+      fr().start(state, item, Number(planned.value), Date.now());
+      frSave(); frLive = true; renderStories();
+    }));
+    var did = el('input', 'fr-minutes');
+    did.type = 'number'; did.min = '1'; did.max = String(fr().CAP_MIN); did.placeholder = 'Minutes';
+    did.setAttribute('aria-label', 'Minutes already read');
+    var outcome = el('select', 'fr-outcome');
+    outcome.setAttribute('aria-label', 'How it ended');
+    [['stopped', 'Stopped for now'], ['finished', 'Finished it'],
+     ['abandoned', 'Abandoned it — fine']].forEach(function (p) {
+      var o = el('option', null, p[1]); o.value = p[0]; outcome.appendChild(o);
+    });
+    mrow.appendChild(did); mrow.appendChild(outcome);
+    mrow.appendChild(frBtn('Log reading I already did', '', function () {
+      var item = fr().manualItem(title.value);
+      if (!item) { status.textContent = 'Give it a title first.'; return; }
+      var session = fr().log(state, Number(did.value), outcome.value, Date.now(), item, true);
+      if (!session) { status.textContent = 'Give minutes between 1 and ' + fr().CAP_MIN + '.'; return; }
+      frSave(); frAfterLog(session);
+    }));
+    card.appendChild(mrow);
+    card.appendChild(status);
+    wrap.appendChild(card);
+  }
+  function renderFreeReadingAnalytics(wrap) {
+    if (!fr()) return;
+    var sum = fr().summarize(frLoad(), Date.now());
+    var d = new Date();
+    var monday = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+    var exposure = storeGet('anf-spanish-exposure-v1', {});
+    var week = (exposure.weeks || {})[fr().dayKey(monday.getTime())] || {};
+    function num(v) { return (typeof v === 'number' && isFinite(v) && v > 0) ? v : 0; }
+    var box = el('div', 'fr-analytics');
+    box.appendChild(el('h4', null, 'Reading, two honest lines'));
+    box.appendChild(el('p', 'fr-line',
+      'App exposure (counted automatically) this week: ' + num(week.reading) +
+      ' minutes reading · ' + num(week.listening) + ' minutes listening.'));
+    box.appendChild(el('p', 'fr-line',
+      'Free reading you logged this week: ' + sum.weekMinutes + ' minutes in ' +
+      sum.weekSessions + ' sittings. Altogether: ' + sum.totalMinutes + ' minutes · ' +
+      sum.finished + ' finished · ' + sum.abandoned + ' put down · ' + sum.reading + ' on the go.'));
+    box.appendChild(el('p', 'muted small',
+      'These two lines can overlap — a timed story in the app is counted ' +
+      'automatically too — so they are never added together. Reading outside ' +
+      'the app exists only in the log you keep. Both lines just describe what ' +
+      'happened; neither asks anything of you.'));
+    if (sum.recent.length) {
+      var ul = el('ul', 'fr-recent');
+      sum.recent.forEach(function (x) {
+        ul.appendChild(el('li', 'muted small', x.day + ' · ' + x.minutes + ' min · ' + x.title +
+          (x.meta && x.meta.level ? ' (' + x.meta.level + ')' : '') + ' · ' +
+          (x.outcome === 'stopped' ? 'stopped for now' : x.outcome) +
+          (x.manual ? ' · logged by hand' : '')));
+      });
+      box.appendChild(ul);
+    }
+    wrap.appendChild(box);
+  }
+  /* ----- end Free Reading ----- */
+
   function renderAnalytics() {
     var wrap = $('personal-stats');
     if (!wrap) return;
@@ -6215,6 +6533,7 @@
     wrap.appendChild(el('p', 'muted small',
       'Filled days are days you actually used the app (visits, reading, reviews, cards). ' +
       'Days before this calendar existed are marked only where the app already had dated evidence.'));
+    renderFreeReadingAnalytics(wrap);
   }
 
   /* ----- review UI ----- */

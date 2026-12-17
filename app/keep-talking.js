@@ -329,7 +329,7 @@
     { id: 'buenas', es: 'Buenas.', en: 'Hello. (short for good morning/afternoon)', label: 'Spain-leaning · informal',
       reply: 'Buenas, ¿qué tal?', note: 'One word for any hour in Spain. Elsewhere the full buenos días / buenas tardes is the safer habit.' },
     { id: 'que-hubo', es: '¿Qué hubo?', en: 'Hey, what is up?', label: 'Latin America (e.g. Mexico, Colombia) · informal',
-      reply: 'Nada, aquí, tranquilo.', note: 'Recognition first: use it where you hear it, not everywhere. It is not a Spain greeting.' },
+      reply: 'Nada, aquí, todo bien.', note: 'Recognition first: use it where you hear it, not everywhere. It is not a Spain greeting.' },
     { id: 'que-mas', es: '¿Qué más?', en: 'Hey, how are things?', label: 'Colombia · informal',
       reply: 'Bien, ¿y tú qué más?', note: 'Very Colombian, often ¿qué más pues? Lovely there; puzzling as an opener in Madrid.' },
     { id: 'amaneciste', es: '¿Cómo amaneciste?', en: 'How did you wake up this morning?', label: 'Latin America · tú, mornings',
@@ -404,9 +404,9 @@
     { id: 'despacio', title: 'Slower, without apologising', label: 'usted · a fast talker',
       lines: ['Perdón, ¿podría hablar un poco más despacio?',
         '¡Claro! ¿Así está mejor?',
-        'Mucho mejor, gracias. Ahora sí le sigo.'],
+        'Mucho mejor, gracias. Ahora sí entiendo mejor.'],
       en: 'Sorry, could you speak a little more slowly? — Of course! Is this better? — Much better, thank you. Now I can follow you.',
-      move: '¿Podría…? is the softest request Spanish has. Ahora sí le sigo — now I am with you.' }
+      move: '¿Podría…? is the softest request Spanish has. Ahora sí entiendo mejor — now I understand better.' }
   ];
   function buildScene(sceneId, gender) {
     var s = find(SCENES, sceneId) || SCENES[0];

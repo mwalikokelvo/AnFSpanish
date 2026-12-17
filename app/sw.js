@@ -21,6 +21,7 @@ var PRECACHE = [
   'safe-links.js',
   'book-import.js',
   'phrase-frames.js',
+  'free-reading.js',
   'keep-talking.js',
   'manifest.webmanifest',
   'icons/icon-192.png',

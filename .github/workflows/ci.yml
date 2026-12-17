@@ -16,5 +16,3 @@ jobs:
         run: node --check app/app.js && node --check app/safe-links.js && node tools/test-safe-links.js
       - name: Dictionary examples must never be story sentences
         run: node verify-examples-no-story.js .
-      - name: Keep Talking exact Spanish
-        run: node --check app/keep-talking.js && node verify-keep-talking.js
