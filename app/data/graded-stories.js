@@ -18,7 +18,7 @@ var ANF_GRADED = [
   "questions": [
    {
     "q": "¿Qué quiere comprar Lucía?",
-    "a": "Mangos dulces para su familia."
+    "a": "Mangos."
    },
    {
     "q": "¿Qué le falta cuando va a pagar?",
@@ -208,8 +208,11 @@ var ANF_GRADED = [
     "a": "A la costa."
    },
    {
-    "q": "¿Dónde se sienta en el tren?",
-    "a": "Junto a la ventana."
+    "byLevel": {
+     "A1": {"q": "¿Dónde se sienta en el tren?", "a": "Cerca de la ventana."},
+     "A2": {"q": "¿Dónde se sienta en el tren?", "a": "Junto a la ventana."},
+     "B1": {"q": "¿Por dónde mira Diego de vez en cuando?", "a": "Por la ventana."}
+    }
    },
    {
     "q": "¿Quién está al lado de Diego en el tren?",
