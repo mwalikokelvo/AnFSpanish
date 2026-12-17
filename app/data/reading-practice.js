@@ -269,4 +269,83 @@ var ANF_READING_PRACTICE = {
     }
   }
 };
+
+/* Retell metadata for the same curated units. Starters and word
+   banks stay inside each text's own words (verifier-enforced);
+   each error sentence has exactly one wrong word, occurring once,
+   with one correction that makes the sentence true and grammatical.
+   An "error" that is acceptable Spanish would teach harm, so these
+   are fact errors in clean sentences, and independent review should
+   read every one. `targets` names only structures this text really
+   keeps meeting; feedback never claims a structure a text does not
+   target. Imported books are absent here too. */
+ANF_READING_PRACTICE.retell = {
+  'graded-series-valdeluz-1-c1': {
+    targets: ['quiero', 'tengo-que', 'voy-a'],
+    starters: ['Marta trabaja…', 'En la maleta hay…', 'Ahora Marta tiene que…'],
+    wordBank: ['estación', 'oficina', 'maleta', 'sombreros', 'rojos', 'nombre', 'papel', 'domingo', 'música', 'lista'],
+    errors: [
+      { text: 'Tinto duerme en la puerta.', wrong: 'puerta', correct: 'mesa',
+        why: 'Tinto sleeps on the desk, not at the door.' },
+      { text: 'Hay dos sombreros rojos.', wrong: 'dos', correct: 'doce',
+        why: 'Twelve red hats, all the same. That is the problem.' }
+    ]
+  },
+  'graded-novel-cap-1-A1': {
+    targets: [],
+    starters: ['En el armario hay…', 'Hay recetas…', 'Ana pone…'],
+    wordBank: ['armario', 'caja', 'madera', 'cuaderno', 'abuela', 'recetas', 'página', 'costa', 'bolsa'],
+    errors: [
+      { text: 'En el armario hay una bolsa de madera.', wrong: 'bolsa', correct: 'caja',
+        why: 'A wooden box is in the wardrobe.' },
+      { text: 'Ana pone el cuaderno en la caja.', wrong: 'caja', correct: 'bolsa',
+        why: 'She packs the notebook in her bag.' }
+    ]
+  },
+  'graded-novel-cap-2-A1': {
+    targets: [],
+    starters: ['Una foto cae…', 'Carmen vive…', 'Ana compra…'],
+    wordBank: ['foto', 'cuaderno', 'barco', 'fecha', 'hombre', 'dirección', 'boleto', 'autobús', 'mar'],
+    errors: [
+      { text: 'Ana compra un boleto de barco.', wrong: 'barco', correct: 'autobús',
+        why: 'A bus ticket. The boat is only in the photo.' },
+      { text: 'Una foto cae del mar.', wrong: 'mar', correct: 'cuaderno',
+        why: 'The photo falls from the notebook.' }
+    ]
+  },
+  'graded-novel-cap-3-A1': {
+    targets: ['empiezo-a'],
+    starters: ['Ana va al mercado…', 'Un vendedor viejo…', 'Su madre prueba…'],
+    wordBank: ['mercado', 'lista', 'tomates', 'pan', 'verduras', 'vendedor', 'cuaderno', 'casa', 'sopa'],
+    errors: [
+      { text: 'Ana va al mercado con una sopa.', wrong: 'sopa', correct: 'lista',
+        why: 'She takes a list to the market.' },
+      { text: 'Su madre prueba la lista.', wrong: 'lista', correct: 'sopa',
+        why: 'Her mother tastes the soup, not the list.' }
+    ]
+  },
+  'graded-mercado-manana-A1': {
+    targets: [],
+    starters: ['Lucía va al mercado…', 'Ella quiere…', 'El vendedor sonríe…'],
+    wordBank: ['mercado', 'mañana', 'mangos', 'dulces', 'familia', 'vendedor', 'dinero', 'bolsa', 'moneda'],
+    errors: [
+      { text: 'Lucía busca su mango en la bolsa.', wrong: 'mango', correct: 'dinero',
+        why: 'She looks for her money in the bag.' },
+      { text: 'El mercado está cerca de su bolsa.', wrong: 'bolsa', correct: 'casa',
+        why: 'The market is near her house.' }
+    ]
+  },
+  'graded-tren-costa-A1': {
+    targets: [],
+    starters: ['Diego va a la estación…', 'El tren llega…', 'De repente, Diego ve…'],
+    wordBank: ['estación', 'billete', 'costa', 'tren', 'ventana', 'campo', 'libro', 'mar', 'azul'],
+    errors: [
+      { text: 'Diego se sienta cerca de la estación.', wrong: 'estación', correct: 'ventana',
+        why: 'He sits near the window.' },
+      { text: 'Una señora lee un billete a su lado.', wrong: 'billete', correct: 'libro',
+        why: 'The lady reads a book beside him.' }
+    ]
+  }
+};
+
 if (typeof module !== 'undefined' && module.exports) module.exports = ANF_READING_PRACTICE;

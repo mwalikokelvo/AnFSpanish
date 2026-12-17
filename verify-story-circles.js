@@ -120,7 +120,7 @@ const app = read('app/app.js'), html = read('app/index.html'),
   sw = read('app/sw.js'), single = read('build-single-file.py'),
   mod = read('app/story-circles.js'), css = read('app/style.css');
 check('reader wiring: series + graded only, one shared helper',
-  (app.match(/mountReadingPractice\(extra, textP, pseudo\)/g) || []).length === 2 &&
+  (app.match(/mountReadingPractice\(extra, textP, pseudo\);/g) || []).length === 2 &&
   app.includes('function mountReadingPractice(extra, textP, pseudo)'));
 check('skip, stop, lost and honest absence are in the UI',
   ['Skip', 'Stop circling', 'I’m lost', 'No circles were written for this text yet',

@@ -52,13 +52,15 @@
     'anf-spanish-exposure-v1': 'object',
     'anf-spanish-free-reading-v1': 'object',
     'anf-spanish-reading-encounters-v1': 'object',
+    'anf-spanish-retell-v1': 'object',
+    'anf-spanish-comprehension-v1': 'object',
     'anf-spanish-starter': 'object',
     'anf-spanish-chains': 'array',
     'anf-spanish-selftalk': 'array',
     'anf-spanish-struggled': 'array',
     'anf-spanish-user-dict': 'array'
   };
-  var EXCLUDES = ['cloud API keys', 'imported book text', 'caches and audio'];
+  var EXCLUDES = ['cloud API keys', 'imported book text', 'your retell texts', 'caches and audio'];
 
   function fail(msg) { throw new Error(msg); }
   function isObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
