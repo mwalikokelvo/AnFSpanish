@@ -4119,7 +4119,7 @@
     'data/audio-manifest-mx.js', 'data/audio-manifest-mx-ext.js',
     'data/v6-content.js', 'data/dictation-sets.js', 'data/usage-doubts.js',
     'data/street-fillers.js', 'data/daily-words.js', 'data/learn-levels.js',
-    'data/graded-stories.js', 'data/series-valdeluz.js', 'data/vocab-report.js', 'phrase-frames.js'
+    'data/graded-stories.js', 'data/series-valdeluz.js', 'data/vocab-report.js', 'phrase-frames.js', 'keep-talking.js'
   ];
   function gradedOfflineKind() {
     if (window.__TAURI__) return 'native';
@@ -7643,6 +7643,256 @@
     body.appendChild(daily);
   }
 
+  /* ----- Keep Talking: conversation control on Phrase Frames -----
+     Data and verified Spanish live in keep-talking.js; this is only
+     the UI, reusing the Frames selects, sentence box and actions
+     (Listen / Slow / Shadow / Record / Save to Review). "My lines"
+     are stored only in this device's localStorage — never uploaded,
+     never bundled, and the scaffolds ship with blanks. */
+  var KT = (typeof ANF_KEEP_TALKING !== 'undefined') ? ANF_KEEP_TALKING : null;
+  var ktState = { person: 'yo', gender: 'm', frame: 'a-punto-de', verb: 'salir',
+    cost: 'verbos', hayTense: 'habia', hayNoun: 'gente', decline: 'gustaria',
+    declineVerb: 'ir', reason: 'cansado', register: 'tu', question: 'por-que',
+    stall: 'lo-que-pasa', opener: 'casa', greeting: 'que-tal', mente: 'sinceramente',
+    scene: 'maquina', timeline: 'hablar' };
+  var ktTimer = null;
+  function ktCard(body, title, desc) {
+    var c = el('div', 'card');
+    c.appendChild(el('h3', null, title));
+    if (desc) c.appendChild(el('p', 'muted small', desc));
+    body.appendChild(c);
+    return c;
+  }
+  function ktSay(card, result, meaning) {
+    if (!result) {
+      card.appendChild(el('p', 'muted small', 'That verb cannot go in this frame safely — its form is not known, and guessing is banned here. Pick another verb.'));
+      return;
+    }
+    var box = framesSentenceBox(result, null);
+    card.appendChild(box);
+    framesActions(box, result, meaning);
+  }
+  function ktSelect(card, label, items, value, key) {
+    card.appendChild(framesSelect(label, items.map(function (i) {
+      return { value: i.id || i.es, label: i.label || i.title || i.es };
+    }), value, function (v) { ktState[key] = v; renderKeepTalking(); }).wrap);
+  }
+  function renderKeepTalking() {
+    var body = $('keeptalking-body');
+    if (!body) return;
+    if (ktTimer) { clearInterval(ktTimer); ktTimer = null; }
+    body.innerHTML = '';
+    if (!PF || !KT) {
+      body.appendChild(el('p', 'muted', 'Keep Talking data did not load — reopen the app once you are online.'));
+      return;
+    }
+    var S = ktState, own = framesOwnVerbs();
+
+    var who = ktCard(body, 'Who is speaking?', 'Applies to the frames, the decline and the scenes. Nothing here is locked, and no timer is a promise — these are moves to practise, not fluency in a minute.');
+    var whoRow = el('div', 'frames-row');
+    whoRow.appendChild(framesSelect('Person', PF.PERSONS.map(function (p) {
+      return { value: p.id, label: p.es.m === p.es.f ? p.es.m : p.es.m + ' / ' + p.es.f };
+    }), S.person, function (v) { S.person = v; renderKeepTalking(); }).wrap);
+    whoRow.appendChild(framesSelect('Agreement', [
+      { value: 'm', label: 'cansado / listo' }, { value: 'f', label: 'cansada / lista' }
+    ], S.gender, function (v) { S.gender = v; renderKeepTalking(); }).wrap);
+    who.appendChild(whoRow);
+
+    /* Frames+ */
+    var f = KT.FRAMES.filter(function (x) { return x.id === S.frame; })[0] || KT.FRAMES[0];
+    var fc = ktCard(body, 'More frames — about to, feel like, would, was doing',
+      'The same trick as Phrase Frames, one shelf higher: one conjugated piece, one verb that never changes.');
+    ktSelect(fc, 'Frame (' + KT.FRAMES.length + ' new)', KT.FRAMES.map(function (x) {
+      return { id: x.id, label: x.level + ' · ' + x.title + ' — ' + x.meaning };
+    }), S.frame, 'frame');
+    if (f.kind === 'dative-plural') {
+      ktSelect(fc, 'Plural thing', KT.COST_NOUNS, S.cost, 'cost');
+      ktSay(fc, KT.buildFrame(f.id, S.person, S.gender,
+        KT.COST_NOUNS.filter(function (n) { return n.id === S.cost; })[0]), f.meaning);
+    } else {
+      var usable = function (v) {
+        if (f.verbs) return f.verbs.indexOf(v.es) !== -1;
+        return f.kind !== 'ger' || !!PF.verbPhrase(v, PF.person(S.person), 'ger');
+      };
+      var pool = PF.VERBS.filter(usable).concat(f.verbs ? [] : own.filter(usable));
+      if (!pool.some(function (v) { return v.es === S.verb; })) S.verb = pool[0].es;
+      fc.appendChild(framesSelect('Verb — it never changes', pool.map(function (v) {
+        return { value: v.es, label: v.es + (v.comp ? ' ' + v.comp : '') + (v.own ? '  · your word' : '') };
+      }), S.verb, function (v) { S.verb = v; renderKeepTalking(); }).wrap);
+      if (f.verbs) fc.appendChild(el('p', 'muted small', 'Only verbs you would really leave the house for are offered here — fui a oír las noticias is grammatical and strange.'));
+      ktSay(fc, KT.buildFrame(f.id, S.person, S.gender, framesVerb(S.verb, own)), f.meaning + ': ' + S.verb);
+    }
+    fc.appendChild(el('p', 'muted small frames-note', f.note));
+
+    /* hay / había / habrá */
+    var hc = ktCard(body, 'Hay, había, habrá — there is, there was, there will be',
+      'No subject, so it never agrees with what follows: había mucha gente, había dos sillas. The plural form is one of the most corrected errors in Spanish — this builder cannot make it.');
+    ktSelect(hc, 'When', KT.HAY_TENSES, S.hayTense, 'hayTense');
+    ktSelect(hc, 'What there is', KT.HAY_NOUNS, S.hayNoun, 'hayNoun');
+    ktSay(hc, KT.buildHay(S.hayTense, S.hayNoun), 'Hay / había / habrá');
+
+    /* Polite decline */
+    var dc = ktCard(body, 'Say no warmly', 'The wish first, the reason second. Me gustaría…, pero… keeps the friendship; iría, pero… is the same move in one word.');
+    dc.appendChild(framesSelect('Opening', [
+      { value: 'gustaria', label: 'me gustaría + verb, pero…' },
+      { value: 'iria', label: 'iría, pero… (I would go, but…)' }
+    ], S.decline, function (v) { S.decline = v; renderKeepTalking(); }).wrap);
+    if (S.decline === 'gustaria') {
+      dc.appendChild(framesSelect('Verb', PF.VERBS.concat(own).map(function (v) {
+        return { value: v.es, label: v.es + (v.comp ? ' ' + v.comp : '') + (v.own ? '  · your word' : '') };
+      }), S.declineVerb, function (v) { S.declineVerb = v; renderKeepTalking(); }).wrap);
+    }
+    ktSelect(dc, 'Honest reason', KT.DECLINE_REASONS, S.reason, 'reason');
+    ktSay(dc, KT.buildDecline(S.decline, S.person, S.gender, framesVerb(S.declineVerb, own), S.reason), 'Polite decline');
+
+    /* Buy time */
+    var bc = ktCard(body, 'Buy time — silence is the only real mistake',
+      'Hear the question, take your stall phrase, then land the answer. The model answer is a starter: replace it with your own life as soon as you can.');
+    bc.appendChild(framesSelect('Talking to', [
+      { value: 'tu', label: 'tú — friend, peer' }, { value: 'usted', label: 'usted — elder, official, first meeting' }
+    ], S.register, function (v) { S.register = v; renderKeepTalking(); }).wrap);
+    bc.appendChild(framesSelect('Question you hear', KT.QUESTIONS.map(function (q) {
+      return { value: q.id, label: q[S.register] };
+    }), S.question, function (v) { S.question = v; renderKeepTalking(); }).wrap);
+    var qa = KT.buildStallAnswer(S.stall, S.register, S.question);
+    var qRow = el('div', 'timer-row');
+    var qBtn = el('button', 'btn small', 'Hear the question');
+    qBtn.type = 'button';
+    qBtn.addEventListener('click', function () { speak(qa.question, 'es-ES'); });
+    qRow.appendChild(qBtn);
+    qRow.appendChild(el('span', 'muted', qa.question));
+    bc.appendChild(qRow);
+    bc.appendChild(framesSelect('Your stall phrase (' + KT.STALLS.length + ')', KT.STALLS.map(function (s) {
+      return { value: s.id, label: s[S.register] + ' — ' + s.en };
+    }), S.stall, function (v) { S.stall = v; renderKeepTalking(); }).wrap);
+    ktSay(bc, qa, 'Buy time: ' + qa.stall[S.register]);
+    bc.appendChild(el('p', 'muted small frames-note', qa.stall.note));
+
+    /* Openers + my lines */
+    var op = KT.OPENERS.filter(function (x) { return x.id === S.opener; })[0] || KT.OPENERS[0];
+    var oc = ktCard(body, 'Your openers, your lines',
+      'One true sentence that invites a question, and three sentences ready behind it. What you write stays on this device only — never uploaded, never bundled with the app. Replace every blank; a line that is not true will not survive the follow-up.');
+    ktSelect(oc, 'Topic (' + KT.OPENERS.length + ')', KT.OPENERS.map(function (x) {
+      return { id: x.id, label: x.topic };
+    }), S.opener, 'opener');
+    ktSay(oc, { es: op.opener, en: op.en }, 'Opener: ' + op.topic);
+    oc.appendChild(el('p', 'muted small', op.hint));
+    var lines = storeGet('anf-spanish-my-lines-v1', {});
+    var ta = document.createElement('textarea');
+    ta.rows = 4;
+    ta.value = lines[op.id] || '';
+    ta.placeholder = op.lines;
+    ta.setAttribute('aria-label', 'My prepared lines for ' + op.topic);
+    ta.addEventListener('input', function () {
+      var d = storeGet('anf-spanish-my-lines-v1', {});
+      d[op.id] = ta.value;
+      storeSet('anf-spanish-my-lines-v1', d);
+    });
+    oc.appendChild(ta);
+    var scRow = el('div', 'timer-row');
+    var scBtn = el('button', 'btn small', 'Start from the scaffold');
+    scBtn.type = 'button';
+    scBtn.addEventListener('click', function () {
+      if (ta.value.trim() && !window.confirm('Replace what you wrote here with the blank scaffold?')) return;
+      var d = storeGet('anf-spanish-my-lines-v1', {});
+      d[op.id] = op.lines;
+      storeSet('anf-spanish-my-lines-v1', d);
+      renderKeepTalking();
+    });
+    scRow.appendChild(scBtn);
+    var prBtn = el('button', 'btn small', 'Practise what I wrote');
+    prBtn.type = 'button';
+    prBtn.addEventListener('click', function () { renderKeepTalking(); });
+    scRow.appendChild(prBtn);
+    oc.appendChild(scRow);
+    if ((lines[op.id] || '').trim()) {
+      oc.appendChild(el('p', 'kicker', 'My lines — say them until they are yours'));
+      ktSay(oc, { es: lines[op.id].trim(), en: 'Your own lines, on this device only. No English is invented for them.' }, 'My lines: ' + op.topic);
+    }
+
+    /* Greetings + -mente */
+    var gr = KT.GREETINGS.filter(function (x) { return x.id === S.greeting; })[0] || KT.GREETINGS[0];
+    var gc = ktCard(body, 'Greetings with their labels',
+      'A greeting that is warm in one country can sound borrowed in another, so region and register are part of the card.');
+    gc.appendChild(framesSelect('Greeting (' + KT.GREETINGS.length + ')', KT.GREETINGS.map(function (x) {
+      return { value: x.id, label: x.es + '  ·  ' + x.label };
+    }), S.greeting, function (v) { S.greeting = v; renderKeepTalking(); }).wrap);
+    ktSay(gc, { es: gr.es + ' — ' + gr.reply, en: gr.en + '  (' + gr.label + ')' }, 'Greeting: ' + gr.es);
+    gc.appendChild(el('p', 'muted small frames-note', gr.note));
+    var me = KT.MENTE.filter(function (x) { return x.id === S.mente; })[0] || KT.MENTE[0];
+    gc.appendChild(el('h3', null, '-mente starters'));
+    gc.appendChild(el('p', 'muted small', 'Long words are not hard words — they are slow words, then owned words. Listen slow, shadow, then say the whole sentence.'));
+    gc.appendChild(framesSelect('Starter (' + KT.MENTE.length + ')', KT.MENTE.map(function (x) {
+      return { value: x.id, label: x.word + ' — ' + x.en };
+    }), S.mente, function (v) { S.mente = v; renderKeepTalking(); }).wrap);
+    ktSay(gc, { es: me.es, en: me.sentenceEn }, '-mente: ' + me.word);
+    if (me.note) gc.appendChild(el('p', 'muted small frames-note', me.note));
+
+    /* Survival scenes */
+    var sc = ktCard(body, 'Survival scenes', 'The useful line inside the moment it is needed — both sides of the exchange, so you recognise the reply too.');
+    ktSelect(sc, 'Scene (' + KT.SCENES.length + ')', KT.SCENES.map(function (x) {
+      return { id: x.id, label: x.title + '  ·  ' + x.label };
+    }), S.scene, 'scene');
+    var scene = KT.buildScene(S.scene, S.gender);
+    scene.lines.forEach(function (l, i) {
+      sc.appendChild(el('p', i % 2 ? 'muted' : null, (i % 2 ? '— ' : '') + l));
+    });
+    ktSay(sc, scene, 'Scene: ' + scene.scene.title);
+    sc.appendChild(el('p', 'muted small frames-note', scene.scene.move));
+
+    /* Sixty seconds */
+    var tc = ktCard(body, 'Sixty seconds: ayer, hoy, mañana',
+      'One verb, four times, spoken — not a quiz. Only verbs whose yo forms are written out in full are offered (tengo, fui, hice, tendré and busqué included); unknown verbs are refused, never guessed. Fifteen seconds a cue: say the model, then your own version.');
+    tc.appendChild(framesSelect('Verb (' + KT.TIMELINE.length + ' written out)', KT.TIMELINE.map(function (x) {
+      return { value: x.id, label: x.es + (x.irregular ? '  · irregular, written out' : '') };
+    }), S.timeline, function (v) { S.timeline = v; renderKeepTalking(); }).wrap);
+    var tl = KT.buildTimeline(S.timeline, S.gender);
+    var cues = el('div', 'frames-cues');
+    var cueEls = ['Ayer…', 'Hoy…', 'Mañana…', S.gender === 'f' ? 'Cuando era niña…' : 'Cuando era niño…'].map(function (c) {
+      var s = el('span', 'frames-cue', c); cues.appendChild(s); return s;
+    });
+    tc.appendChild(cues);
+    var tRow = el('div', 'timer-row');
+    var clock = el('span', 'timer', '1:00');
+    var start = el('button', 'btn small primary', 'Start my minute');
+    start.type = 'button';
+    start.addEventListener('click', function () {
+      if (ktTimer) {
+        clearInterval(ktTimer); ktTimer = null;
+        start.textContent = 'Start my minute'; clock.textContent = '1:00';
+        cueEls.forEach(function (c) { c.classList.remove('active'); });
+        return;
+      }
+      var left = 60;
+      start.textContent = 'Stop';
+      var tick = function () {
+        clock.textContent = '0:' + String(left % 60).padStart(2, '0');
+        if (left === 60) clock.textContent = '1:00';
+        var idx = Math.min(3, Math.floor((60 - left) / 15));
+        cueEls.forEach(function (c, i) { c.classList.toggle('active', i === idx && left > 0); });
+      };
+      tick();
+      ktTimer = setInterval(function () {
+        left--;
+        if (left <= 0) {
+          clearInterval(ktTimer); ktTimer = null;
+          clock.textContent = '0:00'; start.textContent = 'Start my minute';
+          cueEls.forEach(function (c) { c.classList.remove('active'); });
+          return;
+        }
+        tick();
+      }, 1000);
+    });
+    tRow.appendChild(clock);
+    tRow.appendChild(start);
+    tc.appendChild(tRow);
+    if (tl) {
+      tl.lines.forEach(function (l) { tc.appendChild(el('p', null, l)); });
+      ktSay(tc, tl, 'Sixty seconds: ' + tl.verb.es);
+    }
+    tc.appendChild(el('p', 'muted small', 'Recordings and your lines stay on this device and are never uploaded.'));
+  }
+
   /* ----- v6.7: listening dictation ----- */
   /* The gap the rest of the app never tests: decoding speech. A sentence
      from the stories is played (real Piper clip when one exists, synthesis
@@ -8249,6 +8499,7 @@
     if (name === 'speak') renderSpeak();
     if (name === 'shadow') renderShadow();
     if (name === 'frames') renderFrames();
+    if (name === 'keeptalking') renderKeepTalking();
     if (name === 'listen') renderListen();
     if (name === 'think') renderThink();
     if (name === 'freq') renderFreq();
