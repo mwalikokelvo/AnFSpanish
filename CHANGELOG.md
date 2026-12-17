@@ -4,6 +4,9 @@
 - Street pack "At the florist — Spain, Mexico, Argentina" (id florist, 10 items + 5-question quiz). Original content with regional notes (floristería / florería).
 
 ## Unreleased
+
+- Fillers cloze drill for common street fillers (o sea, pues, es que) with original sentences and regional notes. Phrase dictation practice for short original phrases. Word of the day remains with listen button. Static web, no local AI. UNVERIFIED on a real browser.
+
 - Usage-doubts lesson «A pesar de», not «a pesar a» (id a-pesar-de, 3-question quiz). Original content in our own words from RAE DLE/DPD.
 - Dictation set "Borrowing a book" (id library-book, 12 sentences, all/es/la tags, Listen radio added). Original content.
 - Street pack "At the library — Spain, Mexico, Argentina" (id library, 10 items + 5-question quiz). Original content with regional notes (carné / credencial). Sources: pan-Hispanic vocabulary (RAE DLE).

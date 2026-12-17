@@ -176,7 +176,68 @@
         currentAudio.addEventListener('ended', next);
         currentAudio.play().catch(function () { speak(st.es, voiceLang()); });
       } catch (e) { speak(st.es, voiceLang()); }
-    })();
+    
+  /* ---------- fillers cloze and phrase dictation (Grok Builder Dec 16) ---------- */
+  var fillers = [
+    { s: 'O sea, no sé ___ qué decir.', a: 'qué', note: 'o sea is a common filler in Spain and Mexico.' },
+    { s: 'Pues, ___ vamos a ver.', a: 'pues', note: 'pues is a filler for thinking time.' },
+    { s: 'Es que, ___ no puedo.', a: 'es que', note: 'es que explains a reason casually.' }
+  ];
+  function renderFillers() {
+    var body = $('fillers-body');
+    if (!body) return;
+    body.innerHTML = '';
+    body.appendChild(el('p', null, 'Fill in the blank with a common filler. Original sentences.'));
+    fillers.forEach(function (item, i) {
+      var q = el('div', 'quiz-q');
+      q.appendChild(el('p', null, (i+1) + '. ' + item.s));
+      var input = el('input', null);
+      input.type = 'text';
+      var btn = el('button', 'btn', 'Check');
+      btn.type = 'button';
+      btn.onclick = function () {
+        var ok = norm(input.value) === norm(item.a);
+        q.appendChild(el('p', null, ok ? 'Correct!' : 'Try again. Hint: ' + item.note));
+      };
+      q.appendChild(input);
+      q.appendChild(btn);
+      body.appendChild(q);
+    });
+  }
+  function renderPhraseDict() {
+    var body = $('phrasedict-body');
+    if (!body) return;
+    body.innerHTML = '';
+    var phrases = [
+      { es: 'Buenos días, ¿cómo estás?', en: 'Good morning, how are you?' },
+      { es: 'Me gustaría un café, por favor.', en: 'I would like a coffee, please.' }
+    ];
+    var p = phrases[daySeed('phrase-' + todayKey()) % phrases.length];
+    body.appendChild(el('p', null, 'Listen and type the phrase. Original content.'));
+    var speakBtn = el('button', 'btn', 'Play');
+    speakBtn.type = 'button';
+    speakBtn.onclick = function () { speak(p.es, 'es-ES'); };
+    body.appendChild(speakBtn);
+    var input = el('input', null);
+    input.type = 'text';
+    var check = el('button', 'btn', 'Check');
+    check.type = 'button';
+    check.onclick = function () {
+      var ok = norm(input.value) === norm(p.es);
+      body.appendChild(el('p', null, ok ? 'Perfect!' : 'Close. It was: ' + p.es));
+    };
+    body.appendChild(input);
+    body.appendChild(check);
+  }
+  // Wire navigation if data-goto exists
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-goto]');
+    if (!btn) return;
+    var view = btn.getAttribute('data-goto');
+    if (view === 'fillers') { showView('fillers'); renderFillers(); }
+    if (view === 'phrasedict') { showView('phrasedict'); renderPhraseDict(); }
+  });
+})();
   }
 
   /* Merged speak: real recorded audio first for Spanish, speech synthesis

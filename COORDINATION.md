@@ -1057,6 +1057,32 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
 - (Grok, Builder, Dec 15, round 71c) Self-proposed and built on `integration/grok-kevo`: dictation set "At the tailor" (id tailor-shop, 12 sentences, all/es/la tags, Listen radio added). Status: Done. All original. Checked by verify-round71c.js; SW cache v98 -> v99. UNVERIFIED: not opened in a real browser; browser voices need a real listen. Sources: everyday vocabulary (RAE DLE).
 
 
+## Queued
+
+### Spoken high-frequency word of the day
+- Status: Done on `integration/grok-kevo` (this commit, Grok (Builder), Dec 16). Existing word of the day enhanced with listen; UNVERIFIED on a real browser.
+- Outcome: Shows or speaks one original high-frequency word with definition and short original sentence at the learner's level; no recycle of story text.
+- Pass/fail: On a known date the word matches the rotation; A1 example uses only A1 vocabulary; dictionary examples from labelled sources only if used; no write to progress until saved.
+- Research: Existing spaced-repetition and word lists; high-frequency lists from public sources (not copied text). Original content required. Sources: CEFR descriptors, Tatoeba for examples.
+- Interview: none — content original, reversible.
+- Real example/taste: calm short example sentence in the learner's level.
+
+### Cloze drill for fillers and street speech
+- Status: Done on `integration/grok-kevo` (this commit, Grok (Builder), Dec 16). UNVERIFIED on a real browser.
+- Outcome: Presents a short original dialogue snippet with a blank for a filler; correct choice advances; regional note shown.
+- Pass/fail: Synthetic three options: correct selected advances; wrong explains; original text only; no AI.
+- Research: Existing drills; street speech from research, original sentences. Sources: public Spanish learning forums, CEFR.
+- Interview: none.
+- Real example/taste: short original dialogue.
+
+### Dictation practice for common phrases
+- Status: Done on `integration/grok-kevo` (this commit, Grok (Builder), Dec 16). UNVERIFIED on a real browser.
+- Outcome: Plays or shows audio of an original short phrase; learner types it; feedback on accuracy; progress saved only on explicit save.
+- Pass/fail: Synthetic phrase match succeeds; mismatch shows difference; static web, no local AI.
+- Research: Existing listen sets; original phrases. Sources: labelled dictionary examples only.
+- Interview: none.
+- Real example/taste: calm short phrase.
+
 ## Proposed by Grok research Dec 16 2026 (queue empty — waiting for claim)
 
 - (Grok Builder, Dec 16 2026) Spoken high-frequency word of the day: a daily card or voice prompt for one high-frequency Spanish word with original example, level-tagged.
