@@ -232,7 +232,7 @@
      unknown default voice are refused honestly. Returns false then. */
   function speakSynth(text, lang, rate, onEnd, localOnly) {
     var myToken = playingToken;
-    if (!('speechSynthesis' in window)) { if (onEnd) onEnd(); return false; }
+    if (!('speechSynthesis' in window)) { if (onEnd && !localOnly) onEnd(); return false; }
     try {
       var u = new SpeechSynthesisUtterance(text);
       u.lang = lang;
@@ -250,14 +250,14 @@
         if (localOnly && !vs[i].localService) continue;
         if (vs[i].lang && vs[i].lang.toLowerCase().indexOf(lang.slice(0, 2)) === 0) { picked = vs[i]; break; }
       }
-      if (localOnly && !picked) { if (onEnd) onEnd(); return false; }
+      if (localOnly && !picked) return false; /* no onEnd: caller handles refusal, nothing was read */
       if (picked) u.voice = picked;
       u.onend = function () { if (playingBtn && playingToken === myToken) setPlaying(playingBtn, false); if (onEnd) onEnd(); };
       u.onerror = function () { if (playingBtn && playingToken === myToken) setPlaying(playingBtn, false); if (onEnd) onEnd(); };
       speechSynthesis.cancel();
       speechSynthesis.speak(u);
       return true;
-    } catch (e) { if (onEnd) onEnd(); return false; }
+    } catch (e) { if (onEnd && !localOnly) onEnd(); return false; }
   }
   /* Speak a list of lines in order, calling onLine(i) as each starts and
      onDone() at the end. A watchdog advances the line even if the browser
@@ -270,12 +270,17 @@
     function next() {
       if (done || mySeq !== speakSeqToken) return;
       if (i >= lines.length) { done = true; if (onDone) onDone(); return; }
-      if (onLine) onLine(i);
       var line = lines[i];
       var advanced = false;
       function advance() { if (advanced || mySeq !== speakSeqToken) return; advanced = true; clearTimeout(watchdog); i++; next(); }
       var watchdog = setTimeout(advance, Math.max(5000, line.split(/\s+/).length * 700 / (rate || 1)));
-      if (speak(line, lang, rate, advance, localOnly) === false && localOnly) { done = true; clearTimeout(watchdog); if (onDone) onDone(false); }
+      var started = speak(line, lang, rate, advance, localOnly);
+      if (started === false && localOnly) {
+        /* Refused (no on-device voice): nothing was read, so onLine
+           must not fire and no progress may be marked. */
+        done = true; clearTimeout(watchdog); if (onDone) onDone(false); return;
+      }
+      if (onLine) onLine(i);
     }
     next();
   }
