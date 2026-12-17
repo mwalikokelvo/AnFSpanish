@@ -26,9 +26,11 @@ copied text, art, code or look. All story text in this app is original.
   learn (new, reps 0) vs Ready to practice (due, already practised)
   vs Games from your words (own-deck multiple-choice game). Each
   tile routes into the existing Review flow. A fresh profile is
-  seeded with the first graded story's glossary as real starter
-  cards — never 0-everywhere, never invented numbers, existing
-  decks untouched.
+  welcomed with a suggested story but never has cards written for
+  it (the original starter auto-seed blocked the empty-deck
+  vocabulary restore and was removed; installs start empty,
+  existing decks — including starters an older build wrote — are
+  never removed).
 - Analytics in More: total cards, day streak, active days, and a
   Monday-first month calendar from an on-device activity log
   (visits, reading, reviews, cards), backfilled once only from

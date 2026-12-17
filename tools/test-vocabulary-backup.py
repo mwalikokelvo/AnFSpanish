@@ -48,7 +48,15 @@ def exercise(browser, url, mobile):
 
     page.goto(url)
     expect(page.locator('#vocab-count')).to_have_text(re.compile(r'[0-9]+ words'), timeout=30000)
+    # Fresh profile: Home welcomes with a suggested story but writes no
+    # vocabulary cards of its own, on Home, in Review, or in analytics --
+    # otherwise the empty-deck restore below could never run.
+    assert stored(page) is None
+    expect(page.locator('#home-loop-body')).to_contain_text('Start here:')
+    page.locator('[data-view="more"]').click()
+    assert stored(page) is None
     open_backup()
+    assert stored(page) is None
     backup = json.loads(data)
     cards = backup['cards']
     before = stored(page)
@@ -60,7 +68,8 @@ def exercise(browser, url, mobile):
     restore(b' ' * (10 * 1024 * 1024 + 1), 'exceeds')
     assert stored(page) == before
     restore(data, 'Restored 2')
-    restore(json.dumps(dict(backup, cards=[])).encode(), 'requires an empty')
+    restore(json.dumps(dict(backup, cards=[])).encode(), 'already has 2 cards, so nothing was changed')
+    assert json.loads(stored(page)) == original
     page.reload()
     expect(page.locator('#vocab-count')).to_have_text(re.compile(r'[0-9]+ words'), timeout=30000)
     page.locator('[data-view="review"]').click()
