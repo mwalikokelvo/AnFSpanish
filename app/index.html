@@ -141,6 +141,13 @@
       </div>
     </div>
     <p class="muted">Start with the measured book or a graded story: the same plot at A1, A2 and B1. Read in Spanish first, answer the questions, then check the English. Tap any word to take it apart — its root, its tense, and one pattern note — without leaving the page.</p>
+    <section class="card" id="pack-voices" aria-label="Narration voice">
+      <p class="kicker">Narration voice</p>
+      <h3>Español voice pack</h3>
+      <p class="muted small">Five original samples from the user's voice pack. Preview plays the original recording itself. A pack voice reading new text needs a clone engine — native app, downloaded on tap — which is not in this build, and the web never fakes one. Until then, picking a pack voice makes Listen use your device Spanish voice, labelled as such.</p>
+      <div id="pack-voice-list"></div>
+      <p id="pack-voice-status" class="small" role="status" aria-live="polite"></p>
+    </section>
     <div id="story-list"></div>
     <div id="story-reader" class="card" hidden>
       <button class="btn small back" type="button" id="story-back">← All stories</button>
@@ -730,6 +737,7 @@
 <script src="reading-path.js"></script>
 <script src="micro-lessons.js"></script>
 <script src="realuse-core.js"></script>
+<script src="voice-pack-core.js"></script>
 <script src="app.js"></script>
 <script src="exposure.js"></script>
 <script src="companion.js"></script>

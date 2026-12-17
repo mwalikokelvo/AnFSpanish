@@ -226,6 +226,86 @@
     preserveHighlight = null;
     try { speechSynthesis.cancel(); } catch (e) {}
   }
+  /* ---------- Español voice pack (voice-pack-core.js) ----------
+     Original samples only; no clone engine ships in this build, so
+     narrationState() is always asked with engineAvailable=false here.
+     The native on-tap-engine slice flips that one argument. Preview
+     reuses the Listen machinery above (currentAudio, tokens, the
+     playing button is the stop button) — no second player. */
+  function packVoiceId() {
+    try {
+      var v = localStorage.getItem('anf-spanish-pack-voice');
+      if (window.ANF_VOICE_PACK && ANF_VOICE_PACK.byId(v)) return v;
+    } catch (e) {}
+    return null;
+  }
+  function packState() {
+    return window.ANF_VOICE_PACK
+      ? ANF_VOICE_PACK.narrationState(packVoiceId(), false)
+      : { mode: 'default', voice: null, warned: false, status: '' };
+  }
+  function playPackPreview(voice) {
+    speakSeqToken++;
+    var myToken = playingToken;
+    var mySpeak = ++speakToken;
+    stopAudio();
+    var failed = false;
+    var fail = function () {
+      if (failed || mySpeak !== speakToken) return; failed = true;
+      currentAudio = null; window.__anfListening = false;
+      if (playingBtn && playingToken === myToken) setPlaying(playingBtn, false);
+      var st = $('pack-voice-status');
+      if (st) st.textContent = 'The original ' + voice.name + ' sample could ' +
+        'not be loaded in this build or connection — no substitute was played.';
+    };
+    try {
+      currentAudio = new Audio(voice.file); window.__anfListening = true;
+      labelPlayingEngine('pack-sample');
+      currentAudio.addEventListener('ended', function () {
+        if (mySpeak !== speakToken) return;
+        currentAudio = null; window.__anfListening = false;
+        if (playingBtn && playingToken === myToken) setPlaying(playingBtn, false);
+      });
+      currentAudio.addEventListener('error', fail);
+      var pr = currentAudio.play(); if (pr && pr.catch) pr.catch(fail);
+    } catch (e) { fail(); }
+  }
+  function renderPackVoices() {
+    var wrap = $('pack-voice-list'), st = $('pack-voice-status');
+    if (!wrap || !window.ANF_VOICE_PACK) return;
+    wrap.innerHTML = '';
+    var picked = packVoiceId();
+    function row(id, label, voice) {
+      var r = el('div', 'listen-row');
+      var lab = el('label', 'check');
+      var radio = document.createElement('input');
+      radio.type = 'radio'; radio.name = 'pack-voice'; radio.value = id || '';
+      radio.checked = (picked || null) === id;
+      radio.addEventListener('change', function () {
+        try {
+          if (id) localStorage.setItem('anf-spanish-pack-voice', id);
+          else localStorage.removeItem('anf-spanish-pack-voice');
+        } catch (e) {}
+        stopListenAll();
+        if (st) st.textContent = packState().status;
+      });
+      lab.appendChild(radio);
+      lab.appendChild(document.createTextNode(' ' + label));
+      r.appendChild(lab);
+      if (voice) {
+        var b = el('button', 'btn small', 'Listen: ' + voice.name + ' original sample');
+        b.type = 'button';
+        b.addEventListener('click', function () { playPackPreview(voice); });
+        r.appendChild(b);
+      }
+      wrap.appendChild(r);
+    }
+    row(null, 'Recorded clips (default)', null);
+    ANF_VOICE_PACK.VOICES.forEach(function (v) {
+      row(v.id, v.label + ' · ' + v.seconds + 's', v);
+    });
+    if (st) st.textContent = packState().status;
+  }
   /* Exact-text clip index, built once per voice instead of scanning
      thousands of manifest entries for every line. Words beat story
      sentences, as before; first manifest wins. */
@@ -258,7 +338,7 @@
     for (m = 0; m < manifests.length; m++) {
       if (manifests[m].stories && manifests[m].stories[st.id]) { list = manifests[m].stories[st.id]; break; }
     }
-    if (!list) { speak(st.es, voiceLang()); return; }
+    if (!list || packState().mode !== 'default') { speak(st.es, voiceLang()); return; }
     stopAudio();
     var i = 0, base = audioBase();
     (function next() {
@@ -291,6 +371,11 @@
        synthesis with that voice's language hint (es-MX / es-ES). A
        non-Spanish lang passes through untouched. */
     var effLang = (!lang || lang.slice(0, 2) === 'es') ? voiceLang() : lang;
+    /* Pack voice picked, no clone engine in this build: warned device
+       Spanish, never the recorded clips wearing the pack name. */
+    if (effLang.slice(0, 2) === 'es' && packState().mode === 'warned-device') {
+      return speakSynth(text, effLang, rate, onEnd, localOnly, mySpeak, true);
+    }
     if (!localOnly && effLang.slice(0, 2) === 'es' && audioManifests().length) {
       var f = audioFileFor(text);
       if (f) {
@@ -315,7 +400,7 @@
   if ('speechSynthesis' in window) {
     try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = function () {}; } catch (e) {}
   }
-  function speakSynth(text, lang, rate, onEnd, localOnly, mySpeak) {
+  function speakSynth(text, lang, rate, onEnd, localOnly, mySpeak, packWarned) {
     var myToken = playingToken;
     if (mySpeak === undefined) mySpeak = ++speakToken;
     if (!('speechSynthesis' in window)) {
@@ -348,7 +433,8 @@
       /* Through labelPlayingEngine so a sequence line started with no
          button attached still gets its honest label (imported books:
          on-device voice) when onLine re-attaches it. */
-      labelPlayingEngine(localOnly ? 'local' : 'device');
+      labelPlayingEngine(packWarned ? (localOnly ? 'warned-local' : 'warned-device')
+        : (localOnly ? 'local' : 'device'));
       speechSynthesis.cancel();
       speechSynthesis.speak(u);
       return true;
@@ -9261,6 +9347,7 @@
 
   function initAfterLoad() {
     initVoiceSwitch();
+    renderPackVoices();
     ensureChips();
     renderWotd();
     renderPuzzle();

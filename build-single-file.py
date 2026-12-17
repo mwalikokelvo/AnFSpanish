@@ -44,6 +44,7 @@ def main():
     reading_practice = (APP / "data" / "reading-practice.js").read_text(encoding="utf-8")
     micro_lessons = (APP / "micro-lessons.js").read_text(encoding="utf-8")
     realuse = (APP / "realuse-core.js").read_text(encoding="utf-8")
+    voice_pack = (APP / "voice-pack-core.js").read_text(encoding="utf-8")
     exposure = (APP / "exposure.js").read_text(encoding="utf-8")
     companion = (APP / "companion.js").read_text(encoding="utf-8")
     progress_backup = (APP / "progress-backup.js").read_text(encoding="utf-8")
@@ -86,6 +87,9 @@ def main():
     html = html.replace('<script src="data/reading-practice.js"></script>', "<script>\n" + reading_practice + "\n</script>")
     html = html.replace('<script src="micro-lessons.js"></script>', "<script>\n" + micro_lessons + "\n</script>")
     html = html.replace('<script src="realuse-core.js"></script>', "<script>\n" + realuse + "\n</script>")
+    # Pack labels/picker only: the sample MP3s are not embedded (like the
+    # recorded clips), and a preview tap says so instead of substituting.
+    html = html.replace('<script src="voice-pack-core.js"></script>', "<script>\n" + voice_pack + "\n</script>")
     html = html.replace('<script src="exposure.js"></script>', "<script>\n" + exposure + "\n</script>")
     html = html.replace('<script src="companion.js"></script>', "<script>\n" + companion + "\n</script>")
     html = html.replace('<script src="progress-backup.js"></script>', "<script>\n" + progress_backup + "\n</script>")
