@@ -206,6 +206,14 @@ Dec. 14, 2026 — rank is the claim order within this repo, subject to the share
 - Interview: No interview needed: restores the existing transfer contract and the user's rule that installs start empty, without a migration or reset.
 - Real example/taste: An invented deck with ventana / window and a scheduled review. Keep the “Start here” story, never claim a learner saved anything automatically.
 
+### Next repair: Ask about the added ingredient in chapter 7
+
+- Outcome: Chapter 7 of El cuaderno de la abuela Rosa asks a question the learner can answer from what Ana actually does, not from a circular note about writing.
+- Pass/fail: At A1, A2 and B1, “¿Qué pone Ana en la sopa al final?” has a model answer that names limón. A response naming only pimentón does not answer that question. Switching level keeps the model consistent with the visible chapter; no change to grading, reading progress, or other chapters. Check on desktop and mobile.
+- Research: [#81 merged](https://github.com/mwalikokelvo/AnFSpanish/pull/81); its [exact review fixture](https://github.com/mwalikokelvo/AnFSpanish/pull/81#issuecomment-7797063037) compares all three chapter texts. Follow the [Council of Europe reading descriptors](https://rm.coe.int/cefr-companion-volume-with-new-descriptors-2020/16809ea0d4#page=54) and keep the question grounded in the text at each level.
+- Interview: No interview needed: all levels already support the same ingredient; this only repairs a comprehension question.
+- Real example/taste: “Limón” is sufficient. Keep level-specific wording only where the visible chapter supports it. No new dialect, grade, dictionary example, or story.
+
 ### Next repair: Keep graded story answers faithful to the selected level
 - Outcome: Each existing graded story question and model answer matches the text visible at A1, A2 or B1. A shared question stays shared only when all versions support its answer.
 - Pass/fail: Spot no unsupported detail in all existing graded question sets; in Una carta para la abuela, A1 supports a smile, A2 supports saving the letter by the bed, and B1 supports preparing a reply. Switching levels refreshes any differing question/answer without resetting progress. Verify desktop/mobile graded reader only; no grading or new story.
