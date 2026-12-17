@@ -44,7 +44,8 @@ a logged imported title does, like any other progress).
                   "day": "YYYY-MM-DD", "minutes",
                   "outcome": "finished|abandoned|stopped", "manual": true|false } ],
   "shelf": { "<itemId>": { "status": "reading|finished|abandoned", "updatedAt" } },
-  "monthly": { "YYYY-MM": { "minutes", "sessions" } } }
+  "monthly": { "YYYY-MM": { "minutes", "sessions" } },
+  "folded": [ "<sessionKey of each folded sitting, newest 5,000>" ] }
 ```
 
 - `itemId` reuses existing ids verbatim: `graded-series-<chapter>`,
@@ -61,10 +62,18 @@ a logged imported title does, like any other progress).
   delete this device's sessions. Sessions union by id (exact copies
   dedupe, so re-importing the same file changes nothing), the shelf
   keeps the later `updatedAt`, a timer running here wins, and folded
-  `monthly` totals take the per-month max. Honest limit: if both
-  devices passed 1,000 sessions and folded different history into the
-  same month, the max undercounts that month's folded part — folded
-  sittings no longer have ids to union. Listed sessions never lose.
+  `monthly` totals take the per-month max. A folded sitting keeps its
+  session key (id + day + item + minutes + outcome) in `folded[]`, and
+  merge/normalize drop any listed sitting whose key is folded — so
+  re-importing a backup from before the fold is exact-idempotent
+  (verifier: 600 + 600 sittings, 12,000 minutes stays 12,000 through
+  three imports, where it once grew 12,000 → 14,000 → 16,000).
+  Honest limits: (1) if both devices folded different history into
+  the same month, the per-month max undercounts that month's folded
+  part — `monthly` keeps totals, not per-sitting minutes, so keys
+  cannot rebuild the sum; (2) only the newest 5,000 folded keys are
+  kept, so a backup older than that could recount sittings whose keys
+  were dropped. Listed sessions never lose.
 
 ## Reuse in the sister reading app, stated plainly
 
