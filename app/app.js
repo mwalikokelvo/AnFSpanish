@@ -4024,6 +4024,7 @@
     var reader = $('story-reader');
     reader.hidden = false;
     $('graded-levels').hidden = true;
+    if ($('graded-vocab')) $('graded-vocab').hidden = true;
     $('graded-extra').hidden = true;
     $('graded-offline').hidden = true;
     $('story-level').textContent = st.level + ' · ' + st.place;
@@ -4082,7 +4083,7 @@
      a glossary come before the full translation. */
   var GRADED = (typeof ANF_GRADED !== 'undefined' && Array.isArray(ANF_GRADED)) ? ANF_GRADED : [];
   var GRADED_LEVELS = ['A1', 'A2', 'B1'];
-  /* Ten-chapter graded novel: data + chapter grouping over the same
+  /* Ten-chapter short story (measured, see VOCAB): data + chapter grouping over the same
      reader, not a second reader. Chapters travel in the same
      data/graded-stories.js file, so the offline check stays truthful. */
   var NOVEL = (typeof ANF_NOVEL !== 'undefined' && ANF_NOVEL && Array.isArray(ANF_NOVEL.chapters)) ? ANF_NOVEL : null;
@@ -4118,7 +4119,7 @@
     'data/audio-manifest-mx.js', 'data/audio-manifest-mx-ext.js',
     'data/v6-content.js', 'data/dictation-sets.js', 'data/usage-doubts.js',
     'data/street-fillers.js', 'data/daily-words.js', 'data/learn-levels.js',
-    'data/graded-stories.js'
+    'data/graded-stories.js', 'data/vocab-report.js', 'phrase-frames.js'
   ];
   function gradedOfflineKind() {
     if (window.__TAURI__) return 'native';
@@ -4261,21 +4262,65 @@
     return { done: done, total: total, next: next,
       pct: total ? Math.round(done / total * 100) : 0 };
   }
+
+  /* Measured vocabulary labels. Every count comes from the generated
+     app/data/vocab-report.js (tools/analyze-vocab.js) — never type a
+     count here. Lemma numbers are labelled estimates; A1/A2/B1 are
+     authored sentence-shape levels, not CEFR-checked claims; short
+     texts are called short. If the report is missing, labels are
+     simply absent rather than guessed. */
+  var VOCAB = (typeof ANF_VOCAB_REPORT !== 'undefined' && ANF_VOCAB_REPORT) ? ANF_VOCAB_REPORT : null;
+  function vocabNum(n) { return Number(n).toLocaleString('en-US'); }
+  function vocabLevel(coll, lv) {
+    return (VOCAB && VOCAB[coll] && VOCAB[coll].levels && VOCAB[coll].levels[lv]) || null;
+  }
+  function vocabLevelLine(coll, lv) {
+    var v = vocabLevel(coll, lv);
+    if (!v) return null;
+    return lv + ' · ' + vocabNum(v.tokens) + ' words · ' + vocabNum(v.uniqueSurface) +
+      ' different word forms' +
+      (v.lemmaEstimate ? ' (≈' + vocabNum(v.lemmaEstimate) + ' lemmas, estimate)' : '') +
+      ' · ' + v.tokensPerForm + ' words per form · ' + v.hapaxPct +
+      '% of forms met once · sentences average ' + v.meanSentenceTokens + ' words';
+  }
+  function vocabMethod(extra) {
+    if (!VOCAB) return null;
+    var d = el('details', 'vocab-method');
+    d.appendChild(el('summary', 'muted small', 'How this was counted — and what we do not know'));
+    if (extra) d.appendChild(el('p', 'muted small', extra));
+    d.appendChild(el('p', 'muted small', VOCAB.method));
+    d.appendChild(el('p', 'muted small', VOCAB.evidence));
+    var lib = VOCAB.libraryStories && VOCAB.libraryStories.total;
+    if (lib) d.appendChild(el('p', 'muted small',
+      'For scale, the ' + vocabNum(lib.stories) + ' library stories below hold ' +
+      vocabNum(lib.tokens) + ' running words and ' + vocabNum(lib.uniqueSurface) +
+      ' different word forms together — most of the reading in this app today, ' +
+      'though not vocabulary-controlled either.'));
+    return d;
+  }
+  function vocabLines(wrap, coll, extra) {
+    var any = false;
+    GRADED_LEVELS.forEach(function (lv) {
+      var line = vocabLevelLine(coll, lv);
+      if (line) { wrap.appendChild(el('p', 'muted small vocab-line', line)); any = true; }
+    });
+    if (any) { var m = vocabMethod(extra); if (m) wrap.appendChild(m); }
+  }
   function renderNovel(wrap, saved) {
     if (!NOVEL || !NOVEL_CHAPTERS.length) return;
     var overall = novelOverall(saved);
     wrap.appendChild(el('h3', 'graded-head',
-      'Graded novel · ' + NOVEL_CHAPTERS.length + ' chapters · A1 → B1'));
+      'Short story in ' + NOVEL_CHAPTERS.length + ' chapters · A1 → B1'));
     wrap.appendChild(el('p', 'muted small',
-      'One continuous story. Pick a chapter and a level, read in Spanish first, answer the questions, then check the English. Your place is kept across chapters and level switches.'));
+      'One continuous story, honestly short: its measured size is on the card, and it is not a vocabulary-controlled novel. Pick a chapter and a level, read in Spanish first, answer the questions, then check the English. Your place is kept across chapters and level switches.'));
     var card = el('div', 'novel-card');
     var cover = el('button', 'graded-cover novel-cover', null);
     cover.type = 'button';
     var novelHue = (typeof NOVEL.hue === 'number' ? NOVEL.hue : 205);
     cover.style.background = 'linear-gradient(160deg, hsl(' + novelHue + ',55%,42%), hsl(' + ((novelHue + 40) % 360) + ',60%,26%))';
     cover.appendChild(el('span', 'graded-cover-place', NOVEL.place || ''));
-    cover.appendChild(el('span', 'graded-cover-title', NOVEL.title || 'Graded novel'));
-    cover.appendChild(el('span', 'graded-cover-brand', 'Always&Forever · graded novel'));
+    cover.appendChild(el('span', 'graded-cover-title', NOVEL.title || 'Short story'));
+    cover.appendChild(el('span', 'graded-cover-brand', 'Always&Forever · three levels'));
     var target = overall.next;
     if (!target) {
       /* Finished: reread at the first harder level with an
@@ -4296,10 +4341,17 @@
     card.appendChild(cover);
     var body = el('div', 'novel-body');
     body.appendChild(el('p', 'muted small graded-about', NOVEL.about || ''));
+    var novelA1 = vocabLevel('novel', 'A1');
+    vocabLines(body, 'novel', novelA1 && novelA1.supplementary
+      ? 'Titles, questions and glossary are largely shared across levels (' +
+        vocabNum(novelA1.supplementary.tokens) + ' words) and can use words the A1 story ' +
+        'itself never used (' + vocabNum(novelA1.supplementary.formsNotInMain) +
+        ' forms) — shared, not levelled, until they are rewritten per level.'
+      : null);
     body.appendChild(el('p', 'muted small graded-continue',
       overall.done >= overall.total && overall.total
         ? 'Finished · 100% — reread it at a harder level'
-        : 'Novel progress · ' + overall.done + '/' + overall.total + ' sentences · ' + overall.pct + '%'));
+        : 'Story progress · ' + overall.done + '/' + overall.total + ' sentences · ' + overall.pct + '%'));
     var bar = el('div', 'progress');
     var fill = el('div', 'progress-fill');
     fill.style.width = overall.pct + '%';
@@ -4352,6 +4404,8 @@
     renderNovel(wrap, saved);
     wrap.appendChild(el('h3', 'graded-head', 'Graded stories · A1 → B1'));
     wrap.appendChild(el('p', 'muted small', 'The same story at three levels. Read in Spanish first, answer the questions, then check the English. Tap any word to take it apart and save it to Review.'));
+    vocabLines(wrap, 'gradedStories',
+      'All six stories together, per level. Ten sentences each: a first read and tap-a-word work, not a reading dose.');
     wrap.appendChild(el('p', 'muted small graded-offline-note', 'Offline state is checked against what is actually stored on this device — all graded stories travel in one small file, so they become ready together. Making them available downloads the reader once (a few MB). Reading, questions and glossary then work offline; recorded audio and full dictionary lookups still need a connection.'));
     var grid = el('div', 'graded-grid');
     GRADED.forEach(function (st) {
@@ -4368,6 +4422,12 @@
       cover.addEventListener('click', function () { openGraded(st, (last && last.level) || 'A1'); });
       card.appendChild(cover);
       card.appendChild(el('p', 'muted small graded-about', st.about));
+      var cardSizes = GRADED_LEVELS.map(function (lv) {
+        var v = vocabLevel('gradedStories', lv);
+        var u = v && (v.units || []).filter(function (x) { return x.id === st.id; })[0];
+        return u ? lv + ' ' + vocabNum(u.tokens) + ' words' : null;
+      }).filter(Boolean);
+      if (cardSizes.length) card.appendChild(el('p', 'muted small vocab-line', cardSizes.join(' · ')));
       var chips = el('div', 'graded-chips');
       GRADED_LEVELS.forEach(function (lv) {
         var prog = storyProgress(gradedPseudo(st, lv));
@@ -4415,7 +4475,7 @@
     var reader = $('story-reader');
     reader.hidden = false;
     $('story-level').textContent = level + ' · ' + st.place + ' · ' +
-      (typeof st.novelIndex === 'number' ? 'graded novel · chapter ' + (st.novelIndex + 1) + ' of ' + NOVEL_CHAPTERS.length : 'graded story') +
+      (typeof st.novelIndex === 'number' ? 'short story · chapter ' + (st.novelIndex + 1) + ' of ' + NOVEL_CHAPTERS.length : 'graded story') +
       ' · Spanish → English';
     var offReader = $('graded-offline');
     offReader.hidden = false;
@@ -4441,6 +4501,23 @@
       });
       bar.appendChild(b);
     });
+    var vslot = $('graded-vocab');
+    if (vslot) {
+      vslot.innerHTML = '';
+      var vcoll = typeof st.novelIndex === 'number' ? 'novel' : 'gradedStories';
+      var v = vocabLevel(vcoll, level);
+      var uid = typeof st.novelIndex === 'number' ? st.id.replace(/^novel-/, '') : st.id;
+      var unit = v && (v.units || []).filter(function (x) { return x.id === uid; })[0];
+      if (v) {
+        vslot.appendChild(el('p', 'muted small vocab-line',
+          (unit ? 'This ' + (vcoll === 'novel' ? 'chapter' : 'story') + ': ' +
+            vocabNum(unit.tokens) + ' words · ' + vocabNum(unit.uniqueSurface) +
+            ' different word forms. ' : '') +
+          'Whole ' + (vcoll === 'novel' ? 'story' : 'set') + ' — ' + vocabLevelLine(vcoll, level) + '.'));
+        var vm2 = vocabMethod(null); if (vm2) vslot.appendChild(vm2);
+      }
+      vslot.hidden = !v;
+    }
     var textP = $('story-text');
     textP.innerHTML = '';
     pseudo.sentences.forEach(function (s, i) {
@@ -5234,6 +5311,7 @@
     var reader = $('story-reader');
     reader.hidden = false;
     $('graded-levels').hidden = true;
+    if ($('graded-vocab')) $('graded-vocab').hidden = true;
     $('story-level').textContent = rec.meta.title + ' · chapter ' +
       (chapterIdx + 1) + ' of ' + rec.chapters.length +
       ' · your imported book · Spanish → English';
