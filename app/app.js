@@ -122,7 +122,9 @@
   function setVoice(v) {
     if (v !== 'es' && v !== 'mx') return;
     try { localStorage.setItem('anf-spanish-voice', v); } catch (e) {}
-    stopAudio();
+    /* Full stop: a voice switch must also end any listen-all sequence,
+       or its watchdog would advance into the new voice unasked. */
+    stopListenAll();
     syncVoiceSwitch();
   }
   function syncVoiceSwitch() {
@@ -143,6 +145,17 @@
   var currentAudio = null;
   var playingBtn = null;
   var playingToken = 0;
+  /* Engine of the line most recently started. A sequence line ends by
+     clearing playingBtn, the next speak() starts with no button to
+     label, and only then does onLine re-attach the button — so the
+     engine is remembered here and setPlaying applies it, instead of
+     honest labels alternating with a bare Stop. */
+  var playingEngine = null;
+  /* One token per speak() call. A newer speak() or stopListenAll()
+     supersedes every older utterance, so a stale onend/onerror/
+     watchdog can neither cancel nor advance what is playing now.
+     (playingToken cannot do this: onLine bumps it after speak().) */
+  var speakToken = 0;
   var preserveHighlight = null;
   function resetStoryListenLabel() {
     var btn = $('story-listen');
@@ -156,8 +169,10 @@
     if (playingBtn && playingBtn !== btn) setPlaying(playingBtn, false);
     if (!btn) { playingBtn = null; return; }
     if (on) {
+      if (playingBtn === btn) return; /* sequence line: keep engine label */
       if (!btn.dataset.label) btn.dataset.label = btn.textContent;
-      btn.textContent = 'Playing…'; btn.classList.add('playing');
+      btn.textContent = (window.ANF_REALUSE ? ANF_REALUSE.playingLabel(playingEngine) : 'Stop');
+      btn.classList.add('playing');
       btn.setAttribute('aria-busy', 'true'); playingBtn = btn; playingToken++;
     } else {
       if (btn.dataset.label) btn.textContent = btn.dataset.label;
@@ -165,9 +180,26 @@
       if (playingBtn === btn) playingBtn = null;
     }
   }
+  /* The playing button is the stop button. Capture phase, so a second
+     tap stops audio/synthesis/sequence instead of restarting it, and
+     the original handler never runs. Engine label is set by speak(). */
+  function labelPlayingEngine(engine) {
+    playingEngine = engine;
+    if (playingBtn && window.ANF_REALUSE) playingBtn.textContent = ANF_REALUSE.playingLabel(engine);
+  }
   document.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('button') : null;
-    if (b && /^(Listen|▶|🔊)/.test((b.dataset.label || b.textContent || '').trim())) {
+    if (!b) return;
+    if (playingBtn === b) {
+      e.preventDefault(); e.stopPropagation(); stopListenAll(); return;
+    }
+    if (/^(Listen|▶|🔊)/.test((b.dataset.label || b.textContent || '').trim())) {
+      /* One at a time, both ways: a different Listen first ends any
+         listen-all sequence (token bumps make its cancelled line's
+         onerror/watchdog a no-op), or that sequence would advance
+         and interrupt the line this tap is about to start. */
+      stopListenAll();
+      if (b.id === 'story-listen') { var ks = $('key-sentences'); if (ks) ks.open = true; }
       setPlaying(b, true);
       setTimeout(function () { var speaking = ('speechSynthesis' in window) && speechSynthesis.speaking; if (playingBtn === b && !currentAudio && !speaking) setPlaying(b, false); }, 4000);
     }
@@ -177,9 +209,13 @@
      pending onend/onerror/watchdog a no-op, so cancelling the current
      line cannot advance it to the next one. Also resets the Playing
      button/highlight state. speak() calls stopAudio() per line, so the
-     token bump must live here, not in stopAudio(). */
+     token bump must never live in stopAudio(); a standalone speak()
+     bumps it itself (see inSeq there). */
   function stopListenAll() {
     speakSeqToken++;
+    playingToken++;
+    speakToken++;
+    playingEngine = null;
     preserveHighlight = null;
     stopAudio();
     if (playingBtn) setPlaying(playingBtn, false);
@@ -190,32 +226,31 @@
     preserveHighlight = null;
     try { speechSynthesis.cancel(); } catch (e) {}
   }
+  /* Exact-text clip index, built once per voice instead of scanning
+     thousands of manifest entries for every line. Words beat story
+     sentences, as before; first manifest wins. */
+  var audioIndexCache = {};
   function audioFileFor(text) {
     var manifests = audioManifests();
     if (!manifests.length) return null;
-    var t = (text || '').trim();
-    var m, i, keys, k, ids, j, list;
-    for (m = 0; m < manifests.length; m++) {
-      if (manifests[m].words) {
-        if (manifests[m].words[t]) return manifests[m].words[t].wordFile;
-        keys = Object.keys(manifests[m].words);
-        for (k = 0; k < keys.length; k++) {
-          if (manifests[m].words[keys[k]].sentenceText === t) return manifests[m].words[keys[k]].sentenceFile;
-        }
-      }
+    var voice = currentVoice();
+    if (!audioIndexCache[voice]) {
+      var idx = {};
+      manifests.slice().reverse().forEach(function (man) {
+        Object.keys(man.stories || {}).forEach(function (id) {
+          (man.stories[id] || []).forEach(function (c) { if (c.text) idx[c.text] = c.file; });
+        });
+      });
+      manifests.slice().reverse().forEach(function (man) {
+        Object.keys(man.words || {}).forEach(function (k) {
+          var w = man.words[k];
+          if (w.sentenceText && w.sentenceFile) idx[w.sentenceText] = w.sentenceFile;
+          if (w.wordFile) idx[k] = w.wordFile;
+        });
+      });
+      audioIndexCache[voice] = idx;
     }
-    for (m = 0; m < manifests.length; m++) {
-      if (manifests[m].stories) {
-        ids = Object.keys(manifests[m].stories);
-        for (i = 0; i < ids.length; i++) {
-          list = manifests[m].stories[ids[i]];
-          for (j = 0; j < list.length; j++) {
-            if (list[j].text === t) return list[j].file;
-          }
-        }
-      }
-    }
-    return null;
+    return audioIndexCache[voice][(text || '').trim()] || null;
   }
   function playStory(st) {
     var manifests = audioManifests();
@@ -242,8 +277,15 @@
      otherwise. rate is honoured for both (clip playbackRate / synth rate).
      onEnd fires when the audio finishes (or at once if speech is
      unavailable), so speakSeq can chain lines. */
-  function speak(text, lang, rate, onEnd, localOnly) {
+  function speak(text, lang, rate, onEnd, localOnly, inSeq) {
+    /* Central one-at-a-time rule: any standalone line (Slow, a word, a
+       sentence — buttons the Listen capture handler never sees) ends a
+       running sequence, or its watchdog would advance and interrupt
+       this line. Sequence lines pass inSeq. NOT stopListenAll(): that
+       would clear the button this tap just set playing. */
+    if (!inSeq) speakSeqToken++;
     var myToken = playingToken;
+    var mySpeak = ++speakToken; /* before stopAudio: its cancel may fire the old onerror */
     stopAudio();
     /* Any Spanish request uses the selected voice: its clips first, then
        synthesis with that voice's language hint (es-MX / es-ES). A
@@ -254,17 +296,18 @@
       if (f) {
         try {
           currentAudio = new Audio(audioBase() + f); window.__anfListening = true;
+          labelPlayingEngine('recorded');
           if (rate) currentAudio.playbackRate = rate;
           var fellBack = false;
-          var fallback = function () { if (fellBack) return; fellBack = true; speakSynth(text, effLang, rate, onEnd, localOnly); };
-          currentAudio.addEventListener('ended', function () { if (playingBtn && playingToken === myToken) setPlaying(playingBtn, false); if (onEnd) onEnd(); });
+          var fallback = function () { if (fellBack || mySpeak !== speakToken) return; fellBack = true; speakSynth(text, effLang, rate, onEnd, localOnly, mySpeak); };
+          currentAudio.addEventListener('ended', function () { if (mySpeak !== speakToken) return; if (playingBtn && playingToken === myToken) setPlaying(playingBtn, false); if (onEnd) onEnd(); });
           currentAudio.addEventListener('error', fallback);
           currentAudio.play().catch(fallback);
           return;
         } catch (e) { /* fall through to synthesis */ }
       }
     }
-    return speakSynth(text, effLang, rate, onEnd, localOnly);
+    return speakSynth(text, effLang, rate, onEnd, localOnly, mySpeak);
   }
   /* localOnly: imported-book text must never leave the device, so only
      a localService voice may speak it; remote (network) voices and an
@@ -272,30 +315,40 @@
   if ('speechSynthesis' in window) {
     try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = function () {}; } catch (e) {}
   }
-  function speakSynth(text, lang, rate, onEnd, localOnly) {
+  function speakSynth(text, lang, rate, onEnd, localOnly, mySpeak) {
     var myToken = playingToken;
-    if (!('speechSynthesis' in window)) { if (onEnd && !localOnly) onEnd(); return false; }
+    if (mySpeak === undefined) mySpeak = ++speakToken;
+    if (!('speechSynthesis' in window)) {
+      if (playingBtn) { var nb = playingBtn; setPlaying(nb, false); nb.textContent = 'Voice unavailable'; }
+      if (onEnd && !localOnly) onEnd(); return false;
+    }
     try {
       var u = new SpeechSynthesisUtterance(text);
       u.lang = lang;
       u.rate = rate || 1;
-      var vs = speechSynthesis.getVoices();
-      var i, picked = null;
-      /* Prefer an exact locale match (es-MX voice for Mexico), then any
-         Spanish voice, so the switch still changes the sound even where
-         no recorded clip exists (including the single-file build). */
-      for (i = 0; i < vs.length; i++) {
-        if (localOnly && !vs[i].localService) continue;
-        if (vs[i].lang && vs[i].lang.toLowerCase() === lang.toLowerCase()) { picked = vs[i]; break; }
-      }
-      if (!picked) for (i = 0; i < vs.length; i++) {
-        if (localOnly && !vs[i].localService) continue;
-        if (vs[i].lang && vs[i].lang.toLowerCase().indexOf(lang.slice(0, 2)) === 0) { picked = vs[i]; break; }
-      }
+      /* Exact locale, natural first, novelty refused (realuse-core). */
+      var picked = window.ANF_REALUSE
+        ? ANF_REALUSE.pickVoice(speechSynthesis.getVoices(), lang, localOnly) : null;
       if (localOnly && !picked) return false; /* no onEnd: caller handles refusal, nothing was read */
       if (picked) u.voice = picked;
-      u.onend = function () { if (playingBtn && playingToken === myToken) setPlaying(playingBtn, false); if (onEnd) onEnd(); };
-      u.onerror = function () { if (playingBtn && playingToken === myToken) setPlaying(playingBtn, false); if (onEnd) onEnd(); };
+      var finished = false;
+      var finish = function () {
+        if (finished || mySpeak !== speakToken) return; finished = true; clearTimeout(dog);
+        if (playingBtn && playingToken === myToken) setPlaying(playingBtn, false);
+        if (onEnd) onEnd();
+      };
+      /* Browsers drop onend on some utterances; the button must recover. */
+      var dog = setTimeout(function () {
+        if (mySpeak !== speakToken) return; /* superseded: never cancel a later line */
+        try { speechSynthesis.cancel(); } catch (e) {}
+        finish();
+      }, window.ANF_REALUSE ? ANF_REALUSE.utteranceWatchdogMs(text, rate) : 30000);
+      u.onend = finish;
+      u.onerror = finish;
+      /* Through labelPlayingEngine so a sequence line started with no
+         button attached still gets its honest label (imported books:
+         on-device voice) when onLine re-attaches it. */
+      labelPlayingEngine(localOnly ? 'local' : 'device');
       speechSynthesis.cancel();
       speechSynthesis.speak(u);
       return true;
@@ -317,7 +370,7 @@
       function advance() { if (advanced || mySeq !== speakSeqToken) return; advanced = true; clearTimeout(watchdog); i++; next(); }
       var watchdog = setTimeout(advance, Math.max(5000, line.split(/\s+/).length * 700 / (rate || 1)));
       var myIndex = i;
-      var started = speak(line, lang, rate, advance, localOnly);
+      var started = speak(line, lang, rate, advance, localOnly, true);
       if (started === false && localOnly) {
         /* Refused (no on-device voice): nothing was read, so onLine
            must not fire and no progress may be marked. */
@@ -1077,6 +1130,10 @@
       if (typeof window.__FREQ_RANK__ === 'undefined') {
         fetchWithTimeout('data/freq-rank.json', 15000).then(function (r) { return r.json(); }).then(function (d) {
           FREQ = freqNormalize(d);
+          /* The word of the day was rendered before this fetch landed;
+             re-pool with the frequency list and show the real pick. */
+          WOTD_POOL = null;
+          renderWotd();
           if ($('view-freq').classList.contains('active')) renderFreq();
         }).catch(function () { /* deck unavailable — the view explains itself */ });
       }
@@ -3271,24 +3328,42 @@
      example sentence, drawn from the beginner pool. A uniform pick across all
      101k entries used to surface words like "inmunohistoquímica" with no
      example at all, which also left the hero example empty. */
+  /* The user's level: the exposure card's choice, A1 until they say
+     otherwise. One reader for Today, word of the day and home. */
+  function realuseLevel() {
+    var s = storeGet('anf-spanish-exposure-v1', {});
+    return window.ANF_REALUSE ? ANF_REALUSE.userLevel(s && s.level) : 'A1';
+  }
+  function knownWordCount() {
+    return Object.keys(learnedSet()).length + Object.keys(fsrsGet()).length;
+  }
   var WOTD_POOL = null;
   function wotdPool() {
     if (WOTD_POOL) return WOTD_POOL;
-    var pool = state.wordlists.beginner.filter(function (w) {
-      var e = state.byEs[norm(w)];
-      return e && examplesFor(w.es).length > 0;
-    });
-    if (!pool.length) {
-      pool = state.entries.filter(function (e) { return examplesFor(e.es).length > 0; }).map(function (e) { return e.es; });
-    }
-    WOTD_POOL = pool.length ? pool : state.wordlists.beginner.slice();
-    return WOTD_POOL;
+    /* Curated beginner pool only — see realuse-core for the string bug
+       that used to send an A1 home screen a rare headword. Never cached
+       before the frequency list arrives (initAfterLoad renders first
+       on web), or the frequency preference would be dead all session. */
+    var freq = freqDeck();
+    var pool = window.ANF_REALUSE
+      ? ANF_REALUSE.wotdCandidates(state.wordlists.beginner, function (w) {
+          return !!state.byEs[norm(w)] && examplesFor(w).length > 0;
+        }, realuseLevel(), freq, norm)
+      : state.wordlists.beginner.slice();
+    if (freq) WOTD_POOL = pool;
+    return pool;
   }
   function wordOfTheDayFor(dateKey) {
     var rnd = mulberry32(daySeed(dateKey));
     var pool = wotdPool();
-    var es = pool[Math.floor(rnd() * pool.length)];
-    return state.byEs[norm(es)] || state.entries[Math.floor(rnd() * state.entries.length)];
+    /* No all-entries fallback in the caller either: scan the curated
+       pool from the day's index for a word with a real entry. */
+    var start = pool.length ? Math.floor(rnd() * pool.length) : 0;
+    for (var i = 0; i < pool.length; i++) {
+      var e = state.byEs[norm(pool[(start + i) % pool.length])];
+      if (e) return e;
+    }
+    return { es: '—', en: '' };
   }
   function renderWotdArchive() {
     var w = wordOfTheDay();
@@ -3710,12 +3785,17 @@
   var currentStory = null;
   var wordStateCache = null;
   function wordState(w) {
-    if (!wordStateCache) wordStateCache = { learned: learnedSet(), fsrs: fsrsGet() };
+    if (!wordStateCache) {
+      var learned = learnedSet(), fsrs = fsrsGet();
+      wordStateCache = { learned: learned, fsrs: fsrs,
+        hasData: !!(Object.keys(learned).length || Object.keys(fsrs).length) };
+    }
     var k = norm(w);
-    if (wordStateCache.learned[k]) return 'known';
     var f = wordStateCache.fsrs[k];
-    if (f) return (f.state === 'review' && f.stability >= 3) ? 'known' : 'learning';
-    return 'unknown';
+    var known = !!wordStateCache.learned[k] || !!(f && f.state === 'review' && f.stability >= 3);
+    return window.ANF_REALUSE
+      ? ANF_REALUSE.wordState(known, !!f, wordStateCache.hasData)
+      : (known ? 'known' : f ? 'learning' : 'unknown');
   }
   function storyProgress(st) {
     var saved = storeGet('anf-spanish-story-progress', {});
@@ -4017,10 +4097,17 @@
     wrap.hidden = false;
     $('story-reader').hidden = true;
     wrap.innerHTML = '';
-    renderNextToRead(wrap);
-    renderFreeReading(wrap);
-    renderImportedBooks(wrap);
+    /* Reading front door, in the order a reader needs it: continue,
+       the measured book, graded stories, then suggestions and shelves.
+       The measured series used to sit below Next to Read, Free Reading
+       and imports — in real use it was simply not found. */
+    renderContinueReading(wrap);
+    renderSeries(wrap);
     renderGraded(wrap);
+    renderNextToRead(wrap);
+    renderImportedBooks(wrap);
+    renderFreeReading(wrap);
+    wrap.appendChild(el('h3', 'graded-head', 'More stories'));
     V3.STORIES.forEach(function (st) {
       var card = el('div', 'card story-card');
       card.appendChild(el('p', 'kicker', st.level + ' · ' + st.place));
@@ -4087,7 +4174,13 @@
       var wrap = el('div', 'sentence-block');
       var row = el('div', 'listen-row');
       row.appendChild(el('span', 'w', s.es));
-      row.appendChild(el('span', 't', '— ' + s.en));
+      var enSpan = el('span', 't', '— ' + s.en);
+      enSpan.hidden = true; /* Spanish first; English is a check */
+      row.appendChild(enSpan);
+      var eb = el('button', 'btn small', 'EN');
+      eb.type = 'button';
+      eb.addEventListener('click', function () { enSpan.hidden = !enSpan.hidden; eb.textContent = enSpan.hidden ? 'EN' : 'Hide'; });
+      row.appendChild(eb);
       var lb = el('button', 'btn small', 'Listen');
       lb.type = 'button';
       lb.addEventListener('click', function () {
@@ -4154,7 +4247,7 @@
     'data/v6-content.js', 'data/dictation-sets.js', 'data/usage-doubts.js',
     'data/street-fillers.js', 'data/daily-words.js', 'data/learn-levels.js',
     'data/graded-stories.js', 'data/series-valdeluz.js', 'data/vocab-report.js',
-    'data/reading-practice.js', 'phrase-frames.js', 'keep-talking.js', 'micro-lessons.js'
+    'data/reading-practice.js', 'phrase-frames.js', 'keep-talking.js', 'micro-lessons.js', 'realuse-core.js'
   ];
   function gradedOfflineKind() {
     if (window.__TAURI__) return 'native';
@@ -4930,7 +5023,6 @@
   function renderGraded(wrap) {
     if (!GRADED.length && !NOVEL_CHAPTERS.length && !SERIES) return;
     var saved = gradedSaved();
-    renderSeries(wrap);
     renderNovel(wrap, saved);
     wrap.appendChild(el('h3', 'graded-head', 'Graded stories · A1 → B1'));
     wrap.appendChild(el('p', 'muted small', 'The same story at three levels. Read in Spanish first, answer the questions, then check the English. Tap any word to take it apart and save it to Review.'));
@@ -4982,7 +5074,39 @@
       grid.appendChild(card);
     });
     wrap.appendChild(grid);
-    wrap.appendChild(el('h3', 'graded-head', 'More stories'));
+  }
+  /* One continue card, only when something is really mid-read:
+     measured series first, then the graded pick the home loop uses. */
+  function renderContinueReading(wrap) {
+    var item = null;
+    if (SERIES) SERIES.books.forEach(function (book) {
+      (book.chapters || []).forEach(function (ch) {
+        if (item) return;
+        var total = seriesSentences(ch).length;
+        var done = storyProgress(seriesPseudo(book, ch)).sentence || 0;
+        if (done > 0 && done < total) item = {
+          label: book.title + ' — ' + ch.title + ' · Level ' + book.level,
+          done: done, total: total,
+          open: function () { openSeriesChapter(book, ch); } };
+      });
+    });
+    if (!item) {
+      var c = gradedPick().cont;
+      if (c) item = { label: c.st.title + ' · ' + c.level, done: c.done,
+        total: c.total, open: function () { openGraded(c.st, c.level); } };
+    }
+    if (!item) return;
+    wrap.appendChild(el('h3', 'graded-head', 'Continue reading'));
+    var card = el('div', 'card continue-card');
+    card.appendChild(el('p', null, item.label));
+    card.appendChild(el('p', 'muted small',
+      item.done + ' of ' + item.total + ' sentences · ' +
+      Math.round(item.done / item.total * 100) + '%'));
+    var b = el('button', 'btn primary', 'Continue');
+    b.type = 'button';
+    b.addEventListener('click', item.open);
+    card.appendChild(b);
+    wrap.appendChild(card);
   }
   var gradedReadPlace = 0; /* furthest sentence seen this open */
   var gradedPlaceObserver = null;
@@ -6290,6 +6414,20 @@
       bar.appendChild(fill);
       wrap.appendChild(bar);
     }
+    if (SERIES && SERIES.books.length && (SERIES.books[0].chapters || []).length) {
+      var book0 = SERIES.books[0], next0 = null;
+      book0.chapters.forEach(function (ch) {
+        if (!next0 && (storyProgress(seriesPseudo(book0, ch)).sentence || 0) < seriesSentences(ch).length) next0 = ch;
+      });
+      var bookDone = !next0;
+      next0 = next0 || book0.chapters[0];
+      var seriesBtn = el('button', 'btn primary home-loop-series',
+        (bookDone ? 'Measured book finished ✓ · Reread — ' : 'Measured book · ') +
+        'Level ' + book0.level + ' — ' + book0.title + ': ' + next0.title);
+      seriesBtn.type = 'button';
+      seriesBtn.addEventListener('click', function () { showView('stories'); openSeriesChapter(book0, next0); });
+      wrap.appendChild(seriesBtn);
+    }
     if (pick.suggestion) {
       var sug = el('p', 'muted small home-loop-next');
       sug.appendChild(document.createTextNode((pick.cont ? 'Next story: ' : 'Start here: ') +
@@ -7181,13 +7319,27 @@
   /* ----- Today: i+1 queue + 10-minute loop ----- */
   var todayTimers = {};
   function pickTodayStory() {
-    var scored = V3.STORIES.map(function (st) {
-      return { st: st, pct: storyKnownPct(st) };
+    /* Graded at the user's level, always. The old pick sorted every
+       library story by distance from 80% known, so at 0% known an
+       Intermediate story won by accident and the copy called it the
+       sweet spot. Coverage now only breaks ties inside the level. */
+    var level = realuseLevel();
+    var items = [];
+    GRADED.forEach(function (st) {
+      if (!st || !st.levels || !Array.isArray(st.levels[level])) return;
+      var pseudo = gradedPseudo(st, level);
+      items.push({ st: pseudo, graded: st, level: level, pct: storyKnownPct(pseudo) });
     });
-    scored.sort(function (a, b) { return Math.abs(a.pct - 80) - Math.abs(b.pct - 80); });
-    var top = scored.slice(0, 3);
-    var rnd = mulberry32(daySeed('today-story-' + todayKey()));
-    return top[Math.floor(rnd() * top.length)];
+    if (!items.length) {
+      var beg = V3.STORIES.filter(function (s) { return s.level === 'Beginner'; });
+      items = (beg.length ? beg : V3.STORIES).map(function (st) {
+        return { st: st, graded: null, level: level, pct: storyKnownPct(st) };
+      });
+    }
+    var i = window.ANF_REALUSE
+      ? ANF_REALUSE.todayIndex(items, level, knownWordCount(), daySeed('today-story-' + todayKey()))
+      : 0;
+    return items[i < 0 ? 0 : i];
   }
   function todayNewWords() {
     var learned = learnedSet();
@@ -7211,7 +7363,12 @@
     var pick = pickTodayStory();
     var st = pick.st;
     $('today-story-title').textContent = 'Today’s story: ' + st.title + ' · ' + st.level;
-    $('today-iplus').textContent = 'About ' + pick.pct + '% of its words are ones you already know — close to the 80% known / 20% new sweet spot.';
+    $('today-iplus').textContent = !pick.graded
+      ? 'Graded stories are unavailable right now, so this is a ' + st.level +
+        ' library story — not a level-matched pick.'
+      : window.ANF_REALUSE
+        ? ANF_REALUSE.coverageCopy(pick.pct, knownWordCount(), pick.level)
+        : 'Graded ' + pick.level + '.';
     var done = todayDone();
     var steps = $('today-steps');
     steps.innerHTML = '';
@@ -7249,11 +7406,20 @@
       if (d.n === 1) {
         var open = el('button', 'btn small', 'Open the story');
         open.type = 'button';
-        open.addEventListener('click', function () { showView('stories'); openStory(st.id); });
+        open.addEventListener('click', function () {
+          showView('stories');
+          if (pick.graded) openGraded(pick.graded, pick.level); else openStory(st.id);
+        });
         card.appendChild(open);
         var listen = el('button', 'btn small', 'Listen');
         listen.type = 'button';
-        listen.addEventListener('click', function () { speak(st.es, 'es-ES'); });
+        /* Sentence by sentence: recorded clips where they exist, a
+           stoppable sequence either way — never one long utterance. */
+        listen.addEventListener('click', function () {
+          speakSeq(st.sentences.map(function (s) { return s.es; }), 'es-ES', null,
+            function () { setPlaying(listen, true); },
+            function () { if (playingBtn) setPlaying(playingBtn, false); });
+        });
         card.appendChild(listen);
       } else if (d.n === 2) {
         st.sentences.slice(0, 3).forEach(function (s) {
