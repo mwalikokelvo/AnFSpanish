@@ -140,7 +140,7 @@ var ANF_READING_PRACTICE = {
       grammarSpans: [
         { sentence: 'En el armario hay una caja de madera.',
           span: 'hay una caja',
-          note: 'Hay means there is and there are. It never changes.' }
+          note: 'Hay means there is and there are. In the present it never becomes plural.' }
       ]
     },
     'graded-novel-cap-2-A1': {
@@ -228,7 +228,7 @@ var ANF_READING_PRACTICE = {
           no: { q: '¿Lucía busca su dinero en casa?',
             correction: 'No. Lucía busca su dinero en la bolsa.' },
           wh: { q: '¿Dónde busca Lucía su dinero?', a: 'En la bolsa',
-            chips: ['En la bolsa', 'En casa', 'En el mercado'] } }
+            chips: ['En la bolsa', 'En casa'] } }
       ],
       grammarSpans: [
         { sentence: 'El mercado está cerca de su casa.',

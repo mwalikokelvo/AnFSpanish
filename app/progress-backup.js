@@ -50,6 +50,7 @@
     'anf-spanish-gaplog': 'object',
     'anf-spanish-companion-v1': 'object',
     'anf-spanish-exposure-v1': 'object',
+    'anf-spanish-free-reading-v1': 'object',
     'anf-spanish-reading-encounters-v1': 'object',
     'anf-spanish-starter': 'object',
     'anf-spanish-chains': 'array',
@@ -208,6 +209,17 @@
     return inc; /* leaves and nested lists: the file wins */
   }
   function mergeStore(key, cur, inc) {
+    /* The free-reading log merges itself: deepMerge would let the
+       file's sessions[] replace this device's wholesale, breaking
+       the "merge keeps what is here" promise. The core loads before
+       this file in the app; require is the Node verifier path. */
+    if (key === 'anf-spanish-free-reading-v1') {
+      var fr = root.AnFFreeReading;
+      if ((!fr || !fr.merge) && typeof require === 'function') {
+        try { fr = require('./free-reading.js'); } catch (e) { fr = null; }
+      }
+      if (fr && fr.merge) return fr.merge(cur, inc);
+    }
     if (Array.isArray(cur) && Array.isArray(inc)) {
       var seen = Object.create(null), out = [];
       cur.concat(inc).forEach(function (x) {
