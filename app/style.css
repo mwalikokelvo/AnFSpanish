@@ -843,3 +843,15 @@ button[aria-pressed="true"] { outline: 2px solid var(--accent); }
 .fr-row .fr-field { flex: 1 1 160px; margin: 0; }
 .fr-row .fr-minutes, .fr-row select { flex: 1 1 120px; width: auto; margin-top: 0; }
 .fr-recent { padding-left: 18px; margin: 6px 0; }
+/* Story Circles + 5-second grammar */
+.grammar-span { text-decoration: underline dotted var(--accent); text-underline-offset: 3px; }
+.grammar-chip { font-size: 12px; padding: 2px 8px; vertical-align: middle; }
+.grammar-note { display: inline; margin-left: 6px; }
+.grammar-note[hidden] { display: none; }
+.circles-stage { margin: 8px 0 14px; }
+.circles-line { font-size: 19px; font-weight: 700; line-height: 1.4; margin: 10px 0; }
+.circles-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+.circles-chip { min-height: 44px; }
+.circles-typed { flex: 1 1 160px; max-width: 320px; padding: 10px; border-radius: 8px; font: inherit; min-height: 44px; }
+.circles-said { min-height: 22px; font-weight: 600; }
+.circles-foot { opacity: .85; }
