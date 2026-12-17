@@ -3985,6 +3985,7 @@
     wrap.hidden = false;
     $('story-reader').hidden = true;
     wrap.innerHTML = '';
+    renderNextToRead(wrap);
     renderImportedBooks(wrap);
     renderGraded(wrap);
     V3.STORIES.forEach(function (st) {
@@ -4111,7 +4112,7 @@
   var GRADED_OFFLINE_CACHE = 'anf-spanish-offline';
   var GRADED_OFFLINE_CORE = [
     './', 'index.html', 'style.css', 'app.js', 'exposure.js', 'companion.js', 'safe-links.js', 'book-import.js',
-    'progress-backup.js', 'story-circles.js', 'manifest.webmanifest',
+    'progress-backup.js', 'story-circles.js', 'retell.js', 'reading-path.js', 'manifest.webmanifest',
     'data/v3-content.js', 'data/irregular-tenses.js',
     'data/grammar-lessons-1.js', 'data/grammar-lessons-2.js',
     'data/grammar-lessons-3.js', 'data/conjugation-steps.js',
@@ -4254,6 +4255,12 @@
     var practice = all[pseudo.id] || null;
     var deps = { el: el, storeGet: storeGet, storeSet: storeSet, todayKey: todayKey,
       speak: function (text) { speak(text, 'es-ES'); },
+      speakingCheck: function (onHeard) {
+        /* Quiet transcript only: a free retell is never graded
+           against an expected line. */
+        return makeSpeakingCheck('', { quiet: true, label: 'Say it instead',
+          onResult: function (heard) { onHeard(heard); } });
+      },
       openFrames: function (frameId) {
         if (typeof framesState !== 'undefined' && framesState) {
           framesState.frame = frameId; framesState.level = 'all';
@@ -4262,7 +4269,147 @@
       } };
     if (practice) SC.mountGrammar(textP, practice.grammarSpans || [], deps);
     SC.mountCircles(extra, pseudo.id, practice, deps);
+    var RT = (typeof ANF_RETELL !== 'undefined') ? ANF_RETELL : null;
+    var retellMeta = (typeof ANF_READING_PRACTICE !== 'undefined' &&
+      ANF_READING_PRACTICE.retell || {})[pseudo.id];
+    if (RT && retellMeta) RT.mountRetell(extra, pseudo.id, retellMeta, deps);
+    var RP = (typeof ANF_READING_PATH !== 'undefined') ? ANF_READING_PATH : null;
+    if (RP) RP.mountSignal(extra, pseudo.id, deps);
   }
+  /* Next to Read (app/reading-path.js): an honest coverage estimate
+     and same-cast ordering over the shelf that really exists, held
+     back by the comprehension signal. Imported books are estimated
+     on this device only on an explicit tap; their text is never
+     uploaded or stored with a result. The older type-based
+     storyKnownPct keeps its existing card callers for now — noted
+     debt, not quietly redefined here. */
+  function renderNextToRead(wrap) {
+    var RP = (typeof ANF_READING_PATH !== 'undefined') ? ANF_READING_PATH : null;
+    if (!RP) return;
+    var sets = RP.knownSets(learnedSet(), fsrsGet());
+    var saved = gradedSaved();
+    var rankOf = { A1: 0, A2: 1, B1: 2 };
+    var current = 0;
+    Object.keys(saved).forEach(function (k) {
+      var r = saved[k] && rankOf[saved[k].level];
+      if (typeof r === 'number' && r > current) current = r;
+    });
+    /* Free Reading shelf, when present: finished/abandoned demote. */
+    var freeShelf = (storeGet('anf-spanish-free-reading-v1', {}) || {}).shelf || {};
+    var items = [], order = 0;
+    function add(pseudo, title, levelRank, cast, note, open) {
+      var total = pseudo.sentences.length;
+      var prog = storyProgress(pseudo).sentence || 0;
+      var shelf = freeShelf[pseudo.id] || {};
+      items.push({ id: pseudo.id, title: title, levelRank: levelRank, cast: cast,
+        unfinished: prog < total, finished: prog >= total || shelf.status === 'finished',
+        abandoned: shelf.status === 'abandoned', order: order++, note: note, open: open,
+        coverage: RP.coverage(pseudo.es, sets) });
+    }
+    if (SERIES) SERIES.books.forEach(function (book) {
+      (book.chapters || []).forEach(function (ch) {
+        add(seriesPseudo(book, ch), book.title + ' — ' + ch.title, 0, true,
+          'same characters', function () { openSeriesChapter(book, ch); });
+      });
+    });
+    var novelNext = null;
+    NOVEL_CHAPTERS.forEach(function (ch) {
+      if (novelNext) return;
+      var lv = novelChapterLevel(ch, saved);
+      if ((storyProgress(gradedPseudo(ch, lv)).sentence || 0) < ch.levels[lv].length) {
+        novelNext = { ch: ch, lv: lv };
+      }
+    });
+    if (novelNext) {
+      add(gradedPseudo(novelNext.ch, novelNext.lv),
+        novelNext.ch.title + ' · ' + novelNext.lv, rankOf[novelNext.lv], true,
+        'same characters, next chapter',
+        function () { openGraded(novelNext.ch, novelNext.lv); });
+    }
+    GRADED.forEach(function (st) {
+      var lv = (saved[st.id] && GRADED_LEVELS.indexOf(saved[st.id].level) !== -1)
+        ? saved[st.id].level : 'A1';
+      var pseudo = gradedPseudo(st, lv);
+      add(pseudo, st.title + ' · ' + lv, rankOf[lv], false, '',
+        function () { openGraded(st, lv); });
+      var up = GRADED_LEVELS[rankOf[lv] + 1];
+      if (up && (storyProgress(pseudo).sentence || 0) >= pseudo.sentences.length) {
+        add(gradedPseudo(st, up), st.title + ' · ' + up, rankOf[up], false,
+          'one level up', function () { openGraded(st, up); });
+      }
+    });
+    var signal = RP.latestSignal(storeGet(RP.SIGNAL_KEY, null));
+    var picks = RP.nextToRead(items, { currentRank: current, signal: signal, limit: 4 });
+    wrap.appendChild(el('h3', 'graded-head', 'Next to Read'));
+    wrap.appendChild(el('p', 'muted small',
+      'A short list, because the shelf is short: same characters first, ' +
+      'then this level by how much of it you have met. Coverage is an ' +
+      'estimate — accent-insensitive, surface forms not lemmas, names and ' +
+      'numbers counted — and a harder level is suggested only after you ' +
+      'say you understood most of a text.'));
+    if (!picks.length) {
+      wrap.appendChild(el('p', 'muted small',
+        'Nothing honest to suggest right now — re-read something you liked, ' +
+        'or import a book of your own below.'));
+    }
+    picks.forEach(function (it) {
+      var card = el('div', 'card next-read-card');
+      card.appendChild(el('h3', null, it.title));
+      card.appendChild(el('p', 'muted small',
+        RP.coverageLine(it.coverage) + (it.note ? ' ' + it.note + '.' : '')));
+      var b = el('button', 'btn primary small', 'Read this');
+      b.type = 'button';
+      b.addEventListener('click', it.open);
+      card.appendChild(b);
+      wrap.appendChild(card);
+    });
+    var BI = bookImport();
+    if (!BI) return;
+    var importedHost = el('div', 'next-read-imported');
+    var estimate = el('button', 'btn small', 'Estimate my imported books (on this device)');
+    estimate.type = 'button';
+    estimate.addEventListener('click', function () {
+      estimate.disabled = true;
+      importedHost.innerHTML = '';
+      importedHost.appendChild(el('p', 'muted small', 'Reading your books on this device…'));
+      BI.store().list().then(function (metas) {
+        importedHost.innerHTML = '';
+        if (!metas.length) {
+          importedHost.appendChild(el('p', 'muted small', 'No imported books yet.'));
+          return null;
+        }
+        /* One book at a time: a phone should not hold a shelf in memory. */
+        return metas.reduce(function (chain, meta) {
+          return chain.then(function () {
+            return BI.store().get(meta.id).then(function (rec) {
+              var text = (rec.chapters || []).map(function (ch) {
+                return (ch.sentences || []).map(function (s) {
+                  return typeof s === 'string' ? s
+                    : (s.lang === 'en' || s.lang === 'mixed' ? '' : (s.es || ''));
+                }).join(' ');
+              }).join(' ');
+              var card = el('div', 'card next-read-card');
+              card.appendChild(el('h3', null, meta.title));
+              card.appendChild(el('p', 'muted small',
+                RP.coverageLine(RP.coverage(text, sets)) + ' Your book, on this device.'));
+              var b = el('button', 'btn small', 'Read this');
+              b.type = 'button';
+              b.addEventListener('click', function () { openImportedBook(meta); });
+              card.appendChild(b);
+              importedHost.appendChild(card);
+            }).catch(function () { /* one unreadable book never blocks the rest */ });
+          });
+        }, Promise.resolve());
+      }).catch(function () {
+        importedHost.innerHTML = '';
+        importedHost.appendChild(el('p', 'muted small',
+          'Imported books could not be read for an estimate here.'));
+      }).then(function () { estimate.disabled = false; });
+    });
+    wrap.appendChild(estimate);
+    wrap.appendChild(importedHost);
+  }
+
   function novelChapterLevel(ch, saved) {
     var last = saved[ch.id];
     return (last && GRADED_LEVELS.indexOf(last.level) !== -1) ? last.level : 'A1';

@@ -842,3 +842,10 @@ button[aria-pressed="true"] { outline: 2px solid var(--accent); }
 .circles-typed { flex: 1 1 160px; max-width: 320px; padding: 10px; border-radius: 8px; font: inherit; min-height: 44px; }
 .circles-said { min-height: 22px; font-weight: 600; }
 .circles-foot { opacity: .85; }
+
+/* Retell + Next to Read */
+.retell-text { width: 100%; max-width: 640px; padding: 10px; border-radius: 8px; font: inherit; line-height: 1.5; box-sizing: border-box; }
+.retell-bank { opacity: .92; }
+.retell-word { font: inherit; }
+.next-read-card { margin: 8px 0; }
+.next-read-imported { margin: 8px 0 14px; }
