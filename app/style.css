@@ -896,3 +896,25 @@ summary { min-height: 44px; padding: 10px 0; cursor: pointer; }
 .pronun-card:focus-visible, .clue-list li:focus-visible {
   outline: 2px solid var(--accent); outline-offset: 2px;
 }
+
+/* ---------- real-use round: compact exposure, calm reader ---------- */
+.exposure-card { padding: 14px 16px; }
+.exposure-card p { margin: 4px 0; }
+.exposure-card progress { width: 100%; height: 10px; }
+.exposure-card label { display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 12px 6px 0; }
+.exposure-card select, .exposure-card input { min-height: 44px; font: inherit; }
+.exposure-card input { flex: 1 1 220px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius-btn); background: var(--fill); color: var(--ink); }
+.story-word.plain { background: none; }
+.story-word.unknown { background: none; border-bottom: 2px dotted var(--blue); }
+.continue-card p { margin: 4px 0 8px; }
+.home-loop-series { display: block; width: 100%; margin: 8px 0; text-align: left; }
+#key-sentences { margin-top: 14px; }
+#key-sentences summary { cursor: pointer; font-weight: 700; padding: 10px 0; }
+.graded-chips, .listen-row, .timer-row { gap: 8px; }
+.btn.playing { opacity: 1; outline: 2px solid var(--accent); }
+@media (max-width: 640px) {
+  .topbar .tagline { display: none; }
+  .topbar-inner { gap: 8px; }
+  .explore-greeting .large-title { font-size: 30px; }
+  .r2-hero h2 { font-size: 34px; }
+}

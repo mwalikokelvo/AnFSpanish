@@ -140,7 +140,7 @@
         <h2 class="section-title">Stories</h2>
       </div>
     </div>
-    <p class="muted">Start with a graded story: the same plot at A1, A2 and B1. Read in Spanish first, answer the questions, then check the English. Tap any word to take it apart — its root, its tense, and one pattern note — without leaving the page.</p>
+    <p class="muted">Start with the measured book or a graded story: the same plot at A1, A2 and B1. Read in Spanish first, answer the questions, then check the English. Tap any word to take it apart — its root, its tense, and one pattern note — without leaving the page.</p>
     <div id="story-list"></div>
     <div id="story-reader" class="card" hidden>
       <button class="btn small back" type="button" id="story-back">← All stories</button>
@@ -165,8 +165,11 @@
         <button id="story-listen" class="btn small" type="button">Listen to the story</button>
         <button id="story-translate" class="btn small" type="button">Show English</button>
       </div>
-      <h4>Key sentences — shadow these out loud</h4>
-      <div id="story-sentences"></div>
+      <details id="key-sentences">
+        <summary>Shadow practice — key sentences (optional)</summary>
+        <p class="muted small">The same sentences again, to say out loud. English stays hidden until you ask.</p>
+        <div id="story-sentences"></div>
+      </details>
     </div>
   </section>
 
@@ -726,6 +729,7 @@
 <script src="retell.js"></script>
 <script src="reading-path.js"></script>
 <script src="micro-lessons.js"></script>
+<script src="realuse-core.js"></script>
 <script src="app.js"></script>
 <script src="exposure.js"></script>
 <script src="companion.js"></script>

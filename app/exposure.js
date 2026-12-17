@@ -75,26 +75,31 @@
   }, 60000);
 
   function render() {
-    var host = document.querySelector('#view-home, .home, main');
+    /* Home only: this used to fall through to <main> and sit above
+       every view in the app. */
+    var host = document.getElementById('view-explore');
     if (!host) return;
     var card = document.getElementById('exposure-card');
     if (!card) {
       card = document.createElement('section'); card.id = 'exposure-card';
       card.setAttribute('aria-label', 'Weekly Spanish exposure');
-      host.prepend(card);
+      card.className = 'card exposure-card';
+      var anchor = document.getElementById('daily-challenge');
+      if (anchor && anchor.parentNode === host) host.insertBefore(card, anchor);
+      else host.appendChild(card);
     }
     var t = weekTotal(state), step = nextStep(state.level || 'A1');
     var known = [];
     try { known = Object.keys(JSON.parse(localStorage.getItem('anf-spanish-learned') || '{}')); } catch (e) {}
     var reps = resurface(known, new Date().getDate());
-    card.innerHTML = '<h2>Real exposure this week</h2>' +
+    card.innerHTML = '<p class="kicker">Real exposure this week</p>' +
       '<p>' + Math.floor(t.total / 60) + 'h ' + (t.total % 60) + 'm of 12h · reading ' +
       t.reading + 'm · listening ' + t.listening + 'm (' + t.pct + '%)</p>' +
       '<progress max="100" value="' + t.pct + '"></progress>' +
       '<p>Next graded step (' + step.level + ', ' + step.minutes + 'm): ' + esc(step.label) + '</p>' +
       '<label>Your level <select id="exposure-level">' +
       ['A1','A2','B1'].map(function(l){return '<option'+(l===step.level?' selected':'')+'>'+l+'</option>';}).join('') +
-      '</select></label>' +
+      '</select></label> ' +
       (reps.length ? '<p>Words again, new places: ' + reps.map(function (r) { return esc(r.sentence); }).join(' ') + '</p>' : '') +
       '<label>Emotion hook — one line: what did today’s Spanish remind you of? ' +
       '<input id="exposure-hook" type="text" value="' + esc((state.hooks||{})[new Date().toISOString().slice(0,10)] || '') + '"></label>' +
