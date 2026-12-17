@@ -1,9 +1,14 @@
 /* AnF Spanish service worker — offline-first PWA.
    App shell + small data files are precached; the dictionary shards
    (data/dict-*.json, data/dict-examples.json) are cached on first use
-   (cache-first). Audio is NEVER cached (110 MB) — it always goes to the
-   network. No telemetry, no backend. Bump CACHE when the shell changes. */
-var CACHE = 'anf-spanish-v66';
+   (cache-first). The vendored PDF engine (vendor/pdfjs-.../) is also
+   cache-first on first PDF import, in a preserved cache — it is
+   deliberately NOT precached and NOT part of the offline core, so
+   the shell stays small. Audio is NEVER cached (110 MB) — it always
+   goes to the network. No telemetry, no backend. Bump CACHE when
+   the shell changes. */
+var CACHE = 'anf-spanish-v67';
+var PDF_CACHE = 'anf-spanish-pdf';
 
 var PRECACHE = [
   './',
@@ -43,6 +48,9 @@ function isAudio(url) { return url.pathname.indexOf('/audio/') !== -1; }
 function isDictShard(url) {
   return url.pathname.indexOf('/data/dict-') !== -1 && url.pathname.slice(-5) === '.json';
 }
+function isPdfEngine(url) {
+  return url.pathname.indexOf('/vendor/pdfjs-') !== -1;
+}
 function isStatic(url) {
   return url.pathname.slice(-3) === '.js' || url.pathname.slice(-4) === '.css';
 }
@@ -60,7 +68,8 @@ self.addEventListener('activate', function (event) {
       return Promise.all(keys.map(function (key) {
         /* Keep the user's offline downloads (graded stories) across
            shell updates — deleting them would silently un-download. */
-        if (key !== CACHE && key !== 'anf-spanish-offline') return caches.delete(key);
+        if (key !== CACHE && key !== 'anf-spanish-offline' &&
+            key !== PDF_CACHE) return caches.delete(key);
       }));
     }).then(function () { return self.clients.claim(); })
   );
@@ -84,6 +93,24 @@ self.addEventListener('fetch', function (event) {
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // external APIs: network only
   if (isAudio(url)) return; // never cache audio
+
+  if (isPdfEngine(url)) {
+    // PDF engine: cache-first in its preserved cache, populated on
+    // the first PDF import (first import needs network on the web
+    // build; the UI says so). Never precached.
+    event.respondWith(
+      caches.open(PDF_CACHE).then(function (cache) {
+        return cache.match(req).then(function (cached) {
+          if (cached) return cached;
+          return fetch(req).then(function (res) {
+            if (res && res.ok) cache.put(req, res.clone());
+            return res;
+          });
+        });
+      })
+    );
+    return;
+  }
 
   if (isDictShard(url)) {
     // Offline core: cache-first, populate on first online use.

@@ -1,0 +1,209 @@
+/* Verifier: PDF personal-book-import core (app/book-import.js pure
+   cleanup/classification/pairing over injected pdf.js extraction)
+   plus the vendored-engine pin and loading rules.
+   Synthetic original fixtures only — no real book text, ever.
+   Run: node verify-pdf-import.js */
+'use strict';
+const assert = require('assert');
+const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
+const BI = require('./app/book-import.js');
+
+let checks = 0;
+function ok(cond, msg) { checks++; assert.ok(cond, msg); console.log('ok - ' + msg); }
+
+/* One extracted page from plain lines, top line first. */
+function page(num, lines, opts) {
+  opts = opts || {};
+  const height = opts.height || 792, width = opts.width || 612;
+  let y = opts.topY || 680;
+  const items = [];
+  lines.forEach(line => {
+    if (typeof line === 'object') { items.push(line); return; }
+    items.push({ str: line, transform: [12, 0, 0, 12, opts.x || 72, y],
+      width: line.length * 6, height: 12, hasEOL: true });
+    y -= opts.leading || 18;
+  });
+  return { page: num, width, height, items };
+}
+const ES_FILL = 'La casa de la colina es grande y el jardín tiene flores de muchos colores.';
+const EN_FILL = 'The house on the hill is big and the garden has flowers of many colors.';
+
+(async () => {
+  /* line grouping: order, x-gap spaces, hasEOL */
+  const grouped = BI.pdfPageLines({ page: 1, width: 612, height: 792, items: [
+    { str: 'mundo', transform: [12, 0, 0, 12, 140, 700], width: 36, height: 12, hasEOL: true },
+    { str: 'Hola', transform: [12, 0, 0, 12, 72, 700], width: 30, height: 12, hasEOL: false },
+    { str: 'Otra línea aquí', transform: [12, 0, 0, 12, 72, 680], width: 90, height: 12, hasEOL: true }
+  ] });
+  assert.deepStrictEqual(grouped.map(l => l.text), ['Hola mundo', 'Otra línea aquí']);
+  ok(true, 'line grouping sorts by position and inserts gap spaces');
+
+  /* two-column page reads left column, then right */
+  const colItems = [];
+  for (let i = 0; i < 12; i++) {
+    colItems.push({ str: 'Izquierda ' + i + ' de la casa grande',
+      transform: [12, 0, 0, 12, 60, 700 - i * 18], width: 180, height: 12, hasEOL: true });
+    colItems.push({ str: 'Derecha ' + i + ' de la casa grande',
+      transform: [12, 0, 0, 12, 340, 700 - i * 18], width: 180, height: 12, hasEOL: true });
+  }
+  const cols = BI.pdfPageLines({ page: 1, width: 612, height: 792, items: colItems });
+  ok(cols[0].text.startsWith('Izquierda 0') && cols[11].text.startsWith('Izquierda 11') &&
+     cols[12].text.startsWith('Derecha 0'), 'two-column page reads column-wise');
+
+  /* classification */
+  assert.strictEqual(BI.classifySentence(ES_FILL), 'es');
+  assert.strictEqual(BI.classifySentence(EN_FILL), 'en');
+  assert.strictEqual(BI.classifySentence('Ana corre.'), 'unknown');
+  ok(true, 'ES/EN/unknown classification');
+
+  /* bilingual alternating pairing >=95% on a 40-pair fixture */
+  const pairs = [];
+  for (let i = 1; i <= 40; i++) {
+    pairs.push('La casa número ' + i + ' es grande y tranquila.');
+    pairs.push('House number ' + i + ' is big and quiet.');
+  }
+  const paired = BI.pairSentences(pairs);
+  const good = paired.filter((s, i) => s && typeof s === 'object' && s.en &&
+    s.es === pairs[i * 2] && s.en === pairs[i * 2 + 1]).length;
+  ok(paired.length === 40 && good / 40 >= 0.95,
+    'alternating ES/EN pairing ' + good + '/40 (>=95%)');
+
+  /* no stable pattern: English lines labelled, never paired/glossed as ES */
+  const mixed = BI.pairSentences([ES_FILL, ES_FILL, EN_FILL, ES_FILL]);
+  ok(typeof mixed[0] === 'string' && mixed[2].lang === 'en' && !mixed[2].en,
+    'unpaired English line labelled lang=en, Spanish stays a string');
+
+  /* header/footer/page-number strip; a once-only margin line survives */
+  const hfPages = [];
+  for (let n = 1; n <= 10; n++) {
+    const lines = [
+      { str: 'Mi novela sintética', transform: [10, 0, 0, 10, 72, 750],
+        width: 120, height: 10, hasEOL: true },
+      ES_FILL, ES_FILL, ES_FILL,
+      { str: String(n), transform: [10, 0, 0, 10, 300, 30],
+        width: 8, height: 10, hasEOL: true }
+    ];
+    if (n === 1) lines.splice(1, 0,
+      { str: 'Dedicatoria especial para la familia',
+        transform: [10, 0, 0, 10, 72, 735], width: 200, height: 10, hasEOL: true });
+    hfPages.push(page(n, lines));
+  }
+  const hfBook = BI.bookFromPdfPages({ title: 'Sintética', pages: hfPages });
+  const hfText = hfBook.chapters.flatMap(c => c.sentences.map(BI.sentenceText)).join(' ');
+  ok(!/Mi novela sintética/.test(hfText), 'running header stripped');
+  ok(/Dedicatoria especial/.test(hfText), 'once-only margin line kept');
+  ok(!/(^|\s)\d+(\s|$)/.test(hfText.replace(/número \d+/g, '')),
+    'standalone page numbers stripped');
+
+  /* de-hyphenation */
+  const hyph = BI.bookFromPdfPages({ title: 'H', pages: [page(1, [
+    'La pala-', 'bra bonita está en el libro de la casa grande.',
+    ES_FILL, ES_FILL, ES_FILL])] });
+  const hyphText = hyph.chapters.flatMap(c => c.sentences.map(BI.sentenceText)).join(' ');
+  ok(/La palabra bonita/.test(hyphText), 'end-of-line hyphen rejoined');
+
+  /* chapters from outline */
+  const outlinePages = [1, 2, 3, 4].map(n =>
+    page(n, [ES_FILL, EN_FILL, ES_FILL, EN_FILL, ES_FILL, EN_FILL]));
+  const outlineBook = BI.bookFromPdfPages({ title: 'O', pages: outlinePages,
+    outline: [{ title: 'Capítulo uno', page: 1 }, { title: 'Capítulo dos', page: 3 }] });
+  assert.deepStrictEqual(outlineBook.chapters.map(c => c.title),
+    ['Capítulo uno', 'Capítulo dos']);
+  ok(outlineBook.pairedSentences >= 10, 'outline chapters + bilingual pairing in book');
+
+  /* chapters from headings, no outline */
+  const headingBook = BI.bookFromPdfPages({ title: 'H2', pages: [
+    page(1, ['Capítulo 1', ES_FILL, ES_FILL, ES_FILL]),
+    page(2, ['Capítulo 2', ES_FILL, ES_FILL, ES_FILL])] });
+  assert.deepStrictEqual(headingBook.chapters.map(c => c.title),
+    ['Capítulo 1', 'Capítulo 2']);
+  ok(true, 'heading chapters without outline');
+
+  /* no outline/headings: page chunks */
+  const chunkPages = [];
+  for (let n = 1; n <= 25; n++) chunkPages.push(page(n, [ES_FILL, ES_FILL, ES_FILL]));
+  const chunkBook = BI.bookFromPdfPages({ title: 'C', pages: chunkPages });
+  assert.deepStrictEqual(chunkBook.chapters.map(c => c.title),
+    ['Pages 1–20', 'Pages 21–25']);
+  ok(true, 'page-chunk chapters when no outline or headings');
+
+  /* scanned/image-only: honest failure, no OCR claim */
+  await assert.rejects(async () => BI.bookFromPdfPages({ title: 'S',
+    pages: [page(1, []), page(2, []), page(3, [])] }),
+    /no text layer \(it looks scanned\)\. OCR is not/, 'scanned PDF fails honestly');
+  ok(true, 'scanned PDF honest failure');
+
+  /* partial text: imports with a textless-page count */
+  const partial = BI.bookFromPdfPages({ title: 'P', pages: [
+    page(1, [ES_FILL, ES_FILL, ES_FILL]), page(2, []),
+    page(3, [ES_FILL, ES_FILL, ES_FILL])] });
+  ok(partial.textlessPages === 1 && partial.totalPages === 3,
+    'partial text imports with textless-page warning count');
+
+  /* caps */
+  await assert.rejects(async () => BI.bookFromPdfPages({ title: 'X',
+    pages: Array.from({ length: 2001 }, (_, i) => page(i + 1, [])) }),
+    /2000 page import limit/, 'page cap');
+  ok(true, 'page cap 2000');
+  await assert.rejects(async () => BI.bookFromPdfPages({ title: 'X',
+    pages: [{ page: 1, width: 612, height: 792,
+      items: Array.from({ length: BI.LIMITS.pdfItemsPerPage + 1 },
+        () => ({ str: 'x', transform: [12, 0, 0, 12, 72, 700], width: 6, height: 12 })) }] }),
+    /more text fragments/, 'per-page item cap');
+  ok(true, 'per-page item cap');
+
+  /* parseBook routing: no engine -> honest unavailable; injected -> book */
+  await assert.rejects(
+    BI.parseBook('novela.pdf', new TextEncoder().encode('%PDF-1.7 fake')),
+    /PDF import is unavailable in this build/, 'no-engine PDF refusal');
+  ok(true, 'PDF without injected engine refuses honestly (single-file)');
+  await assert.rejects(
+    BI.parseBook('novela.pdf', new TextEncoder().encode('not a pdf')),
+    /damaged \(it does not start like a PDF\)/, 'damaged pdf');
+  ok(true, 'damaged .pdf rejected by magic bytes');
+  const viaExtractor = await BI.parseBook('sintetica.pdf',
+    new TextEncoder().encode('%PDF-1.7 fake'), null, {
+      pdfExtractor: async () => ({ title: 'Sintética', author: 'Autor Sintético',
+        pages: [page(1, [ES_FILL, EN_FILL, ES_FILL, EN_FILL, ES_FILL, EN_FILL])],
+        outline: [] })
+    });
+  ok(viaExtractor.format === 'PDF' && viaExtractor.author === 'Autor Sintético' &&
+     viaExtractor.chapters[0].sentences[0].en === EN_FILL,
+    'parseBook PDF via injected extractor, paired sentence shape');
+  /* stored shape survives the store round-trip (objects included) */
+  const store = BI.makeStore(BI.memoryAdapter());
+  const meta = await store.save(viaExtractor);
+  const got = await store.get(meta.id);
+  assert.deepStrictEqual(got.chapters, viaExtractor.chapters);
+  ok(true, 'paired {es,en} sentences survive storage round-trip');
+
+  /* vendored engine pin: files, hashes, licence, loading rules */
+  const vendor = path.join(__dirname, 'app/vendor/pdfjs-6.5.438');
+  const pins = {
+    'pdf.min.mjs': '3a88402882cfa3e7e72c2c9b5149f52f0f88baf1c5b62aa11a41abdbc2072440',
+    'pdf.worker.min.mjs': '1e64c8240e54735ec5913b37acd5134747799cb8c6bb3777c70adbc01232d2aa'
+  };
+  for (const [file, sha] of Object.entries(pins)) {
+    const data = fs.readFileSync(path.join(vendor, file));
+    assert.strictEqual(crypto.createHash('sha256').update(data).digest('hex'), sha, file);
+  }
+  ok(fs.existsSync(path.join(vendor, 'LICENSE')), 'vendored pdf.js hashes pinned + LICENSE shipped');
+  const sw = fs.readFileSync(path.join(__dirname, 'app/sw.js'), 'utf8');
+  const precache = sw.slice(sw.indexOf('var PRECACHE'), sw.indexOf('];', sw.indexOf('var PRECACHE')));
+  ok(!/vendor|pdfjs/.test(precache) && /anf-spanish-pdf/.test(sw),
+    'PDF engine absent from SW precache, cache-first preserved cache present');
+  const appJs = fs.readFileSync(path.join(__dirname, 'app/app.js'), 'utf8');
+  ok(!/vendor\/pdfjs/.test(appJs.slice(appJs.indexOf('GRADED_OFFLINE_CORE'),
+      appJs.indexOf('];', appJs.indexOf('GRADED_OFFLINE_CORE')))),
+    'PDF engine absent from offline CORE list');
+  ok(/enableXfa: false/.test(appJs) && /disableFontFace: true/.test(appJs) &&
+     /workerPort/.test(appJs) && !/getDocument\([^)]*isEvalSupported/.test(appJs),
+    'extraction-only flags + workerPort (no main-thread fallback)');
+  const single = fs.readFileSync(path.join(__dirname, 'build-single-file.py'), 'utf8');
+  ok(/__ANF_SINGLE_FILE__/.test(single) && !/vendor.*read_text|read_text.*vendor/.test(single),
+    'single-file build flags PDF unavailable, does not inline engine');
+
+  console.log('\nAll ' + checks + ' PDF import checks passed.');
+})().catch(e => { console.error(e); process.exit(1); });

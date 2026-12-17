@@ -4571,10 +4571,12 @@
         speak(s.es, 'es-ES', null, function () { wrapB.classList.remove('playing'); });
       });
       row.appendChild(lb);
-      var bb = el('button', 'btn small', 'Break down');
-      bb.type = 'button';
-      bb.addEventListener('click', function () { toggleSentenceBreakdown(wrapB, s, pseudo, bb); });
-      row.appendChild(bb);
+      if (s.lang !== 'en') {
+        var bb = el('button', 'btn small', 'Break down');
+        bb.type = 'button';
+        bb.addEventListener('click', function () { toggleSentenceBreakdown(wrapB, s, pseudo, bb); });
+        row.appendChild(bb);
+      }
       wrapB.appendChild(row);
       sents.appendChild(wrapB);
     });
@@ -4593,13 +4595,14 @@
     reader.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  /* ----- personal book import (TXT / EPUB, on-device only) -----
+  /* ----- personal book import (TXT / EPUB / PDF, on-device only) -----
      The user's own book file is parsed by app/book-import.js into
      chapters of sentences and stored in IndexedDB on this device.
      Imported text is rendered only via textContent/DOM APIs (never
      innerHTML), never uploaded, and never sent to online translation
-     or cloud explain. English help is the offline dictionary gloss,
-     labelled as word-by-word; PDF is honestly not supported yet.
+     or cloud explain. English help is the book's own translation
+     when a bilingual PDF pairs one (labelled "From your book"), else
+     the offline dictionary gloss, labelled as word-by-word.
      The parse/storage core is the shared-core candidate for
      AnFBooks; see docs/graded-stories-harvest.md. */
   var importedRenderToken = 0;
@@ -4622,6 +4625,193 @@
   function bookImport() {
     return (typeof AnFBookImport !== 'undefined') ? AnFBookImport : null;
   }
+  /* PDF engine: vendored pdf.js, lazy-loaded on the first PDF pick
+     only (never precached; see app/vendor/pdfjs-6.5.438/README.md).
+     Extraction only — no rendering, no annotation/form/scripting
+     layers, so PDF JavaScript never runs. Parsing happens in a real
+     module Worker created here and handed to pdf.js as workerPort:
+     with a port supplied pdf.js has no fake-worker (main-thread)
+     fallback, and if the worker cannot start we fail honestly
+     instead of parsing an untrusted file on the main thread. */
+  var pdfEnginePromise = null;
+  function pdfUnavailableHere() {
+    return !!window.__ANF_SINGLE_FILE__ ||
+      !document.querySelector('script[src="app.js"]');
+  }
+  function loadPdfEngine() {
+    if (!pdfEnginePromise) {
+      var url = new URL('vendor/pdfjs-6.5.438/pdf.min.mjs', document.baseURI);
+      pdfEnginePromise = import(url.href).catch(function (e) {
+        pdfEnginePromise = null;
+        throw e;
+      });
+    }
+    return pdfEnginePromise;
+  }
+  function extractPdf(bytes, hooks) {
+    hooks = hooks || {};
+    if (pdfUnavailableHere()) {
+      return Promise.reject(new Error(
+        'PDF import is unavailable in this build — the single-file ' +
+        'build does not include the PDF engine. Import the EPUB or TXT ' +
+        'copy here, or use the full app for PDF.'));
+    }
+    var worker = null, loadingTask = null, passwordNeeded = false;
+    var workerFailed = null;
+    function cleanup() {
+      if (loadingTask) { try { loadingTask.destroy(); } catch (e) {} }
+      if (worker) { try { worker.terminate(); } catch (e) {} }
+    }
+    function cancelled() {
+      var err = new Error('Import cancelled — nothing was saved.');
+      err.code = 'cancelled';
+      return err;
+    }
+    return loadPdfEngine().then(function (pdfjs) {
+      var workerUrl = new URL(
+        'vendor/pdfjs-6.5.438/pdf.worker.min.mjs', document.baseURI);
+      try {
+        worker = new Worker(workerUrl.href, { type: 'module' });
+      } catch (e) {
+        throw new Error('The PDF engine could not start on this device. ' +
+          'Updating Android System WebView / the browser may fix it; ' +
+          'TXT and EPUB import still work.');
+      }
+      var workerError = new Promise(function (resolve, reject) {
+        worker.addEventListener('error', function () {
+          if (!workerFailed) {
+            workerFailed = new Error(
+              'The PDF engine could not start on this device. ' +
+              'Updating Android System WebView / the browser may fix it; ' +
+              'TXT and EPUB import still work.');
+          }
+          reject(workerFailed);
+        });
+      });
+      workerError.catch(function () {}); /* raced below; avoid noise */
+      pdfjs.GlobalWorkerOptions.workerSrc = workerUrl.href;
+      pdfjs.GlobalWorkerOptions.workerPort = worker;
+      loadingTask = pdfjs.getDocument({
+        data: bytes.slice(),
+        enableXfa: false,
+        disableFontFace: true,
+        verbosity: 0
+        /* isEvalSupported is not an option in pdfjs-dist 6.5.438:
+           the eval path behind CVE-2024-4367 was removed upstream. */
+      });
+      var passwordReject = null;
+      var passwordPromise = new Promise(function (resolve, reject) {
+        passwordReject = reject;
+      });
+      passwordPromise.catch(function () {}); /* raced below */
+      loadingTask.onPassword = function () {
+        /* Reject the race ourselves: destroying the task/worker
+           first can leave loadingTask.promise pending forever. */
+        passwordNeeded = true;
+        passwordReject(new Error('password-protected'));
+      };
+      var deadline = Date.now() + 5 * 60 * 1000;
+      var loadTimeout = new Promise(function (resolve, reject) {
+        setTimeout(function () {
+          reject(new Error('That PDF took too long to open and was not imported.'));
+        }, 60000);
+      });
+      return Promise.race([loadingTask.promise, workerError, loadTimeout, passwordPromise])
+        .then(function (pdf) {
+          if (hooks.isCancelled && hooks.isCancelled()) throw cancelled();
+          var BI = bookImport();
+          if (pdf.numPages > BI.LIMITS.pdfPages) {
+            throw new Error('That PDF has ' + pdf.numPages + ' pages — over the ' +
+              BI.LIMITS.pdfPages + ' page import limit.');
+          }
+          var metaP = pdf.getMetadata().catch(function () { return null; });
+          var outlineP = pdf.getOutline().catch(function () { return null; });
+          return Promise.all([metaP, outlineP]).then(function (both) {
+            var info = (both[0] && both[0].info) || {};
+            var flat = [];
+            (function walk(items) {
+              (items || []).forEach(function (it) {
+                if (flat.length >= 500) return;
+                flat.push(it);
+                if (it.items && it.items.length) walk(it.items);
+              });
+            })(both[1]);
+            var outline = [];
+            var chain = Promise.resolve();
+            flat.forEach(function (it) {
+              chain = chain.then(function () {
+                var destP = typeof it.dest === 'string'
+                  ? pdf.getDestination(it.dest).catch(function () { return null; })
+                  : Promise.resolve(it.dest);
+                return destP.then(function (dest) {
+                  if (!dest || !dest.length) return null;
+                  if (typeof dest[0] === 'number') return dest[0];
+                  return pdf.getPageIndex(dest[0]).catch(function () { return null; });
+                }).then(function (idx) {
+                  if (idx !== null && idx !== undefined && it.title) {
+                    outline.push({ title: String(it.title), page: idx + 1 });
+                  }
+                });
+              });
+            });
+            return chain.then(function () {
+              var pages = [];
+              var pageChain = Promise.resolve();
+              var total = pdf.numPages;
+              for (var n = 1; n <= total; n++) {
+                (function (pageNum) {
+                  pageChain = pageChain.then(function () {
+                    if (hooks.isCancelled && hooks.isCancelled()) throw cancelled();
+                    if (Date.now() > deadline) {
+                      throw new Error('That PDF took too long to read and was not imported.');
+                    }
+                    if (hooks.onProgress) hooks.onProgress(pageNum, total);
+                    return pdf.getPage(pageNum).then(function (page) {
+                      var view = page.getViewport({ scale: 1 });
+                      return page.getTextContent().then(function (tc) {
+                        pages.push({
+                          page: pageNum, width: view.width, height: view.height,
+                          items: (tc.items || []).filter(function (it) {
+                            return it && typeof it.str === 'string';
+                          }).map(function (it) {
+                            return { str: it.str, transform: it.transform,
+                              width: it.width, height: it.height,
+                              hasEOL: !!it.hasEOL };
+                          })
+                        });
+                        page.cleanup();
+                      });
+                    });
+                  });
+                })(n);
+              }
+              return pageChain.then(function () {
+                return {
+                  title: info.Title || '', author: info.Author || '',
+                  pages: pages, outline: outline
+                };
+              });
+            });
+          });
+        });
+    }).catch(function (e) {
+      if (passwordNeeded || (e && e.name === 'PasswordException')) {
+        throw new Error('That PDF is password-protected, so it cannot be ' +
+          'imported yet. Import an unprotected copy, or the EPUB/TXT copy.');
+      }
+      if (e && (e.code === 'cancelled' || /import limit|took too long|could not start|unavailable in this build/.test(e.message || ''))) throw e;
+      if (workerFailed) throw workerFailed;
+      throw new Error('That PDF could not be read — it may be damaged or ' +
+        'use features this importer does not support. Nothing was saved.');
+    }).then(function (result) {
+      cleanup();
+      return result;
+    }, function (e) {
+      cleanup();
+      throw e;
+    });
+  }
+
   function offlineGloss(es, pseudo) {
     var bd = sentenceBreakdown({ es: es }, pseudo);
     var known = bd.words.filter(function (w) { return w.en; }).length;
@@ -4637,11 +4827,18 @@
   function renderImportedBooks(wrap) {
     var BI = bookImport();
     wrap.appendChild(el('h3', 'graded-head', 'Your books · import your own'));
+    var pdfNote = pdfUnavailableHere()
+      ? 'PDF import is unavailable in this single-file build; TXT and EPUB work here.'
+      : (window.__TAURI__
+        ? 'PDF books import offline too — the PDF engine is built in.'
+        : 'The first PDF import downloads the PDF engine once (about 0.5 MB) ' +
+          'and keeps it on this device; after that, PDF import works offline.');
     wrap.appendChild(el('p', 'muted small',
-      'Import a Spanish book you own as TXT or EPUB (up to 20 MB). It is ' +
+      'Import a Spanish book you own as TXT, EPUB or PDF (up to 20 MB). It is ' +
       'parsed and stored only on this device — never uploaded — and reads ' +
       'offline after import, sentence by sentence, with tap-word help. ' +
-      'PDF is not supported yet; import the EPUB or TXT copy instead.'));
+      'Bilingual PDFs keep their own English, labelled "From your book". ' +
+      pdfNote));
     var card = el('div', 'card imported-import-card');
     var status = el('p', 'muted small imported-status');
     status.setAttribute('aria-live', 'polite');
@@ -4653,9 +4850,12 @@
     }
     var input = el('input', 'imported-file');
     input.type = 'file';
-    input.accept = '.txt,.text,.md,.epub,text/plain,application/epub+zip';
-    input.setAttribute('aria-label', 'Choose a TXT or EPUB book file from this device');
-    var pick = el('button', 'btn primary', 'Import a book (TXT or EPUB)');
+    input.accept = '.txt,.text,.md,.epub,.pdf,text/plain,application/epub+zip,application/pdf';
+    input.setAttribute('aria-label', 'Choose a TXT, EPUB or PDF book file from this device');
+    var pick = el('button', 'btn primary', 'Import a book (TXT, EPUB or PDF)');
+    var cancelBtn = el('button', 'btn small imported-cancel', 'Cancel import');
+    cancelBtn.type = 'button';
+    cancelBtn.hidden = true;
     pick.type = 'button';
     pick.addEventListener('click', function () { input.click(); });
     input.addEventListener('change', function () {
@@ -4668,21 +4868,49 @@
         return;
       }
       pick.disabled = true;
+      var cancelState = { cancelled: false };
+      cancelBtn.hidden = false;
+      cancelBtn.onclick = function () {
+        cancelState.cancelled = true;
+        status.textContent = 'Cancelling…';
+      };
       status.textContent = 'Reading "' + file.name + '" on this device…';
+      var importedBook = null;
       file.arrayBuffer().then(function (buf) {
-        return BI.parseBook(file.name, new Uint8Array(buf));
+        return BI.parseBook(file.name, new Uint8Array(buf), null, {
+          pdfExtractor: pdfUnavailableHere() ? null : extractPdf,
+          isCancelled: function () { return cancelState.cancelled; },
+          onProgress: function (page, total) {
+            status.textContent = 'Reading PDF on this device — page ' +
+              page + ' of ' + total + '…';
+          }
+        });
       }).then(function (book) {
+        importedBook = book;
         return BI.store().save(book);
       }).then(function (meta) {
-        status.textContent = 'Imported "' + meta.title + '" — stored only on this device.';
+        var note = 'Imported "' + meta.title + '" — stored only on this device.';
+        if (importedBook && importedBook.pairedSentences) {
+          note += ' ' + importedBook.pairedSentences +
+            ' sentences carry the book\'s own English ("From your book").';
+        }
+        if (importedBook && importedBook.textlessPages) {
+          note += ' ' + importedBook.textlessPages + ' of ' +
+            importedBook.totalPages + ' pages had no text and were skipped.';
+        }
         renderStories();
+        /* renderStories rebuilds the import card, so write the
+           result into the fresh status element or it vanishes. */
+        var fresh = document.querySelector('.imported-status');
+        if (fresh) fresh.textContent = note;
       }).catch(function (e) {
         status.textContent = (e && e.message) ? e.message
           : 'That book could not be imported.';
         pick.disabled = false;
-      });
+      }).then(function () { cancelBtn.hidden = true; });
     });
     card.appendChild(pick);
+    card.appendChild(cancelBtn);
     card.appendChild(input);
     card.appendChild(status);
     wrap.appendChild(card);
@@ -4722,7 +4950,7 @@
     if (meta.author) body.appendChild(el('p', 'muted small graded-about', meta.author));
     body.appendChild(el('p', 'muted small graded-about',
       meta.chapterCount + ' chapters · ' + meta.totalSentences +
-      ' sentences · Spanish → English (offline dictionary)'));
+      ' sentences · Spanish → English (offline help)'));
     body.appendChild(el('p', 'muted small graded-continue',
       pct >= 100 ? 'Finished · 100%'
         : (pct > 0 ? 'Continue · ' + pct + '% read' : 'Not started yet')));
@@ -4807,8 +5035,15 @@
       level: rec.meta.format,
       place: rec.meta.title,
       imported: true,
-      sentences: chapter.sentences.map(function (es) { return { es: es, en: '' }; }),
-      es: chapter.sentences.join(' '),
+      sentences: chapter.sentences.map(function (s) {
+        return typeof s === 'string'
+          ? { es: s, en: '', lang: '' }
+          : { es: s.es || '', en: s.lang === 'en' ? '' : (s.en || ''),
+              lang: s.lang || '' };
+      }),
+      es: chapter.sentences.map(function (s) {
+        return typeof s === 'string' ? s : (s.lang === 'en' ? '' : (s.es || ''));
+      }).join(' '),
       en: ''
     };
     currentStory = pseudo;
@@ -4829,9 +5064,12 @@
       'On this device ✓ · imported book, reads offline'));
     $('story-title').textContent = chapter.title;
     var enP = $('story-en');
-    enP.textContent = 'English help for your book comes from the offline ' +
-      'dictionary only (tap EN under a sentence for a word-by-word gloss). ' +
-      'Nothing from your book is sent online for translation.';
+    enP.textContent = 'English help for your book stays on this device: ' +
+      'tap EN under a sentence for the book\'s own translation when it ' +
+      'has one (labelled "From your book"), otherwise an offline ' +
+      'dictionary gloss, word by word. English lines from a bilingual ' +
+      'book are labelled English. Nothing from your book is sent ' +
+      'online for translation.';
     enP.hidden = true;
     $('story-translate').textContent = 'About English help';
     function markRead(n) {
@@ -4844,16 +5082,30 @@
     var textP = $('story-text');
     textP.innerHTML = '';
     pseudo.sentences.forEach(function (s, i) {
-      var line = el('span', 'graded-line');
+      var line = el('span', 'graded-line' +
+        (s.lang === 'en' ? ' imported-en-line' : ''));
+      if (s.lang === 'en') {
+        /* English-only line: plain muted text, labelled, never
+           tap-glossed or read as Spanish. */
+        line.appendChild(document.createTextNode(s.es + ' '));
+        line.appendChild(el('span', 'imported-lang-label', 'English'));
+        textP.appendChild(line);
+        return;
+      }
       line.appendChild(tokenizeStory(s.es, pseudo));
       var en = el('span', 'graded-en muted');
       en.hidden = true;
       var reveal = el('button', 'btn small graded-reveal', 'EN');
       reveal.type = 'button';
-      reveal.setAttribute('aria-label',
-        'Show offline English gloss for sentence ' + (i + 1));
+      reveal.setAttribute('aria-label', s.en
+        ? 'Show the book\'s own English for sentence ' + (i + 1)
+        : 'Show offline English gloss for sentence ' + (i + 1));
       reveal.addEventListener('click', function () {
-        if (en.hidden && !en.textContent) en.textContent = ' — ' + offlineGloss(s.es, pseudo);
+        if (en.hidden && !en.textContent) {
+          en.textContent = s.en
+            ? ' — From your book: ' + s.en
+            : ' — ' + offlineGloss(s.es, pseudo);
+        }
         en.hidden = !en.hidden;
         reveal.textContent = en.hidden ? 'EN' : 'Hide';
         if (!en.hidden) markRead(i + 1);
@@ -4923,12 +5175,17 @@
     $('story-listen').onclick = function () {
       var blocks = document.querySelectorAll('#story-sentences .sentence-block');
       var storyBtn = $('story-listen'); setPlaying(storyBtn, true);
-      speakSeq(pseudo.sentences.map(function (s) { return s.es; }), 'es-ES', null, function (i) {
+      var speakList = pseudo.sentences.map(function (s, idx) {
+        return { text: s.es, idx: idx, lang: s.lang };
+      }).filter(function (x) { return x.lang !== 'en'; });
+      if (!speakList.length) { storyBtn.textContent = 'No Spanish lines'; return; }
+      speakSeq(speakList.map(function (x) { return x.text; }), 'es-ES', null, function (i) {
         if (currentStory !== pseudo) return;
+        var idx = speakList[i].idx;
         setPlaying(storyBtn, true);
         blocks.forEach(function (x) { x.classList.remove('playing'); });
-        if (blocks[i]) { blocks[i].classList.add('playing'); preserveHighlight = blocks[i]; blocks[i].scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
-        markRead(i + 1);
+        if (blocks[idx]) { blocks[idx].classList.add('playing'); preserveHighlight = blocks[idx]; blocks[idx].scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+        markRead(idx + 1);
       }, function (ok) { blocks.forEach(function (x) { x.classList.remove('playing'); }); if (playingBtn) setPlaying(playingBtn, false);
         if (ok === false) storyBtn.textContent = 'No on-device voice'; }, true);
     };
@@ -4941,21 +5198,30 @@
       var ten = el('span', 't');
       ten.hidden = true;
       row.appendChild(ten);
-      var eb = el('button', 'btn small', 'EN');
-      eb.type = 'button';
-      eb.addEventListener('click', function () {
-        if (ten.hidden && !ten.textContent) ten.textContent = '— ' + offlineGloss(s.es, pseudo);
-        ten.hidden = !ten.hidden;
-        eb.textContent = ten.hidden ? 'EN' : 'Hide';
-        if (!ten.hidden) markRead(sIdx + 1);
-      });
-      row.appendChild(eb);
+      if (s.lang === 'en') {
+        row.appendChild(el('span', 'imported-lang-label', 'English'));
+        wrapB.classList.add('imported-en-line');
+      } else {
+        var eb = el('button', 'btn small', 'EN');
+        eb.type = 'button';
+        eb.addEventListener('click', function () {
+          if (ten.hidden && !ten.textContent) {
+            ten.textContent = s.en
+              ? '— From your book: ' + s.en
+              : '— ' + offlineGloss(s.es, pseudo);
+          }
+          ten.hidden = !ten.hidden;
+          eb.textContent = ten.hidden ? 'EN' : 'Hide';
+          if (!ten.hidden) markRead(sIdx + 1);
+        });
+        row.appendChild(eb);
+      }
       var lb = el('button', 'btn small', 'Listen');
       lb.type = 'button';
       lb.addEventListener('click', function () {
         document.querySelectorAll('.sentence-block.playing').forEach(function (x) { x.classList.remove('playing'); });
         wrapB.classList.add('playing'); preserveHighlight = wrapB;
-        if (speak(s.es, 'es-ES', null, function () { wrapB.classList.remove('playing'); }, true) === false) {
+        if (speak(s.es, s.lang === 'en' ? 'en-US' : 'es-ES', null, function () { wrapB.classList.remove('playing'); }, true) === false) {
           lb.textContent = 'No on-device voice'; wrapB.classList.remove('playing');
         } else {
           markRead(sIdx + 1);

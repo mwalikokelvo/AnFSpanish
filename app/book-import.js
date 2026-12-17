@@ -13,10 +13,14 @@
  * document core: EPUB mimetype check, per-entry size caps enforced
  * while reading (not just declared sizes), ".." path rejection.
  *
- * PDF is deliberately not parsed here: there is no PDF text-layer
- * route in this repo, and vendoring a PDF engine would add megabytes
- * to an offline-first web app. The UI says so honestly and the
- * harvest doc queues the PDF slice.
+ * PDF text extraction uses the vendored pdf.js engine, lazy-loaded
+ * by the app only when a PDF is picked and injected here as an
+ * extractor (same pattern as the EPUB inflater injection); the pure
+ * cleanup/classification/pairing core below works over its
+ * {page, items} output. Builds without the engine (single-file)
+ * refuse PDF honestly. Sentences are plain strings, except bilingual
+ * PDF lines which may be {es, en} (the book's own translation) or
+ * {es, lang: 'en'} (English-only line).
  */
 (function (root, factory) {
   var api = factory();
@@ -35,7 +39,9 @@
     textChars: 6 * 1000 * 1000,        /* extracted book text */
     markupChars: 8 * 1000 * 1000,     /* cumulative spine XHTML processed */
     chapters: 500,
-    sentencesPerChapter: 400           /* reader render chunk */
+    sentencesPerChapter: 400,          /* reader render chunk */
+    pdfPages: 2000,                    /* PDF page cap */
+    pdfItemsPerPage: 20000             /* text fragments on one page */
   };
 
   function fail(msg) { throw new Error(msg); }
@@ -168,19 +174,26 @@
     var total = 0, chars = 0;
     chapters.forEach(function (c) {
       total += c.sentences.length;
-      c.sentences.forEach(function (s) { chars += s.length; });
+      c.sentences.forEach(function (s) {
+        chars += typeof s === 'string' ? s.length
+          : ((s.es || '').length + (s.en || '').length);
+      });
     });
     if (chars > LIMITS.textChars) {
       fail('That book\'s text is larger than the ' + Math.round(LIMITS.textChars / 1e6) +
         ' million character import limit.');
     }
-    return {
+    var book = {
       title: (meta.title || 'Untitled book').trim().slice(0, 200) || 'Untitled book',
       author: (meta.author || '').trim().slice(0, 200),
       format: meta.format,
       chapters: chapters,
       totalSentences: total
     };
+    if (meta.textlessPages) book.textlessPages = meta.textlessPages;
+    if (meta.totalPages) book.totalPages = meta.totalPages;
+    if (meta.pairedSentences) book.pairedSentences = meta.pairedSentences;
+    return book;
   }
 
   /* ---------- TXT ---------- */
@@ -689,15 +702,404 @@
     });
   }
 
-  /* ---------- entry point ---------- */
+  /* ---------- PDF text cleanup (pure; pdf.js is injected) ----------
+     The engine (vendored pdf.js, lazy-loaded by the app) only extracts
+     positioned text items per page: {page, width, height, items:
+     [{str, transform, width, height, hasEOL}]}. Everything after that
+     — lines, header/footer stripping, de-hyphenation, chapters,
+     Spanish/English classification and pairing — is pure functions
+     here, unit-testable without the engine. Extracted text stays on
+     this device; nothing here renders pages or runs PDF JavaScript. */
 
-  function parseBook(fileName, bytes, inflate) {
-    /* Always a promise: guard failures reject, never throw sync. */
-    return Promise.resolve().then(function () {
-      return parseBookInner(fileName, bytes, inflate);
+  function sentenceText(s) {
+    return typeof s === 'string' ? s : ((s && s.es) || '');
+  }
+
+  var ES_STOP = {};
+  ('el la los las un una unos unas de del en y o que es son esta estan ' +
+   'con por para como mas pero su al lo le les se mi tu nos ya muy ' +
+   'tambien cuando donde quien porque hasta desde sobre entre sin ni ' +
+   'este estos estas ese esa eso hay fue ser tiene tienen quiero puede ' +
+   'vamos gracias hola dia casa vez otro otra todo toda bien mal aqui ' +
+   'alli ahora despues antes siempre nunca luego entonces mientras ' +
+   'cada algo nada alguien nadie').split(' ').forEach(function (w) { ES_STOP[w] = 1; });
+  var EN_STOP = {};
+  ('the of and to in is you that it he was for on are as with his they ' +
+   'at be this have from or one had by but not what all were we when ' +
+   'your can said there use each which she do how their if will up ' +
+   'other about out many then them these so some her would make like ' +
+   'him into time has look two more go see way could people my than ' +
+   'first water been call who oil its now find long down day did get ' +
+   'come made may part am an i me him us').split(' ').forEach(function (w) { EN_STOP[w] = 1; });
+
+  function classifySentence(text) {
+    var t = String(text || '');
+    var words = t.toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-zñ\s']/g, ' ').split(/\s+/).filter(Boolean);
+    var es = 0, en = 0;
+    words.forEach(function (w) {
+      if (ES_STOP[w]) es++;
+      if (EN_STOP[w]) en++;
+    });
+    if (/[áéíóúñ¿¡]/i.test(t)) es += 2;
+    if (es === en) return 'unknown';
+    return es > en ? 'es' : 'en';
+  }
+
+  /* Pair a bilingual book's alternating sentences. When a stable
+     alternating pattern is present (>=80% of source-language
+     sentences followed by the other language, at least 3 of them),
+     the following sentence becomes the line's real translation
+     {es, en} — shown labelled "From your book". English-only lines
+     are kept as {es: text, lang: 'en'} so the reader can mute and
+     label them instead of glossing/reading them as Spanish. Plain
+     Spanish/unknown sentences stay plain strings, so existing
+     TXT/EPUB books keep the exact same shape. */
+  function pairSentences(sentences) {
+    var langs = sentences.map(classifySentence);
+    var esTotal = 0, esFollowed = 0, enTotal = 0, enFollowed = 0;
+    langs.forEach(function (lang, i) {
+      if (i + 1 >= langs.length) return;
+      if (lang === 'es') { esTotal++; if (langs[i + 1] === 'en') esFollowed++; }
+      if (lang === 'en') { enTotal++; if (langs[i + 1] === 'es') enFollowed++; }
+    });
+    var esFirst = esTotal >= 3 && esFollowed / esTotal >= 0.8;
+    var enFirst = enTotal >= 3 && enFollowed / enTotal >= 0.8;
+    var source = null;
+    if (esFirst && enFirst) {
+      var first = langs.filter(function (l) { return l !== 'unknown'; })[0];
+      source = first === 'en' ? 'en' : 'es';
+    } else if (esFirst) source = 'es';
+    else if (enFirst) source = 'en';
+    var out = [];
+    for (var i = 0; i < sentences.length; i++) {
+      var s = sentences[i], lang = langs[i];
+      if (source && lang === source && i + 1 < sentences.length &&
+          langs[i + 1] !== source && langs[i + 1] !== 'unknown') {
+        if (source === 'es') out.push({ es: s, en: sentences[i + 1] });
+        else out.push({ es: sentences[i + 1], en: s });
+        i++;
+      } else if (lang === 'en') {
+        out.push({ es: s, lang: 'en' });
+      } else {
+        out.push(s);
+      }
+    }
+    return out;
+  }
+
+  function groupItemsIntoLines(items, pageNum) {
+    var sorted = items.slice().sort(function (a, b) {
+      return (b.y - a.y) || (a.x - b.x);
+    });
+    var lines = [], cur = null, forceNew = true;
+    sorted.forEach(function (it) {
+      var tol = Math.max(2, 0.3 * it.height);
+      if (!cur || forceNew || Math.abs(it.y - cur.y) > tol) {
+        cur = { text: '', x: it.x, y: it.y, width: 0, height: it.height,
+          page: pageNum, parts: [] };
+        lines.push(cur);
+      }
+      cur.parts.push(it);
+      cur.height = Math.max(cur.height, it.height);
+      forceNew = !!it.hasEOL;
+    });
+    return lines.map(function (line) {
+      var parts = line.parts.slice().sort(function (a, b) { return a.x - b.x; });
+      var text = '', endX = null;
+      parts.forEach(function (p) {
+        if (endX !== null && text && !/\s$/.test(text) && !/^\s/.test(p.str) &&
+            p.x - endX > 0.25 * Math.max(p.height, 1)) text += ' ';
+        text += p.str;
+        endX = Math.max(endX === null ? 0 : endX, p.x + p.width);
+      });
+      line.text = text.replace(/[ \t]+/g, ' ').trim();
+      line.x = parts[0].x;
+      line.width = Math.max(0, endX - line.x);
+      delete line.parts;
+      return line;
+    }).filter(function (l) { return l.text; });
+  }
+
+  /* One extracted page -> reading-order lines. A persistent vertical
+     gutter (both halves populated, almost nothing crossing the
+     middle, overlapping vertical ranges) reads column-wise; the
+     expected single-column novel is unaffected. */
+  function pdfPageLines(page) {
+    var raw = (page && page.items) || [];
+    if (raw.length > LIMITS.pdfItemsPerPage) {
+      fail('One page of that PDF has more text fragments than this ' +
+        'importer can handle safely.');
+    }
+    var items = [];
+    raw.forEach(function (it) {
+      if (!it || typeof it.str !== 'string' || !it.str) return;
+      var tr = it.transform || [];
+      items.push({
+        str: it.str,
+        x: Number(tr[4]) || 0,
+        y: Number(tr[5]) || 0,
+        width: Number(it.width) || 0,
+        height: Number(it.height) || Math.abs(Number(tr[3])) || 10,
+        hasEOL: !!it.hasEOL
+      });
+    });
+    var width = Number(page && page.width) || 0;
+    if (width > 0 && items.length >= 20) {
+      var mid = width / 2, left = [], right = [], crossing = 0, total = 0;
+      items.forEach(function (it) {
+        total += it.str.length;
+        if (it.x + it.width < mid - 10) left.push(it);
+        else if (it.x > mid + 10) right.push(it);
+        else crossing += it.str.length;
+      });
+      function yRange(list) {
+        var ys = list.map(function (i) { return i.y; });
+        return [Math.min.apply(null, ys), Math.max.apply(null, ys)];
+      }
+      if (left.length >= 10 && right.length >= 10 && total &&
+          crossing / total < 0.1) {
+        var lr = yRange(left), rr = yRange(right);
+        var overlap = Math.min(lr[1], rr[1]) - Math.max(lr[0], rr[0]);
+        var span = Math.max(lr[1] - lr[0], rr[1] - rr[0], 1);
+        if (overlap / span > 0.5) {
+          return groupItemsIntoLines(left, page.page)
+            .concat(groupItemsIntoLines(right, page.page));
+        }
+      }
+    }
+    return groupItemsIntoLines(items, page && page.page);
+  }
+
+  var PAGE_NUMBER = /^\s*[-–—]?\s*\d{1,4}\s*[-–—]?\s*$|^(página|pagina|page)\s+\d{1,4}$/i;
+
+  /* Strip running headers/footers: margin-band lines whose text
+     (digits normalised) repeats on >=30% of pages, plus standalone
+     page-number lines. A line that appears once is never stripped. */
+  function stripHeadersFooters(pagesLines) {
+    var counts = {};
+    pagesLines.forEach(function (p) {
+      var seen = {};
+      p.lines.forEach(function (l) {
+        var key = l.text.toLowerCase().replace(/\d+/g, '#')
+          .replace(/\s+/g, ' ').trim();
+        if (!seen[key]) { seen[key] = 1; counts[key] = (counts[key] || 0) + 1; }
+      });
+    });
+    var threshold = Math.max(2, Math.ceil(pagesLines.length * 0.3));
+    return pagesLines.map(function (p) {
+      var height = p.height || 0;
+      return {
+        page: p.page, width: p.width, height: p.height,
+        lines: p.lines.filter(function (l) {
+          if (PAGE_NUMBER.test(l.text)) return false;
+          if (!height) return true;
+          /* Tight bands: body text commonly starts at the 72pt
+             margin (y=720 on a 792pt page), so only the outer
+             ~8% counts as header/footer territory, and only for
+             short running-head-sized lines. */
+          var inMargin = l.text.length <= 80 &&
+            (l.y > height * 0.92 || l.y < height * 0.08);
+          if (!inMargin) return true;
+          var key = l.text.toLowerCase().replace(/\d+/g, '#')
+            .replace(/\s+/g, ' ').trim();
+          return (counts[key] || 0) < threshold;
+        })
+      };
     });
   }
-  function parseBookInner(fileName, bytes, inflate) {
+
+  function cleanPdfText(s) {
+    return String(s || '')
+      .replace(/\uFB00/g, 'ff').replace(/\uFB01/g, 'fi')
+      .replace(/\uFB02/g, 'fl').replace(/\uFB03/g, 'ffi')
+      .replace(/\uFB04/g, 'ffl').replace(/\u00AD/g, '')
+      .replace(/[ \t]+/g, ' ').trim();
+  }
+
+  /* Lines -> paragraph blocks. A large vertical gap or a heading
+     line starts a new block; end-of-line hyphens rejoin when the
+     next line continues the word. */
+  function blocksFromLines(lines) {
+    var blocks = [], cur = null, prev = null;
+    function flush() { if (cur && cur.text) blocks.push(cur); cur = null; }
+    lines.forEach(function (line) {
+      var text = cleanPdfText(line.text);
+      if (!text) return;
+      if (isHeadingLine(text)) {
+        flush();
+        blocks.push({ text: text, heading: true, page: line.page });
+        prev = line;
+        return;
+      }
+      var gap = prev ? (prev.y - line.y) : 0;
+      var newPara = !cur || (prev && prev.page === line.page &&
+        gap > 1.9 * Math.max(line.height, prev.height, 1));
+      if (newPara) {
+        flush();
+        cur = { text: text, heading: false, page: line.page };
+      } else if (/[-‐‑]$/.test(cur.text) && /^[a-záéíóúüñ]/.test(text)) {
+        cur.text = cur.text.slice(0, -1) + text; /* pala- + bra */
+      } else if (/[-‐‑]$/.test(cur.text)) {
+        cur.text += text; /* keep the hyphen of a compound/name */
+      } else {
+        cur.text += ' ' + text;
+      }
+      prev = line;
+    });
+    flush();
+    return blocks;
+  }
+
+  function finalizePdfChapters(raw, meta) {
+    var chapters = [], totalSents = 0, paired = 0;
+    raw.forEach(function (r) {
+      if (!r.sentences.length) return;
+      var pairedSents = pairSentences(r.sentences);
+      pairedSents.forEach(function (s) {
+        if (s && typeof s === 'object' && s.en && s.lang !== 'en') paired++;
+      });
+      totalSents += pairedSents.length;
+      if (totalSents > LIMITS.chapters * LIMITS.sentencesPerChapter) {
+        fail('That book has too many sentences to import safely.');
+      }
+      chunkChapter(r.title, pairedSents, chapters);
+    });
+    meta.pairedSentences = paired;
+    return finishBook(meta, chapters);
+  }
+
+  /* Extracted pages + optional outline -> the same chapter/sentence
+     shape as TXT/EPUB (sentences may be {es, en} / {es, lang:'en'}
+     objects for bilingual books). */
+  function bookFromPdfPages(input) {
+    var pages = (input && input.pages) || [];
+    if (!pages.length) fail('That PDF could not be read (no pages found).');
+    if (pages.length > LIMITS.pdfPages) {
+      fail('That PDF has ' + pages.length + ' pages — over the ' +
+        LIMITS.pdfPages + ' page import limit.');
+    }
+    var totalItemChars = 0;
+    pages.forEach(function (p) {
+      ((p && p.items) || []).forEach(function (it) {
+        if (it && typeof it.str === 'string') totalItemChars += it.str.length;
+      });
+    });
+    if (totalItemChars > LIMITS.textChars) {
+      fail('That book\'s text is larger than the ' +
+        Math.round(LIMITS.textChars / 1e6) +
+        ' million character import limit.');
+    }
+    var pagesLines = pages.map(function (p, i) {
+      return { page: p.page || (i + 1), width: p.width, height: p.height,
+        lines: pdfPageLines(p) };
+    });
+    var totalChars = 0, textlessPages = 0;
+    pagesLines.forEach(function (p) {
+      var chars = p.lines.reduce(function (n, l) { return n + l.text.length; }, 0);
+      totalChars += chars;
+      if (chars < 5) textlessPages++;
+    });
+    if (totalChars < 200 || totalChars / pages.length < 5) {
+      fail('This PDF has no text layer (it looks scanned). OCR is not ' +
+        'available in this app; import a text PDF, EPUB, or TXT copy instead.');
+    }
+    pagesLines = stripHeadersFooters(pagesLines);
+    var meta = {
+      title: input.title ||
+        String(input.fileName || 'Book').replace(/\.[^.]+$/, ''),
+      author: input.author || '', format: 'PDF',
+      textlessPages: textlessPages, totalPages: pages.length
+    };
+
+    var outline = (input.outline || []).filter(function (o) {
+      return o && o.title && o.page >= 1 && o.page <= pages.length;
+    }).sort(function (a, b) { return a.page - b.page; });
+    var seenPage = {};
+    outline = outline.filter(function (o) {
+      if (seenPage[o.page]) return false;
+      seenPage[o.page] = 1;
+      return true;
+    }).slice(0, LIMITS.chapters);
+
+    var raw = [];
+    if (outline.length) {
+      var byPage = {};
+      pagesLines.forEach(function (p) { byPage[p.page] = p; });
+      var ranges = [];
+      if (outline[0].page > 1) {
+        ranges.push({ title: 'Inicio', from: 1, to: outline[0].page - 1 });
+      }
+      outline.forEach(function (o, i) {
+        ranges.push({ title: String(o.title).trim().slice(0, 120),
+          from: o.page,
+          to: (i + 1 < outline.length ? outline[i + 1].page - 1 : pages.length) });
+      });
+      ranges.forEach(function (r) {
+        var lines = [];
+        for (var pg = r.from; pg <= r.to; pg++) {
+          if (byPage[pg]) lines = lines.concat(byPage[pg].lines);
+        }
+        var blocks = blocksFromLines(lines);
+        /* Drop a leading heading that just repeats the outline title. */
+        if (blocks.length > 1 && blocks[0].heading &&
+            blocks[0].text.toLowerCase() === r.title.toLowerCase()) blocks.shift();
+        var text = blocks.map(function (b) { return b.text; }).join('\n\n');
+        raw.push({ title: r.title, sentences: splitSentences(text) });
+      });
+      return finalizePdfChapters(raw, meta);
+    }
+
+    var allBlocks = [];
+    pagesLines.forEach(function (p) {
+      allBlocks = allBlocks.concat(blocksFromLines(p.lines));
+    });
+    if (allBlocks.some(function (b) { return b.heading; })) {
+      var cur = null;
+      allBlocks.forEach(function (b) {
+        if (b.heading) {
+          cur = { title: b.text.replace(/^#{1,3}\s+/, ''), body: [] };
+          raw.push(cur);
+        } else {
+          if (!cur) { cur = { title: 'Inicio', body: [] }; raw.push(cur); }
+          cur.body.push(b.text);
+        }
+      });
+      raw = raw.map(function (r) {
+        return { title: r.title, sentences: splitSentences(r.body.join('\n\n')) };
+      });
+      return finalizePdfChapters(raw, meta);
+    }
+
+    /* No outline, no headings: chunk by pages so continue-reading
+       still has a place to point at. */
+    var PAGES_PER_CHUNK = 20;
+    for (var start = 0; start < pagesLines.length; start += PAGES_PER_CHUNK) {
+      var slice = pagesLines.slice(start, start + PAGES_PER_CHUNK);
+      var blocks2 = [];
+      slice.forEach(function (p) { blocks2 = blocks2.concat(blocksFromLines(p.lines)); });
+      var first = slice[0].page, last = slice[slice.length - 1].page;
+      raw.push({
+        title: first === last ? 'Page ' + first : 'Pages ' + first + '–' + last,
+        sentences: splitSentences(blocks2.map(function (b) { return b.text; }).join('\n\n'))
+      });
+    }
+    return finalizePdfChapters(raw, meta);
+  }
+
+  /* ---------- entry point ---------- */
+
+  function parseBook(fileName, bytes, inflate, opts) {
+    /* Always a promise: guard failures reject, never throw sync.
+       opts.pdfExtractor (injected by the app) extracts {title, author,
+       pages, outline} from PDF bytes; opts.onProgress / opts.isCancelled
+       are passed through to it. */
+    return Promise.resolve().then(function () {
+      return parseBookInner(fileName, bytes, inflate, opts || {});
+    });
+  }
+  function parseBookInner(fileName, bytes, inflate, opts) {
     if (!bytes || !bytes.length) fail('That file is empty.');
     if (bytes.length > LIMITS.fileBytes) {
       fail('That file is larger than the ' + mb(LIMITS.fileBytes) +
@@ -707,9 +1109,19 @@
     var isPdf = bytes.length > 4 && bytes[0] === 0x25 && bytes[1] === 0x50 &&
       bytes[2] === 0x44 && bytes[3] === 0x46; /* %PDF */
     if (isPdf || /\.pdf$/.test(name)) {
-      fail('PDF import is not supported yet — this app has no PDF reader built in, ' +
-        'and adding one would bloat the offline app. Import the EPUB or TXT copy ' +
-        'of the book instead; PDF is queued as its own slice.');
+      if (!isPdf) fail('That PDF file is damaged (it does not start like a PDF).');
+      if (!opts.pdfExtractor) {
+        fail('PDF import is unavailable in this build — the single-file ' +
+          'build does not include the PDF engine. Import the EPUB or TXT ' +
+          'copy here, or use the full app for PDF.');
+      }
+      return Promise.resolve()
+        .then(function () { return opts.pdfExtractor(bytes, opts); })
+        .then(function (extracted) {
+          extracted = extracted || {};
+          extracted.fileName = fileName;
+          return bookFromPdfPages(extracted);
+        });
     }
     var isZip = bytes.length > 4 && bytes[0] === 0x50 && bytes[1] === 0x4B &&
       bytes[2] === 0x03 && bytes[3] === 0x04;
@@ -720,8 +1132,7 @@
     if (/\.txt$/.test(name) || /\.text$/.test(name) || /\.md$/.test(name)) {
       return Promise.resolve().then(function () { return parseTxt(bytes, fileName); });
     }
-    fail('Only TXT and EPUB books can be imported right now. ' +
-      'PDF is not supported yet (queued as its own slice).');
+    fail('Only TXT, EPUB and PDF books can be imported right now.');
     return null; /* unreachable */
   }
 
@@ -920,6 +1331,13 @@
     xhtmlToText: xhtmlToText,
     resolveHref: resolveHref,
     parseBook: parseBook,
+    sentenceText: sentenceText,
+    classifySentence: classifySentence,
+    pairSentences: pairSentences,
+    pdfPageLines: pdfPageLines,
+    stripHeadersFooters: stripHeadersFooters,
+    blocksFromLines: blocksFromLines,
+    bookFromPdfPages: bookFromPdfPages,
     progressPct: progressPct,
     makeStore: makeStore,
     memoryAdapter: memoryAdapter,

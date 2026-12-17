@@ -2,7 +2,8 @@
 /* Verifier: personal book import core (app/book-import.js).
    Synthetic original sample book only — no real book text anywhere.
    Covers TXT + EPUB parse, chapter/sentence split, zip traversal /
-   zip-bomb / XSS rejection, PDF honest refusal, persistence + delete
+   zip-bomb / XSS rejection, PDF no-engine refusal (PDF core itself
+   is verified in verify-pdf-import.js), persistence + delete
    (in-memory adapter; real IndexedDB is exercised in the browser),
    and offline shape (parse + store need no network at all).
    Run: node verify-book-import.js */
@@ -187,9 +188,9 @@ async function rejects(promiseOrFn, pattern, label) {
     /import limit/, 'oversize file rejected');
   await rejects(() => BI.parseBook('novela.pdf',
     new TextEncoder().encode('%PDF-1.7 fake'), inflate),
-    /PDF import is not supported yet/, 'PDF honest refusal');
+    /PDF import is unavailable in this build/, 'PDF no-engine honest refusal');
   await rejects(() => BI.parseBook('libro.mobi',
-    new TextEncoder().encode('hola'), inflate), /Only TXT and EPUB/, 'unknown format rejected');
+    new TextEncoder().encode('hola'), inflate), /Only TXT, EPUB and PDF/, 'unknown format rejected');
   await rejects(BI.parseBook('bin.txt', new Uint8Array([104, 0, 105]), inflate),
     /binary/, 'binary txt rejected');
 
