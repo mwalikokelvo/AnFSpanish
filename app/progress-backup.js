@@ -50,6 +50,7 @@
     'anf-spanish-gaplog': 'object',
     'anf-spanish-companion-v1': 'object',
     'anf-spanish-exposure-v1': 'object',
+    'anf-spanish-free-reading-v1': 'object',
     'anf-spanish-starter': 'object',
     'anf-spanish-chains': 'array',
     'anf-spanish-selftalk': 'array',

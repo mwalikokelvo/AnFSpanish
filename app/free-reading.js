@@ -1,0 +1,204 @@
+/* Free Reading — a gentle timer and a log the reader controls.
+   Canonical copy: this file in AnF Spanish (schema in
+   docs/free-reading.md). The core is deliberately language-free so
+   the same file can land in a sister reading app in its own PR;
+   the repos share no package and this is not a shared library.
+   Language extras (a level, say) travel in an opaque meta object.
+
+   Rules this module exists to keep:
+   - It writes ONLY its own store. It never touches the automatic
+     exposure counter, points, streaks, badges or reading progress,
+     so logged minutes can never be double-counted or become a quota,
+     and abandoning a book loses nothing.
+   - A session is capped at 120 minutes (same honesty cap as the
+     exposure counter). Nothing auto-submits: a timer found running
+     after the tab was killed is OFFERED back, never assumed, and a
+     clock that went backwards discards the timer, never logs
+     negative minutes.
+   - On-device only; no network, no quiz gate, no score. */
+(function (root) {
+  'use strict';
+  var KEY = 'anf-spanish-free-reading-v1';
+  var SCHEMA = 1;
+  var CAP_MIN = 120;
+  var MAX_SESSIONS = 1000;
+  var TITLE_MAX = 120;
+  var OUTCOMES = ['finished', 'abandoned', 'stopped'];
+
+  function empty() { return { v: SCHEMA, active: null, sessions: [], shelf: {}, monthly: {} }; }
+  function str(v, max) { return typeof v === 'string' ? v.slice(0, max) : ''; }
+  function isObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
+  function dayKey(ms) {
+    var d = new Date(ms);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') +
+      '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function clampMinutes(m) {
+    m = Math.round(Number(m));
+    if (!isFinite(m) || m < 1) return 0;
+    return Math.min(m, CAP_MIN);
+  }
+  /* Opaque, shallow, string-valued extras only — the core never
+     learns what a "level" is. */
+  function cleanMeta(meta) {
+    if (!isObj(meta)) return undefined;
+    var out = {};
+    Object.keys(meta).slice(0, 8).forEach(function (k) {
+      if (k === '__proto__') return;
+      if (typeof meta[k] === 'string') out[str(k, 40)] = str(meta[k], 40);
+    });
+    return Object.keys(out).length ? out : undefined;
+  }
+  function cleanItem(item) {
+    if (!isObj(item) || !str(item.itemId, 200) || !str(item.title, TITLE_MAX).trim()) return null;
+    var out = { itemId: str(item.itemId, 200), kind: str(item.kind, 40) || 'manual',
+      title: str(item.title, TITLE_MAX).trim() };
+    var meta = cleanMeta(item.meta);
+    if (meta) out.meta = meta;
+    return out;
+  }
+
+  /* Damaged or foreign data becomes an empty log, never a crash and
+     never invented minutes. Unknown fields are dropped. */
+  function normalize(raw) {
+    var s = empty();
+    if (!isObj(raw) || raw.v !== SCHEMA) return s;
+    if (isObj(raw.active)) {
+      var a = cleanItem(raw.active);
+      if (a && isFinite(raw.active.startedAt) && raw.active.startedAt > 0) {
+        a.startedAt = raw.active.startedAt;
+        a.plannedMin = clampMinutes(raw.active.plannedMin) || 10;
+        s.active = a;
+      }
+    }
+    (Array.isArray(raw.sessions) ? raw.sessions : []).forEach(function (x) {
+      var it = isObj(x) && cleanItem(x);
+      var minutes = it && clampMinutes(x.minutes);
+      if (!it || !minutes || OUTCOMES.indexOf(x.outcome) < 0 ||
+          !/^\d{4}-\d{2}-\d{2}$/.test(x.day || '')) return;
+      it.id = str(x.id, 80) || (x.day + '-' + s.sessions.length);
+      it.day = x.day; it.minutes = minutes; it.outcome = x.outcome;
+      it.manual = x.manual === true;
+      s.sessions.push(it);
+    });
+    s.sessions = s.sessions.slice(-MAX_SESSIONS);
+    if (isObj(raw.shelf)) Object.keys(raw.shelf).forEach(function (k) {
+      var e = raw.shelf[k];
+      if (k !== '__proto__' && isObj(e) &&
+          ['reading', 'finished', 'abandoned'].indexOf(e.status) >= 0) {
+        s.shelf[str(k, 200)] = { status: e.status,
+          updatedAt: isFinite(e.updatedAt) ? e.updatedAt : 0 };
+      }
+    });
+    if (isObj(raw.monthly)) Object.keys(raw.monthly).forEach(function (k) {
+      var e = raw.monthly[k];
+      if (/^\d{4}-\d{2}$/.test(k) && isObj(e)) {
+        s.monthly[k] = { minutes: Math.max(0, Math.round(Number(e.minutes)) || 0),
+          sessions: Math.max(0, Math.round(Number(e.sessions)) || 0) };
+      }
+    });
+    return s;
+  }
+
+  function manualItem(title) {
+    title = str(title, TITLE_MAX).trim();
+    if (!title) return null;
+    var slug = title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'book';
+    return { itemId: 'manual:' + slug, kind: 'manual', title: title };
+  }
+
+  function start(state, item, plannedMin, now) {
+    var it = cleanItem(item);
+    if (!it) return null;
+    it.startedAt = now;
+    it.plannedMin = clampMinutes(plannedMin) || 10;
+    state.active = it;
+    state.shelf[it.itemId] = { status: 'reading', updatedAt: now };
+    return it;
+  }
+
+  /* What a found timer means. 'backwards' discards it here, so no
+     caller can log from it; anything else is only an offer. */
+  function assess(state, now) {
+    var a = state.active;
+    if (!a) return null;
+    if (now < a.startedAt) { state.active = null; return { status: 'backwards' }; }
+    var elapsed = Math.floor((now - a.startedAt) / 60000);
+    return { status: elapsed >= a.plannedMin ? 'time-up' : 'running',
+      active: a, elapsedMin: elapsed, plannedMin: a.plannedMin,
+      cappedMin: clampMinutes(Math.max(elapsed, 1)) };
+  }
+
+  /* Beyond ~1,000 sessions the oldest fold into per-month totals, so
+     the log stays small and totals stay true. */
+  function prune(state) {
+    while (state.sessions.length > MAX_SESSIONS) {
+      var x = state.sessions.shift();
+      var m = state.monthly[x.day.slice(0, 7)] =
+        state.monthly[x.day.slice(0, 7)] || { minutes: 0, sessions: 0 };
+      m.minutes += x.minutes; m.sessions += 1;
+    }
+  }
+
+  /* The only way minutes enter the log: the reader chose them.
+     item defaults to the active timer (which is then cleared);
+     manual entries pass their own item and leave a timer alone. */
+  function log(state, minutes, outcome, now, item, manual) {
+    var it = cleanItem(item || state.active);
+    minutes = clampMinutes(minutes);
+    if (!it || !minutes || OUTCOMES.indexOf(outcome) < 0) return null;
+    it.id = now + '-' + state.sessions.length;
+    it.day = dayKey(now); it.minutes = minutes; it.outcome = outcome;
+    it.manual = manual === true;
+    state.sessions.push(it);
+    prune(state);
+    state.shelf[it.itemId] = {
+      status: outcome === 'stopped' ? 'reading' : outcome, updatedAt: now };
+    if (!item) state.active = null;
+    return it;
+  }
+
+  function discard(state) { state.active = null; }
+
+  /* Descriptive only: minutes, sittings, how books ended. No streak,
+     no target, no percentage of anything. Week = Monday-first, the
+     same boundary the exposure counter uses, so the two labelled
+     lines at least cover the same days — they are still never summed. */
+  function summarize(state, now) {
+    var d = new Date(now);
+    var monday = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+    var weekStart = dayKey(monday.getTime());
+    var out = { weekMinutes: 0, weekSessions: 0, totalMinutes: 0, totalSessions: 0,
+      finished: 0, abandoned: 0, reading: 0, recent: [] };
+    Object.keys(state.monthly).forEach(function (k) {
+      out.totalMinutes += state.monthly[k].minutes;
+      out.totalSessions += state.monthly[k].sessions;
+    });
+    state.sessions.forEach(function (x) {
+      out.totalMinutes += x.minutes; out.totalSessions += 1;
+      if (x.day >= weekStart) { out.weekMinutes += x.minutes; out.weekSessions += 1; }
+    });
+    Object.keys(state.shelf).forEach(function (k) {
+      var st = state.shelf[k].status;
+      if (st in out) out[st] += 1;
+    });
+    out.recent = state.sessions.slice(-5).reverse();
+    return out;
+  }
+
+  function load(storage) {
+    try { return normalize(JSON.parse(storage.getItem(KEY))); } catch (e) { return empty(); }
+  }
+  function save(storage, state) {
+    try { storage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* full/blocked: log stays in memory */ }
+  }
+
+  var api = { KEY: KEY, SCHEMA: SCHEMA, CAP_MIN: CAP_MIN, MAX_SESSIONS: MAX_SESSIONS,
+    empty: empty, normalize: normalize, manualItem: manualItem, start: start,
+    assess: assess, log: log, discard: discard, summarize: summarize,
+    clampMinutes: clampMinutes, dayKey: dayKey, load: load, save: save };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  root.AnFFreeReading = api;
+})(typeof window !== 'undefined' ? window : globalThis);
