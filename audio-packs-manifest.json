@@ -3,19 +3,19 @@
   "packs": {
     "mx-stories": {
       "dir": "app/audio/mx/stories",
-      "files": 3204,
-      "bytes": 139175088,
-      "mib": 132.7,
-      "opus24_projected_mib": 33.7,
-      "list_sha256": "74ebee35abce90fba9191282f9792c71db227acb9d31b596686387fbf31149bd"
+      "files": 3623,
+      "bytes": 153313995,
+      "mib": 146.2,
+      "opus24_projected_mib": 37.1,
+      "list_sha256": "68c97445af21fc200c1f24af54e0711acb13bf56e0dc59ade451063cc3891271"
     },
     "es-stories": {
       "dir": "app/audio/stories",
-      "files": 3204,
-      "bytes": 118266063,
-      "mib": 112.8,
-      "opus24_projected_mib": 28.6,
-      "list_sha256": "cda334006afc42c419b674f51d5d9ed23f30d6033ef31729e4f2b08fba42576f"
+      "files": 3623,
+      "bytes": 130572731,
+      "mib": 124.5,
+      "opus24_projected_mib": 31.6,
+      "list_sha256": "87a3e78ef46c9f5e456fb1fb314372ad8c4a4ae6dcf7ad399e0f676ae609383a"
     },
     "mx-words": {
       "dir": "app/audio/mx/words",
