@@ -38,6 +38,7 @@ def main():
     phrase_frames = (APP / "phrase-frames.js").read_text(encoding="utf-8")
     exposure = (APP / "exposure.js").read_text(encoding="utf-8")
     companion = (APP / "companion.js").read_text(encoding="utf-8")
+    progress_backup = (APP / "progress-backup.js").read_text(encoding="utf-8")
     v3 = (APP / "data" / "v3-content.js").read_text(encoding="utf-8")
     gl1 = (APP / "data" / "grammar-lessons-1.js").read_text(encoding="utf-8")
     gl2 = (APP / "data" / "grammar-lessons-2.js").read_text(encoding="utf-8")
@@ -71,6 +72,7 @@ def main():
     html = html.replace('<script src="phrase-frames.js"></script>', "<script>\n" + phrase_frames + "\n</script>")
     html = html.replace('<script src="exposure.js"></script>', "<script>\n" + exposure + "\n</script>")
     html = html.replace('<script src="companion.js"></script>', "<script>\n" + companion + "\n</script>")
+    html = html.replace('<script src="progress-backup.js"></script>', "<script>\n" + progress_backup + "\n</script>")
     html = html.replace(
         '<script src="data/v3-content.js"></script>',
         "<script>\n" + v3 + "\n</script>",

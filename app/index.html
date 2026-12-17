@@ -368,6 +368,20 @@
       <p class="muted small">Your real activity on this device only — nothing leaves it, and no number here is invented.</p>
       <div id="personal-stats"></div>
     </div>
+    <div class="card" id="progress-backup-card">
+      <h3>Your progress — backup &amp; move devices</h3>
+      <p class="muted small">One file with all your learning on this device: cards and schedules, lessons, stories, streaks, points, self-talk, your own words and settings. Cloud API keys and imported book text are never included, and importing never touches them — re-import a book itself on the new device. The file stays yours; nothing is uploaded.</p>
+      <button id="progress-export" class="btn primary" type="button">Export all progress</button>
+      <button id="progress-import" class="btn" type="button">Import from file</button>
+      <input id="progress-file" type="file" accept=".json,application/json" hidden>
+      <div id="progress-preview" hidden>
+        <p id="progress-preview-text" class="small" style="overflow-wrap:anywhere"></p>
+        <button id="progress-merge" class="btn primary" type="button">Merge into this device</button>
+        <button id="progress-replace" class="btn" type="button">Replace this device</button>
+        <button id="progress-cancel" class="btn" type="button">Cancel</button>
+      </div>
+      <p id="progress-backup-status" role="status" class="muted small" style="overflow-wrap:anywhere"></p>
+    </div>
     <div class="card">
       <h3>About AnF Spanish</h3>
       <p>A small, ad-free Spanish–English dictionary and translator. It works offline for dictionary words, using data stored on this device. No account, no tracking, no ads, no premium tier. Search any Spanish word — including conjugated forms like <em>hablo</em> or <em>fuimos</em> — and it finds the base word.</p>
@@ -699,5 +713,6 @@
 <script src="app.js"></script>
 <script src="exposure.js"></script>
 <script src="companion.js"></script>
+<script src="progress-backup.js"></script>
 </body>
 </html>
