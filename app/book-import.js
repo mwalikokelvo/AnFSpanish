@@ -33,7 +33,7 @@
     ratio: 100,                        /* uncompressed : compressed */
     ratioFloor: 1024 * 1024,           /* ratio guard applies above 1 MB */
     textChars: 6 * 1000 * 1000,        /* extracted book text */
-    markupChars: 12 * 1000 * 1000,     /* cumulative spine XHTML processed */
+    markupChars: 8 * 1000 * 1000,     /* cumulative spine XHTML processed */
     chapters: 500,
     sentencesPerChapter: 400           /* reader render chunk */
   };
