@@ -157,6 +157,57 @@ ok(folded.sessions.length === 1000 && folded.monthly['2026-12'].minutes === 70 &
    F.summarize(folded, T).totalSessions === 1007,
   'normalize 1005 sessions: oldest fold in, existing monthly kept, totals true');
 
+/* Exact blocker: 600 here + 600 in a backup folds the oldest 200;
+   re-importing that same backup used to re-add them (12,000 ->
+   14,000 -> 16,000 minutes, unbounded). Folded keys must make every
+   re-import byte-identical, through the core and the real backup. */
+const mkLog = (prefix, day, n) => ({ v: 1, active: null, shelf: {}, monthly: {},
+  sessions: Array.from({ length: n }, (_, i) => ({ id: prefix + String(i).padStart(4, '0'),
+    itemId: 'manual:b', kind: 'manual', title: 'B', day: day, minutes: 10,
+    outcome: 'stopped', manual: true })) });
+const backupA = mkLog('a', '2026-01-01', 600);
+const firstImport = F.merge(mkLog('b', '2026-02-01', 600), backupA);
+ok(F.summarize(firstImport, T).totalMinutes === 12000 &&
+   F.summarize(firstImport, T).totalSessions === 1200 &&
+   firstImport.sessions.length === 1000 && firstImport.folded.length === 200 &&
+   firstImport.monthly['2026-01'].minutes === 2000 &&
+   firstImport.monthly['2026-01'].sessions === 200,
+  '600+600: 12,000 min, 1,000 listed, oldest 200 folded with keys');
+const secondImport = F.merge(firstImport, backupA);
+const thirdImport = F.merge(secondImport, backupA);
+ok(JSON.stringify(secondImport) === JSON.stringify(firstImport) &&
+   JSON.stringify(thirdImport) === JSON.stringify(firstImport) &&
+   F.summarize(thirdImport, T).totalMinutes === 12000,
+  're-importing the same backup is exact-idempotent: 12,000 stays 12,000');
+const devBig = { m: { [F.KEY]: JSON.stringify(mkLog('b', '2026-02-01', 600)) },
+  getItem(k) { return k in this.m ? this.m[k] : null; },
+  setItem(k, val) { this.m[k] = String(val); }, removeItem(k) { delete this.m[k]; } };
+P.applyProgress(devBig, fileOf(backupA), 'merge');
+const bigOnce = devBig.m[F.KEY];
+P.applyProgress(devBig, fileOf(backupA), 'merge');
+P.applyProgress(devBig, fileOf(backupA), 'merge');
+ok(JSON.stringify(F.normalize(JSON.parse(devBig.m[F.KEY]))) ===
+     JSON.stringify(F.normalize(JSON.parse(bigOnce))) &&
+   F.summarize(F.normalize(JSON.parse(devBig.m[F.KEY])), T).totalMinutes === 12000,
+  'applyProgress 600+600: same file three times, still 12,000 minutes');
+/* Normalize alone: a folded sitting still listed, and a duplicate
+   copy, each count once; folded keys cap at the newest 5,000. */
+const dupSess = { id: 'd1', itemId: 'manual:b', kind: 'manual', title: 'B',
+  day: '2026-12-01', minutes: 10, outcome: 'stopped', manual: true };
+const dupLog = F.normalize({ v: 1, active: null, shelf: {},
+  monthly: { '2026-12': { minutes: 10, sessions: 1 } },
+  folded: ['d0\n2026-12-01\nmanual:b\n10\nstopped', 7, '', 'x'.repeat(401)],
+  sessions: [Object.assign({}, dupSess, { id: 'd0' }), dupSess,
+    Object.assign({}, dupSess, { title: 'Drifted title' })] });
+ok(dupLog.sessions.length === 1 && dupLog.folded.length === 1 &&
+   F.summarize(dupLog, T).totalMinutes === 20,
+  'normalize: folded-listed and duplicate sittings counted once, junk keys dropped');
+const capLog = F.normalize({ v: 1,
+  folded: Array.from({ length: 6000 }, (_, i) => 'k' + i) });
+ok(F.MAX_FOLDED_KEYS === 5000 && capLog.folded.length === 5000 &&
+   capLog.folded[0] === 'k1000' && capLog.folded[4999] === 'k5999',
+  'folded keys capped at newest 5,000');
+
 /* Week bounded both ends: Sunday counts, next Monday does not */
 const fut = F.empty();
 F.log(fut, 10, 'stopped', T, F.manualItem('Hoy'), true);
