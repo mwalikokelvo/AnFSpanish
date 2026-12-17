@@ -4490,7 +4490,13 @@
     extra.innerHTML = '';
     extra.appendChild(el('h4', null, 'Comprueba — comprehension questions'));
     extra.appendChild(el('p', 'muted small', 'Answer in Spanish first, then check.'));
-    (Array.isArray(st.questions) ? st.questions : []).forEach(function (qa) {
+    (Array.isArray(st.questions) ? st.questions : []).forEach(function (entry) {
+      /* Shared {q,a} only where every level supports it; byLevel
+         entries resolve to the selected level's own Q/A, so a level
+         switch (which reopens here) refreshes differing questions
+         while sentence progress is carried by openGraded. */
+      var qa = (entry && entry.byLevel && entry.byLevel[level]) || entry;
+      if (!qa || !qa.q || !qa.a) return;
       var row = el('div', 'graded-qa');
       row.appendChild(el('p', null, qa.q));
       var ans = el('p', 'muted small', qa.a);
