@@ -277,13 +277,16 @@
       var advanced = false;
       function advance() { if (advanced || mySeq !== speakSeqToken) return; advanced = true; clearTimeout(watchdog); i++; next(); }
       var watchdog = setTimeout(advance, Math.max(5000, line.split(/\s+/).length * 700 / (rate || 1)));
+      var myIndex = i;
       var started = speak(line, lang, rate, advance, localOnly);
       if (started === false && localOnly) {
         /* Refused (no on-device voice): nothing was read, so onLine
            must not fire and no progress may be marked. */
         done = true; clearTimeout(watchdog); if (onDone) onDone(false); return;
       }
-      if (onLine) onLine(i);
+      /* Synchronous advance (no speechSynthesis) already moved on:
+         firing onLine now would mark a wrong, later index as read. */
+      if (!advanced && !done && onLine) onLine(myIndex);
     }
     next();
   }
@@ -4601,16 +4604,20 @@
      AnFBooks; see docs/graded-stories-harvest.md. */
   var importedRenderToken = 0;
   var importedProgressTimer = null;
-  var importedPendingProgress = null;
+  var importedPendingProgress = {};
   var importedFlushWired = false;
   function flushImportedProgress() {
     if (importedProgressTimer) clearTimeout(importedProgressTimer);
     importedProgressTimer = null;
-    if (!importedPendingProgress || !bookImport()) return Promise.resolve();
-    var pending = importedPendingProgress;
-    importedPendingProgress = null;
-    return bookImport().store().setProgress(pending.id, pending.progress)
-      .catch(function () {});
+    if (!bookImport()) return Promise.resolve();
+    var pendings = Object.keys(importedPendingProgress).map(function (k) {
+      return importedPendingProgress[k];
+    });
+    importedPendingProgress = {};
+    return Promise.all(pendings.map(function (pending) {
+      return bookImport().store().setProgress(pending.id, pending.progress)
+        .catch(function () {});
+    }));
   }
   function bookImport() {
     return (typeof AnFBookImport !== 'undefined') ? AnFBookImport : null;
@@ -4779,7 +4786,7 @@
     var existing = rec.meta.progress || {};
     if ((existing.doneSentences || 0) > progress.doneSentences) return; /* furthest point wins */
     rec.meta.progress = progress;
-    importedPendingProgress = { id: rec.meta.id, progress: progress };
+    importedPendingProgress[rec.meta.id] = { id: rec.meta.id, progress: progress };
     if (!importedFlushWired && typeof window !== 'undefined') {
       importedFlushWired = true;
       window.addEventListener('pagehide', flushImportedProgress);

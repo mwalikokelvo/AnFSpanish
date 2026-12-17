@@ -285,5 +285,35 @@ async function rejects(promiseOrFn, pattern, label) {
   assert.strictEqual(oneLine.totalSentences, 1);
   console.log('ok - one-line TXT kept');
 
+  /* trailing '>' far ahead must not reintroduce quadratic scans */
+  for (const pat of ['<p foo ', '<a foo ', '<script foo ']) {
+    const t3 = Date.now();
+    BI.xhtmlToText(pat.repeat(80000) + '>');
+    assert.ok(Date.now() - t3 < 2000, pat + ' trailing-> strip too slow');
+  }
+  const evilOpf2 = makeZip([
+    { name: 'mimetype', data: 'application/epub+zip', method: 0 },
+    { name: 'META-INF/container.xml', data: CONTAINER },
+    { name: 'OEBPS/content.opf', data: opf('<item '.repeat(80000) + '>', '<itemref '.repeat(80000) + '>') },
+    { name: 'OEBPS/cap0.xhtml', data: CH1 }
+  ]);
+  const t4 = Date.now();
+  await rejects(BI.parseBook('evilopf2.epub', evilOpf2, inflate),
+    /no readable chapters|damaged|missing|unsafe ratio/, 'crafted OPF trailing-> rejected without freeze');
+  assert.ok(Date.now() - t4 < 5000, 'OPF trailing-> parse too slow');
+  console.log('ok - trailing-> crafted tags linear');
+
+  /* abbreviation/initial runs split in linear time */
+  const t5 = Date.now();
+  const drs = BI.splitSentences('Dr. '.repeat(25000) + 'Tomás llegó.');
+  assert.ok(Date.now() - t5 < 2000, 'abbrev split too slow');
+  assert.ok(drs.length >= 1);
+  console.log('ok - abbreviation runs linear');
+
+  /* unpunctuated mega-sentence is bounded for the reader */
+  const mega = BI.splitSentences('palabra '.repeat(20000));
+  assert.ok(mega.length > 100 && mega.every(x => x.length <= 600));
+  console.log('ok - mega-sentence bounded');
+
   console.log('\nAll book-import checks passed.');
 })().catch(e => { console.error(e); process.exit(1); });

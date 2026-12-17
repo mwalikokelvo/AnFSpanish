@@ -62,25 +62,39 @@
         var j = i;
         while (j < p.length && '.!?…'.indexOf(p[j]) !== -1) j++;
         while (j < p.length && '"”’»)]'.indexOf(p[j]) !== -1) j++;
-        var rest = p.slice(j);
-        var m = rest.match(/^\s+(\S)/);
-        if (rest.trim() && !m) { i = j; continue; }
-        if (m && !/[A-ZÁÉÍÓÚÜÑ¿¡"“«—-]/.test(m[1])) { i = j; continue; }
+        var k = j;
+        while (k < p.length && /\s/.test(p[k])) k++;
+        var hasRest = k < p.length;
+        var hadSpace = k > j;
+        if (hasRest && !hadSpace) { i = j; continue; }
+        if (hasRest && !/[A-ZÁÉÍÓÚÜÑ¿¡"“«—-]/.test(p[k])) { i = j; continue; }
         if (ch === '.' && j === i + 1) {
-          var before = p.slice(start, i);
+          var before = p.slice(Math.max(start, i - 40), i);
           var lastWord = (before.match(/([\p{L}.]+)$/u) || [])[1] || '';
           if (ABBREV.test(lastWord) || /^[A-ZÁÉÍÓÚÜÑ]$/.test(lastWord)) { i = j; continue; }
-          if (/\d$/.test(before) && /^\s*\d/.test(rest)) { i = j; continue; }
+          if (/\d$/.test(before) && hasRest && /\d/.test(p[k])) { i = j; continue; }
         }
         var s = p.slice(start, j).trim();
         if (s) out.push(s);
-        start = j + (rest.length - rest.replace(/^\s+/, '').length);
+        start = k;
         i = start;
       }
       var tail = p.slice(start).trim();
       if (tail) out.push(tail);
     });
-    return out;
+    /* Bound sentence length: unpunctuated/OCR text must not become
+       one giant line that freezes the reader tokenizing it. */
+    var bounded = [];
+    out.forEach(function (s) {
+      while (s.length > 600) {
+        var cut = s.lastIndexOf(' ', 600);
+        if (cut < 200) cut = 600;
+        bounded.push(s.slice(0, cut).trim());
+        s = s.slice(cut).trim();
+      }
+      if (s) bounded.push(s);
+    });
+    return bounded;
   }
 
   var HEADING = /^(cap[íi]tulo|chapter|parte|part|libro|book|secci[óo]n|section)\s+(\d+|[ivxlcdm]+|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|one|two|three|four|five|six|seven|eight|nine|ten)\b\s*[:.\-–—]?\s*(.{0,50})$/i;
@@ -100,18 +114,20 @@
      of sentence lines at a time; titles keep the chapter name. */
   function chunkChapter(title, sentences, out) {
     if (!sentences.length) return;
-    if (sentences.length <= LIMITS.sentencesPerChapter) {
-      out.push({ title: title, sentences: sentences });
-      return;
-    }
-    var parts = Math.ceil(sentences.length / LIMITS.sentencesPerChapter);
-    for (var i = 0; i < parts; i++) {
-      out.push({
-        title: title + ' (' + (i + 1) + '/' + parts + ')',
-        sentences: sentences.slice(i * LIMITS.sentencesPerChapter,
-          (i + 1) * LIMITS.sentencesPerChapter)
-      });
-    }
+    var groups = [], cur = [], curChars = 0;
+    sentences.forEach(function (s) {
+      var len = (typeof s === 'string' ? s : (s.es || '')).length;
+      if (cur.length && (cur.length >= LIMITS.sentencesPerChapter ||
+          curChars + len > 80000)) {
+        groups.push(cur); cur = []; curChars = 0;
+      }
+      cur.push(s); curChars += len;
+    });
+    if (cur.length) groups.push(cur);
+    if (groups.length === 1) { out.push({ title: title, sentences: groups[0] }); return; }
+    groups.forEach(function (g, i) {
+      out.push({ title: title + ' (' + (i + 1) + '/' + groups.length + ')', sentences: g });
+    });
   }
 
   function chaptersFromText(text, fallbackTitle) {
@@ -399,6 +415,17 @@
      input per unclosed opener (quadratic freeze on a crafted EPUB);
      this walks the string once with indexOf. Unclosed dangerous
      blocks drop the rest of the document (safe side). */
+  /* Bounded scan for a tag's closing '>': stops at the next '<' or
+     after 4000 chars, so crafted repeats can never rescan to end of
+     input per opener. Returns gt index, or -restartIndex, or -1. */
+  function scanTagEnd(s, lt) {
+    var limit = Math.min(s.length, lt + 4001);
+    for (var k = lt + 1; k < limit; k++) {
+      if (s.charAt(k) === '>') return k;
+      if (s.charAt(k) === '<') return -k;
+    }
+    return -1;
+  }
   function stripDangerousBlocks(s) {
     var lower = s.toLowerCase();
     var out = [], i = 0;
@@ -426,13 +453,14 @@
         }
       }
       if (!tag) { out.push('<'); i = lt + 1; continue; }
-      var gt = s.indexOf('>', lt);
+      var gt = scanTagEnd(s, lt);
       if (gt === -1) break;
+      if (gt < 0) { i = -gt; continue; }
       if (s.charAt(gt - 1) === '/') { out.push(' '); i = gt + 1; continue; }
       var close = lower.indexOf('</' + tag, gt + 1);
       if (close === -1) break; /* unclosed: drop the rest, safe side */
-      var closeGt = s.indexOf('>', close);
-      if (closeGt === -1) break;
+      var closeGt = scanTagEnd(s, close);
+      if (closeGt < 0) break;
       out.push(' '); i = closeGt + 1;
     }
     return out.join('');
@@ -450,11 +478,9 @@
       var lt = s.indexOf('<', i);
       if (lt === -1) { out.push(s.slice(i)); break; }
       out.push(s.slice(i, lt));
-      var gt = s.indexOf('>', lt + 1);
-      var nextLt = s.indexOf('<', lt + 1);
+      var gt = scanTagEnd(s, lt);
       if (gt === -1) { out.push(s.slice(lt)); break; }
-      if (nextLt !== -1 && nextLt < gt) { i = nextLt; continue; }
-      if (gt - lt > 4000) { out.push('<'); i = lt + 1; continue; }
+      if (gt < 0) { i = -gt; continue; }
       var inner = s.slice(lt + 1, gt).trim().toLowerCase();
       var name = inner.replace(/^\//, '').split(/[\s/>]/)[0];
       out.push(BLOCK_TAGS[name] ? '\n\n' : ' ');
@@ -468,16 +494,14 @@
     var lower = xml.toLowerCase();
     var open = '<' + name;
     var out = [], i = 0;
-    while (i < xml.length && out.length < (cap || 5000)) {
+    while (i < xml.length && out.length < (cap || 20000)) {
       var lt = lower.indexOf(open, i);
       if (lt === -1) break;
       var after = xml.charAt(lt + open.length);
       if (after !== '' && !/[\s/>]/.test(after)) { i = lt + open.length; continue; }
-      var gt = xml.indexOf('>', lt + 1);
-      var nextLt = xml.indexOf('<', lt + 1);
+      var gt = scanTagEnd(xml, lt);
       if (gt === -1) break;
-      if (nextLt !== -1 && nextLt < gt) { i = nextLt; continue; }
-      if (gt - lt > 4000) { i = lt + 1; continue; }
+      if (gt < 0) { i = -gt; continue; }
       out.push(xml.slice(lt, gt + 1));
       i = gt + 1;
     }
@@ -492,7 +516,7 @@
       hLower.indexOf('<h1') === -1 ? Infinity : hLower.indexOf('<h1'),
       hLower.indexOf('<h2') === -1 ? Infinity : hLower.indexOf('<h2'));
     if (hStart !== Infinity) {
-      var hGt = s.indexOf('>', hStart);
+      var hGt = scanTagEnd(s, hStart);
       var hClose = hLower.indexOf('</h', hGt + 1);
       if (hGt !== -1 && hClose !== -1 && hClose - hGt < 2000) {
         heading = decodeEntities(stripTagsLinear(s.slice(hGt + 1, hClose)))
@@ -518,10 +542,9 @@
     while (i < xml.length) {
       var lt = lower.indexOf('<', i);
       if (lt === -1) return '';
-      var gt = xml.indexOf('>', lt + 1);
-      var nextLt = xml.indexOf('<', lt + 1);
+      var gt = scanTagEnd(xml, lt);
       if (gt === -1) return '';
-      if (nextLt !== -1 && nextLt < gt) { i = nextLt; continue; }
+      if (gt < 0) { i = -gt; continue; }
       var inner = lower.slice(lt + 1, gt).trim();
       var name = inner.split(/[\s/>]/)[0];
       var local = name.indexOf(':') !== -1 ? name.split(':').pop() : name;
@@ -594,7 +617,7 @@
           String(fileName || 'Book').replace(/\.[^.]+$/, '');
         var author = xmlText(opf, 'creator');
         var manifest = Object.create(null);
-        extractTags(opf, 'item', 5000).forEach(function (tag) {
+        extractTags(opf, 'item', 20000).forEach(function (tag) {
           var id = xmlAttr(tag, 'id');
           if (id) manifest[id] = {
             href: resolveHref(opfDir, xmlAttr(tag, 'href')),
@@ -603,7 +626,7 @@
           };
         });
         var spine = [];
-        extractTags(opf, 'itemref', 5000).forEach(function (tag) {
+        extractTags(opf, 'itemref', 20000).forEach(function (tag) {
           var item = manifest[xmlAttr(tag, 'idref')];
           if (!item || !item.href || !byName[item.href]) return;
           if (/nav/.test(item.properties)) return;
@@ -733,6 +756,8 @@
         if (adapter.updateMeta) {
           return adapter.updateMeta(id, function (meta) {
             if (!meta) return null;
+            if ((meta.progress && meta.progress.doneSentences || 0) >
+                (progress.doneSentences || 0)) return meta; /* furthest wins, even across tabs */
             meta.progress = progress;
             return meta;
           });
