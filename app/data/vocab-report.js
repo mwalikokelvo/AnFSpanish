@@ -21,7 +21,7 @@ var ANF_VOCAB_REPORT = {
   },
   "series": {
    "file": "app/data/series-valdeluz.js",
-   "sha256": "86d8bf38847db54ed6ebd226a4f2ecf514d255700ac69b050654beaef7efdb47"
+   "sha256": "96335b8c292b07d9ae72dab9ad8142497f9faf48dbce76e3df4bb28f543981bf"
   }
  },
  "novel": {
@@ -669,11 +669,11 @@ var ANF_VOCAB_REPORT = {
      "más": 0,
      "muy": 4,
      "negation no / nunca / nadie / nada": 49,
-     "infinitive-looking tokens": 144,
+     "infinitive-looking tokens": 145,
      "gerund-looking tokens": 0
     },
     "supplementary": {
-     "tokens": 519,
+     "tokens": 516,
      "formsNotInMain": 11,
      "scope": "chapter titles, questions and glossary (about lines are English UI copy)"
     },
@@ -882,9 +882,9 @@ var ANF_VOCAB_REPORT = {
       "id": "valdeluz-1-c6",
       "tokens": 280,
       "sentences": 37,
-      "uniqueSurface": 91,
+      "uniqueSurface": 92,
       "newSurface": 3,
-      "hapaxPct": 36.3,
+      "hapaxPct": 38,
       "meanSentenceTokens": 7.57,
       "structures": {
        "hay / había (existence)": 6,
@@ -914,7 +914,7 @@ var ANF_VOCAB_REPORT = {
        "más": 0,
        "muy": 0,
        "negation no / nunca / nadie / nada": 8,
-       "infinitive-looking tokens": 14,
+       "infinitive-looking tokens": 15,
        "gerund-looking tokens": 0
       }
      },

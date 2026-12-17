@@ -440,8 +440,8 @@ var ANF_SERIES = {
           en: 'Marta writes in her list: “Tomás, no. A house with music. A small street.” “I’m going to look for the house,” says Marta. “I’m going to ask in the street.” “I can help,” says Tomás. “I’m going to sing in the street and the woman is going to listen.” “First I have to look in the station again,” says Marta. “Rafa has to ask in his bus too.” The song says: “Valdeluz, Valdeluz, with music.”' }
       ],
       questions: [
-        { q: '¿De quién es la canción?',
-          a: 'La canción es de Tomás, el hombre con música.' },
+        { q: '¿Quién canta en el mercado?',
+          a: 'Tomás canta una canción de Valdeluz.' },
         { q: '¿Dónde está la casa con música?',
           a: 'La casa está en una calle pequeña, cerca de la estación.' },
         { q: '¿Qué sabe Tomás?',
@@ -510,7 +510,7 @@ var ANF_SERIES = {
             'Cada sombrero tiene un nombre dentro.',
             'Doce sombreros, doce nombres.'
           ],
-          en: 'Marta looks inside the hat. Inside the hat there is a small name. Marta reads the name: “Elena.” “Elena?” asks Rafa. Marta opens the suitcase and looks at another hat. Inside another hat there is another name. Each hat has a name inside.' },
+          en: 'Marta looks inside the hat. Inside the hat there is a small name. Marta reads the name: “Elena.” “Elena?” asks Rafa. Marta opens the suitcase and looks at another hat. Inside another hat there is another name. Each hat has a name inside. Twelve hats, twelve names.' },
         { es: [
             'Marta escribe los nombres en su lista.',
             'Escribe doce nombres y escribe: «Elena. Una casa con música».',
@@ -570,13 +570,13 @@ var ANF_SERIES = {
             'Marta y Rafa van a la calle pequeña, cerca de la estación.',
             'Rafa lleva la maleta grande.',
             'En la calle hay una casa pequeña y hay música en la casa.',
-            '—Aquí —dice Marta—.'
+            '—Aquí —dice Marta.'
           ],
           en: 'Today is Saturday. Marta and Rafa go to the small street, near the station. Rafa carries the big suitcase. In the street there is a small house and there is music in the house. “Here,” says Marta.' },
         { es: [
             'Una mujer está en la puerta de la casa.',
             '—¿Elena? —pregunta Marta.',
-            '—Sí —dice la mujer—.',
+            '—Sí —dice la mujer.',
             'La mujer se llama Elena.',
             'Elena mira la maleta y ríe.',
             '—¡Mi maleta! —dice Elena—.',
@@ -689,9 +689,9 @@ var ANF_SERIES = {
             'Canta la canción de Valdeluz y las personas escuchan.',
             'Tinto no viene.',
             'Tinto nunca viene por la música.',
-            'Tinto viene por el café, pero hoy no.'
+            'Tinto duerme en la mesa, pero hoy no.'
           ],
-          en: 'Rafa looks in the station. He looks in his bus too, but Tinto is not in the bus. Lucía looks in the market. In the market there are red hats, many people and coffee, but there is no cat. Tomás sings in the small street. He sings the song of Valdeluz and the people listen. Tinto does not come. Tinto never comes for the music. Tinto comes for the coffee, but not today.' },
+          en: 'Rafa looks in the station. He looks in his bus too, but Tinto is not in the bus. Lucía looks in the market. In the market there are red hats, many people and coffee, but there is no cat. Tomás sings in the small street. He sings the song of Valdeluz and the people listen. Tinto does not come. Tinto never comes for the music. Tinto sleeps on the desk, but not today.' },
         { es: [
             'Por la tarde, Marta está en la oficina de objetos perdidos.',
             'Mira su lista otra vez: «Doce nombres. Once sombreros. Un gato».',
@@ -766,7 +766,7 @@ var ANF_SERIES = {
             'Tinto nunca tiene un sombrero.',
             'Solo tiene una mesa y una lista.'
           ],
-          en: 'Marta has to look at her list and Rafa looks at Elena’s hat. She has to count the hats again too. “I want to count,” says Marta. “I want to know everything today. Eleven hats in Elena’s house and one hat here: twelve. Twelve hats, twelve names.” “But Tinto wants a hat,” says Lucía. “Tinto never has a hat. He only has a desk and a list.”' },
+          en: 'Marta has to look at her list and Rafa looks at Elena’s hat. She has to count the hats again too. “I want to count,” says Marta. “I want to know everything today. Eleven hats in Elena’s house and one hat here: twelve.” “But Tinto wants a hat,” says Lucía. “Tinto never has a hat. He only has a desk and a list.”' },
         { es: [
             'Lucía tiene una idea.',
             'Una buena idea.',

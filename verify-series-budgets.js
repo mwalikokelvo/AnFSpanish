@@ -97,8 +97,12 @@ for (const book of series.books) {
     check(ch.id + ': questions inside book forms + declared allowance',
       qForms.every(w => bookForms.has(w) || allowance.has(w)),
       qForms.filter(w => !bookForms.has(w) && !allowance.has(w)).join(' '));
+    const chapterForms = new Set(ch.paragraphs.flatMap(p => p.es)
+      .flatMap(s => A.tokens(s)));
     check(ch.id + ': glossary forms really used in the chapter',
-      ch.glossary.every(g => A.tokens(g.es).every(w => bookForms.has(w)) && g.en));
+      ch.glossary.every(g => A.tokens(g.es).every(w => chapterForms.has(w)) && g.en),
+      ch.glossary.filter(g => !A.tokens(g.es).every(w => chapterForms.has(w)))
+        .map(g => g.es).join(' '));
     check(ch.id + ': questions have answers, later slots reserved honestly',
       ch.questions.length >= 3 && ch.questions.every(q => q.q && q.a) &&
       ch.later && Array.isArray(ch.later.circles) &&
