@@ -7437,7 +7437,7 @@
   function todayNewWords() {
     var learned = learnedSet();
     var rnd = mulberry32(daySeed('today-words-' + todayKey()));
-    var pool = state.wordlists.beginner.filter(function (w) { return !learned[norm(w)]; });
+    var pool = (state.wordlists.beginner || []).filter(function (w) { return !learned[norm(w)]; }); /* nav is wired before dictionary data lands; a quick tap must not crash Today (found by tools/screenshot-proof.js) */
     var out = [];
     while (out.length < 2 && pool.length) {
       out.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
