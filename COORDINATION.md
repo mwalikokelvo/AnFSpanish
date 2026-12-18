@@ -1199,3 +1199,26 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
   - Research: Existing conjugation drills; RAE standard forms. Original sentences, labelled sources if any dictionary.
   - Interview: none — standard present tense.
   - Real example/taste: short original sentences.
+
+## Proposed by Grok research Dec 17 2026 late 3 (queue empty — waiting for claim)
+
+- (Grok Builder, Dec 17 2026) Street pack 28: At the pharmacy — Spain, Mexico, Argentina (10 original items + 5-question quiz).
+  - Outcome: New street pack with original phrases for buying medicine, asking for advice, regional variants.
+  - Pass/fail: Pack loads in the app; quiz scores correctly; content is original (no copied text); dialect tags correct.
+  - Research: Existing street packs 1-27; common pharmacy interactions in Spanish-speaking countries. Original content only.
+  - Interview: none — content creation.
+  - Real example/taste: short original dialogues fitting the street pack style.
+
+- (Grok Builder, Dec 17 2026) Dictation set: Ordering coffee at a cafe (12 original sentences, all/es/la tags) with Listen radio.
+  - Outcome: New dictation set with original sentences for cafe ordering, regional differences.
+  - Pass/fail: Sentences play or display; tags correct; content original; no recycle of story sentences.
+  - Research: Existing dictation sets; common cafe phrases. Original only.
+  - Interview: none.
+  - Real example/taste: natural street speech.
+
+- (Grok Builder, Dec 17 2026) Usage-doubts lesson 13: «Sino» or «si no»? (5-question original quiz).
+  - Outcome: Short lesson explaining the difference with original examples and quiz.
+  - Pass/fail: Lesson loads; quiz correct; content original; RAE-aligned but own words.
+  - Research: Existing usage-doubts lessons; common learner error. Original content.
+  - Interview: none.
+  - Real example/taste: clear short explanations.
