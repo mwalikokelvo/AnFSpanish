@@ -7021,14 +7021,21 @@
   function validateBackup(backup) {
     if (!backup || backup.format !== 'anf-spanish-vocabulary' || backup.version !== 1 ||
         !Array.isArray(backup.cards)) throw Error('Unsupported backup');
+    /* A backup can come from someone else. The 10 MiB file cap alone
+       still allowed one card with a ~10 MB translation, then a quota
+       failure or a frozen render. Caps are far above any real deck
+       (typed phrases included), and export re-validates through here,
+       so they must stay that way. */
+    if (backup.cards.length > 20000) throw Error('Too many cards');
     var deck = Object.create(null);
     var fields = ['lemma', 'en', 'state', 'stability', 'difficulty', 'due', 'reps', 'lapses', 'added', 'lastGrade', 'lastReviewed'];
     backup.cards.forEach(function (entry) {
       if (!Array.isArray(entry) || entry.length !== 2) throw Error('Invalid entry');
       var id = entry[0], card = entry[1];
-      if (typeof id !== 'string' || !id || id in Object.prototype || id in deck ||
-          !card || typeof card.lemma !== 'string' || norm(card.lemma) !== id ||
-          typeof card.en !== 'string' || Object.keys(card).some(function (k) { return fields.indexOf(k) < 0; }) ||
+      if (typeof id !== 'string' || !id || id.length > 500 || id in Object.prototype || id in deck ||
+          !card || typeof card.lemma !== 'string' || card.lemma.length > 500 || norm(card.lemma) !== id ||
+          typeof card.en !== 'string' || card.en.length > 2000 ||
+          Object.keys(card).some(function (k) { return fields.indexOf(k) < 0; }) ||
           ['new', 'learning', 'review'].indexOf(card.state) < 0 ||
           !Number.isFinite(card.stability) || card.stability < 0 ||
           !Number.isFinite(card.difficulty) || card.difficulty < 1 || card.difficulty > 10 ||

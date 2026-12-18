@@ -62,13 +62,21 @@
     var seed = d.getFullYear() * 372 + (d.getMonth() + 1) * 31 + d.getDate();
     return LINES[seed % LINES.length];
   }
+  /* Stores can arrive from an imported backup file, whose field types
+     are untrusted (a checksum is not a signature). Anything read from
+     a store and shown as a number goes through here first, so a
+     markup string in a streak or score can never reach innerHTML.
+     Same pattern as exposure.js num(), floored for display. */
+  function num(v) {
+    return (typeof v === 'number' && isFinite(v) && v > 0) ? Math.floor(v) : 0;
+  }
   function goalState(todayPoints, goal) {
     var g = GOALS.indexOf(goal) !== -1 ? goal : 50;
-    var p = (typeof todayPoints === 'number' && todayPoints > 0) ? todayPoints : 0;
+    var p = num(todayPoints);
     return { goal: g, points: p, pct: Math.min(100, Math.round(100 * p / g)), done: p >= g };
   }
   var api = { GOALS: GOALS, LINES: LINES, norm: norm, pronScore: pronScore,
-              scoreLabel: scoreLabel, dayLine: dayLine, goalState: goalState };
+              scoreLabel: scoreLabel, dayLine: dayLine, goalState: goalState, num: num };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) {
@@ -109,17 +117,19 @@
     var todayPts = (pts && pts.date === todayKey()) ? (pts.today || 0) : 0;
     var gs = goalState(todayPts, mine.goal);
     var streaks = store('anf-spanish-streaks', {});
+    if (!streaks || typeof streaks !== 'object') streaks = {};
     var today = store('anf-spanish-today', {});
     var steps = (today && today.date === todayKey() && today.steps) || {};
     var stepN = [1, 2, 3].filter(function (k) { return steps[k]; }).length;
     var line = dayLine();
-    var best = (mine.best && mine.best.date === todayKey()) ? mine.best.score : null;
+    var best = (mine.best && mine.best.date === todayKey())
+      ? Math.min(100, num(mine.best.score)) : null;
     card.innerHTML =
       '<div style="display:flex;gap:12px;align-items:center">' + LUZ +
       '<div><p class="kicker">Luz · today</p><h3 style="margin:2px 0">' +
       (gs.done ? 'Daily goal reached — bien hecho.' : 'Un paso hoy. One step today.') +
       '</h3><p class="muted small" style="margin:2px 0">Path ' + stepN + '/3 · streak ' +
-      (streaks.attend || 0) + 'd · retrieval ' + (streaks.retrieval || 0) + 'd</p></div></div>' +
+      num(streaks.attend) + 'd · retrieval ' + num(streaks.retrieval) + 'd</p></div></div>' +
       '<p>Daily goal: <strong id="companion-goal-label">' + gs.points + ' / ' + gs.goal + ' points</strong> ' +
       '<label class="small">Goal <select id="companion-goal">' +
       GOALS.map(function (g) { return '<option value="' + g + '"' + (g === gs.goal ? ' selected' : '') + '>' + g + '</option>'; }).join('') +
@@ -164,7 +174,7 @@
           if (s > bestScore || !heard) { bestScore = Math.max(s, bestScore); heard = t; }
         }
         mine.best = { date: todayKey(),
-          score: Math.max(bestScore, (mine.best && mine.best.date === todayKey()) ? mine.best.score : 0) };
+          score: Math.max(bestScore, (mine.best && mine.best.date === todayKey()) ? Math.min(100, num(mine.best.score)) : 0) };
         try { localStorage.setItem(KEY, JSON.stringify(mine)); } catch (e) {}
         out.textContent = 'Score ' + bestScore + '/100 — ' + scoreLabel(bestScore) +
           ' Heard: “' + heard + '”';
