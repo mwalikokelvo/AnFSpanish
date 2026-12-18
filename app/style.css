@@ -918,3 +918,35 @@ summary { min-height: 44px; padding: 10px 0; cursor: pointer; }
   .explore-greeting .large-title { font-size: 30px; }
   .r2-hero h2 { font-size: 34px; }
 }
+
+/* ---------- bottom nav, small screens: icons only ----------
+   Measured, not guessed (headless Chromium, screenshot-proof.js):
+   eight tabs give a 48px slot at 390px and 40px at 320px, but the
+   longest label, "Grammar", renders 56px (57px active bold) and
+   "Explore" 45px — so at 390px Words/Grammar touched and at 320px
+   Explore/Stories/Review and Words/Grammar/More overlapped. Labels
+   only breathe once a slot clears ~65px (a ~525px viewport in this
+   font; device fonts run wider), so icons-only rides the existing
+   560px phone breakpoint and anything wider keeps its labels.
+   The label is visually hidden, never display:none: it stays the
+   button's accessible name (Talk keeps its aria-label), and each
+   button's title gives hover/long-press the same word. Active is
+   not colour alone without a label — accent + tint + thicker stroke
+   (above) plus a dot under the icon, and aria-current in app.js.
+   Height stays 48px so the bar and the word sheet above it do not
+   move; width is the viewport over eight (48px at 390px, 39.5px at
+   320px — 8 x 44px needs 352px, so 44px-wide tabs at 320px would
+   mean hiding a section; all eight stay visible instead). */
+@media (max-width: 560px) {
+  .navbtn { position: relative; justify-content: center; gap: 0; padding: 6px 0; }
+  .navbtn svg { width: 26px; height: 26px; }
+  .navbtn span {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+    overflow: hidden; clip-path: inset(50%); border: 0; white-space: nowrap;
+  }
+  .navbtn.active::after {
+    content: ""; position: absolute; bottom: 4px; left: 50%;
+    width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%;
+    background: var(--accent);
+  }
+}
