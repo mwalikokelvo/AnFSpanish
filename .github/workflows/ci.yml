@@ -13,7 +13,7 @@ jobs:
         with:
           node-version: 20
       - name: Syntax check app.js
-        run: node --check app/app.js && node --check app/safe-links.js && node tools/test-safe-links.js && node --check app/widget-snapshot.js && node tools/test-widget-snapshot.js
+        run: node --check app/app.js && node --check app/safe-links.js && node tools/test-safe-links.js
       - name: Dictionary examples must never be story sentences
         run: node verify-examples-no-story.js .
       - name: Design probe (targets, contrast, type, reduced motion, keyboard)

@@ -15,16 +15,28 @@
 /// rename) so the widget never reads half a snapshot. No network, no
 /// other files, nothing read back.
 ///
-/// `data_dir()` on purpose, not `app_data_dir()`: on Android Tauri's
-/// data_dir() is the activity data dir, exactly what the widget reads via
-/// Context.getDataDir(); app_data_dir()'s identifier handling is murkier.
-/// The exact on-device path is UNVERIFIED until a device run proves the
-/// widget reads what this wrote.
+/// ANDROID ONLY. `data_dir()` on purpose, not `app_data_dir()`: on Android
+/// Tauri's data_dir() is the activity data dir, exactly what the widget
+/// reads via Context.getDataDir(); app_data_dir()'s identifier handling is
+/// murkier. On desktop data_dir() is the BARE shared user data dir (no
+/// bundle identifier), so writing there would drop an unscoped file where
+/// no widget exists and where other Always&Forever apps would collide.
+/// Off Android this command is therefore an honest no-op skip: it writes
+/// nothing and claims no widget update. The exact on-device path is
+/// UNVERIFIED until a device run proves the widget reads what this wrote.
 ///
 /// No capability entry: Tauri v2 allows app-registered commands to the
 /// app's own windows by default (this app has one window, and the command
 /// can only write this one validated file). Plugin commands are the ones
 /// the capability allowlist gates.
+#[cfg(not(target_os = "android"))]
+#[tauri::command]
+fn write_widget_snapshot(app: tauri::AppHandle, snapshot: String) -> Result<(), String> {
+    let _ = (app, snapshot);
+    Ok(()) // no desktop widget; never write the shared data dir
+}
+
+#[cfg(target_os = "android")]
 #[tauri::command]
 fn write_widget_snapshot(app: tauri::AppHandle, snapshot: String) -> Result<(), String> {
     use tauri::Manager;

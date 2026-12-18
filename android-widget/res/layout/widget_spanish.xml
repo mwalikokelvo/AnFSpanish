@@ -1,55 +1,79 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Original Always&Forever widget: the app's Spanish-red accent on its own
      card colour, one clear number, honest footer. State is in the words,
-     never colour alone. The whole card is the tap target. -->
+     never colour alone. The whole card is the tap target.
+
+     The Updated footer is OUTSIDE the weighted content area on purpose:
+     wrapped lines or large OS text ellipsize/clip the middle lines, never
+     the freshness footer the honesty design depends on. At the 230x180dp
+     minimum (206dp text width) the normal-text worst case fits: name 13sp
+     + main 20sp x2 lines + streak 14sp x2 + today 13sp x2 is about 136dp,
+     plus footer and 12dp padding about 180dp. Large-text appearance is
+     still device-UNVERIFIED; the footer stays visible either way. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/anf_widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_spanish_bg"
-    android:gravity="center_vertical"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:padding="12dp">
 
-    <TextView
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/anf_widget_name"
-        android:textColor="@color/anf_widget_accent"
-        android:textSize="14sp"
-        android:textStyle="bold" />
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/anf_widget_main"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:text="@string/anf_widget_open_once"
-        android:textColor="@color/anf_widget_ink"
-        android:textSize="26sp"
-        android:textStyle="bold" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/anf_widget_name"
+            android:textColor="@color/anf_widget_accent"
+            android:textSize="13sp"
+            android:textStyle="bold" />
 
-    <TextView
-        android:id="@+id/anf_widget_streak"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:textColor="@color/anf_widget_ink"
-        android:textSize="16sp" />
+        <TextView
+            android:id="@+id/anf_widget_main"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:text="@string/anf_widget_open_once"
+            android:textColor="@color/anf_widget_ink"
+            android:textSize="20sp"
+            android:textStyle="bold" />
 
-    <TextView
-        android:id="@+id/anf_widget_today"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:textColor="@color/anf_widget_ink"
-        android:textSize="14sp" />
+        <TextView
+            android:id="@+id/anf_widget_streak"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textColor="@color/anf_widget_ink"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/anf_widget_today"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textColor="@color/anf_widget_ink"
+            android:textSize="13sp" />
+    </LinearLayout>
 
     <TextView
         android:id="@+id/anf_widget_updated"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="6dp"
+        android:maxLines="2"
         android:textColor="@color/anf_widget_ink2"
         android:textSize="12sp" />
 </LinearLayout>

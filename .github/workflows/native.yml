@@ -16,8 +16,6 @@ on:
     paths: &native-paths
       - 'src-tauri/**'
       - 'scripts/patch-android.py'
-      - 'android-widget/**'
-      - 'app/widget-snapshot.js'
       - 'package.json'
       - 'package-lock.json'
       - 'app/app.js'

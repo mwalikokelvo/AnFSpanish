@@ -634,11 +634,13 @@
     if (typeof WIDGET_KEYS !== 'undefined' && WIDGET_KEYS && WIDGET_KEYS[key]) scheduleWidgetSnapshot();
   }
 
-  /* ----- home-screen widget snapshot (native only) -----
+  /* ----- home-screen widget snapshot (Android native only) -----
      The Android widget cannot read WebView localStorage, so the app writes
      it a small deliberate snapshot: counts, dates and due epochs only
      (app/widget-snapshot.js is the contract; docs/home-screen-widget.md).
-     Web/PWA: no Tauri, no-op. Private session: nothing is written, so the
+     Web/PWA and desktop Tauri: no-op (there is no desktop widget, and
+     desktop data_dir() is a shared root; Rust also no-ops off Android,
+     which is the authoritative gate). Private session: nothing is written, so the
      widget keeps the older snapshot and its Updated footer stays true.
      Android refreshes widgets at most every ~30 minutes, so this is never
      presented as instant. */
@@ -648,6 +650,7 @@
   function publishWidgetSnapshot() {
     var core = window.__TAURI__ && window.__TAURI__.core;
     if (!core || !core.invoke || !window.AnFWidgetSnapshot) return;
+    if (!/Android/i.test(navigator.userAgent || '')) return; // desktop: do not even invoke
     if (window.AnFSpanishSafe && !window.AnFSpanishSafe.shouldPersist()) return;
     var snap = window.AnFWidgetSnapshot.build({
       streaks: storeGet('anf-spanish-streaks', {}),
@@ -7133,6 +7136,10 @@
           return;
         }
         localStorage.setItem('anf-spanish-fsrs', JSON.stringify(deck));
+        /* Direct write (restore must land the deck exactly), so storeSet's
+           widget hook never fired: publish explicitly or the widget keeps
+           the pre-restore snapshot until another tracked change. */
+        scheduleWidgetSnapshot();
         reviewSession = null;
         renderReview();
         var restored = Object.keys(deck).length;

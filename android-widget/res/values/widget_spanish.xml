@@ -16,7 +16,7 @@
     <string name="anf_widget_no_words">No words in review yet</string>
     <string name="anf_widget_none_due">No words due</string>
     <string name="anf_widget_no_streak">No current streak — start today</string>
-    <string name="anf_widget_not_started">Today not started yet</string>
+    <string name="anf_widget_not_started">No update today yet</string>
     <string name="anf_widget_today_steps">Today %1$d of %2$d steps · %3$d points</string>
     <string name="anf_widget_challenge_done">challenge done</string>
     <string name="anf_widget_updated">Updated %1$s</string>

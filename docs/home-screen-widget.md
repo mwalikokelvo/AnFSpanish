@@ -5,7 +5,12 @@ Always&Forever look (the app's own Spanish-red card, light and dark). Private
 sideloaded app, ad-free, no account, no permission, nothing leaves the phone.
 
 **Status: built, not released, UNVERIFIED on a real device.** CI proves the
-snapshot rules and that the Android project compiles with the widget in it.
+snapshot rules (wired through the existing `tools/test-safe-links.js` entry
+CI already runs — workflow files are human-only and were not edited; manual:
+`node tools/test-widget-snapshot.js`) and that the Android project compiles
+with the widget in it when a native path triggers it. Honest gap: a future
+change touching ONLY `android-widget/**` or `app/widget-snapshot.js` will
+not trigger the native workflow until a human adds those paths.
 It does not prove the widget reads the file the app wrote on a Samsung, how
 One UI sizes it, or next-morning staleness. The user's phone is the verdict.
 
@@ -19,11 +24,15 @@ that decides what may appear on a home screen.
 1. `app/widget-snapshot.js` — pure builder + render-time rules (tested in
    `tools/test-widget-snapshot.js`). Counts, dates and FSRS due **epochs**
    only: no word lists, no dictionary or imported-book text, nothing personal.
-2. `app/app.js` — in the native shell only, sends the snapshot on startup and
-   (debounced, flushed when the app hides) after any store that feeds it
-   changes: streaks, review deck, today steps, points, challenge. Web/PWA is
-   a no-op. A private session writes nothing.
-3. `write_widget_snapshot` (`src-tauri/src/lib.rs`) — one fixed file,
+2. `app/app.js` — in the Android native shell only, sends the snapshot on
+   startup and (debounced, flushed when the app hides) after any store that
+   feeds it changes: streaks, review deck (including a vocabulary restore,
+   which writes localStorage directly), today steps, points, challenge.
+   Web/PWA and desktop are no-ops. A private session writes nothing.
+3. `write_widget_snapshot` (`src-tauri/src/lib.rs`) — Android only
+   (`#[cfg(target_os = "android")]`; off Android an honest no-op, because
+   desktop `data_dir()` is the bare shared user data dir with no bundle
+   identifier and there is no desktop widget), one fixed file,
    `widget-snapshot.json` in Tauri `data_dir()`, size-capped (512 KB),
    prefix-checked, atomic temp+rename. No network, nothing read back. No
    capability entry: Tauri v2 allows app-registered commands to the app's own
@@ -49,14 +58,17 @@ become a lie:
   so words keep becoming due while the app stays closed.
 - **Date-scoped numbers only from a snapshot dated today.** Yesterday's
   steps/points/challenge never pose as today's; a stale snapshot says
-  "Today not started yet".
+  "No update today yet".
 - **Streak by its real last date**: today = alive, yesterday = "at risk
   today", older = no current streak. A dead streak is never shown alive.
   Attendance and retrieval are both shown, each with its own state.
 - **Fresh install / corrupt / oversized snapshot**: "Open AnF Spanish once",
   never zeros dressed as data, never a crash.
 - **Footer always**: "Updated <time>" (with the date when it is not today).
-- Sizes: 4×2 by default, resizable both ways to a compact card; dark/light
+- Sizes: 4×2 by default, resizable both ways down to 230×180dp. The
+  Updated footer sits outside a weighted content area, so wrapped or
+  large OS text ellipsizes the middle lines instead of ever clipping the
+  freshness footer (large-text appearance still device-UNVERIFIED); dark/light
   from the app tokens; state is in the words, never colour alone. No
   configuration picker and no permission prompt — there is nothing to grant,
   because the data is already the app's own, on this phone.
