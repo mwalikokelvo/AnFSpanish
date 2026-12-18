@@ -1176,3 +1176,26 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
   - Research: Existing conjugation drills; RAE standard forms. Original sentences, labelled sources if any dictionary.
   - Interview: none — standard present tense.
   - Real example/taste: short original sentences.
+
+## Proposed by Grok research Dec 17 2026 late 2 (queue empty — waiting for claim)
+
+- (Grok Builder, Dec 17 2026) Street pack: At the market — Spain, Mexico, Argentina (10 items + 5-question quiz). Original content.
+  - Outcome: New street pack added with regional notes, quiz, and Listen radio; wired into the shipped static app.
+  - Pass/fail: The pack appears in the street list; quiz scores correctly on synthetic answers; original sentences only, no copied text.
+  - Research: Existing street packs; high-frequency market speech from RAE/Fundéu style, original examples. Sources: labelled only, never recycle app stories.
+  - Interview: none — standard regional differences (tú/vos).
+  - Real example/taste: calm short dialogues matching beginner-intermediate.
+
+- (Grok Builder, Dec 17 2026) Cloze drill for por vs para in common contexts. Original sentences.
+  - Outcome: New cloze set distinguishing purpose vs movement; progress saved only on explicit save; static web.
+  - Pass/fail: Synthetic cloze match succeeds; mismatch shows the correct; no local AI.
+  - Research: Existing cloze drills; high-frequency por/para. Original content only.
+  - Interview: none.
+  - Real example/taste: short original place and purpose phrases.
+
+- (Grok Builder, Dec 17 2026) Conjugation drill for the verb "ir" in present tense, all persons. Original examples.
+  - Outcome: New drill set with original example sentences; feedback on accuracy; static.
+  - Pass/fail: Correct form accepted; wrong form shows the right one; original text only.
+  - Research: Existing conjugation drills; RAE standard forms. Original sentences, labelled sources if any dictionary.
+  - Interview: none — standard present tense.
+  - Real example/taste: short original sentences.
