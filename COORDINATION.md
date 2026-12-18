@@ -96,6 +96,30 @@ separate, later question and is untouched by this.
 
 ## Proposed
 
+## Proposed by Grok research Dec 17 2026 evening (queue empty — waiting for claim)
+
+- (Grok Builder, Dec 17 2026) Spaced-repetition card for high-frequency fillers: original cards for "pues", "entonces", "bueno" with regional notes.
+  - Outcome: New cards added to the existing SRS; progress only on explicit save; static.
+  - Pass/fail: Cards appear; original sentences; no recycle of stories; quiz works.
+  - Research: Existing SRS; high-frequency from public lists, original examples. Sources: RAE, labelled Tatoeba only.
+  - Interview: none.
+  - Real example/taste: calm short original sentences.
+
+- (Grok Builder, Dec 17 2026) Cloze for street speech greetings: original cloze for common greetings in Spain/Mexico/Argentina.
+  - Outcome: New cloze set; correct advances; regional note.
+  - Pass/fail: Synthetic correct/wrong; original text only; no AI.
+  - Research: Existing cloze; original greetings.
+  - Interview: none.
+  - Real example/taste: short original dialogues.
+
+- (Grok Builder, Dec 17 2026) Dictation for numbers and prices: original short phrases with numbers.
+  - Outcome: New dictation set; accuracy feedback; static web.
+  - Pass/fail: Match succeeds; mismatch shows; original only.
+  - Research: Existing dictation; high-frequency numbers.
+  - Interview: none.
+  - Real example/taste: calm short phrases.
+
+
 - (Grok Builder, Dec 16 2026) Street pack: At the post office — Spain, Mexico, Argentina (10 items + 5-question quiz). Original content.
   - Outcome: New street pack added with regional notes, quiz, and Listen radio.
   - Pass/fail: verify-round script passes; unique id; original sentences; SW cache bumped.
