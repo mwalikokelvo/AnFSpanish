@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The app's own tokens (app/style.css): Spanish red 5.84:1 on white,
+         secondary ink clears 4.5:1. Dark pairings in values-night. -->
+    <color name="anf_widget_card">#FFFFFF</color>
+    <color name="anf_widget_ink">#000000</color>
+    <color name="anf_widget_ink2">#3C3C43</color>
+    <color name="anf_widget_accent">#C1272D</color>
+
+    <string name="anf_widget_name">AnF Spanish</string>
+    <string name="anf_widget_description">Streak, words due and today — from this phone only</string>
+    <string name="anf_widget_open_once">Open AnF Spanish once</string>
+    <string name="anf_widget_open_once_body">Your streak and words due will show here.</string>
+    <string name="anf_widget_on_phone">Nothing leaves this phone.</string>
+    <string name="anf_widget_no_snapshot">No snapshot yet</string>
+    <string name="anf_widget_no_words">No words in review yet</string>
+    <string name="anf_widget_none_due">No words due</string>
+    <string name="anf_widget_no_streak">No current streak — start today</string>
+    <string name="anf_widget_not_started">No update today yet</string>
+    <string name="anf_widget_today_steps">Today %1$d of %2$d steps · %3$d points</string>
+    <string name="anf_widget_challenge_done">challenge done</string>
+    <string name="anf_widget_updated">Updated %1$s</string>
+
+    <plurals name="anf_widget_words_due">
+        <item quantity="one">%1$s word due</item>
+        <item quantity="other">%1$s words due</item>
+    </plurals>
+    <plurals name="anf_widget_streak">
+        <item quantity="one">%1$d-day streak</item>
+        <item quantity="other">%1$d-day streak</item>
+    </plurals>
+    <plurals name="anf_widget_streak_at_risk">
+        <item quantity="one">%1$d-day streak at risk today</item>
+        <item quantity="other">%1$d-day streak at risk today</item>
+    </plurals>
+    <plurals name="anf_widget_review">
+        <item quantity="one">%1$d-day review</item>
+        <item quantity="other">%1$d-day review</item>
+    </plurals>
+    <plurals name="anf_widget_review_at_risk">
+        <item quantity="one">%1$d-day review at risk</item>
+        <item quantity="other">%1$d-day review at risk</item>
+    </plurals>
+</resources>

@@ -5,6 +5,17 @@ versions here are for the native app releases on GitHub. Release notes are
 generated from the matching section below by `scripts/release-notes.py`,
 so keep one `## [x.y.z]` section per release.
 
+## [Unreleased]
+
+- **Android home-screen widget** (not released; device UNVERIFIED): streak,
+  words due and today, from a small snapshot the app writes into its own
+  private storage — counts, dates and due times only, no word lists or book
+  text, no permission, nothing leaves the phone. Android refreshes widgets
+  at most every ~30 minutes and may delay further, so the widget recounts
+  due words when it renders, never shows yesterday's steps as today's or a
+  dead streak as alive, and always says when it was last updated. Tap opens
+  the app. See `docs/home-screen-widget.md`.
+
 ## [1.0.0] — 2026-12-11
 
 First native release. The same app as the website, packaged with Tauri v2

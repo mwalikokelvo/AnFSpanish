@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 4x2 by default, resizable both ways down to 230x180dp
+     (sized for the wrapped worst case; the Updated footer is pinned
+     outside the content area, see the layout).
+     updatePeriodMillis is Android's 30-minute floor; the system may delay
+     it further (battery, One UI), which the snapshot design already
+     assumes — see docs/home-screen-widget.md. No configuration activity:
+     there is nothing to pick and no permission to grant. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/anf_widget_description"
+    android:initialLayout="@layout/widget_spanish"
+    android:minWidth="230dp"
+    android:minHeight="180dp"
+    android:minResizeWidth="230dp"
+    android:minResizeHeight="180dp"
+    android:previewLayout="@layout/widget_spanish"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellWidth="4"
+    android:targetCellHeight="2"
+    android:updatePeriodMillis="1800000"
+    android:widgetCategory="home_screen" />

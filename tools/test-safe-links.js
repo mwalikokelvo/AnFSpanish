@@ -12,3 +12,9 @@ assert.match(S.privateSessionLabel, /not saved on this device/);
 S.setPrivateSession(false);
 assert.equal(S.shouldPersist(), true);
 console.log('safe-links ok');
+
+/* Widget snapshot rules run here because this is the tools test entry CI
+   already executes and .github/workflows/ is human-only (AGENTS.md) — no
+   workflow edit. If a human later gives the widget its own CI line, drop
+   this require. Manual: node tools/test-widget-snapshot.js */
+require('./test-widget-snapshot.js');

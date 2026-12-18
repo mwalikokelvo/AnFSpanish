@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark tokens from app/style.css: accent 6.03:1 on card, secondary
+         ink effective 5.94:1. Samsung dark mode picks these up. -->
+    <color name="anf_widget_card">#1C1C1E</color>
+    <color name="anf_widget_ink">#FFFFFF</color>
+    <color name="anf_widget_ink2">#98989F</color>
+    <color name="anf_widget_accent">#FF6961</color>
+</resources>
