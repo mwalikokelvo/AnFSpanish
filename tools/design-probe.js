@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Always&Forever design probe v1 — static, deterministic, no dependencies.
  *
- * Honest scope: this reads app/style.css and app/app.js as TEXT. It does not
+ * Honest scope: this reads app/style.css, app/app.js and the nav in app/index.html as TEXT. It does not
  * render the app, so it cannot see layout, real rects, overflow at 320px,
  * 200% text, or taste. Those still need screenshots and a device verdict.
  * What it does catch, every PR, is the class of regression we actually had:
@@ -222,6 +222,28 @@ check(!/card\.addEventListener\((['"])click\1, function \(\) \{ body\.hidden/.te
     `aria-expanded: ${toggles} toggle site(s), only ${initials} initial false`);
 }
 check(/:focus-visible/.test(css), 'visible focus style missing');
+
+/* ---------- bottom nav: icons-only on phones, name never lost ----------
+   Rendered collisions are screenshot-proof.js's job (manual); CI can at
+   least refuse the ways this regresses in text: the 560px icons-only
+   block deleted, the label display:none'd (that drops the accessible
+   name), a tab shipped without label text or title, aria-current lost. */
+{
+  const html = fs.readFileSync(path.join(root, 'app/index.html'), 'utf8');
+  const phone = /@media \(max-width: 560px\) \{([\s\S]*?)\n\}/g;
+  const blocks = [...css.matchAll(phone)].map(m => m[1]).filter(b => b.includes('.navbtn span'));
+  check(blocks.length === 1 && /clip-path:\s*inset\(50%\)/.test(blocks[0]),
+    '560px icons-only nav block with visually-hidden label missing');
+  check(!/\.navbtn span[^{}]*\{[^}]*display:\s*none/.test(bare),
+    '.navbtn span display:none would drop the tab accessible name');
+  const tabs = [...html.matchAll(/<button class="navbtn[^"]*" data-view="(\w+)"([^>]*)>[\s\S]*?<span>([^<]+)<\/span><\/button>/g)];
+  check(tabs.length === 8, `bottom nav has ${tabs.length} labelled tabs, expected 8`);
+  for (const [, view, attrs, label] of tabs)
+    check(label.trim().length > 0 && /title="[^"]+"/.test(attrs),
+      `nav tab ${view}: label text and title both required (icons-only phones)`);
+  check(/setAttribute\('aria-current', 'page'\)/.test(js) && /removeAttribute\('aria-current'\)/.test(js),
+    'showView must move aria-current with the active tab');
+}
 
 /* ---------- report ---------- */
 notes.forEach(n => console.log('  note: ' + n));

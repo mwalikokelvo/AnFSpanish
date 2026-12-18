@@ -169,8 +169,35 @@ const INSPECT = `(() => {
             (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\\s+/).join('.') : '') };
     }
   }
+  /* Bottom nav, rendered: document overflow cannot see labels spilling
+     into the NEXT tab (the 320/390px Explore/Stories and WordsGrammar
+     collisions this gate's first shots showed, all inside the viewport).
+     A visible label or icon must stay inside its own button, every tab
+     keeps an accessible name (aria-label or label text, even when the
+     label is visually hidden icons-only), and height never drops under
+     44px. Width is not asserted at 44: eight tabs need 352px, so at
+     320px a 44px-wide row is physically impossible without hiding a
+     section — all eight stay visible, 39.5px wide x 48px tall there. */
+  const navIssues = [];
+  for (const b of document.querySelectorAll('.navbtn')) {
+    const r = b.getBoundingClientRect();
+    const span = b.querySelector('span');
+    const name = (b.getAttribute('aria-label') || (span && span.textContent) || '').trim();
+    const what = name || b.getAttribute('data-view') || 'nav tab';
+    if (!name) navIssues.push(what + ': no accessible name');
+    if (r.height < 44) navIssues.push(what + ': target ' + Math.round(r.height) + 'px tall (<44)');
+    if (r.left < -1 || r.right > vw + 1) navIssues.push(what + ': tab outside viewport');
+    for (const el of [span, b.querySelector('svg')]) {
+      if (!el) continue;
+      const e = el.getBoundingClientRect();
+      /* width <=2 is the visually-hidden label, not a visible spill. */
+      if (e.width > 2 && (e.left < r.left - 1 || e.right > r.right + 1))
+        navIssues.push(what + ': ' + (el === span ? 'label' : 'icon') + ' ' +
+          Math.round(e.width) + 'px spills outside its ' + Math.round(r.width) + 'px tab');
+    }
+  }
   return {
-    vw, docW, offender,
+    vw, docW, offender, navIssues,
     nav: document.querySelectorAll('.navbtn').length,
     activeId: active ? active.id : null,
     activeVisible: vis(active),
@@ -285,6 +312,7 @@ async function main() {
       const found = [];
       const info = await evaluate(INSPECT);
       if (info.nav !== 8) found.push(`nav has ${info.nav} .navbtn, expected 8`);
+      for (const n of info.navIssues || []) found.push('bottom nav: ' + n);
       if (!info.activeId || !info.activeVisible) found.push(`no visible active view (${info.activeId})`);
       if (view && info.activeId !== 'view-' + view) found.push(`active view is ${info.activeId}, expected view-${view}`);
       if (info.text < 80) found.push(`blank-ish view: ${info.text} visible text chars (<80)`);
@@ -409,6 +437,6 @@ async function main() {
   }
   console.log(`screenshot proof: pass (${shots.length} real screenshots in ${path.relative(root, outDir) || outDir}, ` +
     'desktop 1280 + mobile 390 + 320px overflow pass, empty + sample state, ' +
-    'no console errors, no overflow, no blank view). Device verdict still owed.');
+    'no console errors, no overflow, no blank view, nav labels inside their tabs). Device verdict still owed.');
 }
 main().catch(e => { console.error('screenshot proof: ' + (e.stack || e)); process.exit(1); });

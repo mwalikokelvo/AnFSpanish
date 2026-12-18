@@ -9282,7 +9282,11 @@
     var target = $('view-' + name);
     if (target) target.classList.add('active');
     document.querySelectorAll('.navbtn').forEach(function (b) {
-      b.classList.toggle('active', b.getAttribute('data-view') === name);
+      var on = b.getAttribute('data-view') === name;
+      b.classList.toggle('active', on);
+      /* Icons-only on phones: the dot shows the section, aria-current says it.
+         Views reached from inside a section (speak, shadow, ...) match no tab. */
+      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
     window.scrollTo(0, 0);
     $('sheet').hidden = true; /* a word sheet never survives a view change */
