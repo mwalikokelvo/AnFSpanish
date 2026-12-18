@@ -631,6 +631,40 @@
   }
   function storeSet(key, val) {
     try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { /* ignore */ }
+    if (typeof WIDGET_KEYS !== 'undefined' && WIDGET_KEYS && WIDGET_KEYS[key]) scheduleWidgetSnapshot();
+  }
+
+  /* ----- home-screen widget snapshot (native only) -----
+     The Android widget cannot read WebView localStorage, so the app writes
+     it a small deliberate snapshot: counts, dates and due epochs only
+     (app/widget-snapshot.js is the contract; docs/home-screen-widget.md).
+     Web/PWA: no Tauri, no-op. Private session: nothing is written, so the
+     widget keeps the older snapshot and its Updated footer stays true.
+     Android refreshes widgets at most every ~30 minutes, so this is never
+     presented as instant. */
+  var WIDGET_KEYS = { 'anf-spanish-streaks': 1, 'anf-spanish-fsrs': 1,
+    'anf-spanish-today': 1, 'anf-spanish-points': 1, 'anf-spanish-challenge': 1 };
+  var widgetTimer = null;
+  function publishWidgetSnapshot() {
+    var core = window.__TAURI__ && window.__TAURI__.core;
+    if (!core || !core.invoke || !window.AnFWidgetSnapshot) return;
+    if (window.AnFSpanishSafe && !window.AnFSpanishSafe.shouldPersist()) return;
+    var snap = window.AnFWidgetSnapshot.build({
+      streaks: storeGet('anf-spanish-streaks', {}),
+      fsrs: storeGet('anf-spanish-fsrs', {}),
+      today: storeGet('anf-spanish-today', {}),
+      points: storeGet('anf-spanish-points', {}),
+      challenge: storeGet('anf-spanish-challenge', {})
+    }, Date.now());
+    /* Failure is logged, never faked as success; the widget's Updated
+       footer keeps showing the last snapshot that really landed. */
+    core.invoke('write_widget_snapshot', { snapshot: JSON.stringify(snap) })
+      .catch(function (err) { console.warn('Widget snapshot not written:', err); });
+  }
+  function scheduleWidgetSnapshot() {
+    if (!window.__TAURI__) return;
+    if (widgetTimer) clearTimeout(widgetTimer);
+    widgetTimer = setTimeout(function () { widgetTimer = null; publishWidgetSnapshot(); }, 800);
   }
 
   /* ---------- Fun (redesign v1): points, streak chip, daily challenge,
@@ -9383,6 +9417,12 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     applyReaderSettings();
+    scheduleWidgetSnapshot();
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden && widgetTimer) {
+        clearTimeout(widgetTimer); widgetTimer = null; publishWidgetSnapshot();
+      }
+    });
     registerServiceWorker();
     wireNativeExternalLinks();
     document.querySelectorAll('.navbtn').forEach(function (b) {

@@ -12,6 +12,10 @@ right after init, by both native.yml and release.yml:
    debug-signed APK, flagged in the release notes. No key is ever committed.
 2. Microphone permission, for the Speak/Shadow recording features
    (getUserMedia in app/app.js). The Tauri template only declares INTERNET.
+3. The home-screen widget (android-widget/): plain-Java AppWidgetProvider
+   plus RemoteViews resources, copied in, and its <receiver> inserted into
+   the generated manifest. No permission, no dependency. See
+   docs/home-screen-widget.md.
 
 Idempotent: running it twice changes nothing the second time.
 Fails loudly if the generated template no longer matches the anchors,
@@ -20,6 +24,7 @@ shipping an unsigned or mic-less APK.
 """
 
 import re
+import shutil
 import sys
 from pathlib import Path
 
@@ -132,6 +137,53 @@ def patch_manifest() -> None:
         print("AndroidManifest.xml: permissions already present")
 
 
+WIDGET_RECEIVER = """        <!-- AnF Spanish home-screen widget (scripts/patch-android.py) -->
+        <receiver
+            android:name=".SpanishWidgetProvider"
+            android:exported="true"
+            android:label="@string/anf_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_spanish_info" />
+        </receiver>
+"""
+
+
+def patch_widget() -> None:
+    source = ROOT / "android-widget"
+    main_dir = ANDROID / "app" / "src" / "main"
+    if not source.is_dir():
+        sys.exit("patch-android: android-widget/ not found")
+    # The widget class lives in the app namespace so it can use R directly.
+    # If the generated namespace ever moves, fail here instead of shipping
+    # a widget that cannot compile or be found.
+    if "com.alwaysnforever.anfspanish" not in GRADLE.read_text():
+        sys.exit("patch-android: generated namespace is not com.alwaysnforever.anfspanish")
+    copied = 0
+    for src in sorted(source.rglob("*")):
+        if not src.is_file():
+            continue
+        dst = main_dir / src.relative_to(source)
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        if not dst.exists() or dst.read_bytes() != src.read_bytes():
+            shutil.copyfile(src, dst)
+            copied += 1
+    text = MANIFEST.read_text()
+    if "SpanishWidgetProvider" in text:
+        print(f"widget: receiver already present ({copied} files copied)")
+        return
+    anchor = text.rfind("    </application>")
+    if anchor < 0:
+        anchor = text.rfind("</application>")
+    if anchor < 0:
+        sys.exit("patch-android: no </application> in AndroidManifest.xml")
+    MANIFEST.write_text(text[:anchor] + WIDGET_RECEIVER + text[anchor:])
+    print(f"widget: {copied} files copied, receiver added")
+
+
 def main() -> None:
     if not GRADLE.exists() or not MANIFEST.exists():
         sys.exit(
@@ -140,6 +192,7 @@ def main() -> None:
         )
     patch_gradle()
     patch_manifest()
+    patch_widget()
 
 
 if __name__ == "__main__":
