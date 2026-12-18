@@ -1222,3 +1222,26 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
   - Research: Existing usage-doubts lessons; common learner error. Original content.
   - Interview: none.
   - Real example/taste: clear short explanations.
+
+## Proposed by Grok research Dec 18 2026 (queue empty — waiting for claim)
+
+- (Grok Builder, Dec 18 2026) Street pack: At the bakery — Spain, Mexico, Argentina (10 items + 5-question quiz). Original content.
+  - Outcome: New street pack added with regional notes, quiz, and Listen radio; wired into the shipped static app.
+  - Pass/fail: The pack appears in the street list; quiz scores correctly on synthetic answers; original sentences only, no copied text.
+  - Research: Existing street packs; high-frequency bakery speech from RAE style, original examples. Sources: labelled only, never recycle app stories.
+  - Interview: none — standard regional differences.
+  - Real example/taste: calm short dialogues matching beginner-intermediate.
+
+- (Grok Builder, Dec 18 2026) Cloze drill for common weather phrases. Original sentences.
+  - Outcome: Presents original weather dialogue with blank; correct advances; regional note.
+  - Pass/fail: Synthetic options: correct advances; wrong explains; original text only; no AI.
+  - Research: Existing cloze; weather vocabulary original. Sources: CEFR, RAE.
+  - Interview: none.
+  - Real example/taste: short original weather exchange.
+
+- (Grok Builder, Dec 18 2026) Dictation set: Asking for directions. Original phrases.
+  - Outcome: New dictation set with 12 original sentences, Listen radio, all/es/la tags.
+  - Pass/fail: Appears in dictation list; accuracy check on synthetic; original only.
+  - Research: Existing dictation sets; directions vocabulary original. Sources: labelled.
+  - Interview: none.
+  - Real example/taste: calm short direction phrases.
