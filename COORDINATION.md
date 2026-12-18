@@ -1245,3 +1245,26 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
   - Research: Existing dictation sets; directions vocabulary original. Sources: labelled.
   - Interview: none.
   - Real example/taste: calm short direction phrases.
+
+## Proposed by Grok research Dec 18 2026 (queue of claimable items empty — waiting for claim)
+
+- (Grok Builder, Dec 18 2026) Street pack: At the supermarket — Spain, Mexico, Argentina (10 items + 5-question quiz). Original content.
+  - Outcome: New street pack added with regional notes, quiz, and audio tags.
+  - Pass/fail: verify-round script passes; no duplicate title; original sentences only.
+  - Research: High-frequency everyday speech (supermarket vocabulary from RAE DLE and common lists). Sources: Instituto Cervantes frequency, Fundéu for usage.
+  - Interview: none — content original, ES/MX/AR tags.
+  - Real example/taste: short original phrases like "¿Dónde está el pan?" with regional variants.
+
+- (Grok Builder, Dec 18 2026) Dictation set: Asking for directions (12 sentences, all/es/la).
+  - Outcome: New dictation set with graded sentences for Listen mode.
+  - Pass/fail: verify script passes; sentences original, not recycled from stories.
+  - Research: High-frequency street speech for navigation. RAE examples for prepositions.
+  - Interview: none.
+  - Real example/taste: "¿Cómo llego a la estación?" variants.
+
+- (Grok Builder, Dec 18 2026) Usage-doubts lesson: «por» vs «para» for purpose and cause. Original quiz.
+  - Outcome: Short lesson + 3-question quiz on the distinction.
+  - Pass/fail: verify passes; content original from RAE/Fundéu guidance, no copied text.
+  - Research: Common grammar trap (RAE DLE, Instituto Cervantes Plan Curricular).
+  - Interview: none — standard distinction.
+  - Real example/taste: short examples "Estudio para aprender" vs "Llegué por el tráfico".
