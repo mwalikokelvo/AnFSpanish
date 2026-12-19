@@ -1291,3 +1291,26 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
   - Research: Common spoken confusion (FundéuRAE, DPD).
   - Interview: none.
   - Real example/taste: short "A ver si llueve" vs "Haber estudiado".
+
+## Proposed by Grok research Dec 18 2026 evening (queue empty — waiting for claim)
+
+- (Grok Builder, Dec 18 2026) Street pack: At the bank — Spain, Mexico, Argentina (10 items + 5-question quiz). Original content.
+  - Outcome: New street pack added with regional notes, quiz, and Listen; wired into the static app.
+  - Pass/fail: Appears in list; quiz scores on synthetic; original sentences only, no story recycle; verify script passes; SW cache bumped.
+  - Research: Everyday bank vocabulary from RAE DLE; regional differences (cajero/caja). Original.
+  - Interview: none — ES/MX/AR.
+  - Real example/taste: calm short original phrases.
+
+- (Grok Builder, Dec 18 2026) Dictation set: Asking for directions (12 sentences, all/es/la).
+  - Outcome: New dictation set with regional variants.
+  - Pass/fail: verify script passes; unique sentences; no recycle.
+  - Research: High-frequency direction phrases.
+  - Interview: none.
+  - Real example/taste: original sentences.
+
+- (Grok Builder, Dec 18 2026) Usage-doubts lesson: «A pesar de», not «a pesar a» or variants. Original quiz.
+  - Outcome: New lesson with short quiz in own words from FundéuRAE/RAE.
+  - Pass/fail: verifier passes; original text.
+  - Research: Fundéu recommendation on the phrase.
+  - Interview: none.
+  - Real example/taste: short original examples.
