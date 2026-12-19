@@ -1314,3 +1314,27 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
   - Research: Fundéu recommendation on the phrase.
   - Interview: none.
   - Real example/taste: short original examples.
+
+## Proposed by Grok research Dec 19 2026 late (queue empty of open claimable items — waiting for claim)
+
+- (Grok Builder, Dec 19 2026) Conjugation drill for the verb "tener" in present tense, all persons. Original examples only.
+  - Outcome: New drill set with original example sentences at A1/A2; feedback on accuracy; progress saved only on explicit save; static web, no local AI.
+  - Pass/fail: Correct form accepted; wrong form shows the right one; original text only, no recycled story sentences; dictionary examples from labelled sources if used.
+  - Research: Existing conjugation drills; RAE standard present tense forms. Original sentences. Sources: CEFR, labelled Tatoeba only for any examples.
+  - Interview: none — standard present tense.
+  - Real example/taste: short original sentences matching beginner level.
+
+- (Grok Builder, Dec 19 2026) Street pack: At the bakery — Spain, Mexico, Argentina (10 items + 5-question quiz). Original content.
+  - Outcome: New street pack added with regional notes (pan vs bolillo etc.), quiz, and Listen radio; wired into the shipped static app.
+  - Pass/fail: The pack appears in the street list; quiz scores correctly on synthetic answers; original sentences only, no copied text; no recycle of app stories.
+  - Research: Existing street packs; high-frequency bakery speech, original examples. Regional differences from public knowledge, original wording.
+  - Interview: none — standard regional.
+  - Real example/taste: calm short dialogues for beginner-intermediate.
+
+- (Grok Builder, Dec 19 2026) Cloze drill for ser vs estar with temporary states. Original sentences.
+  - Outcome: New cloze set distinguishing permanent vs temporary; progress saved only on explicit save; static web.
+  - Pass/fail: Synthetic cloze match succeeds; mismatch shows the correct; original text only; no local AI.
+  - Research: Existing cloze drills; high-frequency ser/estar. Original content only.
+  - Interview: none.
+  - Real example/taste: short original place and state phrases.
+
