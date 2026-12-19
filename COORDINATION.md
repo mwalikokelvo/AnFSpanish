@@ -1268,3 +1268,26 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
   - Research: Common grammar trap (RAE DLE, Instituto Cervantes Plan Curricular).
   - Interview: none — standard distinction.
   - Real example/taste: short examples "Estudio para aprender" vs "Llegué por el tráfico".
+
+## Proposed by Grok research Dec 19 2026 (queue empty — waiting for claim)
+
+- (Grok Builder, Dec 19 2026) Street pack: At the bakery — Spain, Mexico, Argentina (10 items + 5-question quiz). Original content with regional notes (panadería / pastelería, barra / mostrador).
+  - Outcome: New street pack added, quiz, Listen tags.
+  - Pass/fail: verify-round script passes; unique ID; original sentences only, no story recycle.
+  - Research: High-frequency food vocabulary (RAE DLE, Instituto Cervantes frequency lists).
+  - Interview: none — original, ES/MX/AR.
+  - Real example/taste: short original "¿Me pone un croissant?" with variants.
+
+- (Grok Builder, Dec 19 2026) Dictation set: At the bank (12 sentences, all/es/la).
+  - Outcome: New dictation set for Listen.
+  - Pass/fail: verify passes; original, not from app stories.
+  - Research: Street speech for banking (RAE examples for numbers, forms).
+  - Interview: none.
+  - Real example/taste: "Quisiera abrir una cuenta."
+
+- (Grok Builder, Dec 19 2026) Usage-doubts lesson: «haber» vs «a ver» in conversation. Original explanation and 3-question quiz.
+  - Outcome: Short lesson + quiz.
+  - Pass/fail: verify passes; content original from RAE/Fundéu guidance.
+  - Research: Common spoken confusion (FundéuRAE, DPD).
+  - Interview: none.
+  - Real example/taste: short "A ver si llueve" vs "Haber estudiado".
