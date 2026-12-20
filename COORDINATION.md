@@ -1363,3 +1363,27 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
   - Interview: none.
   - Real example/taste: short original place and state phrases.
 
+
+## Proposed by Grok research Dec 19 2026 evening (queue empty of open claimable Queued items — waiting for claim)
+
+- (Grok Builder, Dec 19 2026) Street pack: At the pharmacy — Spain, Mexico, Argentina (10 original items + quiz).
+  - Outcome: New original street speech pack for pharmacy visits with regional variants and a short quiz; no copied text.
+  - Pass/fail: Pack loads with unique ID; quiz has original questions; dictionary examples if any from labelled sources only; no story recycle.
+  - Research: High-frequency everyday speech. RAE/Fundéu for usage; original phrases. Existing street pack pattern.
+  - Interview: none — content original, level fit for A2-B1.
+  - Real example/taste: calm original sentences, e.g. "¿Tiene algo para el dolor de cabeza?"
+
+- (Grok Builder, Dec 19 2026) Dictation set: Ordering food at a restaurant (12 original sentences, all/es/la).
+  - Outcome: New dictation practice with original restaurant ordering sentences at learner level; regional audio if available.
+  - Pass/fail: Set loads; sentences are original; grading ignores accents as existing; no story recycle.
+  - Research: Real-life practice. Existing dictation pattern. Original content from public high-frequency patterns, not copied.
+  - Interview: none — original, reversible.
+  - Real example/taste: short original "Quisiera una ensalada y agua, por favor."
+
+- (Grok Builder, Dec 19 2026) Usage-doubts lesson: Ser vs estar with locations and events.
+  - Outcome: Original short lesson and quiz on ser/estar for locations/events, in own words from RAE guidance.
+  - Pass/fail: Lesson loads with unique ID; quiz original; no recycled story sentences; examples labelled if dictionary.
+  - Research: RAE/ASALE on ser/estar. Existing usage-doubts pattern. Original wording.
+  - Interview: none — grammar from authoritative source, original text.
+  - Real example/taste: short original example "La fiesta es en el parque." vs "El parque está cerca."
+
