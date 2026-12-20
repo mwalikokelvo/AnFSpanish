@@ -44,4 +44,19 @@ var ANF_STREET_FILLERS = [
       { q: '“No pasa nada” is used to…', o: ['start a fight', 'soften a small issue', 'ask a question', 'say goodbye'], a: 1, w: 'It means “it is nothing” or “no big deal”.' }
     ]
   }
+
+  ,{
+    id: 'post-office-fillers',
+    title: 'At the post office fillers',
+    body: 'When you are at the counter you can use a short filler to think. «Este…» or «pues…» gives you a second. «O sea» explains. Keep them short so the clerk does not wait.',
+    examples: [
+      { es: 'Este… ¿cuánto es el sello?', en: 'Um… how much is the stamp?' },
+      { es: 'Pues, lo quiero certificado.', en: 'Well, I want it registered.' },
+      { es: 'O sea, para el extranjero.', en: 'I mean, for abroad.' }
+    ],
+    quiz: [
+      { q: 'A short pause filler is…', o: ['este', 'siempre', 'nunca', 'aquí'], a: 0, w: 'Este… is a common pause.' },
+      { q: '«O sea» introduces…', o: ['an explanation', 'a greeting', 'a price', 'a stamp'], a: 0, w: 'O sea means “that is to say”.' }
+    ]
+  }
 ];
