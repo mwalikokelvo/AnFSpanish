@@ -77,6 +77,15 @@ const index = fs.readFileSync(path.join(root, 'app', 'index.html'), 'utf8');
 const sw = fs.readFileSync(path.join(root, 'app', 'sw.js'), 'utf8');
 check(index.includes('<script src="pattern-drills.js"></script>'), 'index loads pattern-drills.js');
 check(sw.includes("'pattern-drills.js'"), 'service worker precaches pattern-drills.js');
+/* Shell changed (Argentina voice button + app.js/pattern-drills.js),
+   so the cache name must move past v89 or an installed PWA keeps
+   serving the cached shell without the Argentina button. */
+{
+  const m = sw.match(/var CACHE = 'anf-spanish-v(\d+)';/);
+  check(!!m && Number(m[1]) >= 90,
+    'service worker CACHE bumped to anf-spanish-v90 or later (found ' +
+    (m ? 'v' + m[1] : 'none') + '), not the pre-Argentina v89');
+}
 const src = fs.readFileSync(path.join(root, 'app', 'pattern-drills.js'), 'utf8');
 check(!/https?:\/\//.test(src), 'no network calls or bundled URLs');
 check(src.includes("getElementById('view-grammar')"), 'mounts in Grammar, self-contained');
@@ -197,6 +206,10 @@ async function audioChecks() {
   prefs['anf-spanish-voice'] = 'es';
   d.playQueue(q(1));
   check(spoken.at(-1).lang === 'es-ES', 'Spain choice speaks es-ES, not the old es-MX default');
+  prefs['anf-spanish-voice'] = 'ar';
+  d.playQueue(q(1));
+  check(spoken.at(-1).lang === 'es-AR', 'Argentina choice speaks es-AR, not the old es-MX default');
+  check(d.voiceLang() === 'es-AR', 'voiceLang maps the Argentina choice to es-AR');
   delete prefs['anf-spanish-voice'];
   d.playQueue(q(1));
   check(spoken.at(-1).lang === 'es-MX', 'no choice yet = Mexico, as in app.js');
@@ -238,6 +251,74 @@ async function audioChecks() {
     await sleep(90);
     check(spoken.length === before + 1, 'stop during the answer silence speaks nothing more');
   }
+  /* The real lesson surface offers all three dialects, and app.js
+     maps Argentina to es-AR with no recorded-clip manifest, so the
+     drill choice above is selectable, not just a stored value. */
+  check(index.includes('id="voice-ar"') && index.includes('id="voice-mx"') &&
+        index.includes('id="voice-es"'), 'voice switch offers Mexico, Spain and Argentina');
+  /* Behavioral, not string-matching: lift the real voice functions
+     out of app.js and run them against a fake localStorage/DOM, so
+     mutating currentVoice()/setVoice() to reject 'ar' fails here
+     even if every Argentina string stays in the file. */
+  {
+    const from = appSrc.indexOf('function currentVoice()');
+    const to = appSrc.indexOf('var currentAudio', from);
+    check(from >= 0 && to > from, 'app.js voice functions found for behavioral check');
+    const snippet = appSrc.slice(from, to);
+    const store = {};
+    const fakeStorage = {
+      getItem: k => (k in store ? store[k] : null),
+      setItem: (k, v) => { store[k] = String(v); },
+    };
+    const mkBtn = () => {
+      const e = { classes: new Set(), listeners: [], textContent: '',
+        addEventListener: (t, fn) => e.listeners.push(fn),
+        click: () => e.listeners.slice().forEach(fn => fn()),
+        classList: { toggle: (c, force) => { if (force) e.classes.add(c); else e.classes.delete(c); },
+                     contains: c => e.classes.has(c) } };
+      return e;
+    };
+    const els = { 'voice-mx': mkBtn(), 'voice-es': mkBtn(), 'voice-ar': mkBtn(),
+                  'voice-current': mkBtn() };
+    let stops = 0;
+    const api = new Function('localStorage', '$', 'stopListenAll',
+      'AUDIO_ES', 'AUDIO_MX', 'AUDIO_MX_EXT',
+      snippet + '\nreturn { currentVoice, voiceLang, voiceName, audioManifests, setVoice, initVoiceSwitch };')(
+      fakeStorage, id => els[id] || null, () => { stops++; },
+      'ES_MANIFEST', 'MX_MANIFEST', 'MX_EXT_MANIFEST');
+    check(api.currentVoice() === 'mx' && api.voiceLang() === 'es-MX',
+      'app.js: no stored voice defaults to Mexico/es-MX');
+    store['anf-spanish-voice'] = 'ar';
+    check(api.currentVoice() === 'ar',
+      "app.js currentVoice() accepts a stored 'ar' (not rejected to Mexico)");
+    check(api.voiceLang() === 'es-AR' && api.voiceName() === 'Argentina',
+      'app.js maps Argentina to es-AR / Argentina');
+    check(Array.isArray(api.audioManifests()) && api.audioManifests().length === 0,
+      'Argentina is device-voice only (no other-region clips relabelled)');
+    store['anf-spanish-voice'] = 'es';
+    check(api.currentVoice() === 'es' && api.voiceLang() === 'es-ES' &&
+          JSON.stringify(api.audioManifests()) === JSON.stringify(['ES_MANIFEST']),
+      'app.js Spain still es-ES with its recorded manifest');
+    store['anf-spanish-voice'] = 'mx';
+    check(api.currentVoice() === 'mx' &&
+          JSON.stringify(api.audioManifests()) === JSON.stringify(['MX_MANIFEST', 'MX_EXT_MANIFEST']),
+      'app.js Mexico still uses its recorded manifests');
+    store['anf-spanish-voice'] = 'xx';
+    check(api.currentVoice() === 'mx', 'app.js unknown stored voice falls back to Mexico');
+    /* setVoice + the real button wiring, end to end. */
+    delete store['anf-spanish-voice'];
+    api.initVoiceSwitch();
+    els['voice-ar'].click();
+    check(store['anf-spanish-voice'] === 'ar',
+      "clicking the Argentina button stores 'ar' via setVoice");
+    check(api.currentVoice() === 'ar' && els['voice-ar'].classList.contains('active') &&
+          !els['voice-mx'].classList.contains('active') &&
+          els['voice-current'].textContent === 'Argentina',
+      'Argentina button shows selected and the label reads Argentina');
+    check(stops >= 1, 'voice switch stops any listen-all sequence');
+    api.setVoice('xx');
+    check(store['anf-spanish-voice'] === 'ar', 'setVoice still rejects an unknown voice');
+  }
   /* And app.js really makes that call, inside its own stopAudio, so a
      new app line, a voice switch or leaving the view all end drills. */
   const stop = appSrc.slice(appSrc.indexOf('function stopAudio()'));
@@ -250,5 +331,5 @@ audioChecks().then(() => {
   console.log('pattern drills ok: ' + d.COMMANDS.length + ' commands, ' + d.BUILDERS.length +
     ' builders, ' + d.VERBS.length + ' verbs x7, story ' + d.STORY.sentences.length +
     ' sentences / ' + d.STORY.glossary.length + ' glossary words; tab isolation, ' +
-    'Mexico/Spain voice, cancellation, single-file and backup checked');
+    'Mexico/Spain/Argentina voice, cancellation, single-file and backup checked');
 }, e => { console.error(e); process.exit(1); });

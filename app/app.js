@@ -96,31 +96,36 @@
     if (timer && timer.unref) timer.unref();
     return fetch(url, { signal: ctrl.signal });
   }
-  /* ---------- v5/v6: real audio + voice switch (Mexico / Spain) ---------- */
+  /* ---------- v5/v6: real audio + voice switch (Mexico / Spain / Argentina) ---------- */
   /* Manifests come from data/audio-manifest*.js (multi-file app only).
      The single-file build drops those scripts, so every manifest is null
      there and every listen button falls back to speech synthesis, with the
-     switch only choosing the synthesis language hint (es-MX vs es-ES).
+     switch only choosing the synthesis language hint (es-MX / es-ES /
+     es-AR). Argentina has no recorded clips bundled, so it is honestly
+     device-voice only: no manifest is consulted for it, rather than
+     playing Mexico or Spain clips under an Argentina label.
      Default voice is Mexico: the app's street content uses Mexico as its
      home base. Choice persists in localStorage as 'anf-spanish-voice'. */
   var AUDIO_ES = (typeof ANF_AUDIO_MANIFEST !== 'undefined') ? ANF_AUDIO_MANIFEST : null;
   var AUDIO_MX = (typeof ANF_AUDIO_MANIFEST_MX !== 'undefined') ? ANF_AUDIO_MANIFEST_MX : null;
   var AUDIO_MX_EXT = (typeof ANF_AUDIO_MANIFEST_MX_EXT !== 'undefined') ? ANF_AUDIO_MANIFEST_MX_EXT : null;
   function currentVoice() {
-    try { var v = localStorage.getItem('anf-spanish-voice'); if (v === 'es' || v === 'mx') return v; } catch (e) {}
+    try { var v = localStorage.getItem('anf-spanish-voice'); if (v === 'es' || v === 'mx' || v === 'ar') return v; } catch (e) {}
     return 'mx';
   }
-  function voiceLang() { return currentVoice() === 'mx' ? 'es-MX' : 'es-ES'; }
-  function voiceName() { return currentVoice() === 'mx' ? 'Mexico' : 'Spain'; }
+  function voiceLang() { var v = currentVoice(); return v === 'es' ? 'es-ES' : v === 'ar' ? 'es-AR' : 'es-MX'; }
+  function voiceName() { var v = currentVoice(); return v === 'es' ? 'Spain' : v === 'ar' ? 'Argentina' : 'Mexico'; }
   function audioBase() { return currentVoice() === 'mx' ? 'audio/mx/' : 'audio/'; }
   /* Manifests in lookup order for the selected voice. Mexico: core first
      (stories + 248 words), then the ext manifest (top 2,000 words). */
   function audioManifests() {
-    if (currentVoice() === 'mx') return [AUDIO_MX, AUDIO_MX_EXT].filter(Boolean);
+    var v = currentVoice();
+    if (v === 'ar') return []; /* device voice only, see above */
+    if (v === 'mx') return [AUDIO_MX, AUDIO_MX_EXT].filter(Boolean);
     return [AUDIO_ES].filter(Boolean);
   }
   function setVoice(v) {
-    if (v !== 'es' && v !== 'mx') return;
+    if (v !== 'es' && v !== 'mx' && v !== 'ar') return;
     try { localStorage.setItem('anf-spanish-voice', v); } catch (e) {}
     /* Full stop: a voice switch must also end any listen-all sequence,
        or its watchdog would advance into the new voice unasked. */
@@ -129,7 +134,7 @@
   }
   function syncVoiceSwitch() {
     var v = currentVoice();
-    ['mx', 'es'].forEach(function (k) {
+    ['mx', 'es', 'ar'].forEach(function (k) {
       var b = $('voice-' + k);
       if (b) b.classList.toggle('active', k === v);
     });
@@ -137,9 +142,10 @@
     if (label) label.textContent = voiceName();
   }
   function initVoiceSwitch() {
-    var mx = $('voice-mx'), es = $('voice-es');
+    var mx = $('voice-mx'), es = $('voice-es'), ar = $('voice-ar');
     if (mx) mx.addEventListener('click', function () { setVoice('mx'); });
     if (es) es.addEventListener('click', function () { setVoice('es'); });
+    if (ar) ar.addEventListener('click', function () { setVoice('ar'); });
     syncVoiceSwitch();
   }
   var currentAudio = null;

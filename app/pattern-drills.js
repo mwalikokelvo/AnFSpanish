@@ -223,14 +223,19 @@
   var RATES = { normal: 0.92, slow: 0.62 };
   var SAVED_KEY = 'anf-pattern-drills-saved-v1';
 
-  /* The app's own Mexico/Spain choice, read from the same key app.js
-     writes ('anf-spanish-voice': 'mx' | 'es', Mexico by default), so
+  /* The selected dialect, read from the same key app.js writes
+     ('anf-spanish-voice': 'mx' | 'es' | 'ar', Mexico by default), so
      drills never speak a different Spanish from the rest of the app.
+     Argentina maps to es-AR for the device voice; the app's recorded
+     clips stay Mexico/Spain, and drills are device-voice only, so an
+     'ar' choice is honoured here with no bundled audio to miss.
      English cues carry their own lang and pass through untouched. */
   function voiceLang() {
     try {
-      return (root.localStorage && root.localStorage.getItem('anf-spanish-voice') === 'es')
-        ? 'es-ES' : 'es-MX';
+      var v = root.localStorage && root.localStorage.getItem('anf-spanish-voice');
+      if (v === 'es') return 'es-ES';
+      if (v === 'ar') return 'es-AR';
+      return 'es-MX';
     } catch (e) { return 'es-MX'; }
   }
 
