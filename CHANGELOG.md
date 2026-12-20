@@ -7,14 +7,72 @@ so keep one `## [x.y.z]` section per release.
 
 ## [Unreleased]
 
-- **Android home-screen widget** (not released; device UNVERIFIED): streak,
-  words due and today, from a small snapshot the app writes into its own
-  private storage — counts, dates and due times only, no word lists or book
-  text, no permission, nothing leaves the phone. Android refreshes widgets
-  at most every ~30 minutes and may delay further, so the widget recounts
-  due words when it renders, never shows yesterday's steps as today's or a
-  dead streak as alive, and always says when it was last updated. Tap opens
-  the app. See `docs/home-screen-widget.md`.
+## [1.1.0] — 2026-12-20
+
+> **Android: install the APK over the existing app. Never uninstall
+> first** — uninstalling deletes on-device progress. The APK is signed
+> with the same release key as 1.0.0, so it updates in place.
+
+Everything merged since 1.0.0, bundled whole for Windows, Linux and
+Android as before: private sideload, no app stores, no ads, no spending.
+
+### Added
+
+- **Pattern drills** (Grammar): 14 commands with the pronoun fused on
+  (llámame, dímelo, and the negative split), 6 sentence builders with the
+  minimal pair that proves each choice, 5 verbs across seven times with
+  the last form withheld, and a slow story with its whole glossary.
+  Hands-free runs for driving: one tap, English cue, a real silence to
+  answer in, then the Spanish normal and slow, in the app's chosen
+  Mexico/Spain device voice. Saved drill words ride in the progress backup.
+- **Graded reading**: a cover-led A1/A2/B1 story library with questions
+  and glossaries, the ten-chapter graded novel *El cuaderno de la abuela
+  Rosa*, per-story offline state, Retell, Next to Read, Story Circles with
+  5-second grammar, a Free Reading timer and log, and measured vocabulary
+  labels with a budget verifier.
+- **Level 0**: *La maleta de los sombreros*, eight chapters measured
+  inside budget, plus the Valdeluz pilot chapter and recorded Piper clips
+  for series Level 0 and graded A1 (exact text, checked in CI).
+- **Your own books, on device only**: TXT/EPUB and PDF import (vendored
+  pdf.js, bilingual pairing). Imported text never leaves the device and
+  never travels in a backup.
+- **Two-minute micro-lessons**: cheat sheets, ways to say it, nine words,
+  ladders. **Phrase Frames**: 25 periphrasis frames with a daily minute.
+  **Keep Talking**: buy time, openers, survival scenes, sixty seconds.
+- **Español pack voices**: the original pack previews, with a warned
+  device fallback — a substitute is never labelled as the pack.
+- **Luz daily companion**, honest 12-hour exposure path, home loop with
+  cards split and analytics, Explain sentence (local by default, optional
+  bring-your-own-key cloud by privacy tier), and full progress
+  export/import (merge or replace; keys and books never travel).
+- **Android home-screen widget**: streak, words due and today, from a
+  small snapshot in the app's own private storage — counts, dates and due
+  times only, no word lists or book text, no permission, nothing leaves
+  the phone. It recounts due words when it renders, never shows yesterday
+  as today or a dead streak as alive, and says when it was last updated.
+- Icons-only bottom navigation on small screens, a design probe and a
+  screenshot proof gate in CI, radios with Spain/LatAm variants, and many
+  fixes: listening that stops when it should, a fresh profile that writes
+  no starter cards, exact restore, and Vocabulary tabs no longer emptied
+  by taps on other tabs.
+
+### Honest notes — UNVERIFIED
+
+- **Phone voice UNVERIFIED**: drill and story audio use the device voice;
+  mocked speech in tests only. How it sounds on a real phone, and whether
+  a Spanish voice is installed there, is not yet proven.
+- **Hands-free on a real device UNVERIFIED**: the queue, silences and
+  stop behaviour are test-proven, not yet driven with. Known small thing:
+  starting a drill while a recorded clip is playing may let that short
+  clip finish underneath; any app stop or new line ends the drill for good.
+- **In-app look UNVERIFIED**: pattern drills were screenshot-proven in a
+  real-module harness (desktop and mobile), not yet judged inside the
+  installed app on a device.
+- **Widget on a device UNVERIFIED**: built and tested off-device; Android
+  refresh timing (~30 minutes at most, sometimes later) is Android's, and
+  the widget says when it was last updated.
+- **iOS**: web-first still (add to Home Screen); an AltStore sideload
+  build is a later phase. No Apple Developer account, no spending.
 
 ## [1.0.0] — 2026-12-11
 

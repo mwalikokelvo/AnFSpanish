@@ -1,6 +1,6 @@
 {
   "name": "anf-spanish",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "AnF Spanish — ad-free Spanish-English dictionary & translator (web app in app/, native shell in src-tauri/)",
   "scripts": {
