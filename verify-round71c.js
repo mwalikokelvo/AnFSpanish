@@ -14,7 +14,7 @@ if (S) {
 }
 check(new Set(ANF_DICTATION.map(s => s.id)).size === ANF_DICTATION.length, 'unique set ids');
 check(rd('CHANGELOG.md').includes('id tailor-shop'), 'changelog');
-check(rd('app/sw.js').includes('anf-spanish-v99'), 'sw cache');
+check(rd('app/sw.js').includes('anf-spanish-v100'), 'sw cache');
 check(rd('app/index.html').includes('value="tailor-shop"'), 'listen radio');
 console.log(fail ? fail + ' of ' + n + ' FAILED' : 'PASS ' + n + ' checks');
 process.exit(fail ? 1 : 0);

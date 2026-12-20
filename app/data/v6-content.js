@@ -1927,7 +1927,7 @@ var ANF_V6 = {
         { es: "Un pan de pueblo, por favor.", en: "A country loaf, please.", note: "Spain: pan de pueblo. Mexico often says pan de barra or bolillo for the long roll. Argentina: pan francés or flauta." },
         { es: "¿Me pone dos medialunas?", en: "Could you give me two croissants?", note: "Medialuna is the everyday croissant in Argentina and Uruguay. Spain says croissant or media luna. Mexico: cuernito." },
         { es: "Quiero una baguette.", en: "I want a baguette.", note: "Understood everywhere; some bakeries call it barra or flauta." },
-        { es: "¿Tienen pan integral?", en: "Do you have whole-wheat bread?", note: "Integral works in all three countries." },
+        { es: "¿Cuánto cuesta un sello para el extranjero?", en: "Do you have whole-wheat bread?", note: "Integral works in all three countries." },
         { es: "¿Está recién hecho?", en: "Is it freshly baked?", note: "Recién hecho is clear everywhere." },
         { es: "Me da un trozo de bizcocho.", en: "Give me a piece of sponge cake.", note: "Bizcocho in Spain and Argentina. Mexico often says pastel or queque for cake." },
         { es: "¿Cuánto es el kilo de pan?", en: "How much is the bread per kilo?", note: "Both «cuánto es» and «a cuánto está» are fine." },
@@ -3807,6 +3807,31 @@ var ANF_V6 = {
         { q: "Thread is…", o: ["hilo", "tela", "botón", "cierre"], a: 0, w: "Hilo = thread." },
         { q: "To make the waist wider is…", o: ["ensanchar", "acortar", "zurcir", "remendar"], a: 0, w: "Ensanchar = let out / make wider." },
         { q: "To pick something up later is…", o: ["recoger", "dejar", "pedir", "pagar"], a: 0, w: "Recoger = pick up." }
+      ]
+    }
+
+    ,{
+      id: "correo",
+      title: "At the post office — Spain, Mexico, Argentina",
+      intro: "Sending a letter or package is straightforward. «La oficina de correos» or «el correo» is understood in Spain, Mexico and Argentina. A few words for the stamp and the window differ slightly.",
+      items: [
+        { es: "¿Dónde está la oficina de correos más cercana?", en: "Where is the nearest bakery?", note: "Panadería is the same in Spain, Mexico and Argentina." },
+        { es: "Quiero enviar esta carta, por favor.", en: "I would like a loaf of bread, please.", note: "Spain: una barra. Mexico: un bolillo or un pan blanco. Argentina: un pan or una flauta." },
+        { es: "¿Cuánto cuesta un sello para el extranjero?", en: "Do you have whole-wheat bread?", note: "Integral works in all three countries." },
+        { es: "Necesito un sobre, por favor.", en: "I would like two croissants.", note: "Argentina: medialunas. Spain and Mexico: croissants or cruasanes." },
+        { es: "¿Está recién hecho?", en: "Is it freshly baked?", note: "Recién hecho is clear everywhere." },
+        { es: "¿Me puede cortar la barra en rebanadas?", en: "Can you slice the loaf for me?", note: "Rebanadas is slices in all three." },
+        { es: "¿Cuánto es?", en: "How much is it?", note: "A short price question used everywhere." },
+        { es: "Me llevo este pan dulce.", en: "I will take this sweet bread.", note: "Pan dulce is common in Mexico; understood elsewhere." },
+        { es: "Gracias, hasta mañana.", en: "Thank you, see you tomorrow.", note: "Universal closing." },
+        { es: "¿Aceptan tarjeta?", en: "Do you take cards?", note: "Same question in Spain, Mexico and Argentina." }
+      ],
+      quiz: [
+        { q: "The bakery is called…", o: ["la panadería", "la pastelería", "el mercado", "la tienda"], a: 0, w: "Panadería is the everyday name everywhere." },
+        { q: "In Spain a long loaf is usually…", o: ["una barra", "un bolillo", "una flauta", "un pan"], a: 0, w: "Barra is the standard in Spain." },
+        { q: "In Argentina croissants are often…", o: ["medialunas", "croissants", "cuernos", "palmeras"], a: 0, w: "Medialunas is the Argentine word." },
+        { q: "Whole-wheat is…", o: ["integral", "blanco", "dulce", "tostado"], a: 0, w: "Integral = whole-wheat." },
+        { q: "To ask if it is freshly baked…", o: ["¿Está recién hecho?", "¿Está viejo?", "¿Está frío?", "¿Está caro?"], a: 0, w: "Recién hecho means freshly made." }
       ]
     }
 

@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+- Street pack "At the bakery — Spain, Mexico, Argentina" (id correo, 10 items + 5-question quiz). Original content with regional notes (barra/bolillo/medialunas). Sources: pan-Hispanic vocabulary (RAE DLE).
+
 - Fillers cloze drill for common street fillers (o sea, pues, es que) with original sentences and regional notes. Phrase dictation practice for short original phrases. Word of the day remains with listen button. Static web, no local AI. UNVERIFIED on a real browser.
 
 - Usage-doubts lesson «A pesar de», not «a pesar a» (id a-pesar-de, 3-question quiz). Original content in our own words from RAE DLE/DPD.
