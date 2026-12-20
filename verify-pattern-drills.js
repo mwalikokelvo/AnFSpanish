@@ -41,9 +41,13 @@ check(d.BUILDERS.length >= 6, 'at least 6 sentence builders');
 d.BUILDERS.forEach(b => {
   check(b.chunks.length >= 3, b.id + ' at least 3 chunks');
   b.chunks.forEach(c => check(c[0] && c[1].length > 30, b.id + ' chunk explains why: ' + c[0]));
-  const built = b.chunks.map(c => c[0]).join(' ').replace(/\s+/g, ' ');
-  check(lower(b.full).startsWith(lower(built.split(' …')[0]).slice(0, 12)),
-    b.id + ' chunks build the stated sentence');
+  /* Exact reconstruction, as the UI joins chunks (single spaces, no
+     normalising): case, accents, commas and connectors all count, so a
+     dropped ', y' fails. Chunks carry no terminal period; full does. */
+  const built = b.chunks.map(c => c[0]).join(' ');
+  check(built + '.' === b.full,
+    b.id + ' chunks reconstruct the stated sentence exactly: built "' +
+    built + '." vs full "' + b.full + '"');
   check(b.pair && b.pair !== b.full && b.pairEn, b.id + ' has a distinct minimal pair');
 });
 
@@ -76,6 +80,7 @@ check(sw.includes("'pattern-drills.js'"), 'service worker precaches pattern-dril
 const src = fs.readFileSync(path.join(root, 'app', 'pattern-drills.js'), 'utf8');
 check(!/https?:\/\//.test(src), 'no network calls or bundled URLs');
 check(src.includes("getElementById('view-grammar')"), 'mounts in Grammar, self-contained');
+check(/Array\.isArray\(v\)/.test(src), 'savedWords guards non-array storage');
 
 if (fails) { console.error(fails + ' pattern-drill failures'); process.exit(1); }
 console.log('pattern drills ok: ' + d.COMMANDS.length + ' commands, ' + d.BUILDERS.length +

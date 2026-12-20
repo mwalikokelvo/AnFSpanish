@@ -116,8 +116,8 @@
       en: 'I left early to arrive on time, and I went through the market.',
       chunks: [
         ['Salí temprano', 'One finished action, so preterite.'],
-        ['para llegar a tiempo', 'Para + infinitive looks forward at the goal.'],
-        ['pasé por el mercado', 'Por is the path through, not the destination. Para el mercado would mean headed there to stop.'] ],
+        ['para llegar a tiempo,', 'Para + infinitive looks forward at the goal.'],
+        ['y pasé por el mercado', 'Por is the path through, not the destination. Para el mercado would mean headed there to stop.'] ],
       pair: 'Este pan es para ti; lo compré por dos euros.',
       pairEn: 'This bread is for you (recipient); I bought it for two euros (exchange takes por).' },
     { id: 'ser-estar', title: 'ser / estar', level: 'A1',
@@ -268,8 +268,12 @@
   function speak(text, rate) { playQueue([{ text: text, rate: rate }]); }
 
   function savedWords() {
-    try { return JSON.parse(root.localStorage.getItem(SAVED_KEY) || '[]'); }
-    catch (e) { return []; }
+    try {
+      var v = JSON.parse(root.localStorage.getItem(SAVED_KEY) || '[]');
+      /* Corrupt or hand-edited storage may hold an object/number/nulls;
+         callers use .some/.length and w[0], so only word pairs survive. */
+      return Array.isArray(v) ? v.filter(function (w) { return Array.isArray(w) && typeof w[0] === 'string'; }) : [];
+    } catch (e) { return []; }
   }
   function saveWord(pair) {
     var all = savedWords();
