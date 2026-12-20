@@ -20,3 +20,5 @@ jobs:
         run: node tools/design-probe.js .
       - name: Recorded clips cover series Level 0 + graded A1 (exact text)
         run: node verify-series-graded-audio.js .
+      - name: Pattern drills (Spanish claims, tab isolation, voice, backup)
+        run: node verify-pattern-drills.js .

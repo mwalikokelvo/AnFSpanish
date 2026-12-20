@@ -58,7 +58,8 @@
     'anf-spanish-chains': 'array',
     'anf-spanish-selftalk': 'array',
     'anf-spanish-struggled': 'array',
-    'anf-spanish-user-dict': 'array'
+    'anf-spanish-user-dict': 'array',
+    'anf-pattern-drills-saved-v1': 'array'
   };
   var EXCLUDES = ['cloud API keys', 'imported book text', 'your retell texts', 'caches and audio'];
 
@@ -193,6 +194,7 @@
     add('anf-spanish-learned', 'learned words');
     add('anf-spanish-selftalk', 'self-talk entries');
     add('anf-spanish-user-dict', 'own dictionary words');
+    add('anf-pattern-drills-saved-v1', 'pattern-drill words saved');
     if (s['anf-spanish-points'] && Number.isFinite(s['anf-spanish-points'].total)) {
       lines.push(s['anf-spanish-points'].total + ' points');
     }
