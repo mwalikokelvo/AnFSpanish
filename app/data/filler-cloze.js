@@ -18,4 +18,11 @@ var ANF_FILLER_CLOZE = [
     answer: 'este',
     note: 'Este (uh) is a thinking filler, similar to English "um".'
   }
+
+  ,{
+    id: 'bueno-filler',
+    prompt: '___ , si tú lo dices.',
+    answer: 'Bueno pues',
+    note: 'Bueno softens agreement or starts a new thought.'
+  }
 ];

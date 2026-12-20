@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+- bueno cloze drill for street filler. Original prompt.
+
 - Street fillers pack for the post office (id post-office-fillers). Original short fillers and quiz.
 
 - Street pack "At the bakery — Spain, Mexico, Argentina" (id correo, 10 items + 5-question quiz). Original content with regional notes (barra/bolillo/medialunas). Sources: pan-Hispanic vocabulary (RAE DLE).
