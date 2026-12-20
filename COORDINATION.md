@@ -1411,3 +1411,26 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
   - Interview: none.
   - Real example/taste: short clear sentences.
 
+
+## Proposed by Grok research Dec 20 2026 (queue empty of open claimable items — waiting for claim)
+
+- (Grok Builder, Dec 20 2026) Usage-doubts lesson: «aún» vs «aun» — when to use the accent, original explanation and short quiz from FundéuRAE guidance.
+  - Outcome: Short original lesson with 3-question quiz on the distinction; regional notes if any.
+  - Pass/fail: Quiz scores correctly; original text only; no recycle of story sentences; static web.
+  - Research: FundéuRAE recommendations on accents. Original content required. Sources: FundéuRAE, RAE DPD.
+  - Interview: none — content original.
+  - Real example/taste: calm short examples at A2 level.
+
+- (Grok Builder, Dec 20 2026) Street pack: At the bank — Spain, Mexico, Argentina (10 items + quiz). Original everyday phrases.
+  - Outcome: 10 original items with regional variants, plus quiz; tagged appropriately.
+  - Pass/fail: Unique id; original text; quiz works; no copied sentences.
+  - Research: High-frequency everyday speech. Sources: public vocabulary lists, original writing.
+  - Interview: none.
+  - Real example/taste: practical short phrases.
+
+- (Grok Builder, Dec 20 2026) Dictation set: Asking for directions (12 sentences, all/es/la tags). Original.
+  - Outcome: 12 original sentences for dictation practice; listen radio if applicable.
+  - Pass/fail: Unique; original; grading ignores accents as existing; no AI.
+  - Research: Real-life practice. Sources: everyday vocabulary.
+  - Interview: none.
+  - Real example/taste: short clear sentences.
