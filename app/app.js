@@ -221,6 +221,14 @@
     if (playingBtn) setPlaying(playingBtn, false);
   }
   function stopAudio() { window.__anfListening = false;
+    /* One player at a time, drills included: end a pattern-drill queue
+       for good before cancelling synthesis, or the cancelled line's
+       onend/onerror would advance it and the hands-free run would
+       resume over whatever stopped it. Their stop never calls back
+       here, so this cannot recurse. Absent module = nothing to stop. */
+    if (window.ANF_PATTERN_DRILLS && window.ANF_PATTERN_DRILLS.stopAudio) {
+      window.ANF_PATTERN_DRILLS.stopAudio();
+    }
     try { if (currentAudio) { currentAudio.pause(); currentAudio = null; } } catch (e) {}
     document.querySelectorAll('.sentence-block.playing').forEach(function (x) { if (x !== preserveHighlight) x.classList.remove('playing'); });
     preserveHighlight = null;
@@ -9457,9 +9465,13 @@
       b.addEventListener('click', function () { doSearch(b.getAttribute('data-try')); });
     });
     $('random-word').addEventListener('click', randomWord);
-    document.querySelectorAll('.tab').forEach(function (t) {
+    /* Vocabulary tabs only: [data-list] is theirs alone. A bare .tab
+       also matches the review, speak and pattern-drill tabs, and a tap
+       on any of those set vocabState.list to null and emptied
+       Vocabulary (and stripped every tab's active mark). */
+    document.querySelectorAll('.tab[data-list]').forEach(function (t) {
       t.addEventListener('click', function () {
-        document.querySelectorAll('.tab').forEach(function (x) { x.classList.remove('active'); });
+        document.querySelectorAll('.tab[data-list]').forEach(function (x) { x.classList.remove('active'); });
         t.classList.add('active');
         vocabState.list = t.getAttribute('data-list');
         $('vocab-quiz-box').hidden = true;

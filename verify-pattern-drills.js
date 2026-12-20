@@ -82,7 +82,173 @@ check(!/https?:\/\//.test(src), 'no network calls or bundled URLs');
 check(src.includes("getElementById('view-grammar')"), 'mounts in Grammar, self-contained');
 check(/Array\.isArray\(v\)/.test(src), 'savedWords guards non-array storage');
 
-if (fails) { console.error(fails + ' pattern-drill failures'); process.exit(1); }
-console.log('pattern drills ok: ' + d.COMMANDS.length + ' commands, ' + d.BUILDERS.length +
-  ' builders, ' + d.VERBS.length + ' verbs x7, story ' + d.STORY.sentences.length +
-  ' sentences / ' + d.STORY.glossary.length + ' glossary words');
+/* ---- Tab isolation (the blocker): drill tabs wear .tab for the shared
+   styling and load before app.js, so app.js must wire Vocabulary by
+   [data-list] alone. The real wiring snippet is lifted out of app.js
+   and run against a tiny DOM, so this fails on the actual handler,
+   not on a copy of it. ---- */
+const appSrc = fs.readFileSync(path.join(root, 'app', 'app.js'), 'utf8');
+check(!/querySelectorAll\('\.tab'\)/.test(appSrc), 'app.js never wires a bare .tab');
+check(!src.includes('data-list'), 'drill tabs carry no data-list');
+check((index.match(/data-list=/g) || []).length === 3, 'exactly the three Vocabulary tabs carry data-list');
+{
+  /* Found by what it does, not by the selector it should use, so a
+     regression to a bare .tab is run and caught, not just missed. */
+  const sets = appSrc.indexOf('vocabState.list = t.getAttribute');
+  const listens = sets < 0 ? -1 : appSrc.lastIndexOf('addEventListener(', sets);
+  const from = listens < 0 ? -1 : appSrc.lastIndexOf('document.querySelectorAll(', listens);
+  const to = appSrc.indexOf("$('vocab-filter')", from);
+  check(from >= 0 && to > from, 'vocabulary tab wiring found in app.js');
+  const snippet = appSrc.slice(from, to);
+  const mk = (classes, attrs) => {
+    const e = { classes: new Set(classes), attrs: attrs || {}, listeners: [],
+      getAttribute: k => (k in e.attrs ? e.attrs[k] : null),
+      addEventListener: (t, fn) => e.listeners.push(fn),
+      click: () => e.listeners.slice().forEach(fn => fn()),
+      classList: { add: c => e.classes.add(c), remove: c => e.classes.delete(c),
+                   contains: c => e.classes.has(c) } };
+    return e;
+  };
+  const vocab = ['beginner', 'intermediate', 'advanced'].map((l, i) =>
+    mk(i ? ['tab'] : ['tab', 'active'], { 'data-list': l }));
+  const drill = mk(['tab', 'active']);                       /* pattern-drill tab */
+  const others = [drill, mk(['tab', 'active'], { 'data-review-mode': 'cards' }),
+                  mk(['tab', 'active'], { 'data-speak-mode': 'scripts' })];
+  const all = vocab.concat(others);
+  /* Selector matcher for what the snippet may ask: .class and [attr]. */
+  const fakeDoc = { querySelectorAll: sel => all.filter(e =>
+    (sel.match(/\.[\w-]+/g) || []).every(c => e.classes.has(c.slice(1))) &&
+    (sel.match(/\[[\w-]+\]/g) || []).every(a => a.slice(1, -1) in e.attrs)) };
+  const vocabState = { list: 'beginner' };
+  let renders = 0;
+  const box = { hidden: false };
+  new Function('document', 'vocabState', '$', 'renderVocab', snippet)(
+    fakeDoc, vocabState, () => box, () => { renders++; });
+  others.forEach(e => e.click());
+  check(vocabState.list === 'beginner', 'drill/review/speak tab tap leaves the Vocabulary list alone');
+  check(renders === 0 && box.hidden === false, 'foreign tab tap neither re-renders nor hides the quiz');
+  check(vocab[0].classList.contains('active'), 'foreign tab tap keeps Vocabulary active mark');
+  vocab[1].click();
+  check(vocabState.list === 'intermediate' && renders === 1, 'Vocabulary tab still switches its own list');
+  check(vocab[1].classList.contains('active') && !vocab[0].classList.contains('active'),
+    'active mark moves within Vocabulary');
+  check(others.every(e => e.classList.contains('active')),
+    'Vocabulary tap strips no foreign tab active mark');
+}
+
+/* ---- Single file: the builder must inline the drills, under the exact
+   tag index.html carries (a mismatched tag is a silent no-op replace). ---- */
+{
+  const build = fs.readFileSync(path.join(root, 'build-single-file.py'), 'utf8');
+  const tag = '<script src="pattern-drills.js"></script>';
+  check(build.includes('(APP / "pattern-drills.js")'), 'single-file build reads pattern-drills.js');
+  check(build.includes("html.replace('" + tag + "'"), 'single-file build inlines the exact pattern-drills tag');
+  check(!src.includes('</' + 'script'), 'pattern-drills.js is safe to inline (no closing script tag)');
+  const inlined = index.replace(tag, '<script>\n' + src + '\n</' + 'script>');
+  check(!inlined.includes(tag) && inlined.includes('ANF_PATTERN_DRILLS') &&
+        inlined.indexOf('ANF_PATTERN_DRILLS') < inlined.indexOf('<script src="app.js"></script>'),
+    'inlined drills replace the tag and still load before app.js');
+}
+
+/* ---- Backup: saved drill words ride the progress file, both ways. ---- */
+{
+  const backup = require(path.join(root, 'app', 'progress-backup.js'));
+  const KEY = 'anf-pattern-drills-saved-v1';
+  check(backup.STORES[KEY] === 'array', 'saved drill words are on the backup allowlist');
+  const store = init => { const m = Object.assign({}, init); return {
+    getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); },
+    removeItem: k => { delete m[k]; }, dump: () => m }; };
+  const words = [['espérame', 'wait for me'], ['llave', 'key']];
+  const from = store({ [KEY]: JSON.stringify(words), 'anf-spanish-explain': '{"key":"never"}' });
+  const made = backup.exportProgress(from);
+  check(JSON.stringify(made.file.stores[KEY]) === JSON.stringify(words), 'export carries the saved drill words');
+  check(!JSON.stringify(made.file).includes('never'), 'export still leaves keys out');
+  const parsed = backup.parseProgress(JSON.stringify(made.file));
+  check(backup.summary(parsed).lines.some(l => l.includes('pattern-drill words')),
+    'backup preview counts the drill words');
+  const fresh = store({});
+  backup.applyProgress(fresh, parsed, 'replace');
+  check(fresh.getItem(KEY) === JSON.stringify(words), 'replace round-trip restores the words exactly');
+  const here = store({ [KEY]: JSON.stringify([['llave', 'key'], ['despacio', 'slowly']]) });
+  backup.applyProgress(here, parsed, 'merge');
+  const merged = JSON.parse(here.getItem(KEY));
+  check(merged.length === 3 && merged.some(w => w[0] === 'espérame') &&
+        merged.some(w => w[0] === 'despacio'), 'merge keeps this device words, adds the file, no duplicates');
+}
+
+/* ---- Voice and queue lifecycle, on a mocked device voice. ---- */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function audioChecks() {
+  const spoken = [];
+  global.SpeechSynthesisUtterance = function (text) { this.text = text; };
+  global.speechSynthesis = { speak: u => spoken.push(u), cancel: () => {} };
+  const prefs = {};
+  global.localStorage = { getItem: k => (k in prefs ? prefs[k] : null) };
+  const q = n => Array.from({ length: n }, (_, i) => ({ text: 'line ' + i, pauseAfter: 5 }));
+
+  prefs['anf-spanish-voice'] = 'mx';
+  check(d.playQueue([{ text: 'Llámame.', pauseAfter: 5 },
+                     { text: 'call me', lang: 'en-US', pauseAfter: 5 }]), 'queue starts');
+  check(spoken.at(-1).lang === 'es-MX', 'Mexico choice speaks es-MX');
+  spoken.at(-1).onend(); await sleep(40);
+  check(spoken.at(-1).text === 'call me' && spoken.at(-1).lang === 'en-US',
+    'a finished line advances (control) and the English cue keeps its lang');
+
+  prefs['anf-spanish-voice'] = 'es';
+  d.playQueue(q(1));
+  check(spoken.at(-1).lang === 'es-ES', 'Spain choice speaks es-ES, not the old es-MX default');
+  delete prefs['anf-spanish-voice'];
+  d.playQueue(q(1));
+  check(spoken.at(-1).lang === 'es-MX', 'no choice yet = Mexico, as in app.js');
+
+  /* Cancellation never resumes: the browser reports a cancel as an
+     error, and that error used to advance the hands-free run. */
+  for (const err of ['canceled', 'cancelled', 'interrupted']) {
+    const before = spoken.length;
+    d.playQueue(q(3));
+    spoken.at(-1).onerror({ error: err });
+    await sleep(60);
+    check(spoken.length === before + 1, err + ' line does not advance the queue');
+  }
+  /* One genuinely failed line must not kill a driving run. */
+  {
+    const before = spoken.length;
+    d.playQueue(q(2));
+    spoken.at(-1).onerror({ error: 'synthesis-failed' });
+    await sleep(60);
+    check(spoken.length === before + 2, 'a failed line is skipped, the run carries on');
+  }
+  /* External stop (app.js stopAudio calls this): the cancelled line may
+     still report onend, and a pause already counting down must not
+     speak into whatever stopped us. */
+  {
+    const before = spoken.length;
+    d.playQueue(q(3));
+    const line = spoken.at(-1);
+    d.stopAudio();
+    line.onend();
+    await sleep(60);
+    check(spoken.length === before + 1, 'stopped queue ignores a late onend');
+  }
+  {
+    const before = spoken.length;
+    d.playQueue([{ text: 'a', pauseAfter: 30 }, { text: 'b', pauseAfter: 5 }]);
+    spoken.at(-1).onend();          /* silence now counting down */
+    d.stopAudio();
+    await sleep(90);
+    check(spoken.length === before + 1, 'stop during the answer silence speaks nothing more');
+  }
+  /* And app.js really makes that call, inside its own stopAudio, so a
+     new app line, a voice switch or leaving the view all end drills. */
+  const stop = appSrc.slice(appSrc.indexOf('function stopAudio()'));
+  check(stop.slice(0, stop.indexOf('\n  }')).includes('ANF_PATTERN_DRILLS.stopAudio()'),
+    'app.js stopAudio ends the drill queue');
+}
+
+audioChecks().then(() => {
+  if (fails) { console.error(fails + ' pattern-drill failures'); process.exit(1); }
+  console.log('pattern drills ok: ' + d.COMMANDS.length + ' commands, ' + d.BUILDERS.length +
+    ' builders, ' + d.VERBS.length + ' verbs x7, story ' + d.STORY.sentences.length +
+    ' sentences / ' + d.STORY.glossary.length + ' glossary words; tab isolation, ' +
+    'Mexico/Spain voice, cancellation, single-file and backup checked');
+}, e => { console.error(e); process.exit(1); });

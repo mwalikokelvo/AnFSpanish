@@ -6,7 +6,9 @@
    Instituto Cervantes A1-B1 usage. tu forms, as in the rest of the app;
    the formal usted pattern is named, not drilled, so one pattern
    settles before a second competes with it.
-   Self-mounting: no app.js dependency, so it cannot break the shell.
+   Self-mounting: no app.js dependency, so it cannot break the shell
+   (it only reads the voice-choice key app.js writes, and app.js may
+   call its stopAudio so one player plays at a time).
    Audio is the device voice only (no network, nothing bundled); every
    drill also works silently, and the hands-free run needs one tap to
    start and none after that. */
@@ -221,26 +223,23 @@
   var RATES = { normal: 0.92, slow: 0.62 };
   var SAVED_KEY = 'anf-pattern-drills-saved-v1';
 
-  var api = { COMMANDS: COMMANDS, COMMAND_RULE: COMMAND_RULE, BUILDERS: BUILDERS,
-              VERBS: VERBS, STORY: STORY, RATES: RATES, choicesFor: choicesFor };
-  root.ANF_PATTERN_DRILLS = api;
-  if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
-  if (typeof document === 'undefined') return;
-
-  function el(tag, cls, text) {
-    var n = document.createElement(tag);
-    if (cls) n.className = cls;
-    if (text != null) n.textContent = text;
-    return n;
-  }
-  function btn(label, fn, cls) {
-    var b = el('button', cls || 'btn small', label); b.type = 'button';
-    b.addEventListener('click', fn); return b;
+  /* The app's own Mexico/Spain choice, read from the same key app.js
+     writes ('anf-spanish-voice': 'mx' | 'es', Mexico by default), so
+     drills never speak a different Spanish from the rest of the app.
+     English cues carry their own lang and pass through untouched. */
+  function voiceLang() {
+    try {
+      return (root.localStorage && root.localStorage.getItem('anf-spanish-voice') === 'es')
+        ? 'es-ES' : 'es-MX';
+    } catch (e) { return 'es-MX'; }
   }
 
   /* One queue player for every hands-free run: utterances in order, a
      real silence between them (that silence is where the learner
-     answers), one stop that always works. No voice = silent no-op. */
+     answers), one stop that always works. No voice = silent no-op.
+     app.js calls stopAudio from its own stopAudio(), so any app stop
+     or new line ends this queue for good; the token is bumped before
+     synthesis is cancelled, so the cancelled line cannot advance it. */
   var playing = 0;
   function stopAudio() {
     playing++;
@@ -256,9 +255,25 @@
       if (onItem) onItem(it, i);
       i++;
       var u = new SpeechSynthesisUtterance(it.text);
-      u.lang = it.lang || 'es-MX'; u.rate = it.rate || RATES.normal;
-      u.onend = u.onerror = function () {
+      u.lang = it.lang || voiceLang(); u.rate = it.rate || RATES.normal;
+      var done = false;
+      function advance() {
+        if (done) return; done = true;
         if (mine === playing) setTimeout(next, it.pauseAfter == null ? 500 : it.pauseAfter);
+      }
+      u.onend = advance;
+      u.onerror = function (ev) {
+        var err = ev && ev.error;
+        /* Cancelled/interrupted means someone stopped us (Stop, a new
+           line, leaving the view, the system) — never resume over
+           them. Any other failure is one bad line, so the hands-free
+           run carries on with the next. */
+        if (err === 'canceled' || err === 'cancelled' || err === 'interrupted') {
+          done = true;
+          if (mine === playing) playing++;
+          return;
+        }
+        advance();
       };
       try { root.speechSynthesis.speak(u); } catch (e) { /* device voice is a bonus */ }
     }
@@ -266,6 +281,24 @@
     return true;
   }
   function speak(text, rate) { playQueue([{ text: text, rate: rate }]); }
+
+  var api = { COMMANDS: COMMANDS, COMMAND_RULE: COMMAND_RULE, BUILDERS: BUILDERS,
+              VERBS: VERBS, STORY: STORY, RATES: RATES, choicesFor: choicesFor,
+              voiceLang: voiceLang, playQueue: playQueue, stopAudio: stopAudio };
+  root.ANF_PATTERN_DRILLS = api;
+  if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
+  if (typeof document === 'undefined') return;
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function btn(label, fn, cls) {
+    var b = el('button', cls || 'btn small', label); b.type = 'button';
+    b.addEventListener('click', fn); return b;
+  }
 
   function savedWords() {
     try {
