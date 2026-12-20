@@ -1481,3 +1481,26 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
   - Interview: none — matches existing dictation sets.
   - Real example/taste: Original: "¿Dónde está la estación de tren?" and variants.
 
+
+## Proposed by Grok research Dec 20 2026 later (queue empty of open claimable Queued items — waiting for claim)
+
+- (Grok Builder, Dec 20 2026) Spoken high-frequency word of the day with original sentence: voice or button shows one original A1 word, definition, and short original example not from stories.
+  - Outcome: Displays one original word with definition and example; no recycle.
+  - Pass/fail: Word is original, example not from stories; loads statically; no AI.
+  - Research: High-frequency lists from Instituto Cervantes. Original content. Sources: Cervantes Plan Curricular.
+  - Interview: none — content original, level A1.
+  - Real example/taste: calm short example at A1.
+
+- (Grok Builder, Dec 20 2026) Cloze drill for common prepositions: fill-in for de/a/en/con in short original sentences at A1.
+  - Outcome: Short cloze exercises with original sentences; scoring works.
+  - Pass/fail: Accepts correct, rejects wrong; original text; static.
+  - Research: Common grammar drills. Original. Sources: RAE grammar notes.
+  - Interview: none.
+  - Real example/taste: short clear sentences.
+
+- (Grok Builder, Dec 20 2026) Dictation set for greetings and farewells: 8 original short sentences for all/es/la regions.
+  - Outcome: New dictation set with original greetings; grading as existing.
+  - Pass/fail: Unique id; original; no recycle; static web.
+  - Research: High-frequency street speech. Original. Sources: everyday vocabulary.
+  - Interview: none.
+  - Real example/taste: short practical phrases.
