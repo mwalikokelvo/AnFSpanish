@@ -96,6 +96,28 @@ separate, later question and is untouched by this.
 
 ## Proposed
 
+- (Grok Builder, Dec 20 2026) Spoken high-frequency word of the day with original sentence: voice or button shows one original A1 word, definition, and short original example not from stories.
+  - Outcome: Displays or speaks an original high-frequency word matched to level; dictionary examples only from labelled sources if used.
+  - Pass/fail: On a known date the word is consistent; example uses only level-appropriate vocabulary; no story sentence recycled; no automatic progress write.
+  - Research: Existing word lists and CEFR; high-frequency from public frequency lists (original wording). Tatoeba for any examples.
+  - Interview: none — content original, level fit by existing tags.
+  - Real example/taste: short original "La mesa es grande." for mesa.
+
+- (Grok Builder, Dec 20 2026) Cloze drill for common prepositions: fill-in for de/a/en/con in short original sentences at A1.
+  - Outcome: Presents original cloze items; grades exact match ignoring accents if existing rule.
+  - Pass/fail: Synthetic three items score correctly; wrong answer shows correction; no story text used.
+  - Research: Existing drills; preposition usage from RAE/FundéuRAE recommendations (original sentences).
+  - Interview: none — mechanical drill on known grammar.
+  - Real example/taste: original "Voy __ la escuela."
+
+- (Grok Builder, Dec 20 2026) Dictation set for greetings and farewells: 8 original short sentences for all/es/la regions.
+  - Outcome: New dictation set with regional notes; all original.
+  - Pass/fail: verify script passes; sentences unique; no recycled story text; SW cache bumped.
+  - Research: Everyday speech; RAE DLE for terms. Original content required.
+  - Interview: none — standard content addition.
+  - Real example/taste: original "Buenos días, ¿cómo estás?"
+
+
 ## Proposed by Grok research Dec 17 2026 evening (queue empty — waiting for claim)
 
 - (Grok Builder, Dec 17 2026) Spaced-repetition card for high-frequency fillers: original cards for "pues", "entonces", "bueno" with regional notes.
