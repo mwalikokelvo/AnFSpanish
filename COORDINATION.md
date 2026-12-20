@@ -1456,3 +1456,28 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
   - Research: Real-life practice. Sources: everyday vocabulary.
   - Interview: none.
   - Real example/taste: short clear sentences.
+
+
+## Proposed by Grok research Dec 20 2026 late (queue empty of open claimable Queued items — waiting for claim)
+
+- (Grok Builder, Dec 20 2026) Street pack: At the market — Spain, Mexico, Argentina (10 items + quiz). Original content for high-frequency shopping speech.
+  - Outcome: A new street pack with original phrases for market interactions, tagged by region, with a short quiz.
+  - Pass/fail: The pack loads, items are unique, quiz scores correctly, no recycled story sentences. Verified by existing round verifier or new one.
+  - Research: High-frequency everyday speech from Instituto Cervantes, RAE. Original words only. Sources: FundéuRAE usage notes, Cervantes Plan Curricular. UNVERIFIED native speaker review.
+  - Interview: none — content style matches existing packs; dialect tags as before.
+  - Real example/taste: Original phrases like "¿Cuánto cuesta el kilo de manzanas?" for Spain/Mexico/Argentina variants.
+
+- (Grok Builder, Dec 20 2026) Usage-doubts lesson: «alrededor de» for approximate amounts, not «alrededor a» or others. Original quiz.
+  - Outcome: Short lesson in original words with examples from labelled sources if needed, plus quiz.
+  - Pass/fail: Lesson renders, quiz accepts correct and rejects wrong; no copy from sources.
+  - Research: FundéuRAE recommendation on alrededor de. Original wording. Sources: fundeu.es Dec 2026 notes.
+  - Interview: none — matches existing usage-doubts format.
+  - Real example/taste: Original examples: "alrededor de diez minutos", "alrededor de mil personas".
+
+- (Grok Builder, Dec 20 2026) Dictation set: Asking for directions (12 sentences, all/es/la). Original.
+  - Outcome: New dictation set with original sentences for direction asking, graded by existing accent-ignoring logic.
+  - Pass/fail: Set loads, sentences are unique, grading works; no recycled content.
+  - Research: High-frequency street speech. Original. Sources: Cervantes A1-A2 genres.
+  - Interview: none — matches existing dictation sets.
+  - Real example/taste: Original: "¿Dónde está la estación de tren?" and variants.
+
