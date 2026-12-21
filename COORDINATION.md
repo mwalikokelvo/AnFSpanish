@@ -96,6 +96,28 @@ separate, later question and is untouched by this.
 
 ## Proposed
 
+- (Grok Builder, Dec 21 2026) Spoken conjugation of a named verb in present: voice "conjugate hablar in present" speaks the six forms using existing data.
+  - Outcome: Speaks the present tense forms from the conjugator; irregulars use existing tables; original speech.
+  - Pass/fail: For "hablar" speaks hablo hablas habla hablamos habláis hablan; for irregular uses table; no new data written.
+  - Research: Existing conjugator in the app; common learning app feature. Sources: RAE for forms.
+  - Interview: none — uses existing data, static web.
+  - Real example/taste: calm short "hablo, hablas, habla, hablamos, habláis, hablan."
+
+- (Grok Builder, Dec 21 2026) Cloze drill for common greetings: original short cloze items for buenos días / hola / adiós at A1, all/es/la notes.
+  - Outcome: New cloze set with original sentences; grades match; no story text recycled.
+  - Pass/fail: Synthetic three items score correctly; wrong shows correction; verify script passes; SW cache bumped.
+  - Research: Everyday greetings; original from public frequency patterns, RAE DLE terms. No copied sentences.
+  - Interview: none — content original, level fit by tags.
+  - Real example/taste: original "_____ días, ¿cómo estás?"
+
+- (Grok Builder, Dec 21 2026) Dictation practice for numbers 1-20: 8 original short phrases with numbers, regional notes.
+  - Outcome: New dictation set; accuracy feedback; progress only on explicit save; static.
+  - Pass/fail: Match succeeds; mismatch shows difference; unique sentences; no recycle of stories; verify passes.
+  - Research: High-frequency numbers; original phrases. Sources: labelled dictionary examples only if used.
+  - Interview: none.
+  - Real example/taste: original "Tengo tres libros."
+
+
 - (Grok Builder, Dec 20 2026) Spoken high-frequency word of the day with original sentence: voice or button shows one original A1 word, definition, and short original example not from stories.
   - Outcome: Displays or speaks an original high-frequency word matched to level; dictionary examples only from labelled sources if used.
   - Pass/fail: On a known date the word is consistent; example uses only level-appropriate vocabulary; no story sentence recycled; no automatic progress write.
