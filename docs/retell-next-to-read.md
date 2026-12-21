@@ -29,8 +29,13 @@ judgement, no red pen.
 Storage: counts in `anf-spanish-retell-v1` and target encounters in
 the shared reading ledger, both in the progress backup. Your retell
 texts live in `anf-spanish-retell-texts-v1`, last 20, 2,000 characters
-each, **excluded from the backup by default** and disclosed in the UI;
-never sent anywhere, no explain button on a retell.
+each, **excluded from the backup by default** and disclosed in the UI.
+This app does not upload saved retells and there is no explain button
+on a retell. Spoken retell is the one exception to name plainly: it
+uses the browser's own speech recognition, which in some browsers may
+send the audio to the browser's speech service to turn it into text.
+The UI says so above the speaking button, before recognition can
+start; typing stays on the device.
 
 ## Next to Read
 
