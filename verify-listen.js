@@ -1,7 +1,9 @@
 // Listening dictation (v6.7): grade the typed answer word-by-word,
 // ñ-sensitive, and source every round sentence from the stories.
-//   - gradeListenTyped(): exact typing -> 'correct'; one word off or
-//     >=80% -> 'close'; anything else -> 'no'. An ñ-miss (año typed as
+//   - gradeListenTyped(): exact typing -> 'correct'; heard right with
+//     written accents missed -> 'accent' (highlighted + hinted, never
+//     silently passed); one word off or >=80% -> 'close'; anything else
+//     -> 'no'. An ñ-miss (año typed as
 //     ano, or una typed as uña) is always 'no', never 'close', because
 //     norm() keeps ñ intact and gradeSpoken()/enyeMismatch() enforce it.
 //   - listenSentences()/listenPick(): rounds draw only from V3.STORIES
@@ -19,10 +21,10 @@ const html = fs.readFileSync(ROOT + '/app/index.html', 'utf8');
 const css = fs.readFileSync(ROOT + '/app/style.css', 'utf8');
 const sw = fs.readFileSync(ROOT + '/app/sw.js', 'utf8');
 
-// norm() + gradeSpoken() + enyeMismatch() (+ speak helpers in between,
-// never called here) and the store helpers.
-eval(app.slice(app.indexOf('  function norm(s) {'), app.indexOf('  /* Builds the check UI')));
-eval(app.slice(app.indexOf('  function storeGet(key, fallback) {'), app.indexOf('  /* ---------- Fun (redesign v1)')));
+// norm() + gradeSpoken() + enyeMismatch(), extracted narrowly (a wider
+// slice now reaches DOM wiring and crashes outside a browser).
+eval(app.slice(app.indexOf('  function norm(s) {'), app.indexOf('  function $(id) {')));
+eval(app.slice(app.indexOf('  function gradeSpoken(heard, expected) {'), app.indexOf('  /* Builds the check UI')));
 // Pure listen functions only (up to the DOM renderer).
 eval(app.slice(app.indexOf('  function listenClean(s) {'), app.indexOf('  var listenRound = null;')));
 
@@ -36,13 +38,14 @@ eq(g.verdict, 'correct', 'exact typing verdict');
 eq(g.correct, 5, 'exact typing word count');
 check(g.words.every(w => w.state === 'ok'), 'exact typing diff all ok');
 
-// Accents and case do not matter (norm strips accents, lowercases).
+// Case does not matter; a missed written accent is hinted, not passed.
 g = gradeListenTyped('MARIA COMPRA PAN FRUTA Y VERDURAS', 'María compra pan, fruta y verduras.');
-eq(g.verdict, 'correct', 'accent/case-insensitive typing');
+eq(g.verdict, 'accent', 'accent-missed typing is hinted');
+check(g.hints.some(h => h.kind === 'accent' && h.word === 'maría'), 'maría accent hint present');
 
-// Punctuation does not matter either.
+// Punctuation does not matter either (same accent verdict).
 g = gradeListenTyped('Maria compra pan fruta y verduras', 'María compra pan, fruta y verduras.');
-eq(g.verdict, 'correct', 'punctuation-free typing');
+eq(g.verdict, 'accent', 'punctuation-free typing');
 
 // One word wrong -> close, and the diff names it.
 g = gradeListenTyped('Es sábado por la tarde.', 'Es sábado por la mañana.');
@@ -71,7 +74,7 @@ eq(g.verdict, 'no', 'empty typing verdict');
 
 // --- ñ is a different letter: always wrong, never close ---
 g = gradeListenTyped('Es sabado por la mañana.', 'Es sábado por la mañana.');
-eq(g.verdict, 'correct', 'accents dropped but ñ kept is fine');
+eq(g.verdict, 'accent', 'accent dropped but ñ kept is hinted, not wrong');
 g = gradeListenTyped('Tengo un ano.', 'Tengo un año.');
 eq(g.verdict, 'no', 'año typed as ano verdict');
 check(g.words.some(w => w.w === 'año' && w.state === 'wrong'), 'año flagged wrong, not close');
@@ -123,7 +126,7 @@ check(css.indexOf('.listen-diff .w-ok') !== -1, 'diff ok style missing');
 check(css.indexOf('.listen-diff .w-wrong') !== -1, 'diff wrong style missing');
 check(css.indexOf('.listen-diff .w-missed') !== -1, 'diff missed style missing');
 check(css.indexOf('.listen-diff .w-extra') !== -1, 'diff extra style missing');
-check(sw.indexOf("anf-spanish-v56") !== -1, 'service worker cache not bumped to v38');
+check(sw.indexOf("anf-spanish-v92") !== -1, 'service worker cache not bumped to v92');
 
 // --- no regressions: the helpers the listen code reuses are untouched ---
 eq(norm('año'), 'año', 'norm() stopped keeping ñ');

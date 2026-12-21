@@ -525,6 +525,9 @@ textarea {
 .listen-diff .w-wrong { color: var(--bad-ink); text-decoration: underline; font-weight: 700; }
 .listen-diff .w-missed { background: var(--bad-tint); border-radius: 4px; padding: 0 2px; }
 .listen-diff .w-extra { color: var(--bad-ink); text-decoration: line-through; }
+.listen-diff .w-accent { color: var(--amber-ink); font-weight: 700; }
+.listen-diff .accent-char { background: var(--amber-tint); border-radius: 3px; padding: 0 1px; box-shadow: inset 0 -2px 0 var(--amber); }
+.listen-hint { margin: 4px 0; }
 .shadow-line.active { background: var(--blue-tint); outline: 2px solid var(--blue); }
 .freq-row { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .freq-rank { font-weight: 700; color: var(--accent); min-width: 3ch; }

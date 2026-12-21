@@ -24,7 +24,10 @@
      (fingernail), and año (year) is not ano. The ñ is protected with a
      placeholder before NFD decomposition and restored after. */
   function norm(s) {
-    return (s || '').toLowerCase()
+    /* NFC first: a combining ñ (n + U+0303, as some keyboards send) must
+       become the single letter ñ before protection below, or the tilde
+       would be stripped as a diacritic and año would grade as ano. */
+    return (s || '').normalize('NFC').toLowerCase()
       .replace(/ñ/g, '\uE000')
       .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
       .replace(/\uE000/g, 'ñ').replace(/\s+/g, ' ').trim();
@@ -8750,29 +8753,76 @@
      from the stories is played (real Piper clip when one exists, synthesis
      otherwise) and the learner types what they heard — the transcript stays
      hidden until they check. Grading is word-by-word on norm() text, so
-     case and accents do not matter, but ñ does: an ñ-miss (año typed as
-     ano) is always wrong, never "close", via gradeSpoken()/enyeMismatch().
+     case does not matter, but written accents are reported, not silently
+     passed: hablo typed for habló is heard right yet flagged 'accent'
+     with the ó highlighted. ñ is stricter: an ñ-miss (año typed as ano)
+     is always wrong, never "close", via gradeSpoken()/enyeMismatch().
      Up to 3 plays per sentence, 5 sentences per round, round scores persist
      in localStorage as 'anf-spanish-listen'. */
   function listenClean(s) {
     return norm(s || '').replace(/[¿?¡!.,;:«»""''()]/g, ' ').replace(/\s+/g, ' ').trim();
   }
-  /* verdict comes from gradeSpoken() (exact / close / no, ñ-sensitive);
-     words is a positional per-word diff for display: ok / wrong (shows
-     what was typed) / missed, plus any extra typed words. */
+  /* Words as written: NFC, lowercased, punctuation dropped, but accents
+     and ñ kept — the form the diff displays and highlights. */
+  function listenRawWords(s) {
+    return (s || '').normalize('NFC').toLowerCase()
+      .replace(/[¿?¡!.,;:«»""''()]/g, ' ').replace(/\s+/g, ' ').trim()
+      .split(' ').filter(Boolean);
+  }
+  /* Indices in a written word carrying a mark the typed word lacks (or
+     the ñ a bare n replaced): the letters Check highlights. ñ counts
+     here as a letter to point at, never as an accent. */
+  function listenMarkIndices(rawWord, typedWord) {
+    var out = [], i, ch;
+    for (i = 0; i < rawWord.length; i++) {
+      ch = rawWord[i];
+      if (typedWord && typedWord[i] === ch) continue;
+      if (ch === 'ñ' || ch.normalize('NFD').length > 1) out.push(i);
+    }
+    return out;
+  }
+  /* verdict comes from gradeSpoken() (exact / close / no, ñ-sensitive),
+     except an otherwise-exact answer with written-accent misses reports
+     'accent' instead of passing silently. words is a positional per-word
+     diff for display: ok / accent (heard right, accent missed or added)
+     / wrong (shows what was typed) / missed, plus any extra typed words.
+     hints names each accent or ñ miss in words, for the line under the
+     diff. Display words keep their real accents. */
   function gradeListenTyped(typed, expected) {
     var t = listenClean(typed).split(' ').filter(Boolean);
     var e = listenClean(expected).split(' ').filter(Boolean);
-    var words = [], i;
+    var tRaw = listenRawWords(typed), eRaw = listenRawWords(expected);
+    var words = [], hints = [], i, marks;
     for (i = 0; i < e.length; i++) {
-      if (t[i] === e[i]) words.push({ w: e[i], state: 'ok' });
-      else if (t[i]) words.push({ w: e[i], state: 'wrong', typed: t[i] });
-      else words.push({ w: e[i], state: 'missed' });
+      if (t[i] === e[i] && tRaw[i] === eRaw[i]) {
+        words.push({ w: eRaw[i], state: 'ok' });
+      } else if (t[i] === e[i]) {
+        /* Same word by norm(), different writing: only diacritics differ
+           (ñ cannot differ here — norm() keeps it, so an ñ-miss lands in
+           'wrong' below). */
+        marks = listenMarkIndices(eRaw[i], tRaw[i]);
+        words.push({ w: eRaw[i], state: 'accent', typed: tRaw[i], marks: marks });
+        hints.push({ kind: 'accent', word: eRaw[i], typed: tRaw[i],
+          letters: marks.map(function (j) { return eRaw[i][j]; }) });
+      } else if (t[i]) {
+        marks = listenMarkIndices(eRaw[i], tRaw[i]);
+        words.push({ w: eRaw[i], state: 'wrong', typed: tRaw[i], marks: marks });
+        if (t[i].replace(/ñ/g, 'n') === e[i].replace(/ñ/g, 'n')) {
+          hints.push({ kind: 'enye', word: eRaw[i], typed: tRaw[i] });
+        }
+      } else {
+        words.push({ w: eRaw[i], state: 'missed' });
+      }
+    }
+    var verdict = gradeSpoken(typed, expected);
+    if (verdict === 'correct' && words.some(function (x) { return x.state === 'accent'; })) {
+      verdict = 'accent';
     }
     return {
-      verdict: gradeSpoken(typed, expected),
+      verdict: verdict,
       words: words,
-      extra: t.slice(e.length),
+      hints: hints,
+      extra: tRaw.slice(e.length),
       correct: words.filter(function (x) { return x.state === 'ok'; }).length,
       total: e.length
     };
@@ -8907,17 +8957,33 @@
     card.appendChild(check);
     if (item.graded) {
       var g = item.graded;
-      var verdict = el('p', null, g.verdict === 'correct' ? '✓ Word-perfect — you heard every word.' : g.verdict === 'close' ? 'Close — one word off. Listen again and compare.' : 'Not yet — the words below show what you missed.');
+      var verdict = el('p', null, g.verdict === 'correct' ? '✓ Word-perfect — you heard every word, accents and all.' : g.verdict === 'accent' ? 'You heard every word — now the written accents: the highlighted letters below are the ones to fix.' : g.verdict === 'close' ? 'Close — one word off. Listen again and compare.' : 'Not yet — the words below show what you missed.');
       feedback.appendChild(verdict);
       var diff = el('p', 'listen-diff');
       g.words.forEach(function (wd) {
-        var span = el('span', wd.state === 'ok' ? 'w-ok' : wd.state === 'wrong' ? 'w-wrong' : 'w-missed', wd.w);
-        if (wd.state === 'wrong') span.title = 'You typed: ' + wd.typed;
+        var span = el('span', wd.state === 'ok' ? 'w-ok' : wd.state === 'accent' ? 'w-accent' : wd.state === 'wrong' ? 'w-wrong' : 'w-missed');
+        /* Highlight the exact letters missed: the ó in habló, the ñ in año. */
+        for (var ci = 0; ci < wd.w.length; ci++) {
+          if (wd.marks && wd.marks.indexOf(ci) !== -1) span.appendChild(el('span', 'accent-char', wd.w[ci]));
+          else span.appendChild(document.createTextNode(wd.w[ci]));
+        }
+        if (wd.typed) span.title = 'You typed: ' + wd.typed;
         diff.appendChild(span);
         diff.appendChild(document.createTextNode(' '));
       });
       g.extra.forEach(function (w) { diff.appendChild(el('span', 'w-extra', w)); diff.appendChild(document.createTextNode(' ')); });
       feedback.appendChild(diff);
+      (g.hints || []).forEach(function (h) {
+        var line;
+        if (h.kind === 'enye') {
+          line = 'ñ is its own letter, not n with a decoration: ' + h.word + ', not ' + h.typed + '.';
+        } else if (h.letters.length) {
+          line = 'Written accent: ' + h.word + ' carries ' + h.letters.map(function (c) { return (c === 'ü' ? 'the two dots on the ' : 'an accent on the ') + c; }).join(' and ') + ' — you typed ' + h.typed + '.';
+        } else {
+          line = 'No written accent here: ' + h.word + ' — you typed ' + h.typed + '.';
+        }
+        feedback.appendChild(el('p', 'listen-hint', line));
+      });
       feedback.appendChild(el('p', null, item.es));
       feedback.appendChild(el('p', 'muted small', item.en));
       var missed = g.words.filter(function (wd) { return wd.state !== 'ok'; }).map(function (wd) { return wd.w; });
