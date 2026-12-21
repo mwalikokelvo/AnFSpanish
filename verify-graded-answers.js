@@ -122,7 +122,11 @@ const AUDIT = {
      ['recuerda pimentón ahumado y limón', 'recordó el pimentón ahumado y también el limón',
       'mencionó el pimentón ahumado con un toque de limón']],
     ['al mercado', ['van al mercado', 'fueron juntas al mercado', 'caminaron hasta el mercado']],
-    ['la palabra', ['escribe la palabra', 'escribió la palabra en el cuaderno', 'escribió la palabra perdida']],
+    /* q4 asks what Ana actually adds last, not the circular note about
+       writing: every level has her add limón at the end (pimentón is
+       only remembered in q2, never the final addition). */
+    ['limón', ['ana pone limón al final', 'añadió unas gotas de limón justo antes de apagar el fuego',
+      'añadió el limón al final']],
   ],
   'cap-8': [
     ['sábado', ['el sábado hay fiesta', 'el sábado por la tarde', 'cuando llegó el sábado']],
@@ -229,7 +233,7 @@ const EXACT = {
     [["¿Qué tiene la página?", "Una mancha."], ["¿Qué tiene la página?", "Una mancha."], ["¿Qué tiene la página?", "Una mancha."]],
     [["¿Qué recuerda Carmen?", "Carmen recuerda el pimentón ahumado y el limón."], ["¿Qué recuerda Carmen?", "Carmen recuerda el pimentón ahumado y el limón."], ["¿Qué recuerda Carmen?", "Carmen recuerda el pimentón ahumado y el limón."]],
     [["¿Adónde van Ana y Carmen?", "Van al mercado."], ["¿Adónde van Ana y Carmen?", "Van al mercado."], ["¿Adónde van Ana y Carmen?", "Van al mercado."]],
-    [["¿Qué escribe Ana en el cuaderno?", "Ana escribe la palabra en el cuaderno."], ["¿Qué escribe Ana en el cuaderno?", "Ana escribe la palabra en el cuaderno."], ["¿Qué escribe Ana en el cuaderno?", "Ana escribe la palabra en el cuaderno."]],
+    [["¿Qué pone Ana en la sopa al final?", "Limón."], ["¿Qué pone Ana en la sopa al final?", "Limón."], ["¿Qué pone Ana en la sopa al final?", "Limón."]],
   ],
   "cap-8": [
     [["¿Cuándo es la fiesta?", "La fiesta es el sábado."], ["¿Cuándo es la fiesta?", "La fiesta es el sábado."], ["¿Cuándo es la fiesta?", "La fiesta es el sábado."]],

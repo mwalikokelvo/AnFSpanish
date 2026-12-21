@@ -77,6 +77,17 @@ check('PRECACHE covers CORE (fresh install genuinely ready)',
 const appCacheName = (app.match(/GRADED_OFFLINE_CACHE = '([^']+)'/) || [])[1];
 check('app offline-cache name == name sw.js preserves',
   !!appCacheName && sw.includes("key !== '" + appCacheName + "'"));
+/* Regression: .graded-offline is display:flex, so the ordinary
+   reader's hidden=true only works while the global [hidden] rule
+   wins with !important (display:none also removes the download
+   button from keyboard focus). Returning to a graded story must
+   unhide and refill the true status. */
+check('hidden graded offline row cannot leak into ordinary reader',
+  /^\[hidden\] \{ display: none !important; \}$/m.test(css) &&
+  /\.graded-offline \{[^}]*display: flex/.test(css) &&
+  app.includes("$('graded-offline').hidden = true;"));
+check('returning to graded story unhides and refills true status',
+  /offReader\.hidden = false;\s*\n\s*fillGradedOffline\(offReader, st\.title, null\)/.test(app));
 check('offline styles present', css.includes('.graded-offline-ok') && css.includes('.graded-offline-err'));
 check('no PRO/paywall locks added', !/\bPRO\b|paywall|premium/i.test(slice));
 console.log(fails ? fails + ' FAILURES' : 'ALL PASS');
