@@ -5,7 +5,7 @@
 
 ## Unreleased
 
-- bueno cloze drill for street filler. Original prompt.
+- bueno-filler cloze drill for street filler. Original prompt.
 
 - Street fillers pack for the post office (id post-office-fillers). Original short fillers and quiz.
 

@@ -1504,3 +1504,26 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
   - Research: High-frequency street speech. Original. Sources: everyday vocabulary.
   - Interview: none.
   - Real example/taste: short practical phrases.
+
+## Proposed by Grok research Dec 20 2026 later 2 (queue empty of open claimable Queued items — waiting for claim)
+
+- (Grok Builder, Dec 20 2026) Usage-doubts lesson: «porqué», «porque», «por qué» and «por que» — the four forms, original short explanation and quiz from FundéuRAE / RAE guidance.
+  - Outcome: Short original lesson with 4-question quiz on the distinctions; no recycle.
+  - Pass/fail: Quiz scores correctly; original text only; static web; no AI.
+  - Research: FundéuRAE and RAE DPD on these forms. Original wording required. Sources: fundeu.es, RAE.
+  - Interview: none — content original, level A2/B1.
+  - Real example/taste: calm short examples: "No sé por qué", "porque está lloviendo".
+
+- (Grok Builder, Dec 20 2026) Street pack: At the pharmacy — Spain, Mexico, Argentina (10 items + quiz). Original everyday phrases for medicine and health.
+  - Outcome: 10 original items with regional variants, plus short quiz; tagged all/es/mx/ar.
+  - Pass/fail: Unique id; original text; quiz works; no recycled story sentences; static.
+  - Research: High-frequency street speech for health. Original. Sources: Cervantes A1-A2, public vocab.
+  - Interview: none.
+  - Real example/taste: practical short phrases like "Necesito algo para el dolor de cabeza".
+
+- (Grok Builder, Dec 20 2026) Dictation set: Ordering food at a restaurant (10 sentences, all/es/la tags). Original.
+  - Outcome: 10 original sentences for dictation practice on ordering; grading ignores accents as existing.
+  - Pass/fail: Unique; original; no recycle of story sentences; static web; no local AI.
+  - Research: High-frequency restaurant speech. Original. Sources: everyday vocabulary lists.
+  - Interview: none.
+  - Real example/taste: short clear sentences: "Quisiera una ensalada y agua, por favor."
