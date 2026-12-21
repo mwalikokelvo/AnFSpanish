@@ -8,17 +8,21 @@
    cannot mean anything else. No fluency judgement, no red pen,
    nothing gated, skip always.
 
-   Your own words stay yours: retell texts live in their own key,
-   capped, are excluded from the progress backup by default (the UI
-   says so), and are never sent anywhere — there is no explain
-   button on a retell, and this file makes no network call.
-   Counts ('anf-spanish-retell-v1') and target encounters in the
-   shared reading ledger do travel in the backup.
+   Your own words stay yours: saved retell texts live in their own
+   key on this device, capped, are excluded from the progress backup
+   by default (the UI says so), and this app does not upload them —
+   there is no explain button on a retell, and this file makes no
+   network call. Counts ('anf-spanish-retell-v1') and target
+   encounters in the shared reading ledger do travel in the backup.
 
-   Spoken retell uses the existing speaking surface in its quiet,
-   transcript-only mode: the recogniser hears, nothing grades a free
-   retell against an expected line. Device recognition is
-   UNVERIFIED; typing is always there. */
+   One honest exception to name before it happens: spoken retell uses
+   the browser's own speech recognition, and some browsers send the
+   audio to the browser's speech service to turn it into text. The
+   UI shows SPEECH_DISCLOSURE above the speaking button, before
+   recognition can start; typing stays on this device. The speaking
+   surface runs in its quiet, transcript-only mode: the recogniser
+   hears, nothing grades a free retell against an expected line.
+   Device recognition is UNVERIFIED; typing is always there. */
 (function (root) {
   'use strict';
 
@@ -26,6 +30,9 @@
   var TEXTS_KEY = 'anf-spanish-retell-texts-v1';
   var LEDGER_KEY = 'anf-spanish-reading-encounters-v1';
   var MAX_TEXTS = 20, MAX_CHARS = 2000;
+  var SPEECH_DISCLOSURE = 'Speaking uses your browser’s speech ' +
+    'recognition, which may send your audio to the browser’s speech ' +
+    'service to turn it into text. Typing stays on this device.';
 
   function norm(s) {
     return String(s || '').toLowerCase()
@@ -137,8 +144,8 @@
     host.appendChild(el('h4', null, 'Retell it'));
     host.appendChild(el('p', 'muted small',
       'Say the text back in your own Spanish, briefly. No judgement of ' +
-      'fluency, nothing locked behind it, and your retells stay on this ' +
-      'device — they are not in the progress backup file and are sent nowhere.'));
+      'fluency, nothing locked behind it, and your saved retells stay on ' +
+      'this device — they are not in the progress backup file.'));
     var stage = el('div', 'retell-stage');
     var modes = el('div', 'circles-row');
     host.appendChild(modes);
@@ -193,9 +200,17 @@
       }
       stage.appendChild(area);
       if (deps.speakingCheck) {
-        stage.appendChild(deps.speakingCheck(function (heard) {
+        var speakBox = deps.speakingCheck(function (heard) {
           if (heard) area.value += (area.value ? ' ' : '') + heard;
-        }));
+        });
+        /* Disclosure first, and only when there is a speaking button
+           to disclose about (an unsupported browser gets its own
+           note instead). Recognition starts on that button's tap,
+           so the note is always read before any audio can go. */
+        if (speakBox && speakBox.querySelector && speakBox.querySelector('button')) {
+          stage.appendChild(el('p', 'muted small', SPEECH_DISCLOSURE));
+        }
+        if (speakBox) stage.appendChild(speakBox);
       }
       var said = el('p', 'circles-said');
       said.setAttribute('aria-live', 'polite');
@@ -259,6 +274,7 @@
 
   var api = { COUNTS_KEY: COUNTS_KEY, TEXTS_KEY: TEXTS_KEY, LEDGER_KEY: LEDGER_KEY,
     MAX_TEXTS: MAX_TEXTS, MAX_CHARS: MAX_CHARS, PATTERNS: PATTERNS,
+    SPEECH_DISCLOSURE: SPEECH_DISCLOSURE,
     words: words, looksInfinitive: looksInfinitive, usesStructure: usesStructure,
     structuresUsed: structuresUsed, errorWords: errorWords, isWrongWord: isWrongWord,
     corrected: corrected, capTexts: capTexts, recordMode: recordMode,

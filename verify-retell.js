@@ -89,6 +89,66 @@ check('spoken retell is quiet transcript only, never graded',
   app.includes("makeSpeakingCheck('', { quiet: true, label: 'Say it instead'"));
 check('gentle copy: no fluency judgement, device-only stated',
   mod.includes('No judgement of') && mod.includes('not in the progress backup file'));
+/* Speech disclosure: browser recognition may send audio to the
+   browser's speech service, so no retell copy may claim otherwise,
+   and the note must render before the speaking button (recognition
+   starts only on that button's tap). Minimal fake DOM over the real
+   mount; the speaking stub records whether it was ever tapped. */
+check('no false never-sent claim in retell code or doc',
+  !mod.includes('never sent anywhere') && !mod.includes('are sent nowhere') &&
+  !read('docs/retell-next-to-read.md').includes('never sent anywhere') &&
+  R.SPEECH_DISCLOSURE.includes('may send your audio') &&
+  R.SPEECH_DISCLOSURE.includes('Typing stays on this device'));
+function fakeEl(tag, cls, text) {
+  const n = { tag, className: cls || '', textContent: text || '', value: '',
+    children: [], _click: null,
+    appendChild(c) { this.children.push(c); return c; },
+    setAttribute() {}, focus() {},
+    addEventListener(e, f) { if (e === 'click') this._click = f; },
+    querySelector(sel) {
+      for (const c of this.children) {
+        if (c.tag === sel) return c;
+        const hit = c.querySelector && c.querySelector(sel);
+        if (hit) return hit;
+      }
+      return null;
+    } };
+  Object.defineProperty(n, 'innerHTML',
+    { set(v) { if (v === '') this.children = []; }, get() { return ''; } });
+  return n;
+}
+function mountFake(withButton) {
+  let tapped = false;
+  const host = fakeEl('div');
+  R.mountRetell(host, 'u', { targets: [], starters: [], wordBank: [], errors: [] },
+    { el: fakeEl, storeGet: (k, d) => d, storeSet() {}, todayKey: () => 'd',
+      speak() {},
+      speakingCheck() {
+        const box = fakeEl('div', 'speak-check');
+        if (withButton) {
+          const b = fakeEl('button', 'btn small', 'Say it instead');
+          b.addEventListener('click', () => { tapped = true; });
+          box.appendChild(b);
+        } else {
+          box.appendChild(fakeEl('p', 'muted small', 'no recognition here'));
+        }
+        return box;
+      } });
+  host.children[2].children[2]._click(); /* Your own retell */
+  return { stage: host.children[3], tapped: () => tapped };
+}
+{
+  const m = mountFake(true);
+  const note = m.stage.children.findIndex(c => c.textContent === R.SPEECH_DISCLOSURE);
+  const box = m.stage.children.findIndex(c => c.className === 'speak-check');
+  check('disclosure rendered before the speaking button, recognition not started',
+    note !== -1 && box !== -1 && note < box && !m.tapped() &&
+    m.stage.children[box].querySelector('button').textContent === 'Say it instead');
+  const u = mountFake(false);
+  check('no speaking button, no disclosure theatre; typing still there',
+    !u.stage.children.some(c => c.textContent === R.SPEECH_DISCLOSURE) &&
+    u.stage.children.some(c => c.tag === 'textarea'));
+}
 check('four-place tax',
   read('app/index.html').includes('src="retell.js"') &&
   read('app/sw.js').includes("'retell.js'") && app.includes("'retell.js'") &&
