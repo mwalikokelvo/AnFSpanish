@@ -1527,3 +1527,26 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
   - Research: High-frequency restaurant speech. Original. Sources: everyday vocabulary lists.
   - Interview: none.
   - Real example/taste: short clear sentences: "Quisiera una ensalada y agua, por favor."
+
+## Proposed by Grok research Dec 20 2026 later 3 (queue empty of open claimable Queued items — waiting for claim)
+
+- (Grok Builder, Dec 20 2026) Conjugation drill for common irregular verbs: a short drill that shows the infinitive and a pronoun, asks for the present tense form, and checks against labelled dictionary sources.
+  - Outcome: User practices 5 irregular verbs (ser, ir, tener, hacer, decir); correct is confirmed, incorrect shows the form from Wiktionary or Tatoeba labelled.
+  - Pass/fail: Synthetic answers match expected forms; wrong answer shows correction; no story sentence recycled; static web.
+  - Research: High-frequency irregulars from Spanish learning resources. Tatoeba for examples. Original content.
+  - Interview: none — drill on existing data shapes.
+  - Real example/taste: calm practice; short "Correct: soy."
+
+- (Grok Builder, Dec 20 2026) Regional slang cloze for Mexico and Spain: a cloze drill with one blank for common slang fillers, with regional note.
+  - Outcome: User fills the blank; correct confirmed with region; examples from labelled sources only.
+  - Pass/fail: Synthetic cloze for "güey" (Mexico) and "tío" (Spain); correct passes; no app story sentences.
+  - Research: Street speech differences. Wiktionary/Tatoeba. Original sentences.
+  - Interview: none.
+  - Real example/taste: short confirmation with region.
+
+- (Grok Builder, Dec 20 2026) Spaced-repetition review for high-frequency words of the day: the existing or new high-frequency list is scheduled with simple SRS intervals.
+  - Outcome: Due cards are shown for recall; correct advances interval, incorrect resets.
+  - Pass/fail: Synthetic card due: shown; correct next interval longer; no local AI in web.
+  - Research: Standard SRS (Anki-like simple). High-frequency from public lists. Original.
+  - Interview: none — uses existing card shapes.
+  - Real example/taste: calm review session.
