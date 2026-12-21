@@ -2448,8 +2448,8 @@ var ANF_NOVEL = {
      "q": "¿Adónde van Ana y Carmen?"
     },
     {
-     "a": "Ana escribe la palabra en el cuaderno.",
-     "q": "¿Qué escribe Ana en el cuaderno?"
+     "a": "Limón.",
+     "q": "¿Qué pone Ana en la sopa al final?"
     }
    ],
    "title": "Capítulo 7 · La receta perdida"

@@ -4384,7 +4384,8 @@
     'data/v6-content.js', 'data/dictation-sets.js', 'data/usage-doubts.js',
     'data/street-fillers.js', 'data/daily-words.js', 'data/learn-levels.js',
     'data/graded-stories.js', 'data/series-valdeluz.js', 'data/vocab-report.js',
-    'data/reading-practice.js', 'phrase-frames.js', 'keep-talking.js', 'micro-lessons.js', 'realuse-core.js'
+    'data/reading-practice.js', 'phrase-frames.js', 'keep-talking.js', 'micro-lessons.js', 'realuse-core.js',
+    'widget-snapshot.js', 'pattern-drills.js', 'voice-pack-core.js'
   ];
   function gradedOfflineKind() {
     if (window.__TAURI__) return 'native';
