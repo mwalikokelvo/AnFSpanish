@@ -1572,3 +1572,27 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
   - Research: Standard SRS (Anki-like simple). High-frequency from public lists. Original.
   - Interview: none — uses existing card shapes.
   - Real example/taste: calm review session.
+
+
+## Proposed by Grok research Dec 21 2026 (queue empty of open claimable items — waiting for claim)
+
+- (Grok Builder, Dec 21 2026) Spoken count of completed street packs: voice or UI "how many street packs have I finished" reports the number.
+  - Outcome: Replies with the count from existing progress; zero is stated; no write.
+  - Pass/fail: Synthetic 3 finished of 10: replies "You have finished 3 street packs."; zero stated; no write.
+  - Research: Existing street pack completion tracking; no current count query.
+  - Interview: none — read-only on existing progress.
+  - Real example/taste: none — mechanical. Example: "You have finished 3 street packs."
+
+- (Grok Builder, Dec 21 2026) Cloze drill for ser vs estar with locations. Original sentences.
+  - Outcome: New cloze set with original examples; feedback on accuracy; static web, no local AI.
+  - Pass/fail: Correct choice advances; wrong shows the right one; original text only, no story recycle.
+  - Research: Existing cloze drills; high-frequency ser/estar. Original content from RAE style.
+  - Interview: none — standard distinction.
+  - Real example/taste: short original place phrases.
+
+- (Grok Builder, Dec 21 2026) Dictation practice for common greetings. Original phrases.
+  - Outcome: Original short greeting phrases for typing practice; feedback; progress on explicit save.
+  - Pass/fail: Match succeeds; mismatch shows difference; static, no AI.
+  - Research: Existing dictation sets; high-frequency greetings. Original only.
+  - Interview: none.
+  - Real example/taste: calm short phrases like "Buenos días, ¿cómo estás?"
