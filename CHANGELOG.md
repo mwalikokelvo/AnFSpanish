@@ -31,6 +31,29 @@ so keep one `## [x.y.z]` section per release.
   pasado is the preterite alone, with the imperfect (era, iba) named
   and left to "One verb, seven times".
 
+- **Argentina (es-AR) device voice** (#107): a third device-voice
+  option beside Mexico and Spain. Device voice only — no bundled
+  clips, tú forms, no voseo yet. Merged after the 1.1.0 cut, so it
+  is not in the 1.1.0 build; real-device es-AR presence and sound
+  are UNVERIFIED.
+
+- **Dictation accent hints** (#109): Listen dictation Check now
+  highlights missed accents and ñ instead of a bare wrong/right —
+  hablo for habló is taught, not silently passed, and bare n for ñ
+  is wrong with an honest hint. Not in the 1.1.0 build.
+
+### Fixed
+
+- **Retell speech disclosure** (#110): spoken Retell now discloses
+  plainly, before use, that the browser speech-recognition service
+  may receive the audio; typing stays on device. Not in the 1.1.0
+  build.
+
+- **Reader repairs** (#108): the chapter 7 question now asks about
+  the limón Ana adds last, and a hidden graded story no longer
+  claims "offline ready" without its offline row. Not in the 1.1.0
+  build.
+
 ## [1.1.0] — 2026-12-20
 
 > **Android: install the APK over the existing app. Never uninstall
