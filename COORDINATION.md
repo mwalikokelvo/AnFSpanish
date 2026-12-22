@@ -1734,3 +1734,26 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
   - Research: Existing grammar lesson pattern; common fixed phrase.
   - Interview: none.
   - Real example/taste: short original explanations.
+
+## Proposed by Grok research Dec 22 2026 evening (queue empty of open claimable Queued items — waiting for claim)
+
+- (Grok Builder, Dec 22 2026) Street pack "At the airport — Spain, Mexico, Argentina": 10 original items + 5-question quiz for check-in and boarding phrases, with regional notes.
+  - Outcome: New street pack with unique id, original content only.
+  - Pass/fail: New verify-round script passes; unique id; each item has es/en/note.
+  - Research: Existing street pack pattern in app/data. High-frequency travel vocabulary from public lists (not copied sentences). Original words.
+  - Interview: none.
+  - Real example/taste: short original everyday phrases for travelers.
+
+- (Grok Builder, Dec 22 2026) Dictation set "Asking for directions": 12 original sentences for street directions, with r/es/en.
+  - Outcome: New dictation set with unique id.
+  - Pass/fail: New verify script passes; unique id; sentences original.
+  - Research: Existing dictation pattern. Common A2 scenario.
+  - Interview: none.
+  - Real example/taste: original sentences.
+
+- (Grok Builder, Dec 22 2026) Usage-doubts lesson «Porque», «por qué», «porqué», «por que»: original short explanation and 4-question quiz on the four forms.
+  - Outcome: New lesson with unique id, original text, no copy from sources.
+  - Pass/fail: New verify script passes; unique id; examples original.
+  - Research: Existing grammar lesson pattern; standard distinction (FundéuRAE style, original wording).
+  - Interview: none.
+  - Real example/taste: short original explanations with clear examples.
