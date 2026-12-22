@@ -319,6 +319,16 @@ separate, later question and is untouched by this.
 
 ## Queued
 
+### Dictation set for bus station (self-proposed)
+- Status: Done on \`integration/grok-kevo\` (this commit, Grok (Builder), Dec 21). UNVERIFIED on a real browser.
+- Outcome: New 12-sentence dictation set for bus station phrases.
+- Pass/fail: verify-round73b.js passes; unique id; sentences have r/es/en.
+- Research: Existing dictation pattern.
+- Interview: none.
+- Real example/taste: original everyday sentences.
+
+
+
 ### Spoken bus station pack (self-proposed)
 - Status: Done on \`integration/grok-kevo\` (this commit, Grok (Builder), Dec 21). UNVERIFIED on a real browser.
 - Outcome: New street pack for bus station with 10 items and quiz, original content for Spain/Mexico/Argentina.
@@ -1136,6 +1146,16 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
 
 
 ## Queued
+
+### Dictation set for bus station (self-proposed)
+- Status: Done on \`integration/grok-kevo\` (this commit, Grok (Builder), Dec 21). UNVERIFIED on a real browser.
+- Outcome: New 12-sentence dictation set for bus station phrases.
+- Pass/fail: verify-round73b.js passes; unique id; sentences have r/es/en.
+- Research: Existing dictation pattern.
+- Interview: none.
+- Real example/taste: original everyday sentences.
+
+
 
 ### Spoken bus station pack (self-proposed)
 - Status: Done on \`integration/grok-kevo\` (this commit, Grok (Builder), Dec 21). UNVERIFIED on a real browser.

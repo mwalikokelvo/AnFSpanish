@@ -1833,6 +1833,21 @@ var ANF_DICTATION = [
     { r: "all", es: "Quedan dos asientos.", en: "Two seats remain." },
   ] },
 
+
+  { id: "bus-station-visit", title: "At the bus station", sentences: [
+    { r: "all", es: "¿Dónde está la estación de autobuses?", en: "Where is the bus station?" },
+    { r: "es", es: "Quiero un billete a Madrid.", en: "I want a ticket to Madrid." },
+    { r: "la", es: "Quiero un boleto a la ciudad.", en: "I want a ticket to the city." },
+    { r: "all", es: "¿A qué hora sale el próximo autobús?", en: "What time does the next bus leave?" },
+    { r: "all", es: "¿Cuánto cuesta el billete de ida?", en: "How much is the one-way ticket?" },
+    { r: "all", es: "¿Hay asientos disponibles en el próximo?", en: "Are there seats available on the next one?" },
+    { r: "all", es: "Necesito el andén número dos.", en: "I need platform number two." },
+    { r: "all", es: "¿El autobús tiene aire acondicionado?", en: "Does the bus have air conditioning?" },
+    { r: "all", es: "Quiero un asiento junto a la ventana.", en: "I want a window seat." },
+    { r: "all", es: "¿Cuánto tarda el viaje?", en: "How long does the trip take?" },
+    { r: "all", es: "Gracias, buen viaje.", en: "Thank you, have a good trip." },
+    { r: "all", es: "Hasta luego.", en: "See you later." }
+  ] },
 ];
 
 
