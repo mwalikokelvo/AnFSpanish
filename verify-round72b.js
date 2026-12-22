@@ -13,6 +13,6 @@ if (F) {
 }
 check(new Set(ANF_STREET_FILLERS.map(f => f.id)).size === ANF_STREET_FILLERS.length, 'unique ids');
 check(rd('CHANGELOG.md').includes('post-office-fillers'), 'changelog');
-check(rd('app/sw.js').includes('anf-spanish-v100'), 'sw cache');
+check(rd('app/sw.js').includes('anf-spanish-v101'), 'sw cache');
 console.log(fail ? fail + ' of ' + n + ' FAILED' : 'PASS ' + n + ' checks');
 process.exit(fail ? 1 : 0);

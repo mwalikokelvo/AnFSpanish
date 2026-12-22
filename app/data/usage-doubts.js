@@ -431,6 +431,21 @@ var ANF_USAGE_DOUBTS = [
     ]
   }
 
+,
+  {
+    id: "a-traves-de",
+    title: "A través de, not a través a",
+    body: "The correct fixed phrase is «a través de». It means through or across. Never write «a través a». Example: Vi la ciudad a través de la ventana (I saw the city through the window). The same form is used in Spain, Mexico and Argentina.",
+    examples: [
+      { es: "Pasamos a través del puente.", en: "We went across the bridge." },
+      { es: "Lo aprendí a través de un amigo.", en: "I learned it through a friend." }
+    ],
+    quiz: [
+      { q: "Which is correct?", o: ["a través a", "a través de", "através de", "a través"], a: 1, w: "The fixed phrase is a través de." },
+      { q: "«Lo vi ___ la puerta»", o: ["a través a", "a través de", "por", "both"], a: 1, w: "A través de the door." },
+      { q: "Is «a través a» acceptable?", o: ["yes", "no", "sometimes", "only in Spain"], a: 1, w: "No, it is not standard." }
+    ]
+  }
 ];
 
 /* Merged lessons (Dec 13, 2026): old id -> the lesson that now holds all of its examples and quiz items.

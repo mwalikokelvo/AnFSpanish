@@ -135,3 +135,7 @@ sideload distribution, no app stores, no spending.
 - Usage-doubts lesson «Cerca de», not «cerca a» (id cerca-de, 3-question quiz). Original content in our own words from FundéuRAE / DPD.
 - Street pack "At the tailor — Spain, Mexico, Argentina" (id tailor, 10 items + 5-question quiz). Original content with regional notes. Sources: everyday vocabulary (RAE DLE).
 - Dictation set "At the tailor" (id tailor-shop, 12 sentences, all/es/la tags, Listen radio added). Original content.
+- Cloze drill for common greetings (original A1 sentences for buenos días, hola, adiós).
+- Dictation practice for numbers 1-20 (8 original phrases with regional notes).
+- Spoken conjugation of a named verb in present (uses existing conjugator data).
+- Usage-doubts lesson: «A través de», not «a través a» (original quiz).

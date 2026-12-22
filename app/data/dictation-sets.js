@@ -1828,7 +1828,9 @@ var ANF_DICTATION = [
     { r: "all", es: "Necesito quince minutos más.", en: "I need fifteen more minutes." },
     { r: "all", es: "Son veinte euros en total.", en: "It is twenty euros in total." },
     { r: "all", es: "El número es el doce.", en: "The number is twelve." },
-    { r: "all", es: "Llego a las ocho.", en: "I arrive at eight." }
+    { r: "all", es: "Llego a las ocho.", en: "I arrive at eight." },
+      { r: "all", es: "El tren sale a las siete.", en: "The train leaves at seven." },
+    { r: "all", es: "Quedan dos asientos.", en: "Two seats remain." },
   ] },
 
 ];
