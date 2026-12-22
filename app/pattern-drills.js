@@ -195,6 +195,46 @@
         T('present perfect', 'he podido', 'He podido estudiar cada día.', 'I have been able to study every day.')] }
   ];
 
+  /* 3b. The verb timeline: the same five verbs on one colour line,
+     PASADO -> PRESENTE -> CONDICIONAL -> FUTURO, yo forms only.
+     Data is derived from VERBS above, never retyped, so a form can
+     only change in one place; adding a verb to VERBS extends the
+     timeline for free. Honest limits, said in the UI too: pasado here
+     is the preterite alone (ayer fui, one finished time). The other
+     past, the imperfect (era, iba: used to, was being), is named and
+     left to "One verb, seven times" so one past settles first.
+     Ser and ir collide at fui: the timeline teaches that on purpose. */
+  var TIMELINE_STOPS = [
+    { tense: 'preterite', label: 'PASADO', gloss: 'ayer · one finished time', color: '#4338ca' },
+    { tense: 'present', label: 'PRESENTE', gloss: 'hoy · now', color: '#0f766e' },
+    { tense: 'conditional', label: 'CONDICIONAL', gloss: 'si pudiera · would', color: '#b45309' },
+    { tense: 'future', label: 'FUTURO', gloss: 'mañana · will', color: '#be123c' }
+  ];
+  function timelineFor(v) {
+    return TIMELINE_STOPS.map(function (s) {
+      var f = v.forms.filter(function (x) { return x.tense === s.tense; })[0];
+      return { tense: s.tense, label: s.label, gloss: s.gloss, color: s.color,
+               form: f.form, es: f.es, en: f.en };
+    });
+  }
+  function chantText(v) {
+    return timelineFor(v).map(function (s) { return s.form; }).join(', ') + '.';
+  }
+  /* Predict-next choices: the true next form plus the same stop of two
+     other verbs, skipping any that share the form (ser/ir both fui),
+     the answer's slot rotating so it is never always first. */
+  function timelineChoices(verbIndex, stopIndex) {
+    var answer = timelineFor(VERBS[verbIndex])[stopIndex].form;
+    var picks = [answer];
+    for (var k = 1; picks.length < 3 && k <= VERBS.length; k++) {
+      var other = timelineFor(VERBS[(verbIndex + k) % VERBS.length])[stopIndex].form;
+      if (picks.indexOf(other) === -1) picks.push(other);
+    }
+    var out = picks.slice(1);
+    out.splice((verbIndex + stopIndex) % 3, 0, picks[0]);
+    return out;
+  }
+
   /* 4. One short, finishable story, slow listening, and the complete
      glossary of its hard words at the end. Every glossary word appears
      in the text exactly as listed (checked by verify-pattern-drills). */
@@ -289,6 +329,8 @@
 
   var api = { COMMANDS: COMMANDS, COMMAND_RULE: COMMAND_RULE, BUILDERS: BUILDERS,
               VERBS: VERBS, STORY: STORY, RATES: RATES, choicesFor: choicesFor,
+              TIMELINE_STOPS: TIMELINE_STOPS, timelineFor: timelineFor,
+              chantText: chantText, timelineChoices: timelineChoices,
               voiceLang: voiceLang, playQueue: playQueue, stopAudio: stopAudio };
   root.ANF_PATTERN_DRILLS = api;
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
@@ -328,11 +370,12 @@
     var card = el('section', 'card'); card.id = 'pattern-drills';
     card.setAttribute('aria-label', 'Pattern drills');
     card.appendChild(el('p', 'kicker', 'Pattern drills'));
-    card.appendChild(el('h3', null, 'Commands, sentences, one verb, a slow story'));
+    card.appendChild(el('h3', null, 'Commands, sentences, one verb, a timeline, a slow story'));
     var tabs = el('div', 'tabs'); tabs.setAttribute('role', 'tablist');
     var body = el('div'); body.id = 'pattern-drills-body';
     var modes = [['commands', 'Commands'], ['builder', 'Sentence builder'],
-                 ['verb', 'One verb, seven times'], ['story', 'Slow story']];
+                 ['verb', 'One verb, seven times'], ['timeline', 'Verb timeline'],
+                 ['story', 'Slow story']];
     modes.forEach(function (m, i) {
       var t = el('button', 'tab' + (i ? '' : ' active'), m[1]); t.type = 'button';
       t.addEventListener('click', function () {
@@ -469,6 +512,127 @@
       if (first) first.click();
     }
 
+    function renderTimeline() {
+      var out = picker(VERBS, function (v) { return v.verb; }, function (v) {
+        stopAudio();
+        var verbIndex = VERBS.indexOf(v);
+        var stops = timelineFor(v);
+        out.innerHTML = '';
+        out.appendChild(el('p', 'muted small',
+          v.verb + ' — ' + v.en + '. Yo only, one colour line: pasado, presente, condicional, futuro. ' +
+          'Pasado here is the preterite, one finished time. The other past, the imperfect ' +
+          '(era, iba: used to, was being), waits in One verb, seven times.'));
+        if (v.verb === 'ser' || v.verb === 'ir') {
+          out.appendChild(el('p', 'gloss',
+            'Watch the collision: ser and ir share fui. Fui al mercado = I went. Fui paciente = I was patient. ' +
+            'The words after fui decide which verb you have.'));
+        }
+        var line = el('div', 'drill-field');
+        line.setAttribute('role', 'group');
+        line.setAttribute('aria-label', 'Verb timeline stops');
+        var detail = el('div');
+        var predict = el('div');
+        var scrub = document.createElement('input');
+        scrub.type = 'range'; scrub.min = '0'; scrub.max = String(stops.length - 1);
+        scrub.step = '1'; scrub.value = '0';
+        scrub.setAttribute('aria-label', 'Scrub the timeline');
+        scrub.style.width = '100%';
+        var shown = 0; /* stops up to here are revealed */
+        var stopBtns = stops.map(function (s, i) {
+          var b = btn(s.label, function () { jump(i); });
+          b.style.background = s.color; b.style.color = '#fff';
+          b.style.borderColor = s.color;
+          line.appendChild(b);
+          return b;
+        });
+        function paint() {
+          stopBtns.forEach(function (b, i) {
+            b.textContent = i <= shown ? stops[i].label + ' · ' + stops[i].form : stops[i].label + ' · ?';
+            b.style.opacity = i === Number(scrub.value) ? '1' : '0.75';
+          });
+        }
+        function showStop(i) {
+          var s = stops[i];
+          detail.innerHTML = '';
+          detail.appendChild(el('p', 'kicker', s.label + ' — ' + s.gloss));
+          var p = el('p', 'gloss', s.form + ' — ' + s.es + '  ');
+          p.appendChild(btn('Listen', function () { speak(s.es); }));
+          detail.appendChild(p);
+          detail.appendChild(el('p', 'muted small', s.en));
+          paint();
+        }
+        function jump(i) { /* tap or scrub: free look, reveals that stop */
+          stopAudio();
+          scrub.value = String(i);
+          if (i > shown) shown = i;
+          showStop(i); askNext();
+        }
+        function askNext() {
+          predict.innerHTML = '';
+          if (shown >= stops.length - 1) {
+            predict.appendChild(el('p', 'muted small',
+              'Whole line: ' + chantText(v) + ' Say it with the chant, then Start over and predict again.'));
+            return;
+          }
+          var next = shown + 1;
+          predict.appendChild(el('p', 'gloss',
+            'Predict ' + stops[next].label + ' before you look. Say it aloud, then choose:'));
+          var row = el('div', 'drill-field');
+          var verdict = el('p', 'muted small');
+          timelineChoices(verbIndex, next).forEach(function (choice) {
+            row.appendChild(btn(choice, function () {
+              var right = choice === stops[next].form;
+              verdict.textContent = right
+                ? 'Yes — ' + stops[next].form + '.'
+                : 'Not that one. It is ' + stops[next].form + ' — hear it in its sentence.';
+              shown = next; scrub.value = String(next);
+              showStop(next);
+              speak(stops[next].es);
+              var again = el('div');
+              again.appendChild(verdict);
+              predict.innerHTML = ''; predict.appendChild(again);
+              askNextInto(again);
+            }));
+          });
+          predict.appendChild(row); predict.appendChild(verdict);
+        }
+        function askNextInto(host) {
+          /* Reuse askNext but keep the verdict visible above it. */
+          var sub = el('div'); host.appendChild(sub);
+          var saved = predict; predict = sub; askNext(); predict = saved;
+        }
+        scrub.addEventListener('input', function () { jump(Number(scrub.value)); });
+        var controls = el('div', 'drill-field');
+        controls.appendChild(btn('Chant it', function () {
+          shown = stops.length - 1;
+          var q = stops.map(function (s, i) {
+            return { text: s.form + '.', rate: RATES.slow, pauseAfter: 650, index: i };
+          });
+          q.push({ text: chantText(v), rate: RATES.slow, pauseAfter: 400, index: stops.length - 1 });
+          if (!playQueue(q, function (it) {
+            scrub.value = String(it.index); showStop(it.index);
+          })) {
+            scrub.value = String(stops.length - 1);
+            showStop(stops.length - 1);
+            detail.appendChild(el('p', 'muted small', 'No device voice here — chant the line aloud yourself: ' + chantText(v)));
+          }
+          paint(); askNext();
+        }, 'btn primary'));
+        controls.appendChild(btn('Stop', stopAudio));
+        controls.appendChild(btn('Start over', function () {
+          stopAudio(); shown = 0; scrub.value = '0'; showStop(0); askNext();
+        }));
+        out.appendChild(line);
+        out.appendChild(scrub);
+        out.appendChild(controls);
+        out.appendChild(detail);
+        out.appendChild(predict);
+        showStop(0); askNext();
+      });
+      var first = body.querySelector('.drill-field button');
+      if (first) first.click();
+    }
+
     function renderStory() {
       body.innerHTML = '';
       body.appendChild(el('p', 'muted small', STORY.level + ' · One short story, finished in a minute. Slow is a real second speed, not a gimmick: hear every word, then hear it normal.'));
@@ -526,6 +690,7 @@
       if (mode === 'commands') renderCommands();
       else if (mode === 'builder') renderBuilder();
       else if (mode === 'verb') renderVerb();
+      else if (mode === 'timeline') renderTimeline();
       else renderStory();
     }
     render('commands');
