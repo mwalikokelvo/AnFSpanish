@@ -319,6 +319,16 @@ separate, later question and is untouched by this.
 
 ## Queued
 
+### Spoken bus station pack (self-proposed)
+- Status: Done on \`integration/grok-kevo\` (this commit, Grok (Builder), Dec 21). UNVERIFIED on a real browser.
+- Outcome: New street pack for bus station with 10 items and quiz, original content for Spain/Mexico/Argentina.
+- Pass/fail: verify-round73a.js passes; unique id; items have es/en/note.
+- Research: Existing street pack pattern in v6-content.js; common travel scenario.
+- Interview: none — mechanical addition of original phrases.
+- Real example/taste: short original phrases for everyday use.
+
+
+
 ### 1. Show accent hints in Listen dictation
 - Status: Done on \`integration/grok-kevo\` (cdd9fe4 / 9e832ed / 370a24c, Grok Builder, Dec 14); accent-only differences flagged after Check, score unchanged. UNVERIFIED on a real browser.
 ### 2. Accept both standard forms of predecir
@@ -1126,6 +1136,16 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
 
 
 ## Queued
+
+### Spoken bus station pack (self-proposed)
+- Status: Done on \`integration/grok-kevo\` (this commit, Grok (Builder), Dec 21). UNVERIFIED on a real browser.
+- Outcome: New street pack for bus station with 10 items and quiz, original content for Spain/Mexico/Argentina.
+- Pass/fail: verify-round73a.js passes; unique id; items have es/en/note.
+- Research: Existing street pack pattern in v6-content.js; common travel scenario.
+- Interview: none — mechanical addition of original phrases.
+- Real example/taste: short original phrases for everyday use.
+
+
 
 ### Spoken high-frequency word of the day
 - Status: Done on `integration/grok-kevo` (this commit, Grok (Builder), Dec 16). Existing word of the day enhanced with listen; UNVERIFIED on a real browser.

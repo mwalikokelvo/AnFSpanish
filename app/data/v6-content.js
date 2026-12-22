@@ -3833,7 +3833,31 @@ var ANF_V6 = {
         { q: "Whole-wheat is…", o: ["integral", "blanco", "dulce", "tostado"], a: 0, w: "Integral = whole-wheat." },
         { q: "To ask if it is freshly baked…", o: ["¿Está recién hecho?", "¿Está viejo?", "¿Está frío?", "¿Está caro?"], a: 0, w: "Recién hecho means freshly made." }
       ]
-    }
+    },
 
+    {
+      id: "bus-station",
+      title: "At the bus station — Spain, Mexico, Argentina",
+      intro: "The bus station (estación de autobuses or terminal de buses) is a common place for travel. Most phrases are shared; the word for bus and ticket can have preferences.",
+      items: [
+        { es: "¿Dónde está la estación de autobuses?", en: "Where is the bus station?", note: "Spain: estación de autobuses. Mexico and Argentina: terminal de buses or central de autobuses." },
+        { es: "Quiero un boleto a la ciudad.", en: "I want a ticket to the city.", note: "Boleto is used in Mexico and Argentina; Spain often says billete." },
+        { es: "¿A qué hora sale el próximo autobús?", en: "What time does the next bus leave?", note: "Autobús is clear everywhere; Argentina also says colectivo for city buses." },
+        { es: "¿Cuánto cuesta el billete?", en: "How much is the ticket?", note: "Billete in Spain; boleto in Latin America. Both are understood." },
+        { es: "¿Hay asientos disponibles?", en: "Are there seats available?", note: "Asientos is seats in all three countries." },
+        { es: "Necesito el andén número tres.", en: "I need platform number three.", note: "Andén is the platform." },
+        { es: "¿El autobús tiene aire acondicionado?", en: "Does the bus have air conditioning?", note: "Aire acondicionado is the same." },
+        { es: "Quiero un asiento junto a la ventana.", en: "I want a window seat.", note: "Ventana is window everywhere." },
+        { es: "Gracias, buen viaje.", en: "Thank you, have a good trip.", note: "Universal polite close." },
+        { es: "Hasta luego.", en: "See you later.", note: "Common closing." }
+      ],
+      quiz: [
+        { q: "In Spain the bus station is usually…", o: ["estación de autobuses", "terminal de buses", "central camionera", "aeropuerto"], a: 0, w: "Spain uses estación de autobuses." },
+        { q: "A ticket in Mexico is often…", o: ["un boleto", "un billete", "un pasaje", "un ticket"], a: 0, w: "Boleto is common in Mexico." },
+        { q: "The platform is…", o: ["el andén", "el asiento", "la ventana", "el boleto"], a: 0, w: "Andén = platform." },
+        { q: "«¿A qué hora sale?» asks…", o: ["what time it leaves", "how much it costs", "where it is", "if it has AC"], a: 0, w: "Salir means to leave." },
+        { q: "A window seat is…", o: ["junto a la ventana", "junto al pasillo", "en el centro", "arriba"], a: 0, w: "Ventana is the window." }
+      ]
+    },
 ]
 };

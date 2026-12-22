@@ -4,6 +4,7 @@
 - Street pack "At the florist — Spain, Mexico, Argentina" (id florist, 10 items + 5-question quiz). Original content with regional notes (floristería / florería).
 
 ## Unreleased
+- Street pack “At the bus station — Spain, Mexico, Argentina” (id bus-station, 10 items + quiz). Original content.
 
 - Dictation set for common greetings (original phrases, Spain/Latin America tags).
 - Cloze drill for ser vs estar with locations (original sentences).
