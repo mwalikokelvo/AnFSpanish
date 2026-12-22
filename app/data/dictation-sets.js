@@ -1811,14 +1811,26 @@ var ANF_DICTATION = [
     { r: 'all', es: 'Buenos días, ¿cómo estás?', en: 'Good morning, how are you?' },
     { r: 'all', es: 'Buenas tardes, un placer conocerte.', en: 'Good afternoon, nice to meet you.' },
     { r: 'all', es: 'Hola, ¿qué tal tu día?', en: 'Hi, how is your day?' },
-    { r: 'es', es: '¿Qué pasa, tío?', en: 'What's up, mate?' },
-    { r: 'la', es: '¿Qué onda?', en: 'What's up?' },
+    { r: 'es', es: '¿Qué pasa, tío?', en: "What's up, mate?" },
+    { r: 'la', es: '¿Qué onda?', en: "What's up?" },
     { r: 'all', es: 'Hasta luego, cuídate.', en: 'See you later, take care.' },
     { r: 'all', es: 'Buenas noches, que descanses.', en: 'Good night, rest well.' },
     { r: 'all', es: 'Encantado de verte otra vez.', en: 'Nice to see you again.' },
     { r: 'all', es: '¿Cómo te va todo?', en: 'How is everything going?' },
     { r: 'all', es: 'Nos vemos mañana.', en: 'See you tomorrow.' }
   ] }
+,
+  { id: "numbers-1-20", title: "Numbers 1 to 20", sentences: [
+    { r: "all", es: "Tengo tres libros en la mesa.", en: "I have three books on the table." },
+    { r: "all", es: "Hay cinco personas en la cola.", en: "There are five people in the line." },
+    { r: "es", es: "El autobús llega en diez minutos.", en: "The bus arrives in ten minutes." },
+    { r: "la", es: "El camión llega en diez minutos.", en: "The bus arrives in ten minutes." },
+    { r: "all", es: "Necesito quince minutos más.", en: "I need fifteen more minutes." },
+    { r: "all", es: "Son veinte euros en total.", en: "It is twenty euros in total." },
+    { r: "all", es: "El número es el doce.", en: "The number is twelve." },
+    { r: "all", es: "Llego a las ocho.", en: "I arrive at eight." }
+  ] },
+
 ];
 
 
