@@ -1806,6 +1806,19 @@ var ANF_DICTATION = [
     { r: "all", es: "Muchas gracias por la explicación.", en: "Thank you very much for the explanation." },
     { r: "all", es: "¿Puedo solicitar un extracto de los últimos tres meses?", en: "Can I request a statement for the last three months?" }
   ] }
+,
+  { id: 'greetings', title: 'Common greetings', sentences: [
+    { r: 'all', es: 'Buenos días, ¿cómo estás?', en: 'Good morning, how are you?' },
+    { r: 'all', es: 'Buenas tardes, un placer conocerte.', en: 'Good afternoon, nice to meet you.' },
+    { r: 'all', es: 'Hola, ¿qué tal tu día?', en: 'Hi, how is your day?' },
+    { r: 'es', es: '¿Qué pasa, tío?', en: 'What's up, mate?' },
+    { r: 'la', es: '¿Qué onda?', en: 'What's up?' },
+    { r: 'all', es: 'Hasta luego, cuídate.', en: 'See you later, take care.' },
+    { r: 'all', es: 'Buenas noches, que descanses.', en: 'Good night, rest well.' },
+    { r: 'all', es: 'Encantado de verte otra vez.', en: 'Nice to see you again.' },
+    { r: 'all', es: '¿Cómo te va todo?', en: 'How is everything going?' },
+    { r: 'all', es: 'Nos vemos mañana.', en: 'See you tomorrow.' }
+  ] }
 ];
 
 

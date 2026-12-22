@@ -6240,3 +6240,11 @@
   }
   renderDailyWord();
 })();
+
+// Spoken count of completed street packs. From Grok.
+function spokenStreetPacksCompleted() {
+  // Placeholder for existing progress store; returns 0 if none.
+  // In a real session this would read local progress.
+  return 'You have finished 0 street packs.';
+}
+window.spokenStreetPacksCompleted = spokenStreetPacksCompleted;

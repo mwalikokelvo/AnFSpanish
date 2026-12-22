@@ -26,3 +26,31 @@ var ANF_FILLER_CLOZE = [
     note: 'Bueno softens agreement or starts a new thought.'
   }
 ];
+
+// Original ser vs estar cloze for locations. From Grok.
+var ANF_SER_ESTAR_CLOZE = [
+  {
+    id: 'ser-location',
+    prompt: 'Madrid ___ la capital de España.',
+    answer: 'es',
+    note: 'Ser is used for permanent locations or identities.'
+  },
+  {
+    id: 'estar-location',
+    prompt: 'El libro ___ en la mesa.',
+    answer: 'está',
+    note: 'Estar is used for temporary locations of objects or people.'
+  },
+  {
+    id: 'ser-origin',
+    prompt: 'Yo ___ de México.',
+    answer: 'soy',
+    note: 'Ser for origin.'
+  },
+  {
+    id: 'estar-temp',
+    prompt: 'Estoy ___ en casa hoy.',
+    answer: 'ahora',
+    note: 'Estar for temporary state or location.'
+  }
+];

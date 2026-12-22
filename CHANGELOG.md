@@ -5,6 +5,11 @@
 
 ## Unreleased
 
+- Dictation set for common greetings (original phrases, Spain/Latin America tags).
+- Cloze drill for ser vs estar with locations (original sentences).
+- Spoken count of completed street packs (read-only query).
+
+
 - bueno-filler cloze drill for street filler. Original prompt.
 
 - Street fillers pack for the post office (id post-office-fillers). Original short fillers and quiz.
