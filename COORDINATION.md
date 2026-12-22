@@ -319,6 +319,26 @@ separate, later question and is untouched by this.
 
 ## Queued
 
+### Usage-doubts lesson a-traves-de (self-proposed)
+- Status: Done on \`integration/grok-kevo\` (this commit, Grok (Builder), Dec 21). UNVERIFIED on a real browser.
+- Outcome: New lesson on «a través de» with examples and quiz, original.
+- Pass/fail: verify-round73c.js passes; unique id.
+- Research: Existing grammar lesson pattern; common preposition usage.
+- Interview: none.
+- Real example/taste: short original explanations.
+
+
+
+### Usage-doubts lesson a-traves-de (self-proposed)
+- Status: Done on \`integration/grok-kevo\` (this commit, Grok (Builder), Dec 21). UNVERIFIED on a real browser.
+- Outcome: New lesson on «a través de» with examples and quiz, original.
+- Pass/fail: verify-round73c.js passes; unique id.
+- Research: Existing grammar lesson pattern; common preposition usage.
+- Interview: none.
+- Real example/taste: short original explanations.
+
+
+
 ### Dictation set for bus station (self-proposed)
 - Status: Done on \`integration/grok-kevo\` (this commit, Grok (Builder), Dec 21). UNVERIFIED on a real browser.
 - Outcome: New 12-sentence dictation set for bus station phrases.
@@ -1146,6 +1166,26 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
 
 
 ## Queued
+
+### Usage-doubts lesson a-traves-de (self-proposed)
+- Status: Done on \`integration/grok-kevo\` (this commit, Grok (Builder), Dec 21). UNVERIFIED on a real browser.
+- Outcome: New lesson on «a través de» with examples and quiz, original.
+- Pass/fail: verify-round73c.js passes; unique id.
+- Research: Existing grammar lesson pattern; common preposition usage.
+- Interview: none.
+- Real example/taste: short original explanations.
+
+
+
+### Usage-doubts lesson a-traves-de (self-proposed)
+- Status: Done on \`integration/grok-kevo\` (this commit, Grok (Builder), Dec 21). UNVERIFIED on a real browser.
+- Outcome: New lesson on «a través de» with examples and quiz, original.
+- Pass/fail: verify-round73c.js passes; unique id.
+- Research: Existing grammar lesson pattern; common preposition usage.
+- Interview: none.
+- Real example/taste: short original explanations.
+
+
 
 ### Dictation set for bus station (self-proposed)
 - Status: Done on \`integration/grok-kevo\` (this commit, Grok (Builder), Dec 21). UNVERIFIED on a real browser.
