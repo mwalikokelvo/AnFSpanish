@@ -30,3 +30,5 @@ commit messages, or PR text — say "the user" or Always&Forever. Display
 text and docs only: identifiers, keys, URLs (including the owner username
 in them), signing, and package names are not renamed. Generic
 dictionary/example content (e.g. the temperature unit) stays as is.
+
+Claim = proof: no 'built/queued/merged/released/done' claim without checking the canonical source (this repo / canonical spine / filesystem) in the same breath. Never declare work missing from one unchecked location. One canonical folder per system; diverged duplicates are detected and unified, never written to in parallel. The user never follows up agent claims; agents audit their own and report false ones plainly.
