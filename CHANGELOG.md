@@ -7,6 +7,16 @@ so keep one `## [x.y.z]` section per release.
 
 ## [Unreleased]
 
+### Added
+
+- **Verb timeline** (Grammar, pattern drills): ser, tener, hacer,
+  poder and ir on one colour line — PASADO, PRESENTE, CONDICIONAL,
+  FUTURO — yo forms only. Tap or scrub the line, predict the next
+  form before it reveals, then chant the whole line slow in the
+  chosen device voice. Ser and ir sharing *fui* is taught on purpose;
+  pasado is the preterite alone, with the imperfect (era, iba) named
+  and left to "One verb, seven times".
+
 ## [1.1.0] — 2026-12-20
 
 > **Android: install the APK over the existing app. Never uninstall

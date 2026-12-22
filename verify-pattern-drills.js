@@ -66,6 +66,37 @@ check(form('tener', 'future') === 'tendré' && form('hacer', 'present perfect') 
       form('poder', 'preterite') === 'pude' && form('ir', 'imperfect') === 'iba',
   'irregular stems pinned (tendré, hecho, pude, iba)');
 
+/* Verb timeline: exact yo forms on the colour line, in stop order.
+   Pasado is preterite only; era/iba (imperfect) must not appear. */
+check(JSON.stringify(d.TIMELINE_STOPS.map(s => s.label)) ===
+  JSON.stringify(['PASADO', 'PRESENTE', 'CONDICIONAL', 'FUTURO']),
+  'timeline stops in order');
+check(new Set(d.TIMELINE_STOPS.map(s => s.color)).size === 4, 'four distinct stop colours');
+const TIMELINE = {
+  ser: ['fui', 'soy', 'sería', 'seré'],
+  tener: ['tuve', 'tengo', 'tendría', 'tendré'],
+  hacer: ['hice', 'hago', 'haría', 'haré'],
+  poder: ['pude', 'puedo', 'podría', 'podré'],
+  ir: ['fui', 'voy', 'iría', 'iré']
+};
+d.VERBS.forEach((v, vi) => {
+  const stops = d.timelineFor(v);
+  check(JSON.stringify(stops.map(s => s.form)) === JSON.stringify(TIMELINE[v.verb]),
+    v.verb + ' timeline forms exact: ' + stops.map(s => s.form).join(', '));
+  stops.forEach((s, si) => {
+    check(lower(s.es).includes(lower(s.form)), v.verb + ' ' + s.label + ' form in its sentence');
+    const ch = d.timelineChoices(vi, si);
+    check(ch.length === 3 && new Set(ch).size === 3,
+      v.verb + ' ' + s.label + ' three distinct predict choices (fui collision deduped)');
+    check(ch.filter(x => x === s.form).length === 1,
+      v.verb + ' ' + s.label + ' predict answer present once');
+  });
+  check(d.chantText(v) === TIMELINE[v.verb].join(', ') + '.', v.verb + ' chant text exact');
+});
+check(d.timelineFor(d.VERBS.find(v => v.verb === 'ser'))[0].form ===
+      d.timelineFor(d.VERBS.find(v => v.verb === 'ir'))[0].form,
+  'timeline teaches the ser/ir fui collision, same first stop');
+
 const text = lower(d.STORY.sentences.map(s => s.es).join(' '));
 check(d.STORY.sentences.length >= 8 && d.STORY.sentences.every(s => s.es && s.en), 'finishable story with English');
 check(d.STORY.glossary.length >= 14, 'complete-looking glossary');
@@ -82,14 +113,19 @@ check(sw.includes("'pattern-drills.js'"), 'service worker precaches pattern-dril
    serving the cached shell without the Argentina button. */
 {
   const m = sw.match(/var CACHE = 'anf-spanish-v(\d+)';/);
-  check(!!m && Number(m[1]) >= 90,
-    'service worker CACHE bumped to anf-spanish-v90 or later (found ' +
-    (m ? 'v' + m[1] : 'none') + '), not the pre-Argentina v89');
+  check(!!m && Number(m[1]) >= 93,
+    'service worker CACHE bumped to anf-spanish-v93 or later (found ' +
+    (m ? 'v' + m[1] : 'none') + '), not the pre-timeline v92');
 }
 const src = fs.readFileSync(path.join(root, 'app', 'pattern-drills.js'), 'utf8');
 check(!/https?:\/\//.test(src), 'no network calls or bundled URLs');
 check(src.includes("getElementById('view-grammar')"), 'mounts in Grammar, self-contained');
 check(/Array\.isArray\(v\)/.test(src), 'savedWords guards non-array storage');
+check(src.includes("'timeline', 'Verb timeline'") && src.includes('renderTimeline'),
+  'verb timeline tab wired');
+check(src.includes('Yo only') && src.includes('imperfect') && src.includes('era, iba'),
+  'timeline names its limits inside: yo only, preterite only, imperfect named');
+check(src.includes('ser and ir share fui'), 'timeline teaches the fui collision out loud');
 
 /* ---- Tab isolation (the blocker): drill tabs wear .tab for the shared
    styling and load before app.js, so app.js must wire Vocabulary by
