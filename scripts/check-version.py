@@ -4,8 +4,9 @@
 Usage: python3 scripts/check-version.py 1.0.0
 
 The version is kept in src-tauri/tauri.conf.json (what the app reports),
-src-tauri/Cargo.toml, and package.json. A release is only built when all
-three already carry the requested version, and CHANGELOG.md has a section
+src-tauri/Cargo.toml, package.json, and app/auto-update.js (what the
+update popup compares against). A release is only built when all four
+already carry the requested version, and CHANGELOG.md has a section
 for it — so a release can never ship mislabelled.
 """
 
@@ -31,6 +32,10 @@ def main() -> None:
     ).group(1)
     pkg = json.loads((ROOT / "package.json").read_text())
     found["package.json"] = pkg["version"]
+    auto_update = (ROOT / "app/auto-update.js").read_text()
+    found["app/auto-update.js"] = re.search(
+        r"CURRENT_VERSION\s*=\s*'([^']+)'", auto_update
+    ).group(1)
 
     bad = {k: v for k, v in found.items() if v != wanted}
     if bad:
@@ -43,7 +48,7 @@ def main() -> None:
         sys.exit(f"CHANGELOG.md has no '## [{wanted}]' section")
 
     print(f"version {wanted} confirmed in tauri.conf.json, Cargo.toml, "
-          "package.json and CHANGELOG.md")
+          "package.json, app/auto-update.js and CHANGELOG.md")
 
 
 if __name__ == "__main__":

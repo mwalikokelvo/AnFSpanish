@@ -9,6 +9,20 @@ so keep one `## [x.y.z]` section per release.
 
 ### Added
 
+- **Update popup**: at launch and every 6 hours the app asks GitHub
+  Releases (one unauthenticated request, no telemetry) whether a newer
+  version exists. If so, one glass popup shows the version, date,
+  notes and download size, with Update now, Later (24-hour snooze) and
+  Skip this version. Update now opens the official download for the
+  device to install over the existing app — never uninstall first,
+  never auto-install. Downloads small enough to hold in memory are
+  SHA-256-verified against the published SHA256SUMS before opening,
+  and a mismatch blocks; today's ~370 MB downloads are too large for
+  that in-app check, so the popup says so and opens the official
+  download with SHA256SUMS on the release page. Offline or
+  rate-limited checks stay silent. The 1.1.0 build does not have this
+  yet — it arrives with the next release.
+
 - **Verb timeline** (Grammar, pattern drills): ser, tener, hacer,
   poder and ir on one colour line — PASADO, PRESENTE, CONDICIONAL,
   FUTURO — yo forms only. Tap or scrub the line, predict the next

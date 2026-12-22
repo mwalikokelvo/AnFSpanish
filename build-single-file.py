@@ -44,6 +44,7 @@ def main():
     reading_practice = (APP / "data" / "reading-practice.js").read_text(encoding="utf-8")
     micro_lessons = (APP / "micro-lessons.js").read_text(encoding="utf-8")
     pattern_drills = (APP / "pattern-drills.js").read_text(encoding="utf-8")
+    auto_update = (APP / "auto-update.js").read_text(encoding="utf-8")
     realuse = (APP / "realuse-core.js").read_text(encoding="utf-8")
     voice_pack = (APP / "voice-pack-core.js").read_text(encoding="utf-8")
     exposure = (APP / "exposure.js").read_text(encoding="utf-8")
@@ -92,6 +93,10 @@ def main():
     # single file whose Grammar drills point at a missing file.
     assert '<script src="pattern-drills.js"></script>' in html, "pattern-drills tag not found in index.html"
     html = html.replace('<script src="pattern-drills.js"></script>', "<script>\n" + pattern_drills + "\n</script>")
+    # Asserted like pattern-drills: a renamed tag must fail the build,
+    # not silently ship a single file that never checks for updates.
+    assert '<script src="auto-update.js"></script>' in html, "auto-update tag not found in index.html"
+    html = html.replace('<script src="auto-update.js"></script>', "<script>\n" + auto_update + "\n</script>")
     html = html.replace('<script src="realuse-core.js"></script>', "<script>\n" + realuse + "\n</script>")
     # Pack labels/picker only: the sample MP3s are not embedded (like the
     # recorded clips), and a preview tap says so instead of substituting.
