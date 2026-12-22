@@ -9,6 +9,8 @@ so keep one `## [x.y.z]` section per release.
 
 ### Added
 
+- Graded story cards invite a prediction before reading, show estimated time for each level using the existing word counts, and offer a two-word glossary preview.
+
 - **Verb timeline** (Grammar, pattern drills): ser, tener, hacer,
   poder and ir on one colour line — PASADO, PRESENTE, CONDICIONAL,
   FUTURO — yo forms only. Tap or scrub the line, predict the next
