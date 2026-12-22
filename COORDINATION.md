@@ -1711,3 +1711,26 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
 ### Usage-doubts lesson a través de
 - Status: Done on `integration/grok-kevo` (this commit, Grok (Builder), Dec 22). UNVERIFIED on a real browser.
 
+
+## Proposed by Grok research Dec 22 2026 (queue empty of open claimable Queued items — waiting for claim)
+
+- (Grok Builder, Dec 22 2026) Street pack "At the doctor — Spain, Mexico, Argentina": 10 original items + 5-question quiz for medical visit phrases.
+  - Outcome: New street pack with unique id, original content, regional notes.
+  - Pass/fail: verify script passes; unique id; items have es/en/note.
+  - Research: Existing street pack pattern. High-frequency real-life. Sources: everyday vocabulary, RAE DLE.
+  - Interview: none.
+  - Real example/taste: short original phrases.
+
+- (Grok Builder, Dec 22 2026) Dictation set "Making an appointment": 12 original sentences for booking a doctor's appointment.
+  - Outcome: New dictation set with unique id, sentences with r/es/en.
+  - Pass/fail: verify script passes; unique id.
+  - Research: Existing dictation pattern.
+  - Interview: none.
+  - Real example/taste: original everyday sentences.
+
+- (Grok Builder, Dec 22 2026) Usage-doubts lesson «En vez de», not «en vez a»: original explanation and 3-question quiz.
+  - Outcome: New lesson with unique id, original text.
+  - Pass/fail: verify script passes; unique id.
+  - Research: Existing grammar lesson pattern; common fixed phrase.
+  - Interview: none.
+  - Real example/taste: short original explanations.
