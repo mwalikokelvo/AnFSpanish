@@ -1623,3 +1623,11 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
   - Research: Existing dictation sets; high-frequency greetings. Original only.
   - Interview: none.
   - Real example/taste: calm short phrases like "Buenos días, ¿cómo estás?"
+
+### Cloze drill for common greetings
+- Status: Done on `integration/grok-kevo` (this commit, Grok (Builder), Dec 22). UNVERIFIED on a real browser.
+### Dictation practice for numbers 1-20
+- Status: Done on `integration/grok-kevo` (this commit, Grok (Builder), Dec 22). UNVERIFIED on a real browser.
+### Usage-doubts lesson a través de
+- Status: Done on `integration/grok-kevo` (this commit, Grok (Builder), Dec 22). UNVERIFIED on a real browser.
+
