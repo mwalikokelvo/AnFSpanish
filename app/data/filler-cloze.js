@@ -54,3 +54,25 @@ var ANF_SER_ESTAR_CLOZE = [
     note: 'Estar for temporary state or location.'
   }
 ];
+
+// Original cloze for common greetings. A1, all/es/la notes. Added by Grok Builder.
+ANF_FILLER_CLOZE.push(
+  {
+    id: 'buenos-dias',
+    prompt: '_____ días, ¿cómo estás?',
+    answer: 'Buenos',
+    note: 'Buenos días is the standard morning greeting. Used the same in Spain, Mexico and Argentina.'
+  },
+  {
+    id: 'hola',
+    prompt: '_____ , ¿qué tal?',
+    answer: 'Hola',
+    note: 'Hola is the universal hello, informal in all regions.'
+  },
+  {
+    id: 'adios',
+    prompt: '_____ , nos vemos mañana.',
+    answer: 'Adiós',
+    note: 'Adiós is a standard farewell. Same form everywhere.'
+  }
+);
