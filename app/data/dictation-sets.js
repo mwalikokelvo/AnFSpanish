@@ -1834,6 +1834,8 @@ var ANF_DICTATION = [
   ] },
 
 
+
+
   { id: "bus-station-visit", title: "At the bus station", sentences: [
     { r: "all", es: "¿Dónde está la estación de autobuses?", en: "Where is the bus station?" },
     { r: "es", es: "Quiero un billete a Madrid.", en: "I want a ticket to Madrid." },
@@ -1846,7 +1848,7 @@ var ANF_DICTATION = [
     { r: "all", es: "Quiero un asiento junto a la ventana.", en: "I want a window seat." },
     { r: "all", es: "¿Cuánto tarda el viaje?", en: "How long does the trip take?" },
     { r: "all", es: "Gracias, buen viaje.", en: "Thank you, have a good trip." },
-    { r: "all", es: "Hasta luego.", en: "See you later." }
+    { r: "all", es: "El andén número dos está a la derecha.", en: "The platform is on the right." }
   ] },
 ];
 

@@ -80,7 +80,8 @@ ANF_GRAMMAR_LESSONS['Gender: Nouns and Pronouns'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -168,7 +169,8 @@ ANF_GRAMMAR_LESSONS['Gender: Adjectives'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -255,7 +257,8 @@ ANF_GRAMMAR_LESSONS['Simple and Informal Future'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -341,7 +344,8 @@ ANF_GRAMMAR_LESSONS['Conditional'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -427,7 +431,8 @@ ANF_GRAMMAR_LESSONS['Comparatives and Superlatives'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -516,7 +521,8 @@ ANF_GRAMMAR_LESSONS['Imperfect'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -616,7 +622,8 @@ ANF_GRAMMAR_LESSONS['Preterite'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -704,7 +711,8 @@ ANF_GRAMMAR_LESSONS['More Ser vs. Estar'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -778,7 +786,8 @@ ANF_GRAMMAR_LESSONS['Possessive Adjectives and Pronouns'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -852,7 +861,8 @@ ANF_GRAMMAR_LESSONS['Demonstrative Adjectives & Pronouns'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -926,7 +936,8 @@ ANF_GRAMMAR_LESSONS['Prepositions'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -1000,7 +1011,8 @@ ANF_GRAMMAR_LESSONS['Ordinal Numbers'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -1074,7 +1086,8 @@ ANF_GRAMMAR_LESSONS['Por vs. Para'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -1148,7 +1161,8 @@ ANF_GRAMMAR_LESSONS['Preterite vs. Imperfect'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -1222,7 +1236,8 @@ ANF_GRAMMAR_LESSONS['Prepositional Pronouns'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -1296,7 +1311,8 @@ ANF_GRAMMAR_LESSONS['Commands'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -1370,7 +1386,8 @@ ANF_GRAMMAR_LESSONS['Reflexive Verbs and Pronouns'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -1444,7 +1461,8 @@ ANF_GRAMMAR_LESSONS['Reciprocal Pronouns'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -1518,7 +1536,8 @@ ANF_GRAMMAR_LESSONS['Direct and Indirect Object Pronouns'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -1592,7 +1611,8 @@ ANF_GRAMMAR_LESSONS['Tener Expressions'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -1666,7 +1686,8 @@ ANF_GRAMMAR_LESSONS['Saber vs. Conocer'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -1740,7 +1761,8 @@ ANF_GRAMMAR_LESSONS['Verbs Like Gustar'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -1814,7 +1836,8 @@ ANF_GRAMMAR_LESSONS['Tricky Verbs'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -1888,7 +1911,8 @@ ANF_GRAMMAR_LESSONS['Time Expressions with Hacer'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -1962,7 +1986,8 @@ ANF_GRAMMAR_LESSONS['Past Perfect'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -2036,7 +2061,8 @@ ANF_GRAMMAR_LESSONS['Present Participles'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -2110,7 +2136,8 @@ ANF_GRAMMAR_LESSONS['Past Participles'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -2185,7 +2212,8 @@ ANF_GRAMMAR_LESSONS['Present Perfect'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -2260,7 +2288,8 @@ ANF_GRAMMAR_LESSONS['Future Perfect'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -2335,7 +2364,8 @@ ANF_GRAMMAR_LESSONS['Impersonal Se and Passive Se'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -2410,7 +2440,8 @@ ANF_GRAMMAR_LESSONS['Passive Voice'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -2485,7 +2516,8 @@ ANF_GRAMMAR_LESSONS['Relative Pronouns'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -2560,7 +2592,8 @@ ANF_GRAMMAR_LESSONS['Conditional Perfect'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -2634,7 +2667,8 @@ ANF_GRAMMAR_LESSONS['Subjunctive'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -2709,7 +2743,8 @@ ANF_GRAMMAR_LESSONS['More Subjunctive'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -2783,7 +2818,8 @@ ANF_GRAMMAR_LESSONS['Subjunctive vs. Indicative'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -2858,7 +2894,8 @@ ANF_GRAMMAR_LESSONS['Present Perfect Subjunctive'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -2932,7 +2969,8 @@ ANF_GRAMMAR_LESSONS['Imperfect Subjunctive'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -3006,7 +3044,8 @@ ANF_GRAMMAR_LESSONS['Past Perfect Subjunctive'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -3080,7 +3119,8 @@ ANF_GRAMMAR_LESSONS['Imperfect Progressive'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -3154,7 +3194,8 @@ ANF_GRAMMAR_LESSONS['Preterite Progressive'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -3228,7 +3269,8 @@ ANF_GRAMMAR_LESSONS['Future Progressive'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -3302,7 +3344,8 @@ ANF_GRAMMAR_LESSONS['Conditional Progressive'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -3376,7 +3419,8 @@ ANF_GRAMMAR_LESSONS['Mexican'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -3450,7 +3494,8 @@ ANF_GRAMMAR_LESSONS['Spain'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -3514,7 +3559,8 @@ ANF_GRAMMAR_LESSONS['Argentine'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -3578,7 +3624,8 @@ ANF_GRAMMAR_LESSONS['Caribbean'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -3642,7 +3689,8 @@ ANF_GRAMMAR_LESSONS['Colombian'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -3706,7 +3754,8 @@ ANF_GRAMMAR_LESSONS['Panamanian'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -3800,7 +3849,8 @@ ANF_GRAMMAR_LESSONS['Speak Real Spanish'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -3844,7 +3894,8 @@ ANF_GRAMMAR_LESSONS['Hay and Haber'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -3888,7 +3939,8 @@ ANF_GRAMMAR_LESSONS['Se for Accidents'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -3922,7 +3974,8 @@ ANF_GRAMMAR_LESSONS['Verbs of Becoming'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -3956,7 +4009,8 @@ ANF_GRAMMAR_LESSONS['Adjective Position'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -3990,7 +4044,8 @@ ANF_GRAMMAR_LESSONS['Diminutives and Augmentatives'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -4024,7 +4079,8 @@ ANF_GRAMMAR_LESSONS['Si Clauses'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -4058,7 +4114,8 @@ ANF_GRAMMAR_LESSONS['Reported Speech'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -4092,7 +4149,8 @@ ANF_GRAMMAR_LESSONS['Starting Verbs'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -4136,7 +4194,8 @@ ANF_GRAMMAR_LESSONS['The Personal A'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -4180,7 +4239,8 @@ ANF_GRAMMAR_LESSONS['Verbs of Motion'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -4214,7 +4274,8 @@ ANF_GRAMMAR_LESSONS['Indefinite Pronouns and Adjectives'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -4248,7 +4309,8 @@ ANF_GRAMMAR_LESSONS['Quantifiers'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -4282,7 +4344,8 @@ ANF_GRAMMAR_LESSONS['Expressing Obligation'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -4316,7 +4379,8 @@ ANF_GRAMMAR_LESSONS['The Neutral Lo'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -4350,7 +4414,8 @@ ANF_GRAMMAR_LESSONS['Emphasis: Es Que and Cleft Sentences'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -4384,7 +4449,8 @@ ANF_GRAMMAR_LESSONS['Soler: What You Used To Do'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -4408,7 +4474,8 @@ ANF_GRAMMAR_LESSONS['Verbs with Prepositions'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -4442,7 +4509,8 @@ ANF_GRAMMAR_LESSONS['Qué vs Cuál'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -4466,7 +4534,8 @@ ANF_GRAMMAR_LESSONS['Exclamations with Qué and Cuánto'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -4490,7 +4559,8 @@ ANF_GRAMMAR_LESSONS['Expressing Opinions'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -4514,7 +4584,8 @@ ANF_GRAMMAR_LESSONS['Causative Hacer'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -4538,7 +4609,8 @@ ANF_GRAMMAR_LESSONS['The Verb Quedar: Uses and Meanings'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -4562,7 +4634,8 @@ ANF_GRAMMAR_LESSONS['Future of Probability'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -4586,7 +4659,8 @@ ANF_GRAMMAR_LESSONS['Leísmo, Laísmo and Loísmo'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -4734,7 +4808,8 @@ ANF_GRAMMAR_LESSONS['Tardar: How Long It Takes'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -4768,7 +4843,8 @@ ANF_GRAMMAR_LESSONS['Estar a Punto De: About To'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -4802,7 +4878,8 @@ ANF_GRAMMAR_LESSONS['Concessive Clauses: A Pesar De Que'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -4836,7 +4913,8 @@ ANF_GRAMMAR_LESSONS['The Historic Present'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -4870,7 +4948,8 @@ ANF_GRAMMAR_LESSONS['The Pretérito Anterior'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -4914,7 +4993,8 @@ ANF_GRAMMAR_LESSONS['Dar Expressions: Dar Miedo, Dar Igual'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -4948,7 +5028,8 @@ ANF_GRAMMAR_LESSONS['Recordar vs Acordarse'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -4982,7 +5063,8 @@ ANF_GRAMMAR_LESSONS['Fillers: Pues, Bueno, O Sea'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -5025,7 +5107,8 @@ ANF_GRAMMAR_LESSONS['Fractions and Percentages'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -5059,7 +5142,8 @@ ANF_GRAMMAR_LESSONS['Verbs of Perception'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -5093,7 +5177,8 @@ ANF_GRAMMAR_LESSONS['The Impersonal Uno'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -5128,7 +5213,8 @@ ANF_GRAMMAR_LESSONS['The -ra Subjunctive for Politeness'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -5162,7 +5248,8 @@ ANF_GRAMMAR_LESSONS['Apposition'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -5196,7 +5283,8 @@ ANF_GRAMMAR_LESSONS['The Future Subjunctive'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -5230,7 +5318,8 @@ ANF_GRAMMAR_LESSONS['Tener + Past Participle'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -5264,7 +5353,8 @@ ANF_GRAMMAR_LESSONS['De Modo Que and De Manera Que'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
@@ -5510,7 +5600,8 @@ ANF_GRAMMAR_LESSONS['Dudas de Uso: Usage Doubts'] = [
 ,{ id: "usage-doubts-27", title: "«A través de» for through a place or medium", body: "«A través de» means through or by means of. Use it for physical passage: «La luz entra a través de la ventana» (The light comes in through the window). Use it for a medium: «Lo supe a través de un amigo» (I found out through a friend). Do not shorten it to «través» alone in this sense. It is the same in Spain, Mexico and Argentina. A quick test: if you can say “through” or “by means of”, «a través de» fits.", examples: [
     { es: "Pasamos a través del parque.", en: "We went through the park.", note: "Physical path." },
     { es: "Lo aprendí a través de un libro.", en: "I learned it through a book.", note: "Medium." },
-    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." }
+    { es: "La noticia llegó a través de la radio.", en: "The news arrived through the radio.", note: "Means of communication." },
+    { es: "Miramos a través de la ventana.", en: "We looked through the window.", note: "Physical view." }
   ], quiz: [
     { q: "«A través de» means…", options: ["through / by means of", "in front of", "instead of", "because of"], a: 0, why: "It means through or by means of." },
     { q: "Which is correct?", options: ["a través de la ventana", "través la ventana", "a través ventana", "por través de"], a: 0, why: "Always «a través de»." },
