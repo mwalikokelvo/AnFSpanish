@@ -4842,6 +4842,9 @@
           importedHost.appendChild(el('p', 'muted small', 'No imported books yet.'));
           return null;
         }
+        /* Finished / set-aside books rest below the rest here too —
+           demoted, never hidden: a re-read is always allowed. */
+        if (fr()) metas = fr().sortByShelf(metas, freeShelf);
         /* One book at a time: a phone should not hold a shelf in memory. */
         return metas.reduce(function (chain, meta) {
           return chain.then(function () {
@@ -4854,8 +4857,13 @@
               }).join(' ');
               var card = el('div', 'card next-read-card');
               card.appendChild(el('h3', null, meta.title));
+              var shelfSt = fr() ? fr().shelfStatus({ shelf: freeShelf }, meta.id) : null;
               card.appendChild(el('p', 'muted small',
-                RP.coverageLine(RP.coverage(text, sets)) + ' Your book, on this device.'));
+                RP.coverageLine(RP.coverage(text, sets)) + ' Your book, on this device.' +
+                (shelfSt ? ' Shelf: ' + fr().shelfLabel(shelfSt) +
+                  (fr().shelfDemoted(shelfSt)
+                    ? ' — below your Reading books here; re-read any time.' : '.')
+                  : '')));
               var b = el('button', 'btn small', 'Read this');
               b.type = 'button';
               b.addEventListener('click', function () { openImportedBook(meta); });
@@ -6236,6 +6244,51 @@
     fill.style.width = pct + '%';
     bar.appendChild(fill);
     body.appendChild(bar);
+    /* Shelf, in Free Reading's own vocabulary (reading / finished /
+       set aside): the same store and item id the timer uses for an
+       imported book, so the two never disagree. Marking a book
+       logs no minutes and asks nothing of the reader — finished
+       and set-aside books simply rest below Reading in Next to
+       Read. Tap the lit chip again to take it off the shelf. */
+    if (fr()) {
+      var shelfRow = el('div', 'imported-shelf');
+      shelfRow.appendChild(el('span', 'muted small', 'Shelf:'));
+      var shelfNote = el('p', 'muted small imported-shelf-note');
+      shelfNote.setAttribute('aria-live', 'polite');
+      var paintShelf = function () {
+        var cur = fr().shelfStatus(frLoad(), meta.id);
+        shelfRow.querySelectorAll('button[data-shelf-status]').forEach(function (b) {
+          var on = b.getAttribute('data-shelf-status') === cur;
+          b.classList.toggle('graded-chip-on', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        shelfNote.textContent = !cur
+          ? 'Not on a shelf yet. Wherever it rests, there is nothing to keep up.'
+          : fr().shelfDemoted(cur)
+            ? fr().shelfLabel(cur) + ' — it rests below your Reading books in ' +
+              'Next to Read. Re-read it any time; your place is kept.'
+            : 'Reading — it stays up in Next to Read.';
+      };
+      fr().SHELF.forEach(function (s) {
+        var chip = el('button', 'btn small graded-chip', s.label);
+        chip.type = 'button';
+        chip.setAttribute('data-shelf-status', s.status);
+        chip.setAttribute('aria-label',
+          'Put “' + meta.title + '” on the ' + s.label + ' shelf');
+        chip.addEventListener('click', function () {
+          var state = frLoad();
+          var cur = fr().shelfStatus(state, meta.id);
+          fr().setShelf(state, meta.id, cur === s.status ? null : s.status,
+            Date.now());
+          frSave();
+          paintShelf();
+        });
+        shelfRow.appendChild(chip);
+      });
+      body.appendChild(shelfRow);
+      body.appendChild(shelfNote);
+      paintShelf();
+    }
     var row = el('div', 'imported-actions');
     var read = el('button', 'btn primary', pct > 0 && pct < 100 ? 'Continue reading' : 'Read');
     read.type = 'button';
@@ -6253,6 +6306,7 @@
           if (k.indexOf('imported-' + meta.id) === 0) delete saved[k];
         });
         storeSet('anf-spanish-story-progress', saved);
+        if (fr()) { fr().setShelf(frLoad(), meta.id, null, Date.now()); frSave(); }
         renderStories();
       }).catch(function () { del.disabled = false; });
     });
