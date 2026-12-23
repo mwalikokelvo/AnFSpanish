@@ -51,6 +51,7 @@ def main():
     voice_pack = (APP / "voice-pack-core.js").read_text(encoding="utf-8")
     exposure = (APP / "exposure.js").read_text(encoding="utf-8")
     companion = (APP / "companion.js").read_text(encoding="utf-8")
+    safe_links = (APP / "safe-links.js").read_text(encoding="utf-8")
     screen_ask = (APP / "screen-ask.js").read_text(encoding="utf-8")
     say_next = (APP / "say-next.js").read_text(encoding="utf-8")
     explain_mastery = (APP / "explain-mastery.js").read_text(encoding="utf-8")
@@ -101,6 +102,9 @@ def main():
     # single file whose Grammar drills point at a missing file.
     assert '<script src="pattern-drills.js"></script>' in html, "pattern-drills tag not found in index.html"
     html = html.replace('<script src="pattern-drills.js"></script>', "<script>\n" + pattern_drills + "\n</script>")
+    # The standalone journal requires the same private-session gate.
+    assert '<script src="safe-links.js"></script>' in html
+    html = html.replace('<script src="safe-links.js"></script>', "<script>\n" + safe_links + "\n</script>")
     # Asserted like pattern-drills: without this the standalone file
     # silently loses graded cloze + scheduling while promising both.
     assert '<script src="cloze-srs.js"></script>' in html, "cloze-srs tag not found in index.html"

@@ -7,6 +7,10 @@ so keep one `## [x.y.z]` section per release.
 
 ## [Unreleased]
 
+### Fixed
+
+- Pocket journal respects Private session and never retains a failed save or private draft for later export or normal saves. Confirmation uses the current local day; stale actions must be chosen again. Existing journal storage and explicit normal-mode export stay unchanged.
+
 ### Added
 
 - **Review & reading inbox** (Home): your saved words and started
