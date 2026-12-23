@@ -25,6 +25,17 @@
   var MAX_FOLDED_KEYS = 5000;
   var TITLE_MAX = 120;
   var OUTCOMES = ['finished', 'abandoned', 'stopped'];
+  /* One shelf vocabulary everywhere: the statuses a sitting can end
+     in are the statuses a book can be put on, by hand, with no
+     sitting and no minutes. "Set aside" is the shelf word for the
+     stored 'abandoned' — same status, kinder label, no new schema.
+     There is no count to reach: a shelf says where a book rests,
+     never how many should rest anywhere. */
+  var SHELF = [
+    { status: 'reading', label: 'Reading' },
+    { status: 'finished', label: 'Finished' },
+    { status: 'abandoned', label: 'Set aside' }
+  ];
 
   function empty() { return { v: SCHEMA, active: null, sessions: [], shelf: {}, monthly: {}, folded: [] }; }
   function str(v, max) { return typeof v === 'string' ? v.slice(0, max) : ''; }
@@ -244,6 +255,50 @@
 
   function discard(state) { state.active = null; }
 
+  /* Shelf by hand: put a book on Reading / Finished / Set aside
+     without logging a sitting. Only the shelf entry moves — no
+     minutes, no session, no total — so marking a book finished
+     can never become a quota or rewrite the log. Passing no
+     status takes the book off the shelf again (place and history
+     stay). Returns false for anything outside the vocabulary. */
+  function shelfStatus(state, itemId) {
+    var e = state && state.shelf && state.shelf[str(itemId, 200)];
+    return e && SHELF.some(function (s) { return s.status === e.status; })
+      ? e.status : null;
+  }
+  function shelfLabel(status) {
+    var hit = SHELF.filter(function (s) { return s.status === status; })[0];
+    return hit ? hit.label : '';
+  }
+  function setShelf(state, itemId, status, now) {
+    var id = str(itemId, 200);
+    if (!state || !id || id === '__proto__' || id === 'constructor' ||
+        id === 'prototype') return false;
+    if (!status) { delete state.shelf[id]; return true; }
+    if (!shelfLabel(status)) return false;
+    state.shelf[id] = { status: status, updatedAt: isFinite(now) ? now : 0 };
+    return true;
+  }
+  /* Finished and set-aside books rest below the ones still being
+     read: demoted in a suggestion list, never removed from it —
+     a re-read is always allowed. Stable: shelf order is kept
+     inside each half. Items carry their shelf id as .id. */
+  function shelfDemoted(status) {
+    return status === 'finished' || status === 'abandoned';
+  }
+  function sortByShelf(items, shelf) {
+    var list = (items || []).slice();
+    var rank = function (it) {
+      var e = it && shelf && shelf[str(it.id, 200)];
+      return shelfDemoted(e && e.status) ? 1 : 0;
+    };
+    return list.map(function (it, i) { return { it: it, i: i }; })
+      .sort(function (a, b) {
+        return rank(a.it) - rank(b.it) || a.i - b.i;
+      })
+      .map(function (x) { return x.it; });
+  }
+
   /* Descriptive only: minutes, sittings, how books ended. No streak,
      no target, no percentage of anything. Week = Monday-first, the
      same boundary the exposure counter uses, so the two labelled
@@ -283,6 +338,8 @@
   var api = { KEY: KEY, SCHEMA: SCHEMA, CAP_MIN: CAP_MIN, MAX_SESSIONS: MAX_SESSIONS, MAX_FOLDED_KEYS: MAX_FOLDED_KEYS,
     empty: empty, normalize: normalize, merge: merge, manualItem: manualItem, start: start,
     assess: assess, log: log, discard: discard, summarize: summarize,
+    SHELF: SHELF, shelfStatus: shelfStatus, shelfLabel: shelfLabel,
+    setShelf: setShelf, shelfDemoted: shelfDemoted, sortByShelf: sortByShelf,
     clampMinutes: clampMinutes, dayKey: dayKey, load: load, save: save };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.AnFFreeReading = api;

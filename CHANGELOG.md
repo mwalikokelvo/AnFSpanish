@@ -18,6 +18,13 @@ so keep one `## [x.y.z]` section per release.
   trained mostly on English and are not proof, least of all for
   learner Spanish. Local only, nothing stored or sent. Covered by
   `verify-writing-feedback.js`. Device UNVERIFIED.
+- **Imported-books shelf** (Read): each imported book can rest on
+  Reading, Finished or Set aside — the same shelf vocabulary and
+  store Free Reading already uses, so the timer and the shelf never
+  disagree. Marking a book logs no minutes and sets no quota;
+  finished and set-aside books rest below Reading in Next to Read,
+  never hidden, and a re-read keeps your place. Covered by
+  `verify-bookorbit-shelf.js`. Device UNVERIFIED.
 - **Diario de bolsillo — pocket journal** (Learn): five standing lists
   in Spanish — Para hoy, Frases que digo mucho, Me gusta y quiero,
   Resumen del día, Opiniones y frases oídas — so there is always
