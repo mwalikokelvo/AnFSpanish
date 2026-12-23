@@ -230,6 +230,17 @@
       }
       if (fr && fr.merge) return fr.merge(cur, inc);
     }
+    if (key === 'anf-spanish-explain-mastery-v1') {
+      var mastery = root.ANF_EXPLAIN_MASTERY;
+      if (!mastery && typeof require === 'function') mastery = require('./explain-mastery.js');
+      var merged = deepMerge(cur, inc);
+      var saved = [];
+      (Array.isArray(cur.saved) ? cur.saved : []).concat(Array.isArray(inc.saved) ? inc.saved : []).forEach(function (id) {
+        if (mastery && mastery.resourceById(id) && saved.indexOf(id) === -1) saved.push(id);
+      });
+      merged.saved = saved;
+      return merged;
+    }
     if (Array.isArray(cur) && Array.isArray(inc)) {
       var seen = Object.create(null), out = [];
       cur.concat(inc).forEach(function (x) {
