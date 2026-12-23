@@ -603,6 +603,19 @@
   <section id="view-listen" class="view r2-sec-review r2-sec-sub">
     <button class="btn small back" type="button" data-goto="more">← More</button>
     <h2 class="section-title">Listening — dictation</h2>
+    <details class="card listening-ladder" id="listening-ladder">
+      <summary>Listening ladder · Free episodes outside the app</summary>
+      <p class="muted small">These levels are our suggestions, not a placement test. The publisher’s player needs internet.</p>
+      <p class="kicker" data-ladder-guide role="status"></p>
+      <h3 data-ladder-title></h3>
+      <p class="muted small" data-ladder-region></p>
+      <p data-ladder-why></p>
+      <p><a class="btn small" data-ladder-link target="_blank" rel="noopener noreferrer">Open episode on publisher site</a></p>
+      <div class="drill-field">
+        <button class="btn small" data-ladder-hard type="button">Too hard</button>
+        <button class="btn small" data-ladder-easy type="button">Too easy</button>
+      </div>
+    </details>
     <p class="muted">Hear a sentence from the stories and type exactly what you heard — no transcript, no hints. This is the one skill the rest of the app never tests: decoding real speech. Five sentences a round, three listens each. Written accents count: miss one and Check highlights the letter. And ñ is its own letter — <i>año</i> is not <i>ano</i>.</p>
     <div class="card">
       <p class="kicker">Level</p>
@@ -728,6 +741,7 @@
 <script src="data/series-valdeluz.js"></script>
 <script src="data/vocab-report.js"></script>
 <script src="safe-links.js"></script>
+<script src="listening-ladder.js"></script>
 <script src="auto-update.js"></script>
 <script src="widget-snapshot.js"></script>
 <script src="book-import.js"></script>

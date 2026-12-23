@@ -42,6 +42,11 @@ so keep one `## [x.y.z]` section per release.
   hablo for habló is taught, not silently passed, and bare n for ñ
   is wrong with an honest hint. Not in the 1.1.0 build.
 
+- **Listening ladder**: one optional card alongside dictation suggests a free
+  outside episode from A1 to C1. Too easy and Too hard adjust only the local
+  suggestion. Nothing plays until you leave the app and use the publisher’s
+  player.
+
 ### Fixed
 
 - **Retell speech disclosure** (#110): spoken Retell now discloses
