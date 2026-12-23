@@ -445,6 +445,21 @@ var ANF_USAGE_DOUBTS = [
       { q: "«Lo vi ___ la puerta»", o: ["a través a", "a través de", "por", "both"], a: 1, w: "A través de the door." },
       { q: "Is «a través a» acceptable?", o: ["yes", "no", "sometimes", "only in Spain"], a: 1, w: "No, it is not standard." }
     ]
+  },
+
+  {
+    id: "enfrente-de",
+    title: "Enfrente de, not enfrente a",
+    body: "The correct fixed phrase is «enfrente de». It means opposite or across from. Never write «enfrente a». Example: El banco está enfrente de la plaza (The bank is opposite the square). The same form is used in Spain, Mexico and Argentina.",
+    examples: [
+      { es: "Mi casa está enfrente del parque.", en: "My house is opposite the park." },
+      { es: "Se sentó enfrente de mí.", en: "He sat opposite me." }
+    ],
+    quiz: [
+      { q: "Which is correct?", o: ["enfrente a", "enfrente de", "en frente de", "enfrente"], a: 1, w: "The fixed phrase is enfrente de." },
+      { q: "«El café está ___ la iglesia»", o: ["enfrente a", "enfrente de", "cerca a", "both"], a: 1, w: "Enfrente de the church." },
+      { q: "Is «enfrente a» acceptable?", o: ["yes", "no", "sometimes", "only in Mexico"], a: 1, w: "No, it is not standard." }
+    ]
   }
 ];
 
