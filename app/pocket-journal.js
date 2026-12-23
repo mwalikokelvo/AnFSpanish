@@ -240,7 +240,18 @@
     try { return normalizeState(JSON.parse(root.localStorage.getItem(KEY) || 'null')); }
     catch (e) { return emptyState(); }
   }
+  // Read the current durable journal for each explicit action. Never
+  // replace unreadable existing storage with an empty in-memory fallback.
+  function readCurrent() {
+    try { return normalizeState(JSON.parse(root.localStorage.getItem(KEY) || 'null')); }
+    catch (e) { return null; }
+  }
+  function canPersist() {
+    try { return !!(root.AnFSpanishSafe && root.AnFSpanishSafe.shouldPersist()); }
+    catch (e) { return false; }
+  }
   function store(state) {
+    if (!canPersist()) return false;
     try { root.localStorage.setItem(KEY, JSON.stringify(state)); return true; }
     catch (e) { return false; }
   }
@@ -261,6 +272,7 @@
     if (!view || document.getElementById('pocket-journal-card')) return;
     var state = load();
     var currentId = 'hoy';
+    var generation = 0;
 
     var card = el('div', 'card'); card.id = 'pocket-journal-card';
     card.appendChild(el('h3', null, 'Diario de bolsillo — pocket journal'));
@@ -296,12 +308,40 @@
       .forEach(function (n) { card.appendChild(n); });
     view.appendChild(card);
 
-    function save() {
-      if (!store(state)) {
-        note.textContent = 'Could not save on this device (storage full or private mode) — export your journal to keep it.';
+    function allowed(version) {
+      if (!canPersist()) {
+        input.value = '';
+        note.textContent = 'Private session — the journal is not saved or exported.';
+        return false;
       }
+      if (version !== undefined && version !== generation) {
+        note.textContent = 'The journal has changed. Please choose again.';
+        return false;
+      }
+      return true;
+    }
+    function commit(change, version) {
+      if (!allowed(version)) return false;
+      var next = readCurrent();
+      if (!next) {
+        note.textContent = 'Could not read the saved journal. Nothing changed.';
+        return false;
+      }
+      if (!change(next)) {
+        state = next; render();
+        note.textContent = 'The journal has changed. Please choose again.';
+        return false;
+      }
+      if (!store(next)) {
+        note.textContent = 'Could not save on this device. Nothing changed.';
+        return false;
+      }
+      state = next;
+      render();
+      return true;
     }
     function render() {
+      var version = ++generation;
       var today = dateKey();
       var n = streakDays(state, today);
       streak.textContent = n
@@ -333,7 +373,7 @@
           'Ayer no escribiste aquí — hoy una línea basta.'));
       }
       prompt.textContent = promptFor(currentId, today);
-      renderRepeats(candidates, today);
+      renderRepeats(candidates, version);
       todayList.textContent = '';
       var tRows = entriesFor(state, currentId, today);
       if (!tRows.length) {
@@ -344,7 +384,7 @@
         var del = btn('Borrar');
         del.setAttribute('aria-label', 'Delete entry: ' + e.text);
         del.addEventListener('click', function () {
-          removeEntry(state, e.id); save(); render();
+          commit(function (next) { return removeEntry(next, e.id); }, version);
         });
         line.appendChild(del);
         todayList.appendChild(line);
@@ -363,7 +403,7 @@
         historyList.appendChild(el('p', 'muted small', e.date + '  ' + e.text));
       });
     }
-    function renderRepeats(candidates, today) {
+    function renderRepeats(candidates, version) {
       repeats.textContent = '';
       if (currentId !== 'frases') return;
       repeats.appendChild(el('h4', null, 'De tus propias entradas'));
@@ -379,15 +419,18 @@
           'La escribiste en ' + c.count + ' entradas tuyas. ¿La dices mucho?'));
         var yes = btn('Sí, la digo mucho');
         yes.addEventListener('click', function () {
-          confirmPhrase(state, c.phrase, today,
-            'frase-' + Date.now() + '-' + Math.floor(Math.random() * 1e6));
-          save();
-          note.textContent = 'Añadida a «Frases que digo mucho» con la fecha de hoy.';
-          render();
+          if (commit(function (next) {
+            if (!findRepeatedPhrases(next).some(function (p) { return p.phrase === c.phrase; })) return false;
+            return confirmPhrase(next, c.phrase, dateKey(),
+              'frase-' + Date.now() + '-' + Math.floor(Math.random() * 1e6));
+          }, version)) note.textContent = 'Añadida a «Frases que digo mucho» con la fecha de hoy.';
         });
         var no = btn('No');
         no.addEventListener('click', function () {
-          dismissPhrase(state, c.phrase); save(); render();
+          commit(function (next) {
+            if (!findRepeatedPhrases(next).some(function (p) { return p.phrase === c.phrase; })) return false;
+            return dismissPhrase(next, c.phrase);
+          }, version);
         });
         var r = el('div', 'drill-field');
         r.appendChild(yes); r.appendChild(no);
@@ -396,16 +439,20 @@
       });
     }
     addBtn.addEventListener('click', function () {
-      var entry = addEntry(state, currentId, input.value, dateKey(),
-        'e-' + Date.now() + '-' + Math.floor(Math.random() * 1e6));
-      if (!entry) { note.textContent = 'Escribe una línea primero — una basta.'; return; }
+      if (!allowed()) return;
+      var text = input.value;
       input.value = '';
-      save();
-      note.textContent = 'Guardada hoy en «' + listById(currentId).title + '», solo en este dispositivo.';
-      render();
+      if (!text.trim()) { note.textContent = 'Escribe una línea primero — una basta.'; return; }
+      if (commit(function (next) {
+        return addEntry(next, currentId, text, dateKey(),
+          'e-' + Date.now() + '-' + Math.floor(Math.random() * 1e6));
+      })) note.textContent = 'Guardada hoy en «' + listById(currentId).title + '», solo en este dispositivo.';
     });
     exportBtn.addEventListener('click', function () {
-      var blob = new root.Blob([exportText(state)], { type: 'text/plain;charset=utf-8' });
+      if (!allowed()) return;
+      var saved = readCurrent();
+      if (!saved) { note.textContent = 'Could not read the saved journal. Nothing exported.'; return; }
+      var blob = new root.Blob([exportText(saved)], { type: 'text/plain;charset=utf-8' });
       var url = root.URL.createObjectURL(blob);
       var a = document.createElement('a');
       a.href = url;
@@ -416,7 +463,17 @@
       root.setTimeout(function () { root.URL.revokeObjectURL(url); }, 1000);
       note.textContent = 'Exportado como texto plano — el archivo es tuyo.';
     });
-    render();
+    // Clearing the transient input on BOTH privacy transitions prevents
+    // a private draft or a formerly rendered callback becoming a later save.
+    function privacyChanged() {
+      input.value = '';
+      render();
+      input.disabled = !canPersist();
+      note.textContent = input.disabled ? 'Private session — the journal is not saved or exported.' : '';
+    }
+    root.addEventListener('anf-private-session-change', privacyChanged);
+    input.addEventListener('input', function () { if (!canPersist()) allowed(); });
+    privacyChanged();
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', mount);
