@@ -129,6 +129,7 @@ class Element {
   appendChild(n) { this.children.push(n); }
   insertBefore(n, before) { this.children.splice(this.children.indexOf(before), 0, n); }
   querySelectorAll(selector) { return this.children.filter(n => selector === '[data-say-next-situation]' && n.attrs['data-say-next-situation']); }
+  contains(node) { return !!this.find(n => n === node); }
   find(f) { return f(this) ? this : this.children.map(n => n.find(f)).find(Boolean); }
   click() { if (this.events.click) this.events.click(); }
   focus() {}
@@ -168,10 +169,15 @@ preference = 'ar'; hear().click(); eq('Argentina private-mode local voice', spok
 eq('Argentina utterance language', spoken.at(-1).lang, 'es-AR');
 spoken.at(-1).onerror(); check('voice error honest text-only', /Argentina.*text only/.test(note()));
 const hiddenHear = hear();
+const hiddenUse = card.find(n => n.attrs['aria-label'] && n.attrs['aria-label'].startsWith('Use this line'));
 card.find(n => n.attrs['aria-label'] === 'Dismiss suggestions').click(); const count = spoken.length;
 hiddenHear.click(); eq('hidden card handler cannot speak', spoken.length, count);
-stuck.click(); hear().click(); const before = cancels;
+stuck.click(); hiddenHear.click(); hiddenUse.click();
+eq('detached old Hear cannot speak after a new card is shown', spoken.length, count);
+eq('detached old Use cannot append after a new card is shown', ids['selftalk-input'].value, '');
+hear().click(); const before = cancels;
 ids['view-selftalk'].classes.delete('active'); observe(); check('leaving view hides card and cancels active voice', card.hidden && cancels > before);
+hiddenUse.click(); eq('old Use after rescue off cannot append', ids['selftalk-input'].value, '');
 ids['view-selftalk'].classes.add('active'); toggle.click(); stuck.click();
 const use = card.find(n => n.attrs['aria-label'] && n.attrs['aria-label'].startsWith('Use this line'));
 const beforeUse = spoken.length; use.click();
