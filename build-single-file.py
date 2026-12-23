@@ -54,6 +54,7 @@ def main():
     screen_ask = (APP / "screen-ask.js").read_text(encoding="utf-8")
     say_next = (APP / "say-next.js").read_text(encoding="utf-8")
     explain_mastery = (APP / "explain-mastery.js").read_text(encoding="utf-8")
+    pocket_journal = (APP / "pocket-journal.js").read_text(encoding="utf-8")
     progress_backup = (APP / "progress-backup.js").read_text(encoding="utf-8")
     v3 = (APP / "data" / "v3-content.js").read_text(encoding="utf-8")
     gl1 = (APP / "data" / "grammar-lessons-1.js").read_text(encoding="utf-8")
@@ -126,6 +127,10 @@ def main():
     # explain-it-simply mastery gate, resources and saved list.
     assert '<script src="explain-mastery.js"></script>' in html, "explain-mastery tag not found in index.html"
     html = html.replace('<script src="explain-mastery.js"></script>', "<script>\n" + explain_mastery + "\n</script>")
+    # Asserted like pattern-drills: the single file must keep the
+    # pocket journal; its entries are localStorage-only either way.
+    assert '<script src="pocket-journal.js"></script>' in html, "pocket-journal tag not found in index.html"
+    html = html.replace('<script src="pocket-journal.js"></script>', "<script>\n" + pocket_journal + "\n</script>")
     html = html.replace('<script src="progress-backup.js"></script>', "<script>\n" + progress_backup + "\n</script>")
     html = html.replace(
         '<script src="data/v3-content.js"></script>',
