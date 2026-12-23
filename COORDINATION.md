@@ -342,6 +342,15 @@ separate, later question and is untouched by this.
 
 ## Queued
 
+### Street pack At the bookstore (self-proposed)
+- Status: Done on `integration/grok-kevo` (this commit, Grok (Builder), Dec 23). UNVERIFIED on a real browser.
+- Outcome: New street pack for the bookstore with 10 items and quiz, original content for Spain, Mexico, Argentina.
+- Pass/fail: verify-round76a.js passes; unique id; items have es/en/note.
+- Research: Existing street pack pattern in v6-content.js; common cultural scenario.
+- Interview: none — mechanical addition of original phrases.
+- Real example/taste: short original phrases for everyday use.
+
+
 ### Dictation set At the museum (self-proposed)
 - Status: Done on `integration/grok-kevo` (this commit, Grok (Builder), Dec 22). UNVERIFIED on a real browser.
 - Outcome: New 12-sentence dictation set for museum phrases.

@@ -3934,5 +3934,30 @@ var ANF_V6 = {
         { q: "«¿A qué hora empieza?» asks…", o: ["what time it starts", "how much it costs", "where it is", "if it has subtitles"], a: 0, w: "Empezar means to start." }
       ]
     },
+
+    {
+      id: "bookstore",
+      title: "At the bookstore — Spain, Mexico, Argentina",
+      intro: "A bookstore (librería) uses shared words across Spain, Mexico and Argentina. Paperback and gift wrap names are the same.",
+      items: [
+        { es: "¿Dónde está la librería más cercana?", en: "Where is the nearest bookstore?", note: "Librería is the everyday word in all three countries." },
+        { es: "Busco un libro de cocina.", en: "I am looking for a cookbook.", note: "Busco is the standard way to say I am looking for." },
+        { es: "¿Tienen este título en edición de bolsillo?", en: "Do you have this title in paperback?", note: "Edición de bolsillo is paperback everywhere." },
+        { es: "¿Cuánto cuesta este libro?", en: "How much does this book cost?", note: "Cuánto cuesta is shared." },
+        { es: "¿Puedo pagar con tarjeta?", en: "Can I pay by card?", note: "Tarjeta works in Spain, Mexico and Argentina." },
+        { es: "¿Hacen envíos a domicilio?", en: "Do you deliver to homes?", note: "Envío a domicilio is home delivery." },
+        { es: "Quiero envolverlo para regalo.", en: "I want it wrapped as a gift.", note: "Envolver para regalo is gift wrap." },
+        { es: "¿A qué hora cierran?", en: "What time do you close?", note: "Cerrar is to close." },
+        { es: "Gracias por la recomendación.", en: "Thank you for the recommendation.", note: "Polite thanks." },
+        { es: "Hasta la próxima.", en: "Until next time.", note: "Common closing." }
+      ],
+      quiz: [
+        { q: "A bookstore is called…", o: ["la librería", "la biblioteca", "la tienda", "el mercado"], a: 0, w: "Librería is the bookstore." },
+        { q: "Paperback is…", o: ["edición de bolsillo", "tapa dura", "digital", "usado"], a: 0, w: "Bolsillo means pocket, for paperback." },
+        { q: "«¿Cuánto cuesta?» asks…", o: ["the price", "the time", "the place", "the author"], a: 0, w: "Cuesta means it costs." },
+        { q: "Gift wrap is…", o: ["envolver para regalo", "enviar a domicilio", "pagar con tarjeta", "buscar un libro"], a: 0, w: "Envolver is to wrap." },
+        { q: "«¿A qué hora cierran?» asks…", o: ["closing time", "opening time", "the price", "the location"], a: 0, w: "Cierran is they close." }
+      ]
+    },
 ]
 };
