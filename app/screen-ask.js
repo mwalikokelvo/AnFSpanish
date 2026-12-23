@@ -53,7 +53,11 @@
     scored.sort(function (a, b) { return b.hit - a.hit; });
     var top = scored[0];
     var tied = scored.filter(function (s) { return s.hit === top.hit; });
-    if (top.exact && tied.length === 1) return { target: top.target, confidence: 'exact', reason: 'exact-label' };
+    // Prefer a literal label over longer controls with the same word hits.
+    // Distinct equally exact controls are still ambiguous.
+    var exact = tied.filter(function (s) { return s.exact; });
+    if (exact.length === 1) return { target: exact[0].target, confidence: 'exact', reason: 'exact-label' };
+    if (exact.length > 1) tied = exact;
     if (top.hit === wanted.length && tied.length === 1) {
       return { target: top.target, confidence: 'exact', reason: 'all-terms' };
     }

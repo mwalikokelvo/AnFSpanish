@@ -7,6 +7,11 @@ so keep one `## [x.y.z]` section per release.
 
 ## [Unreleased]
 
+- Screen-ask now prefers one exact label over longer controls sharing the
+  same search words. “Where is Stories?” points at the Stories navigation
+  button even after the learning-loop card loads. Distinct exact labels
+  still refuse rather than guessing.
+
 ### Added
 
 - **Ask about this screen** (screen-ask tutor): type or ask by voice

@@ -18,6 +18,31 @@ assert.strictEqual(step.confidence, 'exact');
 assert.strictEqual(step.target.label, 'Stories');
 assert.match(step.text, /I point; you tap/);
 
+// An exact navigation label wins over a longer card with the same hit.
+// The actual initialized Explore page includes this learning-loop tile.
+const screenWithTile = [
+  { id: 'learn-tile', label: '0Ready to learnnew words from stories', kind: 'button' },
+  ...screen,
+];
+for (const question of ['Where is Stories?', 'Stories']) {
+  const match = s.matchTarget(question, screenWithTile);
+  assert.strictEqual(match.target?.id, 'nav-stories');
+  assert.strictEqual(match.reason, 'exact-label');
+}
+assert.strictEqual(s.matchTarget('Listen', screen).target?.id, 'listen');
+const duplicateListen = s.matchTarget('Listen', [
+  ...screen,
+  { id: 'daily-listen', label: 'Listen', kind: 'button' },
+]);
+assert.strictEqual(duplicateListen.target, null);
+assert.deepStrictEqual(duplicateListen.candidates, ['Listen', 'Listen']);
+const tiedPartial = s.matchTarget('Listen again', [
+  { label: 'Listen slowly' }, { label: 'Listen quickly' },
+]);
+assert.strictEqual(tiedPartial.target, null);
+assert.strictEqual(tiedPartial.reason, 'ambiguous');
+
+
 // Spanish question words work; accents forgiven, ñ never flattened.
 step = s.guideStep('¿Dónde está Grammar?', screen);
 assert.strictEqual(step.target.label, 'Grammar');
