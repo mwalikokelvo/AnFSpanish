@@ -51,6 +51,42 @@ d.BUILDERS.forEach(b => {
   check(b.pair && b.pair !== b.full && b.pairEn, b.id + ' has a distinct minimal pair');
 });
 
+/* Test each English-intent/agreement trap with a separate expectation;
+   the shuffler must carry every prompt exactly once, preserving its answer. */
+const quantityCases = [
+  ['examen', 'mucho', ['mucha', 'demasiado', 'muy']],
+  ['niebla', 'mucha', ['mucho', 'muchas', 'muy']],
+  ['abrigos', 'muchos', ['mucho', 'muchas', 'demasiados']],
+  ['frío', 'muy', ['mucho', 'tan', 'demasiado']],
+  ['despacio', 'muy', ['mucho', 'tan', 'demasiado']],
+  ['pimienta', 'demasiada', ['demasiado', 'demasiadas', 'mucha']],
+  ['copias', 'demasiadas', ['demasiado', 'demasiada', 'muchas']],
+  ['ensayamos', 'demasiado', ['demasiada', 'mucho', 'tanto']],
+  ['bajo que', 'tan', ['tanto', 'muy', 'demasiado']],
+  ['preguntas', 'tantas', ['tanto', 'tanta', 'muchas']],
+  ['ruido', 'tanto', ['tan', 'tanta', 'mucho']]
+];
+check(d.QUANTIFIERS.length === quantityCases.length, 'every quantity prompt has an independent test case');
+quantityCases.forEach(([cue, right, wrong]) => {
+  const items = d.QUANTIFIERS.filter(item => item[0].includes(cue));
+  check(items.length === 1, cue + ' has one independent fixture');
+  if (items.length !== 1) return;
+  const item = items[0];
+  check(item[0].split('___').length === 2 && item[1] && item[3], cue + ' has a blank, cue and explanation');
+  check(d.quantifierMatches(item, ' ' + right.toUpperCase() + ' '), cue + ' accepts intended word, trimmed and case-insensitive');
+  wrong.concat(['', ' ']).forEach(value => check(!d.quantifierMatches(item, value), cue + ' rejects ' + JSON.stringify(value)));
+});
+const firstQuantityRound = d.quantifierRound(() => 0);
+const secondQuantityRound = d.quantifierRound(() => 0.99);
+const originalQuantityOrder = d.QUANTIFIERS.map(item => item[0]);
+for (const round of [firstQuantityRound, secondQuantityRound]) {
+  check(new Set(round).size === quantityCases.length && round.every(item => d.QUANTIFIERS.includes(item)),
+    'shuffled quantity round includes each intact fixture once');
+}
+check(firstQuantityRound[0] !== secondQuantityRound[0], 'quantity order responds to shuffle');
+check(JSON.stringify(d.QUANTIFIERS.map(item => item[0])) === JSON.stringify(originalQuantityOrder),
+  'shuffle leaves base quantity order intact');
+
 const TENSES = ['present', 'preterite', 'imperfect', 'near future', 'future', 'conditional', 'present perfect'];
 check(d.VERBS.length === 5, 'five verbs');
 d.VERBS.forEach(v => {
@@ -365,7 +401,7 @@ async function audioChecks() {
 audioChecks().then(() => {
   if (fails) { console.error(fails + ' pattern-drill failures'); process.exit(1); }
   console.log('pattern drills ok: ' + d.COMMANDS.length + ' commands, ' + d.BUILDERS.length +
-    ' builders, ' + d.VERBS.length + ' verbs x7, story ' + d.STORY.sentences.length +
+    ' builders, ' + d.QUANTIFIERS.length + ' typed quantity prompts, ' + d.VERBS.length + ' verbs x7, story ' + d.STORY.sentences.length +
     ' sentences / ' + d.STORY.glossary.length + ' glossary words; tab isolation, ' +
     'Mexico/Spain/Argentina voice, cancellation, single-file and backup checked');
 }, e => { console.error(e); process.exit(1); });

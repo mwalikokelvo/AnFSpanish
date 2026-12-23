@@ -260,6 +260,35 @@
       ['moneda', 'coin'], ['rieron', 'they laughed (reír)'], ['despacio', 'slowly']
     ]
   };
+  /* RAE/ASALE DLE: mucho, muy, demasiado, tan, tanto. These are
+     everyday contrasts, not exhaustive rules for each form. */
+  var QUANTIFIERS = [
+    ['Estudié ___ para el examen.', 'I studied a lot for the exam.', 'mucho', 'It describes how much you studied, so it stays mucho.'],
+    ['Hay ___ niebla junto al río.', 'There is a lot of fog by the river.', 'mucha', 'Niebla is feminine singular, so use mucha.'],
+    ['En la entrada había ___ abrigos.', 'There were many coats by the entrance.', 'muchos', 'Abrigos is masculine plural, so use muchos.'],
+    ['El banco de madera está ___ frío.', 'The wooden bench is very cold.', 'muy', 'Muy raises the degree of frío without suggesting excess.'],
+    ['La puerta se cierra ___ despacio.', 'The door closes very slowly.', 'muy', 'Muy raises the degree of despacio.'],
+    ['Pusimos ___ pimienta en el guiso.', 'We put too much pepper in the stew.', 'demasiada', 'This is more than wanted. Pimienta is feminine singular.'],
+    ['Imprimí ___ copias del mapa.', 'I printed too many copies of the map.', 'demasiadas', 'This is more than needed. Copias is feminine plural.'],
+    ['Ayer ensayamos ___.', 'We rehearsed too much yesterday.', 'demasiado', 'It describes an excessive amount of rehearsing, so it stays demasiado.'],
+    ['Hablas ___ bajo que no te oigo.', 'You speak so quietly that I cannot hear you.', 'tan', 'Tan goes with bajo here. The que clause tells you the result.'],
+    ['Tengo ___ preguntas que no sé por dónde empezar.', 'I have so many questions that I do not know where to start.', 'tantas', 'The result follows que. Preguntas is feminine plural, so use tantas.'],
+    ['Había ___ ruido que cerramos la ventana.', 'There was so much noise that we closed the window.', 'tanto', 'The result follows que. Ruido is masculine singular, so use tanto.']
+  ];
+
+  function quantifierMatches(item, answer) {
+    return answer.trim().toLowerCase() === item[2];
+  }
+
+  function quantifierRound(random) {
+    var items = QUANTIFIERS.slice();
+    for (var i = items.length - 1; i > 0; i--) {
+      var j = Math.floor(random() * (i + 1));
+      var item = items[i]; items[i] = items[j]; items[j] = item;
+    }
+    return items;
+  }
+
   var RATES = { normal: 0.92, slow: 0.62 };
   var SAVED_KEY = 'anf-pattern-drills-saved-v1';
 
@@ -331,6 +360,7 @@
               VERBS: VERBS, STORY: STORY, RATES: RATES, choicesFor: choicesFor,
               TIMELINE_STOPS: TIMELINE_STOPS, timelineFor: timelineFor,
               chantText: chantText, timelineChoices: timelineChoices,
+              QUANTIFIERS: QUANTIFIERS, quantifierMatches: quantifierMatches, quantifierRound: quantifierRound,
               voiceLang: voiceLang, playQueue: playQueue, stopAudio: stopAudio };
   root.ANF_PATTERN_DRILLS = api;
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
@@ -370,12 +400,12 @@
     var card = el('section', 'card'); card.id = 'pattern-drills';
     card.setAttribute('aria-label', 'Pattern drills');
     card.appendChild(el('p', 'kicker', 'Pattern drills'));
-    card.appendChild(el('h3', null, 'Commands, sentences, one verb, a timeline, a slow story'));
+    card.appendChild(el('h3', null, 'Practice a pattern'));
     var tabs = el('div', 'tabs'); tabs.setAttribute('role', 'tablist');
     var body = el('div'); body.id = 'pattern-drills-body';
     var modes = [['commands', 'Commands'], ['builder', 'Sentence builder'],
                  ['verb', 'One verb, seven times'], ['timeline', 'Verb timeline'],
-                 ['story', 'Slow story']];
+                 ['story', 'Slow story'], ['quantifiers', 'How much?']];
     modes.forEach(function (m, i) {
       var t = el('button', 'tab' + (i ? '' : ' active'), m[1]); t.type = 'button';
       t.addEventListener('click', function () {
@@ -686,11 +716,74 @@
       });
     }
 
+    function renderQuantifiers() {
+      body.innerHTML = '';
+      body.appendChild(el('h3', null, 'How much?'));
+      body.appendChild(el('p', 'muted small', 'Use a form of mucho, muy, demasiado, tan or tanto. Follow the English cue, then look at what the blank describes.'));
+      var round = quantifierRound(Math.random), index = 0;
+      var panel = el('div', 'drill-field');
+      body.appendChild(panel);
+
+      function show(focus) {
+        panel.innerHTML = '';
+        if (index === round.length) {
+          panel.appendChild(el('p', 'gloss', 'Round complete.'));
+          var again = btn('Start another round', function () {
+            round = quantifierRound(Math.random); index = 0; show(true);
+          }, 'btn primary');
+          panel.appendChild(again);
+          again.focus();
+          return;
+        }
+        var item = round[index];
+        var count = el('p', 'kicker', (index + 1) + ' of ' + round.length);
+        var label = el('label', 'drill-label', item[0]);
+        label.id = 'pattern-quantity-sentence'; label.htmlFor = 'pattern-quantity-answer';
+        label.lang = 'es';
+        var cue = el('p', 'muted small', item[1]); cue.id = 'pattern-quantity-cue';
+        var form = el('form', 'drill-q');
+        var input = el('input'); input.id = 'pattern-quantity-answer'; input.type = 'text';
+        input.lang = 'es'; input.autocomplete = 'off'; input.spellcheck = false;
+        input.setAttribute('autocapitalize', 'none');
+        input.setAttribute('aria-describedby', cue.id);
+        var check = el('button', 'btn primary', 'Check'); check.type = 'submit';
+        form.appendChild(input); form.appendChild(check);
+        var feedback = el('p', 'drill-hint'); feedback.setAttribute('role', 'status');
+        var next = btn('Next', function () { index++; show(true); }); next.hidden = true;
+        var reveal = btn('Show answer', function () { resolve(false); });
+        function resolve(correct) {
+          input.value = item[2]; input.readOnly = true;
+          input.removeAttribute('aria-invalid');
+          input.className = correct ? 'correct' : '';
+          feedback.textContent = (correct ? 'Correct: ' : 'Answer: ') + item[2] + '. ' + item[3];
+          check.hidden = true; reveal.hidden = true; next.hidden = false;
+          next.focus();
+        }
+        form.addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          if (input.readOnly) return;
+          if (quantifierMatches(item, input.value)) resolve(true);
+          else {
+            input.setAttribute('aria-invalid', 'true'); input.className = 'wrong';
+            feedback.textContent = input.value.trim()
+              ? 'Try again. Use the English cue for the meaning and check agreement if the blank comes before a noun.'
+              : 'Type one Spanish word first.';
+            input.focus();
+          }
+        });
+        panel.appendChild(count); panel.appendChild(label); panel.appendChild(cue);
+        panel.appendChild(form); panel.appendChild(feedback); panel.appendChild(reveal); panel.appendChild(next);
+        if (focus) input.focus();
+      }
+      show(false);
+    }
+
     function render(mode) {
       if (mode === 'commands') renderCommands();
       else if (mode === 'builder') renderBuilder();
       else if (mode === 'verb') renderVerb();
       else if (mode === 'timeline') renderTimeline();
+      else if (mode === 'quantifiers') renderQuantifiers();
       else renderStory();
     }
     render('commands');
