@@ -521,9 +521,16 @@
         } else setPlayhead(frac);
       }, 50);
     });
-    var micDuration = 0, recognitionEpoch = 0, attemptPrivate = !maySave();
-    function latchPrivacy() { if (!maySave()) attemptPrivate = true; }
-    root.addEventListener('anf-private-session-change', latchPrivacy);
+    function generation() {
+      try {
+        var value = root.AnFSpanishSafe.privateSessionGeneration();
+        return Number.isSafeInteger(value) ? value : null;
+      } catch (e) { return null; }
+    }
+    var micDuration = 0, recognitionEpoch = 0, attemptPrivate = !maySave(), attemptGeneration = generation();
+    function latchPrivacy() {
+      if (!maySave() || attemptGeneration === null || generation() !== attemptGeneration) attemptPrivate = true;
+    }
     targetInput.addEventListener('input', latchPrivacy);
     heardInput.addEventListener('input', latchPrivacy);
     micBtn.addEventListener('click', function () {
@@ -563,7 +570,7 @@
       if (!persisted) targetInput.value = SEED[0].target;
       refreshFilterOptions(); renderCatalog(); renderTimeline();
       detail.textContent = persisted ? 'Attempt saved on this device.' : 'Attempt preview only — not saved.';
-      attemptPrivate = !maySave();
+      attemptPrivate = !maySave(); attemptGeneration = generation();
     });
 
     refreshFilterOptions();

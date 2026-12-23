@@ -7,6 +7,10 @@ for(const width of [1280,390]){
  const p=await c.newPage();await p.goto(pathToFileURL(path.resolve('anf-spanish.html')).href);
  await p.evaluate(()=>{document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.querySelector('#view-pronun').classList.add('active');});
  const card=p.locator('#speaking-replay-card'), target=card.getByLabel('Target sentence'),heard=card.getByLabel('What you said'),save=card.getByRole('button',{name:'Save attempt'});await card.waitFor({state:'visible'});
+ const notice=card.getByText('Typing stays on this device.',{exact:false});
+ await notice.evaluate(n=>n.scrollIntoView({block:'center'}));
+ assert.equal(await notice.evaluate(n=>{const r=n.getBoundingClientRect(),mic=n.nextElementSibling.querySelector('button').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&mic.top>=0&&mic.bottom<=innerHeight&&[r.left+4,r.right-4].every(x=>[r.top+4,r.bottom-4].every(y=>n.contains(document.elementFromPoint(x,y))));}),true,'warning and mic visible together');
+ if(process.env.ANF_REPLAY_SHOTS)await p.screenshot({path:path.join(process.env.ANF_REPLAY_SHOTS,width+'-notice.png')});
  for(const [choice,lang] of [['mx','es-MX'],['es','es-ES'],['ar','es-AR']]) {
   await p.evaluate(v=>localStorage.setItem('anf-spanish-voice',v),choice);
   await card.getByRole('button',{name:'Say it (mic)'}).click();await card.getByRole('button',{name:'Hear target (device voice)'}).click();
