@@ -270,9 +270,14 @@
   function speakCue(text) {
     if (!root.speechSynthesis) return false;
     try {
+      var lang = dialect();
+      var voice = root.speechSynthesis.getVoices().find(function (v) {
+        return v.localService === true && String(v.lang || '').toLowerCase() === lang.toLowerCase();
+      });
+      if (!voice) return false; // never use an unverified default or remote voice
       root.speechSynthesis.cancel();
       var u = new SpeechSynthesisUtterance(text);
-      u.lang = dialect(); u.rate = 0.85;
+      u.voice = voice; u.lang = lang; u.rate = 0.85;
       root.speechSynthesis.speak(u);
       return true;
     } catch (e) { return false; }
@@ -429,7 +434,7 @@
         '” · word score ' + Math.round(base.score * 100) +
         ' · sound-chunk score ' + Math.round(base.phonemeScore * 100) +
         ' · ' + base.status;
-      if (speak && t) speakCue(t.text);
+      if (speak && t && !speakCue(t.text)) detail.textContent += ' · No matching local device voice — read the target aloud instead.';
     }
     function renderTimeline() {
       timeline = buildTimeline(selected);
@@ -490,7 +495,7 @@
     });
     cueBtn.addEventListener('click', function () {
       if (!speakCue(selected.target)) {
-        detail.textContent = 'No device voice in this browser — read the target aloud yourself.';
+        detail.textContent = 'No matching local device voice — read the target aloud yourself.';
       }
     });
     function setPlayhead(frac) {
@@ -512,7 +517,7 @@
     });
     replayBtn.addEventListener('click', function () {
       if (playTimer) { clearInterval(playTimer); playTimer = null; }
-      speakCue(selected.target);
+      if (!speakCue(selected.target)) detail.textContent = 'Visual replay only — no matching local device voice.';
       var started = Date.now();
       playTimer = setInterval(function () {
         var frac = (Date.now() - started) / timeline.durationMs;
