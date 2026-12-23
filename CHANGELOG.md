@@ -42,6 +42,8 @@ so keep one `## [x.y.z]` section per release.
   hablo for habló is taught, not silently passed, and bare n for ñ
   is wrong with an honest hint. Not in the 1.1.0 build.
 
+- Graded story cards invite a prediction before reading, show estimated time for each level using the existing word counts, and offer a two-word glossary preview.
+
 ### Fixed
 
 - **Retell speech disclosure** (#110): spoken Retell now discloses
