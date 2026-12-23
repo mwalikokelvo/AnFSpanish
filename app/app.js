@@ -6276,6 +6276,14 @@
         chip.setAttribute('aria-label',
           'Put “' + meta.title + '” on the ' + s.label + ' shelf');
         chip.addEventListener('click', function () {
+          if (!chip.isConnected) return;
+          var safe = window.AnFSpanishSafe;
+          if (!safe || !safe.shouldPersist()) {
+            shelfNote.textContent = safe
+              ? 'Private session: shelf changes are not saved. Turn Private off to change your shelf.'
+              : 'Shelf changes are unavailable because the privacy setting could not be checked.';
+            return;
+          }
           var state = frLoad();
           var cur = fr().shelfStatus(state, meta.id);
           fr().setShelf(state, meta.id, cur === s.status ? null : s.status,
@@ -6306,7 +6314,14 @@
           if (k.indexOf('imported-' + meta.id) === 0) delete saved[k];
         });
         storeSet('anf-spanish-story-progress', saved);
-        if (fr()) { fr().setShelf(frLoad(), meta.id, null, Date.now()); frSave(); }
+        if (fr()) {
+          var state = frLoad();
+          if (fr().removeImportedShelf(state, meta.id)) {
+            frLive = false;
+            frNotice = 'The deleted book’s timer was discarded. Nothing was logged.';
+          }
+          frSave();
+        }
         renderStories();
       }).catch(function () { del.disabled = false; });
     });
@@ -7099,6 +7114,7 @@
     bar.appendChild(label);
     var status = el('p', 'muted small'); status.setAttribute('aria-live', 'polite');
     function choose(outcome) {
+      if (!input.isConnected || state.active !== a) return;
       var session = fr().log(state, Number(input.value), outcome, Date.now());
       if (!session) { status.textContent = 'Give minutes between 1 and ' + fr().CAP_MIN + '.'; return; }
       frSave(); frAfterLog(session);
@@ -7216,6 +7232,7 @@
     card.appendChild(row);
     var status = el('p', 'muted small'); status.setAttribute('aria-live', 'polite');
     card.appendChild(frBtn('Start reading', 'primary', function () {
+      if (!select.isConnected) return;
       var entry = entries[select.value];
       if (!entry) { status.textContent = 'Pick something to read first.'; return; }
       frNotice = '';
