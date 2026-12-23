@@ -435,6 +435,19 @@ async function main() {
         if (only && !only.includes(view)) continue;
         await openView(view);
         await check(`${tag} ${view}`, { view, anchor, shot: takeShots ? `${tag}-${view}.png` : null });
+        if (view === 'review' && reader) {
+          const opened = await evaluate(`(() => { const t = document.querySelector('[data-review-mode="cloze"]');
+            if (!t) return false; t.click();
+            const start = [...document.querySelectorAll('#review-body button')]
+              .find(b => b.textContent.includes('Start cloze'));
+            if (!start) return false; start.click(); return true; })()`);
+          if (!opened) { fails.push(`${tag} cloze: no cloze tab/start`); }
+          else {
+            await sleep(300);
+            await check(`${tag} cloze`, { view: 'review', anchor: '#review-body', scrollTo: '#review-body',
+              shot: takeShots ? `${tag}-cloze.png` : null });
+          }
+        }
         if (view === 'stories' && reader) {
           const opened = await evaluate(`(() => { const c = document.querySelector('.story-card');
             if (!c) return false; c.click(); return true; })()`);
