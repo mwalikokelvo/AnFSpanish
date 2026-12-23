@@ -7537,12 +7537,19 @@
       CLOZE_SRS.scheduledItems(clozeState())));
   }
   function clozeState() { return storeGet('anf-spanish-cloze-srs', {}); }
+  function clozeMayPersist(round) {
+    var safe = window.AnFSpanishSafe;
+    return safe && typeof safe.privateSessionGeneration === 'function' && safe.shouldPersist() &&
+      (!round || round.privateGeneration === safe.privateSessionGeneration());
+  }
   function buildClozeSession(excludeIds) {
     var pool = clozePool();
     var items = CLOZE_SRS
       ? CLOZE_SRS.pickBatch(pool, clozeState(), Date.now(), 5, excludeIds || [])
       : pool.sort(function () { return Math.random() - 0.5; }).slice(0, 5);
-    return { items: items, i: 0, done: 0, total: 0 };
+    var canSave = clozeMayPersist();
+    return { items: items, i: 0, done: 0, total: 0, privatePractice: !canSave,
+      privateGeneration: canSave ? window.AnFSpanishSafe.privateSessionGeneration() : null };
   }
   var clozeSession = null;
   function renderCloze(body) {
@@ -7550,16 +7557,20 @@
       var due = CLOZE_SRS ? CLOZE_SRS.dueCount(clozePool(), clozeState(), Date.now()) : 0;
       body.appendChild(el('p', null, 'Five sentences, five missing words — from the graded stories and examples, mixed levels, no hints until you answer. Type the word from memory.' +
         (due ? ' ' + due + ' recall' + (due === 1 ? ' is' : 's are') + ' due back now.' : '') +
-        ' Missed words return soon, known words stretch out. No hearts, no daily cap — keep going as long as you like, stop whenever.'));
+        (clozeMayPersist() ? ' Missed words return soon, known words stretch out.' :
+          ' Private session: your answers do not change your saved schedule.') +
+        ' No hearts, no daily cap — keep going as long as you like, stop whenever.'));
       var start = el('button', 'btn primary', 'Start cloze recall');
       start.type = 'button';
       start.addEventListener('click', function () { clozeSession = buildClozeSession(); renderReview(); });
       body.appendChild(start);
       return;
     }
+    // A private round stays private even after the mode is turned off.
+    if (!clozeSession.celebrated && !clozeMayPersist(clozeSession)) clozeSession.privatePractice = true;
     if (clozeSession.i >= clozeSession.items.length) {
-      recordRetrieval();
       if (!clozeSession.celebrated) {
+        if (!clozeSession.privatePractice) recordRetrieval();
         clozeSession.celebrated = true;
         showWinBanner(body, 'Recall complete!');
         celebrate(body);
@@ -7567,7 +7578,9 @@
       body.appendChild(el('h3', null, 'Recall complete'));
       body.appendChild(el('p', 'gloss', 'You finished ' + clozeSession.done + ' recalls this round' +
         (clozeSession.total > clozeSession.done ? ' (' + clozeSession.total + ' this sitting)' : '') +
-        ' — levels mixed together, the way real Spanish mixes them. Missed words are already scheduled to return soon.'));
+        ' — levels mixed together, the way real Spanish mixes them.' +
+        (clozeSession.privatePractice ? ' Private answers were not added to your schedule.' :
+          ' Missed words are already scheduled to return soon.')));
       var again = el('button', 'btn primary', 'Keep going — five more');
       again.type = 'button';
       again.addEventListener('click', function () {
@@ -7612,11 +7625,8 @@
       }
       clozeSession.done++;
       clozeSession.total++;
-      /* Private session: practice is not saved — no schedule write,
-         so nothing new becomes exportable. Existing state is left
-         untouched, never deleted. */
-      if (CLOZE_SRS && item.id &&
-          !(window.AnFSpanishSafe && !window.AnFSpanishSafe.shouldPersist())) {
+      if (!clozeMayPersist(clozeSession)) clozeSession.privatePractice = true;
+      if (!clozeSession.privatePractice && CLOZE_SRS && item.id) {
         var content = item.src === 'graded' ? null
           : { s: item.s, a: item.a, note: item.note, tense: item.tense, src: item.src };
         storeSet('anf-spanish-cloze-srs',

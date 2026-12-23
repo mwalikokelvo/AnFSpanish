@@ -53,6 +53,7 @@ def main():
     companion = (APP / "companion.js").read_text(encoding="utf-8")
     screen_ask = (APP / "screen-ask.js").read_text(encoding="utf-8")
     progress_backup = (APP / "progress-backup.js").read_text(encoding="utf-8")
+    safe_links = (APP / "safe-links.js").read_text(encoding="utf-8")
     v3 = (APP / "data" / "v3-content.js").read_text(encoding="utf-8")
     gl1 = (APP / "data" / "grammar-lessons-1.js").read_text(encoding="utf-8")
     gl2 = (APP / "data" / "grammar-lessons-2.js").read_text(encoding="utf-8")
@@ -117,6 +118,9 @@ def main():
     assert '<script src="screen-ask.js"></script>' in html, "screen-ask tag not found in index.html"
     html = html.replace('<script src="screen-ask.js"></script>', "<script>\n" + screen_ask + "\n</script>")
     html = html.replace('<script src="progress-backup.js"></script>', "<script>\n" + progress_backup + "\n</script>")
+    # Cloze requires the private-session gate in standalone files too.
+    assert '<script src="safe-links.js"></script>' in html, "safe-links tag not found in index.html"
+    html = html.replace('<script src="safe-links.js"></script>', "<script>\n" + safe_links + "\n</script>")
     html = html.replace(
         '<script src="data/v3-content.js"></script>',
         "<script>\n" + v3 + "\n</script>",

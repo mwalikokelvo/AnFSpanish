@@ -70,8 +70,12 @@ so keep one `## [x.y.z]` section per release.
   duplicate sentence/answer pairs occupy one batch slot and count
   once as due; scheduled dictionary-example recalls survive the
   daily pool rotation; an early correct recall in unlimited fill no
-  longer stretches the ladder; a private session writes no cloze
-  schedule; the single-file build now inlines the cloze scheduler.
+  longer stretches the ladder; the single-file build inlines the scheduler.
+  Not in the 1.1.0 build.
+
+- Cloze recall gives feedback in Private session without changing the saved
+  schedule, retrieval streak, or activity, even if private mode is turned off
+  before that round finishes.
   Not in the 1.1.0 build.
 
 - **Thumb targets**: the screenshot gate now measures every visible
