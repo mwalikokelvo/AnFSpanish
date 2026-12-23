@@ -9,6 +9,13 @@ so keep one `## [x.y.z]` section per release.
 
 ### Added
 
+- **Cognate Frames** (Phrase Frames): six suffix patterns English
+  speakers already recognise (-tion→-ción, -ty→-dad, -ly→-mente,
+  -ous→-oso, -ist→-ista, -ble) with the gender/accent rule for each,
+  24 original words dropped into three fixed frames, a mixed
+  six-sentence round to say out loud, and a false friend of the day.
+  Labelled honestly as a recognition head start, not fluency.
+
 - **Update popup**: at launch and every 6 hours the app asks GitHub
   Releases (one unauthenticated request, no telemetry) whether a newer
   version exists. If so, one glass popup shows the version, date,
