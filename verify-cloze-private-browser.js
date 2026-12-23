@@ -9,6 +9,7 @@ const root=path.resolve(process.argv[2]||__dirname,'app');
 const baseline=process.env.ANF_CLOZE_BASELINE_APP;
 const shots=process.env.ANF_CLOZE_PRIVATE_SHOTS;
 const singleFile=process.env.ANF_CLOZE_SINGLE_FILE;
+const expectSilentLeak=process.env.ANF_CLOZE_EXPECT_SILENT_LEAK==='1';
 const SCHEDULE='anf-spanish-cloze-srs', STREAK='anf-spanish-streaks', ACTIVITY='anf-spanish-activity';
 const keys=[SCHEDULE,STREAK,ACTIVITY];
 const dueContent={s:'Yo ___ café.',a:'tomo',note:'Fixture example',tense:'example',src:'example'};
@@ -30,29 +31,33 @@ async function main() {
   const origin='http://127.0.0.1:'+httpd.address().port;
   browser=await chromium.launch({headless:true,executablePath:process.env.ANF_CHROMIUM,
     args:['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1']});
-  const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,colorScheme:'dark',
-    reducedMotion:'reduce',serviceWorkers:'block'});
-  if(singleFile)await context.route(/^https?:\/\//,r=>r.abort());
-  else await context.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
-  const page=await context.newPage();
+  let context,page,box;
   const errors=[];
-  page.on('pageerror',e=>errors.push(e.message));
-  await page.goto(singleFile?pathToFileURL(path.resolve(singleFile)).href:origin,{waitUntil:'load'});
-  await page.locator('button[data-view="review"]').click();
-  await page.locator('[data-review-mode="cloze"]').click();
-  const box=page.locator('#review-body');
-  await box.getByRole('button',{name:'Start cloze recall'}).waitFor();
-  await page.evaluate(({keys,raw})=>{
-    localStorage.setItem(keys[0],raw); // Known, synthetic progress pre-dating this session.
-    window.AnFSpanishSafe.setPrivateSession(true);
-    const set=Storage.prototype.setItem;
-    window.clozeFixtureWrites=[];
-    Storage.prototype.setItem=function(k,v){
-      if(this===localStorage&&keys.includes(k))window.clozeFixtureWrites.push(k);
-      return set.call(this,k,v);
-    };
-  },{keys,raw});
-  assert.equal(await page.evaluate(()=>window.AnFSpanishSafe.shouldPersist()),false);
+  async function openCloze(privateMode){
+    context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,colorScheme:'dark',
+      reducedMotion:'reduce',serviceWorkers:'block'});
+    if(singleFile)await context.route(/^https?:\/\//,r=>r.abort());
+    else await context.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
+    page=await context.newPage();
+    page.on('pageerror',e=>errors.push(e.message));
+    await page.goto(singleFile?pathToFileURL(path.resolve(singleFile)).href:origin,{waitUntil:'load'});
+    await page.locator('button[data-view="review"]').click();
+    await page.locator('[data-review-mode="cloze"]').click();
+    box=page.locator('#review-body');
+    await box.getByRole('button',{name:'Start cloze recall'}).waitFor();
+    await page.evaluate(({keys,raw,privateMode})=>{
+      localStorage.setItem(keys[0],raw);
+      window.AnFSpanishSafe.setPrivateSession(privateMode);
+      const set=Storage.prototype.setItem;
+      window.clozeFixtureWrites=[];
+      Storage.prototype.setItem=function(k,v){
+        if(this===localStorage&&keys.includes(k))window.clozeFixtureWrites.push(k);
+        return set.call(this,k,v);
+      };
+    },{keys,raw,privateMode});
+    assert.equal(await page.evaluate(()=>window.AnFSpanishSafe.shouldPersist()),!privateMode);
+  }
+  await openCloze(true);
   const capture=()=>page.evaluate(keys=>{
     const raw=Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)]));
     // Compare real production backup serialization in memory; no file is written.
@@ -61,13 +66,14 @@ async function main() {
   },keys);
   const prior=await capture();
   assert.equal(prior.raw[SCHEDULE],raw);
-  async function gradeRound(beforeAnswers){
+  async function gradeRound(beforeAnswers,requireDue=true,beforeGrade){
     await box.getByRole('button',{name:'Start cloze recall'}).click();
     if(beforeAnswers)await beforeAnswers();
-    assert.match(await box.innerText(),/café\./,'due rotating example is recalled first');
+    if(requireDue)assert.match(await box.innerText(),/café\./,'due rotating example is recalled first');
     for(let count=0;count<5;count++){
       const input=box.getByRole('textbox',{name:'The missing word'});
       await input.fill('synthetic answer not in lesson ' + count);
+      if(beforeGrade)await beforeGrade(count);
       await box.getByRole('button',{name:'Check',exact:true}).click();
       assert.match(await box.innerText(),/Not yet — the answer is/,'real feedback still visible');
       if(baseline)assert.equal((await capture()).raw[SCHEDULE],raw,
@@ -135,6 +141,55 @@ async function main() {
   assert.deepEqual(afterNormal.backup.stores[SCHEDULE],schedule);
   assert.deepEqual(errors,[]);
   console.log('PASS real renderer: two private rounds (including exit/rerender) write nothing to schedule/history/backup; ordinary grades and completion record once and keep due content.');
+
+  // Reproduce the silent transition in a fresh context so an existing
+  // retrieval streak cannot mask an accidental completion write.
+  await context.close();
+  await openCloze(false);
+  const beforeSilent=await capture();
+  let afterFirst;
+  await gradeRound(null,true,async count=>{
+    if(count!==1)return;
+    afterFirst=await capture();
+    assert.deepEqual(afterFirst.writes,[SCHEDULE],'the first ordinary grade is real and must survive');
+    assert.notEqual(afterFirst.raw[SCHEDULE],beforeSilent.raw[SCHEDULE]);
+    const states=await page.evaluate(()=>{
+      const safe=window.AnFSpanishSafe;
+      safe.setPrivateSession(true);
+      const during=safe.shouldPersist();
+      // No render, grade, click or navigation sees Private mode.
+      document.querySelector('#review-body input[name="drill-answer"]').value='synthetic private text';
+      safe.setPrivateSession(false);
+      return [during,safe.shouldPersist()];
+    });
+    assert.deepEqual(states,[false,true]);
+  });
+  const afterSilent=await capture();
+  if(expectSilentLeak){
+    assert.equal(afterSilent.writes.filter(k=>k===SCHEDULE).length,5);
+    assert.deepEqual(afterSilent.writes.slice(-2),[STREAK,ACTIVITY]);
+    assert.notDeepEqual(afterSilent.backup,afterFirst.backup);
+    console.log('BASELINE: entering and leaving Private between grades writes four more grades and completion.');
+    return;
+  }
+  assert.deepEqual(afterSilent,afterFirst,
+    'silent private entry and exit preserve the first ordinary grade and write nothing else');
+  assert.match(await box.innerText(),/Private answers were not added/);
+  await box.getByRole('button',{name:'Done for now'}).click();
+  await gradeRound(null,false);
+  const freshOrdinary=await capture();
+  assert.deepEqual(freshOrdinary.writes.slice(afterSilent.writes.length),
+    [SCHEDULE,SCHEDULE,SCHEDULE,SCHEDULE,SCHEDULE,STREAK,ACTIVITY],
+    'an untouched ordinary round still writes all grades and one completion');
+  console.log('PASS silent transition: prior ordinary grade retained; four remaining grades, completion and backup unchanged; a fresh ordinary round saves normally.');
+  await context.close();
+  await openCloze(false);
+  const beforeMissing=await capture();
+  await page.evaluate(()=>{window.AnFSpanishSafe=undefined;});
+  await gradeRound();
+  assert.deepEqual(await capture(),beforeMissing,'missing privacy helper is fail-closed');
+  assert.deepEqual(errors,[]);
+  console.log('PASS missing helper: no schedule, completion or backup write.');
 }
 main().catch(e=>{console.error(e);process.exitCode=1;}).finally(async()=>{
   if(browser)await browser.close();

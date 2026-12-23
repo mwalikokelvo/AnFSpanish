@@ -7340,15 +7340,19 @@
       CLOZE_SRS.scheduledItems(clozeState())));
   }
   function clozeState() { return storeGet('anf-spanish-cloze-srs', {}); }
-  function clozeMayPersist() {
-    return window.AnFSpanishSafe && window.AnFSpanishSafe.shouldPersist();
+  function clozeMayPersist(round) {
+    var safe = window.AnFSpanishSafe;
+    return safe && typeof safe.privateSessionGeneration === 'function' && safe.shouldPersist() &&
+      (!round || round.privateGeneration === safe.privateSessionGeneration());
   }
   function buildClozeSession(excludeIds) {
     var pool = clozePool();
     var items = CLOZE_SRS
       ? CLOZE_SRS.pickBatch(pool, clozeState(), Date.now(), 5, excludeIds || [])
       : pool.sort(function () { return Math.random() - 0.5; }).slice(0, 5);
-    return { items: items, i: 0, done: 0, total: 0, privatePractice: !clozeMayPersist() };
+    var canSave = clozeMayPersist();
+    return { items: items, i: 0, done: 0, total: 0, privatePractice: !canSave,
+      privateGeneration: canSave ? window.AnFSpanishSafe.privateSessionGeneration() : null };
   }
   var clozeSession = null;
   function renderCloze(body) {
@@ -7366,7 +7370,7 @@
       return;
     }
     // A private round stays private even after the mode is turned off.
-    if (!clozeSession.celebrated && !clozeMayPersist()) clozeSession.privatePractice = true;
+    if (!clozeSession.celebrated && !clozeMayPersist(clozeSession)) clozeSession.privatePractice = true;
     if (clozeSession.i >= clozeSession.items.length) {
       if (!clozeSession.celebrated) {
         if (!clozeSession.privatePractice) recordRetrieval();
@@ -7424,7 +7428,7 @@
       }
       clozeSession.done++;
       clozeSession.total++;
-      if (!clozeMayPersist()) clozeSession.privatePractice = true;
+      if (!clozeMayPersist(clozeSession)) clozeSession.privatePractice = true;
       if (!clozeSession.privatePractice && CLOZE_SRS && item.id) {
         var content = item.src === 'graded' ? null
           : { s: item.s, a: item.a, note: item.note, tense: item.tense, src: item.src };
