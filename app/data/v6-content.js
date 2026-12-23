@@ -3884,5 +3884,30 @@ var ANF_V6 = {
         { q: "A receipt is often…", o: ["un comprobante", "una cuenta", "un billete", "un cheque"], a: 0, w: "Comprobante is a receipt or proof." }
       ]
     },
+
+    {
+      id: "cinema",
+      title: "At the cinema — Spain, Mexico, Argentina",
+      intro: "Going to the movies uses a short set of phrases. The word for the cinema and the ticket is shared; snack and showtime names are the same.",
+      items: [
+        { es: "¿Dónde está el cine más cercano?", en: "Where is the nearest cinema?", note: "Cine is the everyday word in Spain, Mexico and Argentina." },
+        { es: "Quiero dos entradas para la película de las ocho.", en: "I want two tickets for the eight o’clock film.", note: "Entrada is the ticket in all three; Mexico also says boleto." },
+        { es: "¿A qué hora empieza la función?", en: "What time does the show start?", note: "Función is the showing or screening." },
+        { es: "¿Hay asientos disponibles en la sala 3?", en: "Are there seats available in screen 3?", note: "Sala is the screen or auditorium." },
+        { es: "Una palomitas grandes, por favor.", en: "Large popcorn, please.", note: "Palomitas is popcorn everywhere." },
+        { es: "¿Puedo pagar con tarjeta?", en: "Can I pay by card?", note: "Tarjeta is card in all three." },
+        { es: "¿Dónde está la fila para entrar?", en: "Where is the line to go in?", note: "Fila is the queue." },
+        { es: "La película es en español con subtítulos.", en: "The film is in Spanish with subtitles.", note: "Subtítulos is subtitles." },
+        { es: "Gracias, disfruten la función.", en: "Thank you, enjoy the show.", note: "Polite close from the ticket seller." },
+        { es: "Hasta la próxima.", en: "Until next time.", note: "Common closing." }
+      ],
+      quiz: [
+        { q: "The cinema is called…", o: ["el cine", "el teatro", "el estadio", "el museo"], a: 0, w: "Cine is the everyday word." },
+        { q: "A ticket is…", o: ["una entrada", "un asiento", "una palomitas", "una sala"], a: 0, w: "Entrada is the ticket." },
+        { q: "The show or screening is…", o: ["la función", "la entrada", "la fila", "el cine"], a: 0, w: "Función means the showing." },
+        { q: "Popcorn is…", o: ["palomitas", "refresco", "helado", "chocolate"], a: 0, w: "Palomitas is popcorn." },
+        { q: "«¿A qué hora empieza?» asks…", o: ["what time it starts", "how much it costs", "where it is", "if it has subtitles"], a: 0, w: "Empezar means to start." }
+      ]
+    },
 ]
 };

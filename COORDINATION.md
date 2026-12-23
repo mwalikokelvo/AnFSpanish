@@ -319,6 +319,15 @@ separate, later question and is untouched by this.
 
 ## Queued
 
+### Street pack At the cinema (self-proposed)
+- Status: Done on `integration/grok-kevo` (this commit, Grok (Builder), Dec 22). UNVERIFIED on a real browser.
+- Outcome: New street pack for the cinema with 10 items and quiz, original content for Spain/Mexico/Argentina.
+- Pass/fail: verify-round75a.js passes; unique id; items have es/en/note.
+- Research: Existing street pack pattern in v6-content.js; common leisure scenario.
+- Interview: none — mechanical addition of original phrases.
+- Real example/taste: short original phrases for everyday use.
+
+
 ### Usage-doubts lesson a-traves-de (self-proposed)
 - Status: Done on \`integration/grok-kevo\` (this commit, Grok (Builder), Dec 21). UNVERIFIED on a real browser.
 - Outcome: New lesson on «a través de» with examples and quiz, original.
