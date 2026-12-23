@@ -185,10 +185,10 @@
     try {
       var v = JSON.parse(root.localStorage.getItem(KEY) || 'null');
       if (v && typeof v === 'object') {
-        return { mastered: v.mastered || {}, saved: Array.isArray(v.saved) ? v.saved : [] };
+        return { mastered: v.mastered || {}, selfChecked: v.selfChecked || {}, saved: Array.isArray(v.saved) ? v.saved : [] };
       }
     } catch (e) { /* private mode */ }
-    return { mastered: {}, saved: [] };
+    return { mastered: {}, selfChecked: {}, saved: [] };
   }
   function generation() {
     try {
@@ -219,7 +219,7 @@
     var view = document.getElementById('view-learn');
     if (!view || document.getElementById('explain-mastery-card')) return;
     var state = load();
-    var currentId = nextTopicId(state.mastered) || TOPICS[TOPICS.length - 1].id;
+    var currentId = nextTopicId(state.selfChecked) || TOPICS[TOPICS.length - 1].id;
     var mode = 'all', attempt = null, started = false, reviewed = false;
 
     var card = el('div', 'card'); card.id = 'explain-mastery-card';
@@ -268,12 +268,13 @@
     function renderChips() {
       chips.textContent = '';
       TOPICS.forEach(function (t) {
-        var done = !!state.mastered[t.id];
+        var done = !!state.selfChecked[t.id];
+        var earlier = !!state.mastered[t.id];
         var locked = !isUnlocked(state.mastered, t.id);
-        var b = btn(t.title + (done ? ' · Marked earlier' : ''));
+        var b = btn(t.title + (done ? ' · Self-reported' : earlier ? ' · Earlier automated check' : ''));
         b.disabled = locked;
         if (t.id === currentId) b.className = 'btn small primary';
-        b.setAttribute('aria-label', t.title + (done ? ', previously marked' : ''));
+        b.setAttribute('aria-label', t.title + (done ? ', self-reported' : earlier ? ', earlier automated check, not a self-check' : ''));
         b.addEventListener('click', function () {
           currentId = t.id; input.value = ''; feedback.textContent = ''; resetAttempt(); render();
         });
@@ -353,7 +354,7 @@
         saveNote.appendChild(keep); saveNote.appendChild(skip);
         return;
       }
-      var nextState = { mastered: state.mastered, saved: out.saved };
+      var nextState = { mastered: state.mastered, selfChecked: state.selfChecked, saved: out.saved };
       if (!store(nextState, start)) { saveNote.textContent = 'Not saved.'; return; }
       state = nextState;
       saveNote.textContent = out.status === 'kept-both'
@@ -374,7 +375,7 @@
         line.appendChild(el('span', 'gloss', describe(res)));
         var rm = btn('Remove');
         rm.addEventListener('click', function () {
-          var nextState = { mastered: state.mastered, saved: removeSaved(state.saved, id) };
+          var nextState = { mastered: state.mastered, selfChecked: state.selfChecked, saved: removeSaved(state.saved, id) };
           if (!store(nextState, generation())) { saveNote.textContent = 'Not saved.'; return; }
           state = nextState;
           saveNote.textContent = 'Removed: ' + describe(res) + '.';
@@ -387,7 +388,6 @@
     function render() {
       var topic = topicById(currentId);
       prompt.textContent = topic.title + ' — ' + topic.prompt;
-      var masteredHere = !!state.mastered[currentId];
       var nxt = TOPICS[TOPICS.findIndex(function (t) { return t.id === currentId; }) + 1];
       nextBtn.disabled = !nxt;
       nextBtn.textContent = nxt ? 'Next topic: ' + nxt.title : 'Last topic';
@@ -407,12 +407,12 @@
     });
     confirm.addEventListener('click', function () {
       if (!reviewed) return;
-      var marked = Object.assign({}, state.mastered);
+      var marked = Object.assign({}, state.selfChecked);
       marked[currentId] = Date.now();
-      var nextState = { mastered: marked, saved: state.saved };
+      var nextState = { mastered: state.mastered, selfChecked: marked, saved: state.saved };
       if (store(nextState, attempt)) {
         state = nextState;
-        var next = topicById(nextTopicId(state.mastered));
+        var next = topicById(nextTopicId(state.selfChecked));
         feedback.textContent = 'Self-reported practice saved (not a grade).' + (next ? ' Suggested next: ' + next.title + '.' : '');
         renderChips();
       } else {
