@@ -27,21 +27,21 @@
       var due = (typeof n.due === 'number' && isFinite(n.due)) ? n.due : now;
       if (n.reps > 0 && due <= now) {
         var over = Math.floor((now - due) / DAY);
-        piles.needs.push({ id: 'word:' + k, kind: 'practice', title: title,
+        piles.needs.push({ id: 'word:' + k, wordKey: k, kind: 'practice', title: title,
           summary: 'Practice due' + gloss,
           why: (over >= 1 ? 'Due ' + days(over) + ' ago' : 'Due now') +
             (n.lapses ? ' · missed ' + n.lapses + (n.lapses === 1 ? ' time' : ' times') : ''),
           sort: (now - due) + (n.lapses || 0) * DAY });
       } else if (!n.reps) {
-        piles.worth.push({ id: 'word:' + k, kind: 'learn', title: title,
+        piles.worth.push({ id: 'word:' + k, wordKey: k, kind: 'learn', title: title,
           summary: 'New word waiting' + gloss,
           why: 'Saved but never practised yet', sort: -(n.added || 0) });
       } else if (due <= now + DAY) {
-        piles.worth.push({ id: 'word:' + k, kind: 'practice', title: title,
+        piles.worth.push({ id: 'word:' + k, wordKey: k, kind: 'practice', title: title,
           summary: 'Practice coming due' + gloss,
           why: 'Due within a day — a look now is early, not late', sort: due });
       } else {
-        piles.low.push({ id: 'word:' + k, kind: 'practice', title: title,
+        piles.low.push({ id: 'word:' + k, wordKey: k, kind: 'practice', title: title,
           summary: (n.state === 'review' && n.stability >= 3 ? 'Solid for now' : 'Resting') + gloss,
           why: 'Next due in about ' + days(Math.max(1, Math.round((due - now) / DAY))),
           sort: due });
@@ -74,16 +74,43 @@
   ];
   var ACTION = { practice: 'Open practice', learn: 'Open new words', read: 'Open story' };
 
-  /* deps: {el, onAction(item)} — onAction runs only after confirm. */
+  var mounts = new WeakMap();
+  /* deps: {el, visible, allowed, privacyGeneration, onAction(item)}. */
   function mount(host, data, deps) {
     if (!host || !deps || !deps.el) return;
-    var el = deps.el;
+    var el = deps.el, old = mounts.get(host), generation = {};
+    if (old) old.dispose();
+    mounts.set(host, generation);
+    var armed = null;
+    function current(row) {
+      return mounts.get(host) === generation && host.isConnected && row.isConnected &&
+        host.contains(row) && !host.hidden && row.getClientRects().length &&
+        deps.visible && deps.visible();
+    }
+    function disarm() {
+      if (!armed) return;
+      armed.confirm.hidden = true; armed.action.hidden = false; armed = null;
+    }
+    function allowed() { return deps.allowed && deps.allowed(); }
+    function privacyGeneration() { return deps.privacyGeneration ? deps.privacyGeneration() : null; }
+    function privacyChanged() {
+      disarm();
+      host.querySelectorAll('.triage-row-status').forEach(function (n) { n.textContent = ''; n.hidden = true; });
+      if (status) status.textContent = allowed() ? '' : 'Private session — inbox actions that save progress are unavailable.';
+    }
+    generation.dispose = function () {
+      disarm();
+      if (root.removeEventListener) root.removeEventListener('anf-private-session-change', privacyChanged);
+    };
+    if (root.addEventListener) root.addEventListener('anf-private-session-change', privacyChanged);
     host.innerHTML = '';
     var piles = classify(data && data.fsrs, data && data.reading, data && data.now);
     host.appendChild(el('h3', null, 'Your inbox, sorted'));
     host.appendChild(el('p', 'muted small',
       'Sorted on this device from your own due dates and reading progress. ' +
       'Nothing is deleted or archived here, and nothing opens until you confirm.'));
+    var status = el('p', 'muted small', allowed() ? '' : 'Private session — inbox actions that save progress are unavailable.');
+    status.setAttribute('role','status'); host.appendChild(status);
     var total = piles.counts.needs + piles.counts.worth + piles.counts.low;
     if (!total) {
       host.appendChild(el('p', 'muted small',
@@ -101,6 +128,8 @@
         row.appendChild(el('strong', null, item.title));
         row.appendChild(el('p', 'small', item.summary));
         row.appendChild(el('p', 'muted small', 'Why here: ' + item.why));
+        var rowStatus = el('p', 'muted small triage-row-status'); rowStatus.hidden = true;
+        function report(message) { status.textContent = message; rowStatus.textContent = message; rowStatus.hidden = !message; }
         var act = el('button', 'btn small', ACTION[item.kind] || 'Open');
         act.type = 'button';
         var confirmRow = el('div', 'triage-confirm');
@@ -112,11 +141,27 @@
         yes.type = 'button';
         var no = el('button', 'btn small', 'Cancel');
         no.type = 'button';
-        act.addEventListener('click', function () { act.hidden = true; confirmRow.hidden = false; yes.focus(); });
-        no.addEventListener('click', function () { confirmRow.hidden = true; act.hidden = false; act.focus(); });
-        yes.addEventListener('click', function () { if (deps.onAction) deps.onAction(item); });
+        act.addEventListener('click', function () {
+          if (!current(row) || act.hidden || !act.getClientRects().length) return;
+          disarm();
+          if (!allowed()) { privacyChanged(); report('Private session — this action cannot open or save.'); return; }
+          armed = { row: row, confirm: confirmRow, action: act, privacy: privacyGeneration() };
+          report(''); act.hidden = true; confirmRow.hidden = false; yes.focus();
+        });
+        no.addEventListener('click', function () {
+          if (!current(row) || !armed || armed.row !== row) return;
+          disarm(); act.focus();
+        });
+        yes.addEventListener('click', function () {
+          if (!current(row) || !armed || armed.row !== row || confirmRow.hidden || yes.hidden || !yes.getClientRects().length) return;
+          var samePrivacy = armed.privacy === privacyGeneration();
+          disarm(); // consume the one armed confirmation before any action
+          if (!allowed() || !samePrivacy) { privacyChanged(); report('Private session changed — choose again in normal mode.'); return; }
+          var result = deps.onAction ? deps.onAction(item) : null;
+          if (result && !result.ok) report(result.message);
+        });
         confirmRow.appendChild(yes); confirmRow.appendChild(no);
-        row.appendChild(act); row.appendChild(confirmRow);
+        row.appendChild(act); row.appendChild(confirmRow); row.appendChild(rowStatus);
         box.appendChild(row);
       });
       if (items.length > CAP) {

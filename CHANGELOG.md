@@ -7,6 +7,8 @@ so keep one `## [x.y.z]` section per release.
 
 ## [Unreleased]
 
+- Review & reading inbox: one current visible confirmation opens only the named story or eligible saved word; cancelled, stale, changed and Private-session actions refuse without saving. An inbox-origin story or review stops saving if Private mode changes. A future review remains on its normal schedule.
+
 ### Added
 
 - **Review & reading inbox** (Home): your saved words and started

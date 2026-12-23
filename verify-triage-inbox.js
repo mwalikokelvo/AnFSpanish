@@ -25,6 +25,7 @@ const reading = [
 const piles = T.classify(fsrs, reading, now);
 assert.deepEqual(piles.counts, { needs: 2, worth: 3, low: 2 });
 assert.equal(piles.needs[0].title, 'tarde', 'most overdue + lapsed first');
+assert.equal(piles.needs[0].wordKey, 'tarde', 'named card carries exact saved key');
 assert.match(piles.needs[0].why, /Due 3 days ago/);
 assert.match(piles.needs[0].why, /missed 2 times/);
 assert.ok(piles.worth.some(i => i.kind === 'learn' && i.title === 'nuevo'));
@@ -51,6 +52,10 @@ assert.match(index, /id="triage-inbox"/);
 const app = fs.readFileSync(path.join(root, 'app/app.js'), 'utf8');
 assert.match(app, /renderTriageInbox\(\)/);
 assert.match(app, /ANF_TRIAGE/);
+assert.match(app, /queue: \[exact\.wordKey\]/, 'named inbox word never starts a generic queue');
+assert.match(src, /disarm\(\); \/\/ consume the one armed confirmation/);
+assert.match(app, /triageMayAct\(\)/);
+assert.match(fs.readFileSync(path.join(root,'build-single-file.py'),'utf8'),/safe_links = \(APP \/ "safe-links\.js"\)/);
 const sw = fs.readFileSync(path.join(root, 'app/sw.js'), 'utf8');
 assert.match(sw, /'triage-inbox\.js'/);
 console.log('triage-inbox ok');
