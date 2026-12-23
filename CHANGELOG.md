@@ -9,6 +9,17 @@ so keep one `## [x.y.z]` section per release.
 
 ### Added
 
+- **Ask about this screen** (screen-ask tutor): type or ask by voice
+  where something is and get one next step, circled on the real button
+  or heading visible on screen — a partial match is labelled "Best
+  guess", a tie or a miss points at nothing and says so. It points;
+  you tap — nothing is pressed, sent, or saved for you. Voice is
+  honest: asking uses the browser speech service (audio may go to its
+  provider), hearing the answer uses a device voice labelled as a
+  device voice, never a recorded clip; where either is unavailable the
+  panel names the typing/text fallback. Covered by
+  `verify-screen-ask.js`. Device UNVERIFIED; no release in this change.
+
 - **Update popup**: at launch and every 6 hours the app asks GitHub
   Releases (one unauthenticated request, no telemetry) whether a newer
   version exists. If so, one glass popup shows the version, date,
