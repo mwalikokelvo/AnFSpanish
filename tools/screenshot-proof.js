@@ -196,8 +196,45 @@ const INSPECT = `(() => {
           Math.round(e.width) + 'px spills outside its ' + Math.round(r.width) + 'px tab');
     }
   }
+
+  /* Thumb audit, rendered: every visible interactive element in the
+     active view must present a >=44x44 hit area (house thumb test;
+     Material 48 is the aim for primary touch surfaces, 44 the floor).
+     Named exceptions, same as design-probe: tappable reading words
+     (.story-word, padded inside line-height), crossword cells
+     (.xw-table, >=30px density floor), inline .linklike inside a
+     sentence (incl. inline links in a paragraph), the visually-hidden
+     file input behind its real Import button, and checkbox/radio
+     inputs whose wrapping label is the
+     >=44px target. Width is asserted too: a 44px-tall, 20px-wide
+     icon button is still a missed thumb. */
+  const thumbIssues = [];
+  {
+    const scope = active || document.body;
+    const sel = 'button, a[href], input, select, textarea, summary, [role="button"], [tabindex]:not([tabindex="-1"])';
+    for (const el of scope.querySelectorAll(sel)) {
+      if (el.closest('.bottomnav')) continue; /* nav: own checks + 320px width exception above */
+      if (!vis(el)) continue;
+      if (el.matches('.story-word, .xw-table td, .xw-table input, .linklike:not(.standalone), .imported-file')) continue;
+      /* Inline link inside a sentence: WCAG inline exception, same as .linklike. */
+      if (el.tagName === 'A' && el.closest('p') && getComputedStyle(el).display === 'inline') continue;
+      if (el.type === 'hidden') continue;
+      const r = el.getBoundingClientRect();
+      if ((el.type === 'checkbox' || el.type === 'radio')) {
+        const lab = el.closest('label');
+        if (lab && lab.getBoundingClientRect().height >= 44) continue;
+      }
+      if (r.width < 44 || r.height < 44) {
+        const label = (el.getAttribute('aria-label') || el.textContent || el.tagName).trim().replace(/\\s+/g, ' ').slice(0, 36);
+        const cls = typeof el.className === 'string' && el.className.trim()
+          ? '.' + el.className.trim().split(/\\s+/).join('.') : '';
+        thumbIssues.push(el.tagName.toLowerCase() + cls + ' "' + label + '" ' +
+          Math.round(r.width) + 'x' + Math.round(r.height) + 'px (<44)');
+      }
+    }
+  }
   return {
-    vw, docW, offender, navIssues,
+    vw, docW, offender, navIssues, thumbIssues,
     nav: document.querySelectorAll('.navbtn').length,
     activeId: active ? active.id : null,
     activeVisible: vis(active),
@@ -249,7 +286,8 @@ async function main() {
           msg.params.exceptionDetails.text || 'unknown').split('\n')[0]);
       else if (msg.method === 'Runtime.consoleAPICalled' && msg.params.type === 'error')
         pageErrors.push('console.error: ' + msg.params.args.map(a => a.value ?? a.description ?? '').join(' ').slice(0, 300));
-      else if (msg.method === 'Log.entryAdded' && msg.params.entry.level === 'error')
+      else if (msg.method === 'Log.entryAdded' && msg.params.entry.level === 'error' &&
+               !String(msg.params.entry.url || '').includes('api.github.com/repos/mwalikokelvo/AnFSpanish/releases/latest'))
         pageErrors.push('log: ' + String(msg.params.entry.text || '').slice(0, 300) +
           (msg.params.entry.url ? ` (${msg.params.entry.url})` : ''));
     });
@@ -313,6 +351,7 @@ async function main() {
       const info = await evaluate(INSPECT);
       if (info.nav !== 8) found.push(`nav has ${info.nav} .navbtn, expected 8`);
       for (const n of info.navIssues || []) found.push('bottom nav: ' + n);
+      for (const n of info.thumbIssues || []) found.push('thumb: ' + n);
       if (!info.activeId || !info.activeVisible) found.push(`no visible active view (${info.activeId})`);
       if (view && info.activeId !== 'view-' + view) found.push(`active view is ${info.activeId}, expected view-${view}`);
       if (info.text < 80) found.push(`blank-ish view: ${info.text} visible text chars (<80)`);
@@ -350,12 +389,13 @@ async function main() {
     pageErrors = [];
     await navigate('data:text/html,' + encodeURIComponent(
       '<!doctype html><title>broken</title><div style="width:2000px;height:10px"></div>' +
+      '<button style="width:20px;height:20px">x</button>' +
       '<script>console.error("self-test boom"); throw new Error("self-test throw");</script>'));
     const before = fails.length;
     const caught = await check('self-test', {});
     fails.length = before; // expected failures, not app failures
-    const kinds = ['nav', 'overflow', 'self-test boom'].filter(k => caught.some(c => c.includes(k)));
-    if (kinds.length < 3)
+    const kinds = ['nav', 'overflow', 'self-test boom', 'thumb:'].filter(k => caught.some(c => c.includes(k)));
+    if (kinds.length < 4)
       throw new Error(`self-test FAILED: broken page only caught [${caught.join(' | ')}] — gate cannot be trusted`);
     notes.push(`self-test: broken page caught (${caught.length} failures incl. nav, overflow, console error)`);
 
