@@ -7,6 +7,8 @@ so keep one `## [x.y.z]` section per release.
 
 ## [Unreleased]
 
+- Describe it (Learn): an optional A1–A2 text-only exercise with eight everyday targets to avoid, three Spanish rescue frames, a voluntary timer and one model description. Nothing is graded, recorded or saved.
+
 ### Added
 
 - **Your own writing — sentence feedback** (Learn): paste Spanish you

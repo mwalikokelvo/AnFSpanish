@@ -55,6 +55,7 @@ def main():
     say_next = (APP / "say-next.js").read_text(encoding="utf-8")
     explain_mastery = (APP / "explain-mastery.js").read_text(encoding="utf-8")
     writing_feedback = (APP / "writing-feedback.js").read_text(encoding="utf-8")
+    describe_it = (APP / "describe-it.js").read_text(encoding="utf-8")
     pocket_journal = (APP / "pocket-journal.js").read_text(encoding="utf-8")
     progress_backup = (APP / "progress-backup.js").read_text(encoding="utf-8")
     v3 = (APP / "data" / "v3-content.js").read_text(encoding="utf-8")
@@ -134,6 +135,8 @@ def main():
     html = html.replace('<script src="writing-feedback.js"></script>', "<script>\n" + writing_feedback + "\n</script>")
     # Asserted like pattern-drills: the single file must keep the
     # pocket journal; its entries are localStorage-only either way.
+    assert '<script src="describe-it.js"></script>' in html, "describe-it tag not found"
+    html = html.replace('<script src="describe-it.js"></script>', "<script>\n" + describe_it + "\n</script>")
     assert '<script src="pocket-journal.js"></script>' in html, "pocket-journal tag not found in index.html"
     html = html.replace('<script src="pocket-journal.js"></script>', "<script>\n" + pocket_journal + "\n</script>")
     html = html.replace('<script src="progress-backup.js"></script>', "<script>\n" + progress_backup + "\n</script>")
