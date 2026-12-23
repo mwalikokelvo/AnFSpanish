@@ -155,6 +155,7 @@ def main():
     html = html.replace('<script src="exposure.js"></script>', "<script>\n" + exposure + "\n</script>")
     html = html.replace('<script src="companion.js"></script>', "<script>\n" + companion + "\n</script>")
     # The standalone journal requires the same private-session gate.
+    # The standalone inbox uses the same private-session gate.
     assert '<script src="safe-links.js"></script>' in html
     html = html.replace('<script src="safe-links.js"></script>', "<script>\n" + safe_links + "\n</script>")
     # Asserted like pattern-drills: the single file must keep the

@@ -4059,6 +4059,9 @@
     if (!view || !sheetVisible(source) ||
         (!view.contains(source) && !($('sheet-body').contains(source) && sheetOwner &&
           sheetCurrent(sheetOwner, source)))) return;
+  }
+  function openSheet(word, story) {
+    if (!triageReadingAllowed(story)) return;
     var w = (word || '').trim();
     if (!w) return;
     var key = norm(w);
@@ -4141,6 +4144,7 @@
     saveHook.disabled = !canSave;
     saveHook.addEventListener('click', function () {
       if (!sheetCanSave(owner, saveHook)) return;
+      if (!triageReadingAllowed(story)) { saveHook.textContent = 'Private session — not saved'; return; }
       var h = hooksGet();
       if (hookInput.value.trim()) h[key] = hookInput.value.trim(); else delete h[key];
       if (sheetWrite(owner, saveHook, 'anf-spanish-hooks', h)) {
@@ -4172,6 +4176,10 @@
         save.textContent = 'Saved — it will show up in Review ✓';
         save.disabled = true;
       } else status.textContent = 'Word was not saved to Review. Try again.';
+      if (!triageReadingAllowed(story)) { save.textContent = 'Private session — not saved'; return; }
+      fsrsAdd(saveLemma, saveEn);
+      save.textContent = 'Saved — it will show up in Review ✓';
+      save.disabled = true;
     });
     body.appendChild(save);
   }
@@ -4198,6 +4206,7 @@
   }
   function saveStoryProgress(st, patch) {
     if (st.imported && !importedReaderCanSave(st)) return storyProgress(st);
+    if (!triageReadingAllowed(st)) return storyProgress(st);
     var saved = storeGet('anf-spanish-story-progress', {});
     saved[st.id] = Object.assign({}, saved[st.id] || { sentence: 0, bookmarked: false }, patch);
     storeSet('anf-spanish-story-progress', saved);
@@ -4778,7 +4787,14 @@
     var all = (typeof ANF_READING_PRACTICE !== 'undefined' && ANF_READING_PRACTICE.units) || {};
     if (!SC || !extra || !pseudo) return;
     var practice = all[pseudo.id] || null;
-    var deps = { el: el, storeGet: storeGet, storeSet: storeSet, todayKey: todayKey,
+    if (extra.triageGuard) extra.removeEventListener('click', extra.triageGuard, true);
+    extra.triageGuard = function (event) {
+      if (!triageReadingAllowed(pseudo)) { event.preventDefault(); event.stopImmediatePropagation(); }
+    };
+    if (pseudo.triageOwned) extra.addEventListener('click', extra.triageGuard, true);
+    var deps = { el: el, storeGet: storeGet, storeSet: function (key, value) {
+      if (triageReadingAllowed(pseudo)) storeSet(key, value);
+    }, todayKey: todayKey,
       speak: function (text) { speak(text, 'es-ES'); },
       speakingCheck: function (onHeard) {
         /* Quiet transcript only: a free retell is never graded
@@ -5547,10 +5563,15 @@
   var gradedPlaceObserver = null;
   function openGraded(st, level, keepSentence) {
     importedOpenToken++;
+  }
+  function openGraded(st, level, keepSentence, fromTriage) {
+    if (fromTriage && !triageMayAct()) { triageReaderNotice(); return; }
+    var oldNotice = $('triage-reader-notice'); if (oldNotice) oldNotice.remove();
     if (!st || !st.levels || !Array.isArray(st.levels[level])) level = 'A1';
     if (!st || !st.levels || !Array.isArray(st.levels.A1)) return;
     stopListenAll(); /* level switch (or a fresh open) ends listen-all */
     var pseudo = gradedPseudo(st, level);
+    if (fromTriage) { ownTriageSession(pseudo); currentStory = pseudo; }
     gradedReadPlace = Math.min(keepSentence || 0, pseudo.sentences.length - 1);
     if (keepSentence) {
       saveStoryProgress(pseudo, { sentence: Math.max(
@@ -5584,10 +5605,10 @@
       b.type = 'button';
       b.setAttribute('aria-pressed', lv === level ? 'true' : 'false');
       b.addEventListener('click', function () {
-        if (lv === level) return;
+        if (lv === level || !triageReadingAllowed(pseudo)) return;
         var place = Math.max(storyProgress(pseudo).sentence || 0, gradedReadPlace);
         if (place) saveStoryProgress(pseudo, { sentence: place });
-        openGraded(st, lv, place);
+        openGraded(st, lv, place, pseudo.triageOwned);
       });
       bar.appendChild(b);
     });
@@ -5634,6 +5655,7 @@
     if (gradedPlaceObserver) gradedPlaceObserver.disconnect();
     if (window.IntersectionObserver) {
       gradedPlaceObserver = new IntersectionObserver(function (entries) {
+        if (!triageReadingAllowed(pseudo)) return;
         entries.forEach(function (e) {
           if (!e.isIntersecting) return;
           var n = Number(e.target.getAttribute('data-sentence')) || 0;
@@ -5696,9 +5718,10 @@
         var prevBtn = el('button', 'btn small', '← ' + prevCh.title);
         prevBtn.type = 'button';
         prevBtn.addEventListener('click', function () {
+          if (!triageReadingAllowed(pseudo)) return;
           var place = Math.max(storyProgress(pseudo).sentence || 0, gradedReadPlace);
           if (place) saveStoryProgress(pseudo, { sentence: place });
-          openGraded(prevCh, level);
+          openGraded(prevCh, level, 0, pseudo.triageOwned);
         });
         nav.appendChild(prevBtn);
       }
@@ -5707,10 +5730,11 @@
         var nextBtn = el('button', 'btn primary small', 'Next chapter — ' + nextCh.title + ' →');
         nextBtn.type = 'button';
         nextBtn.addEventListener('click', function () {
+          if (!triageReadingAllowed(pseudo)) return;
           /* Advancing chapters counts this chapter as read, even
              Spanish-only with no EN reveal or listen. */
           saveStoryProgress(pseudo, { sentence: pseudo.sentences.length });
-          openGraded(nextCh, level);
+          openGraded(nextCh, level, 0, pseudo.triageOwned);
         });
         nav.appendChild(nextBtn);
       } else {
@@ -5721,6 +5745,7 @@
     }
     resetStoryListenLabel();
     $('story-listen').onclick = function () {
+      if (!triageReadingAllowed(pseudo)) return;
       var blocks = document.querySelectorAll('#story-sentences .sentence-block');
       var storyBtn = $('story-listen'); setPlaying(storyBtn, true);
       speakSeq(pseudo.sentences.map(function (s) { return s.es; }), 'es-ES', null, function (i) {
@@ -5748,6 +5773,7 @@
       var lb = el('button', 'btn small', 'Listen');
       lb.type = 'button';
       lb.addEventListener('click', function () {
+        if (!triageReadingAllowed(pseudo)) return;
         document.querySelectorAll('.sentence-block.playing').forEach(function (x) { x.classList.remove('playing'); });
         wrapB.classList.add('playing'); preserveHighlight = wrapB;
         var doneS = Math.max(storyProgress(pseudo).sentence || 0, sIdx + 1);
@@ -7019,11 +7045,58 @@
      the real FSRS deck and graded-story progress. Confirm-first;
      opening Review or a story is the only action, nothing is
      deleted, archived or rescheduled. */
-  function renderTriageInbox() {
-    var host = $('triage-inbox');
-    var T = (typeof ANF_TRIAGE !== 'undefined') ? ANF_TRIAGE : null;
-    if (!host || !T) return;
-    var saved = gradedSaved(), openers = {}, reading = [];
+  function triageMayAct() {
+    try { return !!(window.AnFSpanishSafe && window.AnFSpanishSafe.shouldPersist()); }
+    catch (e) { return false; }
+  }
+  function triagePrivacyGeneration() {
+    return window.AnFSpanishSafe && window.AnFSpanishSafe.privateSessionGeneration
+      ? window.AnFSpanishSafe.privateSessionGeneration() : null;
+  }
+  function ownTriageSession(owner) {
+    owner.triageOwned = true;
+    owner.triageGeneration = triagePrivacyGeneration();
+    return owner;
+  }
+  function triageOwnerAllowed(owner) {
+    if (!owner || !owner.triageOwned) return true;
+    if (owner.triageBlocked || !triageMayAct() ||
+        (owner.triageGeneration !== null && owner.triageGeneration !== triagePrivacyGeneration())) {
+      owner.triageBlocked = true;
+      return false;
+    }
+    return true;
+  }
+  function triageReaderNotice() {
+    var reader = $('story-reader'), notice = $('triage-reader-notice');
+    if (!reader) return;
+    if (!notice) {
+      notice = el('p', 'muted small'); notice.id = 'triage-reader-notice';
+      notice.setAttribute('role', 'status'); reader.prepend(notice);
+    }
+    notice.textContent = 'Private session changed — this inbox reading is not saving progress. Reopen from the inbox in normal mode to resume saving.';
+  }
+  function triageReadingAllowed(st) {
+    if (st && st.triageOwned && (currentStory !== st || !$('view-stories').classList.contains('active'))) return false;
+    if (triageOwnerAllowed(st)) return true;
+    triageReaderNotice();
+    return false;
+  }
+  window.addEventListener('anf-private-session-change', function () {
+    if (currentStory && currentStory.triageOwned && !triageOwnerAllowed(currentStory) &&
+        $('view-stories').classList.contains('active')) triageReaderNotice();
+    if (reviewSession && reviewSession.triageOwned && !triageOwnerAllowed(reviewSession) &&
+        $('view-review').classList.contains('active')) {
+      var body = $('review-body');
+      if (body) body.appendChild(el('p', 'muted small', 'Private session changed — this inbox review cannot save.'));
+    }
+  });
+  function triageVisible() {
+    var home = $('view-explore');
+    return !!(home && home.classList.contains('active'));
+  }
+  function triageSnapshot() {
+    var saved = gradedSaved(), targets = Object.create(null), reading = [];
     GRADED.concat(NOVEL_CHAPTERS).forEach(function (st) {
       if (!st || !st.levels || !Array.isArray(st.levels.A1)) return;
       var last = saved[st.id];
@@ -7035,13 +7108,43 @@
       var id = st.id + ':' + lv;
       reading.push({ id: id, title: st.title + ' · ' + lv, at: (last && last.at) || 0,
         pct: total ? Math.round(done / total * 100) : 0 });
-      openers[id] = function () { showView('stories'); openGraded(st, lv); };
+      targets[id] = { story: st, level: lv };
     });
-    T.mount(host, { fsrs: fsrsGet(), reading: reading,
-      extra: { streaks: streaksGet(), today: todayKey(), yesterday: yesterdayKey() } }, { el: el,
+    return { fsrs: fsrsGet(), reading: reading, targets: targets,
+      extra: { streaks: streaksGet(), today: todayKey(), yesterday: yesterdayKey() } };
+  }
+  function renderTriageInbox() {
+    var host = $('triage-inbox');
+    var T = (typeof ANF_TRIAGE !== 'undefined') ? ANF_TRIAGE : null;
+    if (!host || !T) return;
+    var initial = triageSnapshot();
+    T.mount(host, initial, { el: el, visible: triageVisible, allowed: triageMayAct,
+      privacyGeneration: triagePrivacyGeneration,
       onAction: function (item) {
-        if (item.kind === 'read' && openers[item.storyId]) openers[item.storyId]();
-        else startCardQueue(item.kind === 'learn' ? 'learn' : 'practice');
+        if (!triageVisible() || !triageMayAct())
+          return { ok: false, message: 'Private session or inbox closed — nothing opened or saved.' };
+        var fresh = triageSnapshot(), piles = T.classify(fresh.fsrs, fresh.reading);
+        var exact = piles.needs.concat(piles.worth, piles.low).find(function (candidate) {
+          return candidate.id === item.id && candidate.kind === item.kind && candidate.title === item.title &&
+            candidate.wordKey === item.wordKey && candidate.storyId === item.storyId;
+        });
+        if (!exact) return { ok: false, message: 'That item changed. Reopen Home and choose it again.' };
+        if (exact.kind === 'read') {
+          var target = fresh.targets[exact.storyId];
+          if (!target) return { ok: false, message: 'That story is no longer available.' };
+          showView('stories'); openGraded(target.story, target.level, 0, true);
+          return { ok: true };
+        }
+        var node = Object.prototype.hasOwnProperty.call(fresh.fsrs, exact.wordKey) ? fresh.fsrs[exact.wordKey] : null;
+        if (!node || (exact.kind !== 'learn' && exact.kind !== 'practice'))
+          return { ok: false, message: 'That exact word is no longer available.' };
+        if (exact.kind === 'learn' ? node.reps !== 0 :
+            !(node.reps > 0 && typeof node.due === 'number' && isFinite(node.due) && node.due <= Date.now()))
+          return { ok: false, message: 'That word is not ready for its normal review queue. Nothing opened or rescheduled.' };
+        reviewMode = 'cards';
+        reviewSession = ownTriageSession({ queue: [exact.wordKey], i: 0, done: 0 });
+        showView('review');
+        return { ok: true };
       } });
   }
   /* Offline share packet (app/offline-share.js): ticked saved words
@@ -7763,6 +7866,11 @@
       }
       return;
     }
+    var owner = reviewSession;
+    if (!triageOwnerAllowed(owner)) {
+      body.appendChild(el('p', 'muted small', 'Private session changed — this inbox review is not saved. Reopen the inbox in normal mode.'));
+      return;
+    }
     var all = fsrsGet();
     if (reviewSession.i >= reviewSession.queue.length) {
       recordRetrieval();
@@ -7807,7 +7915,13 @@
         var b = el('button', null, g[1] + ' · ' + fsrsIntervalLabel(node, g[0]));
         b.type = 'button';
         b.addEventListener('click', function () {
+          if (owner.triageOwned && (reviewSession !== owner || owner.queue[owner.i] !== key ||
+              !$('view-review').classList.contains('active') || !body.contains(b) || !triageOwnerAllowed(owner))) {
+            body.appendChild(el('p', 'muted small', 'Private session changed or this inbox review closed — nothing saved.'));
+            return;
+          }
           var all2 = fsrsGet();
+          if (owner.triageOwned && !all2[key]) { body.appendChild(el('p', 'muted small', 'That exact word is no longer available. Nothing saved.')); return; }
           fsrsApply(all2[key], g[0], Date.now());
           storeSet('anf-spanish-fsrs', all2);
           recordActivity('cards', 1);
