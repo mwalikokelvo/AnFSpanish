@@ -10,8 +10,8 @@
    Attempts form a small catalog; every entry carries properties
    (level, lesson, score) and the catalog filters on them.
    The spoken cue uses the device voice and is labelled a practice
-   cue, not a native recording. Nothing is uploaded: attempts the
-   user saves stay in localStorage on this device.
+   cue, not a native recording. Typing is local; browser speech recognition may send audio to its provider.
+   Only explicitly saved, non-private attempts stay in localStorage.
    Pure logic is exported for verify-speaking-replay.js; the DOM
    card self-mounts into Pronunciation and hides itself if that
    view is absent. All sentences below are original. */
@@ -98,13 +98,13 @@
      fixed gap, so a missing or extra word stays visible instead of
      dragging every later word out of alignment. */
   function align(target, heard) {
-    var m = target.length, n = heard.length, GAP = -0.55, i, j;
+    var m = target.length, n = heard.length, GAP = -0.3, i, j;
     var dp = [], back = [];
     for (i = 0; i <= m; i++) { dp.push(new Array(n + 1).fill(0)); back.push(new Array(n + 1).fill('')); }
     for (i = 1; i <= m; i++) { dp[i][0] = i * GAP; back[i][0] = 't'; }
     for (j = 1; j <= n; j++) { dp[0][j] = j * GAP; back[0][j] = 'h'; }
     for (i = 1; i <= m; i++) for (j = 1; j <= n; j++) {
-      var pair = dp[i - 1][j - 1] + wordScore(target[i - 1], heard[j - 1]);
+      var pair = dp[i - 1][j - 1] + (2 * wordScore(target[i - 1], heard[j - 1]) - 1);
       var skipT = dp[i - 1][j] + GAP, skipH = dp[i][j - 1] + GAP;
       if (pair >= skipT && pair >= skipH) { dp[i][j] = pair; back[i][j] = 'p'; }
       else if (skipT >= skipH) { dp[i][j] = skipT; back[i][j] = 't'; }
@@ -200,7 +200,7 @@
             '” — tap the span to hear the practice cue.' });
       } else if (s.status === 'close') {
         notes.push({ linkId: s.linkId, severity: 'close',
-          note: '“' + s.text + '” was close — check the stressed vowel.' });
+          note: '“' + s.text + '” was close — compare the transcript with the target.' });
       }
     });
     timeline.userSpans.forEach(function (s) {
@@ -254,19 +254,25 @@
       var raw = root.localStorage && root.localStorage.getItem(STORE_KEY);
       var list = raw ? JSON.parse(raw) : [];
       return Array.isArray(list) ? list.filter(function (a) {
-        return a && a.target && a.heard; }) : [];
+        return a && a.target && a.heard; }).map(function (a) { return Object.assign({}, a, {durationMs: 0}); }) : [];
     } catch (e) { return []; }
   }
+  function maySave() {
+    try { return !!(root.AnFSpanishSafe && root.AnFSpanishSafe.shouldPersist() === true); } catch (e) { return false; }
+  }
+  function dialect() {
+    try { var v = root.localStorage.getItem('anf-spanish-voice'); return v === 'es' ? 'es-ES' : v === 'ar' ? 'es-AR' : 'es-MX'; } catch (e) { return 'es-MX'; }
+  }
   function saveSaved(list) {
-    try { root.localStorage.setItem(STORE_KEY, JSON.stringify(list.slice(-30))); }
-    catch (e) { /* storage full/blocked: attempt still shows this session */ }
+    try { root.localStorage.setItem(STORE_KEY, JSON.stringify(list.slice(-30))); return true; }
+    catch (e) { return false; }
   }
   function speakCue(text) {
     if (!root.speechSynthesis) return false;
     try {
       root.speechSynthesis.cancel();
       var u = new SpeechSynthesisUtterance(text);
-      u.lang = 'es-ES'; u.rate = 0.85;
+      u.lang = dialect(); u.rate = 0.85;
       root.speechSynthesis.speak(u);
       return true;
     } catch (e) { return false; }
@@ -378,6 +384,7 @@
     micBtn.type = 'button'; micBtn.style.minHeight = '44px';
     var SR = root.SpeechRecognition || root.webkitSpeechRecognition;
     if (!SR) { micBtn.disabled = true; micBtn.textContent = 'Mic not available here — type it'; }
+    card.appendChild(el('p', 'muted small', 'Typing stays on this device. Browser speech recognition may send audio to its provider. Private practice is not saved; it is not network anonymity.'));
     var saveBtn = el('button', 'btn primary', 'Save attempt');
     saveBtn.type = 'button'; saveBtn.style.minHeight = '44px';
     addRow.appendChild(micBtn); addRow.appendChild(saveBtn);
@@ -514,17 +521,23 @@
         } else setPlayhead(frac);
       }, 50);
     });
-    var micStarted = 0, micDuration = 0;
+    var micDuration = 0, recognitionEpoch = 0, attemptPrivate = !maySave();
+    function latchPrivacy() { if (!maySave()) attemptPrivate = true; }
+    root.addEventListener('anf-private-session-change', latchPrivacy);
+    targetInput.addEventListener('input', latchPrivacy);
+    heardInput.addEventListener('input', latchPrivacy);
     micBtn.addEventListener('click', function () {
       if (!SR) return;
-      var rec = new SR();
-      rec.lang = 'es-ES'; rec.interimResults = false;
-      micStarted = Date.now();
+      var epoch = ++recognitionEpoch, rec = new SR();
+      rec.lang = dialect(); rec.interimResults = false;
+      latchPrivacy(); micDuration = 0;
       rec.onresult = function (ev) {
+        if (epoch !== recognitionEpoch) return;
         heardInput.value = ev.results[0][0].transcript;
-        micDuration = Date.now() - micStarted;
+        latchPrivacy(); // word timing stays explicitly estimated; recognizer latency is not speech duration
       };
       rec.onerror = function () {
+        if (epoch !== recognitionEpoch) return;
         detail.textContent = 'The mic did not catch that — type what you said instead.';
       };
       try { rec.start(); } catch (e) { /* already running */ }
@@ -540,11 +553,17 @@
         level: levelSel.value !== 'all' ? levelSel.value : selected.level,
         lesson: 'My attempts', target: target, heard: heard,
         durationMs: micDuration || 0 };
-      saved.push(attempt); saveSaved(saved);
+      latchPrivacy();
+      var persisted = !attemptPrivate && maySave() && saveSaved(saved.concat([attempt]));
+      if (persisted) saved.push(attempt);
       entries = SEED.concat(saved).map(catalogEntry);
-      selected = entries[entries.length - 1];
-      micDuration = 0; heardInput.value = '';
+      selected = catalogEntry(attempt);
+      if (!persisted) entries.push(selected);
+      recognitionEpoch++; micDuration = 0; heardInput.value = '';
+      if (!persisted) targetInput.value = SEED[0].target;
       refreshFilterOptions(); renderCatalog(); renderTimeline();
+      detail.textContent = persisted ? 'Attempt saved on this device.' : 'Attempt preview only — not saved.';
+      attemptPrivate = !maySave();
     });
 
     refreshFilterOptions();

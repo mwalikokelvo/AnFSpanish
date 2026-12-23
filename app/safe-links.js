@@ -32,6 +32,7 @@
     memory = !!on;
     var s = storage();
     if (s) { if (on) s.setItem(KEY, '1'); else s.removeItem(KEY); }
+    if (typeof root.dispatchEvent === 'function' && typeof root.Event === 'function') root.dispatchEvent(new root.Event('anf-private-session-change'));
     return memory;
   }
   /* History/resume/progress keys must check this before writing. */
