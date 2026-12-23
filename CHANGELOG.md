@@ -64,8 +64,8 @@ so keep one `## [x.y.z]` section per release.
 
 - Cloze recall gives feedback in Private session without changing the saved
   schedule, retrieval streak, or activity, even if private mode is turned off
-  before that round finishes.
-  Not in the 1.1.0 build.
+  before that round finishes. The single-file build uses the same privacy
+  check for ordinary and private recall. Not in the 1.1.0 build.
 
 - **Thumb targets**: the screenshot gate now measures every visible
   interactive element's rendered hit area (44px floor, named

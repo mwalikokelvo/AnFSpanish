@@ -1,11 +1,14 @@
 // ANF_CHROMIUM=/path/to/chromium node verify-cloze-private-browser.js /absolute/project/root
-// Uses only a disposable loopback profile, synthetic answers and in-memory backup output.
+// Optional: ANF_CLOZE_SINGLE_FILE=/absolute/generated/anf-spanish.html runs the same path offline.
+// Uses only a disposable browser profile, synthetic answers and in-memory backup output.
 'use strict';
 const assert=require('node:assert/strict'), fs=require('node:fs'), http=require('node:http'), path=require('node:path');
 const {chromium}=require('playwright');
+const {pathToFileURL}=require('node:url');
 const root=path.resolve(process.argv[2]||__dirname,'app');
 const baseline=process.env.ANF_CLOZE_BASELINE_APP;
 const shots=process.env.ANF_CLOZE_PRIVATE_SHOTS;
+const singleFile=process.env.ANF_CLOZE_SINGLE_FILE;
 const SCHEDULE='anf-spanish-cloze-srs', STREAK='anf-spanish-streaks', ACTIVITY='anf-spanish-activity';
 const keys=[SCHEDULE,STREAK,ACTIVITY];
 const dueContent={s:'Yo ___ café.',a:'tomo',note:'Fixture example',tense:'example',src:'example'};
@@ -29,11 +32,12 @@ async function main() {
     args:['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1']});
   const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,colorScheme:'dark',
     reducedMotion:'reduce',serviceWorkers:'block'});
-  await context.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
+  if(singleFile)await context.route(/^https?:\/\//,r=>r.abort());
+  else await context.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
   const page=await context.newPage();
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  await page.goto(origin,{waitUntil:'load'});
+  await page.goto(singleFile?pathToFileURL(path.resolve(singleFile)).href:origin,{waitUntil:'load'});
   await page.locator('button[data-view="review"]').click();
   await page.locator('[data-review-mode="cloze"]').click();
   const box=page.locator('#review-body');
