@@ -52,6 +52,11 @@ so keep one `## [x.y.z]` section per release.
 
 - Graded story cards invite a prediction before reading, show estimated time for each level using the existing word counts, and offer a two-word glossary preview.
 
+- **Listening ladder**: one optional card alongside dictation suggests a free
+  outside episode from A1 to C1. Too easy and Too hard adjust only the local
+  suggestion. Nothing plays until you leave the app and use the publisher’s
+  player.
+
 ### Fixed
 
 - **Thumb targets**: the screenshot gate now measures every visible
