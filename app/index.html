@@ -176,6 +176,25 @@
       <details id="key-sentences">
         <summary>Shadow practice — key sentences (optional)</summary>
         <p class="muted small">The same sentences again, to say out loud. English stays hidden until you ask.</p>
+        <div id="loop-bar" class="loop-bar" aria-label="Listening loop settings">
+          <label>Repeats
+            <select id="loop-n"><option>3</option><option selected>5</option><option>8</option><option>10</option></select>
+          </label>
+          <label>Speed
+            <select id="loop-speed"><option value="0.75">0.75×</option><option value="0.9">0.9×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option></select>
+          </label>
+          <label>Pitch (device voice)
+            <select id="loop-pitch"><option value="-4">Lower</option><option value="-2">A little lower</option><option value="0" selected>Natural</option><option value="2">A little higher</option><option value="4">Higher</option></select>
+          </label>
+          <label class="loop-skip"><input type="checkbox" id="loop-skip"> Skip silence</label>
+          <button id="loop-stop" class="btn small loop-stop" type="button" hidden>Stop loop</button>
+          <p id="loop-status" class="small loop-status" role="status" aria-live="polite"></p>
+          <p class="muted small">Tap Loop on a sentence: it repeats, slowing each pass, words lighting as they are spoken. Speed and pitch move separately; recorded clips keep their natural pitch at any speed.</p>
+          <label class="loop-search-label">Find a line in the app stories
+            <input type="search" id="loop-search" placeholder="Try: maria compra, or estacion" autocomplete="off">
+          </label>
+          <div id="loop-results" class="loop-results"></div>
+        </div>
         <div id="story-sentences"></div>
       </details>
     </div>
@@ -741,6 +760,7 @@
 <script src="micro-lessons.js"></script>
 <script src="pattern-drills.js"></script>
 <script src="cloze-srs.js"></script>
+<script src="listening-loop.js"></script>
 <script src="realuse-core.js"></script>
 <script src="voice-pack-core.js"></script>
 <script src="app.js"></script>

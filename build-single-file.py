@@ -47,6 +47,7 @@ def main():
     cloze_srs = (APP / "cloze-srs.js").read_text(encoding="utf-8")
     auto_update = (APP / "auto-update.js").read_text(encoding="utf-8")
     realuse = (APP / "realuse-core.js").read_text(encoding="utf-8")
+    listening_loop = (APP / "listening-loop.js").read_text(encoding="utf-8")
     voice_pack = (APP / "voice-pack-core.js").read_text(encoding="utf-8")
     exposure = (APP / "exposure.js").read_text(encoding="utf-8")
     companion = (APP / "companion.js").read_text(encoding="utf-8")
@@ -103,6 +104,8 @@ def main():
     # not silently ship a single file that never checks for updates.
     assert '<script src="auto-update.js"></script>' in html, "auto-update tag not found in index.html"
     html = html.replace('<script src="auto-update.js"></script>', "<script>\n" + auto_update + "\n</script>")
+    assert '<script src="listening-loop.js"></script>' in html, "listening-loop tag not found in index.html"
+    html = html.replace('<script src="listening-loop.js"></script>', "<script>\n" + listening_loop + "\n</script>")
     html = html.replace('<script src="realuse-core.js"></script>', "<script>\n" + realuse + "\n</script>")
     # Pack labels/picker only: the sample MP3s are not embedded (like the
     # recorded clips), and a preview tap says so instead of substituting.
