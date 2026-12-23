@@ -522,7 +522,7 @@
     loopWordSpans = null;
   }
   function stopLoop() {
-    loopToken++;
+    loopToken = (loopToken || 0) + 1;
     clearLoopWords();
     if (loopBlock) loopBlock.classList.remove('playing');
     loopBlock = null;
@@ -552,7 +552,7 @@
       }, t.startMs));
     });
   }
-  function startLoop(block, text) {
+  function startLoop(block, text, lang) {
     if (!window.ANF_LOOP || !text) return;
     stopListenAll(); /* ends any sequence/loop; token set after */
     var my = ++loopToken;
@@ -574,7 +574,7 @@
         advanced = true; clearLoopWords(); pass++;
         loopTimers.push(setTimeout(nextPass, ANF_LOOP.gapMs(set.skip)));
       };
-      var started = speak(text, 'es-ES', rates[pass], advance, localOnly, true, set.pitch);
+      var started = speak(text, lang || 'es-ES', rates[pass], advance, localOnly, true, set.pitch);
       if (started === false && localOnly) {
         stopLoop();
         loopStatus('No on-device voice for your imported book.');
@@ -597,7 +597,7 @@
       var b = el('button', 'btn small loop-btn', 'Loop');
       b.type = 'button';
       b.title = 'Repeat this sentence, slowing each pass';
-      b.addEventListener('click', function () { startLoop(block, wEl.textContent.trim()); });
+      b.addEventListener('click', function () { startLoop(block, wEl.textContent.trim(), block.classList.contains('imported-en-line') ? 'en-US' : 'es-ES'); });
       row.appendChild(b);
     });
   }
@@ -4155,7 +4155,6 @@
   }
   function wireReaderTools(st) {
     applyReaderSettings();
-    initLoopBar();
     var down = $('reader-font-down'), up = $('reader-font-up'), themeBtn = $('reader-theme'), bm = $('story-bookmark');
     if (down) down.onclick = function () { storeSet('anf-spanish-reader-size', Math.max(16, storeGet('anf-spanish-reader-size', 20) - 2)); applyReaderSettings(); };
     if (up) up.onclick = function () { storeSet('anf-spanish-reader-size', Math.min(30, storeGet('anf-spanish-reader-size', 20) + 2)); applyReaderSettings(); };
@@ -9760,6 +9759,7 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     applyReaderSettings();
+    initLoopBar();
     scheduleWidgetSnapshot();
     document.addEventListener('visibilitychange', function () {
       if (document.hidden && widgetTimer) {
