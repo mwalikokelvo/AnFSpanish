@@ -9,15 +9,15 @@ so keep one `## [x.y.z]` section per release.
 
 ### Added
 
-- **Your own writing — sentence feedback** (Learn): paste Spanish you
-  wrote yourself and get hints per sentence — opening ¿/¡, capitals,
-  very long sentences, repeated words, accent pairs that change
-  meaning (esta/está), English words that slipped in — plus a small
-  rubric (connectors, your own example, a closing). No score and no
-  authorship verdict: the card states plainly that detectors are
-  trained mostly on English and are not proof, least of all for
-  learner Spanish. Local only, nothing stored or sent. Covered by
-  `verify-writing-feedback.js`. Device UNVERIFIED.
+- **Your own writing — sentence feedback** (Learn): optional local pattern
+  hints for opening ¿/¡, capitals, long segments, repeated words, possible
+  English words and accent pairs. Structure prompts show literal phrase
+  presence only, never a grade for an example, conclusion, authorship or
+  learner level; one short sentence may be enough. Clear removes both draft
+  and feedback. The card does not save or transmit writing; browser and
+  keyboard privacy settings are outside its control. Covered by
+  `verify-writing-feedback.js` and the synthetic browser verifier. Device
+  UNVERIFIED.
 - **Diario de bolsillo — pocket journal** (Learn): five standing lists
   in Spanish — Para hoy, Frases que digo mucho, Me gusta y quiero,
   Resumen del día, Opiniones y frases oídas — so there is always
