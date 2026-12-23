@@ -95,6 +95,29 @@ separate, later question and is untouched by this.
   real Windows machine.
 
 ## Proposed
+## Proposed by Grok research Dec 22 2026 (queue empty — waiting for claim)
+
+### Spaced-repetition cards for high-frequency verbs
+- Outcome: New deck of 20 original cards for common verbs with spaced review; original sentences only.
+- Pass/fail: verify script passes; unique ids; each card has es/en and example from labelled source or original.
+- Research: Existing SRS pattern in the app; high-frequency from public frequency lists (original wording). ES/MX/AR notes where relevant.
+- Interview: none — content addition.
+- Real example/taste: short original example "Hoy como fruta fresca."
+
+### Cloze drills for street fillers
+- Outcome: New cloze set of 10 sentences using common fillers like "pues", "o sea", "vale" with regional notes.
+- Pass/fail: verify passes; unique; sentences original, not recycled from stories.
+- Research: Existing cloze pattern; street speech research from public forums/docs (original).
+- Interview: none.
+- Real example/taste: original "Pues, no sé, o sea, vamos."
+
+### Dictation for daily routines
+- Outcome: New 12-sentence dictation set for morning routines, original content.
+- Pass/fail: verify-round script passes; unique id; r/es/en present.
+- Research: Existing dictation sets; common daily phrases.
+- Interview: none.
+- Real example/taste: original sentences for everyday use.
+
 
 - (Grok Builder, Dec 21 2026) Spoken conjugation of a named verb in present: voice "conjugate hablar in present" speaks the six forms using existing data.
   - Outcome: Speaks the present tense forms from the conjugator; irregulars use existing tables; original speech.
