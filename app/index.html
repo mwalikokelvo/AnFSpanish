@@ -247,6 +247,17 @@
       <p id="selftalk-mic-note" class="muted small"></p>
       <p id="selftalk-saved-note" class="gloss" hidden>Saved — well done.</p>
     </div>
+    <div class="card" id="say-next-rescue">
+      <h3>Conversation rescue — what can I say next?</h3>
+      <p class="muted small">Stuck mid-conversation? Turn rescue on, pick the situation, and get three lines you could say next: simple, natural, or a stretch. Off by default. While it is on, a badge stays visible so you always know. Nothing is recorded, sent, or spoken for you — suggestions are offline templates on this device (no AI, no network), and a line is only heard when you tap Hear. Lines use tú where a person is addressed; swap to usted with elders or officials.</p>
+      <p id="say-next-badge" class="say-next-badge" role="status" hidden>● Rescue on — only you see this</p>
+      <button id="say-next-toggle" class="btn" type="button" aria-pressed="false">Turn on rescue</button>
+      <div id="say-next-panel" class="say-next-panel" hidden>
+        <button id="say-next-stuck" class="btn primary" type="button">I’m stuck — suggest what to say</button>
+      </div>
+      <p id="say-next-note" class="muted small" role="status"></p>
+    </div>
+    <div id="say-next-card" class="say-next-card" role="dialog" aria-label="What you could say next" hidden></div>
     <div class="card">
       <h3>Record yourself — 60 seconds</h3>
       <p class="muted small">Talk for up to a minute about the prompt above, then listen back once for <em>one</em> thing to fix. Recordings stay on this device and are never uploaded.</p>
@@ -752,6 +763,7 @@
 <script src="exposure.js"></script>
 <script src="companion.js"></script>
 <script src="screen-ask.js"></script>
+<script src="say-next.js"></script>
 <script src="progress-backup.js"></script>
 </body>
 </html>
