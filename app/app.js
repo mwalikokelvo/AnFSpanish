@@ -7333,7 +7333,11 @@
     pool = pool.concat(exampleClozePool());
     if (!CLOZE_SRS) return pool;
     pool = pool.map(function (c) { return CLOZE_SRS.withId(c); }).filter(Boolean);
-    return pool.concat(CLOZE_SRS.itemsFromGraded(GRADED, GRADED_LEVELS));
+    /* Scheduled example/story items rotate out of the daily pool;
+       their stored content keeps their due dates honoured. */
+    return CLOZE_SRS.dedupe(pool.concat(
+      CLOZE_SRS.itemsFromGraded(GRADED, GRADED_LEVELS),
+      CLOZE_SRS.scheduledItems(clozeState())));
   }
   function clozeState() { return storeGet('anf-spanish-cloze-srs', {}); }
   function buildClozeSession(excludeIds) {
@@ -7411,8 +7415,15 @@
       }
       clozeSession.done++;
       clozeSession.total++;
-      if (CLOZE_SRS && item.id) {
-        storeSet('anf-spanish-cloze-srs', CLOZE_SRS.grade(clozeState(), item.id, ok, Date.now()));
+      /* Private session: practice is not saved — no schedule write,
+         so nothing new becomes exportable. Existing state is left
+         untouched, never deleted. */
+      if (CLOZE_SRS && item.id &&
+          !(window.AnFSpanishSafe && !window.AnFSpanishSafe.shouldPersist())) {
+        var content = item.src === 'graded' ? null
+          : { s: item.s, a: item.a, note: item.note, tense: item.tense, src: item.src };
+        storeSet('anf-spanish-cloze-srs',
+          CLOZE_SRS.grade(clozeState(), item.id, ok, Date.now(), content));
       }
       var next = el('button', 'btn', clozeSession.i + 1 >= clozeSession.items.length ? 'See summary' : 'Next');
       next.type = 'button';

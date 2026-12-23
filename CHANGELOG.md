@@ -54,6 +54,15 @@ so keep one `## [x.y.z]` section per release.
 
 ### Fixed
 
+- **Cloze SRS critic fixes**: character names are never the blank
+  (sentence-initial "___ patea fuerte." no longer demands "Marcos");
+  duplicate sentence/answer pairs occupy one batch slot and count
+  once as due; scheduled dictionary-example recalls survive the
+  daily pool rotation; an early correct recall in unlimited fill no
+  longer stretches the ladder; a private session writes no cloze
+  schedule; the single-file build now inlines the cloze scheduler.
+  Not in the 1.1.0 build.
+
 - **Thumb targets**: the screenshot gate now measures every visible
   interactive element's rendered hit area (44px floor, named
   exceptions for reading words, crossword cells and inline links).
