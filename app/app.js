@@ -6816,6 +6816,34 @@
     anBtn.addEventListener('click', function () { showView('more'); });
     foot.appendChild(anBtn);
     wrap.appendChild(foot);
+    renderTriageInbox();
+  }
+  /* Review & reading inbox (app/triage-inbox.js): three piles from
+     the real FSRS deck and graded-story progress. Confirm-first;
+     opening Review or a story is the only action, nothing is
+     deleted, archived or rescheduled. */
+  function renderTriageInbox() {
+    var host = $('triage-inbox');
+    var T = (typeof ANF_TRIAGE !== 'undefined') ? ANF_TRIAGE : null;
+    if (!host || !T) return;
+    var saved = gradedSaved(), openers = {}, reading = [];
+    GRADED.concat(NOVEL_CHAPTERS).forEach(function (st) {
+      if (!st || !st.levels || !Array.isArray(st.levels.A1)) return;
+      var last = saved[st.id];
+      var lv = (last && GRADED_LEVELS.indexOf(last.level) !== -1) ? last.level : 'A1';
+      var total = st.levels[lv].length;
+      var done = Math.min(storyProgress(gradedPseudo(st, lv)).sentence || 0, total);
+      if (!done) return;
+      var id = st.id + ':' + lv;
+      reading.push({ id: id, title: st.title + ' · ' + lv,
+        pct: total ? Math.round(done / total * 100) : 0 });
+      openers[id] = function () { showView('stories'); openGraded(st, lv); };
+    });
+    T.mount(host, { fsrs: fsrsGet(), reading: reading }, { el: el,
+      onAction: function (item) {
+        if (item.kind === 'read' && openers[item.storyId]) openers[item.storyId]();
+        else startCardQueue(item.kind === 'learn' ? 'learn' : 'practice');
+      } });
   }
   /* Own-words game: five multiple-choice questions built only from
      the user's own deck (lemma -> its saved English). */
