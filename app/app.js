@@ -5184,13 +5184,40 @@
       if (!last || typeof last !== 'object' || GRADED_LEVELS.indexOf(last.level) === -1) last = null;
       cover.addEventListener('click', function () { openGraded(st, (last && last.level) || 'A1'); });
       card.appendChild(cover);
-      card.appendChild(el('p', 'muted small graded-about', st.about));
+      if (typeof st.hook === 'string' && st.hook.trim()) {
+        var hook = el('p', 'small graded-about', 'Antes de leer: ' + st.hook.trim());
+        hook.setAttribute('lang', 'es');
+        card.appendChild(hook);
+      }
       var cardSizes = GRADED_LEVELS.map(function (lv) {
         var v = vocabLevel('gradedStories', lv);
         var u = v && (v.units || []).filter(function (x) { return x.id === st.id; })[0];
-        return u ? lv + ' ' + vocabNum(u.tokens) + ' words' : null;
+        if (!u || !Number.isFinite(u.tokens) || u.tokens <= 0) return null;
+        // A fixed pace makes this a rough planning estimate, not a level or speed test.
+        return lv + ': ' + u.tokens.toLocaleString('es') + ' palabras (~' +
+          Math.ceil(u.tokens / 120) + ' min)';
       }).filter(Boolean);
-      if (cardSizes.length) card.appendChild(el('p', 'muted small vocab-line', cardSizes.join(' · ')));
+      if (cardSizes.length) {
+        var estimate = el('p', 'muted small vocab-line', 'Lectura estimada: ' + cardSizes.join(' · '));
+        estimate.setAttribute('lang', 'es');
+        card.appendChild(estimate);
+      }
+      var previewWords = Array.isArray(st.glossary) ? st.glossary.filter(function (g) {
+        return g && typeof g.es === 'string' && g.es.trim() && typeof g.en === 'string' && g.en.trim();
+      }).slice(0, 2) : [];
+      if (previewWords.length) {
+        var preview = el('details', 'small');
+        preview.setAttribute('lang', 'es');
+        preview.appendChild(el('summary', null, 'Vocabulario previo'));
+        previewWords.forEach(function (word) {
+          var pair = el('p', 'muted small vocab-line', word.es.trim() + ' — ');
+          var meaning = el('span', null, word.en.trim());
+          meaning.setAttribute('lang', 'en');
+          pair.appendChild(meaning);
+          preview.appendChild(pair);
+        });
+        card.appendChild(preview);
+      }
       var chips = el('div', 'graded-chips');
       GRADED_LEVELS.forEach(function (lv) {
         var prog = storyProgress(gradedPseudo(st, lv));
