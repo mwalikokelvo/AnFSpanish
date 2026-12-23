@@ -1850,6 +1850,21 @@ var ANF_DICTATION = [
     { r: "all", es: "Gracias, buen viaje.", en: "Thank you, have a good trip." },
     { r: "all", es: "El andén número dos está a la derecha.", en: "The platform is on the right." }
   ] },
+
+  { id: "bank-dictation", title: "At the bank", sentences: [
+    { r: "all", es: "¿Dónde está el banco más cercano?", en: "Where is the nearest bank?" },
+    { r: "all", es: "Quiero sacar dinero de mi cuenta.", en: "I want to withdraw money from my account." },
+    { r: "all", es: "¿Puedo abrir una cuenta corriente?", en: "Can I open a current account?" },
+    { r: "all", es: "¿Cuál es el tipo de cambio hoy?", en: "What is the exchange rate today?" },
+    { r: "all", es: "Necesito un comprobante de la operación.", en: "I need a receipt for the transaction." },
+    { r: "all", es: "¿Hay cajero automático cerca?", en: "Is there an ATM nearby?" },
+    { r: "all", es: "Quiero depositar este cheque.", en: "I want to deposit this cheque." },
+    { r: "all", es: "¿Cuánto es la comisión por la transferencia?", en: "How much is the fee for the transfer?" },
+    { r: "all", es: "¿Me puede dar el saldo de mi cuenta?", en: "Can you give me the balance of my account?" },
+    { r: "all", es: "Gracias, eso es todo.", en: "Thank you, that is all." },
+    { r: "all", es: "Hasta luego.", en: "See you later." },
+    { r: "all", es: "¿Aceptan transferencias internacionales?", en: "Do you accept international transfers?" }
+  ] },
 ];
 
 
