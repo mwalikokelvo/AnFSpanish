@@ -319,6 +319,15 @@ separate, later question and is untouched by this.
 
 ## Queued
 
+### Dictation set At the museum (self-proposed)
+- Status: Done on `integration/grok-kevo` (this commit, Grok (Builder), Dec 22). UNVERIFIED on a real browser.
+- Outcome: New 12-sentence dictation set for museum phrases.
+- Pass/fail: verify-round75c.js passes; unique id; sentences have r/es/en.
+- Research: Existing dictation pattern.
+- Interview: none.
+- Real example/taste: original everyday sentences.
+
+
 ### Street pack At the theater (self-proposed)
 - Status: Done on `integration/grok-kevo` (this commit, Grok (Builder), Dec 22). UNVERIFIED on a real browser.
 - Outcome: New street pack for the theater with 10 items and quiz, original content for Spain/Mexico/Argentina.

@@ -1866,6 +1866,22 @@ var ANF_DICTATION = [
     { r: "all", es: "Hasta la próxima.", en: "Until next time." },
     { r: "all", es: "¿Aceptan transferencias internacionales?", en: "Do you accept international transfers?" }
   ] },
+
+  ,{ id: "museum-visit", title: "At the museum", sentences: [
+    { r: "all", es: "¿Dónde está el museo de arte más cercano?", en: "Where is the nearest art museum?" },
+    { r: "all", es: "Quiero dos entradas para la exposición.", en: "I want two tickets for the exhibition." },
+    { r: "es", es: "¿A qué hora cierra el museo hoy?", en: "What time does the museum close today?" },
+    { r: "all", es: "¿Hay una audioguía disponible?", en: "Is there an audio guide available?" },
+    { r: "all", es: "¿Puedo tomar fotos en las salas?", en: "Can I take photos in the rooms?" },
+    { r: "all", es: "¿Dónde está la cafetería del museo?", en: "Where is the museum café?" },
+    { r: "la", es: "¿Hay descuento para estudiantes?", en: "Is there a student discount?" },
+    { r: "all", es: "La exposición permanente está en la planta baja.", en: "The permanent exhibition is on the ground floor." },
+    { r: "all", es: "¿Cuánto dura la visita guiada?", en: "How long is the guided tour?" },
+    { r: "es", es: "¿Tienen catálogo de la exposición?", en: "Do you have a catalogue of the exhibition?" },
+    { r: "all", es: "Gracias, disfruten la visita.", en: "Thank you, enjoy the visit." },
+    { r: "all", es: "Hasta la próxima vez.", en: "Until next time." }
+  ] }
+
 ];
 
 

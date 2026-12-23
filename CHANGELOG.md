@@ -4,6 +4,7 @@
 - Street pack "At the florist — Spain, Mexico, Argentina" (id florist, 10 items + 5-question quiz). Original content with regional notes (floristería / florería).
 
 ## Unreleased
+- Dictation set "At the museum" (id museum-visit, 12 sentences, all/es/la tags). Original content.
 - Street pack "At the theater — Spain, Mexico, Argentina" (id theater, 10 items + 5-question quiz). Original content.
 - Street pack "At the cinema — Spain, Mexico, Argentina" (id cinema, 10 items + 5-question quiz). Original content with regional notes (entrada/boleto).
 - Usage-doubts lesson «Enfrente de», not «enfrente a» (id enfrente-de, 3-question quiz). Original content.
