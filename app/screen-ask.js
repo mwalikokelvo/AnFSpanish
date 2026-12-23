@@ -121,16 +121,23 @@
   /* Only elements the page reports as visible right now: nav, buttons,
      headings in the active view. Sensitive fields are never targets. */
   function gatherTargets() {
-    var nodes = document.querySelectorAll(
-      'nav button, .view.active button, .view.active h2, .view.active h3, main .card h3');
-    var out = [], seen = {};
+    // Nav and headings first, then other controls: story word buttons
+    // (one per word) must not exhaust the limit before real controls,
+    // and identical labels stay distinct so a tie refuses honestly
+    // instead of pointing at the wrong "Listen".
+    var nodes = [];
+    document.querySelectorAll('nav button').forEach(function (n) { nodes.push(n); });
+    document.querySelectorAll('.view.active h2, .view.active h3, main .card h3')
+      .forEach(function (n) { nodes.push(n); });
+    document.querySelectorAll('.view.active button:not(.story-word)')
+      .forEach(function (n) { if (nodes.indexOf(n) === -1) nodes.push(n); });
+    var out = [];
     nodes.forEach(function (node) {
       if (out.length >= 80 || !visible(node)) return;
       if (node.matches('input, textarea, select')) return;
       var label = (node.getAttribute('aria-label') || node.textContent || '')
         .replace(/\s+/g, ' ').trim().slice(0, 80);
-      if (!label || SENSITIVE.test(label) || seen[label]) return;
-      seen[label] = true;
+      if (!label || SENSITIVE.test(label)) return;
       out.push({ id: node.id || label, label: label,
         kind: /^H[23]$/.test(node.tagName) ? 'heading' : 'button', node: node });
     });

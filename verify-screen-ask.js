@@ -36,7 +36,8 @@ step = s.guideStep('listen', [
   { label: 'Listen', kind: 'button' },
 ]);
 assert.strictEqual(step.target, null, 'duplicate labels are ambiguous in pure logic');
-// (The DOM gatherer dedupes identical labels before matching.)
+// (The DOM gatherer keeps identical labels distinct, so this refusal
+// is what a real screen with two different "Listen" buttons gets.)
 
 // Miss: no mark, honest refusal, names what is really on screen.
 step = s.guideStep('Where is the spaceship?', screen);
@@ -76,5 +77,9 @@ assert(!/\.click\(\)/.test(mod), 'tutor never presses anything for the user');
 assert(!/localStorage|fetch\(/.test(mod), 'tutor saves nothing and calls no network');
 assert(mod.includes('data-screen-ask-mark'), 'mark is on the real element');
 assert(mod.includes('I point; you tap'), 'consent line in UI');
+const sw = fs.readFileSync('app/sw.js', 'utf8');
+assert(sw.includes("'screen-ask.js'"), 'tutor precached in the app shell');
+assert(!sw.includes('anf-spanish-v100'), 'service-worker cache bumped for the new shell');
+assert(mod.includes('button:not(.story-word)'), 'story words cannot exhaust the target limit');
 
 console.log('verify-screen-ask: all checks passed');
