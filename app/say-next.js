@@ -166,11 +166,15 @@
 
   /* The ONLY path to speech: a visible Hear tap. No unknown, remote,
      wrong-country, recorded or pack voice, and never automatic. */
-  function hear(text) {
+  function currentCardAction(button) {
     var card = $('say-next-card');
     var view = $('view-selftalk');
-    if (state !== 'showing' || !card || card.hidden || document.hidden ||
-        !view || !view.classList.contains('active')) return;
+    return state === 'showing' && card && !card.hidden && card.contains(button) &&
+      !document.hidden && view && view.classList.contains('active');
+  }
+
+  function hear(text, button) {
+    if (!currentCardAction(button)) return;
     stopHearing();
     var preference;
     try { preference = localStorage.getItem('anf-spanish-voice'); } catch (e) {}
@@ -239,6 +243,7 @@
     dismiss.type = 'button';
     dismiss.setAttribute('aria-label', 'Dismiss suggestions');
     dismiss.addEventListener('click', function () {
+      if (!currentCardAction(dismiss)) return;
       state = nextState(state, 'dismiss');
       render();
     });
@@ -257,11 +262,12 @@
       var hearBtn = el('button', 'btn small', 'Hear');
       hearBtn.type = 'button';
       hearBtn.setAttribute('aria-label', 'Hear: ' + opt.es);
-      hearBtn.addEventListener('click', function () { hear(opt.es); });
+      hearBtn.addEventListener('click', function () { hear(opt.es, hearBtn); });
       var useBtn = el('button', 'btn small', 'Use');
       useBtn.type = 'button';
       useBtn.setAttribute('aria-label', 'Use this line in my answer: ' + opt.es);
       useBtn.addEventListener('click', function () {
+        if (!currentCardAction(useBtn)) return;
         var input = $('selftalk-input');
         if (input) {
           input.value = (input.value ? input.value.replace(/\s+$/, '') + ' ' : '') + opt.es;
