@@ -1,0 +1,126 @@
+/* verify-pocket-journal.js — five lists, dated entries, yesterday +
+   prompt, repeated phrases from the learner's own entries only with
+   confirm/dismiss, gentle streak, plain-text export, empty install,
+   no network, index/sw/build wiring.
+   Run: node verify-pocket-journal.js */
+'use strict';
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const root = __dirname;
+const J = require(path.join(root, 'app', 'pocket-journal.js'));
+
+/* Five standing lists, titled in Spanish, each with prompts. */
+assert.strictEqual(J.LISTS.length, 5);
+assert.deepStrictEqual(J.LISTS.map(l => l.id),
+  ['hoy', 'frases', 'gustos', 'resumen', 'opiniones']);
+J.LISTS.forEach(l => {
+  assert.ok(l.title && l.gloss, l.id + ' has Spanish title + gloss');
+  assert.ok(l.prompts.length >= 3, l.id + ' has rotating prompts');
+  assert.ok(J.promptFor(l.id, '2026-12-23'), l.id + ' prompt today');
+});
+assert.notStrictEqual(J.promptFor('hoy', '2026-12-23'),
+  J.promptFor('hoy', '2026-12-24'), 'prompt rotates by day');
+
+/* Empty install: nothing seeded, corrupt storage falls back empty. */
+assert.deepStrictEqual(J.emptyState(),
+  { entries: [], confirmedPhrases: [], dismissedPhrases: [] });
+assert.deepStrictEqual(J.normalizeState(null).entries, []);
+assert.deepStrictEqual(J.normalizeState('junk').entries, []);
+assert.deepStrictEqual(J.normalizeState({ entries: [{ listId: 'nope', date: '2026-12-23', text: 'x' }] }).entries, [],
+  'unknown list dropped');
+assert.deepStrictEqual(J.findRepeatedPhrases(J.emptyState()), [],
+  'no suggestions on a fresh install');
+
+/* Dated entries + yesterday opens the list. */
+let s = J.emptyState();
+assert.strictEqual(J.addEntry(s, 'hoy', '   ', '2026-12-23'), null, 'blank entry refused');
+assert.strictEqual(J.addEntry(s, 'nope', 'Hola', '2026-12-23'), null, 'unknown list refused');
+J.addEntry(s, 'resumen', 'Me desperté tarde.', '2026-12-22', 'a1');
+J.addEntry(s, 'resumen', 'Caminé mucho hoy.', '2026-12-23', 'a2');
+assert.deepStrictEqual(J.yesterdayEntries(s, 'resumen', '2026-12-23').map(e => e.id), ['a1']);
+assert.deepStrictEqual(J.entriesFor(s, 'resumen', '2026-12-23').map(e => e.id), ['a2']);
+assert.strictEqual(J.shiftDateKey('2026-01-01', -1), '2025-12-31', 'year boundary');
+assert.strictEqual(J.shiftDateKey('2026-03-01', -1), '2026-02-28', 'month boundary');
+
+/* Gentle streak: today or yesterday anchors it, a gap resets it. */
+assert.strictEqual(J.streakDays(s, '2026-12-23'), 2);
+assert.strictEqual(J.streakDays(s, '2026-12-24'), 2, 'yesterday still counts');
+assert.strictEqual(J.streakDays(s, '2026-12-26'), 0, 'gap resets, no scolding state');
+
+/* Repeated phrases come ONLY from the learner's own entries. */
+let t = J.emptyState();
+J.addEntry(t, 'hoy', 'Hoy tengo que estudiar español en casa.', '2026-12-21', 'b1');
+J.addEntry(t, 'resumen', 'Ayer tuve que… no: tengo que estudiar español cada día.', '2026-12-22', 'b2');
+J.addEntry(t, 'gustos', 'Me gusta el café con leche.', '2026-12-22', 'b3');
+let found = J.findRepeatedPhrases(t);
+assert.ok(found.length >= 1, 'a repeat is surfaced: ' + JSON.stringify(found));
+assert.strictEqual(found[0].phrase, 'tengo que estudiar español',
+  'longest repeated chunk first, subsumed fragments dropped');
+assert.strictEqual(found[0].count, 2, 'counted across two different entries');
+assert.ok(!found.some(c => c.phrase.includes('café')),
+  'a phrase written once is never suggested');
+assert.ok(!found.some(c => c.phrase.includes('buenos días')),
+  'nothing from a phrase bank — only own entries');
+assert.ok(!found.some(c => /\b(que|de|la|en|a|con|para|por)$/.test(c.phrase)),
+  'no fragment candidate ending on a stopword');
+
+/* Same entry repeating itself is not evidence. */
+let u = J.emptyState();
+J.addEntry(u, 'hoy', 'Tengo que salir, tengo que salir, tengo que salir.', '2026-12-23', 'c1');
+assert.deepStrictEqual(J.findRepeatedPhrases(u), [],
+  'one entry alone never suggests a phrase');
+
+/* Confirm joins the phrases list dated today and stops resurfacing;
+   dismiss also stops resurfacing without adding anything. */
+let added = J.confirmPhrase(t, 'tengo que estudiar español', '2026-12-23', 'f1');
+assert.strictEqual(added.listId, 'frases');
+assert.strictEqual(added.date, '2026-12-23');
+assert.ok(!J.findRepeatedPhrases(t).some(c => c.phrase === 'tengo que estudiar español'),
+  'confirmed phrase does not resurface');
+assert.strictEqual(J.confirmPhrase(t, 'tengo que estudiar español', '2026-12-23', 'f2'), null,
+  'confirming twice adds no duplicate');
+assert.strictEqual(J.entriesFor(t, 'frases').length, 1);
+let v = J.emptyState();
+J.addEntry(v, 'hoy', 'Necesito practicar más cada semana.', '2026-12-21', 'd1');
+J.addEntry(v, 'opiniones', 'Pienso que necesito practicar más, sí.', '2026-12-22', 'd2');
+assert.ok(J.findRepeatedPhrases(v).some(c => c.phrase === 'necesito practicar más'));
+J.dismissPhrase(v, 'necesito practicar más');
+assert.ok(!J.findRepeatedPhrases(v).some(c => c.phrase === 'necesito practicar más'),
+  'dismissed phrase does not resurface');
+assert.strictEqual(J.entriesFor(v, 'frases').length, 0, 'dismiss adds nothing');
+
+/* The phrases list itself is the result, not the evidence. */
+let w = J.emptyState();
+J.addEntry(w, 'frases', 'tengo que estudiar español', '2026-12-21', 'e1');
+J.addEntry(w, 'frases', 'tengo que estudiar español', '2026-12-22', 'e2');
+assert.deepStrictEqual(J.findRepeatedPhrases(w), [],
+  'phrases-list entries never feed suggestions');
+
+/* Export: plain text, every list, dates and entries present. */
+const text = J.exportText(t);
+J.LISTS.forEach(l => assert.ok(text.includes(l.title), 'export has ' + l.title));
+assert.ok(text.includes('2026-12-21  Hoy tengo que estudiar español en casa.'));
+assert.ok(text.includes('2026-12-23  tengo que estudiar español'));
+assert.ok(J.exportText(J.emptyState()).includes('(sin entradas todavía)'),
+  'empty export still names every list');
+
+/* Delete removes exactly one entry. */
+assert.strictEqual(J.removeEntry(t, 'b3'), true);
+assert.strictEqual(J.removeEntry(t, 'missing'), false);
+
+/* No network, no seeded entries in the shipped file. */
+const src = fs.readFileSync(path.join(root, 'app', 'pocket-journal.js'), 'utf8');
+assert.ok(!/fetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon/.test(src),
+  'pocket journal makes no network calls');
+assert.ok(src.includes("anf-spanish-pocket-journal-v1"), 'own localStorage key');
+
+/* Wiring: index loads it, sw precaches it, single-file build embeds it. */
+const index = fs.readFileSync(path.join(root, 'app', 'index.html'), 'utf8');
+assert.ok(index.includes('<script src="pocket-journal.js"></script>'), 'index loads journal');
+const sw = fs.readFileSync(path.join(root, 'app', 'sw.js'), 'utf8');
+assert.ok(sw.includes("'pocket-journal.js'"), 'sw precaches journal');
+const build = fs.readFileSync(path.join(root, 'build-single-file.py'), 'utf8');
+assert.ok(build.includes('pocket-journal.js'), 'single-file build embeds journal');
+
+console.log('verify-pocket-journal: all checks passed');
