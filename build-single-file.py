@@ -57,6 +57,7 @@ def main():
     writing_feedback = (APP / "writing-feedback.js").read_text(encoding="utf-8")
     pocket_journal = (APP / "pocket-journal.js").read_text(encoding="utf-8")
     triage_inbox = (APP / "triage-inbox.js").read_text(encoding="utf-8")
+    safe_links = (APP / "safe-links.js").read_text(encoding="utf-8")
     progress_backup = (APP / "progress-backup.js").read_text(encoding="utf-8")
     v3 = (APP / "data" / "v3-content.js").read_text(encoding="utf-8")
     gl1 = (APP / "data" / "grammar-lessons-1.js").read_text(encoding="utf-8")
@@ -139,6 +140,8 @@ def main():
     html = html.replace('<script src="pocket-journal.js"></script>', "<script>\n" + pocket_journal + "\n</script>")
     assert '<script src="triage-inbox.js"></script>' in html, "triage-inbox tag not found in index.html"
     html = html.replace('<script src="triage-inbox.js"></script>', "<script>\n" + triage_inbox + "\n</script>")
+    assert '<script src="safe-links.js"></script>' in html, "safe-links tag not found in index.html"
+    html = html.replace('<script src="safe-links.js"></script>', "<script>\n" + safe_links + "\n</script>")
     html = html.replace('<script src="progress-backup.js"></script>', "<script>\n" + progress_backup + "\n</script>")
     html = html.replace(
         '<script src="data/v3-content.js"></script>',
