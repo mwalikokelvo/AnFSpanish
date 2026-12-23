@@ -24,26 +24,27 @@
       if (!n || typeof n !== 'object') return;
       var title = n.lemma || k;
       var gloss = n.en ? ' — ' + n.en : '';
-      if (n.reps > 0 && n.due <= now) {
-        var over = Math.floor((now - n.due) / DAY);
+      var due = (typeof n.due === 'number' && isFinite(n.due)) ? n.due : now;
+      if (n.reps > 0 && due <= now) {
+        var over = Math.floor((now - due) / DAY);
         piles.needs.push({ id: 'word:' + k, kind: 'practice', title: title,
           summary: 'Practice due' + gloss,
           why: (over >= 1 ? 'Due ' + days(over) + ' ago' : 'Due now') +
             (n.lapses ? ' · missed ' + n.lapses + (n.lapses === 1 ? ' time' : ' times') : ''),
-          sort: (now - n.due) + (n.lapses || 0) * DAY });
+          sort: (now - due) + (n.lapses || 0) * DAY });
       } else if (!n.reps) {
         piles.worth.push({ id: 'word:' + k, kind: 'learn', title: title,
           summary: 'New word waiting' + gloss,
           why: 'Saved but never practised yet', sort: -(n.added || 0) });
-      } else if (n.due <= now + DAY) {
+      } else if (due <= now + DAY) {
         piles.worth.push({ id: 'word:' + k, kind: 'practice', title: title,
           summary: 'Practice coming due' + gloss,
-          why: 'Due within a day — a look now is early, not late', sort: n.due });
+          why: 'Due within a day — a look now is early, not late', sort: due });
       } else {
         piles.low.push({ id: 'word:' + k, kind: 'practice', title: title,
           summary: (n.state === 'review' && n.stability >= 3 ? 'Solid for now' : 'Resting') + gloss,
-          why: 'Next due in about ' + days(Math.max(1, Math.round((n.due - now) / DAY))),
-          sort: n.due });
+          why: 'Next due in about ' + days(Math.max(1, Math.round((due - now) / DAY))),
+          sort: due });
       }
     });
     (reading || []).forEach(function (r) {

@@ -33,6 +33,9 @@ assert.ok(piles.low.some(i => /Solid/.test(i.summary)));
 assert.ok(piles.low.some(i => i.summary === 'Finished'));
 for (const pile of [piles.needs, piles.worth, piles.low])
   for (const item of pile) { assert.ok(item.summary && item.why, 'summary+why: ' + item.id); }
+const malformed = T.classify({ sinfecha: { lemma: 'sinfecha', en: 'no date', reps: 3, lapses: 0 } }, [], now);
+assert.equal(malformed.counts.needs, 1, 'practised word with no due date is due now, not NaN');
+assert.doesNotMatch(malformed.needs[0].why + malformed.needs[0].summary, /NaN/);
 assert.deepEqual(T.classify({}, [], now).counts, { needs: 0, worth: 0, low: 0 });
 assert.deepEqual(T.classify(null, null, now).counts, { needs: 0, worth: 0, low: 0 });
 

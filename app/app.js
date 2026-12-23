@@ -6724,7 +6724,8 @@
     pool.forEach(function (st) {
       if (!st || !st.levels || !Array.isArray(st.levels.A1)) return;
       var last = saved[st.id];
-      var lv = (last && GRADED_LEVELS.indexOf(last.level) !== -1) ? last.level : 'A1';
+      var lv = (last && GRADED_LEVELS.indexOf(last.level) !== -1 &&
+        Array.isArray(st.levels[last.level])) ? last.level : 'A1';
       var total = st.levels[lv].length;
       var done = Math.min(storyProgress(gradedPseudo(st, lv)).sentence || 0, total);
       var item = { st: st, level: lv, done: done, total: total,
@@ -6830,7 +6831,8 @@
     GRADED.concat(NOVEL_CHAPTERS).forEach(function (st) {
       if (!st || !st.levels || !Array.isArray(st.levels.A1)) return;
       var last = saved[st.id];
-      var lv = (last && GRADED_LEVELS.indexOf(last.level) !== -1) ? last.level : 'A1';
+      var lv = (last && GRADED_LEVELS.indexOf(last.level) !== -1 &&
+        Array.isArray(st.levels[last.level])) ? last.level : 'A1';
       var total = st.levels[lv].length;
       var done = Math.min(storyProgress(gradedPseudo(st, lv)).sentence || 0, total);
       if (!done) return;
