@@ -40,6 +40,7 @@
     'anf-spanish-learned': 'object',
     'anf-spanish-fsrs': 'object',
     'anf-spanish-cloze-srs': 'object',
+    'anf-spanish-third-student': 'object',
     'anf-spanish-sm2': 'object',
     'anf-spanish-hooks': 'object',
     'anf-spanish-activity': 'object',
@@ -189,6 +190,7 @@
     function add(key, label) { if (key in s && countOf(s[key])) lines.push(countOf(s[key]) + ' ' + label); }
     add('anf-spanish-fsrs', 'vocabulary cards');
     add('anf-spanish-cloze-srs', 'cloze recalls scheduled');
+    add('anf-spanish-third-student', 'third-student re-asks scheduled');
     add('anf-spanish-lessons', 'lesson entries');
     add('anf-spanish-grammar', 'grammar entries');
     add('anf-spanish-graded', 'graded stories started');

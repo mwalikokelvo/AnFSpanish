@@ -45,9 +45,9 @@ def main():
     micro_lessons = (APP / "micro-lessons.js").read_text(encoding="utf-8")
     pattern_drills = (APP / "pattern-drills.js").read_text(encoding="utf-8")
     cloze_srs = (APP / "cloze-srs.js").read_text(encoding="utf-8")
+    third_student = (APP / "third-student.js").read_text(encoding="utf-8")
     auto_update = (APP / "auto-update.js").read_text(encoding="utf-8")
     realuse = (APP / "realuse-core.js").read_text(encoding="utf-8")
-    listening_loop = (APP / "listening-loop.js").read_text(encoding="utf-8")
     voice_pack = (APP / "voice-pack-core.js").read_text(encoding="utf-8")
     exposure = (APP / "exposure.js").read_text(encoding="utf-8")
     companion = (APP / "companion.js").read_text(encoding="utf-8")
@@ -99,12 +99,12 @@ def main():
     # silently loses graded cloze + scheduling while promising both.
     assert '<script src="cloze-srs.js"></script>' in html, "cloze-srs tag not found in index.html"
     html = html.replace('<script src="cloze-srs.js"></script>', "<script>\n" + cloze_srs + "\n</script>")
+    assert '<script src="third-student.js"></script>' in html, "third-student tag not found in index.html"
+    html = html.replace('<script src="third-student.js"></script>', "<script>\n" + third_student + "\n</script>")
     # Asserted like pattern-drills: a renamed tag must fail the build,
     # not silently ship a single file that never checks for updates.
     assert '<script src="auto-update.js"></script>' in html, "auto-update tag not found in index.html"
     html = html.replace('<script src="auto-update.js"></script>', "<script>\n" + auto_update + "\n</script>")
-    assert '<script src="listening-loop.js"></script>' in html, "listening-loop tag not found in index.html"
-    html = html.replace('<script src="listening-loop.js"></script>', "<script>\n" + listening_loop + "\n</script>")
     html = html.replace('<script src="realuse-core.js"></script>', "<script>\n" + realuse + "\n</script>")
     # Pack labels/picker only: the sample MP3s are not embedded (like the
     # recorded clips), and a preview tap says so instead of substituting.
