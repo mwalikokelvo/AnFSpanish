@@ -38,6 +38,7 @@ var PRECACHE = [
   'same-story.js',
   'speaking-replay.js',
   'explain-mastery.js',
+  'writing-feedback.js',
   'pocket-journal.js',
   'realuse-core.js',
   'voice-pack-core.js',
