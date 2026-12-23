@@ -3859,5 +3859,30 @@ var ANF_V6 = {
         { q: "A window seat is…", o: ["junto a la ventana", "junto al pasillo", "en el centro", "arriba"], a: 0, w: "Ventana is the window." }
       ]
     },
+
+    {
+      id: "bank-visit",
+      title: "At the bank — Spain, Mexico, Argentina",
+      intro: "Opening an account or withdrawing cash uses clear, polite phrases. Most terms are shared; the word for the teller window and the account type can vary slightly by country.",
+      items: [
+        { es: "¿Dónde está el banco más cercano?", en: "Where is the nearest bank?", note: "Banco is the same in Spain, Mexico and Argentina." },
+        { es: "Quiero sacar dinero de mi cuenta.", en: "I want to withdraw money from my account.", note: "Sacar dinero is understood everywhere. You can also say retirar." },
+        { es: "¿Puedo abrir una cuenta corriente?", en: "Can I open a current account?", note: "Cuenta corriente is standard. In Mexico you may also hear cuenta de cheques." },
+        { es: "¿Cuál es el tipo de cambio hoy?", en: "What is the exchange rate today?", note: "Tipo de cambio is the usual term in all three countries." },
+        { es: "Necesito un comprobante de la operación.", en: "I need a receipt for the transaction.", note: "Comprobante or ticket is used; Spain also says justificante." },
+        { es: "¿Hay cajero automático cerca?", en: "Is there an ATM nearby?", note: "Cajero automático is universal. Argentina also says cajero." },
+        { es: "Quiero depositar este cheque.", en: "I want to deposit this cheque.", note: "Cheque is the same spelling. Depositar is clear everywhere." },
+        { es: "¿Cuánto es la comisión por la transferencia?", en: "How much is the fee for the transfer?", note: "Comisión is the fee in all three." },
+        { es: "Gracias, eso es todo.", en: "Thank you, that is all.", note: "Polite closing used everywhere." },
+        { es: "Hasta luego.", en: "See you later.", note: "Common goodbye." }
+      ],
+      quiz: [
+        { q: "To withdraw money you can say…", o: ["sacar dinero", "meter dinero", "cambiar dinero", "guardar dinero"], a: 0, w: "Sacar = take out / withdraw." },
+        { q: "A current account is…", o: ["cuenta corriente", "cuenta de ahorro", "tarjeta", "préstamo"], a: 0, w: "Corriente means current/checking." },
+        { q: "An ATM is…", o: ["cajero automático", "ventanilla", "oficina", "sucursal"], a: 0, w: "Cajero automático is the machine." },
+        { q: "The exchange rate is…", o: ["el tipo de cambio", "la comisión", "el saldo", "el extracto"], a: 0, w: "Tipo de cambio = exchange rate." },
+        { q: "A receipt is often…", o: ["un comprobante", "una cuenta", "un billete", "un cheque"], a: 0, w: "Comprobante is a receipt or proof." }
+      ]
+    },
 ]
 };

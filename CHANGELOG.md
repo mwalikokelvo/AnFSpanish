@@ -4,6 +4,7 @@
 - Street pack "At the florist — Spain, Mexico, Argentina" (id florist, 10 items + 5-question quiz). Original content with regional notes (floristería / florería).
 
 ## Unreleased
+- Street pack "At the bank — Spain, Mexico, Argentina" (id bank-visit, 10 items + 5-question quiz). Original content with regional notes (cuenta corriente, cajero automático).
 - Usage-doubts lesson «A través de» (id usage-doubts-27, 3 examples + quiz). Original.
 - Usage-doubts lesson «A través de» (id usage-doubts-27, 3 examples + quiz). Original.
 - Dictation set “At the bus station” (id bus-station-visit, 12 sentences, all/es/la). Original.
