@@ -52,6 +52,7 @@ def main():
     exposure = (APP / "exposure.js").read_text(encoding="utf-8")
     companion = (APP / "companion.js").read_text(encoding="utf-8")
     screen_ask = (APP / "screen-ask.js").read_text(encoding="utf-8")
+    say_next = (APP / "say-next.js").read_text(encoding="utf-8")
     explain_mastery = (APP / "explain-mastery.js").read_text(encoding="utf-8")
     progress_backup = (APP / "progress-backup.js").read_text(encoding="utf-8")
     v3 = (APP / "data" / "v3-content.js").read_text(encoding="utf-8")
@@ -117,6 +118,10 @@ def main():
     # screen-ask tutor, not silently lose its point/guide panel.
     assert '<script src="screen-ask.js"></script>' in html, "screen-ask tag not found in index.html"
     html = html.replace('<script src="screen-ask.js"></script>', "<script>\n" + screen_ask + "\n</script>")
+    # Asserted like screen-ask: the single file must keep the
+    # conversation-rescue card, not silently lose its suggestions.
+    assert '<script src="say-next.js"></script>' in html, "say-next tag not found in index.html"
+    html = html.replace('<script src="say-next.js"></script>', "<script>\n" + say_next + "\n</script>")
     # Asserted like pattern-drills: the single file must keep the
     # explain-it-simply mastery gate, resources and saved list.
     assert '<script src="explain-mastery.js"></script>' in html, "explain-mastery tag not found in index.html"
