@@ -7,6 +7,8 @@ so keep one `## [x.y.z]` section per release.
 
 ## [Unreleased]
 
+- Speaking replay: browser microphone disclosure, private attempts never saved, dialect-aware cues, honest estimated timing, and standalone replay.
+
 ### Added
 
 - **Ask about this screen** (screen-ask tutor): type or ask by voice

@@ -1,0 +1,22 @@
+'use strict';
+const assert=require('node:assert/strict'),path=require('node:path'),{pathToFileURL}=require('node:url');
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch({headless:true,executablePath:process.env.ANF_CHROMIUM,args:['--no-sandbox']});
+for(const width of [1280,390]){
+ const c=await b.newContext({viewport:{width,height:844}});await c.route(/^https?:\/\//,r=>r.abort());await c.addInitScript(()=>{window.starts=[];window.SpeechRecognition=class{start(){window.starts.push({lang:this.lang,disclosed:document.querySelector('#speaking-replay-card').textContent.includes('may send audio to its provider')}); this.onresult?.({results:[[{transcript:'Synthetic fake speech'}]]});}};Object.defineProperty(window,"speechSynthesis",{value:{cancel(){},speak(u){window.cue=u.lang;}},configurable:true});window.SpeechSynthesisUtterance=class{constructor(t){this.text=t}};});
+ const p=await c.newPage();await p.goto(pathToFileURL(path.resolve('anf-spanish.html')).href);
+ await p.evaluate(()=>{document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.querySelector('#view-pronun').classList.add('active');});
+ const card=p.locator('#speaking-replay-card'), target=card.getByLabel('Target sentence'),heard=card.getByLabel('What you said'),save=card.getByRole('button',{name:'Save attempt'});await card.waitFor({state:'visible'});
+ for(const [choice,lang] of [['mx','es-MX'],['es','es-ES'],['ar','es-AR']]) {
+  await p.evaluate(v=>localStorage.setItem('anf-spanish-voice',v),choice);
+  await card.getByRole('button',{name:'Say it (mic)'}).click();await card.getByRole('button',{name:'Hear target (device voice)'}).click();
+  assert.deepEqual(await p.evaluate(()=>starts.at(-1)),{lang,disclosed:true}); assert.equal(await p.evaluate(()=>cue),lang);
+ }
+ await p.evaluate(()=>AnFSpanishSafe.setPrivateSession(true));await target.fill('Private synthetic target');await heard.fill('Private synthetic heard');await p.evaluate(()=>AnFSpanishSafe.setPrivateSession(false));await save.click();assert.equal(await p.evaluate(()=>localStorage.getItem('anf-replay-attempts-v1')),null);
+ assert.match(await card.getByRole('status').innerText(),/preview only/);
+ await target.fill('Ordinary synthetic target');await heard.fill('Ordinary synthetic heard');await save.click();let stored=await p.evaluate(()=>localStorage.getItem('anf-replay-attempts-v1'));assert.match(stored,/Ordinary synthetic heard/);assert.doesNotMatch(stored,/Private synthetic/);assert.equal(JSON.parse(stored)[0].durationMs,0);
+ await p.evaluate(()=>AnFSpanishSafe.setPrivateSession(true));await target.fill('Active private target');await heard.fill('Active private heard');await save.click();assert.equal(await p.evaluate(()=>localStorage.getItem('anf-replay-attempts-v1')),stored);
+ await p.evaluate(()=>{AnFSpanishSafe.setPrivateSession(false);delete window.AnFSpanishSafe});await target.fill('Missing helper target');await heard.fill('Missing helper heard');await save.click();assert.equal(await p.evaluate(()=>localStorage.getItem('anf-replay-attempts-v1')),stored);
+ if(process.env.ANF_REPLAY_SHOTS){await card.scrollIntoViewIfNeeded();await p.screenshot({path:path.join(process.env.ANF_REPLAY_SHOTS,width+'.png')});}
+ await p.reload();assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('anf-replay-attempts-v1')).length),1);await c.close();console.log(width+' passed');
+}await b.close()})().catch(e=>{console.error(e);process.exit(1)});
