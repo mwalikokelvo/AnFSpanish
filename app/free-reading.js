@@ -272,8 +272,8 @@
   }
   function setShelf(state, itemId, status, now) {
     var id = str(itemId, 200);
-    if (!state || !id || id === '__proto__' || id === 'constructor' ||
-        id === 'prototype') return false;
+    if (!state || !isObj(state.shelf) || !id || id === '__proto__' ||
+        id === 'constructor' || id === 'prototype') return false;
     if (!status) { delete state.shelf[id]; return true; }
     if (!shelfLabel(status)) return false;
     state.shelf[id] = { status: status, updatedAt: isFinite(now) ? now : 0 };

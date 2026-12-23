@@ -55,6 +55,9 @@ ok(F.setShelf(s, 'book-a', null, T) === true && F.shelfStatus(s, 'book-a') === n
   'tap again takes it off the shelf');
 ok(F.shelfStatus(s, 'never-seen') === null && F.shelfStatus(null, 'x') === null,
   'unset reads as unset, never invented');
+ok(F.setShelf({}, 'book-a', 'reading', T) === false &&
+   F.setShelf(null, 'book-a', null, T) === false,
+  'damaged state refused, never a crash');
 
 /* Demotion in Next to Read: below, never gone, order kept. */
 ok(F.shelfDemoted('finished') && F.shelfDemoted('abandoned') &&
