@@ -11,6 +11,7 @@
 var ANF_GRADED = [
  {
   "id": "mercado-manana",
+  "hook": "Te falta una moneda en el mercado. ¿Qué haces?",
   "title": "El mercado de la mañana",
   "place": "México",
   "hue": 28,
@@ -198,6 +199,7 @@ var ANF_GRADED = [
  },
  {
   "id": "tren-costa",
+  "hook": "Vas en tren a la costa. ¿Qué quieres ver desde la ventana?",
   "title": "El tren a la costa",
   "place": "España",
   "hue": 205,
@@ -388,6 +390,7 @@ var ANF_GRADED = [
  },
  {
   "id": "bicicleta-tomas",
+  "hook": "Vas al trabajo en bici y se pincha una rueda. ¿Qué haces?",
   "title": "La bicicleta de Tomás",
   "place": "Barrio",
   "hue": 140,
@@ -575,6 +578,7 @@ var ANF_GRADED = [
  },
  {
   "id": "carta-abuela",
+  "hook": "Tu abuela vive lejos. ¿Qué le escribes en una carta?",
   "title": "Una carta para la abuela",
   "place": "Pueblo",
   "hue": 330,
@@ -771,6 +775,7 @@ var ANF_GRADED = [
  },
  {
   "id": "partido-domingo",
+  "hook": "Llueve antes de un partido de fútbol. ¿Juegas o esperas?",
   "title": "El partido del domingo",
   "place": "Cancha del barrio",
   "hue": 95,
@@ -958,6 +963,7 @@ var ANF_GRADED = [
  },
  {
   "id": "biblioteca-gato",
+  "hook": "No encuentras un libro. ¿Dónde lo buscas primero?",
   "title": "El gato de la biblioteca",
   "place": "Biblioteca",
   "hue": 265,
