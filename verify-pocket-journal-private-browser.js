@@ -68,6 +68,37 @@ async function main(){
   assert.equal(JSON.parse(await raw()).entries.filter(e=>e.listId==='frases').length,0);
   await today();await add('Normal save after private session');
   const after=await raw();assert.match(after,/Normal save after private session/);assert.doesNotMatch(after,/Private synthetic marker|Failed synthetic marker|Transient normal draft/);
+  // A denied sessionStorage transition must fail closed and still notify
+  // the real mounted journal. Only a later successful explicit Off clears it.
+  await input.fill('Draft before failed on');
+  const generation=await page.evaluate(()=>AnFSpanishSafe.privateSessionGeneration());
+  await page.evaluate(()=>{
+    const original=Storage.prototype.setItem;window.sessionSet=original;
+    Storage.prototype.setItem=function(k,v){if(this===sessionStorage)throw Error('Synthetic denied privacy write');return original.call(this,k,v);};
+    AnFSpanishSafe.setPrivateSession(true);
+  });
+  assert.equal(await page.evaluate(()=>AnFSpanishSafe.shouldPersist()),false);
+  assert.ok((await page.evaluate(()=>AnFSpanishSafe.privateSessionGeneration()))>generation);
+  assert.ok(await input.isDisabled());assert.equal(await input.inputValue(),'');
+  await page.evaluate(()=>{
+    Storage.prototype.setItem=sessionSet;const original=Storage.prototype.removeItem;window.sessionRemove=original;
+    Storage.prototype.removeItem=function(k){if(this===sessionStorage)throw Error('Synthetic denied privacy removal');return original.call(this,k);};
+    AnFSpanishSafe.setPrivateSession(false);
+  });
+  assert.equal(await page.evaluate(()=>AnFSpanishSafe.shouldPersist()),false);
+  assert.equal(await raw(),after);assert.ok(await input.isDisabled());
+  await page.evaluate(()=>{Storage.prototype.removeItem=sessionRemove;AnFSpanishSafe.setPrivateSession(false);});
+  assert.ok(await input.isEnabled());
+  await input.fill('Draft before failed read');
+  await page.evaluate(()=>{
+    const original=Storage.prototype.getItem;window.sessionGet=original;
+    Storage.prototype.getItem=function(k){if(this===sessionStorage)throw Error('Synthetic denied privacy read');return original.call(this,k);};
+    AnFSpanishSafe.shouldPersist();
+  });
+  assert.ok(await input.isDisabled());assert.equal(await input.inputValue(),'');
+  assert.equal(await raw(),after);
+  await page.evaluate(()=>{Storage.prototype.getItem=sessionGet;AnFSpanishSafe.setPrivateSession(false);});
+  assert.ok(await input.isEnabled());
   console.log('PASS pocket journal private action gates, stale callbacks, transactional quota, durable export, next-day confirmation and normal save/remove');
 }
 main().catch(e=>{console.error(e);process.exitCode=1;}).finally(async()=>{if(browser)await browser.close();server.close();});
