@@ -94,7 +94,7 @@
     card.appendChild(el('h3', null, 'Your own writing — sentence feedback'));
     card.appendChild(el('p', 'muted small', LIMITS));
     var input = document.createElement('textarea');
-    input.id = 'writing-feedback-input'; input.rows = 5;
+    input.id = 'writing-feedback-input'; input.rows = 5; input.maxLength = 20000;
     input.setAttribute('aria-label', 'Spanish you wrote yourself');
     input.placeholder = 'Escribe aquí tu texto en español… Por ejemplo…';
     input.style.width = '100%';
