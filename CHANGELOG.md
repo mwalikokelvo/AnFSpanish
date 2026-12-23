@@ -51,6 +51,14 @@ so keep one `## [x.y.z]` section per release.
 
 ### Fixed
 
+- **Thumb targets**: the screenshot gate now measures every visible
+  interactive element's rendered hit area (44px floor, named
+  exceptions for reading words, crossword cells and inline links).
+  It found graded level chips and reader text-size buttons at 43px
+  wide, selects under 44px, and vocab rows whose tappable span was
+  only the 26px text line; hit areas grown, glyphs unchanged. Not
+  in the 1.1.0 build.
+
 - **Retell speech disclosure** (#110): spoken Retell now discloses
   plainly, before use, that the browser speech-recognition service
   may receive the audio; typing stays on device. Not in the 1.1.0
