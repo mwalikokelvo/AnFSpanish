@@ -9,6 +9,28 @@ so keep one `## [x.y.z]` section per release.
 
 ### Added
 
+- **Your own writing — sentence feedback** (Learn): paste Spanish you
+  wrote yourself and get hints per sentence — opening ¿/¡, capitals,
+  very long sentences, repeated words, accent pairs that change
+  meaning (esta/está), English words that slipped in — plus a small
+  rubric (connectors, your own example, a closing). No score and no
+  authorship verdict: the card states plainly that detectors are
+  trained mostly on English and are not proof, least of all for
+  learner Spanish. Local only, nothing stored or sent. Covered by
+  `verify-writing-feedback.js`. Device UNVERIFIED.
+- **Diario de bolsillo — pocket journal** (Learn): five standing lists
+  in Spanish — Para hoy, Frases que digo mucho, Me gusta y quiero,
+  Resumen del día, Opiniones y frases oídas — so there is always
+  something to write and one line counts. Each list opens with
+  yesterday's own entries plus one rotating prompt; entries are dated,
+  a gentle streak counts writing days without scolding, and the
+  phrases list surfaces chunks repeated in the learner's own entries
+  only, joining the list only when the learner confirms. Entries live
+  in localStorage on the device, a fresh install starts empty, nothing
+  is sent anywhere, and the whole journal exports as plain text.
+  Covered by `verify-pocket-journal.js`. Device UNVERIFIED; no release
+  in this change.
+
 - **Ask about this screen** (screen-ask tutor): type or ask by voice
   where something is and get one next step, circled on the real button
   or heading visible on screen — a partial match is labelled "Best
