@@ -171,6 +171,11 @@ Android as before: private sideload, no app stores, no ads, no spending.
   Device UNVERIFIED.
 - Graded story cards invite a prediction before reading, show estimated time for each level using the existing word counts, and offer a two-word glossary preview.
 
+- **Listening ladder**: one optional card alongside dictation suggests a free
+  outside episode from A1 to C1. Too easy and Too hard adjust only the local
+  suggestion. Nothing plays until you leave the app and use the publisher’s
+  player.
+
 ### Fixed
 
 - **Offline share privacy & receipt repairs** (#173 follow-up): in a
