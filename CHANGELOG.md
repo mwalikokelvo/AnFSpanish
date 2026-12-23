@@ -42,6 +42,14 @@ so keep one `## [x.y.z]` section per release.
   hablo for habló is taught, not silently passed, and bare n for ñ
   is wrong with an honest hint. Not in the 1.1.0 build.
 
+- **Cloze-in-context SRS** (Review, Cloze recall): rounds now draw
+  from the graded stories' own sentences (180 items across A1/A2/B1,
+  glossary words blanked first) alongside story/example items, all
+  scheduled — missed words return in minutes, correct ones stretch
+  from a day to 75 days, due recalls come first, and "Keep going"
+  never runs out. No hearts, no daily cap. Schedule is included in
+  progress backup. Not in the 1.1.0 build.
+
 - Graded story cards invite a prediction before reading, show estimated time for each level using the existing word counts, and offer a two-word glossary preview.
 
 ### Fixed

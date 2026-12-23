@@ -30,6 +30,7 @@ var PRECACHE = [
   'reading-path.js',
   'micro-lessons.js',
   'pattern-drills.js',
+  'cloze-srs.js',
   'realuse-core.js',
   'voice-pack-core.js',
   'manifest.webmanifest',
