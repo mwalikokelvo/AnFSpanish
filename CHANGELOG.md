@@ -11,6 +11,14 @@ so keep one `## [x.y.z]` section per release.
 
 ### Added
 
+- **Review & reading inbox** (Home): your saved words and started
+  stories sorted on this device into Needs you / Worth a look / Low
+  priority, each item with a one-line summary and why it landed
+  there (due dates, lapses, story progress — plain counts, no
+  model). Nothing is deleted or archived, and opening practice or a
+  story asks for an explicit confirm first. Covered by
+  `verify-triage-inbox.js`. Device UNVERIFIED.
+
 - **Your own writing — sentence feedback** (Learn): paste Spanish you
   wrote yourself and get hints per sentence — opening ¿/¡, capitals,
   very long sentences, repeated words, accent pairs that change

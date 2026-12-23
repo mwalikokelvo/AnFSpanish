@@ -40,6 +40,7 @@ var PRECACHE = [
   'explain-mastery.js',
   'writing-feedback.js',
   'pocket-journal.js',
+  'triage-inbox.js',
   'realuse-core.js',
   'voice-pack-core.js',
   'manifest.webmanifest',
