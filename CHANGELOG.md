@@ -71,6 +71,9 @@ so keep one `## [x.y.z]` section per release.
   the limón Ana adds last, and a hidden graded story no longer
   claims "offline ready" without its offline row. Not in the 1.1.0
   build.
+- **Private cloze recall**: answers still get feedback, but a private round
+  does not change the saved cloze schedule or retrieval history.
+
 
 ## [1.1.0] — 2026-12-20
 
