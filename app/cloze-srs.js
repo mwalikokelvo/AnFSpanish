@@ -42,7 +42,27 @@
      sentence uses one (the word the story itself teaches), else the
      longest content word. Deterministic — same sentence, same blank,
      so its schedule survives across sessions. */
-  function itemFromSentence(story, level, index, line) {
+  /* Proper names: capitalised mid-sentence anywhere in the story.
+     Sentence-initial position must not smuggle a name in as the
+     answer ("___ patea fuerte." -> Marcos teaches no Spanish and
+     marks valid verbs wrong); sentence-initial common words
+     (Primero, Después) never appear capitalised mid-sentence, so
+     they stay eligible. */
+  function properNames(story) {
+    var names = {};
+    Object.keys((story && story.levels) || {}).forEach(function (level) {
+      (story.levels[level] || []).forEach(function (line) {
+        if (!line || typeof line.es !== 'string') return;
+        line.es.split(/\s+/).forEach(function (raw, i) {
+          var word = stripPunct(raw);
+          if (i > 0 && /^[A-ZÁÉÍÓÚÜÑ]/.test(word)) names[fold(word)] = true;
+        });
+      });
+    });
+    return names;
+  }
+
+  function itemFromSentence(story, level, index, line, names) {
     if (!line || typeof line.es !== 'string') return null;
     var tokens = line.es.split(/\s+/);
     var glossary = {};
@@ -57,6 +77,7 @@
       /* Capitalised mid-sentence = proper name; recalling names
          teaches no Spanish. Sentence-initial capitals are fine. */
       if (i > 0 && /^[A-ZÁÉÍÓÚÜÑ]/.test(word)) return;
+      if (names && names[f]) return;
       var score = word.length + (glossary[f] !== undefined ? 100 : 0);
       if (score > bestScore) { bestScore = score; best = i; }
     });
@@ -80,11 +101,12 @@
     var out = [];
     (Array.isArray(stories) ? stories : []).forEach(function (story) {
       if (!story || !story.levels) return;
+      var names = properNames(story);
       (levels || ['A1', 'A2', 'B1']).forEach(function (level) {
         var lines = story.levels[level];
         if (!Array.isArray(lines)) return;
         lines.forEach(function (line, i) {
-          var item = itemFromSentence(story, level, i, line);
+          var item = itemFromSentence(story, level, i, line, names);
           if (item) out.push(item);
         });
       });
@@ -105,24 +127,65 @@
     return copy;
   }
 
-  function grade(state, id, correct, now) {
+  /* content (optional): the item itself, stored for pool items that
+     rotate away (dictionary examples) so a scheduled recall can be
+     reconstructed after its discovery pool moves on. Graded items
+     need none — they rebuild deterministically from the stories. */
+  function grade(state, id, correct, now, content) {
     var next = {};
     Object.keys(state || {}).forEach(function (k) { next[k] = state[k]; });
     var prev = next[id] || { box: 0, reps: 0, lapses: 0, due: 0 };
-    var box = correct ? Math.min(prev.box + 1, INTERVALS_DAYS.length - 1) : 0;
+    /* Early correct recall (unlimited fill serves not-yet-due items)
+       must not stretch the ladder: massed practice in one sitting
+       would otherwise push everything to 75 days. An early miss is
+       a real lapse and still resets. */
+    var early = correct && prev.reps > 0 && prev.due > now;
+    var box = early ? prev.box
+      : correct ? Math.min(prev.box + 1, INTERVALS_DAYS.length - 1) : 0;
     next[id] = {
       box: box,
       reps: prev.reps + 1,
       lapses: prev.lapses + (correct ? 0 : 1),
-      due: correct ? now + INTERVALS_DAYS[box] * DAY : now + RETRY_MS,
+      due: early ? prev.due
+        : correct ? now + INTERVALS_DAYS[box] * DAY : now + RETRY_MS,
       last: now
     };
+    var kept = content || prev.content;
+    if (kept) next[id].content = kept;
     return next;
+  }
+
+  /* Scheduled items whose content was stored with the schedule,
+     rebuilt for the pool even when today's rotating discovery
+     pool no longer contains them. */
+  function scheduledItems(state) {
+    var out = [];
+    Object.keys(state || {}).forEach(function (id) {
+      var c = state[id] && state[id].content;
+      if (c && typeof c.s === 'string' && typeof c.a === 'string') {
+        var item = { id: id };
+        Object.keys(c).forEach(function (k) { item[k] = c[k]; });
+        out.push(item);
+      }
+    });
+    return out;
+  }
+
+  /* One schedule record, one slot: duplicate sentence/answer pairs
+     in the source pools share an id and must not occupy two batch
+     slots, double-count as due, or advance twice in one round. */
+  function dedupe(items) {
+    var seen = {}, out = [];
+    (items || []).forEach(function (item) {
+      if (!item || !item.id || seen[item.id]) return;
+      seen[item.id] = true; out.push(item);
+    });
+    return out;
   }
 
   function dueCount(items, state, now) {
     var n = 0;
-    (items || []).forEach(function (item) {
+    dedupe(items).forEach(function (item) {
       var rec = state && state[item.id];
       if (rec && rec.due <= now) n++;
     });
@@ -138,7 +201,7 @@
     var rand = typeof rng === 'function' ? rng : Math.random;
     var exclude = {};
     (excludeIds || []).forEach(function (id) { exclude[id] = true; });
-    var pool = (items || []).filter(function (item) { return item && item.id; });
+    var pool = dedupe(items);
     var fresh = pool.filter(function (item) { return !exclude[item.id]; });
     if (fresh.length >= count) pool = fresh;
     var due = [], unseen = [], future = [];
@@ -165,6 +228,8 @@
     itemFromSentence: itemFromSentence,
     withId: withId,
     grade: grade,
+    scheduledItems: scheduledItems,
+    dedupe: dedupe,
     dueCount: dueCount,
     pickBatch: pickBatch,
     fold: fold
