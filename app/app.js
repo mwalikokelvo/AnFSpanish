@@ -4584,7 +4584,7 @@
     'data/v6-content.js', 'data/dictation-sets.js', 'data/usage-doubts.js',
     'data/street-fillers.js', 'data/daily-words.js', 'data/learn-levels.js',
     'data/graded-stories.js', 'data/series-valdeluz.js', 'data/vocab-report.js',
-    'data/reading-practice.js', 'phrase-frames.js', 'keep-talking.js', 'micro-lessons.js', 'realuse-core.js',
+    'data/reading-practice.js', 'phrase-frames.js', 'cognate-frames.js', 'keep-talking.js', 'micro-lessons.js', 'realuse-core.js',
     'widget-snapshot.js', 'pattern-drills.js', 'cloze-srs.js', 'voice-pack-core.js'
   ];
   function gradedOfflineKind() {
@@ -8459,9 +8459,11 @@
      real infinitives; gerund frames only offer verbs whose gerund is
      safely known, and English is never invented for own words. */
   var PF = (typeof ANF_PHRASE_FRAMES !== 'undefined') ? ANF_PHRASE_FRAMES : null;
+  var CG = (typeof ANF_COGNATE_FRAMES !== 'undefined') ? ANF_COGNATE_FRAMES : null;
   var framesState = { person: 'yo', gender: 'm', level: 'all', frame: 'acabo-de',
     verb: 'trabajar', adj: 'cansado', chain: ['trabajar', 'correr', 'descansar'],
-    chainAdj: 'cansado', mid: 'pero', end: 'así que' };
+    chainAdj: 'cansado', mid: 'pero', end: 'así que',
+    cogPattern: 'cion', cogWord: 'información', cogFrame: 'es' };
   var framesTimer = null;
   function framesOwnVerbs() {
     if (!PF) return [];
@@ -8750,6 +8752,39 @@
     daily.appendChild(recRow);
     daily.appendChild(el('p', 'muted small', 'Recordings stay on this device and are never uploaded.'));
     body.appendChild(daily);
+
+    /* ---- Cognate Frames: pattern + fixed frame = a sentence ---- */
+    if (CG) {
+      var cog = el('div', 'card');
+      cog.appendChild(el('h3', null, 'Cognate Frames — words you already recognise'));
+      cog.appendChild(el('p', 'muted small', 'English -tion, -ty, -ly, -ous and -ist become Spanish -ción, -dad, -mente, -oso and -ista. That is a recognition head start, not fluency: say the word the Spanish way, and watch the false friends below. Pick a pattern, drop a word into a frame, then mix the frames.'));
+      var cogRow = el('div', 'frames-row');
+      cogRow.appendChild(framesSelect('Pattern', CG.PATTERNS.map(function (p) {
+        return { value: p.id, label: p.en + ' → ' + p.es };
+      }), S.cogPattern, function (v) {
+        S.cogPattern = v; S.cogWord = CG.wordsFor(v)[0].id; renderFrames();
+      }).wrap);
+      cogRow.appendChild(framesSelect('Word', CG.wordsFor(S.cogPattern).map(function (w) {
+        return { value: w.id, label: w.es + ' — ' + w.en };
+      }), S.cogWord, function (v) { S.cogWord = v; renderFrames(); }).wrap);
+      cogRow.appendChild(framesSelect('Frame', CG.FRAMES.map(function (f) {
+        return { value: f.id, label: f.label };
+      }), S.cogFrame, function (v) { S.cogFrame = v; renderFrames(); }).wrap);
+      cog.appendChild(cogRow);
+      cog.appendChild(el('p', 'muted small frames-note', CG.pattern(S.cogPattern).rule));
+      var cogResult = CG.build(S.cogWord, S.cogFrame);
+      if (cogResult) {
+        var cogBox = framesSentenceBox(cogResult, null);
+        cog.appendChild(cogBox);
+        framesActions(cogBox, cogResult, 'Cognate Frames: ' + cogResult.word.es);
+      }
+      var round = CG.buildRound(S.cogPattern);
+      cog.appendChild(el('p', 'kicker', 'Mixed round — say all six out loud'));
+      round.forEach(function (r) { cog.appendChild(el('p', 'muted small', r.es)); });
+      var trap = CG.TRAPS[new Date().getDate() % CG.TRAPS.length];
+      cog.appendChild(el('p', 'muted small frames-note', 'False friend of the day: ' + trap.es + ' looks like ' + trap.looks + ' but means ' + trap.means + ' — say ' + trap.say + ' instead.'));
+      body.appendChild(cog);
+    }
   }
 
   /* ----- Keep Talking: conversation control on Phrase Frames -----

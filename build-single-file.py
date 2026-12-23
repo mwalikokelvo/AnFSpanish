@@ -36,6 +36,7 @@ def main():
     js = (APP / "app.js").read_text(encoding="utf-8")
     book_import = (APP / "book-import.js").read_text(encoding="utf-8")
     phrase_frames = (APP / "phrase-frames.js").read_text(encoding="utf-8")
+    cognate_frames = (APP / "cognate-frames.js").read_text(encoding="utf-8")
     free_reading = (APP / "free-reading.js").read_text(encoding="utf-8")
     keep_talking = (APP / "keep-talking.js").read_text(encoding="utf-8")
     story_circles = (APP / "story-circles.js").read_text(encoding="utf-8")
@@ -83,6 +84,7 @@ def main():
     html = html.replace('<script src="book-import.js"></script>',
         "<script>window.__ANF_SINGLE_FILE__ = true;</script>\n<script>\n" + book_import + "\n</script>")
     html = html.replace('<script src="phrase-frames.js"></script>', "<script>\n" + phrase_frames + "\n</script>")
+    html = html.replace('<script src="cognate-frames.js"></script>', "<script>\n" + cognate_frames + "\n</script>")
     html = html.replace('<script src="free-reading.js"></script>', "<script>\n" + free_reading + "\n</script>")
     html = html.replace('<script src="keep-talking.js"></script>', "<script>\n" + keep_talking + "\n</script>")
     html = html.replace('<script src="story-circles.js"></script>', "<script>\n" + story_circles + "\n</script>")
