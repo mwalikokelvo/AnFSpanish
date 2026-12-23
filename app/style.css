@@ -1029,3 +1029,16 @@ select { min-height: 44px; min-width: 44px; }
   display: flex; align-items: center; flex-wrap: wrap;
   min-height: 44px; flex: 1 1 auto;
 }
+
+/* Listening loop bar: every control a 44px thumb target. */
+.loop-bar { display:flex; flex-wrap:wrap; gap:10px; align-items:end; margin:12px 0; }
+.loop-bar label { display:flex; flex-direction:column; gap:4px; font-size:14px; font-weight:600; min-height:44px; justify-content:end; }
+.loop-bar select, .loop-bar input[type="search"] { min-height:44px; min-width:44px; font-size:16px; }
+.loop-bar .loop-skip { flex-direction:row; align-items:center; gap:8px; }
+.loop-bar .loop-skip input { width:24px; height:24px; }
+.loop-stop { min-height:44px; min-width:44px; }
+.loop-status { flex-basis:100%; margin:0; font-weight:700; }
+.loop-search-label { flex-basis:100%; }
+.loop-results { display:flex; flex-direction:column; gap:8px; flex-basis:100%; }
+.loop-result { min-height:44px; text-align:left; justify-content:flex-start; }
+.loop-word-on { background:var(--accent-tint); outline:2px solid var(--accent); border-radius:4px; }

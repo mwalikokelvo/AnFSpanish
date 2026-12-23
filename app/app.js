@@ -221,6 +221,7 @@
      token bump must never live in stopAudio(); a standalone speak()
      bumps it itself (see inSeq there). */
   function stopListenAll() {
+    stopLoop();
     speakSeqToken++;
     playingToken++;
     speakToken++;
@@ -374,13 +375,13 @@
      otherwise. rate is honoured for both (clip playbackRate / synth rate).
      onEnd fires when the audio finishes (or at once if speech is
      unavailable), so speakSeq can chain lines. */
-  function speak(text, lang, rate, onEnd, localOnly, inSeq) {
+  function speak(text, lang, rate, onEnd, localOnly, inSeq, pitch) {
     /* Central one-at-a-time rule: any standalone line (Slow, a word, a
        sentence — buttons the Listen capture handler never sees) ends a
        running sequence, or its watchdog would advance and interrupt
        this line. Sequence lines pass inSeq. NOT stopListenAll(): that
        would clear the button this tap just set playing. */
-    if (!inSeq) speakSeqToken++;
+    if (!inSeq) { speakSeqToken++; stopLoop(); }
     var myToken = playingToken;
     var mySpeak = ++speakToken; /* before stopAudio: its cancel may fire the old onerror */
     stopAudio();
@@ -391,7 +392,7 @@
     /* Pack voice picked, no clone engine in this build: warned device
        Spanish, never the recorded clips wearing the pack name. */
     if (effLang.slice(0, 2) === 'es' && packState().mode === 'warned-device') {
-      return speakSynth(text, effLang, rate, onEnd, localOnly, mySpeak, true);
+      return speakSynth(text, effLang, rate, onEnd, localOnly, mySpeak, true, pitch);
     }
     if (!localOnly && effLang.slice(0, 2) === 'es' && audioManifests().length) {
       var f = audioFileFor(text);
@@ -399,9 +400,10 @@
         try {
           currentAudio = new Audio(audioBase() + f); window.__anfListening = true;
           labelPlayingEngine('recorded');
-          if (rate) currentAudio.playbackRate = rate;
+          if (window.ANF_LOOP) ANF_LOOP.applyToAudio(currentAudio, rate || 1);
+          else if (rate) currentAudio.playbackRate = rate;
           var fellBack = false;
-          var fallback = function () { if (fellBack || mySpeak !== speakToken) return; fellBack = true; speakSynth(text, effLang, rate, onEnd, localOnly, mySpeak); };
+          var fallback = function () { if (fellBack || mySpeak !== speakToken) return; fellBack = true; speakSynth(text, effLang, rate, onEnd, localOnly, mySpeak, false, pitch); };
           currentAudio.addEventListener('ended', function () { if (mySpeak !== speakToken) return; if (playingBtn && playingToken === myToken) setPlaying(playingBtn, false); if (onEnd) onEnd(); });
           currentAudio.addEventListener('error', fallback);
           currentAudio.play().catch(fallback);
@@ -409,7 +411,7 @@
         } catch (e) { /* fall through to synthesis */ }
       }
     }
-    return speakSynth(text, effLang, rate, onEnd, localOnly, mySpeak);
+    return speakSynth(text, effLang, rate, onEnd, localOnly, mySpeak, false, pitch);
   }
   /* localOnly: imported-book text must never leave the device, so only
      a localService voice may speak it; remote (network) voices and an
@@ -417,7 +419,7 @@
   if ('speechSynthesis' in window) {
     try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = function () {}; } catch (e) {}
   }
-  function speakSynth(text, lang, rate, onEnd, localOnly, mySpeak, packWarned) {
+  function speakSynth(text, lang, rate, onEnd, localOnly, mySpeak, packWarned, pitch) {
     var myToken = playingToken;
     if (mySpeak === undefined) mySpeak = ++speakToken;
     if (!('speechSynthesis' in window)) {
@@ -428,6 +430,8 @@
       var u = new SpeechSynthesisUtterance(text);
       u.lang = lang;
       u.rate = rate || 1;
+      /* Pitch is its own knob, independent of rate (listening-loop). */
+      if (window.ANF_LOOP) u.pitch = ANF_LOOP.synthPitch(pitch || 0);
       /* Exact locale, natural first, novelty refused (realuse-core). */
       var picked = window.ANF_REALUSE
         ? ANF_REALUSE.pickVoice(speechSynthesis.getVoices(), lang, localOnly) : null;
@@ -484,6 +488,199 @@
       if (!advanced && !done && onLine) onLine(myIndex);
     }
     next();
+  }
+
+  /* ---------- listening loop: sentence loop-N (listening-loop.js) ----------
+     Tap Loop on any key sentence: it plays N passes, slowing each
+     pass, words lighting in time, with a visible pass count and a
+     one-tap Stop. Speed and pitch are separate knobs; pitch offsets
+     the device voice, recorded clips keep their natural pitch at any
+     speed (preservesPitch). Skip-silence shortens the pause between
+     passes. Search covers only the app's own original stories —
+     never imported books, never scraped text. */
+  var loopToken = 0, loopTimers = [], loopBlock = null, loopWordSpans = null;
+  function loopSettings() {
+    var d = { n: 5, speed: 1, pitch: 0, skip: false };
+    try {
+      var saved = JSON.parse(localStorage.getItem('anf-spanish-loop') || 'null');
+      if (saved) { d.n = saved.n; d.speed = saved.speed; d.pitch = saved.pitch; d.skip = !!saved.skip; }
+    } catch (e) { /* defaults stand */ }
+    if (window.ANF_LOOP) {
+      d.n = ANF_LOOP.loopPlan(d.n, d.speed).length;
+      d.speed = ANF_LOOP.clampSpeed(d.speed);
+      d.pitch = ANF_LOOP.clampPitch(d.pitch);
+    }
+    return d;
+  }
+  function loopStatus(text, showStop) {
+    var st = $('loop-status'); if (st) st.textContent = text;
+    var stop = $('loop-stop'); if (stop) stop.hidden = !showStop;
+  }
+  function clearLoopWords() {
+    loopTimers.forEach(clearTimeout); loopTimers = [];
+    if (loopWordSpans) loopWordSpans.forEach(function (w) { w.classList.remove('loop-word-on'); });
+    loopWordSpans = null;
+  }
+  function stopLoop() {
+    loopToken++;
+    clearLoopWords();
+    if (loopBlock) loopBlock.classList.remove('playing');
+    loopBlock = null;
+    loopStatus('');
+  }
+  function lightWords(block, text, rate) {
+    clearLoopWords();
+    var wEl = block ? block.querySelector('.w') : null;
+    if (!wEl || !window.ANF_LOOP) return;
+    if (!wEl.dataset.loopSplit) {
+      wEl.dataset.loopSplit = '1';
+      var words = wEl.textContent.split(/(\s+)/);
+      wEl.textContent = '';
+      words.forEach(function (tok) {
+        if (/^\s+$/.test(tok) || !tok) { wEl.appendChild(document.createTextNode(tok)); return; }
+        var sp = el('span', 'loop-word', tok);
+        wEl.appendChild(sp);
+      });
+    }
+    loopWordSpans = Array.prototype.slice.call(wEl.querySelectorAll('.loop-word'));
+    var timings = ANF_LOOP.wordTimings(text, rate);
+    timings.forEach(function (t, i) {
+      loopTimers.push(setTimeout(function () {
+        if (loopWordSpans) loopWordSpans.forEach(function (w, j) {
+          w.classList.toggle('loop-word-on', j === i);
+        });
+      }, t.startMs));
+    });
+  }
+  function startLoop(block, text) {
+    if (!window.ANF_LOOP || !text) return;
+    stopListenAll(); /* ends any sequence/loop; token set after */
+    var my = ++loopToken;
+    var set = loopSettings();
+    var rates = ANF_LOOP.loopPlan(set.n, set.speed);
+    var localOnly = !!(typeof currentStory !== 'undefined' && currentStory && currentStory.imported);
+    loopBlock = block;
+    document.querySelectorAll('.sentence-block.playing').forEach(function (x) { x.classList.remove('playing'); });
+    if (block) { block.classList.add('playing'); preserveHighlight = block; }
+    var pass = 0;
+    (function nextPass() {
+      if (my !== loopToken) return;
+      if (pass >= rates.length) { stopLoop(); loopStatus('Loop done — ' + rates.length + ' passes.'); setTimeout(function () { if (my + 1 === loopToken) loopStatus(''); }, 4000); return; }
+      loopStatus('Pass ' + (pass + 1) + ' of ' + rates.length + ' · ' + rates[pass].toFixed(2) + '×', true);
+      lightWords(block, text, rates[pass]);
+      var advanced = false;
+      var advance = function () {
+        if (advanced || my !== loopToken) return;
+        advanced = true; clearLoopWords(); pass++;
+        loopTimers.push(setTimeout(nextPass, ANF_LOOP.gapMs(set.skip)));
+      };
+      var started = speak(text, 'es-ES', rates[pass], advance, localOnly, true, set.pitch);
+      if (started === false && localOnly) {
+        stopLoop();
+        loopStatus('No on-device voice for your imported book.');
+        return;
+      }
+      /* Watchdog: a dropped onend must never trap the loop. */
+      loopTimers.push(setTimeout(advance,
+        Math.max(6000, text.split(/\s+/).length * 800 / rates[pass])));
+    })();
+  }
+  /* One Loop button per key sentence, whichever reader rendered it
+     (story, graded, series, imported own book). */
+  function enhanceLoopBlocks() {
+    document.querySelectorAll('#story-sentences .sentence-block').forEach(function (block) {
+      if (block.dataset.loopWired) return;
+      var row = block.querySelector('.listen-row');
+      var wEl = block.querySelector('.w');
+      if (!row || !wEl) return;
+      block.dataset.loopWired = '1';
+      var b = el('button', 'btn small loop-btn', 'Loop');
+      b.type = 'button';
+      b.title = 'Repeat this sentence, slowing each pass';
+      b.addEventListener('click', function () { startLoop(block, wEl.textContent.trim()); });
+      row.appendChild(b);
+    });
+  }
+  var loopMaterialsCache = null;
+  function loopMaterials() {
+    if (loopMaterialsCache) return loopMaterialsCache;
+    var items = [];
+    if (typeof V3 !== 'undefined' && V3.STORIES) {
+      V3.STORIES.forEach(function (st) {
+        (st.sentences || []).forEach(function (s, i) {
+          items.push({ es: s.es, en: s.en, title: st.title, storyId: st.id, idx: i });
+        });
+      });
+    }
+    if (typeof GRADED !== 'undefined' && GRADED) {
+      GRADED.forEach(function (st) {
+        ['A1', 'A2', 'B1'].forEach(function (lv) {
+          ((st.levels || {})[lv] || []).forEach(function (s, i) {
+            items.push({ es: s.es, en: s.en, title: st.title + ' · ' + lv,
+              graded: st, level: lv, idx: i });
+          });
+        });
+      });
+    }
+    loopMaterialsCache = items;
+    return items;
+  }
+  function initLoopBar() {
+    var bar = $('loop-bar');
+    if (!bar || bar.dataset.wired) return;
+    bar.dataset.wired = '1';
+    var set = loopSettings();
+    var nSel = $('loop-n'), spSel = $('loop-speed'), piSel = $('loop-pitch'), sk = $('loop-skip');
+    if (nSel) nSel.value = String(set.n);
+    if (spSel) spSel.value = String(set.speed);
+    if (piSel) piSel.value = String(set.pitch);
+    if (sk) sk.checked = set.skip;
+    function save() {
+      try {
+        localStorage.setItem('anf-spanish-loop', JSON.stringify({
+          n: Number(nSel && nSel.value), speed: Number(spSel && spSel.value),
+          pitch: Number(piSel && piSel.value), skip: !!(sk && sk.checked)
+        }));
+      } catch (e) { /* settings just will not persist */ }
+    }
+    [nSel, spSel, piSel, sk].forEach(function (c) {
+      if (c) c.addEventListener('change', save);
+    });
+    var stop = $('loop-stop');
+    if (stop) stop.addEventListener('click', function () { stopListenAll(); loopStatus('Loop stopped.'); });
+    var search = $('loop-search'), results = $('loop-results');
+    if (search && results) {
+      search.addEventListener('input', function () {
+        results.innerHTML = '';
+        var q = search.value.trim();
+        if (!q || !window.ANF_LOOP) return;
+        ANF_LOOP.searchMaterials(loopMaterials(), q, 8).forEach(function (item) {
+          var b = el('button', 'btn small loop-result', item.es + ' — ' + item.title);
+          b.type = 'button';
+          b.addEventListener('click', function () {
+            if (item.graded) openGraded(item.graded, item.level, item.idx + 1);
+            else openStory(item.storyId);
+            var ks = $('key-sentences'); if (ks) ks.open = true;
+            enhanceLoopBlocks();
+            var blocks = document.querySelectorAll('#story-sentences .sentence-block');
+            var target = blocks[item.idx];
+            if (target) {
+              target.classList.add('playing');
+              scrollToEl(target, 'nearest');
+            }
+          });
+          results.appendChild(b);
+        });
+        if (!results.children.length) {
+          results.appendChild(el('p', 'muted small', 'No line in the app stories matches — accents and small typos are forgiven, ñ is not.'));
+        }
+      });
+    }
+    var sents = $('story-sentences');
+    if (sents && window.MutationObserver) {
+      new MutationObserver(enhanceLoopBlocks).observe(sents, { childList: true });
+    }
+    enhanceLoopBlocks();
   }
 
   /* ---------- speaking check (Web Speech API, on-device only) ---------- */
@@ -3958,6 +4155,7 @@
   }
   function wireReaderTools(st) {
     applyReaderSettings();
+    initLoopBar();
     var down = $('reader-font-down'), up = $('reader-font-up'), themeBtn = $('reader-theme'), bm = $('story-bookmark');
     if (down) down.onclick = function () { storeSet('anf-spanish-reader-size', Math.max(16, storeGet('anf-spanish-reader-size', 20) - 2)); applyReaderSettings(); };
     if (up) up.onclick = function () { storeSet('anf-spanish-reader-size', Math.min(30, storeGet('anf-spanish-reader-size', 20) + 2)); applyReaderSettings(); };
