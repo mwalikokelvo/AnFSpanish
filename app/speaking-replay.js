@@ -527,17 +527,26 @@
         return Number.isSafeInteger(value) ? value : null;
       } catch (e) { return null; }
     }
-    var micDuration = 0, recognitionEpoch = 0, attemptPrivate = !maySave(), attemptGeneration = generation();
+    var micDuration = 0, recognitionEpoch = 0, attemptStarted = false, attemptPrivate = false, attemptGeneration = null;
     function latchPrivacy() {
       if (!maySave() || attemptGeneration === null || generation() !== attemptGeneration) attemptPrivate = true;
     }
-    targetInput.addEventListener('input', latchPrivacy);
-    heardInput.addEventListener('input', latchPrivacy);
+    // Only learner input or a mic request begins an attempt. Private
+    // visits before a fresh attempt must not make that attempt private.
+    function beginAttempt() {
+      if (!attemptStarted) {
+        attemptStarted = true;
+        attemptGeneration = generation();
+      }
+      latchPrivacy();
+    }
+    targetInput.addEventListener('input', beginAttempt);
+    heardInput.addEventListener('input', beginAttempt);
     micBtn.addEventListener('click', function () {
       if (!SR) return;
       var epoch = ++recognitionEpoch, rec = new SR();
       rec.lang = dialect(); rec.interimResults = false;
-      latchPrivacy(); micDuration = 0;
+      beginAttempt(); micDuration = 0;
       rec.onresult = function (ev) {
         if (epoch !== recognitionEpoch) return;
         heardInput.value = ev.results[0][0].transcript;
@@ -561,7 +570,7 @@
         lesson: 'My attempts', target: target, heard: heard,
         durationMs: micDuration || 0 };
       latchPrivacy();
-      var persisted = !attemptPrivate && maySave() && saveSaved(saved.concat([attempt]));
+      var persisted = attemptStarted && !attemptPrivate && maySave() && saveSaved(saved.concat([attempt]));
       if (persisted) saved.push(attempt);
       entries = SEED.concat(saved).map(catalogEntry);
       selected = catalogEntry(attempt);
@@ -570,7 +579,7 @@
       if (!persisted) targetInput.value = SEED[0].target;
       refreshFilterOptions(); renderCatalog(); renderTimeline();
       detail.textContent = persisted ? 'Attempt saved on this device.' : 'Attempt preview only — not saved.';
-      attemptPrivate = !maySave(); attemptGeneration = generation();
+      attemptStarted = false; attemptPrivate = false; attemptGeneration = null;
     });
 
     refreshFilterOptions();
