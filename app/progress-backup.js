@@ -41,6 +41,7 @@
     'anf-spanish-fsrs': 'object',
     'anf-spanish-cloze-srs': 'object',
     'anf-spanish-third-student': 'object',
+    'anf-spanish-explain-mastery-v1': 'object',
     'anf-spanish-sm2': 'object',
     'anf-spanish-hooks': 'object',
     'anf-spanish-activity': 'object',
@@ -191,6 +192,7 @@
     add('anf-spanish-fsrs', 'vocabulary cards');
     add('anf-spanish-cloze-srs', 'cloze recalls scheduled');
     add('anf-spanish-third-student', 'third-student re-asks scheduled');
+    add('anf-spanish-explain-mastery-v1', 'explain-it-simply mastery + saved resources');
     add('anf-spanish-lessons', 'lesson entries');
     add('anf-spanish-grammar', 'grammar entries');
     add('anf-spanish-graded', 'graded stories started');
