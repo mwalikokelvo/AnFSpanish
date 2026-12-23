@@ -24,23 +24,43 @@
   // In-memory only: consumers can detect Private mode even if it starts
   // and ends between their saves. It does not record or persist activity.
   var privateGeneration = 0;
+  var storageFailed = false;
+  function announcePrivacyChange() {
+    if (typeof root.dispatchEvent === 'function' && typeof root.Event === 'function') {
+      root.dispatchEvent(new root.Event('anf-private-session-change'));
+    }
+  }
+  function failClosed() {
+    if (!storageFailed) privateGeneration++;
+    storageFailed = true;
+    memory = true;
+  }
   function storage() {
-    try { return root.sessionStorage || null; } catch (e) { return null; }
+    try { return root.sessionStorage || null; }
+    catch (e) { failClosed(); return null; }
   }
   function isPrivateSession() {
+    if (storageFailed) return true;
     var s = storage();
-    return s ? s.getItem(KEY) === '1' : memory;
+    if (storageFailed) { announcePrivacyChange(); return true; }
+    if (!s) return memory;
+    try { return s.getItem(KEY) === '1'; }
+    catch (e) { failClosed(); announcePrivacyChange(); return true; }
   }
   function setPrivateSession(on) {
     memory = !!on;
     if (memory) privateGeneration++;
     var s = storage();
-    if (s) { if (on) s.setItem(KEY, '1'); else s.removeItem(KEY); }
-    // Discard transient editor state synchronously on either privacy transition.
-    if (typeof root.dispatchEvent === 'function' && typeof root.Event === 'function') {
-      root.dispatchEvent(new root.Event('anf-private-session-change'));
+    if (s) {
+      try {
+        if (on) s.setItem(KEY, '1'); else s.removeItem(KEY);
+        storageFailed = false;
+      } catch (e) { failClosed(); }
     }
-    return memory;
+    if (storageFailed) memory = true;
+    // Always clear transient editor state, even when storage rejected a toggle.
+    announcePrivacyChange();
+    return isPrivateSession();
   }
   /* History/resume/progress keys must check this before writing. */
   function shouldPersist() { return !isPrivateSession(); }
