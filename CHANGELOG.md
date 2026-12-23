@@ -9,6 +9,16 @@ so keep one `## [x.y.z]` section per release.
 
 ### Added
 
+- **Your own writing — sentence feedback** (Learn): paste Spanish you
+  wrote yourself and get hints per sentence — opening ¿/¡, capitals,
+  very long sentences, repeated words, accent pairs that change
+  meaning (esta/está), English words that slipped in — plus a small
+  rubric (connectors, your own example, a closing). No score and no
+  authorship verdict: the card states plainly that detectors are
+  trained mostly on English and are not proof, least of all for
+  learner Spanish. Local only, nothing stored or sent. Covered by
+  `verify-writing-feedback.js`. Device UNVERIFIED.
+
 - **Ask about this screen** (screen-ask tutor): type or ask by voice
   where something is and get one next step, circled on the real button
   or heading visible on screen — a partial match is labelled "Best

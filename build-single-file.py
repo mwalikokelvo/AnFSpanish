@@ -53,6 +53,7 @@ def main():
     companion = (APP / "companion.js").read_text(encoding="utf-8")
     screen_ask = (APP / "screen-ask.js").read_text(encoding="utf-8")
     explain_mastery = (APP / "explain-mastery.js").read_text(encoding="utf-8")
+    writing_feedback = (APP / "writing-feedback.js").read_text(encoding="utf-8")
     progress_backup = (APP / "progress-backup.js").read_text(encoding="utf-8")
     v3 = (APP / "data" / "v3-content.js").read_text(encoding="utf-8")
     gl1 = (APP / "data" / "grammar-lessons-1.js").read_text(encoding="utf-8")
@@ -121,6 +122,10 @@ def main():
     # explain-it-simply mastery gate, resources and saved list.
     assert '<script src="explain-mastery.js"></script>' in html, "explain-mastery tag not found in index.html"
     html = html.replace('<script src="explain-mastery.js"></script>', "<script>\n" + explain_mastery + "\n</script>")
+    # Asserted like explain-mastery: the single file must keep the
+    # own-writing sentence feedback card, not silently lose it.
+    assert '<script src="writing-feedback.js"></script>' in html, "writing-feedback tag not found in index.html"
+    html = html.replace('<script src="writing-feedback.js"></script>', "<script>\n" + writing_feedback + "\n</script>")
     html = html.replace('<script src="progress-backup.js"></script>', "<script>\n" + progress_backup + "\n</script>")
     html = html.replace(
         '<script src="data/v3-content.js"></script>',
