@@ -1,25 +1,8 @@
-/* Explain it simply — a mastery check before the next topic.
-   The learner explains one idea in plain words (Spanish, English,
-   or a mix) with their own example. The check only verifies that
-   the topic's key ideas are mentioned and an example is given;
-   it does not grade grammar, and the card says so. The next topic
-   stays locked until the check passes — skipping ahead is exactly
-   what this card exists to prevent.
-   Resources are a topic x mode matrix (read / listen / do), all
-   written for this app. Listening uses the device voice and is
-   labelled as such; nothing is recorded or uploaded.
-   Save-for-later never guesses: saving the same resource twice is
-   a duplicate (no second copy), and saving a different resource
-   whose title matches a saved one is ambiguous — the learner
-   chooses keep-both or skip instead of the app silently merging
-   two different things under one name.
-   Pure logic is exported for verify-explain-mastery.js; the DOM
-   card self-mounts into Learn and hides if that view is absent. */
+/* Optional explain-and-compare practice; cue matches are hints, not grades. */
 (function (root) {
   'use strict';
 
   var MODES = ['read', 'listen', 'do'];
-  var MIN_WORDS = 18;
 
   var TOPICS = [
     { id: 'ser-estar', title: 'Ser o estar',
@@ -141,26 +124,18 @@
   var EXAMPLE_CUES = ['por ejemplo', 'ejemplo', 'for example', 'e g', 'como cuando', 'like when'];
   function checkExplanation(topicId, text) {
     var topic = topicById(topicId);
-    if (!topic) return { pass: false, found: [], missing: [], words: 0, hasExample: false, unknownTopic: true };
+    if (!topic) return { found: [], missing: [], words: 0, hasExample: false, unknownTopic: true };
     var norm = ' ' + normalize(text) + ' ';
     var words = norm.trim() ? norm.trim().split(' ').length : 0;
     var found = [], missing = [];
     topic.ideas.forEach(function (idea) {
-      var hit = idea.cues.some(function (cue) { return norm.indexOf(normalize(cue)) !== -1; });
+      var hit = idea.cues.some(function (cue) { return norm.indexOf(" " + normalize(cue) + " ") !== -1; });
       (hit ? found : missing).push(idea.id);
     });
-    var hasExample = EXAMPLE_CUES.some(function (cue) { return norm.indexOf(cue) !== -1; });
-    return { pass: missing.length === 0 && hasExample && words >= MIN_WORDS,
-      found: found, missing: missing, words: words, hasExample: hasExample,
-      tooShort: words < MIN_WORDS };
+    var hasExample = EXAMPLE_CUES.some(function (cue) { return norm.indexOf(" " + cue + " ") !== -1; });
+    return { found: found, missing: missing, words: words, hasExample: hasExample };
   }
-  /* Topic i unlocks only when every earlier topic is mastered. */
-  function isUnlocked(mastered, topicId) {
-    var idx = TOPICS.findIndex(function (t) { return t.id === topicId; });
-    if (idx < 0) return false;
-    for (var i = 0; i < idx; i++) if (!mastered || !mastered[TOPICS[i].id]) return false;
-    return true;
-  }
+  function isUnlocked(mastered, topicId) { return !!topicById(topicId); }
   function nextTopicId(mastered) {
     for (var i = 0; i < TOPICS.length; i++) {
       if (!mastered || !mastered[TOPICS[i].id]) return TOPICS[i].id;
@@ -194,7 +169,7 @@
     return (saved || []).filter(function (id) { return id !== resourceId; });
   }
 
-  var api = { MODES: MODES, MIN_WORDS: MIN_WORDS, TOPICS: TOPICS,
+  var api = { MODES: MODES, TOPICS: TOPICS,
     RESOURCES: RESOURCES, normalize: normalize, topicById: topicById,
     resourceById: resourceById, resourcesFor: resourcesFor,
     checkExplanation: checkExplanation, isUnlocked: isUnlocked,
@@ -210,13 +185,23 @@
     try {
       var v = JSON.parse(root.localStorage.getItem(KEY) || 'null');
       if (v && typeof v === 'object') {
-        return { mastered: v.mastered || {}, saved: Array.isArray(v.saved) ? v.saved : [] };
+        return { mastered: v.mastered || {}, selfChecked: v.selfChecked || {}, saved: Array.isArray(v.saved) ? v.saved : [] };
       }
     } catch (e) { /* private mode */ }
-    return { mastered: {}, saved: [] };
+    return { mastered: {}, selfChecked: {}, saved: [] };
   }
-  function store(state) {
-    try { root.localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* private mode */ }
+  function generation() {
+    try {
+      var safe = root.AnFSpanishSafe;
+      if (!safe || safe.shouldPersist() !== true) return null;
+      var value = safe.privateSessionGeneration();
+      return Number.isSafeInteger(value) ? value : null;
+    } catch (e) { return null; }
+  }
+  function ordinary(start) { return start !== null && start === generation(); }
+  function store(state, start) {
+    if (!ordinary(start)) return false;
+    try { root.localStorage.setItem(KEY, JSON.stringify(state)); return true; } catch (e) { return false; }
   }
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -234,15 +219,14 @@
     var view = document.getElementById('view-learn');
     if (!view || document.getElementById('explain-mastery-card')) return;
     var state = load();
-    var currentId = nextTopicId(state.mastered) || TOPICS[TOPICS.length - 1].id;
-    var mode = 'all';
+    var currentId = nextTopicId(state.selfChecked) || TOPICS[TOPICS.length - 1].id;
+    var mode = 'all', attempt = null, started = false, reviewed = false;
 
     var card = el('div', 'card'); card.id = 'explain-mastery-card';
-    card.appendChild(el('h3', null, 'Explain it simply — mastery check'));
+    card.appendChild(el('h3', null, 'Explain it simply — self-check'));
     card.appendChild(el('p', 'muted small',
-      'Before the next topic, explain this one in plain words with your own example. ' +
-      'The check looks for the key ideas and an example; it does not grade grammar. ' +
-      'The next topic stays locked until your explanation covers both ideas.'));
+      'Explain in your own words. The hints look for familiar words, not meaning or correctness. ' +
+      'Compare with the example yourself; there is no automatic grade. All topics are open.'));
     var chips = el('div', 'drill-field'); chips.id = 'explain-topic-chips';
     var prompt = el('p', 'gloss'); prompt.id = 'explain-prompt';
     var input = document.createElement('textarea');
@@ -253,6 +237,13 @@
     var checkBtn = btn('Check my explanation'); checkBtn.className = 'btn primary';
     checkBtn.id = 'explain-check';
     var nextBtn = btn('Next topic'); nextBtn.id = 'explain-next';
+    var confirm = btn('I can explain this — self-check'); confirm.id = 'explain-confirm'; confirm.hidden = true;
+    var model = el('p', 'gloss'); model.id = 'explain-model'; model.hidden = true;
+    function resetAttempt() { attempt = null; started = false; reviewed = false; confirm.hidden = true; model.hidden = true; }
+    input.addEventListener('input', function () {
+      if (!started) { started = true; attempt = generation(); }
+      reviewed = false; confirm.hidden = true; model.hidden = true;
+    });
     var feedback = el('p', 'muted small'); feedback.id = 'explain-feedback';
     feedback.setAttribute('role', 'status');
     var row = el('div', 'drill-field');
@@ -266,7 +257,7 @@
     var savedHead = el('h4', null, 'Saved for later');
     var savedList = el('div'); savedList.id = 'explain-saved';
 
-    [chips, prompt, input, row, feedback, resHead, modeRow, resList,
+    [chips, prompt, input, row, feedback, model, confirm, resHead, modeRow, resList,
       saveNote, savedHead, savedList].forEach(function (n) { card.appendChild(n); });
     view.appendChild(card);
 
@@ -277,14 +268,15 @@
     function renderChips() {
       chips.textContent = '';
       TOPICS.forEach(function (t) {
-        var done = !!state.mastered[t.id];
+        var done = !!state.selfChecked[t.id];
+        var earlier = !!state.mastered[t.id];
         var locked = !isUnlocked(state.mastered, t.id);
-        var b = btn((done ? '✓ ' : locked ? '🔒 ' : '') + t.title);
+        var b = btn(t.title + (done ? ' · Self-reported' : earlier ? ' · Earlier automated check' : ''));
         b.disabled = locked;
         if (t.id === currentId) b.className = 'btn small primary';
-        b.setAttribute('aria-label', t.title + (done ? ', mastered' : locked ? ', locked until the earlier topic is explained' : ''));
+        b.setAttribute('aria-label', t.title + (done ? ', self-reported' : earlier ? ', earlier automated check, not a self-check' : ''));
         b.addEventListener('click', function () {
-          currentId = t.id; input.value = ''; feedback.textContent = ''; render();
+          currentId = t.id; input.value = ''; feedback.textContent = ''; resetAttempt(); render();
         });
         chips.appendChild(b);
       });
@@ -303,17 +295,27 @@
         box.appendChild(el('p', 'kicker', res.mode + ' · ' + topicById(res.topicId).title));
         box.appendChild(el('h4', null, res.title));
         if (res.mode === 'listen') {
-          box.appendChild(el('p', 'muted small', 'Device voice reads this aloud; the text stays hidden until you tap Show text.'));
+          box.appendChild(el('p', 'muted small', 'Only a matching local device voice is used. Otherwise, read the text aloud.'));
           var play = btn('▶ Listen');
-          play.addEventListener('click', function () {
-            if (!root.speechSynthesis) { saveNote.textContent = 'No text-to-speech in this browser — use Show text and read aloud.'; return; }
-            root.speechSynthesis.cancel();
-            var u = new root.SpeechSynthesisUtterance(res.body);
-            u.lang = 'es-ES'; u.rate = 0.92;
-            root.speechSynthesis.speak(u);
-          });
           var show = btn('Show text');
           var text = el('p', 'gloss', res.body); text.hidden = true;
+          play.addEventListener('click', function () {
+            try {
+              var preference = root.localStorage.getItem('anf-spanish-voice');
+              var locale = preference === 'es' ? 'es-ES' : preference === 'ar' ? 'es-AR' : 'es-MX';
+              var speech = root.speechSynthesis;
+              var voice = speech && speech.getVoices().find(function (v) {
+                return v.localService === true && v.lang.toLowerCase() === locale.toLowerCase();
+              });
+              if (voice) {
+                var u = new root.SpeechSynthesisUtterance(res.body);
+                u.lang = locale; u.voice = voice; u.rate = 0.92;
+                speech.cancel(); speech.speak(u); return;
+              }
+            } catch (e) { /* text fallback */ }
+            text.hidden = false;
+            saveNote.textContent = 'No matching local device voice — text only. Read aloud yourself.';
+          });
           show.addEventListener('click', function () { text.hidden = !text.hidden; });
           var r = el('div', 'drill-field'); r.appendChild(play); r.appendChild(show);
           box.appendChild(r); box.appendChild(text);
@@ -327,7 +329,9 @@
       });
       if (!resList.children.length) resList.appendChild(el('p', 'muted small', 'No resources in this mode.'));
     }
-    function trySave(resourceId, choice) {
+    function trySave(resourceId, choice, start) {
+      if (start === undefined) start = generation();
+      if (!ordinary(start)) { saveNote.textContent = 'Private preview — not saved.'; return; }
       var out = saveResource(state.saved, resourceId, choice);
       if (out.status === 'duplicate') {
         saveNote.textContent = 'Already saved — no duplicate added: ' + describe(resourceById(resourceId)) + '.';
@@ -342,7 +346,7 @@
           (out.conflicts.length > 1 ? ' (and ' + (out.conflicts.length - 1) + ' more with that title)' : '') +
           '. Keep both, or skip this one? '));
         var keep = btn('Keep both');
-        keep.addEventListener('click', function () { trySave(resourceId, 'keep-both'); });
+        keep.addEventListener('click', function () { trySave(resourceId, 'keep-both', start); });
         var skip = btn('Skip');
         skip.addEventListener('click', function () {
           saveNote.textContent = 'Skipped — the saved “' + twin.title + '” stays as it was.';
@@ -350,7 +354,9 @@
         saveNote.appendChild(keep); saveNote.appendChild(skip);
         return;
       }
-      state.saved = out.saved; store(state);
+      var nextState = { mastered: state.mastered, selfChecked: state.selfChecked, saved: out.saved };
+      if (!store(nextState, start)) { saveNote.textContent = 'Not saved.'; return; }
+      state = nextState;
       saveNote.textContent = out.status === 'kept-both'
         ? 'Saved both — they share a title but are different resources, listed with topic and mode below.'
         : 'Saved for later: ' + describe(resourceById(resourceId)) + '.';
@@ -369,7 +375,9 @@
         line.appendChild(el('span', 'gloss', describe(res)));
         var rm = btn('Remove');
         rm.addEventListener('click', function () {
-          state.saved = removeSaved(state.saved, id); store(state);
+          var nextState = { mastered: state.mastered, selfChecked: state.selfChecked, saved: removeSaved(state.saved, id) };
+          if (!store(nextState, generation())) { saveNote.textContent = 'Not saved.'; return; }
+          state = nextState;
           saveNote.textContent = 'Removed: ' + describe(res) + '.';
           renderResources(); renderSaved();
         });
@@ -379,41 +387,44 @@
     }
     function render() {
       var topic = topicById(currentId);
-      prompt.textContent = topic.title + ' — ' + topic.prompt +
-        ' (at least ' + MIN_WORDS + ' words, with «por ejemplo…»)';
-      var masteredHere = !!state.mastered[currentId];
+      prompt.textContent = topic.title + ' — ' + topic.prompt;
       var nxt = TOPICS[TOPICS.findIndex(function (t) { return t.id === currentId; }) + 1];
-      nextBtn.disabled = !masteredHere || !nxt;
+      nextBtn.disabled = !nxt;
       nextBtn.textContent = nxt ? 'Next topic: ' + nxt.title : 'Last topic';
       renderChips(); renderResources(); renderSaved();
     }
     checkBtn.addEventListener('click', function () {
       var topic = topicById(currentId);
       var out = checkExplanation(currentId, input.value);
-      if (out.pass) {
-        state.mastered[currentId] = Date.now(); store(state);
-        feedback.textContent = '✓ Both key ideas and your example are there. ' +
-          topic.title + ' is mastered — the next topic is unlocked.';
+      if (!started) { started = true; attempt = generation(); }
+      if (!out.words) { feedback.textContent = 'Try an explanation in your own words first.'; return; }
+      var idea = topic.ideas.find(function (i) { return out.missing.indexOf(i.id) !== -1; });
+      feedback.textContent = (idea ? 'One idea to consider: ' + idea.label + '. Can you explain it in your own words?' :
+        'Try explaining why your example fits, or give another example.') +
+        ' These are word-based hints, not a correctness check.';
+      model.textContent = 'Compare with the model: ' + resourcesFor(currentId, 'read')[0].body;
+      model.hidden = false; confirm.hidden = false; reviewed = true;
+    });
+    confirm.addEventListener('click', function () {
+      if (!reviewed) return;
+      var marked = Object.assign({}, state.selfChecked);
+      marked[currentId] = Date.now();
+      var nextState = { mastered: state.mastered, selfChecked: marked, saved: state.saved };
+      if (store(nextState, attempt)) {
+        state = nextState;
+        var next = topicById(nextTopicId(state.selfChecked));
+        feedback.textContent = 'Self-reported practice saved (not a grade).' + (next ? ' Suggested next: ' + next.title + '.' : '');
+        renderChips();
       } else {
-        var parts = [];
-        out.missing.forEach(function (id) {
-          var idea = topic.ideas.filter(function (i) { return i.id === id; })[0];
-          parts.push('missing: ' + idea.label);
-        });
-        if (!out.hasExample) parts.push('add your own example («por ejemplo…»)');
-        if (out.tooShort) parts.push('too short: ' + out.words + '/' + MIN_WORDS + ' words');
-        feedback.textContent = 'Not yet — ' + parts.join('; ') + '. ' +
-          (state.mastered[currentId]
-            ? 'This topic was already mastered earlier, so the next topic stays unlocked.'
-            : 'The next topic stays locked until this explanation covers it.');
+        feedback.textContent = 'Private preview or storage unavailable — self-check not saved.';
       }
-      render();
+      resetAttempt(); input.value = '';
     });
     nextBtn.addEventListener('click', function () {
       var idx = TOPICS.findIndex(function (t) { return t.id === currentId; });
-      if (!state.mastered[currentId] || !TOPICS[idx + 1]) return;
+      if (!TOPICS[idx + 1]) return;
       currentId = TOPICS[idx + 1].id;
-      input.value = ''; feedback.textContent = '';
+      input.value = ''; feedback.textContent = ''; resetAttempt();
       render();
     });
     render();
