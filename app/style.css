@@ -1014,3 +1014,18 @@ summary { min-height: 44px; padding: 10px 0; cursor: pointer; }
   .au-actions .au-btn { flex: 1 1 auto; }
   .au-actions .au-btn-primary { flex-basis: 100%; }
 }
+
+/* ---------- thumb audit round (rendered rects, tools/screenshot-proof.js) ----------
+   The audit measures real hit areas, not CSS intent. It found: graded
+   level chips and reader text-size buttons 43px wide, drill/level
+   selects under 44px, vocab rows whose tappable span was only the
+   26px text line inside a 44px row, and a grammar tab squeezed to
+   43px at 320px. Glyphs unchanged; hit areas grown. */
+.btn { min-width: 44px; }
+.graded-chip { min-width: 48px; }
+.tab { min-width: 44px; }
+select { min-height: 44px; min-width: 44px; }
+.word-list li > span:first-child {
+  display: flex; align-items: center; flex-wrap: wrap;
+  min-height: 44px; flex: 1 1 auto;
+}
