@@ -3909,5 +3909,30 @@ var ANF_V6 = {
         { q: "«¿A qué hora empieza?» asks…", o: ["what time it starts", "how much it costs", "where it is", "if it has subtitles"], a: 0, w: "Empezar means to start." }
       ]
     },
+
+    {
+      id: "theater",
+      title: "At the theater — Spain, Mexico, Argentina",
+      intro: "A play or a musical uses a short set of phrases. The word for the theater and the ticket is shared; seat and intermission names are the same.",
+      items: [
+        { es: "¿Dónde está el teatro más cercano?", en: "Where is the nearest theater?", note: "Teatro is the everyday word in Spain, Mexico and Argentina." },
+        { es: "Quiero dos entradas para la obra de las siete.", en: "I want two tickets for the seven o’clock play.", note: "Entrada is the ticket; obra is the play." },
+        { es: "¿A qué hora empieza la función?", en: "What time does the show start?", note: "Función is the performance." },
+        { es: "¿Hay asientos disponibles en el patio de butacas?", en: "Are there seats available in the stalls?", note: "Patio de butacas is the stalls." },
+        { es: "¿Cuánto dura el intermedio?", en: "How long is the intermission?", note: "Intermedio is the break." },
+        { es: "¿Puedo pagar con tarjeta?", en: "Can I pay by card?", note: "Tarjeta is card everywhere." },
+        { es: "¿Dónde está el guardarropa?", en: "Where is the cloakroom?", note: "Guardarropa is the cloakroom." },
+        { es: "La obra es en español.", en: "The play is in Spanish.", note: "Obra is the play." },
+        { es: "Gracias, disfruten la función.", en: "Thank you, enjoy the show.", note: "Polite close." },
+        { es: "Hasta la próxima.", en: "Until next time.", note: "Common closing." }
+      ],
+      quiz: [
+        { q: "The theater is called…", o: ["el teatro", "el cine", "el estadio", "el museo"], a: 0, w: "Teatro is the everyday word." },
+        { q: "A ticket is…", o: ["una entrada", "un asiento", "una obra", "un intermedio"], a: 0, w: "Entrada is the ticket." },
+        { q: "The play is…", o: ["la obra", "la función", "la entrada", "el teatro"], a: 0, w: "Obra means the play." },
+        { q: "The intermission is…", o: ["el intermedio", "la función", "el patio", "el guardarropa"], a: 0, w: "Intermedio is the break." },
+        { q: "«¿A qué hora empieza?» asks…", o: ["what time it starts", "how much it costs", "where it is", "if it has subtitles"], a: 0, w: "Empezar means to start." }
+      ]
+    },
 ]
 };
