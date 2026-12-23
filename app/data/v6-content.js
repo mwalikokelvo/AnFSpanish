@@ -3984,5 +3984,30 @@ var ANF_V6 = {
         { q: "«¿A qué hora cierran?» asks…", o: ["closing time", "opening time", "the price", "the location"], a: 0, w: "Cierran is they close." }
       ]
     },
+
+    {
+      id: "clothing",
+      title: "At the clothing store — Spain, Mexico, Argentina",
+      intro: "A clothing store (tienda de ropa) uses shared vocabulary. Size, fitting room and price words are the same in Spain, Mexico and Argentina.",
+      items: [
+        { es: "¿Dónde está la tienda de ropa más cercana?", en: "Where is the nearest clothing store?", note: "Tienda de ropa is common everywhere." },
+        { es: "Busco una camisa en talla mediana.", en: "I am looking for a shirt in medium size.", note: "Talla is size in all three countries." },
+        { es: "¿Puedo probármela?", en: "Can I try it on?", note: "Probármela is try it on." },
+        { es: "¿Dónde están los probadores?", en: "Where are the fitting rooms?", note: "Probadores is fitting rooms." },
+        { es: "¿Cuánto cuesta?", en: "How much does it cost?", note: "Standard price question." },
+        { es: "¿Tienen este modelo en otro color?", en: "Do you have this model in another colour?", note: "Color is shared." },
+        { es: "¿Puedo pagar con tarjeta?", en: "Can I pay by card?", note: "Tarjeta works everywhere." },
+        { es: "¿Hacen cambios?", en: "Do you do exchanges?", note: "Cambios is exchanges." },
+        { es: "Gracias por la ayuda.", en: "Thank you for the help.", note: "Polite thanks." },
+        { es: "Hasta la próxima.", en: "Until next time.", note: "Common closing." }
+      ],
+      quiz: [
+        { q: "A clothing store is…", o: ["la tienda de ropa", "la librería", "la farmacia", "el mercado"], a: 0, w: "Ropa is clothing." },
+        { q: "Size is…", o: ["la talla", "el color", "el precio", "el modelo"], a: 0, w: "Talla is size." },
+        { q: "Fitting rooms are…", o: ["los probadores", "las camisas", "las tallas", "los cambios"], a: 0, w: "Probadores are fitting rooms." },
+        { q: "«¿Puedo probármela?» asks…", o: ["if I can try it on", "the price", "the size", "the colour"], a: 0, w: "Probar is to try." },
+        { q: "«¿Hacen cambios?» asks…", o: ["if they do exchanges", "the closing time", "the price", "the location"], a: 0, w: "Cambios means exchanges." }
+      ]
+    },
 ]
 };
