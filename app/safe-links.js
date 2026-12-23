@@ -21,6 +21,9 @@
   }
   var KEY = 'anf-spanish-private-session';
   var memory = false;
+  // In-memory only: consumers can detect Private mode even if it starts
+  // and ends between their saves. It does not record or persist activity.
+  var privateGeneration = 0;
   function storage() {
     try { return root.sessionStorage || null; } catch (e) { return null; }
   }
@@ -30,15 +33,16 @@
   }
   function setPrivateSession(on) {
     memory = !!on;
+    if (memory) privateGeneration++;
     var s = storage();
     if (s) { if (on) s.setItem(KEY, '1'); else s.removeItem(KEY); }
-    if (typeof root.dispatchEvent === 'function' && typeof root.Event === 'function') root.dispatchEvent(new root.Event('anf-private-session-change'));
     return memory;
   }
   /* History/resume/progress keys must check this before writing. */
   function shouldPersist() { return !isPrivateSession(); }
   var api = { cleanLink: cleanLink, isPrivateSession: isPrivateSession,
     setPrivateSession: setPrivateSession, shouldPersist: shouldPersist,
+    privateSessionGeneration: function () { return privateGeneration; },
     privateSessionLabel: 'Private session: practice is not saved on this device. This does not hide you from the network.' };
   if (typeof module !== 'undefined') module.exports = api;
   root.AnFSpanishSafe = api;
