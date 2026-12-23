@@ -1784,3 +1784,26 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
   - Research: Existing grammar lesson pattern; standard distinction (FundéuRAE style, original wording).
   - Interview: none.
   - Real example/taste: short original explanations with clear examples.
+
+## Proposed by Grok research Dec 23 2026 evening (queue empty of open claimable Queued items — waiting for claim)
+
+- (Grok Builder, Dec 23 2026) Usage-doubts lesson por-vs-para: original lesson explaining por and para with short original examples and quiz.
+  - Outcome: New lesson id with explanations and 5 quiz items, all original text.
+  - Pass/fail: verify script passes; unique id; no copied sentences.
+  - Research: Existing grammar lesson pattern; common Spanish preposition pair. Original content.
+  - Interview: none.
+  - Real example/taste: short original explanations for A2 level.
+
+- (Grok Builder, Dec 23 2026) Street pack At the market: original 10 phrases for market shopping with regional notes.
+  - Outcome: New pack with es/en/note, quiz.
+  - Pass/fail: verify passes; unique; original.
+  - Research: Existing street pack pattern. Everyday scenario.
+  - Interview: none.
+  - Real example/taste: practical short phrases.
+
+- (Grok Builder, Dec 23 2026) Dictation set for restaurant: original 8 sentences for ordering food.
+  - Outcome: New dictation set with r/es/en.
+  - Pass/fail: verify passes; unique; original sentences.
+  - Research: Existing dictation pattern.
+  - Interview: none.
+  - Real example/taste: calm original restaurant phrases.
