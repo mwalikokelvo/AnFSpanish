@@ -13,6 +13,6 @@ const dset = ANF_DICTATION.filter(d => d.id === 'numbers-1-20')[0];
 check(!!dset && dset.sentences.length === 10, 'numbers dictation 8 sentences');
 if (dset) dset.sentences.forEach((s, i) => check(s.es && s.en && s.r, 'sentence ' + i));
 check(rd('CHANGELOG.md').includes('numbers 1-20'), 'changelog');
-check(rd('app/sw.js').includes('anf-spanish-v101'), 'sw cache');
+check(rd('app/sw.js').includes('anf-spanish-v104'), 'sw cache');
 console.log(fail ? fail + ' of ' + n + ' FAILED' : 'PASS ' + n + ' checks');
 process.exit(fail ? 1 : 0);

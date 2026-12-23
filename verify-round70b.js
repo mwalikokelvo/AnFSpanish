@@ -14,6 +14,6 @@ if (S) {
 }
 check(new Set(ANF_DICTATION.map(s => s.id)).size === ANF_DICTATION.length, 'unique dictation ids');
 check(rd('CHANGELOG.md').includes('id library-book'), 'changelog');
-check(rd('app/sw.js').includes('anf-spanish-v101'), 'sw cache');
+check(rd('app/sw.js').includes('anf-spanish-v104'), 'sw cache');
 console.log(fail ? fail + ' of ' + n + ' FAILED' : 'PASS ' + n + ' checks');
 process.exit(fail ? 1 : 0);

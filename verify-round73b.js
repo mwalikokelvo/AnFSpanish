@@ -10,6 +10,6 @@ check(!!S && S.sentences.length === 12, '12 sentences');
 if (S) { S.sentences.forEach((x, i) => check(x.es && x.en && x.r, 'sentence ' + i)); }
 check(new Set(ANF_DICTATION.map(s => s.id)).size === ANF_DICTATION.length, 'unique dictation sets');
 check(rd('CHANGELOG.md').includes('bus-station-visit'), 'changelog');
-check(rd('app/sw.js').includes('anf-spanish-v101'), 'sw cache');
+check(rd('app/sw.js').includes('anf-spanish-v104'), 'sw cache');
 console.log(fail ? fail + ' of ' + n + ' FAILED' : 'PASS ' + n + ' checks');
 process.exit(fail ? 1 : 0);

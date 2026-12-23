@@ -13,6 +13,6 @@ if (P) {
 }
 check(new Set(ANF_V6.STREET.map(p => p.id)).size === ANF_V6.STREET.length, 'unique pack ids');
 check(rd('CHANGELOG.md').includes('id correo'), 'changelog');
-check(rd('app/sw.js').includes('anf-spanish-v101'), 'sw cache');
+check(rd('app/sw.js').includes('anf-spanish-v104'), 'sw cache');
 console.log(fail ? fail + ' of ' + n + ' FAILED' : 'PASS ' + n + ' checks');
 process.exit(fail ? 1 : 0);
