@@ -4388,7 +4388,7 @@
     'data/street-fillers.js', 'data/daily-words.js', 'data/learn-levels.js',
     'data/graded-stories.js', 'data/series-valdeluz.js', 'data/vocab-report.js',
     'data/reading-practice.js', 'phrase-frames.js', 'keep-talking.js', 'micro-lessons.js', 'realuse-core.js',
-    'widget-snapshot.js', 'pattern-drills.js', 'voice-pack-core.js'
+    'widget-snapshot.js', 'pattern-drills.js', 'cloze-srs.js', 'voice-pack-core.js'
   ];
   function gradedOfflineKind() {
     if (window.__TAURI__) return 'native';
@@ -7319,34 +7319,37 @@
     }
     return pool;
   }
-  function buildClozeSession() {
-    var byTense = {};
+  /* Cloze-in-context SRS (app/cloze-srs.js): graded-story sentences
+     join the story/example items in one scheduled pool. Missed items
+     return in minutes, correct ones stretch to weeks, batches are
+     due-first and unlimited — no hearts, no daily cap. If the module
+     failed to load, the old five-item round still works unscheduled. */
+  var CLOZE_SRS = (typeof window !== 'undefined' && window.AnFSpanishClozeSrs) || null;
+  function clozePool() {
+    var pool = [];
     V3.STORIES.forEach(function (st) {
-      st.cloze.forEach(function (c) {
-        (byTense[c.tense] = byTense[c.tense] || []).push(c);
-      });
+      st.cloze.forEach(function (c) { pool.push(c); });
     });
-    function pick(tense) {
-      var list = byTense[tense];
-      if (!list || !list.length) return null;
-      return list[Math.floor(Math.random() * list.length)];
-    }
-    var items = [];
-    ['present', 'preterite', 'imperfect', 'future'].forEach(function (t) {
-      var it = pick(t);
-      if (it) items.push(it);
-    });
-    var exPool = exampleClozePool();
-    while (items.length < 5 && exPool.length) {
-      items.push(exPool.splice(Math.floor(Math.random() * exPool.length), 1)[0]);
-    }
-    items.sort(function () { return Math.random() - 0.5; });
-    return { items: items.slice(0, 5), i: 0, done: 0 };
+    pool = pool.concat(exampleClozePool());
+    if (!CLOZE_SRS) return pool;
+    pool = pool.map(function (c) { return CLOZE_SRS.withId(c); }).filter(Boolean);
+    return pool.concat(CLOZE_SRS.itemsFromGraded(GRADED, GRADED_LEVELS));
+  }
+  function clozeState() { return storeGet('anf-spanish-cloze-srs', {}); }
+  function buildClozeSession(excludeIds) {
+    var pool = clozePool();
+    var items = CLOZE_SRS
+      ? CLOZE_SRS.pickBatch(pool, clozeState(), Date.now(), 5, excludeIds || [])
+      : pool.sort(function () { return Math.random() - 0.5; }).slice(0, 5);
+    return { items: items, i: 0, done: 0, total: 0 };
   }
   var clozeSession = null;
   function renderCloze(body) {
     if (!clozeSession) {
-      body.appendChild(el('p', null, 'Five sentences, five missing words — mixed tenses, no hints until you answer. Type the word from memory.'));
+      var due = CLOZE_SRS ? CLOZE_SRS.dueCount(clozePool(), clozeState(), Date.now()) : 0;
+      body.appendChild(el('p', null, 'Five sentences, five missing words — from the graded stories and examples, mixed levels, no hints until you answer. Type the word from memory.' +
+        (due ? ' ' + due + ' recall' + (due === 1 ? ' is' : 's are') + ' due back now.' : '') +
+        ' Missed words return soon, known words stretch out. No hearts, no daily cap — keep going as long as you like, stop whenever.'));
       var start = el('button', 'btn primary', 'Start cloze recall');
       start.type = 'button';
       start.addEventListener('click', function () { clozeSession = buildClozeSession(); renderReview(); });
@@ -7361,11 +7364,23 @@
         celebrate(body);
       }
       body.appendChild(el('h3', null, 'Recall complete'));
-      body.appendChild(el('p', 'gloss', 'You finished ' + clozeSession.done + ' recalls — present, past and future mixed together, the way real Spanish mixes them.'));
-      var again = el('button', 'btn primary', 'Another round');
+      body.appendChild(el('p', 'gloss', 'You finished ' + clozeSession.done + ' recalls this round' +
+        (clozeSession.total > clozeSession.done ? ' (' + clozeSession.total + ' this sitting)' : '') +
+        ' — levels mixed together, the way real Spanish mixes them. Missed words are already scheduled to return soon.'));
+      var again = el('button', 'btn primary', 'Keep going — five more');
       again.type = 'button';
-      again.addEventListener('click', function () { clozeSession = null; renderReview(); });
+      again.addEventListener('click', function () {
+        var seen = clozeSession.items.map(function (c) { return c.id; }).filter(Boolean);
+        var total = clozeSession.total;
+        clozeSession = buildClozeSession(seen);
+        clozeSession.total = total;
+        renderReview();
+      });
       body.appendChild(again);
+      var stop = el('button', 'btn', 'Done for now');
+      stop.type = 'button';
+      stop.addEventListener('click', function () { clozeSession = null; renderReview(); });
+      body.appendChild(stop);
       return;
     }
     var item = clozeSession.items[clozeSession.i];
@@ -7395,6 +7410,10 @@
         feedback.textContent = 'Not yet — the answer is “' + item.a + '”. ' + item.note;
       }
       clozeSession.done++;
+      clozeSession.total++;
+      if (CLOZE_SRS && item.id) {
+        storeSet('anf-spanish-cloze-srs', CLOZE_SRS.grade(clozeState(), item.id, ok, Date.now()));
+      }
       var next = el('button', 'btn', clozeSession.i + 1 >= clozeSession.items.length ? 'See summary' : 'Next');
       next.type = 'button';
       next.addEventListener('click', function () { clozeSession.i++; renderReview(); });
