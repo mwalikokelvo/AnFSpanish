@@ -3959,5 +3959,30 @@ var ANF_V6 = {
         { q: "«¿A qué hora cierran?» asks…", o: ["closing time", "opening time", "the price", "the location"], a: 0, w: "Cierran is they close." }
       ]
     },
+
+    {
+      id: "electronics",
+      title: "At the electronics store — Spain, Mexico, Argentina",
+      intro: "An electronics store uses mostly shared terms. Phone, charger and warranty words are the same in Spain, Mexico and Argentina.",
+      items: [
+        { es: "¿Dónde está la tienda de electrónica más cercana?", en: "Where is the nearest electronics store?", note: "Tienda de electrónica is common in all three." },
+        { es: "Busco un cargador para este teléfono.", en: "I am looking for a charger for this phone.", note: "Cargador is charger everywhere." },
+        { es: "¿Tienen este modelo en stock?", en: "Do you have this model in stock?", note: "En stock is shared." },
+        { es: "¿Cuánto cuesta?", en: "How much does it cost?", note: "Standard price question." },
+        { es: "¿Incluye garantía?", en: "Does it include a warranty?", note: "Garantía is warranty." },
+        { es: "¿Puedo pagar en efectivo o con tarjeta?", en: "Can I pay in cash or by card?", note: "Efectivo and tarjeta are shared." },
+        { es: "¿Hacen reparaciones?", en: "Do you do repairs?", note: "Reparaciones is repairs." },
+        { es: "¿A qué hora cierran?", en: "What time do you close?", note: "Cerrar is to close." },
+        { es: "Gracias por la información.", en: "Thank you for the information.", note: "Polite thanks." },
+        { es: "Hasta luego.", en: "See you later.", note: "Common closing." }
+      ],
+      quiz: [
+        { q: "An electronics store is…", o: ["la tienda de electrónica", "la librería", "la farmacia", "el mercado"], a: 0, w: "Electrónica is electronics." },
+        { q: "A charger is…", o: ["un cargador", "una batería", "un cable", "un teléfono"], a: 0, w: "Cargador is the charger." },
+        { q: "Warranty is…", o: ["la garantía", "el stock", "el precio", "la reparación"], a: 0, w: "Garantía is warranty." },
+        { q: "«¿Tienen este modelo en stock?» asks…", o: ["if it is in stock", "the price", "the closing time", "if they repair"], a: 0, w: "En stock means in stock." },
+        { q: "«¿A qué hora cierran?» asks…", o: ["closing time", "opening time", "the price", "the location"], a: 0, w: "Cierran is they close." }
+      ]
+    },
 ]
 };

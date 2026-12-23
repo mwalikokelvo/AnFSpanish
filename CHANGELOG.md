@@ -4,6 +4,7 @@
 - Street pack "At the florist — Spain, Mexico, Argentina" (id florist, 10 items + 5-question quiz). Original content with regional notes (floristería / florería).
 
 ## Unreleased
+- Street pack "At the electronics store — Spain, Mexico, Argentina" (id electronics, 10 items + 5-question quiz). Original content with regional notes (tienda de electrónica).
 - Street pack "At the bookstore — Spain, Mexico, Argentina" (id bookstore, 10 items + 5-question quiz). Original content with regional notes (librería).
 - Dictation set "At the museum" (id museum-visit, 12 sentences, all/es/la tags). Original content.
 - Street pack "At the theater — Spain, Mexico, Argentina" (id theater, 10 items + 5-question quiz). Original content.
