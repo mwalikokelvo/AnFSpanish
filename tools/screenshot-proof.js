@@ -471,6 +471,34 @@ async function main() {
     await viewport(390, 844, true); await freshLoad(true);
     await runViews('mobile-sample', { shots: true, reader: false, only: ['explore', 'stories', 'review'] });
 
+    /* Private session: answering a cloze item must write no schedule
+       (nothing new exportable); ordinary session must. Synthetic
+       answers on a fresh profile only; existing state untouched. */
+    const answerCloze = async privateSession => {
+      await freshLoad(false);
+      await openView('review');
+      return evaluate(`(() => {
+        if (${privateSession}) sessionStorage.setItem('anf-spanish-private-session', '1');
+        else sessionStorage.removeItem('anf-spanish-private-session');
+        const t = document.querySelector('[data-review-mode="cloze"]');
+        if (!t) return 'no cloze tab'; t.click();
+        const start = [...document.querySelectorAll('#review-body button')]
+          .find(b => b.textContent.includes('Start cloze'));
+        if (!start) return 'no start'; start.click();
+        const input = document.querySelector('#review-body input[name="drill-answer"]');
+        const checkBtn = [...document.querySelectorAll('#review-body button')]
+          .find(b => b.textContent.trim() === 'Check');
+        if (!input || !checkBtn) return 'no input/check';
+        input.value = 'synthetic'; checkBtn.click();
+        return localStorage.getItem('anf-spanish-cloze-srs');
+      })()`);
+    };
+    const priv = await answerCloze(true);
+    if (priv !== null) fails.push('private cloze: schedule written in private session: ' + priv);
+    const ord = await answerCloze(false);
+    if (!ord) fails.push('ordinary cloze: schedule not written (' + ord + ')');
+    if (priv === null && ord) notes.push('private cloze: no schedule written; ordinary: schedule written');
+
     await cdp.send('Browser.close').catch(() => {});
   } finally {
     clearTimeout(watchdog);

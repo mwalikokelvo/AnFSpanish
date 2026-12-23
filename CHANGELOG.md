@@ -54,6 +54,19 @@ so keep one `## [x.y.z]` section per release.
 
 ### Fixed
 
+- **Cloze SRS critic fixes**: character names are never the blank
+  (sentence-initial "___ patea fuerte." no longer demands "Marcos");
+  duplicate sentence/answer pairs occupy one batch slot and count
+  once as due; scheduled dictionary-example recalls survive the
+  daily pool rotation; an early correct recall in unlimited fill no
+  longer stretches the ladder; the single-file build inlines the scheduler.
+  Not in the 1.1.0 build.
+
+- Cloze recall gives feedback in Private session without changing the saved
+  schedule, retrieval streak, or activity, even if private mode is turned off
+  before that round finishes.
+  Not in the 1.1.0 build.
+
 - **Thumb targets**: the screenshot gate now measures every visible
   interactive element's rendered hit area (44px floor, named
   exceptions for reading words, crossword cells and inline links).
@@ -71,9 +84,6 @@ so keep one `## [x.y.z]` section per release.
   the limón Ana adds last, and a hidden graded story no longer
   claims "offline ready" without its offline row. Not in the 1.1.0
   build.
-- **Private cloze recall**: answers still get feedback, but a private round
-  does not change the saved cloze schedule or retrieval history.
-
 
 ## [1.1.0] — 2026-12-20
 
