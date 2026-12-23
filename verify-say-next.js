@@ -93,6 +93,8 @@ check('precached for offline', sw.includes("'say-next.js'"));
 check('single-file inlines say-next',
   single.includes('say_next = (APP / "say-next.js")') &&
   single.includes('html.replace(\'<script src="say-next.js"></script>\''));
+check('hidden wins over badge/panel display (consent state honest)',
+  css.includes('.say-next-badge[hidden]') && css.includes('.say-next-panel[hidden]'));
 check('floating card styled', css.includes('.say-next-card') && css.includes('position: fixed'));
 check('touch targets at least 44px', /\.say-next-chip \{[^}]*min-height: 44px/.test(css) &&
   /\.say-next-dismiss \{[^}]*min-height: 44px/.test(css));
