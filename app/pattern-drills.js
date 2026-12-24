@@ -488,7 +488,6 @@
   var api = { CORE32: CORE32, speakCoreModel: speakCoreModel, COMMANDS: COMMANDS, COMMAND_RULE: COMMAND_RULE, BUILDERS: BUILDERS,
   }
   // Original A1–A2 plural contexts. Forms: RAE conjugation tables
-  // https://www.rae.es/diccionario-estudiante/docs/conjugaciones-verbales.pdf
   // Uses: PCIC A1–A2 grammar + notions (estar + gerundio).
   var PLURAL_CONTRAST = [
     {prompt:'Nosotras ___ las nuevas monitoras del comedor.', options:['somos','estamos'], answer:0, why:'Somos identifies the speakers’ role.'},
