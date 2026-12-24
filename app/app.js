@@ -5294,7 +5294,6 @@
       var storyBtn = $('story-listen'); setPlaying(storyBtn, true);
       speakSeq(pseudo.sentences.map(function (s) { return s.es; }), 'es-ES', null, function (i) {
         if (!builtinStoryCurrent(pseudo)) return;
-        if (!builtinStoryCurrent(pseudo)) return;
         setPlaying(storyBtn, true);
         blocks.forEach(function (x) { x.classList.remove('playing'); });
         if (blocks[i]) { blocks[i].classList.add('playing'); preserveHighlight = blocks[i]; scrollToEl(blocks[i], 'nearest'); }
@@ -5547,7 +5546,8 @@
     ownBuiltinStory(pseudo, previous);
     currentStory = pseudo;
     $('story-list').hidden = true;
-    $('story-reader').hidden = false;
+    var reader = $('story-reader');
+    reader.hidden = false;
     gradedReadPlace = Math.min(keepSentence || 0, pseudo.sentences.length - 1);
     if (keepSentence) {
       saveStoryProgress(pseudo, { sentence: Math.max(
@@ -5559,9 +5559,6 @@
       var saved = gradedSaved(); saved[st.id] = { level: level, at: Date.now() }; storeSet('anf-spanish-graded', saved);
       recordActivity('reading', 1);
     }
-    $('story-list').hidden = true;
-    var reader = $('story-reader');
-    reader.hidden = false;
     $('story-level').textContent = level + ' · ' + st.place + ' · ' +
       (typeof st.novelIndex === 'number' ? 'short story · chapter ' + (st.novelIndex + 1) + ' of ' + NOVEL_CHAPTERS.length : 'graded story') +
       ' · Spanish → English';
@@ -5724,7 +5721,6 @@
       var storyBtn = $('story-listen'); setPlaying(storyBtn, true);
       speakSeq(pseudo.sentences.map(function (s) { return s.es; }), 'es-ES', null, function (i) {
         if (!builtinStoryCurrent(pseudo)) return; /* level switched mid-listen */
-        if (!builtinStoryCurrent(pseudo)) return;
         setPlaying(storyBtn, true);
         blocks.forEach(function (x) { x.classList.remove('playing'); });
         if (blocks[i]) { blocks[i].classList.add('playing'); preserveHighlight = blocks[i]; scrollToEl(blocks[i], 'nearest'); }
