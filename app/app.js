@@ -8620,7 +8620,7 @@
     localStorage.setItem(key, JSON.stringify(value));
     if (typeof WIDGET_KEYS !== 'undefined' && WIDGET_KEYS && WIDGET_KEYS[key]) scheduleWidgetSnapshot();
   }
-  var framesView = '', framesRecording = null;
+  var framesView = '', framesRecording = null, framesSpeech = null;
   function framesStopRecording() {
     var old = framesRecording;
     if (!old) return;
@@ -8632,6 +8632,27 @@
     var audio = old.box.querySelector('audio');
     if (audio) audio.remove();
   }
+  function framesSpeak(box, text, rate, localOnly, button, repeat) {
+    var owner = { box: box, sequence: null };
+    framesSpeech = owner;
+    function done(ok) {
+      if (framesSpeech === owner) framesSpeech = null;
+      if (ok === false && box.isConnected) button.textContent = 'No on-device voice';
+    }
+    if (repeat) speakSeq([text, text, text], 'es-ES', rate, null, done, localOnly);
+    else if (speak(text, 'es-ES', rate, done, localOnly) === false) done(false);
+    // A sequence advances with the same token; a different player increments it.
+    owner.sequence = speakSeqToken;
+  }
+  function framesDiscardPreview(preview) {
+    if (framesRecording && preview.contains(framesRecording.box)) framesStopRecording();
+    if (framesSpeech && preview.contains(framesSpeech.box)) {
+      var old = framesSpeech;
+      framesSpeech = null;
+      if (old.sequence === speakSeqToken) stopListenAll();
+    }
+    preview.remove();
+  }
   function framesActions(box, result, meaning, personal) {
     var scope = framesScope(framesView);
     // User-owned vocabulary and prepared lines must never reach network voices.
@@ -8640,21 +8661,19 @@
     var listen = el('button', 'btn small primary', 'Listen');
     listen.type = 'button';
     listen.addEventListener('click', function () {
-      if (framesCurrent(scope, box, false) && speak(result.es, 'es-ES', null, null, localOnly) === false) listen.textContent = 'No on-device voice';
+      if (framesCurrent(scope, box, false)) framesSpeak(box, result.es, null, localOnly, listen, false);
     });
     var slow = el('button', 'btn small', 'Slow');
     slow.type = 'button';
     slow.addEventListener('click', function () {
-      if (framesCurrent(scope, box, false) && speak(result.es, 'es-ES', 0.75, null, localOnly) === false) slow.textContent = 'No on-device voice';
+      if (framesCurrent(scope, box, false)) framesSpeak(box, result.es, 0.75, localOnly, slow, false);
     });
     var shadow = el('button', 'btn small', 'Shadow ×3');
     shadow.type = 'button';
     shadow.title = 'Plays three times — speak along, half a second behind';
     shadow.addEventListener('click', function () {
       if (!framesCurrent(scope, box, false)) return;
-      speakSeq([result.es, result.es, result.es], 'es-ES', 0.9, null, function (ok) {
-        if (ok === false && box.isConnected) shadow.textContent = 'No on-device voice';
-      }, localOnly);
+      framesSpeak(box, result.es, 0.9, localOnly, shadow, true);
     });
     var rec = el('button', 'btn small', 'Record my take');
     rec.type = 'button';
@@ -9064,7 +9083,7 @@
         return true;
       } catch (e) { status.textContent = 'Not saved — storage unavailable. Edit again or retry saving.'; return false; }
     }
-    function clearLinePreview() { var old = oc.querySelector('.prepared-line-preview'); if (old) old.remove(); }
+    function clearLinePreview() { var old = oc.querySelector('.prepared-line-preview'); if (old) framesDiscardPreview(old); }
     ta.addEventListener('input', function () { clearLinePreview(); commitLine(); });
     oc.appendChild(ta);
     oc.appendChild(status);
