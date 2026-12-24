@@ -5756,7 +5756,7 @@
   function importedPrivacyNotice() {
     var notice = $('imported-position-notice');
     if (notice && currentStory && currentStory.imported) {
-      notice.textContent = importedReaderCanSave(currentStory) ? 'Reading position is saved on this device.'
+      notice.textContent = importedReaderCanSave(currentStory) ? 'Reading position is kept on this device. A pending library update is skipped if Private starts.'
         : 'Position and bookmark changes are not saved in this reader session. Reopen the book outside Private session to resume saving.';
     }
   }
@@ -6365,7 +6365,19 @@
       }
       var p = rec.meta.progress || {};
       var chapter = Math.min(Math.max(p.chapter || 0, 0), rec.chapters.length - 1);
-      openImportedChapter(rec, chapter, p.sentence || 0, generation, token);
+      var sentence = Math.min(Math.max(p.sentence || 0, 0), rec.chapters[chapter].sentences.length);
+      // A normal-origin local mark may have been saved before a Private
+      // transition invalidated its pending library transaction. Read the
+      // existing ordinary local position only; do not create a new write.
+      var furthest = importedDoneSentences(rec, chapter, sentence);
+      rec.chapters.forEach(function (c, i) {
+        var pos = storyProgress({ id: 'imported-' + rec.meta.id + '-' + i }).sentence || 0;
+        pos = Math.min(Math.max(pos, 0), c.sentences.length);
+        if (!pos) return;
+        var done = importedDoneSentences(rec, i, pos);
+        if (done > furthest) { furthest = done; chapter = i; sentence = pos; }
+      });
+      openImportedChapter(rec, chapter, sentence, generation, token);
     }).catch(function (e) {
       if (token !== importedOpenToken) return;
       window.alert((e && e.message) ? e.message : 'That book could not be opened.');
