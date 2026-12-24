@@ -7759,7 +7759,73 @@
   }
 
   /* ----- self-talk studio ----- */
-  var selfTalkIdx = 0;
+  var selfTalkIdx = 0, selfTalkOwner = 0, selfTalkSpeech = null, selfTalkPrivacyRenderPending = false;
+  function selfTalkScope() {
+    var h = window.AnFSpanishSafe;
+    if (!h || typeof h.privateSessionGeneration !== 'function' || typeof h.shouldPersist !== 'function') return null;
+    var ordinary = h.shouldPersist();
+    return { owner: selfTalkOwner, helper: h, generation: h.privateSessionGeneration(), ordinary: ordinary, prompt: selfTalkPrompt().es, day: todayKey() };
+  }
+  function selfTalkCurrent(scope, persist) {
+    var now = selfTalkScope();
+    return !!(scope && now && scope.owner === now.owner && scope.helper === now.helper &&
+      scope.generation === now.generation && scope.ordinary === now.ordinary &&
+      scope.prompt === now.prompt && scope.day === now.day &&
+      $('view-selftalk').classList.contains('active') && (!persist || now.ordinary));
+  }
+  function selfTalkRead(key, fallback) {
+    var raw = localStorage.getItem(key);
+    return raw === null ? fallback : JSON.parse(raw);
+  }
+  function selfTalkWrite(key, value) {
+    localStorage.setItem(key, JSON.stringify(value));
+    if (typeof WIDGET_KEYS !== 'undefined' && WIDGET_KEYS && WIDGET_KEYS[key]) scheduleWidgetSnapshot();
+  }
+  function selfTalkInvalidate() {
+    selfTalkOwner++;
+    if (selfTalkSpeech) {
+      var speech = selfTalkSpeech; selfTalkSpeech = null;
+      try { speech.abort(); } catch (e) {}
+    }
+    selfTalkStopRecording();
+    $('selftalk-input').value = '';
+  }
+  function selfTalkBind(id, handler) {
+    var previous = $(id), next = previous.cloneNode(true);
+    previous.replaceWith(next);
+    next.addEventListener('click', handler);
+    return next;
+  }
+  function selfTalkRecognize(scope) {
+    if (!selfTalkCurrent(scope, true)) return;
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR || selfTalkSpeech) return;
+    if (!window.confirm('Your browser may send microphone audio to a speech recognition service. Continue, or cancel and type instead?')) return;
+    if (!selfTalkCurrent(scope, true)) return;
+    var rec;
+    try {
+      rec = new SR();
+      selfTalkSpeech = rec;
+      rec.lang = voiceLang();
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      $('selftalk-mic-note').textContent = 'Listening… your browser may send audio to a speech service.';
+      rec.onresult = function (ev) {
+        if (selfTalkSpeech !== rec || !selfTalkCurrent(scope, true)) return;
+        var text = ev.results[0][0].transcript;
+        $('selftalk-input').value += ($('selftalk-input').value ? ' ' : '') + text;
+        $('selftalk-mic-note').textContent = 'Heard: “' + text + '” — edit it if you like, then save.';
+      };
+      rec.onerror = function () {
+        if (selfTalkSpeech === rec && selfTalkCurrent(scope, true)) $('selftalk-mic-note').textContent = 'I could not hear that — try again, or type instead.';
+      };
+      rec.onend = function () { if (selfTalkSpeech === rec) selfTalkSpeech = null; };
+      rec.start();
+    } catch (e) {
+      if (selfTalkSpeech === rec) selfTalkSpeech = null;
+      $('selftalk-mic-note').textContent = 'Voice input could not start — type instead.';
+    }
+  }
   function selfTalkPrompt() {
     var rnd = mulberry32(daySeed('selftalk-' + todayKey()));
     var base = Math.floor(rnd() * V3.SELF_TALK_PROMPTS.length);
@@ -7785,25 +7851,45 @@
       });
     }
     var sr = window.SpeechRecognition || window.webkitSpeechRecognition;
-    var mic = $('selftalk-mic');
-    if (!sr) {
+    var scope = selfTalkScope();
+    var mic = selfTalkBind('selftalk-mic', function () { selfTalkRecognize(scope); });
+    mic.disabled = !sr || !scope || !scope.ordinary;
+    if (!scope || !scope.ordinary) {
+      $('selftalk-mic-note').textContent = 'Private or unavailable privacy guard — type instead. Practice is not saved.';
+    } else if (!sr) {
       mic.disabled = true;
       $('selftalk-mic-note').textContent = 'Voice input is not supported in this browser — type your answer instead.';
     } else {
-      $('selftalk-mic-note').textContent = 'Voice input uses your browser’s built-in speech recognition (Spanish).';
+      $('selftalk-mic-note').textContent = 'Your browser may send audio to a speech recognition service. You can type instead.';
     }
-    renderSelfTalkExtras();
+    selfTalkBind('selftalk-save', function () { selfTalkSave(scope); });
+    selfTalkBind('selftalk-next', function () {
+      if (!selfTalkCurrent(scope, false)) return;
+      selfTalkInvalidate(); selfTalkIdx++; renderSelfTalk();
+    });
+    renderSelfTalkExtras(scope);
   }
-  function selfTalkSave() {
+  function selfTalkSave(scope) {
+    if (!selfTalkCurrent(scope, true)) {
+      $('selftalk-mic-note').textContent = 'Not saved — Private or expired practice. Type a fresh entry in ordinary mode to save.';
+      return;
+    }
     var text = $('selftalk-input').value.trim();
     if (!text) { $('selftalk-mic-note').textContent = 'Write or speak a sentence first — even one word counts.'; return; }
     var pr = selfTalkPrompt();
-    var entries = storeGet('anf-spanish-selftalk', []);
-    entries.unshift({ date: todayKey(), prompt: pr.es, text: text });
-    storeSet('anf-spanish-selftalk', entries.slice(0, 50));
-    $('selftalk-input').value = '';
-    $('selftalk-saved-note').hidden = false;
+    try {
+      var entries = selfTalkRead('anf-spanish-selftalk', []);
+      entries.unshift({ date: todayKey(), prompt: pr.es, text: text });
+      selfTalkWrite('anf-spanish-selftalk', entries.slice(0, 50));
+    } catch (e) {
+      $('selftalk-mic-note').textContent = 'Not saved — storage unavailable. Your text is still here; try again.';
+      return;
+    }
+    var gaps = Array.from(document.querySelectorAll('#gap-log input')).map(function (input) { return input.value; });
+    selfTalkInvalidate();
     renderSelfTalk();
+    document.querySelectorAll('#gap-log input').forEach(function (input, i) { input.value = gaps[i] || ''; });
+    $('selftalk-saved-note').hidden = false;
   }
 
   /* ----- Today: i+1 queue + 10-minute loop ----- */
@@ -9649,7 +9735,7 @@
   /* ----- v6.9: self-talk recording (60 s) + gap log ----- */
   var stRec = { rec: null, chunks: [], stream: null, timer: null, left: 60 };
   function gapLogGet() { return storeGet('anf-spanish-gaplog', { date: todayKey(), items: [{ en: '', es: '' }, { en: '', es: '' }, { en: '', es: '' }] }); }
-  function renderSelfTalkExtras() {
+  function renderSelfTalkExtras(scope) {
     var log = gapLogGet();
     var box = $('gap-log');
     if (!box) return;
@@ -9671,72 +9757,110 @@
       var add = el('button', 'btn small', 'Add to Review');
       add.type = 'button';
       add.addEventListener('click', function () {
+        if (!selfTalkCurrent(scope, true) || !r.isConnected) {
+          $('gap-note').textContent = 'Not saved — Private or expired practice.';
+          return;
+        }
         var e = es.value.trim();
         var n = en.value.trim();
         if (!e) { $('gap-note').textContent = 'Write the Spanish first — look it up, ask, then add it.'; return; }
-        fsrsAdd(e, n);
-        $('gap-note').textContent = '“' + e + '” is in Review now.';
+        try {
+          var all = selfTalkRead('anf-spanish-fsrs', {}), key = norm(e);
+          if (!Object.prototype.hasOwnProperty.call(all, key)) {
+            if (!key || key === "__proto__" || key === "constructor" || key === "prototype") throw Error("Invalid word");
+            all[key] = { lemma: e, en: n, state: 'new', stability: 0, difficulty: 5, due: Date.now(), reps: 0, lapses: 0, added: Date.now() };
+            selfTalkWrite('anf-spanish-fsrs', all);
+          }
+          $('gap-note').textContent = '“' + e + '” is in Review now.';
+        } catch (err) { $('gap-note').textContent = 'Not saved — storage unavailable. Try again.'; }
       });
       r.appendChild(en);
       r.appendChild(es);
       r.appendChild(add);
       box.appendChild(r);
     });
+    selfTalkBind('gap-save', function () { gapLogSave(scope); });
+    selfTalkBind('selftalk-rec', function () { selfTalkRecordToggle(scope); });
+    $('gap-note').textContent = '';
   }
-  function gapLogSave() {
+  function gapLogSave(scope) {
+    if (!selfTalkCurrent(scope, true)) {
+      $('gap-note').textContent = 'Not saved — Private or expired practice.';
+      return;
+    }
     var rows = document.querySelectorAll('#gap-log .gap-row');
     var items = [];
     rows.forEach(function (r) {
       var ins = r.querySelectorAll('input');
       items.push({ en: ins[0].value.trim(), es: ins[1].value.trim() });
     });
-    storeSet('anf-spanish-gaplog', { date: todayKey(), items: items });
-    $('gap-note').textContent = 'Saved. Tomorrow these are your words to review.';
+    try {
+      selfTalkRead('anf-spanish-gaplog', null);
+      selfTalkWrite('anf-spanish-gaplog', { date: todayKey(), items: items });
+      $('gap-note').textContent = 'Saved. Tomorrow these are your words to review.';
+    } catch (e) { $('gap-note').textContent = 'Not saved — storage unavailable. Your words are still here; try again.'; }
   }
-  function selfTalkRecordToggle() {
-    var btn = $('selftalk-rec');
-    var clock = $('selftalk-rec-clock');
+  function selfTalkStopRecording() {
+    var prev = stRec;
+    stRec = { rec: null, chunks: [], stream: null, timer: null, left: 60 };
+    clearInterval(prev.timer);
+    if (prev.rec && prev.rec.state === 'recording') {
+      try { prev.rec.stop(); } catch (e) {}
+    }
+    if (prev.stream) prev.stream.getTracks().forEach(function (t) { t.stop(); });
     var audio = $('selftalk-rec-play');
-    var note = $('selftalk-rec-note');
+    if (audio && audio.getAttribute('src')) {
+      URL.revokeObjectURL(audio.src); audio.removeAttribute('src'); audio.load();
+    }
+    if (audio) audio.hidden = true;
+    $('selftalk-rec').textContent = 'Start recording';
+    $('selftalk-rec-clock').textContent = '1:00';
+    $('selftalk-rec-note').textContent = '';
+  }
+  function selfTalkRecordToggle(scope) {
+    if (!selfTalkCurrent(scope, false)) return;
+    var btn = $('selftalk-rec'), clock = $('selftalk-rec-clock'), audio = $('selftalk-rec-play'), note = $('selftalk-rec-note');
     if (stRec.rec && stRec.rec.state === 'recording') { stRec.rec.stop(); return; }
+    if (stRec.pending) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
-      note.textContent = 'Recording is not available in this browser — type your answer instead, or read it aloud anyway.';
-      btn.disabled = true;
+      note.textContent = 'Recording is not available here — type instead.';
       return;
     }
+    selfTalkStopRecording();
+    var current = stRec; current.pending = true;
     navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
-      stRec.stream = stream;
-      stRec.chunks = [];
-      var rec = new MediaRecorder(stream);
-      stRec.rec = rec;
-      stRec.left = 60;
+      if (stRec !== current || !selfTalkCurrent(scope, false)) {
+        stream.getTracks().forEach(function (t) { t.stop(); }); return;
+      }
+      current.pending = false; current.stream = stream;
+      var rec = new MediaRecorder(stream); current.rec = rec;
       btn.textContent = 'Stop recording';
-      note.textContent = 'Recording… talk for up to a minute, then listen back once for one thing to fix.';
-      rec.ondataavailable = function (e) { if (e.data && e.data.size) stRec.chunks.push(e.data); };
+      note.textContent = 'Recording locally for up to a minute.';
+      rec.ondataavailable = function (e) { if (stRec === current && e.data && e.data.size) current.chunks.push(e.data); };
       rec.onstop = function () {
-        clearInterval(stRec.timer);
+        clearInterval(current.timer);
         stream.getTracks().forEach(function (t) { t.stop(); });
-        btn.textContent = 'Start recording';
-        clock.textContent = '1:00';
-        var blob = new Blob(stRec.chunks, { type: rec.mimeType || 'audio/webm' });
-        audio.hidden = false;
-        audio.src = URL.createObjectURL(blob);
-        note.textContent = 'Saved on this device only — nothing is uploaded. Listen once and note one thing to fix.';
+        if (stRec !== current || !selfTalkCurrent(scope, false)) return;
+        btn.textContent = 'Start recording'; clock.textContent = '1:00';
+        var blob = new Blob(current.chunks, { type: rec.mimeType || 'audio/webm' });
+        audio.hidden = false; audio.src = URL.createObjectURL(blob);
+        note.textContent = 'Temporary playback in this view only — not saved or uploaded.';
       };
       rec.start();
-      stRec.timer = setInterval(function () {
-        stRec.left--;
-        clock.textContent = '0:' + String(stRec.left).padStart(2, '0');
-        if (stRec.left <= 0) rec.stop();
+      current.timer = setInterval(function () {
+        if (stRec !== current || !selfTalkCurrent(scope, false)) { selfTalkStopRecording(); return; }
+        current.left--; clock.textContent = '0:' + String(current.left).padStart(2, '0');
+        if (current.left <= 0 && rec.state === 'recording') rec.stop();
       }, 1000);
     }).catch(function () {
-      note.textContent = 'The microphone is not available here — type your answer instead, or read it aloud anyway.';
-      btn.disabled = true;
+      if (stRec !== current || !selfTalkCurrent(scope, false)) return;
+      selfTalkStopRecording(); note.textContent = 'The microphone is not available here — type instead.';
     });
   }
 
   /* ---------- navigation ---------- */
   function showView(name) {
+    if (document.querySelector('#view-selftalk.active')) selfTalkInvalidate();
     if (name !== 'stories' && document.querySelector('#view-stories.active')) stopListenAll();
     document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
     var target = $('view-' + name);
@@ -9923,8 +10047,18 @@
         $('story-translate').textContent = en.hidden ? 'Show English' : 'Hide English';
       }
     });
-    $('selftalk-next').addEventListener('click', function () { selfTalkIdx++; renderSelfTalk(); });
-    $('selftalk-save').addEventListener('click', selfTalkSave);
+    window.addEventListener('anf-private-session-change', function () {
+      // Some helper failures announce while checking the guard; avoid a recursive render.
+      if (!document.querySelector('#view-selftalk.active')) return;
+      selfTalkInvalidate();
+      if (!selfTalkPrivacyRenderPending) {
+        selfTalkPrivacyRenderPending = true;
+        setTimeout(function () {
+          if (document.querySelector('#view-selftalk.active')) renderSelfTalk();
+          selfTalkPrivacyRenderPending = false;
+        }, 0);
+      }
+    });
     $('sheet-close').addEventListener('click', function () { $('sheet').hidden = true; });
     $('sheet').addEventListener('click', function (e) {
       if (e.target === $('sheet')) $('sheet').hidden = true;
@@ -9936,8 +10070,6 @@
         renderSpeak();
       });
     });
-    $('selftalk-rec').addEventListener('click', selfTalkRecordToggle);
-    $('gap-save').addEventListener('click', gapLogSave);
     bindReviewBackup();
     document.querySelectorAll('[data-review-mode]').forEach(function (t) {
       t.addEventListener('click', function () {
@@ -9948,23 +10080,6 @@
         renderReview();
       });
     });
-    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (SR) {
-      $('selftalk-mic').addEventListener('click', function () {
-        var rec = new SR();
-        rec.lang = voiceLang();
-        rec.interimResults = false;
-        rec.maxAlternatives = 1;
-        $('selftalk-mic-note').textContent = 'Listening… speak in Spanish.';
-        rec.onresult = function (ev) {
-          var text = ev.results[0][0].transcript;
-          $('selftalk-input').value = ($('selftalk-input').value ? $('selftalk-input').value + ' ' : '') + text;
-          $('selftalk-mic-note').textContent = 'Heard: “' + text + '” — edit it if you like, then save.';
-        };
-        rec.onerror = function () { $('selftalk-mic-note').textContent = 'I could not hear that — try again, or type instead.'; };
-        try { rec.start(); } catch (e) { $('selftalk-mic-note').textContent = 'Voice input could not start — type instead.'; }
-      });
-    }
     loadData();
   });
 
