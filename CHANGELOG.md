@@ -9,6 +9,10 @@ so keep one `## [x.y.z]` section per release.
 
 ### Added
 
+- Thinking lessons keep Private practice unsaved and reject stale lesson
+  controls after a session change; ordinary saved step feedback remains
+  explicit, with a retry on storage failure.
+
 - **Review & reading inbox** (Home): your saved words and started
   stories sorted on this device into Needs you / Worth a look / Low
   priority, each item with a one-line summary and why it landed
