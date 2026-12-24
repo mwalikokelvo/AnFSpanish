@@ -231,6 +231,22 @@
       }
       if (fr && fr.merge) return fr.merge(cur, inc);
     }
+    if (key === 'anf-spanish-podcast-ladder-v1' &&
+        Array.isArray(cur.marks) && Array.isArray(inc.marks)) {
+      // No historical episode IDs: retain existing multiplicity, append
+      // only additional occurrences. Re-importing the same file is stable.
+      var counts = Object.create(null), incoming = Object.create(null);
+      var marks = cur.marks.slice();
+      marks.forEach(function (m) { var c = canonical(m); counts[c] = (counts[c] || 0) + 1; });
+      inc.marks.forEach(function (m) {
+        var c = canonical(m);
+        incoming[c] = (incoming[c] || 0) + 1;
+        if (incoming[c] > (counts[c] || 0)) marks.push(m);
+      });
+      var joined = deepMerge(cur, inc);
+      joined.marks = marks;
+      return joined;
+    }
     if (Array.isArray(cur) && Array.isArray(inc)) {
       var seen = Object.create(null), out = [];
       cur.concat(inc).forEach(function (x) {
