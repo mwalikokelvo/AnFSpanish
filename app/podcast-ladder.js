@@ -7,8 +7,7 @@
    learner. Log lives in localStorage on this device; fresh install
    starts empty; this file makes no network calls.
    Method per episode: listen blind, read transcript where free,
-   shadow one minute, retell in own words. Promotion is earned by
-   comprehension marks, never promised by time. */
+   shadow one minute, retell in own words. Practice marks are self-reported, not measured proficiency. */
 (function (root) {
   'use strict';
 
@@ -72,7 +71,7 @@
   }
   function addMark(state, rungId, gist, retold, date) {
     if (!rungById(rungId)) return null;
-    if (gist === '' || gist == null) return null;
+    if (gist == null || String(gist).trim() === '') return null;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) return null;
     gist = Number(gist);
     if (!isFinite(gist) || gist < 0 || gist > 100) return null;
@@ -120,8 +119,7 @@
       why: any ? 'No rung is in the sweet spot yet — rebuild gist at rung 1.'
                : 'No marks yet — sample rung 1 first, then mark your gist.' };
   }
-  /* Promotion gate: last 3 marks on a rung all >=85% gist and at
-     least 2 retells among them. Time alone never promotes. */
+  /* Advisory historical heuristic only; not a measured promotion. */
   function readyToPromote(state, rungId) {
     var ms = marksFor(state, rungId).slice(-3);
     if (ms.length < 3) return false;
@@ -143,7 +141,7 @@
     catch (e) { return emptyState(); }
   }
   function save(s) {
-    try { root.localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+    try { root.localStorage.setItem(KEY, JSON.stringify(s)); return true; } catch (e) { return false; }
   }
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -160,8 +158,8 @@
     card.appendChild(el('h3', null, 'Escalera de pódcasts — podcast ladder'));
     card.appendChild(el('p', 'muted small',
       'Four external podcasts, honest levels (checked 2026-12-23). ' +
-      'No audio is bundled; links open the public RSS feed. ' +
-      'Anecdotes promise months — your gist marks decide. ' +
+      'No audio is bundled; links open the public show page or RSS feed. ' +
+      'Optional self-reported practice marks, not distinct episodes or a proficiency assessment. ' +
       'Rungs 2 and 3 are both B1–B2; order rests on host clarity.'));
     var rec = el('p', 'gloss');
     card.appendChild(rec);
@@ -169,11 +167,28 @@
       card.appendChild(el('p', 'muted small', (i + 1) + '. ' + step));
     });
     var list = el('div');
-    card.appendChild(list);
     var note = el('p', 'muted small');
+    note.setAttribute('role', 'status');
+    note.setAttribute('aria-live', 'polite');
     card.appendChild(note);
+    card.appendChild(list);
 
+    function generation() {
+      var safe = root.AnFSpanishSafe;
+      try {
+        return safe && typeof safe.privateSessionGeneration === 'function' &&
+          typeof safe.shouldPersist === 'function' && safe.shouldPersist()
+          ? safe.privateSessionGeneration() : null;
+      } catch (e) { return null; }
+    }
     function render() {
+      var opened = generation();
+      if (opened === null) note.textContent = 'Practice marks and Undo are unavailable in Private session or when privacy state cannot be verified.';
+      function mayWrite(button) {
+        return typeof opened === 'number' && generation() === opened &&
+          button.isConnected && view.classList.contains('active');
+      }
+
       var r = recommend(state);
       rec.textContent = 'Empieza aquí: ' + r.rung.name + ' — ' + r.why;
       list.textContent = '';
@@ -196,14 +211,9 @@
         box.appendChild(f);
         var ms = marksFor(state, rung.id);
         box.appendChild(el('p', 'muted small', ms.length
-          ? ms.length + ' episode(s) marked · last gist ' +
-            ms[ms.length - 1].gist + '%' +
-            (readyToPromote(state, rung.id)
-              ? (rung.id === 'advanced'
-              ? ' · Top rung held — gate passed, keep sampling harder episodes.'
-              : ' · ¡Listo para subir! Promotion gate passed.')
-              : ' · gate: 3 marks ≥85% with 2 retells.')
-          : 'No episodes marked yet.'));
+          ? ms.length + ' self-reported practice mark(s) · last gist ' +
+            ms[ms.length - 1].gist + '% (not a proficiency test).'
+          : 'No practice marks yet.')); 
         var gist = document.createElement('input');
         gist.type = 'number'; gist.min = '0'; gist.max = '100';
         gist.placeholder = 'Gist %';
@@ -211,9 +221,12 @@
         var retold = document.createElement('input');
         retold.type = 'checkbox';
         retold.setAttribute('aria-label', 'I retold it in my own words');
-        var btn = el('button', 'btn small', 'Mark episode');
+        var btn = el('button', 'btn small', 'Save practice mark');
         btn.type = 'button';
+        btn.disabled = opened === null;
         btn.addEventListener('click', function () {
+          if (!mayWrite(btn)) { note.textContent = 'Private or stale practice: nothing saved.'; return; }
+          state = load();
           var today = new Date();
           var key = today.getFullYear() + '-' +
             ('0' + (today.getMonth() + 1)).slice(-2) + '-' +
@@ -222,8 +235,9 @@
             note.textContent = 'Enter a gist percent from 0 to 100.';
             return;
           }
-          save(state); gist.value = ''; retold.checked = false;
-          note.textContent = 'Marked on this device only.';
+          if (!save(state)) { state = load(); note.textContent = 'Practice mark could not be saved.'; return; }
+          gist.value = ''; retold.checked = false;
+          note.textContent = 'Practice mark saved on this device; included if you export progress.';
           render();
         });
         var row = el('div', 'drill-field');
@@ -235,8 +249,12 @@
         if (ms.length) {
           var undo = el('button', 'btn small', 'Undo last mark');
           undo.type = 'button';
+          undo.disabled = opened === null;
           undo.addEventListener('click', function () {
-            removeLastMark(state, rung.id); save(state);
+            if (!mayWrite(undo)) { note.textContent = 'Private or stale practice: nothing changed.'; return; }
+            state = load();
+            removeLastMark(state, rung.id);
+            if (!save(state)) { state = load(); note.textContent = 'Undo could not be saved.'; return; }
             note.textContent = 'Last mark removed.';
             render();
           });
@@ -245,6 +263,19 @@
         box.appendChild(row);
         list.appendChild(box);
       });
+    }
+    root.addEventListener('anf-private-session-change', function () {
+      state = load();
+      render();
+      note.textContent = generation() === null
+        ? 'Private session: practice marks and Undo are not saved.'
+        : 'Private session ended. Use a fresh practice mark.';
+    });
+    if (typeof MutationObserver !== 'undefined') {
+      new MutationObserver(function () {
+        state = load();
+        render();
+      }).observe(view, { attributes: true, attributeFilter: ['class'] });
     }
     render();
     view.appendChild(card);
