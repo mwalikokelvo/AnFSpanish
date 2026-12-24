@@ -1,6 +1,9 @@
 const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'),
   http = require('node:http'), { chromium } = require('playwright');
 const base = process.env.ANF_BASELINE, root = path.resolve('app');
+// Default is strict sealed reload. The explicit diagnostic mode tests an
+// already-loaded activated page only; it is not proof of offline restart.
+const inPlace = process.env.ANF_SEALED_IN_PLACE === '1';
 let active = base, sealed = false, served = 0;
 const types = { '.html':'text/html', '.js':'application/javascript', '.css':'text/css', '.json':'application/json', '.svg':'image/svg+xml' };
 const server = http.createServer((q,r) => {
@@ -38,8 +41,8 @@ async function exercise(p,shot) {
   await toggle(true); await press(words.nth(1));
   assert.ok(await body.locator('.gloss').isVisible()); assert.match(await status.innerText(),/Practice saving is off/);
   assert.ok(await input.isDisabled()); assert.ok(await hook.isDisabled()); assert.ok(await review.isDisabled());
-  await retain(); await dispatchOld(); assert.deepEqual(await snapshot(),normal);
   if(shot) { await status.scrollIntoViewIfNeeded(); await p.screenshot({path:shot}); }
+  await retain(); await dispatchOld(); assert.deepEqual(await snapshot(),normal);
   await toggle(false); assert.ok(await sheet.isHidden()); await dispatchOld(); assert.deepEqual(await snapshot(),normal);
   await press(words.nth(1)); await input.fill('Synthetic abandoned normal'); await retain();
   const second = await snapshot(); // ordinary lookup alone is allowed
@@ -85,8 +88,18 @@ async function exercise(p,shot) {
       assert.ok(await p.evaluate(()=>typeof AnFSpanishSafe.privateSessionGeneration==='function'));
       await p.locator('button[data-view=vocab]').click();
       await p.locator('#vocab-list li > span').first().waitFor();
-      await p.waitForFunction(async()=>{const c=await caches.open('anf-spanish-v129');const names=(await c.keys()).map(r=>new URL(r.url).pathname);return ['dict-meta','dict-entries-1','dict-entries-2','dict-entries-3','dict-reverse-1','dict-reverse-2','dict-examples','dict-inflected-1','dict-inflected-2'].every(x=>names.includes('/data/'+x+'.json'));});
-      sealed=true;await c.setOffline(true);await p.reload();
+      const hashes=await p.evaluate(async()=>{const c=await caches.open('anf-spanish-v129');return Promise.all(['app.js','style.css','safe-links.js','index.html'].map(async k=>{const r=await c.match(k);return [k,r?[...new Uint8Array(await crypto.subtle.digest('SHA-256',await r.arrayBuffer()))].map(b=>b.toString(16).padStart(2,'0')).join(''):null]}));});
+      for(const [k,h] of hashes) assert.equal(h,require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(root,k))).digest('hex'));
+      if(!inPlace) {
+        let names=[];
+        for(let i=0;i<60;i++){
+          names=await p.evaluate(async()=>{const c=await caches.open('anf-spanish-v129');return (await c.keys()).map(r=>new URL(r.url).pathname);});
+          if(['dict-meta','dict-entries-1','dict-entries-2','dict-entries-3','dict-reverse-1','dict-reverse-2','dict-examples','dict-inflected-1','dict-inflected-2'].every(x=>names.includes('/data/'+x+'.json')))break;
+          await p.waitForTimeout(500);
+        }
+        assert.equal(names.filter(x=>x.includes('/dict-')&&x.endsWith('.json')).length,9,'All dictionary shards must actually be cached before sealed restart');
+      }
+      sealed=true; await c.setOffline(true); if(!inPlace) await p.reload();
       const before=served; await exercise(p,process.env.ANF_SHOTS?path.join(process.env.ANF_SHOTS,name+'.png'):null); assert.equal(served,before); await c.close();
     }
     for(const [w,h] of [[1280,900],[390,844]]){
