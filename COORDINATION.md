@@ -388,6 +388,31 @@ separate, later question and is untouched by this.
 
 ## Queued
 
+### Dictation set At the flea market (self-proposed)
+- Status: Done on \`integration/grok-kevo\` (this commit, Grok (Builder), Dec 23). UNVERIFIED on a real browser.
+- Outcome: New 12-sentence dictation set for flea market phrases.
+- Pass/fail: verify-round77a.js passes; unique id; sentences have r/es/en.
+- Research: Existing dictation pattern.
+- Interview: none.
+- Real example/taste: original everyday sentences.
+
+### Dictation set At the concert (self-proposed)
+- Status: Done on \`integration/grok-kevo\` (this commit, Grok (Builder), Dec 23). UNVERIFIED on a real browser.
+- Outcome: New 12-sentence dictation set for concert phrases.
+- Pass/fail: verify-round77b.js passes; unique id; sentences have r/es/en.
+- Research: Existing dictation pattern.
+- Interview: none.
+- Real example/taste: original everyday sentences.
+
+### Dictation set At the art gallery (self-proposed)
+- Status: Done on \`integration/grok-kevo\` (this commit, Grok (Builder), Dec 23). UNVERIFIED on a real browser.
+- Outcome: New 12-sentence dictation set for art gallery phrases.
+- Pass/fail: verify-round77c.js passes; unique id; sentences have r/es/en.
+- Research: Existing dictation pattern.
+- Interview: none.
+- Real example/taste: original everyday sentences.
+
+
 ### Street pack At the clothing store (self-proposed)
 - Status: Done on `integration/grok-kevo` (this commit, Grok (Builder), Dec 23). UNVERIFIED on a real browser.
 - Outcome: New street pack for the clothing store with 10 items and quiz, original content for Spain, Mexico, Argentina.

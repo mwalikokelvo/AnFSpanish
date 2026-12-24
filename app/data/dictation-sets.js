@@ -1882,6 +1882,51 @@ var ANF_DICTATION = [
     { r: "all", es: "Hasta la próxima vez.", en: "Until next time." }
   ] }
 
+
+  ,{ id: "flea-market", title: "At the flea market", sentences: [
+    { r: "all", es: "¿Cuánto pide por esta lámpara antigua?", en: "How much are you asking for this antique lamp?" },
+    { r: "all", es: "¿La lámpara está en buen estado de conservación?", en: "Is the lamp in good condition of conservation?" },
+    { r: "all", es: "¿Puedo pagar un poco menos por ella?", en: "Can I pay a little less for it?" },
+    { r: "all", es: "¿De qué década es aproximadamente?", en: "From which decade is it approximately?" },
+    { r: "all", es: "¿Tiene algún defecto visible?", en: "Does it have any visible defect?" },
+    { r: "all", es: "Me la llevo si baja un poco el precio.", en: "I will take it if you lower the price a little." },
+    { r: "es", es: "¿Solo aceptan efectivo en este puesto?", en: "Do you only accept cash at this stall?" },
+    { r: "la", es: "¿Solo aceptan efectivo en este puesto de venta?", en: "Do you only accept cash at this sales stall?" },
+    { r: "all", es: "¿Puedo encenderla para probarla?", en: "Can I turn it on to try it?" },
+    { r: "all", es: "Gracias, lo voy a pensar un momento.", en: "Thanks, I am going to think about it for a moment." },
+    { r: "all", es: "¿Hay otras lámparas similares?", en: "Are there other similar lamps?" },
+    { r: "all", es: "¿Sabe de dónde procede originalmente?", en: "Do you know where it originally comes from?" },
+    { r: "all", es: "Bueno, nos vemos en otro momento.", en: "Well, we will see each other another time." }
+  ] },
+  { id: "concert-night", title: "At the concert", sentences: [
+    { r: "all", es: "¿A qué hora exacta empieza el concierto de esta noche?", en: "What exact time does tonight's concert start?" },
+    { r: "all", es: "¿Dónde está la taquilla principal?", en: "Where is the main ticket office?" },
+    { r: "es", es: "Dos entradas para el patio de butacas, por favor.", en: "Two tickets for the stalls, please." },
+    { r: "la", es: "Dos boletos para el patio de butacas, por favor.", en: "Two tickets for the stalls, please." },
+    { r: "all", es: "¿Quedan asientos en la zona central?", en: "Are there seats left in the central zone?" },
+    { r: "all", es: "¿Cuánto tiempo dura aproximadamente el espectáculo?", en: "Approximately how long does the show last?" },
+    { r: "all", es: "¿Se permite entrar con una botella de agua?", en: "Is it allowed to enter with a bottle of water?" },
+    { r: "all", es: "¿Dónde están los servicios más cercanos?", en: "Where are the nearest toilets?" },
+    { r: "all", es: "Este grupo me gusta desde hace años.", en: "I have liked this group for years." },
+    { r: "all", es: "¿Hay un intermedio en el medio del concierto?", en: "Is there an intermission in the middle of the concert?" },
+    { r: "all", es: "Gracias, que disfruten mucho el concierto.", en: "Thank you, may you enjoy the concert a lot." },
+    { r: "all", es: "Hasta la próxima ocasión especial.", en: "Until the next special occasion." }
+  ] },
+  { id: "art-gallery-visit", title: "At the art gallery", sentences: [
+    { r: "all", es: "¿Cuánto cuesta la entrada general a la galería?", en: "How much is the general entrance to the gallery?" },
+    { r: "all", es: "¿Ofrecen una audioguía para la exposición?", en: "Do you offer an audio guide for the exhibition?" },
+    { r: "all", es: "¿Dónde está ubicada la exposición temporal actual?", en: "Where is the current temporary exhibition located?" },
+    { r: "all", es: "¿Está permitido tomar fotografías sin flash?", en: "Is it allowed to take photographs without flash?" },
+    { r: "all", es: "¿A qué hora cierra la galería hoy?", en: "What time does the gallery close today?" },
+    { r: "all", es: "Este cuadro me llama mucho la atención.", en: "This painting draws my attention a lot." },
+    { r: "all", es: "¿Sabe quién es el artista de esta obra?", en: "Do you know who the artist of this work is?" },
+    { r: "all", es: "¿Venden un catálogo de la exposición?", en: "Do you sell a catalogue of the exhibition?" },
+    { r: "es", es: "¿Dónde están los aseos en este edificio?", en: "Where are the toilets in this building?" },
+    { r: "la", es: "¿Dónde están los baños en este edificio?", en: "Where are the toilets in this building?" },
+    { r: "all", es: "Gracias por toda la información detallada.", en: "Thank you for all the detailed information." },
+    { r: "all", es: "Que disfruten la visita a la galería.", en: "May you enjoy the visit to the gallery." },
+    { r: "all", es: "Nos vemos en otra exposición.", en: "We will see each other at another exhibition." }
+  ] }
 ];
 
 
