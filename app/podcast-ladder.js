@@ -181,6 +181,7 @@
     }
     function render() {
       var opened = generation();
+      if (opened === null) note.textContent = 'Practice marks and Undo are unavailable in Private session or when privacy state cannot be verified.';
       function mayWrite(button) {
         return button.isConnected && view.classList.contains('active') &&
           typeof opened === 'number' && generation() === opened && button.isConnected;
@@ -268,6 +269,12 @@
         ? 'Private session: practice marks and Undo are not saved.'
         : 'Private session ended. Use a fresh practice mark.';
     });
+    if (typeof MutationObserver !== 'undefined') {
+      new MutationObserver(function () {
+        state = load();
+        render();
+      }).observe(view, { attributes: true, attributeFilter: ['class'] });
+    }
     render();
     view.appendChild(card);
   }

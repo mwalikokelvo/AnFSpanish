@@ -80,3 +80,8 @@ B.applyProgress(destination,parsed,'merge');
 assert.deepStrictEqual(JSON.parse(destination.getItem(key)).marks,[a,a,c,b]);
 assert.strictEqual(L.addMark(L.emptyState(),'easy',' ',false,'2026-12-23'),null);
 console.log('podcast backup union retains existing multiplicity and is idempotent');
+
+const older = {...a,date:'2026-12-20',gist:20};
+const oldFile=B.parseProgress(JSON.stringify(B.exportProgress(memory({marks:[older]}),Date.UTC(2026,11,24)).file));
+B.applyProgress(destination,oldFile,'merge');
+assert.deepStrictEqual(JSON.parse(destination.getItem(key)).marks,[older,a,a,c,b]);
