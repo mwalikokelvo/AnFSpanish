@@ -96,6 +96,15 @@ separate, later question and is untouched by this.
 
 ## Proposed
 
+- (Grok Builder, Dec 23 2026) Dictation set At the park: original 12-sentence set for park phrases.
+  - Status: Done on `integration/grok-kevo` (this commit, Grok (Builder), Dec 23). UNVERIFIED on a real browser.
+  - Outcome: New dictation set with original sentences.
+  - Pass/fail: verify-round78a.js passes; unique id; sentences have r/es/en.
+  - Research: Existing dictation pattern. Original everyday sentences.
+  - Interview: none.
+  - Real example/taste: calm original park phrases.
+
+
 - (Grok Builder, Dec 23 2026) Usage-doubts lesson: «cerca de», not «cerca a», for something near in place, time or amount, in our own words from FundéuRAE's recommendation of Dec 11 2026, with a short quiz.
   - Outcome: New lesson with original explanation and 5-question quiz on the correct preposition.
   - Pass/fail: verify script passes; unique id; original content; quiz works.

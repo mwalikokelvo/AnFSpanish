@@ -1926,7 +1926,22 @@ var ANF_DICTATION = [
     { r: "all", es: "Gracias por toda la información detallada.", en: "Thank you for all the detailed information." },
     { r: "all", es: "Que disfruten la visita a la galería.", en: "May you enjoy the visit to the gallery." },
     { r: "all", es: "Nos vemos en otra exposición.", en: "We will see each other at another exhibition." }
-  ] }
+  ] },
+
+  { id: "park-visit", title: "At the park", sentences: [
+    { r: "all", es: "¿Dónde está el parque más cercano?", en: "Where is the nearest park?" },
+    { r: "all", es: "Vamos a dar un paseo por el parque.", en: "Let us take a walk in the park." },
+    { r: "all", es: "Los niños están jugando en el columpio.", en: "The children are playing on the swing." },
+    { r: "all", es: "¿Hay una fuente cerca de aquí?", en: "Is there a fountain near here?" },
+    { r: "all", es: "El césped está muy verde hoy.", en: "The grass is very green today." },
+    { r: "all", es: "¿Puedo sentarme en este banco?", en: "Can I sit on this bench?" },
+    { r: "all", es: "Hoy hace un día perfecto para el parque.", en: "Today is a perfect day for the park." },
+    { r: "all", es: "¿A qué hora cierra el parque?", en: "What time does the park close?" },
+    { r: "all", es: "Hay muchos árboles con flores.", en: "There are many trees with flowers." },
+    { r: "all", es: "Gracias por el paseo agradable.", en: "Thank you for the pleasant walk." },
+    { r: "all", es: "Nos vemos mañana en el mismo lugar.", en: "We will see each other tomorrow in the same place." },
+    { r: "all", es: "Hasta la próxima visita al parque.", en: "Until the next visit to the park." }
+  ] },
 ];
 
 

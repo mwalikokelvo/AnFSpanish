@@ -4,6 +4,7 @@
 - Street pack "At the florist — Spain, Mexico, Argentina" (id florist, 10 items + 5-question quiz). Original content with regional notes (floristería / florería).
 
 ## Unreleased
+- Dictation set At the park (park-visit): 12 original sentences for park phrases. Covered by verify-round78a.js. UNVERIFIED on a real browser.
 - Dictation set "At the flea market" (id flea-market, 12 sentences, all tags). Original content.
 - Dictation set "At the concert" (id concert-night, 12 sentences, all/es/la tags). Original content.
 - Dictation set "At the art gallery" (id art-gallery-visit, 12 sentences, all tags). Original content.
