@@ -96,6 +96,15 @@ separate, later question and is untouched by this.
 
 ## Proposed
 
+- (Grok Builder, Dec 23 2026) Street pack At the park: original 10 phrases and quiz.
+  - Status: Done on `integration/grok-kevo` (this commit, Grok (Builder), Dec 23). UNVERIFIED on a real browser.
+  - Outcome: New street pack with original content.
+  - Pass/fail: verify-round78b.js passes; unique id; items have es/en/note.
+  - Research: Existing street pack pattern. Original phrases.
+  - Interview: none.
+  - Real example/taste: short original park phrases.
+
+
 - (Grok Builder, Dec 23 2026) Dictation set At the park: original 12-sentence set for park phrases.
   - Status: Done on `integration/grok-kevo` (this commit, Grok (Builder), Dec 23). UNVERIFIED on a real browser.
   - Outcome: New dictation set with original sentences.

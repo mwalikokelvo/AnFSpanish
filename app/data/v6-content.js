@@ -4009,5 +4009,30 @@ var ANF_V6 = {
         { q: "«¿Hacen cambios?» asks…", o: ["if they do exchanges", "the closing time", "the price", "the location"], a: 0, w: "Cambios means exchanges." }
       ]
     },
+
+    {
+      id: "park-visit",
+      title: "At the park — Spain, Mexico, Argentina",
+      intro: "A park uses shared vocabulary. Bench, path and tree words are the same in Spain, Mexico and Argentina.",
+      items: [
+        { es: "¿Dónde está el parque más cercano?", en: "Where is the nearest park?", note: "Parque is park everywhere." },
+        { es: "Vamos a dar un paseo.", en: "Let us take a walk.", note: "Paseo is a walk." },
+        { es: "¿Puedo sentarme en este banco?", en: "Can I sit on this bench?", note: "Banco is bench." },
+        { es: "Los niños juegan en el columpio.", en: "The children play on the swing.", note: "Columpio is swing." },
+        { es: "El césped está verde.", en: "The grass is green.", note: "Césped is grass." },
+        { es: "¿Hay una fuente cerca?", en: "Is there a fountain near?", note: "Fuente is fountain." },
+        { es: "Hoy hace buen tiempo.", en: "The weather is good today.", note: "Tiempo is weather." },
+        { es: "¿A qué hora cierra el parque?", en: "What time does the park close?", note: "Cierra is closes." },
+        { es: "Gracias por el paseo.", en: "Thank you for the walk.", note: "Polite thanks." },
+        { es: "Hasta la próxima.", en: "Until next time.", note: "Common closing." }
+      ],
+      quiz: [
+        { q: "A park is…", o: ["el parque", "la playa", "el mercado", "la tienda"], a: 0, w: "Parque is park." },
+        { q: "A bench is…", o: ["un banco", "un árbol", "un columpio", "una fuente"], a: 0, w: "Banco is bench." },
+        { q: "A walk is…", o: ["un paseo", "un juego", "un día", "un árbol"], a: 0, w: "Paseo is a walk." },
+        { q: "«¿Puedo sentarme en este banco?» asks…", o: ["if I can sit on the bench", "the closing time", "the weather", "where the park is"], a: 0, w: "Sentarme is sit myself." },
+        { q: "«¿A qué hora cierra el parque?» asks…", o: ["closing time", "opening time", "the price", "the location"], a: 0, w: "Cierra is closes." }
+      ]
+    },
 ]
 };
