@@ -261,7 +261,7 @@
     ]
   };
   /* Cardinal patterns, checked against RAE Diccionario del estudiante,
-     Numerales (https://www.rae.es/diccionario-estudiante/docs/numerales.pdf).
+     Numerales.
      Teach the usual separated form above 30, and accents on fused words. */
   var CARDINAL_BASE = ['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve',
     'diez','once','doce','trece','catorce','quince'];
@@ -418,21 +418,25 @@
     card.setAttribute('aria-label', 'Pattern drills');
     card.appendChild(el('p', 'kicker', 'Pattern drills'));
     card.appendChild(el('h3', null, 'Commands, sentences, verbs, stories and numbers'));
-    var tabs = el('div', 'tabs'); tabs.setAttribute('role', 'tablist');
+    var tabs = el('div', 'tabs'); tabs.setAttribute('role', 'tablist'); tabs.style.flexWrap = 'wrap';
     var body = el('div'); body.id = 'pattern-drills-body';
+    var numberReset = null;
     var modes = [['commands', 'Commands'], ['builder', 'Sentence builder'],
                  ['verb', 'One verb, seven times'], ['timeline', 'Verb timeline'],
                  ['story', 'Slow story'], ['numbers', 'Numbers 0–100']];
     modes.forEach(function (m, i) {
-      var t = el('button', 'tab' + (i ? '' : ' active'), m[1]); t.type = 'button';
+      var t = el('button', 'tab' + (i ? '' : ' active'), m[1]); t.type = 'button'; t.style.flexBasis = 'auto';
       t.addEventListener('click', function () {
-        stopAudio();
+        stopAudio(); numberReset = null;
         tabs.querySelectorAll('.tab').forEach(function (x) { x.classList.remove('active'); });
         t.classList.add('active'); render(m[0]);
       });
       tabs.appendChild(t);
     });
     card.appendChild(tabs); card.appendChild(body); host.appendChild(card);
+    new MutationObserver(function () { if (numberReset && !host.classList.contains('active')) numberReset(); })
+      .observe(host, { attributes: true, attributeFilter: ['class'] });
+    root.addEventListener('pagehide', function () { if (numberReset) numberReset(); });
 
     function picker(items, label, show) {
       body.innerHTML = '';
@@ -764,10 +768,11 @@
           utterance.voice = voice; utterance.lang = lang; utterance.rate = RATES.slow;
           utterance.onend = function () { if (mine === playing) audioStatus.textContent = 'Model audio ended. Answer with the digits.'; };
           utterance.onerror = function () { if (mine === playing) audioStatus.textContent = 'Audio unavailable. Use the written clue.'; };
-          synth.speak(utterance);
           audioStatus.textContent = 'Audio requested from installed ' + lang + ' voice.';
+          synth.speak(utterance);
         } catch (e) { audioStatus.textContent = 'Audio unavailable. Use the written clue.'; }
       });
+      var stop = btn('Stop audio', function () { stopAudio(); audioStatus.textContent = 'Stopped.'; });
       var show = btn('Show written clue', function () {
         clue.textContent = model(); clue.hidden = false;
       });
@@ -782,7 +787,7 @@
         question.textContent = mode === 'phone' ? 'Fictional phone digits: hear each of three digits, then type them in order.' : mode === 'listen' ? 'Hear the number, then enter its digits.' :
           (n > 59 && contextIndex % contexts.length === 2 ? contexts[3] : contexts[contextIndex % contexts.length]) + ': ' + n + ' — say it, then write it in Spanish.';
         input.inputMode = mode === 'build' ? 'text' : 'numeric';
-        listen.hidden = show.hidden = mode === 'build';
+        listen.hidden = show.hidden = stop.hidden = mode === 'build';
       }
       function next() {
         if (!deck.length) deck = numberDeck(Math.random);
@@ -793,13 +798,15 @@
       modes.appendChild(btn('Build & say', function () { mode = 'build'; next(); }));
       modes.appendChild(btn('Listen & type digits', function () { mode = 'listen'; next(); }));
       modes.appendChild(btn('Phone digits', function () { mode = 'phone'; next(); }));
-      controls.appendChild(listen); controls.appendChild(show);
+      controls.appendChild(listen); controls.appendChild(stop); controls.appendChild(show);
       controls.appendChild(btn('Check', check, 'btn primary'));
       controls.appendChild(btn('Next number', next));
+      input.addEventListener('input', function () { verdict.textContent = ''; });
       input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); check(); } });
       body.appendChild(modes); body.appendChild(question); body.appendChild(clue);
       body.appendChild(label); body.appendChild(input); body.appendChild(controls);
       body.appendChild(verdict); body.appendChild(audioStatus);
+      numberReset = paint;
       next();
     }
 
