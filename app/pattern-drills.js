@@ -260,6 +260,51 @@
       ['moneda', 'coin'], ['rieron', 'they laughed (reír)'], ['despacio', 'slowly']
     ]
   };
+  /* Cardinal patterns, checked against RAE Diccionario del estudiante,
+     Numerales.
+     Teach the usual separated form above 30, and accents on fused words. */
+  var CARDINAL_BASE = ['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve',
+    'diez','once','doce','trece','catorce','quince'];
+  var CARDINAL_TENS = ['','','veinte','treinta','cuarenta','cincuenta','sesenta','setenta','ochenta','noventa'];
+  function cardinal(n) {
+    if (!Number.isInteger(n) || n < 0 || n > 101) return null;
+    if (n < 16) return CARDINAL_BASE[n];
+    if (n < 20) return n === 16 ? 'dieciséis' : 'dieci' + CARDINAL_BASE[n - 10];
+    if (n === 100) return 'cien';
+    if (n === 101) return 'ciento uno';
+    var t = Math.floor(n / 10), u = n % 10;
+    if (!u) return CARDINAL_TENS[t];
+    if (t === 2) return ({2:'veintidós',3:'veintitrés',6:'veintiséis'})[u] || 'veinti' + CARDINAL_BASE[u];
+    return CARDINAL_TENS[t] + ' y ' + CARDINAL_BASE[u];
+  }
+  function numberPattern(n) {
+    if (n <= 10) return 'Base number.';
+    if (n <= 15) return 'Memorize once through quince as a small group.';
+    if (n < 20) return 'dieci + unit, fused (dieciséis needs an accent).';
+    if (n < 30) return 'veinte; fuse veinti + unit, with accents in veintidós, veintitrés and veintiséis.';
+    if (n < 100) return n % 10 ? CARDINAL_TENS[Math.floor(n / 10)] + ' + y + ' + CARDINAL_BASE[n % 10] : 'A whole ten; no y.';
+    return 'Exactly 100 is cien; 101 is ciento uno.';
+  }
+  function normalizedCardinal(value) {
+    return String(value).normalize('NFC').trim().toLowerCase().replace(/\s+/g, ' ');
+  }
+  function checkNumberWords(n, value) {
+    var answer = cardinal(n);
+    return !!answer && normalizedCardinal(value) === answer;
+  }
+  function numberDeck(rng) {
+    var deck = Array.from({length:101}, function (_, n) { return n; });
+    for (var i = deck.length - 1; i > 0; i--) {
+      var j = Math.floor(rng() * (i + 1)), temp = deck[i]; deck[i] = deck[j]; deck[j] = temp;
+    }
+    return deck;
+  }
+  function exactLocalVoice(voices, lang) {
+    return voices.find(function (v) {
+      return v.localService === true && String(v.lang || '').toLowerCase().replace(/_/g, '-') === lang.toLowerCase();
+    }) || null;
+  }
+
   var RATES = { normal: 0.92, slow: 0.62 };
   var SAVED_KEY = 'anf-pattern-drills-saved-v1';
 
@@ -331,6 +376,8 @@
               VERBS: VERBS, STORY: STORY, RATES: RATES, choicesFor: choicesFor,
               TIMELINE_STOPS: TIMELINE_STOPS, timelineFor: timelineFor,
               chantText: chantText, timelineChoices: timelineChoices,
+              cardinal: cardinal, numberPattern: numberPattern, checkNumberWords: checkNumberWords,
+              numberDeck: numberDeck, exactLocalVoice: exactLocalVoice,
               voiceLang: voiceLang, playQueue: playQueue, stopAudio: stopAudio };
   root.ANF_PATTERN_DRILLS = api;
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
@@ -370,22 +417,26 @@
     var card = el('section', 'card'); card.id = 'pattern-drills';
     card.setAttribute('aria-label', 'Pattern drills');
     card.appendChild(el('p', 'kicker', 'Pattern drills'));
-    card.appendChild(el('h3', null, 'Commands, sentences, one verb, a timeline, a slow story'));
-    var tabs = el('div', 'tabs'); tabs.setAttribute('role', 'tablist');
+    card.appendChild(el('h3', null, 'Commands, sentences, verbs, stories and numbers'));
+    var tabs = el('div', 'tabs'); tabs.setAttribute('role', 'tablist'); tabs.style.flexWrap = 'wrap';
     var body = el('div'); body.id = 'pattern-drills-body';
+    var numberReset = null;
     var modes = [['commands', 'Commands'], ['builder', 'Sentence builder'],
                  ['verb', 'One verb, seven times'], ['timeline', 'Verb timeline'],
-                 ['story', 'Slow story']];
+                 ['story', 'Slow story'], ['numbers', 'Numbers 0–100']];
     modes.forEach(function (m, i) {
-      var t = el('button', 'tab' + (i ? '' : ' active'), m[1]); t.type = 'button';
+      var t = el('button', 'tab' + (i ? '' : ' active'), m[1]); t.type = 'button'; t.style.flexBasis = 'auto';
       t.addEventListener('click', function () {
-        stopAudio();
+        stopAudio(); numberReset = null;
         tabs.querySelectorAll('.tab').forEach(function (x) { x.classList.remove('active'); });
         t.classList.add('active'); render(m[0]);
       });
       tabs.appendChild(t);
     });
     card.appendChild(tabs); card.appendChild(body); host.appendChild(card);
+    new MutationObserver(function () { if (numberReset && !host.classList.contains('active')) numberReset(); })
+      .observe(host, { attributes: true, attributeFilter: ['class'] });
+    root.addEventListener('pagehide', function () { if (numberReset) numberReset(); });
 
     function picker(items, label, show) {
       body.innerHTML = '';
@@ -686,11 +737,85 @@
       });
     }
 
+    function renderNumbers() {
+      body.innerHTML = '';
+      body.appendChild(el('p', 'muted small', 'A1 · Build and say numbers, not a list of 101 words. 0–10 are the base; memorize 11–15, fuse dieci- and veinti-, then join tens and units with y. Think of cuarenta through noventa as the -enta family. Cien is exactly 100; 101 is ciento uno.'));
+      body.appendChild(el('p', 'muted small', 'Nothing is recorded or saved. Speaking is self-check only. Listen uses only an installed voice for your selected Spanish country; otherwise use the written clue.'));
+      var deck = numberDeck(Math.random), n, phone, mode = 'build', contextIndex = 0;
+      function model() { return mode === 'phone' ? phone.split('').map(function (d) { return cardinal(Number(d)); }).join(', ') : cardinal(n); }
+      var contexts = ['Price (whole amount, number only)', 'Age (number only)', 'Time (minutes, number only)', 'Counting (number only)'];
+      var modes = el('div', 'drill-field');
+      var question = el('p', 'gloss');
+      var label = el('label', null, 'Your answer');
+      var input = el('input'); input.type = 'text'; input.id = 'pattern-number-answer';
+      input.autocomplete = 'off'; input.spellcheck = false; label.htmlFor = input.id;
+      var verdict = el('p', 'muted small'); verdict.setAttribute('role','status');
+      var clue = el('p', 'gloss'); clue.hidden = true;
+      var audioStatus = el('p', 'muted small'); audioStatus.setAttribute('role','status');
+      var controls = el('div', 'drill-field');
+      var listen = btn('Listen (local voice)', function () {
+        stopAudio();
+        var mine = playing;
+        audioStatus.textContent = 'Checking for an installed voice…';
+        try {
+          var synth = root.speechSynthesis;
+          var lang = voiceLang();
+          var voice = synth && exactLocalVoice(synth.getVoices(), lang);
+          if (!voice || !root.SpeechSynthesisUtterance) {
+            audioStatus.textContent = 'No installed voice for ' + lang + '. Use the written clue.'; return;
+          }
+          var utterance = new root.SpeechSynthesisUtterance(model());
+          utterance.voice = voice; utterance.lang = lang; utterance.rate = RATES.slow;
+          utterance.onend = function () { if (mine === playing) audioStatus.textContent = 'Model audio ended. Answer with the digits.'; };
+          utterance.onerror = function () { if (mine === playing) audioStatus.textContent = 'Audio unavailable. Use the written clue.'; };
+          audioStatus.textContent = 'Audio requested from installed ' + lang + ' voice.';
+          synth.speak(utterance);
+        } catch (e) { audioStatus.textContent = 'Audio unavailable. Use the written clue.'; }
+      });
+      var stop = btn('Stop audio', function () { stopAudio(); audioStatus.textContent = 'Stopped.'; });
+      var show = btn('Show written clue', function () {
+        clue.textContent = model(); clue.hidden = false;
+      });
+      function check() {
+        if (!input.value.trim()) { verdict.textContent = 'Enter an answer first.'; return; }
+        var ok = mode === 'phone' ? input.value.trim() === phone : mode === 'listen' ? /^\d{1,3}$/.test(input.value.trim()) && Number(input.value) === n : checkNumberWords(n,input.value);
+        verdict.textContent = (ok ? 'Yes. ' : 'Compare: ') + (mode === 'phone' ? phone + ' = ' + model() + '. Read each digit in order.' : n + ' = ' + cardinal(n) + '. ' + numberPattern(n) + ' Say it aloud once.');
+      }
+      function paint() {
+        stopAudio(); input.value = ''; verdict.textContent = ''; audioStatus.textContent = '';
+        clue.textContent = ''; clue.hidden = true;
+        question.textContent = mode === 'phone' ? 'Fictional phone digits: hear each of three digits, then type them in order.' : mode === 'listen' ? 'Hear the number, then enter its digits.' :
+          (n > 59 && contextIndex % contexts.length === 2 ? contexts[3] : contexts[contextIndex % contexts.length]) + ': ' + n + ' — say it, then write it in Spanish.';
+        input.inputMode = mode === 'build' ? 'text' : 'numeric';
+        listen.hidden = show.hidden = stop.hidden = mode === 'build';
+      }
+      function next() {
+        if (!deck.length) deck = numberDeck(Math.random);
+        if (mode === 'phone') phone = String(Math.floor(Math.random() * 1000)).padStart(3, '0');
+        else { n = deck.pop(); contextIndex++; }
+        paint();
+      }
+      modes.appendChild(btn('Build & say', function () { mode = 'build'; next(); }));
+      modes.appendChild(btn('Listen & type digits', function () { mode = 'listen'; next(); }));
+      modes.appendChild(btn('Phone digits', function () { mode = 'phone'; next(); }));
+      controls.appendChild(listen); controls.appendChild(stop); controls.appendChild(show);
+      controls.appendChild(btn('Check', check, 'btn primary'));
+      controls.appendChild(btn('Next number', next));
+      input.addEventListener('input', function () { verdict.textContent = ''; });
+      input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); check(); } });
+      body.appendChild(modes); body.appendChild(question); body.appendChild(clue);
+      body.appendChild(label); body.appendChild(input); body.appendChild(controls);
+      body.appendChild(verdict); body.appendChild(audioStatus);
+      numberReset = paint;
+      next();
+    }
+
     function render(mode) {
       if (mode === 'commands') renderCommands();
       else if (mode === 'builder') renderBuilder();
       else if (mode === 'verb') renderVerb();
       else if (mode === 'timeline') renderTimeline();
+      else if (mode === 'numbers') renderNumbers();
       else renderStory();
     }
     render('commands');

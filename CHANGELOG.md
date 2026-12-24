@@ -9,6 +9,10 @@ so keep one `## [x.y.z]` section per release.
 
 ### Added
 
+- **Numbers 0–100** (Pattern drills): randomized whole-number recall,
+  spelling and optional exact-country installed-voice listening; no
+  recording or saved progress. Written clue works without audio.
+
 - **Review & reading inbox** (Home): your saved words and started
   stories sorted on this device into Needs you / Worth a look / Low
   priority, each item with a one-line summary and why it landed
