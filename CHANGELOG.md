@@ -102,6 +102,8 @@ so keep one `## [x.y.z]` section per release.
 
 ### Fixed
 
+- Built-in reader: Private or invalidated reading sessions no longer save story progress, bookmarks, reading-open activity or level selection. Reopen a story outside Private session to resume saving.
+
 - **Cloze SRS critic fixes**: character names are never the blank
   (sentence-initial "___ patea fuerte." no longer demands "Marcos");
   duplicate sentence/answer pairs occupy one batch slot and count
