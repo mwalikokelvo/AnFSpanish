@@ -3013,7 +3013,9 @@
       row.appendChild(el('span', 'lstat', stat));
       if (open) {
         onActivate(row, function () {
-          openLearnLevel(n);
+          renderLevelLessons(n);
+          var card = $('level1-card');
+          scrollToEl(card, 'start');
         });
       }
       wrap.appendChild(row);
