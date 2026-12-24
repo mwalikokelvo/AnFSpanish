@@ -56,6 +56,7 @@ def main():
     explain_mastery = (APP / "explain-mastery.js").read_text(encoding="utf-8")
     writing_feedback = (APP / "writing-feedback.js").read_text(encoding="utf-8")
     pocket_journal = (APP / "pocket-journal.js").read_text(encoding="utf-8")
+    dual_captions = (APP / "dual-captions.js").read_text(encoding="utf-8")
     podcast_ladder = (APP / "podcast-ladder.js").read_text(encoding="utf-8")
     experiment_loop = (APP / "experiment-loop.js").read_text(encoding="utf-8")
     triage_inbox = (APP / "triage-inbox.js").read_text(encoding="utf-8")
@@ -139,6 +140,8 @@ def main():
     # pocket journal; its entries are localStorage-only either way.
     assert '<script src="pocket-journal.js"></script>' in html, "pocket-journal tag not found in index.html"
     html = html.replace('<script src="pocket-journal.js"></script>', "<script>\n" + pocket_journal + "\n</script>")
+    assert '<script src="dual-captions.js"></script>' in html, "dual-captions tag not found in index.html"
+    html = html.replace('<script src="dual-captions.js"></script>', "<script>\n" + dual_captions + "\n</script>")
     assert '<script src="podcast-ladder.js"></script>' in html, "podcast-ladder tag not found in index.html"
     html = html.replace('<script src="podcast-ladder.js"></script>', "<script>\n" + podcast_ladder + "\n</script>")
     assert '<script src="experiment-loop.js"></script>' in html, "experiment-loop tag not found in index.html"

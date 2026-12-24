@@ -1,0 +1,16 @@
+'use strict';
+const assert = require('node:assert/strict');
+const { parse, active } = require('./app/dual-captions.js');
+const es = parse('\uFEFFWEBVTT\r\n\r\nNOTE comment\r\nignored\r\n\r\n2\r\n00:02.000 --> 00:04.000 line:0\r\nEstá sobre la mesa.\r\n\r\n1\r\n00:00.000 --> 00:02.000\r\n¿Dónde está la llave?');
+assert.equal(parse('WEBVTT\n\nSTYLE\n::cue { color: red }\n\nNOTE an annotation\nignored\n\n00:00.000 --> 00:01.000\nHola')[0].text, 'Hola');
+assert.throws(()=>parse('WEBVTT\n\nNOTE no cues'));
+const en = parse('WEBVTT\n\n00:00.500 --> 00:02.500\nWhere is the key?\n\n00:02.500 --> 00:04.000\nIt is on the table.');
+assert.equal(active(es, 0)[0].text, '¿Dónde está la llave?');
+assert.equal(active(en, 0).length, 0);
+assert.equal(active(es, 2)[0].text, 'Está sobre la mesa.');
+assert.equal(active(en, 2)[0].text, 'Where is the key?');
+assert.equal(active(en, 2.5)[0].text, 'It is on the table.');
+assert.equal(active(es, 4).length, 0);
+assert.equal(parse('WEBVTT\n\n01:00:00.000 --> 01:00:01.000\n<img src=x>')[0].text, '<img src=x>');
+for (const invalid of ['bad','WEBVTT\n00:00.000 --> 00:01.000\nX','WEBVTT\n\n00:60.000 --> 00:61.000\nX','WEBVTT\n\n00:01.000 --> 00:01.000\nX','WEBVTT\n\n00:00.000 --> 00:01.000','WEBVTT\n\n' + 'x'.repeat(1024*1024)]) assert.throws(()=>parse(invalid));
+console.log('dual captions: independent alignment, exact boundaries, header/limits/invalid cue rejection, literal text PASS');
