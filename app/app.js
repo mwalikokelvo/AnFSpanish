@@ -9848,7 +9848,8 @@
       };
       rec.start();
       current.timer = setInterval(function () {
-        if (stRec !== current || !selfTalkCurrent(scope, false)) { selfTalkStopRecording(); return; }
+        if (stRec !== current) return;
+        if (!selfTalkCurrent(scope, false)) { selfTalkStopRecording(); return; }
         current.left--; clock.textContent = '0:' + String(current.left).padStart(2, '0');
         if (current.left <= 0 && rec.state === 'recording') rec.stop();
       }, 1000);
