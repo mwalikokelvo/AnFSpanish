@@ -2057,3 +2057,10 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
 - Research: High-frequency everyday speech. Original wording only from public patterns of street speech.
 - Interview: none — content fits existing street pack format.
 - Real example/taste: short original dialogues for common supermarket interactions.
+
+### Dictation set: Ordering food at a restaurant
+- Outcome: 12 original sentences for dictation practice on ordering meals, asking for recommendations, and paying the bill.
+- Pass/fail: Sentences are original, level-appropriate, no copy from sources; unique set title.
+- Research: Common travel and everyday speech. Original wording.
+- Interview: none.
+- Real example/taste: clear short sentences about food.
