@@ -8496,41 +8496,49 @@
     box.appendChild(rec);
   }
   var shadowRec = { rec: null, chunks: [], stream: null, timer: null, left: 60 };
-  function shadowRecord(btn, box) {
+  function shadowRecord(btn, box, scope) {
     if (shadowRec.rec && shadowRec.rec.state === 'recording') { shadowRec.rec.stop(); return; }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
       btn.textContent = 'Recording is not available in this browser — listen and shadow along instead';
       btn.disabled = true;
       return;
     }
+    var owner = { scope: scope, box: box, url: null, rec: null, stream: null, timer: null };
+    if (scope) { framesStopRecording(); framesRecording = owner; }
+    function current() { return !scope || (framesRecording === owner && framesCurrent(scope, box, false)); }
     navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
-      shadowRec.stream = stream;
-      shadowRec.chunks = [];
-      var rec = new MediaRecorder(stream);
+      if (!current()) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+      owner.stream = stream;
+      var chunks = [], rec = new MediaRecorder(stream), left = 60;
+      owner.rec = rec;
       shadowRec.rec = rec;
-      shadowRec.left = 60;
       btn.textContent = 'Stop recording (0:60)';
-      rec.ondataavailable = function (e) { if (e.data && e.data.size) shadowRec.chunks.push(e.data); };
+      rec.ondataavailable = function (e) { if (current() && e.data && e.data.size) chunks.push(e.data); };
       rec.onstop = function () {
-        clearInterval(shadowRec.timer);
+        clearInterval(owner.timer);
         stream.getTracks().forEach(function (t) { t.stop(); });
+        if (!current()) return;
         btn.textContent = 'Record my take (60s max)';
-        var blob = new Blob(shadowRec.chunks, { type: rec.mimeType || 'audio/webm' });
+        var blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' });
         var old = box.querySelector('audio');
-        if (old) old.remove();
+        if (old) { URL.revokeObjectURL(old.src); old.remove(); }
         var audio = document.createElement('audio');
         audio.controls = true;
-        audio.src = URL.createObjectURL(blob);
+        owner.url = URL.createObjectURL(blob);
+        audio.src = owner.url;
         box.appendChild(el('p', 'muted small', 'Your take — listen once and note one thing to fix:'));
         box.appendChild(audio);
       };
       rec.start();
-      shadowRec.timer = setInterval(function () {
-        shadowRec.left--;
-        btn.textContent = 'Stop recording (0:' + String(shadowRec.left).padStart(2, '0') + ')';
-        if (shadowRec.left <= 0) rec.stop();
+      owner.timer = setInterval(function () {
+        if (!current()) { clearInterval(owner.timer); if (rec.state === 'recording') rec.stop(); return; }
+        left--;
+        btn.textContent = 'Stop recording (0:' + String(left).padStart(2, '0') + ')';
+        if (left <= 0) rec.stop();
       }, 1000);
     }).catch(function () {
+      if (owner.stream) owner.stream.getTracks().forEach(function (t) { t.stop(); });
+      if (!current()) return;
       btn.textContent = 'Microphone is not available here — listen and shadow along instead';
       btn.disabled = true;
     });
@@ -8591,29 +8599,79 @@
     wrap.appendChild(sel);
     return { wrap: wrap, sel: sel };
   }
-  function framesActions(box, result, meaning) {
+  function framesScope(view) {
+    var h = window.AnFSpanishSafe;
+    if (!h || typeof h.shouldPersist !== 'function' || typeof h.privateSessionGeneration !== 'function') return null;
+    var ordinary = h.shouldPersist();
+    return { helper: h, generation: h.privateSessionGeneration(), ordinary: ordinary, view: view };
+  }
+  function framesCurrent(scope, node, persist) {
+    var view = node && node.closest('.view');
+    var now = view && framesScope(view.id);
+    return !!(node && node.isConnected && view && view.classList.contains('active') && scope && now &&
+      now.helper === scope.helper && now.generation === scope.generation &&
+      now.ordinary === scope.ordinary && now.view === scope.view && (!persist || now.ordinary));
+  }
+  function framesRead(key, fallback) {
+    var raw = localStorage.getItem(key);
+    return raw === null ? fallback : JSON.parse(raw);
+  }
+  function framesWrite(key, value) {
+    localStorage.setItem(key, JSON.stringify(value));
+    if (typeof WIDGET_KEYS !== 'undefined' && WIDGET_KEYS && WIDGET_KEYS[key]) scheduleWidgetSnapshot();
+  }
+  var framesView = '', framesRecording = null;
+  function framesStopRecording() {
+    var old = framesRecording;
+    if (!old) return;
+    framesRecording = null;
+    clearInterval(old.timer);
+    if (old.rec && old.rec.state === 'recording') old.rec.stop();
+    if (old.stream) old.stream.getTracks().forEach(function (t) { t.stop(); });
+    if (old.url) URL.revokeObjectURL(old.url);
+    var audio = old.box.querySelector('audio');
+    if (audio) audio.remove();
+  }
+  function framesActions(box, result, meaning, personal) {
+    var scope = framesScope(framesView);
+    // User-owned vocabulary and prepared lines must never reach network voices.
+    var localOnly = personal || !result.en;
     var row = el('div', 'timer-row');
     var listen = el('button', 'btn small primary', 'Listen');
     listen.type = 'button';
-    listen.addEventListener('click', function () { speak(result.es, 'es-ES'); });
+    listen.addEventListener('click', function () {
+      if (framesCurrent(scope, box, false) && speak(result.es, 'es-ES', null, null, localOnly) === false) listen.textContent = 'No on-device voice';
+    });
     var slow = el('button', 'btn small', 'Slow');
     slow.type = 'button';
-    slow.addEventListener('click', function () { speak(result.es, 'es-ES', 0.75); });
+    slow.addEventListener('click', function () {
+      if (framesCurrent(scope, box, false) && speak(result.es, 'es-ES', 0.75, null, localOnly) === false) slow.textContent = 'No on-device voice';
+    });
     var shadow = el('button', 'btn small', 'Shadow ×3');
     shadow.type = 'button';
     shadow.title = 'Plays three times — speak along, half a second behind';
     shadow.addEventListener('click', function () {
-      speakSeq([result.es, result.es, result.es], 'es-ES', 0.9, null, null);
+      if (!framesCurrent(scope, box, false)) return;
+      speakSeq([result.es, result.es, result.es], 'es-ES', 0.9, null, function (ok) {
+        if (ok === false && box.isConnected) shadow.textContent = 'No on-device voice';
+      }, localOnly);
     });
     var rec = el('button', 'btn small', 'Record my take');
     rec.type = 'button';
-    rec.addEventListener('click', function () { shadowRecord(rec, box); });
+    rec.addEventListener('click', function () { if (framesCurrent(scope, box, false)) shadowRecord(rec, box, scope); });
     var save = el('button', 'btn small', 'Save to Review');
     save.type = 'button';
     save.addEventListener('click', function () {
-      if (fsrsGet()[norm(result.es)]) { save.textContent = 'Already in Review ✓'; return; }
-      fsrsAdd(result.es, result.en || meaning || 'Phrase Frames');
-      save.textContent = 'Saved to Review ✓';
+      if (!framesCurrent(scope, box, true)) { save.textContent = 'Not saved — Private or expired practice'; return; }
+      try {
+        var all = framesRead('anf-spanish-fsrs', {}), key = norm(result.es);
+        if (!key || key === '__proto__' || key === 'constructor' || key === 'prototype') { save.textContent = 'Not saved — invalid review key'; return; }
+        if (Object.prototype.hasOwnProperty.call(all, key)) { save.textContent = 'Already in Review ✓'; return; }
+        var now = Date.now();
+        all[key] = { lemma: result.es, en: result.en || meaning || 'Phrase Frames', state: 'new', stability: 0, difficulty: 5, due: now, reps: 0, lapses: 0, added: now };
+        framesWrite('anf-spanish-fsrs', all);
+        save.textContent = 'Saved to Review ✓';
+      } catch (e) { save.textContent = 'Not saved — storage unavailable. Retry'; }
     });
     [listen, slow, shadow, rec, save].forEach(function (b) { row.appendChild(b); });
     box.appendChild(row);
@@ -8626,6 +8684,8 @@
     return box;
   }
   function renderFrames() {
+    framesView = 'view-frames';
+    framesStopRecording();
     var body = $('frames-body');
     if (!body) return;
     if (framesTimer) { clearInterval(framesTimer); framesTimer = null; }
@@ -8711,7 +8771,7 @@
     if (result) {
       var sbox = framesSentenceBox(result, ownNote);
       card.appendChild(sbox);
-      framesActions(sbox, result, f.meaning + ': ' + (item.es || ''));
+      framesActions(sbox, result, f.meaning + ': ' + (item.es || ''), !!item.own);
     }
     card.appendChild(el('p', 'muted small frames-note', f.note));
     body.appendChild(card);
@@ -8754,7 +8814,7 @@
     if (chainResult) {
       var cbox = framesSentenceBox(chainResult, 'Your own words are in this story, so no English is invented — the Spanish is exact.');
       chain.appendChild(cbox);
-      framesActions(cbox, chainResult, 'Four-anchor mini-story');
+      framesActions(cbox, chainResult, 'Four-anchor mini-story', S.chain.some(function (es) { return !!framesVerb(es, own).own; }));
     }
     body.appendChild(chain);
 
@@ -8806,13 +8866,26 @@
     var doneBtn = el('button', 'btn small', doneStore[todayKey()] ? 'Spoken today ✓' : 'Mark spoken');
     doneBtn.type = 'button';
     doneBtn.disabled = !!doneStore[todayKey()];
+    var dailyScope = framesScope(framesView), dailyDate = todayKey();
     doneBtn.addEventListener('click', function () {
-      var d = storeGet('anf-spanish-frames-daily', {});
-      if (d[todayKey()]) return;
-      d[todayKey()] = true;
-      storeSet('anf-spanish-frames-daily', d);
-      recordActivity('speaking', 1);
-      renderFrames();
+      if (!framesCurrent(dailyScope, doneBtn, true) || dailyDate !== todayKey()) { doneBtn.textContent = 'Not saved — Private or expired practice'; return; }
+      try {
+        var old = localStorage.getItem('anf-spanish-frames-daily');
+        var d = old === null ? {} : JSON.parse(old);
+        if (d[dailyDate]) { renderFrames(); return; }
+        var a = framesRead('anf-spanish-activity', {});
+        if (!a[dailyDate]) a[dailyDate] = {};
+        a[dailyDate].speaking = (a[dailyDate].speaking || 0) + 1;
+        d[dailyDate] = true;
+        framesWrite('anf-spanish-frames-daily', d);
+        try { framesWrite('anf-spanish-activity', a); }
+        catch (e) {
+          if (old === null) localStorage.removeItem('anf-spanish-frames-daily');
+          else localStorage.setItem('anf-spanish-frames-daily', old);
+          throw e;
+        }
+        renderFrames();
+      } catch (e) { doneBtn.textContent = 'Not saved — storage unavailable. Retry'; }
     });
     trow.appendChild(doneBtn);
     daily.appendChild(trow);
@@ -8829,7 +8902,7 @@
     var recRow = el('div', 'timer-row');
     var recBtn = el('button', 'btn small', 'Record my minute (60s max)');
     recBtn.type = 'button';
-    recBtn.addEventListener('click', function () { shadowRecord(recBtn, daily); });
+    recBtn.addEventListener('click', function () { if (framesCurrent(dailyScope, daily, false)) shadowRecord(recBtn, daily, dailyScope); });
     recRow.appendChild(recBtn);
     daily.appendChild(recRow);
     daily.appendChild(el('p', 'muted small', 'Recordings stay on this device and are never uploaded.'));
@@ -8856,21 +8929,23 @@
     body.appendChild(c);
     return c;
   }
-  function ktSay(card, result, meaning) {
+  function ktSay(card, result, meaning, personal) {
     if (!result) {
       card.appendChild(el('p', 'muted small', 'That verb cannot go in this frame safely — its form is not known, and guessing is banned here. Pick another verb.'));
       return;
     }
     var box = framesSentenceBox(result, null);
     card.appendChild(box);
-    framesActions(box, result, meaning);
+    framesActions(box, result, meaning, personal);
   }
   function ktSelect(card, label, items, value, key) {
     card.appendChild(framesSelect(label, items.map(function (i) {
       return { value: i.id || i.es, label: i.label || i.title || i.es };
     }), value, function (v) { ktState[key] = v; renderKeepTalking(); }).wrap);
   }
-  function renderKeepTalking() {
+  function renderKeepTalking(draft) {
+    framesView = 'view-keeptalking';
+    framesStopRecording();
     var body = $('keeptalking-body');
     if (!body) return;
     if (ktTimer) { clearInterval(ktTimer); ktTimer = null; }
@@ -8913,7 +8988,7 @@
         return { value: v.es, label: v.es + (v.comp ? ' ' + v.comp : '') + (v.own ? '  · your word' : '') };
       }), S.verb, function (v) { S.verb = v; renderKeepTalking(); }).wrap);
       if (f.verbs) fc.appendChild(el('p', 'muted small', 'Only verbs you would really leave the house for are offered here — fui a oír las noticias is grammatical and strange.'));
-      ktSay(fc, KT.buildFrame(f.id, S.person, S.gender, framesVerb(S.verb, own)), f.meaning + ': ' + S.verb);
+      ktSay(fc, KT.buildFrame(f.id, S.person, S.gender, framesVerb(S.verb, own)), f.meaning + ': ' + S.verb, !!framesVerb(S.verb, own).own);
     }
     fc.appendChild(el('p', 'muted small frames-note', f.note));
 
@@ -8936,7 +9011,7 @@
       }), S.declineVerb, function (v) { S.declineVerb = v; renderKeepTalking(); }).wrap);
     }
     ktSelect(dc, 'Honest reason', KT.DECLINE_REASONS, S.reason, 'reason');
-    ktSay(dc, KT.buildDecline(S.decline, S.person, S.gender, framesVerb(S.declineVerb, own), S.reason), 'Polite decline');
+    ktSay(dc, KT.buildDecline(S.decline, S.person, S.gender, framesVerb(S.declineVerb, own), S.reason), 'Polite decline', !!framesVerb(S.declineVerb, own).own);
 
     /* Buy time */
     var bc = ktCard(body, 'Buy time — silence is the only real mistake',
@@ -8973,34 +9048,55 @@
     var lines = storeGet('anf-spanish-my-lines-v1', {});
     var ta = document.createElement('textarea');
     ta.rows = 4;
-    ta.value = lines[op.id] || '';
+    ta.value = typeof draft === 'string' ? draft : (lines[op.id] || '');
     ta.placeholder = op.lines;
     ta.setAttribute('aria-label', 'My prepared lines for ' + op.topic);
-    ta.addEventListener('input', function () {
-      var d = storeGet('anf-spanish-my-lines-v1', {});
-      d[op.id] = ta.value;
-      storeSet('anf-spanish-my-lines-v1', d);
-    });
+    var lineScope = framesScope(framesView);
+    var status = el('p', 'muted small', 'Your ordinary edits are saved on this device; Private drafts are not saved.');
+    status.setAttribute('role', 'status');
+    function commitLine() {
+      if (!framesCurrent(lineScope, ta, true)) { status.textContent = 'Not saved — Private or expired practice'; return false; }
+      try {
+        var d = framesRead('anf-spanish-my-lines-v1', {});
+        d[op.id] = ta.value;
+        framesWrite('anf-spanish-my-lines-v1', d);
+        status.textContent = 'Saved on this device.';
+        return true;
+      } catch (e) { status.textContent = 'Not saved — storage unavailable. Edit again or retry saving.'; return false; }
+    }
+    function clearLinePreview() { var old = oc.querySelector('.prepared-line-preview'); if (old) old.remove(); }
+    ta.addEventListener('input', function () { clearLinePreview(); commitLine(); });
     oc.appendChild(ta);
+    oc.appendChild(status);
     var scRow = el('div', 'timer-row');
     var scBtn = el('button', 'btn small', 'Start from the scaffold');
     scBtn.type = 'button';
     scBtn.addEventListener('click', function () {
+      if (!framesCurrent(lineScope, ta, false)) return;
       if (ta.value.trim() && !window.confirm('Replace what you wrote here with the blank scaffold?')) return;
-      var d = storeGet('anf-spanish-my-lines-v1', {});
-      d[op.id] = op.lines;
-      storeSet('anf-spanish-my-lines-v1', d);
-      renderKeepTalking();
+      if (!framesCurrent(lineScope, ta, false)) return;
+      ta.value = op.lines;
+      clearLinePreview();
+      commitLine();
     });
     scRow.appendChild(scBtn);
+    var retry = el('button', 'btn small', 'Save my lines');
+    retry.type = 'button';
+    retry.addEventListener('click', commitLine);
+    scRow.appendChild(retry);
     var prBtn = el('button', 'btn small', 'Practise what I wrote');
     prBtn.type = 'button';
-    prBtn.addEventListener('click', function () { renderKeepTalking(); });
+    prBtn.addEventListener('click', function () {
+      if (!framesCurrent(lineScope, ta, false)) return;
+      renderKeepTalking(ta.value);
+    });
     scRow.appendChild(prBtn);
     oc.appendChild(scRow);
-    if ((lines[op.id] || '').trim()) {
-      oc.appendChild(el('p', 'kicker', 'My lines — say them until they are yours'));
-      ktSay(oc, { es: lines[op.id].trim(), en: 'Your own lines, on this device only. No English is invented for them.' }, 'My lines: ' + op.topic);
+    if (ta.value.trim()) {
+      var preview = el('div', 'prepared-line-preview');
+      preview.appendChild(el('p', 'kicker', 'My lines — say them until they are yours'));
+      oc.appendChild(preview);
+      ktSay(preview, { es: ta.value.trim(), en: 'Your own lines, on this device only. No English is invented for them.' }, 'My lines: ' + op.topic, true);
     }
 
     /* Greetings + -mente */
@@ -9735,8 +9831,13 @@
     });
   }
 
+  window.addEventListener('anf-private-session-change', function () {
+    if ($('view-frames').classList.contains('active')) { stopListenAll(); renderFrames(); }
+    if ($('view-keeptalking').classList.contains('active')) { stopListenAll(); renderKeepTalking(); }
+  });
   /* ---------- navigation ---------- */
   function showView(name) {
+    if (document.querySelector('#view-frames.active, #view-keeptalking.active')) { framesStopRecording(); stopListenAll(); }
     if (name !== 'stories' && document.querySelector('#view-stories.active')) stopListenAll();
     document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
     var target = $('view-' + name);
