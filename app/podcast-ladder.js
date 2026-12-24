@@ -1,0 +1,213 @@
+/* Podcast ladder — four external Spanish podcasts as listening rungs.
+   Catalogue facts checked 2026-12-23 against each show's public RSS
+   feed (episode counts, median length, transcript tags). Levels are
+   honest estimates, not the video claim: Easy Spanish podcast is
+   B1-B2 in practice, so the A2->B1 step has a real gap. No audio,
+   transcript or artwork is bundled — links only, opened by the
+   learner. Log lives in localStorage on this device; fresh install
+   starts empty; this file makes no network calls.
+   Method per episode: listen blind, read transcript where free,
+   shadow one minute, retell in own words. Promotion is earned by
+   comprehension marks, never promised by time. */
+(function (root) {
+  'use strict';
+
+  var RUNGS = [
+    { id: 'immersive', name: 'Immersive Spanish', claimed: 'A1 → A2',
+      honest: 'A1–A2, English-supported story voyage',
+      episodes: 115, medianMin: 15, cadence: 'about weekly',
+      transcript: 'Patreon (paid); none in RSS',
+      accent: 'Spain story settings, English narration',
+      feed: 'https://feeds.simplecast.com/ayz2pQMG',
+      job: 'Vocabulary and phrases inside a sound-designed story.' },
+    { id: 'easy', name: 'Easy Spanish podcast', claimed: 'A2 → B1',
+      honest: 'B1–B2 in practice — expect a jump from rung 1',
+      episodes: 286, medianMin: 23, cadence: 'weekly',
+      transcript: 'Members only (paid); none in RSS',
+      accent: 'Mixed Mexico / Colombia / Spain hosts',
+      feed: 'https://feeds.fireside.fm/easyspanish/rss',
+      job: 'Everyday conversation confidence at natural speed.' },
+    { id: 'intermediate', name: 'Intermediate Spanish Podcast',
+      claimed: 'B1 → B2', honest: 'B1–B2, clear single host',
+      episodes: 272, medianMin: 20, cadence: 'weekly',
+      transcript: 'Free on Buzzsprout for many episodes',
+      accent: 'Spain (César, Valencia)',
+      feed: 'https://rss.buzzsprout.com/2381323.rss',
+      job: 'Detailed topics and vocabulary with a free transcript.' },
+    { id: 'advanced', name: 'Advanced Spanish Podcast',
+      claimed: 'B2 → C1', honest: 'B2–C1, real-speed guests',
+      episodes: 111, medianMin: 34, cadence: 'about twice a month',
+      transcript: 'Free on Buzzsprout for some episodes',
+      accent: 'Spain, varied guests',
+      feed: 'https://rss.buzzsprout.com/2531655.rss',
+      job: 'Native conversation refinement toward fluency.' }
+  ];
+
+  var LOOP = ['Escucha sin texto (listen blind, gist first)',
+    'Lee la transcripción si es gratis (check what you missed)',
+    'Repite un minuto en voz alta (shadow one minute)',
+    'Cuenta el episodio con tus palabras (retell it yourself)'];
+
+  function rungById(id) {
+    for (var i = 0; i < RUNGS.length; i++) if (RUNGS[i].id === id) return RUNGS[i];
+    return null;
+  }
+  function emptyState() { return { marks: [] }; }
+  function normalizeState(v) {
+    var s = emptyState();
+    if (!v || typeof v !== 'object' || !Array.isArray(v.marks)) return s;
+    s.marks = v.marks.filter(function (m) {
+      return m && rungById(m.rungId) &&
+        typeof m.gist === 'number' && m.gist >= 0 && m.gist <= 100 &&
+        /^\d{4}-\d{2}-\d{2}$/.test(m.date || '');
+    }).map(function (m) {
+      return { rungId: m.rungId, gist: Math.round(m.gist),
+        retold: !!m.retold, date: m.date };
+    });
+    return s;
+  }
+  function addMark(state, rungId, gist, retold, date) {
+    if (!rungById(rungId)) return null;
+    gist = Number(gist);
+    if (!isFinite(gist) || gist < 0 || gist > 100) return null;
+    var m = { rungId: rungId, gist: Math.round(gist),
+      retold: !!retold, date: date };
+    state.marks.push(m);
+    return m;
+  }
+  function marksFor(state, rungId) {
+    return state.marks.filter(function (m) { return m.rungId === rungId; });
+  }
+  /* Sweet spot 70-90% gist: below is frustration, above is comfort.
+     Recommend the highest rung inside the sweet spot from the
+     learner's latest mark per rung; no marks, start at rung 1. */
+  function recommend(state) {
+    var best = null;
+    RUNGS.forEach(function (r) {
+      var ms = marksFor(state, r.id);
+      if (!ms.length) return;
+      var last = ms[ms.length - 1];
+      if (last.gist >= 70 && last.gist <= 90) best = r;
+    });
+    if (best) return { rung: best, why: 'Your latest gist there sits in the 70–90% sweet spot.' };
+    var any = state.marks.length > 0;
+    return { rung: RUNGS[0],
+      why: any ? 'No rung is in the sweet spot yet — rebuild gist at rung 1.'
+               : 'No marks yet — sample rung 1 first, then mark your gist.' };
+  }
+  /* Promotion gate: last 3 marks on a rung all >=85% gist and at
+     least 2 retells among them. Time alone never promotes. */
+  function readyToPromote(state, rungId) {
+    var ms = marksFor(state, rungId).slice(-3);
+    if (ms.length < 3) return false;
+    if (!ms.every(function (m) { return m.gist >= 85; })) return false;
+    return ms.filter(function (m) { return m.retold; }).length >= 2;
+  }
+
+  var api = { RUNGS: RUNGS, LOOP: LOOP, rungById: rungById,
+    emptyState: emptyState, normalizeState: normalizeState,
+    addMark: addMark, marksFor: marksFor, recommend: recommend,
+    readyToPromote: readyToPromote };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  root.PodcastLadder = api;
+  if (typeof document === 'undefined') return;
+
+  var KEY = 'anfspanish.podcastLadder.v1';
+  function load() {
+    try { return normalizeState(JSON.parse(root.localStorage.getItem(KEY))); }
+    catch (e) { return emptyState(); }
+  }
+  function save(s) {
+    try { root.localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function mount() {
+    var view = document.getElementById('view-learn');
+    if (!view || document.getElementById('podcast-ladder-card')) return;
+    var state = load();
+    var card = el('section', 'card');
+    card.id = 'podcast-ladder-card';
+    card.appendChild(el('h3', null, 'Escalera de pódcasts — podcast ladder'));
+    card.appendChild(el('p', 'muted small',
+      'Four external podcasts, honest levels (checked 2026-12-23). ' +
+      'No audio is bundled; links open the public RSS feed. ' +
+      'Anecdotes promise months — your gist marks decide.'));
+    var rec = el('p', 'gloss');
+    card.appendChild(rec);
+    LOOP.forEach(function (step, i) {
+      card.appendChild(el('p', 'muted small', (i + 1) + '. ' + step));
+    });
+    var list = el('div');
+    card.appendChild(list);
+    var note = el('p', 'muted small');
+    card.appendChild(note);
+
+    function render() {
+      var r = recommend(state);
+      rec.textContent = 'Empieza aquí: ' + r.rung.name + ' — ' + r.why;
+      list.textContent = '';
+      RUNGS.forEach(function (rung, idx) {
+        var box = el('div', 'card');
+        box.appendChild(el('h4', null,
+          (idx + 1) + '. ' + rung.name + ' · ' + rung.claimed));
+        box.appendChild(el('p', 'muted small',
+          'Honest level: ' + rung.honest + '. ' + rung.episodes +
+          ' episodes, ~' + rung.medianMin + ' min median, ' +
+          rung.cadence + '. Transcript: ' + rung.transcript +
+          '. Accent: ' + rung.accent + '.'));
+        box.appendChild(el('p', 'muted small', rung.job));
+        var a = el('a', null, 'Open RSS feed');
+        a.href = rung.feed; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        box.appendChild(a);
+        var ms = marksFor(state, rung.id);
+        box.appendChild(el('p', 'muted small', ms.length
+          ? ms.length + ' episode(s) marked · last gist ' +
+            ms[ms.length - 1].gist + '%' +
+            (readyToPromote(state, rung.id)
+              ? ' · ¡Listo para subir! Promotion gate passed.'
+              : ' · gate: 3 marks ≥85% with 2 retells.')
+          : 'No episodes marked yet.'));
+        var gist = document.createElement('input');
+        gist.type = 'number'; gist.min = '0'; gist.max = '100';
+        gist.placeholder = 'Gist %';
+        gist.setAttribute('aria-label', 'Gist percent for ' + rung.name);
+        var retold = document.createElement('input');
+        retold.type = 'checkbox';
+        retold.setAttribute('aria-label', 'I retold it in my own words');
+        var btn = el('button', 'btn small', 'Mark episode');
+        btn.type = 'button';
+        btn.addEventListener('click', function () {
+          var today = new Date();
+          var key = today.getFullYear() + '-' +
+            ('0' + (today.getMonth() + 1)).slice(-2) + '-' +
+            ('0' + today.getDate()).slice(-2);
+          if (!addMark(state, rung.id, gist.value, retold.checked, key)) {
+            note.textContent = 'Enter a gist percent from 0 to 100.';
+            return;
+          }
+          save(state); gist.value = ''; retold.checked = false;
+          note.textContent = 'Marked on this device only.';
+          render();
+        });
+        var row = el('div', 'drill-field');
+        row.appendChild(gist);
+        var lab = el('label', 'muted small', ' Retold it ');
+        lab.appendChild(retold);
+        row.appendChild(lab);
+        row.appendChild(btn);
+        box.appendChild(row);
+        list.appendChild(box);
+      });
+    }
+    render();
+    view.appendChild(card);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mount);
+  } else { mount(); }
+})(typeof window !== 'undefined' ? window : globalThis);
