@@ -2003,3 +2003,26 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
 - Research: FundéuRAE recommendation. Original explanation.
 - Interview: none.
 - Real example/taste: short quiz with three questions.
+
+## Proposed by Grok research Dec 24 2026 (queue empty — waiting for claim)
+
+### Street pack: At the bank
+- Outcome: Original 10-item street pack with quiz for everyday bank speech (opening account, ATM, etc.), with regional notes for Spain/Mexico/Argentina.
+- Pass/fail: Content is original, no recycled story sentences; quiz has correct answers; unique title not matching existing packs.
+- Research: High-frequency everyday speech. Original wording only from public patterns.
+- Interview: none — content fits existing street pack format.
+- Real example/taste: short original dialogues for common bank interactions.
+
+### Dictation set: At the hotel
+- Outcome: 12 original sentences for dictation practice on hotel check-in, room service, etc.
+- Pass/fail: Sentences are original, level-appropriate, no copy from sources; unique set title.
+- Research: Common travel speech. Original.
+- Interview: none.
+- Real example/taste: clear short sentences.
+
+### Usage-doubts lesson: «por qué» vs «porque»
+- Outcome: Short original lesson and quiz on the distinction between the question and the because.
+- Pass/fail: Lesson in own words, quiz tests the distinction, no copied text.
+- Research: Common grammar pair. Original explanation.
+- Interview: none.
+- Real example/taste: short quiz with three questions.
