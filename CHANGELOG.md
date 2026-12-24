@@ -7,6 +7,8 @@ so keep one `## [x.y.z]` section per release.
 
 ## [Unreleased]
 
+- Thinking lessons: corrected the existing ser/estar lesson to explain identity, states, physical location and events without the permanent/temporary shortcut. One event/place comparison uses the existing five-step lesson and preserves progress IDs. No pronunciation or learning-outcome claim; device UNVERIFIED.
+
 ### Added
 
 - **Review & reading inbox** (Home): your saved words and started

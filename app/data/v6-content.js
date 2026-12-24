@@ -190,11 +190,11 @@ var ANF_V6 = {
       id: "th2", title: "Ser vs estar — two verbs for «to be»",
       intro: "English has one «to be». Spanish has two, and the choice tells the listener what kind of thing you mean.",
       steps: [
-        { x: "Ser is for what something IS — its identity, its nature. Soy Carlos. La casa es grande. El café es de Colombia.", p: "Say: I am Carlos. (Use ser.)", m: "Soy Carlos.", w: "Soy — identity does not change from moment to moment, so it takes ser." },
-        { x: "Estar is for how something is right now, and where it is. Estoy cansado. La tienda está cerrada. Estoy en casa.", p: "Say: I am tired. (Use estar.)", m: "Estoy cansado.", w: "Estoy — tired is a state right now, not who you are. Estar carries states and places." },
-        { x: "The same adjective changes meaning with the verb. Ser aburrido means a boring person. Estar aburrido means bored right now.", p: "Say: The soup is cold. (The soup right now.)", m: "La sopa está fría.", w: "Está — the soup is cold at this moment. If it were always cold soup, it would be es fría." },
-        { x: "Where things are is always estar: Estoy en Madrid. El libro está en la mesa. But where someone is FROM is ser: Soy de Kenia.", p: "Say: I am from Kenya, and I am in Madrid now.", m: "Soy de Kenia y estoy en Madrid ahora.", w: "Soy de — origin is identity. Estoy en — location is a state. One sentence, both verbs." },
-        { x: "A quick test: can it change in an hour? If yes, estar. Is it permanent? Ser. Now build one of each.", p: "Say: She is a teacher, and she is happy today.", m: "Ella es profesora y hoy está contenta.", w: "Es profesora — her job, her identity. Está contenta — her mood today." }
+        { x: "Use ser to say who or what someone or something is, or to describe a characteristic. Soy Carlos. La casa es grande. El café es de Colombia.", p: "Say: I am Carlos. (Use ser.)", m: "Soy Carlos.", w: "Soy identifies the speaker. The choice is not a rule about how long something lasts." },
+        { x: "Use estar for a state or the physical location of a person or object. Estoy cansado. La tienda está cerrada. Estoy en casa.", p: "Say: I am tired. (Use estar.)", m: "Estoy cansado.", w: "Estoy describes how you feel, not who you are." },
+        { x: "Some adjectives change meaning with the verb. Es aburrido means someone or something is boring. Está aburrido means someone is bored.", p: "Say: The soup is cold. (The soup right now.)", m: "La sopa está fría.", w: "Está fría describes the soup's temperature as a state." },
+        { x: "For physical location use estar: Estoy en Madrid. El libro está en la mesa. For origin use ser: Soy de Kenia. For where an event takes place, use ser: La reunión es en el patio.", p: "Say: I am from Kenya, and I am in Madrid now.", m: "Soy de Kenia y estoy en Madrid ahora.", w: "Soy de gives your origin. Estoy en tells where you are." },
+        { x: "Do not choose by how long something lasts. El vaso está roto is a result state, even if it stays broken. La charla es hoy uses ser for when an event happens.", p: "Say: The meeting is in the courtyard, and the chairs are in the courtyard.", m: "La reunión es en el patio y las sillas están en el patio.", w: "Es locates the meeting as an event. Están locates the chairs as physical objects." }
       ]
     },
     {
