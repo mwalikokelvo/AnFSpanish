@@ -2,13 +2,10 @@
    the next plan evolve from your numbers. Original design: a small
    research-and-development cycle for one learner. Pick a method, run
    one sitting, count how many items you recalled without looking,
-   and the card proposes the next sitting: finish sampling methods
-   you have barely tried before trusting a winner, then lean on the
-   best recall rate while still challenging it.
-   Honesty rule: every rate carries its sample size. Fewer than 10
-   items is labelled too few to judge, 10-29 an early signal, 30 or
-   more a steadier signal — and even then it is your own data on
-   your own material, never a promise about anyone else.
+   and the card suggests a method for the next sitting. Counts and
+   rates describe self-reported practice, not learning effectiveness.
+   Comparable material and a later recall check make a more useful
+   personal comparison than treating one score as a method ranking.
    Log lives in localStorage on this device; fresh install starts
    empty; this file makes no network calls. */
 (function (root) {
@@ -28,8 +25,6 @@
       tryIt: 'Read a short passage, close it, and list what it said from memory.',
       scoreIt: 'Count a detail recalled only if you named it before reopening.' }
   ];
-  var MIN_JUDGE = 10;   /* items before a method can be judged at all */
-  var STEADY = 30;      /* items before the signal is called steadier */
 
   function methodById(id) {
     for (var i = 0; i < METHODS.length; i++) if (METHODS[i].id === id) return METHODS[i];
@@ -83,57 +78,23 @@
       rate: tried ? recalled / tried : null };
   }
   function sampleLabel(tried) {
-    if (!tried) return 'no sample yet — nothing to judge';
-    if (tried < MIN_JUDGE) return 'n=' + tried + ' — too few to judge; one sitting proves nothing';
-    if (tried < STEADY) return 'n=' + tried + ' — early signal only';
-    return 'n=' + tried + ' — steadier signal, still your own data only';
-  }
-  /* Evolve the next plan. Explore first: any method under MIN_JUDGE
-     items gets the next sitting (least sampled first), because a
-     winner picked from tiny samples is noise. Once every method is
-     sampled, lean on the best recall rate — ties go to fewer minutes
-     per recalled item — shrink the set if recall is under half, and
-     raise the load if recall is 80% or more. */
-  function nextPlan(state) {
-    var stats = METHODS.map(function (m) { return statsFor(state, m.id); });
-    var under = stats.filter(function (s) { return s.tried < MIN_JUDGE; })
-      .sort(function (a, b) { return a.tried - b.tried; });
-    if (under.length) {
-      var m = methodById(under[0].methodId);
-      return { method: m, items: MIN_JUDGE - under[0].tried, phase: 'explore',
-        why: state.trials.length
-          ? 'Sample before you judge: ' + sampleLabel(under[0].tried) +
-            ' for this method. Try ' + (MIN_JUDGE - under[0].tried) +
-            ' more item(s) so every method reaches n=' + MIN_JUDGE + '.'
-          : 'No trials yet. Start the loop: try ' + MIN_JUDGE +
-            ' items, score your recall honestly, then log it.' };
-    }
-    var ranked = stats.slice().sort(function (a, b) {
-      if (b.rate !== a.rate) return b.rate - a.rate;
-      var am = a.recalled ? a.minutes / a.recalled : Infinity;
-      var bm = b.recalled ? b.minutes / b.recalled : Infinity;
-      return am === bm ? 0 : am - bm; /* both Infinity when nothing recalled */
-    });
-    var best = ranked[0], bm = methodById(best.methodId);
-    var pct = Math.round(best.rate * 100);
-    if (best.rate < 0.5) {
-      return { method: bm, items: 5, phase: 'shrink',
-        why: 'Best so far is ' + pct + '% recall (' + sampleLabel(best.tried) +
-          '). Shrink the set to 5 items and rebuild; hard material, ' +
-          'not a failed method, is the usual cause.' };
-    }
-    if (best.rate >= 0.8) {
-      return { method: bm, items: 15, phase: 'raise',
-        why: 'Best so far is ' + pct + '% recall (' + sampleLabel(best.tried) +
-          '). Raise the load: 15 items, or the same count on harder material.' };
-    }
-    return { method: bm, items: 10, phase: 'lean',
-      why: 'Best so far is ' + pct + '% recall (' + sampleLabel(best.tried) +
-        '). Lean on it for the next sitting, then re-score — the plan ' +
-        'keeps evolving as n grows.' };
+    return tried ? 'n=' + tried + ' self-reported items' : 'no trials yet';
   }
 
-  var api = { METHODS: METHODS, MIN_JUDGE: MIN_JUDGE, STEADY: STEADY,
+  /* Offer variety, not a ranking. Recorded counts choose the least
+     tried method; the learner can choose any method instead. A ten-item
+     sitting is simply an optional starting size, not a research threshold. */
+  function nextPlan(state) {
+    var next = METHODS.map(function (m) { return statsFor(state, m.id); })
+      .sort(function (a, b) { return a.tried - b.tried; })[0];
+    return { method: methodById(next.methodId), items: 10,
+      why: state.trials.length
+        ? 'For variety, try a method you have logged less (' + sampleLabel(next.tried) +
+          '). You can choose any method instead. Use similar material and check recall again later.'
+        : 'Start with a short sitting, record what you recall without looking, and check again later.' };
+  }
+
+  var api = { METHODS: METHODS,
     methodById: methodById, emptyState: emptyState,
     normalizeState: normalizeState, addTrial: addTrial,
     removeLastTrial: removeLastTrial, statsFor: statsFor,
@@ -145,10 +106,11 @@
   var KEY = 'anf-spanish-experiment-loop-v1';
   function load() {
     try { return normalizeState(JSON.parse(root.localStorage.getItem(KEY))); }
-    catch (e) { return emptyState(); }
+    catch (e) { return null; }
   }
   function save(s) {
-    try { root.localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+    try { root.localStorage.setItem(KEY, JSON.stringify(s)); return true; }
+    catch (e) { return false; }
   }
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -159,28 +121,34 @@
   function mount() {
     var view = document.getElementById('view-learn');
     if (!view || document.getElementById('experiment-loop-card')) return;
-    var state = load();
+    var state = load() || emptyState();
     var card = el('section', 'card');
     card.id = 'experiment-loop-card';
     card.appendChild(el('h3', null, 'Tu experimento — learning experiment loop'));
     card.appendChild(el('p', 'muted small',
-      'Try a method, score your recall, and let the next plan evolve ' +
-      'from your own numbers. Every rate shows its sample size: ' +
-      'under n=' + MIN_JUDGE + ' is too few to judge. Stored on this ' +
-      'device only.'));
+      'Optional self-reported practice: try a method and log what you recalled. ' +
+      'Counts and rates describe your own sittings, not a proficiency test or proof a method is better. ' +
+      'Items may be words or details. Compare similar material and timing; check recall again later. ' +
+      'Trials are saved on this device and included if you export progress.'));
     var plan = el('p', 'gloss');
     card.appendChild(plan);
     var list = el('div');
     card.appendChild(list);
+    var row = el('div', 'drill-field');
+    card.appendChild(row);
+    var note = el('p', 'muted small');
+    note.setAttribute('role', 'status');
+    note.setAttribute('aria-live', 'polite');
+    card.appendChild(note);
 
-    var select = document.createElement('select');
-    select.className = 'imported-chapter-select';
-    select.setAttribute('aria-label', 'Study method to log');
-    METHODS.forEach(function (m) {
-      var o = document.createElement('option');
-      o.value = m.id; o.textContent = m.name;
-      select.appendChild(o);
-    });
+    function generation() {
+      var safe = root.AnFSpanishSafe;
+      try {
+        return safe && typeof safe.privateSessionGeneration === 'function' &&
+          typeof safe.shouldPersist === 'function' && safe.shouldPersist()
+          ? safe.privateSessionGeneration() : null;
+      } catch (e) { return null; }
+    }
     function num(label, ph) {
       var i = document.createElement('input');
       i.type = 'number'; i.min = '0'; i.placeholder = ph;
@@ -188,27 +156,11 @@
       i.setAttribute('aria-label', label);
       return i;
     }
-    var tried = num('Items tried', 'Tried');
-    var recalled = num('Items recalled', 'Recalled');
-    var minutes = num('Minutes spent', 'Minutes');
-    var log = el('button', 'btn small', 'Log trial');
-    log.type = 'button';
-    var undo = el('button', 'btn small', 'Undo last trial');
-    undo.type = 'button';
-    var row = el('div', 'drill-field');
-    row.appendChild(select); row.appendChild(tried);
-    row.appendChild(recalled); row.appendChild(minutes);
-    row.appendChild(log); row.appendChild(undo);
-    card.appendChild(row);
-    var note = el('p', 'muted small');
-    card.appendChild(note);
 
     function render() {
       var p = nextPlan(state);
-      plan.textContent = 'Siguiente paso: ' + p.method.name + ' · ' +
-        p.items + ' item(s). ' + p.why;
-      undo.disabled = !state.trials.length;
-      select.value = p.method.id; /* log form starts on the planned method */
+      plan.textContent = 'Una opción para la próxima vez: ' + p.method.name + ' · ' +
+        'try about ' + p.items + ' item(s). ' + p.why;
       list.textContent = '';
       METHODS.forEach(function (m) {
         var s = statsFor(state, m.id);
@@ -219,33 +171,90 @@
           ? s.recalled + '/' + s.tried + ' recalled (' +
             Math.round(s.rate * 100) + '%) over ' + s.sittings +
             ' sitting(s), ' + s.minutes + ' min · ' + sampleLabel(s.tried) + '.'
-          : 'No trials yet · ' + sampleLabel(0) + '.'));
+          : 'No trials yet.'));
         list.appendChild(box);
       });
-    }
-    log.addEventListener('click', function () {
-      var today = new Date();
-      var key = today.getFullYear() + '-' +
-        ('0' + (today.getMonth() + 1)).slice(-2) + '-' +
-        ('0' + today.getDate()).slice(-2);
-      if (!addTrial(state, select.value, tried.value, recalled.value,
-          minutes.value, key)) {
-        note.textContent = 'Enter tried (1–200), recalled (0 up to tried), ' +
-          'and minutes (1–240).';
-        return;
+      var opened = generation();
+      row.textContent = '';
+      var select = document.createElement('select');
+      select.className = 'imported-chapter-select';
+      select.setAttribute('aria-label', 'Study method to log');
+      METHODS.forEach(function (m) {
+        var o = document.createElement('option');
+        o.value = m.id; o.textContent = m.name;
+        select.appendChild(o);
+      });
+      select.value = p.method.id;
+      var tried = num('Items tried', 'Tried');
+      var recalled = num('Items recalled', 'Recalled');
+      var minutes = num('Minutes spent', 'Minutes');
+      var log = el('button', 'btn small', 'Log trial');
+      log.type = 'button';
+      var undo = el('button', 'btn small', 'Undo last trial');
+      undo.type = 'button';
+      var allowed = typeof opened === 'number';
+      select.disabled = tried.disabled = recalled.disabled = minutes.disabled = log.disabled = !allowed;
+      undo.disabled = !allowed || !state.trials.length;
+      row.appendChild(select); row.appendChild(tried);
+      row.appendChild(recalled); row.appendChild(minutes);
+      row.appendChild(log); row.appendChild(undo);
+      if (!allowed) note.textContent = 'Private session or unverified privacy: logging and Undo are unavailable.';
+
+      function mayWrite(button) {
+        return allowed && generation() === opened &&
+          button.isConnected && view.classList.contains('active');
       }
-      save(state);
-      tried.value = ''; recalled.value = ''; minutes.value = '';
-      note.textContent = 'Logged on this device only. The next plan updated.';
+      function failedRead() {
+        note.textContent = 'Trial history could not be read. Check browser storage and try again; nothing changed.';
+      }
+      function failedSave() {
+        note.textContent = 'Change could not be saved. Check browser storage and try again; nothing changed.';
+      }
+      log.addEventListener('click', function () {
+        if (!mayWrite(log)) { note.textContent = 'Private or stale trial: nothing saved.'; return; }
+        var candidate = load();
+        if (!candidate) { failedRead(); return; }
+        var today = new Date();
+        var key = today.getFullYear() + '-' +
+          ('0' + (today.getMonth() + 1)).slice(-2) + '-' +
+          ('0' + today.getDate()).slice(-2);
+        if (!addTrial(candidate, select.value, tried.value, recalled.value, minutes.value, key)) {
+          note.textContent = 'Enter tried (1–200), recalled (0 up to tried), and minutes (1–240).';
+          return;
+        }
+        if (!save(candidate)) { failedSave(); return; }
+        state = candidate;
+        note.textContent = 'Trial saved on this device; included if you export progress.';
+        render();
+      });
+      undo.addEventListener('click', function () {
+        if (!mayWrite(undo)) { note.textContent = 'Private or stale trial: nothing changed.'; return; }
+        var candidate = load();
+        if (!candidate) { failedRead(); return; }
+        if (JSON.stringify(candidate) !== JSON.stringify(state)) {
+          state = candidate;
+          note.textContent = 'Trial history changed. Review it before using Undo again.';
+          render();
+          return;
+        }
+        if (!removeLastTrial(candidate)) return;
+        if (!save(candidate)) { failedSave(); return; }
+        state = candidate;
+        note.textContent = 'Last trial removed.';
+        render();
+      });
+    }
+    function resetForm() {
+      var latest = load();
+      if (latest) state = latest;
+      note.textContent = latest ? '' : 'Trial history could not be read. Check browser storage and try again.';
       render();
-    });
-    undo.addEventListener('click', function () {
-      if (!removeLastTrial(state)) return;
-      save(state);
-      note.textContent = 'Last trial removed.';
-      render();
-    });
-    render();
+    }
+    root.addEventListener('anf-private-session-change', resetForm);
+    if (typeof MutationObserver !== 'undefined') {
+      new MutationObserver(resetForm).observe(view, { attributes: true, attributeFilter: ['class'] });
+    }
+    resetForm();
     view.appendChild(card);
   }
   if (document.readyState === 'loading') {
