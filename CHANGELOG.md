@@ -102,6 +102,8 @@ so keep one `## [x.y.z]` section per release.
 
 ### Fixed
 
+- Free Reading: Private and stale timer forms cannot change the log. Failed storage writes preserve the current timer and entered minutes; a backward clock no longer silently discards a timer.
+
 - **Cloze SRS critic fixes**: character names are never the blank
   (sentence-initial "___ patea fuerte." no longer demands "Marcos");
   duplicate sentence/answer pairs occupy one batch slot and count

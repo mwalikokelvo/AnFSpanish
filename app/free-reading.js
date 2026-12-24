@@ -335,12 +335,40 @@
     try { storage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* full/blocked: log stays in memory */ }
   }
 
+  /* A timer action starts from durable state, not a mutable UI cache.
+     Refuse failed reads and changed timers; a failed write never publishes
+     a candidate as the current state. No new fields in the backup. */
+  function readDurable(storage) {
+    try {
+      var raw = storage.getItem(KEY);
+      var parsed = raw === null ? empty() : JSON.parse(raw);
+      if (!isObj(parsed) || parsed.v !== SCHEMA) return { ok: false };
+      return { ok: true, state: normalize(parsed) };
+    } catch (e) { return { ok: false }; }
+  }
+  function sameActive(a, b) {
+    return JSON.stringify(a || null) === JSON.stringify(b || null);
+  }
+  function transact(storage, expectedActive, allowed, mutate) {
+    if (!allowed()) return { ok: false, reason: 'private' };
+    var read = readDurable(storage);
+    if (!read.ok) return { ok: false, reason: 'read' };
+    var candidate = read.state;
+    if (!sameActive(candidate.active, expectedActive)) return { ok: false, reason: 'stale' };
+    var value = mutate(candidate);
+    if (!value) return { ok: false, reason: 'invalid' };
+    if (!allowed()) return { ok: false, reason: 'private' };
+    try { storage.setItem(KEY, JSON.stringify(candidate)); }
+    catch (e) { return { ok: false, reason: 'write' }; }
+    return { ok: true, value: value, state: candidate };
+  }
   var api = { KEY: KEY, SCHEMA: SCHEMA, CAP_MIN: CAP_MIN, MAX_SESSIONS: MAX_SESSIONS, MAX_FOLDED_KEYS: MAX_FOLDED_KEYS,
     empty: empty, normalize: normalize, merge: merge, manualItem: manualItem, start: start,
     assess: assess, log: log, discard: discard, summarize: summarize,
     SHELF: SHELF, shelfStatus: shelfStatus, shelfLabel: shelfLabel,
     setShelf: setShelf, shelfDemoted: shelfDemoted, sortByShelf: sortByShelf,
-    clampMinutes: clampMinutes, dayKey: dayKey, load: load, save: save };
+    clampMinutes: clampMinutes, dayKey: dayKey, load: load, save: save,
+    readDurable: readDurable, sameActive: sameActive, transact: transact };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.AnFFreeReading = api;
 })(typeof window !== 'undefined' ? window : globalThis);

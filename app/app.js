@@ -6996,6 +6996,41 @@
     var b = el('button', 'btn small' + (cls ? ' ' + cls : ''), label);
     b.type = 'button'; b.addEventListener('click', fn); return b;
   }
+  function frGeneration() {
+    var safe = window.AnFSpanishSafe;
+    try { return safe && typeof safe.privateSessionGeneration === 'function' &&
+      safe.shouldPersist() ? safe.privateSessionGeneration() : null; }
+    catch (e) { return null; }
+  }
+  function frCurrent(owner) {
+    return !!owner && owner.isConnected && $('view-stories').classList.contains('active') &&
+      (!owner.closest('.fr-card') || $('story-reader').hidden);
+  }
+  function frAllowed(owner, generation) {
+    return frCurrent(owner) && typeof generation === 'number' && frGeneration() === generation;
+  }
+  function frRead() {
+    var read;
+    try { read = fr().readDurable(localStorage); } catch (e) { read = { ok: false }; }
+    if (read.ok) frState = read.state;
+    return read;
+  }
+  function frError(reason) {
+    if (reason === 'private') return 'Private or earlier form — not saved. Open a fresh ordinary form to continue.';
+    if (reason === 'stale') return 'That timer changed. Reopen Free Reading to check the current timer.';
+    if (reason === 'read' || reason === 'write') return 'Storage unavailable — nothing saved. Your existing log is unchanged. Try again.';
+    return 'Give minutes between 1 and ' + fr().CAP_MIN + '.';
+  }
+  function frCommit(owner, generation, expected, mutate, status) {
+    var result;
+    if (!frAllowed(owner, generation)) result = { ok: false, reason: 'private' };
+    else try { result = fr().transact(localStorage, expected, function () {
+      return frAllowed(owner, generation);
+    }, mutate); } catch (e) { result = { ok: false, reason: 'read' }; }
+    if (!result.ok) { if (status.isConnected) status.textContent = frError(result.reason); return null; }
+    frState = result.state;
+    return result.value;
+  }
   function frAfterLog(session) {
     frLive = false;
     frNotice = 'Logged ' + session.minutes + ' minutes of “' + session.title + '”' +
@@ -7004,6 +7039,19 @@
     renderFreeReadingBar();
     if ($('story-reader').hidden) renderStories();
   }
+  var frRefreshingPrivacy = false;
+  window.addEventListener('anf-private-session-change', function () {
+    if (frRefreshingPrivacy || !fr() || !$('view-stories').classList.contains('active')) return;
+    frRefreshingPrivacy = true;
+    try {
+      var old = $('story-list').querySelector('.fr-card');
+      if (old && $('story-reader').hidden) {
+        var wrap = el('div');
+        renderFreeReading(wrap);
+        old.replaceWith(wrap.firstChild);
+      } else renderFreeReadingBar();
+    } finally { frRefreshingPrivacy = false; }
+  });
   function renderFreeReadingBar() {
     if (!fr()) return;
     var list = $('story-list');
@@ -7014,100 +7062,135 @@
     }
     if (frTick) { clearInterval(frTick); frTick = null; }
     bar.innerHTML = '';
-    var state = frLoad();
-    var found = fr().assess(state, Date.now());
-    if (found && found.status === 'backwards') {
-      frSave();
-      frNotice = 'A reading timer was discarded because the clock had moved backwards. Nothing was logged.';
-      found = null;
-    }
+    bar.classList.remove('fr-done');
+    var read = frRead();
+    var state = read.ok ? read.state : frState || fr().empty();
+    // assess may mutate its argument on clock rollback; only a disposable
+    // copy is inspected. A recovered timer is never silently discarded.
+    var found = fr().assess(fr().normalize(state), Date.now());
+    var generation = frGeneration();
+    var status = el('p', 'muted small'); status.setAttribute('aria-live', 'polite');
+    if (!read.ok) status.textContent = frError('read');
+    if (generation === null) status.textContent = 'Private session: timers and reading logs are not saved. Your previous timer is kept.';
     if (!found) {
-      bar.hidden = !frNotice;
+      bar.hidden = !frNotice && !status.textContent;
       if (frNotice) {
         var note = el('p', 'fr-note', frNotice);
         note.setAttribute('aria-live', 'polite');
         bar.appendChild(note);
-        bar.appendChild(frBtn('OK', '', function () { frNotice = ''; renderFreeReadingBar(); }));
+        bar.appendChild(frBtn('OK', '', function () { if (!frCurrent(this)) return; frNotice = ''; renderFreeReadingBar(); }));
       }
+      bar.appendChild(status);
       return;
     }
     bar.hidden = false;
-    var a = found.active;
+    var a = state.active;
+    var expected = fr().normalize(state).active;
     bar.appendChild(el('p', 'kicker', 'Free Reading'));
-    if (!frLive) { /* found after a reload or a killed tab: offer, never assume */
+    function discard() {
+      if (!frCommit(this, generation, expected, function (candidate) {
+        fr().discard(candidate); return true;
+      }, status)) return;
+      frLive = false; frNotice = ''; renderFreeReadingBar();
+      if ($('story-reader').hidden) renderStories();
+    }
+    function keep() {
+      if (!frAllowed(this, generation)) { status.textContent = frError('private'); return; }
+      frLive = true; renderFreeReadingBar();
+    }
+    function openForm(minutes, owner) {
+      if (!frAllowed(owner, generation)) { status.textContent = frError('private'); return; }
+      var current = frRead();
+      if (!current.ok) { status.textContent = frError('read'); return; }
+      if (!fr().sameActive(current.state.active, expected)) { status.textContent = frError('stale'); return; }
+      if (Date.now() < expected.startedAt) {
+        status.textContent = 'Clock moved backwards. Timer kept; nothing was logged. Discard explicitly or wait for the clock to recover.';
+        return;
+      }
+      if (frTick) { clearInterval(frTick); frTick = null; }
+      frStopForm(bar, minutes, expected, generation);
+    }
+    if (found.status === 'backwards') {
+      bar.appendChild(el('p', 'fr-note', 'Clock moved backwards. Timer kept; nothing was logged. Discard explicitly or wait for the clock to recover.'));
+      bar.appendChild(frBtn('Discard timer', '', discard));
+      bar.appendChild(status);
+      return;
+    }
+    if (!frLive) {
       bar.appendChild(el('p', 'fr-note',
         'You started “' + a.title + '” ' + found.elapsedMin + ' minute' +
         (found.elapsedMin === 1 ? '' : 's') + ' ago, for ' + a.plannedMin +
         '. Nothing was logged — the app does not know how much of that was reading.'));
       var row = el('div', 'fr-row');
       row.appendChild(frBtn('Log ' + a.plannedMin + ' min', 'primary',
-        function () { frStopForm(bar, a.plannedMin); }));
+        function () { openForm(a.plannedMin, this); }));
       if (found.cappedMin !== a.plannedMin) {
         row.appendChild(frBtn('Log ' + found.cappedMin + ' min' +
           (found.elapsedMin > fr().CAP_MIN ? ' (capped)' : ''), '',
-          function () { frStopForm(bar, found.cappedMin); }));
+          function () { openForm(found.cappedMin, this); }));
       }
-      row.appendChild(frBtn('Keep reading', '', function () { frLive = true; renderFreeReadingBar(); }));
-      row.appendChild(frBtn('Discard timer', '', function () {
-        fr().discard(state); frSave(); frNotice = ''; renderFreeReadingBar();
-        if ($('story-reader').hidden) renderStories();
-      }));
-      bar.appendChild(row);
+      row.appendChild(frBtn('Keep reading', '', keep));
+      row.appendChild(frBtn('Discard timer', '', discard));
+      bar.appendChild(row); bar.appendChild(status);
       return;
     }
-    var clock = el('p', 'fr-clock');
-    clock.setAttribute('aria-live', 'off');
+    var clock = el('p', 'fr-clock'); clock.setAttribute('aria-live', 'off');
     bar.appendChild(el('p', 'fr-note', 'Reading “' + a.title + '” — just read. No quiz at the end.'));
     bar.appendChild(clock);
     var row2 = el('div', 'fr-row');
     row2.appendChild(frBtn('Stop and log', 'primary', function () {
-      var now = fr().assess(state, Date.now());
-      if (frTick) { clearInterval(frTick); frTick = null; }
-      frStopForm(bar, now ? Math.max(1, Math.round((Date.now() - a.startedAt) / 60000)) : a.plannedMin);
+      openForm(Math.max(1, Math.round((Date.now() - a.startedAt) / 60000)), this);
     }));
-    row2.appendChild(frBtn('Discard timer', '', function () {
-      fr().discard(state); frSave(); frLive = false; renderFreeReadingBar();
-      if ($('story-reader').hidden) renderStories();
-    }));
-    bar.appendChild(row2);
+    row2.appendChild(frBtn('Discard timer', '', discard));
+    bar.appendChild(row2); bar.appendChild(status);
     function tick() {
+      if (Date.now() < a.startedAt) {
+        clock.textContent = 'Clock moved backwards. Timer kept; nothing was logged.';
+        if (frTick) { clearInterval(frTick); frTick = null; }
+        return;
+      }
       var left = a.startedAt + a.plannedMin * 60000 - Date.now();
       if (left > 0) {
         var s = Math.ceil(left / 1000);
         clock.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + ' left';
       } else {
-        clock.textContent = 'Time is up — keep reading if you like. ' +
-          'Nothing is logged until you choose.';
+        clock.textContent = 'Time is up — keep reading if you like. Nothing is logged until you choose.';
         bar.classList.add('fr-done');
-        if (frTick) { clearInterval(frTick); frTick = null; } /* nothing left to count */
+        if (frTick) { clearInterval(frTick); frTick = null; }
       }
     }
     tick();
     if (!bar.classList.contains('fr-done')) frTick = setInterval(tick, 1000);
   }
-  function frStopForm(bar, minutes) {
-    var state = frLoad(), a = state.active;
-    if (!a) { renderFreeReadingBar(); return; }
+  function frStopForm(bar, minutes, expected, generation) {
+    if (!expected) { renderFreeReadingBar(); return; }
     bar.innerHTML = '';
     bar.classList.remove('fr-done');
     bar.appendChild(el('p', 'kicker', 'Free Reading'));
-    var label = el('label', 'fr-field', 'Minutes you actually read — “' + a.title + '”');
+    var label = el('label', 'fr-field', 'Minutes you actually read — “' + expected.title + '”');
     var input = el('input', 'fr-minutes');
     input.type = 'number'; input.min = '1'; input.max = String(fr().CAP_MIN);
     input.value = String(fr().clampMinutes(minutes) || 1);
-    label.appendChild(input);
-    bar.appendChild(label);
+    label.appendChild(input); bar.appendChild(label);
     var status = el('p', 'muted small'); status.setAttribute('aria-live', 'polite');
-    function choose(outcome) {
-      var session = fr().log(state, Number(input.value), outcome, Date.now());
-      if (!session) { status.textContent = 'Give minutes between 1 and ' + fr().CAP_MIN + '.'; return; }
-      frSave(); frAfterLog(session);
+    function choose(owner, outcome) {
+      if (Date.now() < expected.startedAt) {
+        if (status.isConnected) status.textContent = 'Clock moved backwards. Timer kept; nothing was logged.';
+        return;
+      }
+      var session = frCommit(owner, generation, expected, function (candidate) {
+        return fr().log(candidate, Number(input.value), outcome, Date.now());
+      }, status);
+      if (session) frAfterLog(session);
     }
     var row = el('div', 'fr-row');
-    row.appendChild(frBtn('Stopped for now', 'primary', function () { choose('stopped'); }));
-    row.appendChild(frBtn('Finished it', '', function () { choose('finished'); }));
-    row.appendChild(frBtn('Abandon it — that is fine', '', function () { choose('abandoned'); }));
-    row.appendChild(frBtn('Keep reading', '', function () { frLive = true; renderFreeReadingBar(); }));
+    row.appendChild(frBtn('Stopped for now', 'primary', function () { choose(this, 'stopped'); }));
+    row.appendChild(frBtn('Finished it', '', function () { choose(this, 'finished'); }));
+    row.appendChild(frBtn('Abandon it — that is fine', '', function () { choose(this, 'abandoned'); }));
+    row.appendChild(frBtn('Keep reading', '', function () {
+      if (!frAllowed(this, generation)) { status.textContent = frError('private'); return; }
+      frLive = true; renderFreeReadingBar();
+    }));
     bar.appendChild(row);
     bar.appendChild(el('p', 'muted small',
       'Abandoning loses nothing: your place and words stay, and there is nothing to keep up.'));
@@ -7116,7 +7199,9 @@
   function renderFreeReading(wrap) {
     if (!fr()) return;
     renderFreeReadingBar();
-    var state = frLoad();
+    var read = frRead();
+    var state = read.ok ? read.state : frState || fr().empty();
+    var generation = frGeneration();
     var card = el('div', 'card fr-card');
     card.appendChild(el('p', 'kicker', 'Read for pleasure'));
     card.appendChild(el('h3', null, 'Free Reading'));
@@ -7125,6 +7210,9 @@
       'yourself. No quiz, no book report, nothing to keep up — putting a book ' +
       'down for good is a normal choice. The log stays on this device and ' +
       'travels in your progress backup; imported book text never does.'));
+    if (generation === null) card.appendChild(el('p', 'muted small',
+      'Private session: no reading timer or log will be saved. You can still read stories.'));
+    if (!read.ok) card.appendChild(el('p', 'muted small', frError('read')));
     var sum = fr().summarize(state, Date.now());
     if (sum.totalSessions) {
       card.appendChild(el('p', 'muted small fr-summary',
@@ -7216,11 +7304,18 @@
     card.appendChild(row);
     var status = el('p', 'muted small'); status.setAttribute('aria-live', 'polite');
     card.appendChild(frBtn('Start reading', 'primary', function () {
+      if (!frCurrent(this)) return;
       var entry = entries[select.value];
       if (!entry) { status.textContent = 'Pick something to read first.'; return; }
-      frNotice = '';
-      fr().start(state, entry.make(level.value), Number(planned.value), Date.now());
-      frSave(); frLive = true;
+      if (generation === null && frGeneration() === null) {
+        // This path opens the usual reader only; its own privacy gates
+        // are supplied separately by the built-in/imported reader PRs.
+        entry.open(level.value); return; /* no Free Reading write */
+      }
+      if (!frCommit(this, generation, null, function (candidate) {
+        return fr().start(candidate, entry.make(level.value), Number(planned.value), Date.now());
+      }, status)) return;
+      frNotice = ''; frLive = true;
       entry.open(level.value);
       renderFreeReadingBar();
     }));
@@ -7236,9 +7331,10 @@
     mrow.appendChild(frBtn('Start timer for it', '', function () {
       var item = fr().manualItem(title.value);
       if (!item) { status.textContent = 'Give it a title first.'; return; }
-      frNotice = '';
-      fr().start(state, item, Number(planned.value), Date.now());
-      frSave(); frLive = true; renderStories();
+      if (!frCommit(this, generation, null, function (candidate) {
+        return fr().start(candidate, item, Number(planned.value), Date.now());
+      }, status)) return;
+      frNotice = ''; frLive = true; renderStories();
     }));
     var did = el('input', 'fr-minutes');
     did.type = 'number'; did.min = '1'; did.max = String(fr().CAP_MIN); did.placeholder = 'Minutes';
@@ -7253,9 +7349,10 @@
     mrow.appendChild(frBtn('Log reading I already did', '', function () {
       var item = fr().manualItem(title.value);
       if (!item) { status.textContent = 'Give it a title first.'; return; }
-      var session = fr().log(state, Number(did.value), outcome.value, Date.now(), item, true);
-      if (!session) { status.textContent = 'Give minutes between 1 and ' + fr().CAP_MIN + '.'; return; }
-      frSave(); frAfterLog(session);
+      var session = frCommit(this, generation, null, function (candidate) {
+        return fr().log(candidate, Number(did.value), outcome.value, Date.now(), item, true);
+      }, status);
+      if (session) frAfterLog(session);
     }));
     card.appendChild(mrow);
     card.appendChild(status);

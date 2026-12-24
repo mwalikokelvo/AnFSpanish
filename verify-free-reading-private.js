@@ -1,0 +1,16 @@
+'use strict';
+const assert=require('node:assert/strict'), F=require('./app/free-reading.js');
+let raw=null, readFails=false, writeFails=false, writes=0;
+const store={getItem(){if(readFails)throw Error('read');return raw;},setItem(k,v){if(writeFails)throw Error('write');writes++;raw=v;}};
+const now=Date.UTC(2026,11,24), item=F.manualItem('Ordinary synthetic book'), privateItem=F.manualItem('Private synthetic book');
+const commit=(expected,allow,mutate)=>F.transact(store,expected,()=>allow,mutate);
+let out=commit(null,true,s=>F.start(s,item,10,now));assert.ok(out.ok);
+const active=out.state.active, prior=raw;
+assert.equal(commit(active,false,s=>F.log(s,5,'finished',now)).reason,'private');assert.equal(raw,prior);
+assert.equal(commit(null,true,s=>F.start(s,privateItem,5,now)).reason,'stale');assert.equal(raw,prior);
+readFails=true;assert.equal(commit(active,true,s=>F.log(s,5,'finished',now)).reason,'read');readFails=false;
+writeFails=true;assert.equal(commit(active,true,s=>F.log(s,5,'finished',now)).reason,'write');assert.equal(raw,prior);writeFails=false;
+let checks=0;out=F.transact(store,active,()=>++checks===1,s=>F.log(s,5,'finished',now));assert.equal(out.reason,'private');assert.equal(raw,prior);
+assert.equal(writes,1);out=commit(active,true,s=>F.log(s,5,'finished',now));assert.ok(out.ok);assert.equal(out.state.active,null);assert.equal(out.state.sessions.length,1);
+assert.equal(commit(active,true,s=>F.log(s,5,'finished',now)).reason,'stale');assert.equal(writes,2);
+console.log('Free Reading transactional storage: private/stale/read/write/recheck refused, fresh ordinary saved once.');
