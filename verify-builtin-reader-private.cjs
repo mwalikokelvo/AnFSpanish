@@ -24,11 +24,26 @@ async function exercise(page,shot) {
  await page.evaluate(()=>{AnFSpanishSafe.setPrivateSession(true);AnFSpanishSafe.setPrivateSession(false);});
  await reveal();await page.locator('#story-bookmark').click();assert.deepEqual(await snap(),opened);
  await back();await open(1);await reveal();await page.locator('#story-bookmark').click();assert.notDeepEqual(await snap(),opened);await back();
- console.log('PASS normal/active Private/silent transition/level switch/detached/fresh normal');
+ const beforeV3=await snap();await priv(true);
+ await page.locator('#story-list .story-card').first().click();
+ await page.locator('#story-bookmark').click();assert.deepEqual(await snap(),beforeV3);
+ await back();await priv(false);await page.locator('#story-list .story-card').first().click();await page.locator('#story-bookmark').click();assert.notDeepEqual(await snap(),beforeV3);await back();
+ const beforeSeries=await snap();await priv(true);
+ await page.locator('.series-card .graded-cover').first().click();
+ await page.locator('#story-text .graded-reveal').last().click();await page.locator('#story-bookmark').click();
+ assert.deepEqual(await snap(),beforeSeries);
+ // Chapter navigation must inherit the opening generation even if Private is
+ // off again before the new chapter is opened.
+ await priv(false);
+ const next=page.locator('#graded-extra .novel-nav button').first();
+ if(await next.count()){await next.click();await page.locator('#story-text .graded-reveal').first().click();}
+ assert.deepEqual(await snap(),beforeSeries);await back();
+ await page.locator('.series-card .graded-cover').first().click();await page.locator('#story-text .graded-reveal').last().click();assert.notDeepEqual(await snap(),beforeSeries);await back();
+ console.log('PASS normal/active Private/silent transition/level switch/detached/fresh normal plus direct V3/series and inherited chapter');
 }
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;const browser=await chromium.launch({headless:true,executablePath:process.env.ANF_CHROMIUM,args:['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1']});
 try { for(const [name,width,height] of [['desktop',1280,900],['narrow',390,844]]) {active=baseline||root;sealed=false;const c=await browser.newContext({viewport:{width,height}});await c.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());const p=await c.newPage();await p.goto(origin);
-if(baseline){await p.waitForFunction(async()=>navigator.serviceWorker.controller&&(await caches.keys()).includes('anf-spanish-v107'));active=root;await p.evaluate(async()=>{let r=await navigator.serviceWorker.getRegistration();let done=new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));await r.update();await done;});await p.waitForFunction(async()=>navigator.serviceWorker.controller&&(await caches.keys()).includes('anf-spanish-v123')&&!(await caches.keys()).includes('anf-spanish-v107'));await p.reload();sealed=true;await c.setOffline(true);await p.reload();}
+if(baseline){await p.waitForFunction(async()=>navigator.serviceWorker.controller&&(await caches.keys()).includes('anf-spanish-v107'));active=root;await p.waitForFunction(async()=>{const r=await navigator.serviceWorker.getRegistration();return !!r?.active && r.active.state==='activated' && !r.installing && !r.waiting;});for(let i=0;i<5;i++){try{await p.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update();});break;}catch(e){if(i===4)throw e;await p.waitForTimeout(300);}}await p.waitForFunction(async()=>navigator.serviceWorker.controller&&(await caches.keys()).includes('anf-spanish-v123')&&!(await caches.keys()).includes('anf-spanish-v107'));for(let i=0;i<4;i++){await p.reload();if(await p.evaluate(()=>typeof AnFSpanishSafe.privateSessionGeneration==='function'))break;await p.waitForTimeout(300);}assert.ok(await p.evaluate(()=>typeof AnFSpanishSafe.privateSessionGeneration==='function'));sealed=true;await c.setOffline(true);await p.reload();assert.ok(await p.evaluate(()=>typeof AnFSpanishSafe.privateSessionGeneration==='function'));}
 const before=requests;await exercise(p,process.env.ANF_SHOTS?path.join(process.env.ANF_SHOTS,name+'.png'):null);if(sealed)assert.equal(requests,before);await c.close();}
 const c=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});await c.route('**/*',r=>r.request().url().startsWith('file:')?r.continue():r.abort());const p=await c.newPage();await p.goto('file://'+path.resolve('anf-spanish.html'));await exercise(p,null);await c.close();
 }finally{await browser.close();server.close();}})().catch(e=>{console.error(e);server.close();process.exitCode=1});
