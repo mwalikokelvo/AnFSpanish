@@ -244,7 +244,11 @@
         if (incoming[c] > (counts[c] || 0)) marks.push(m);
       });
       var joined = deepMerge(cur, inc);
-      joined.marks = marks;
+      // Preserve stable within-day order, but older imported marks must
+      // not become the current recommendation merely by being appended.
+      joined.marks = marks.sort(function (a, b) {
+        return String(a && a.date || '').localeCompare(String(b && b.date || ''));
+      });
       return joined;
     }
     if (Array.isArray(cur) && Array.isArray(inc)) {
