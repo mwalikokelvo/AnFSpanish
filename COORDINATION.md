@@ -2048,3 +2048,12 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
 - Research: Common grammar. Original explanation.
 - Interview: none.
 - Real example/taste: short quiz with three questions.
+
+## Proposed by Grok research Dec 24 2026 evening (queue empty — waiting for claim)
+
+### Street pack: At the supermarket
+- Outcome: Original 10-item street pack with quiz for everyday supermarket speech (asking for items, prices, checkout), with regional notes for Spain/Mexico/Argentina.
+- Pass/fail: Content is original, no recycled story sentences; quiz has correct answers; unique title not matching existing packs.
+- Research: High-frequency everyday speech. Original wording only from public patterns of street speech.
+- Interview: none — content fits existing street pack format.
+- Real example/taste: short original dialogues for common supermarket interactions.
