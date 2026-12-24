@@ -2034,3 +2034,10 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
 - Research: High-frequency everyday speech. Original wording only from public patterns.
 - Interview: none — content fits existing street pack format.
 - Real example/taste: short original dialogues for common pharmacy interactions.
+
+### Dictation set: Asking for directions
+- Outcome: 12 original sentences for dictation practice on asking and giving directions in the city.
+- Pass/fail: Sentences are original, level-appropriate, no copy from sources; unique set title.
+- Research: Common travel speech. Original.
+- Interview: none.
+- Real example/taste: clear short sentences.
