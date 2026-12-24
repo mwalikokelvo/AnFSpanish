@@ -1480,12 +1480,13 @@
           return rec; /* {meta, chapters} */
         });
       },
-      setProgress: function (id, progress) {
+      setProgress: function (id, progress, allowed) {
+        if (allowed && !allowed()) return Promise.resolve(null);
         /* Single read-modify-write: interleaving with delete must not
            resurrect a meta record with no chapters. */
         if (adapter.updateMeta) {
           return adapter.updateMeta(id, function (meta) {
-            if (!meta) return null;
+            if (!meta || (allowed && !allowed())) return null;
             if ((meta.progress && meta.progress.doneSentences || 0) >
                 (progress.doneSentences || 0)) return meta; /* furthest wins, even across tabs */
             meta.progress = progress;
@@ -1493,7 +1494,7 @@
           });
         }
         return adapter.getMeta(id).then(function (meta) {
-          if (!meta) return null;
+          if (!meta || (allowed && !allowed())) return null;
           meta.progress = progress;
           return adapter.putMeta(meta).then(function () { return meta; });
         });

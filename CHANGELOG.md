@@ -102,6 +102,8 @@ so keep one `## [x.y.z]` section per release.
 
 ### Fixed
 
+- Imported reader: Private and stale reading sessions do not persist position, bookmarks or reading-open activity. Resume normal saving by reopening the book.
+
 - **Cloze SRS critic fixes**: character names are never the blank
   (sentence-initial "___ patea fuerte." no longer demands "Marcos");
   duplicate sentence/answer pairs occupy one batch slot and count
