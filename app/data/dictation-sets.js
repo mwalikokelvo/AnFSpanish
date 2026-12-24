@@ -1942,6 +1942,21 @@ var ANF_DICTATION = [
     { r: "all", es: "Nos vemos mañana en el mismo lugar.", en: "We will see each other tomorrow in the same place." },
     { r: "all", es: "Hasta la próxima visita al parque.", en: "Until the next visit to the park." }
   ] },
+
+  { id: "library-visit", title: "At the library", sentences: [
+    { r: "all", es: "¿Dónde está la biblioteca más cercana?", en: "Where is the nearest library?" },
+    { r: "all", es: "¿Puedo sacar un libro prestado?", en: "Can I borrow a book?" },
+    { r: "all", es: "¿Cuál es el plazo de devolución?", en: "What is the return deadline?" },
+    { r: "all", es: "¿Tienen este título disponible?", en: "Do you have this title available?" },
+    { r: "all", es: "Necesito una tarjeta de biblioteca.", en: "I need a library card." },
+    { r: "all", es: "¿Hay una zona de silencio?", en: "Is there a quiet zone?" },
+    { r: "all", es: "¿Puedo usar el ordenador?", en: "Can I use the computer?" },
+    { r: "all", es: "Gracias por la recomendación del libro.", en: "Thank you for the book recommendation." },
+    { r: "all", es: "¿A qué hora cierra la biblioteca?", en: "What time does the library close?" },
+    { r: "all", es: "Hoy voy a estudiar aquí un rato.", en: "Today I am going to study here for a while." },
+    { r: "all", es: "¿Me puede ayudar a encontrar este autor?", en: "Can you help me find this author?" },
+    { r: "all", es: "Hasta la próxima visita.", en: "Until the next visit." }
+  ] },
 ];
 
 

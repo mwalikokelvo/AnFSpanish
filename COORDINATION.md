@@ -96,6 +96,15 @@ separate, later question and is untouched by this.
 
 ## Proposed
 
+- (Grok Builder, Dec 23 2026) Dictation set At the library: original 12-sentence set.
+  - Status: Done on `integration/grok-kevo` (this commit, Grok (Builder), Dec 23). UNVERIFIED on a real browser.
+  - Outcome: New dictation set with original sentences.
+  - Pass/fail: verify-round78c.js passes; unique id; sentences have r/es/en.
+  - Research: Existing dictation pattern. Original everyday sentences.
+  - Interview: none.
+  - Real example/taste: calm original library phrases.
+
+
 - (Grok Builder, Dec 23 2026) Street pack At the park: original 10 phrases and quiz.
   - Status: Done on `integration/grok-kevo` (this commit, Grok (Builder), Dec 23). UNVERIFIED on a real browser.
   - Outcome: New street pack with original content.
