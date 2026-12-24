@@ -190,6 +190,7 @@ def main():
     # manifest globals stay undefined and speak() falls back to speech
     # synthesis with the voice switch's language hint (es-MX / es-ES).
     # The MX ext manifest (3,971 entries) is never inlined.
+    html = html.replace('<script src="data/dictation-sets.js"></script>', "<script>\n" + (APP / "data" / "dictation-sets.js").read_text(encoding="utf-8") + "\n</script>")
     html = html.replace('<script src="data/audio-manifest.js"></script>\n', '')
     html = html.replace('<script src="data/audio-manifest-mx.js"></script>\n', '')
     html = html.replace('<script src="data/audio-manifest-mx-ext.js"></script>\n', '')
