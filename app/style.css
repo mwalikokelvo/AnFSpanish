@@ -1130,3 +1130,6 @@ select { min-height: 44px; min-width: 44px; }
 #body-diagram .body-labels { display:grid; gap:.35rem; flex:1 1 180px; min-width:0; }
 #body-diagram .body-labels button { white-space:normal; text-align:left; }
 #body-diagram input { max-width:100%; }
+
+#body-diagram summary { cursor:pointer; font-weight:600; min-height:44px; padding:.6rem 0; }
+#body-diagram [role=status]:empty { display:none; }
