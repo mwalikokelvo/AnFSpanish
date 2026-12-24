@@ -63,6 +63,7 @@ def main():
     triage_inbox = (APP / "triage-inbox.js").read_text(encoding="utf-8")
     offline_share = (APP / "offline-share.js").read_text(encoding="utf-8")
     safe_links = (APP / "safe-links.js").read_text(encoding="utf-8")
+    query_fanout = (APP / "query-fanout.js").read_text(encoding="utf-8")
     progress_backup = (APP / "progress-backup.js").read_text(encoding="utf-8")
     v3 = (APP / "data" / "v3-content.js").read_text(encoding="utf-8")
     gl1 = (APP / "data" / "grammar-lessons-1.js").read_text(encoding="utf-8")
@@ -163,6 +164,8 @@ def main():
     # fail closed, so embed safe-links rather than lose Private mode.
     assert '<script src="safe-links.js"></script>' in html, "safe-links tag not found in index.html"
     html = html.replace('<script src="safe-links.js"></script>', "<script>\n" + safe_links + "\n</script>")
+    assert '<script src="query-fanout.js"></script>' in html, "query-fanout tag not found in index.html"
+    html = html.replace('<script src="query-fanout.js"></script>', "<script>\n" + query_fanout + "\n</script>")
     html = html.replace('<script src="progress-backup.js"></script>', "<script>\n" + progress_backup + "\n</script>")
     html = html.replace(
         '<script src="data/v3-content.js"></script>',
