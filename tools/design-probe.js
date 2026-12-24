@@ -113,7 +113,10 @@ const scopes = {};
   if (roots[1]) scopes['dark (media)'] = { ...roots[0].t, ...roots[1].t };
   for (const b of blocks) {
     const m = /data-theme="(\w+)"/.exec(b.sel);
-    if (m) scopes[`${m[1]} (chosen)`] = { ...roots[0].t, ...b.t };
+    if (m) {
+      const key = `${m[1]} (chosen)`;
+      scopes[key] = { ...(scopes[key] || roots[0].t), ...b.t };
+    }
   }
 }
 function rgb(v, over) {
@@ -243,6 +246,44 @@ check(/:focus-visible/.test(css), 'visible focus style missing');
       `nav tab ${view}: label text and title both required (icons-only phones)`);
   check(/setAttribute\('aria-current', 'page'\)/.test(js) && /removeAttribute\('aria-current'\)/.test(js),
     'showView must move aria-current with the active tab');
+}
+
+/* ---------- dark frost (material, not a render claim) ---------- */
+{
+  const marker = '/* Always&Forever dark frost:';
+  const frost = css.slice(css.indexOf(marker));
+  check(css.includes(marker), 'dark frost material missing');
+  const take = name => new RegExp('--frost-' + name + ':\\s*([^;]+);', 'g');
+  const panels = [...frost.matchAll(take('panel'))].map(m => m[1].trim());
+  const floats = [...frost.matchAll(take('floating'))].map(m => m[1].trim());
+  const solid = '#10261b', panel = 'rgba(6, 32, 26, .58)', floating = 'rgba(6, 32, 26, .70)';
+  check(panels.includes(solid) && panels.includes(panel), 'panel .58 frost or solid fallback missing');
+  check(floats.includes(solid) && floats.includes(floating), 'floating .70 frost or solid fallback missing');
+  check(/@supports[^{}]*backdrop-filter/.test(frost) &&
+    /--frost-filter:\s*blur\(18px\) brightness\(\.30\)/.test(frost),
+    'filter capability gate or dark backdrop brightness bound missing');
+  check(/@media \(prefers-reduced-transparency: reduce\)[\s\S]*?--frost-filter:\s*none/.test(frost) &&
+    /@media \(forced-colors: active\)[\s\S]*?--frost-panel:\s*Canvas/.test(frost),
+    'reduced transparency or system forced-color fallback missing');
+  check(!/(?:^|[;{])\s*(?:min-|max-)?(?:width|height)|(?:^|[;{])\s*font-size\s*:/.test(frost),
+    'frost may not change targets or type');
+  check(!/transition\s*:|animation\s*:/.test(frost), 'frost must be static');
+  // Both surface recipes must stay dark against even a white backdrop,
+  // bounded by the actual filter. Compare opaque ink and the scoped muted labels.
+  for (const surface of [panel, floating]) {
+    const bg = rgb(surface, [77, 77, 77]);
+    for (const [color, min] of [['#fff', 6], ['#d0ddd7', 4.5], ['#b8cac0', 4.5]])
+      check(contrast(rgb(color), bg) >= min, `frost contrast below ${min}:1 for ${color} on ${surface}`);
+  }
+  check(/html\[data-theme="dark"\][\s\S]*?--frost-panel/.test(frost) &&
+    /@media \(prefers-color-scheme: dark\)\s*\{\s*html:not\(\[data-theme="light"\]\)/.test(frost),
+    'manual dark / OS dark explicit light exclusion missing');
+  const worker = fs.readFileSync(path.join(root, 'app/sw.js'), 'utf8');
+  const version = /var CACHE = 'anf-spanish-v(\d+)'/.exec(worker);
+  check(version && Number(version[1]) >= 142 && /'style\.css'/.test(worker) &&
+    /'app\.js'/.test(worker) && /'index\.html'/.test(worker),
+    'frost stylesheet requires bumped cached app shell');
+  notes.push('dark frost: static opacity, contrast bound, fallback and shell cache gate');
 }
 
 /* ---------- report ---------- */
