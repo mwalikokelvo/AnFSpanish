@@ -4139,6 +4139,7 @@
     return saved[st.id] || { sentence: 0, bookmarked: false };
   }
   function saveStoryProgress(st, patch) {
+    if (st.imported && !importedReaderCanSave(st)) return storyProgress(st);
     var saved = storeGet('anf-spanish-story-progress', {});
     saved[st.id] = Object.assign({}, saved[st.id] || { sentence: 0, bookmarked: false }, patch);
     storeSet('anf-spanish-story-progress', saved);
@@ -4165,7 +4166,7 @@
     };
     var prog = storyProgress(st);
     if (bm) { bm.textContent = prog.bookmarked ? 'Bookmarked ✓' : 'Bookmark'; bm.setAttribute('aria-pressed', prog.bookmarked ? 'true' : 'false');
-      bm.onclick = function () { var p = saveStoryProgress(st, { bookmarked: !storyProgress(st).bookmarked }); bm.textContent = p.bookmarked ? 'Bookmarked ✓' : 'Bookmark'; bm.setAttribute('aria-pressed', p.bookmarked ? 'true' : 'false'); }; }
+      bm.onclick = function () { if (st.imported && !importedReaderCanSave(st)) { importedPrivacyNotice(); return; } var p = saveStoryProgress(st, { bookmarked: !storyProgress(st).bookmarked }); bm.textContent = p.bookmarked ? 'Bookmarked ✓' : 'Bookmark'; bm.setAttribute('aria-pressed', p.bookmarked ? 'true' : 'false'); }; }
     updateStoryProgress(st, prog.sentence || 0);
   }
   function updateStoryProgress(st, sentenceIdx) {
@@ -4429,6 +4430,7 @@
     return box;
   }
   function renderStories() {
+    importedOpenToken++;
     stopListenAll(); /* leaving the reader for the list ends listen-all */
     var wrap = $('story-list');
     wrap.hidden = false;
@@ -4472,6 +4474,7 @@
     return frag;
   }
   function openStory(id) {
+    importedOpenToken++;
     var st = null;
     V3.STORIES.forEach(function (s) { if (s.id === id) st = s; });
     if (!st) return;
@@ -5063,6 +5066,7 @@
     });
   }
   function openSeriesChapter(book, ch) {
+    importedOpenToken++;
     stopListenAll();
     var pseudo = seriesPseudo(book, ch);
     if (!pseudo.sentences.length) return;
@@ -5484,6 +5488,7 @@
   var gradedReadPlace = 0; /* furthest sentence seen this open */
   var gradedPlaceObserver = null;
   function openGraded(st, level, keepSentence) {
+    importedOpenToken++;
     if (!st || !st.levels || !Array.isArray(st.levels[level])) level = 'A1';
     if (!st || !st.levels || !Array.isArray(st.levels.A1)) return;
     stopListenAll(); /* level switch (or a fresh open) ends listen-all */
@@ -5727,6 +5732,35 @@
      The parse/storage core is the shared-core candidate for
      AnFBooks; see docs/graded-stories-harvest.md. */
   var importedRenderToken = 0;
+  var importedOpenToken = 0;
+  // Generation belongs to the whole open reader, not whichever privacy
+  // mode happens to be present when a delayed callback runs.
+  function importedGeneration() {
+    var safe = window.AnFSpanishSafe;
+    try {
+      return safe && typeof safe.privateSessionGeneration === 'function' &&
+        typeof safe.shouldPersist === 'function' && safe.shouldPersist()
+        ? safe.privateSessionGeneration() : null;
+    } catch (e) { return null; }
+  }
+  function importedGenerationValid(generation) {
+    return typeof generation === 'number' && importedGeneration() === generation;
+  }
+  function importedReaderCurrent(st) {
+    return currentStory === st && st.importedToken === importedOpenToken &&
+      !$('story-reader').hidden && $('view-stories').classList.contains('active');
+  }
+  function importedReaderCanSave(st) {
+    return importedReaderCurrent(st) && importedGenerationValid(st.importedGeneration);
+  }
+  function importedPrivacyNotice() {
+    var notice = $('imported-position-notice');
+    if (notice && currentStory && currentStory.imported) {
+      notice.textContent = importedReaderCanSave(currentStory) ? 'Reading position is kept on this device. A pending library update is skipped if Private starts.'
+        : 'Position and bookmark changes are not saved in this reader session. Reopen the book outside Private session to resume saving.';
+    }
+  }
+  window.addEventListener('anf-private-session-change', importedPrivacyNotice);
   var importedProgressTimer = null;
   var importedPendingProgress = {};
   var importedFlushWired = false;
@@ -5739,7 +5773,10 @@
     });
     importedPendingProgress = {};
     return Promise.all(pendings.map(function (pending) {
-      return bookImport().store().setProgress(pending.id, pending.progress)
+      function allowed() { return importedGenerationValid(pending.generation); }
+      if (!allowed()) return Promise.resolve();
+      // Recheck after the asynchronous IndexedDB read and before its put.
+      return bookImport().store().setProgress(pending.id, pending.progress, allowed)
         .catch(function () {});
     }));
   }
@@ -6318,7 +6355,9 @@
   function openImportedBook(meta) {
     var BI = bookImport();
     if (!BI) return;
+    var token = ++importedOpenToken, generation = importedGeneration();
     BI.store().get(meta.id).then(function (rec) {
+      if (token !== importedOpenToken || !$('view-stories').classList.contains('active')) return;
       if (!rec.chapters || !rec.chapters.length) {
         window.alert('That imported book has no readable chapters on this device. Delete it and import it again.');
         renderStories();
@@ -6326,8 +6365,21 @@
       }
       var p = rec.meta.progress || {};
       var chapter = Math.min(Math.max(p.chapter || 0, 0), rec.chapters.length - 1);
-      openImportedChapter(rec, chapter, p.sentence || 0);
+      var sentence = Math.min(Math.max(p.sentence || 0, 0), rec.chapters[chapter].sentences.length);
+      // A normal-origin local mark may have been saved before a Private
+      // transition invalidated its pending library transaction. Read the
+      // existing ordinary local position only; do not create a new write.
+      var furthest = importedDoneSentences(rec, chapter, sentence);
+      rec.chapters.forEach(function (c, i) {
+        var pos = storyProgress({ id: 'imported-' + rec.meta.id + '-' + i }).sentence || 0;
+        pos = Math.min(Math.max(pos, 0), c.sentences.length);
+        if (!pos) return;
+        var done = importedDoneSentences(rec, i, pos);
+        if (done > furthest) { furthest = done; chapter = i; sentence = pos; }
+      });
+      openImportedChapter(rec, chapter, sentence, generation, token);
     }).catch(function (e) {
+      if (token !== importedOpenToken) return;
       window.alert((e && e.message) ? e.message : 'That book could not be opened.');
       renderStories();
     });
@@ -6339,13 +6391,16 @@
     }
     return done + Math.min(sentenceIdx, rec.chapters[chapterIdx].sentences.length);
   }
-  function saveImportedProgress(rec, chapterIdx, sentenceIdx) {
+  function saveImportedProgress(rec, chapterIdx, sentenceIdx, pseudo) {
+    if (!importedReaderCanSave(pseudo)) return;
     var progress = { chapter: chapterIdx, sentence: sentenceIdx,
       doneSentences: importedDoneSentences(rec, chapterIdx, sentenceIdx) };
-    var existing = rec.meta.progress || {};
+    var queued = importedPendingProgress[rec.meta.id];
+    var existing = queued && queued.generation === pseudo.importedGeneration
+      ? queued.progress : (rec.meta.progress || {});
     if ((existing.doneSentences || 0) > progress.doneSentences) return; /* furthest point wins */
-    rec.meta.progress = progress;
-    importedPendingProgress[rec.meta.id] = { id: rec.meta.id, progress: progress };
+    importedPendingProgress[rec.meta.id] = { id: rec.meta.id, progress: progress,
+      generation: pseudo.importedGeneration };
     if (!importedFlushWired && typeof window !== 'undefined') {
       importedFlushWired = true;
       window.addEventListener('pagehide', flushImportedProgress);
@@ -6356,7 +6411,8 @@
     if (importedProgressTimer) clearTimeout(importedProgressTimer);
     importedProgressTimer = setTimeout(flushImportedProgress, 600);
   }
-  function openImportedChapter(rec, chapterIdx, keepSentence) {
+  function openImportedChapter(rec, chapterIdx, keepSentence, generation, token) {
+    if (token !== importedOpenToken) return;
     stopListenAll();
     var chapter = rec.chapters[chapterIdx];
     if (!chapter) return;
@@ -6366,6 +6422,7 @@
       level: rec.meta.format,
       place: rec.meta.title,
       imported: true,
+      importedGeneration: generation, importedToken: token,
       sentences: chapter.sentences.map(function (s) {
         return typeof s === 'string'
           ? { es: s, en: '', lang: '' }
@@ -6379,11 +6436,13 @@
     };
     currentStory = pseudo;
     gradedReadPlace = Math.min(keepSentence || 0, pseudo.sentences.length);
-    recordStoryOpen(pseudo.id);
-    recordActivity('reading', 1);
     $('story-list').hidden = true;
     var reader = $('story-reader');
     reader.hidden = false;
+    if (importedReaderCanSave(pseudo)) {
+      recordStoryOpen(pseudo.id);
+      recordActivity('reading', 1);
+    }
     $('graded-levels').hidden = true;
     if ($('graded-vocab')) $('graded-vocab').hidden = true;
     $('story-level').textContent = rec.meta.title + ' · chapter ' +
@@ -6394,6 +6453,11 @@
     offReader.innerHTML = '';
     offReader.appendChild(el('span', 'graded-offline-ok',
       'On this device ✓ · imported book, reads offline'));
+    var positionNotice = el('p', 'muted small');
+    positionNotice.id = 'imported-position-notice';
+    positionNotice.setAttribute('role', 'status');
+    offReader.appendChild(positionNotice);
+    importedPrivacyNotice();
     $('story-title').textContent = chapter.title;
     var enP = $('story-en');
     enP.textContent = 'English help for your book stays on this device: ' +
@@ -6405,10 +6469,12 @@
     enP.hidden = true;
     $('story-translate').textContent = 'About English help';
     function markRead(n) {
+      if (!importedReaderCurrent(pseudo)) return;
       var done = Math.max(storyProgress(pseudo).sentence || 0, n);
+      if (!importedReaderCanSave(pseudo)) { importedPrivacyNotice(); return; }
       saveStoryProgress(pseudo, { sentence: done });
       updateStoryProgress(pseudo, done);
-      saveImportedProgress(rec, chapterIdx, done);
+      saveImportedProgress(rec, chapterIdx, done, pseudo);
       return done;
     }
     var textP = $('story-text');
@@ -6478,7 +6544,7 @@
     });
     select.value = String(chapterIdx);
     select.addEventListener('change', function () {
-      openImportedChapter(rec, Number(select.value), 0);
+      if (importedReaderCurrent(pseudo)) openImportedChapter(rec, Number(select.value), 0, generation, token);
     });
     extra.appendChild(select);
     var nav = el('div', 'novel-nav');
@@ -6487,7 +6553,7 @@
         '← ' + rec.chapters[chapterIdx - 1].title);
       prevBtn.type = 'button';
       prevBtn.addEventListener('click', function () {
-        openImportedChapter(rec, chapterIdx - 1, 0);
+        if (importedReaderCurrent(pseudo)) openImportedChapter(rec, chapterIdx - 1, 0, generation, token);
       });
       nav.appendChild(prevBtn);
     }
@@ -6496,8 +6562,9 @@
         'Next chapter — ' + rec.chapters[chapterIdx + 1].title + ' →');
       nextBtn.type = 'button';
       nextBtn.addEventListener('click', function () {
+        if (!importedReaderCurrent(pseudo)) return;
         markRead(pseudo.sentences.length);
-        openImportedChapter(rec, chapterIdx + 1, 0);
+        openImportedChapter(rec, chapterIdx + 1, 0, generation, token);
       });
       nav.appendChild(nextBtn);
     } else {
@@ -9737,6 +9804,7 @@
 
   /* ---------- navigation ---------- */
   function showView(name) {
+    if (name !== 'stories') importedOpenToken++;
     if (name !== 'stories' && document.querySelector('#view-stories.active')) stopListenAll();
     document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
     var target = $('view-' + name);
