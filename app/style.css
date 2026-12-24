@@ -429,7 +429,7 @@ input[type="text"] { padding-left: 14px; background-image: none; }
   font: inherit; color: var(--ink); cursor: pointer; border-radius: 4px;
 }
 .sheet {
-  position: fixed; left: 0; right: 0; bottom: 58px; z-index: 20;
+  position: fixed; left: 0; right: 0; bottom: 58px; z-index: 71; /* above the floating screen tutor while open */
   background: rgba(0, 0, 0, .4); padding-top: 40px;
 }
 .sheet-inner {
