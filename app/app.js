@@ -4038,7 +4038,7 @@
   }
   function sheetCurrent(owner, node) {
     return sheetOwner === owner && document.querySelector('.view.active') === owner.view &&
-      !$('sheet').hidden && $('sheet-body').contains(node) && sheetVisible(node);
+      sheetVisible(owner.view) && !$('sheet').hidden && $('sheet-body').contains(node) && sheetVisible(node);
   }
   function sheetCanSave(owner, node) {
     var safe = window.AnFSpanishSafe;
@@ -4096,7 +4096,7 @@
         var p = el('p', 'muted small', '“' + w + '” is also a form of ');
         var b = el('button', 'linklike', alt.entry.es);
         b.type = 'button';
-        b.addEventListener('click', function () { if (sheetCurrent(owner, b)) openSheet(alt.entry.es, story, b); });
+        b.addEventListener('click', function () { if (sheetCurrent(owner, b) && sheetGeneration() === owner.generation) openSheet(alt.entry.es, story, b); });
         p.appendChild(b);
         p.appendChild(document.createTextNode(' — ' + alt.entry.en.split(';')[0]));
         body.appendChild(p);
