@@ -9,6 +9,11 @@ so keep one `## [x.y.z]` section per release.
 
 ### Added
 
+- **Dark frost**: Home and learning panels, navigation, menus and
+  floating sheets use dark-tinted glass with a solid accessibility fallback.
+  Light mode, controls, and practice behavior are unchanged. Device feel
+  and performance remain unverified.
+
 - **Review & reading inbox** (Home): your saved words and started
   stories sorted on this device into Needs you / Worth a look / Low
   priority, each item with a one-line summary and why it landed
