@@ -7,6 +7,8 @@ so keep one `## [x.y.z]` section per release.
 
 ## [Unreleased]
 
+- Grammar Pattern drills: comparative triads (A2–B1) give active base → comparative → relative-superlative practice with contextual analytic alternatives and gender agreement; no score, recording or saved answer. Corrected the existing double-article superlative quiz and its same-family explanation.
+
 ### Added
 
 - **Review & reading inbox** (Home): your saved words and started
