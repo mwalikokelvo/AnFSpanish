@@ -9,6 +9,8 @@ so keep one `## [x.y.z]` section per release.
 
 ### Added
 
+- **Find a starting point** (Learn): optional topical self-selection or a one-tap suggestion from the highest level with saved completed lessons. No progress written or CEFR claim. Existing roadmap remains open. Learn answers/marks cannot save points or completion during or after a private attempt; reopen for fresh ordinary practice. Device UNVERIFIED.
+
 - **Review & reading inbox** (Home): your saved words and started
   stories sorted on this device into Needs you / Worth a look / Low
   priority, each item with a one-line summary and why it landed
