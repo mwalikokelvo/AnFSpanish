@@ -2064,3 +2064,10 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
 - Research: Common travel and everyday speech. Original wording.
 - Interview: none.
 - Real example/taste: clear short sentences about food.
+
+### Usage-doubts lesson: «ser» vs «estar» for locations and states
+- Outcome: Short original lesson and quiz distinguishing permanent vs temporary uses of ser and estar, with examples of locations and feelings.
+- Pass/fail: Lesson in own words, quiz tests the distinction, no copied text.
+- Research: Common grammar pair. Original explanation and examples.
+- Interview: none.
+- Real example/taste: short quiz with three questions on locations and states.
