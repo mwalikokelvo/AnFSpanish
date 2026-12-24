@@ -327,11 +327,73 @@
   }
   function speak(text, rate) { playQueue([{ text: text, rate: rate }]); }
 
+  /* One noun and meaning at a time: base → comparative (before que) →
+     relative superlative (article + adjective when the noun is omitted).
+     These are editorial A2/B1 patterns, not a general Spanish grader.
+     Analytic variants are listed only for the meanings that support them. */
+  var TRIADS = [
+    { id: 'good-quality', level: 'A2', cue: 'bueno — good', noun: 'la cámara',
+      context: 'Compare the quality of three cameras.',
+      forms: [['buena'], ['mejor'], ['la mejor']],
+      note: 'Mejor is the usual quality comparative; it stays the same for masculine and feminine. The article is la for cámara. Más bueno / buena is possible especially for kindness or taste.' },
+    { id: 'bad-quality', level: 'A2', cue: 'malo — bad', noun: 'el plan',
+      context: 'Compare how poorly three plans work.',
+      forms: [['malo'], ['peor'], ['el peor']],
+      note: 'Peor is the usual quality comparative. El agrees with plan. Más malo / mala is also used for character or unpleasant taste, not the pattern being practised here.' },
+    { id: 'older-sister', level: 'B1', cue: 'grande — age (not size)', noun: 'la hermana',
+      context: 'Compare the ages of sisters, then name the oldest.',
+      forms: [['grande'], ['mayor', 'más grande'], ['la mayor', 'la más grande', 'la más mayor']],
+      note: 'Mayor is a common age comparative; más grande for age is usual in much of Latin America. La más mayor can occur as an age superlative; mayor que is the simpler explicit comparative.' },
+    { id: 'younger-brother', level: 'B1', cue: 'pequeño — age (not size)', noun: 'el hermano',
+      context: 'Compare the ages of brothers, then name the youngest.',
+      forms: [['pequeño'], ['menor', 'más pequeño'], ['el menor', 'el más pequeño']],
+      note: 'Both menor and más pequeño work for age. Menor does not change for gender; pequeño / pequeña and the article do.' },
+    { id: 'good-taste', level: 'B1', cue: 'bueno — tasty', noun: 'la sopa',
+      context: 'Compare how three soups taste.',
+      forms: [['buena'], ['mejor', 'más buena'], ['la mejor', 'la más buena']],
+      note: 'For taste, both mejor and más buena are standard. The feminine forms are buena and la; mejor itself has no gender ending.' },
+    { id: 'bad-taste', level: 'B1', cue: 'malo — unpleasant taste', noun: 'el café',
+      context: 'Compare how three coffees taste.',
+      forms: [['malo'], ['peor', 'más malo'], ['el peor', 'el más malo']],
+      note: 'Both peor and más malo can describe unpleasant taste. Do not combine más with peor in this comparison.' },
+    { id: 'large-size', level: 'A2', cue: 'grande — physical size', noun: 'la casa',
+      context: 'Compare the physical size of three houses, not age.',
+      forms: [['grande'], ['más grande', 'mayor'], ['la más grande', 'la mayor']],
+      note: 'Más grande is common for size; mayor also works. Grande and mayor do not change for gender, but la agrees with casa.' },
+    { id: 'small-size', level: 'A2', cue: 'pequeño — physical size', noun: 'la caja',
+      context: 'Compare the physical size of three boxes, not age.',
+      forms: [['pequeña'], ['más pequeña', 'menor'], ['la más pequeña', 'la menor']],
+      note: 'Más pequeña is a common size comparison; menor also works. Pequeña and la agree with caja.' },
+    { id: 'pretty-feminine', level: 'A2', cue: 'bonito — pretty', noun: 'la plaza',
+      context: 'Compare how pretty three town squares are.',
+      forms: [['bonita'], ['más bonita'], ['la más bonita']],
+      note: 'Regular pattern: más + adjective; la + más + feminine adjective. The article is only needed once.' },
+    { id: 'pretty-masculine', level: 'A2', cue: 'bonito — pretty', noun: 'el jardín',
+      context: 'Compare how pretty three gardens are.',
+      forms: [['bonito'], ['más bonito'], ['el más bonito']],
+      note: 'Bonito agrees with jardín. El is the masculine article for the relative superlative.' },
+    { id: 'fast-feminine', level: 'A2', cue: 'rápido — fast', noun: 'la bicicleta',
+      context: 'Compare the speed of three bicycles.',
+      forms: [['rápida'], ['más rápida'], ['la más rápida']],
+      note: 'Both más and rápida keep their accents. Rápida and la agree with bicicleta.' }
+  ];
+  function triadNormalize(value) {
+    return String(value || '').normalize('NFC').trim().toLocaleLowerCase('es')
+      .replace(/\s+/g, ' ').replace(/[.!?]+$/, '').trim();
+  }
+  function checkTriad(item, values) {
+    return item.forms.map(function (forms, i) {
+      var value = triadNormalize(values[i]);
+      return !value ? 'blank' : forms.some(function (f) { return triadNormalize(f) === value; }) ? 'listed' : 'compare';
+    });
+  }
+
   var api = { COMMANDS: COMMANDS, COMMAND_RULE: COMMAND_RULE, BUILDERS: BUILDERS,
               VERBS: VERBS, STORY: STORY, RATES: RATES, choicesFor: choicesFor,
               TIMELINE_STOPS: TIMELINE_STOPS, timelineFor: timelineFor,
               chantText: chantText, timelineChoices: timelineChoices,
-              voiceLang: voiceLang, playQueue: playQueue, stopAudio: stopAudio };
+              voiceLang: voiceLang, playQueue: playQueue, stopAudio: stopAudio,
+              TRIADS: TRIADS, triadNormalize: triadNormalize, checkTriad: checkTriad };
   root.ANF_PATTERN_DRILLS = api;
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   if (typeof document === 'undefined') return;
@@ -370,10 +432,11 @@
     var card = el('section', 'card'); card.id = 'pattern-drills';
     card.setAttribute('aria-label', 'Pattern drills');
     card.appendChild(el('p', 'kicker', 'Pattern drills'));
-    card.appendChild(el('h3', null, 'Commands, sentences, one verb, a timeline, a slow story'));
-    var tabs = el('div', 'tabs'); tabs.setAttribute('role', 'tablist');
+    card.appendChild(el('h3', null, 'Commands, sentences, verbs, comparisons and a slow story'));
+    var tabs = el('div', 'tabs'); tabs.setAttribute('role', 'tablist'); tabs.style.flexWrap = 'wrap';
     var body = el('div'); body.id = 'pattern-drills-body';
-    var modes = [['commands', 'Commands'], ['builder', 'Sentence builder'],
+    var triadReset = null;
+    var modes = [['commands', 'Commands'], ['builder', 'Sentence builder'], ['triads', 'Comparative triads'],
                  ['verb', 'One verb, seven times'], ['timeline', 'Verb timeline'],
                  ['story', 'Slow story']];
     modes.forEach(function (m, i) {
@@ -386,6 +449,9 @@
       tabs.appendChild(t);
     });
     card.appendChild(tabs); card.appendChild(body); host.appendChild(card);
+    new MutationObserver(function () { if (triadReset && !host.classList.contains('active')) triadReset(); })
+      .observe(host, { attributes: true, attributeFilter: ['class'] });
+    root.addEventListener('pagehide', function () { if (triadReset) triadReset(); });
 
     function picker(items, label, show) {
       body.innerHTML = '';
@@ -686,9 +752,62 @@
       });
     }
 
+    function renderTriads() {
+      body.innerHTML = '';
+      body.appendChild(el('p', 'muted small',
+        'A2–B1 · Start with the adjective, make the comparison, then name the most or least in the group. ' +
+        'Try saying the three forms to yourself or type them. No recording, score or saved answer.'));
+      var panel = el('div'); panel.id = 'triad-card'; body.appendChild(panel);
+      var at = 0;
+      function show() {
+        panel.replaceChildren();
+        var item = TRIADS[at];
+        panel.appendChild(el('p', 'kicker', item.level + ' · ' + (at + 1) + ' of ' + TRIADS.length));
+        panel.appendChild(el('h3', null, item.cue));
+        panel.appendChild(el('p', 'gloss', item.noun + ' · ' + item.context));
+        var prompts = ['Base adjective (agree with the noun)', 'Comparative (before que)',
+          'Relative superlative (el/la + comparative form; omit the noun)'];
+        var fields = prompts.map(function (prompt, i) {
+          var wrap = el('div', 'drill-field'), label = el('label', 'muted small', prompt);
+          var input = el('input'); input.type = 'text'; input.id = 'triad-input-' + i;
+          input.maxLength = 60; input.style.width = '100%'; input.setAttribute('autocomplete', 'off');
+          input.setAttribute('autocorrect', 'off'); input.spellcheck = false;
+          label.htmlFor = input.id; wrap.append(label, input); panel.appendChild(wrap);
+          return input;
+        });
+        var out = el('div'); out.id = 'triad-result'; out.setAttribute('role', 'status');
+        function clear() { fields.forEach(function (f) { f.value = ''; }); out.replaceChildren(); }
+        triadReset = clear;
+        fields.forEach(function (f) { f.addEventListener('input', function () { out.replaceChildren(); }); });
+        function reveal(compare) {
+          out.replaceChildren();
+          out.appendChild(el('p', 'kicker', 'Listed forms for this context'));
+          var values = fields.map(function (f) { return f.value; });
+          var result = compare ? checkTriad(item, values) : null;
+          item.forms.forEach(function (forms, i) {
+            out.appendChild(el('p', 'gloss', forms.join(' / ')));
+            if (result) out.appendChild(el('p', 'muted small',
+              result[i] === 'listed' ? 'Matches a listed form.' :
+                result[i] === 'blank' ? 'No form entered — compare the model.' :
+                'Compare with the forms above; other meanings may use other constructions.'));
+          });
+          out.appendChild(el('p', 'muted small', item.note));
+          out.appendChild(el('p', 'muted small', 'This checks only the listed phrases, not all possible Spanish.'));
+        }
+        var controls = el('div', 'drill-field');
+        controls.appendChild(btn('Check my forms', function () { reveal(true); }, 'btn primary'));
+        controls.appendChild(btn('Reveal models', function () { reveal(false); }, 'btn'));
+        controls.appendChild(btn('Next / skip', function () { at = (at + 1) % TRIADS.length; show(); }, 'btn'));
+        panel.append(controls, out);
+      }
+      show();
+    }
+
     function render(mode) {
+      triadReset = null;
       if (mode === 'commands') renderCommands();
       else if (mode === 'builder') renderBuilder();
+      else if (mode === 'triads') renderTriads();
       else if (mode === 'verb') renderVerb();
       else if (mode === 'timeline') renderTimeline();
       else renderStory();
