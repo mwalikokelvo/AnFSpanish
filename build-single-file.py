@@ -38,6 +38,7 @@ def main():
     phrase_frames = (APP / "phrase-frames.js").read_text(encoding="utf-8")
     free_reading = (APP / "free-reading.js").read_text(encoding="utf-8")
     keep_talking = (APP / "keep-talking.js").read_text(encoding="utf-8")
+    verb_senses = (APP / "verb-senses.js").read_text(encoding="utf-8")
     story_circles = (APP / "story-circles.js").read_text(encoding="utf-8")
     retell = (APP / "retell.js").read_text(encoding="utf-8")
     reading_path = (APP / "reading-path.js").read_text(encoding="utf-8")
@@ -93,6 +94,8 @@ def main():
     html = html.replace('<script src="phrase-frames.js"></script>', "<script>\n" + phrase_frames + "\n</script>")
     html = html.replace('<script src="free-reading.js"></script>', "<script>\n" + free_reading + "\n</script>")
     html = html.replace('<script src="keep-talking.js"></script>', "<script>\n" + keep_talking + "\n</script>")
+    assert '<script src="verb-senses.js"></script>' in html, "verb-senses tag missing"
+    html = html.replace('<script src="verb-senses.js"></script>', "<script>\n" + verb_senses + "\n</script>")
     html = html.replace('<script src="story-circles.js"></script>', "<script>\n" + story_circles + "\n</script>")
     html = html.replace('<script src="retell.js"></script>', "<script>\n" + retell + "\n</script>")
     html = html.replace('<script src="reading-path.js"></script>', "<script>\n" + reading_path + "\n</script>")
