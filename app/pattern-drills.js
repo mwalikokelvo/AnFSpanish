@@ -327,7 +327,69 @@
   }
   function speak(text, rate) { playQueue([{ text: text, rate: rate }]); }
 
-  var api = { COMMANDS: COMMANDS, COMMAND_RULE: COMMAND_RULE, BUILDERS: BUILDERS,
+  /* Four practice families, not a corpus ranking. The pronominal family
+     can overlap with stem changes; the first-person model makes it visible.
+     A1–A2 scope: Instituto Cervantes PCIC, Gramática A1–A2; compare
+     RAE/ASALE CORPES XXI frequency methodology (not a top-32 claim).
+     All model sentences and learner prompts are original. */
+  function C(verb, form, model, prompt) { return {verb:verb, form:form, model:model, prompt:prompt}; }
+  var CORE32 = [
+    {name:'Regular in the present', note:'The yo ending is -o; the stem stays the same.', items:[
+      C('hablar','hablo','Hablo con mi vecino por la tarde.','¿Con quién hablas normalmente?'),
+      C('trabajar','trabajo','Trabajo junto a una ventana.','¿Dónde trabajas o estudias?'),
+      C('estudiar','estudio','Estudio después de desayunar.','¿Cuándo estudias?'),
+      C('comprar','compro','Compro fruta los sábados.','¿Qué compras para casa?'),
+      C('comer','como','Como arroz con verduras.','¿Qué comes a mediodía?'),
+      C('beber','bebo','Bebo agua durante la comida.','¿Qué bebes por la mañana?'),
+      C('vivir','vivo','Vivo cerca de una plaza.','¿Dónde vives, sin dar una dirección?'),
+      C('escribir','escribo','Escribo una lista antes de salir.','¿Qué escribes durante el día?')]},
+    {name:'Stem-changing in the present', note:'Notice the stressed vowel: e→ie, o→ue, e→i or u→ue. Nosotros keeps the original vowel in these present-tense patterns.', items:[
+      C('pensar','pienso','Pienso en el plan de mañana.','¿En qué piensas al final del día?'),
+      C('querer','quiero','Quiero leer un capítulo.','¿Qué quieres hacer esta tarde?'),
+      C('preferir','prefiero','Prefiero caminar sin prisa.','¿Qué prefieres hacer el fin de semana?'),
+      C('volver','vuelvo','Vuelvo a casa antes de cenar.','¿A qué hora vuelves normalmente?'),
+      C('dormir','duermo','Duermo con la ventana cerrada.','¿Cómo duermes mejor?'),
+      C('pedir','pido','Pido sopa cuando hace frío.','¿Qué pides en un restaurante?'),
+      C('servir','sirvo','Sirvo té en una taza pequeña.','¿Qué sirves cuando tienes visita?'),
+      C('jugar','juego','Juego a las cartas con mis amigos.','¿A qué juegas en tu tiempo libre?')]},
+    {name:'Pronominal / reflexive', note:'Use me with yo. Some also change their stem; this family is about the pronoun, not an exclusive conjugation class.', items:[
+      C('levantarse','me levanto','Me levanto antes de las siete.','¿A qué hora te levantas?'),
+      C('lavarse','me lavo','Me lavo las manos antes de comer.','¿Cuándo te lavas las manos?'),
+      C('ducharse','me ducho','Me ducho después de caminar.','¿Cuándo te duchas?'),
+      C('vestirse','me visto','Me visto con ropa cómoda.','¿Cómo te vistes para descansar?'),
+      C('sentarse','me siento','Me siento cerca de la puerta.','¿Dónde te sientas para leer?'),
+      C('acostarse','me acuesto','Me acuesto después de leer.','¿Cuándo te acuestas?'),
+      C('llamarse','me llamo','Me llamo Alex.','¿Cómo te llamas? Puedes usar un nombre inventado.'),
+      C('acordarse','me acuerdo','Me acuerdo de cerrar la puerta.','¿De qué te acuerdas antes de salir?')]},
+    {name:'Other irregular yo forms', note:'Learn these yo forms as a whole. Some have additional changes elsewhere in the present.', items:[
+      C('ser','soy','Soy una persona curiosa.','¿Cómo eres?'),
+      C('estar','estoy','Estoy en la sala.','¿Dónde estás ahora?'),
+      C('ir','voy','Voy a la biblioteca los lunes.','¿Adónde vas durante la semana?'),
+      C('tener','tengo','Tengo un libro en la mesa.','¿Qué tienes cerca de ti?'),
+      C('hacer','hago','Hago una pausa después de estudiar.','¿Qué haces para descansar?'),
+      C('decir','digo','Digo «buenos días» al entrar.','¿Qué dices cuando saludas a alguien?'),
+      C('poner','pongo','Pongo las llaves en un cuenco.','¿Dónde pones las llaves?'),
+      C('salir','salgo','Salgo a caminar por la mañana.','¿Cuándo sales de casa?')]}
+  ];
+
+  function localModelVoice() {
+    if (!root.speechSynthesis) return null;
+    try { return root.speechSynthesis.getVoices().find(function(v) {
+      return v.localService === true && v.lang.toLowerCase() === voiceLang().toLowerCase();
+    }) || null; } catch(e) { return null; }
+  }
+  function speakCoreModel(model) {
+    var voice = localModelVoice();
+    if (!voice || !root.SpeechSynthesisUtterance) return false;
+    stopAudio();
+    try {
+      var u = new root.SpeechSynthesisUtterance(model);
+      u.voice = voice; u.lang = voiceLang(); root.speechSynthesis.speak(u);
+      return true;
+    } catch(e) { return false; }
+  }
+
+  var api = { CORE32: CORE32, speakCoreModel: speakCoreModel, COMMANDS: COMMANDS, COMMAND_RULE: COMMAND_RULE, BUILDERS: BUILDERS,
               VERBS: VERBS, STORY: STORY, RATES: RATES, choicesFor: choicesFor,
               TIMELINE_STOPS: TIMELINE_STOPS, timelineFor: timelineFor,
               chantText: chantText, timelineChoices: timelineChoices,
@@ -375,7 +437,7 @@
     var body = el('div'); body.id = 'pattern-drills-body';
     var modes = [['commands', 'Commands'], ['builder', 'Sentence builder'],
                  ['verb', 'One verb, seven times'], ['timeline', 'Verb timeline'],
-                 ['story', 'Slow story']];
+                 ['story', 'Slow story'], ['core32', '32 core verbs']];
     modes.forEach(function (m, i) {
       var t = el('button', 'tab' + (i ? '' : ' active'), m[1]); t.type = 'button';
       t.addEventListener('click', function () {
@@ -686,11 +748,67 @@
       });
     }
 
+    // Counts only the learner's explicit self-report; no storage, grading,
+    // transcript, or speech of their input. Text exists only in the card.
+    var coreDone = CORE32.map(function () { return Object.create(null); });
+    var coreGroup = 0, coreIndex = 0, coreRender = 0;
+    function renderCore() {
+      var mine = ++coreRender;
+      function current() { return mine === coreRender && host.classList.contains('active') && group.isConnected; }
+      body.innerHTML = '';
+      body.appendChild(el('h4', null, '32 useful common verbs · present tense'));
+      body.appendChild(el('p', 'muted small', 'Prompts use tú; your yo model works across countries. Say or type your own sentence; nothing is graded or saved. Practice counts reset when you reload.'));
+      var group = el('select'); group.setAttribute('aria-label', 'Verb family');
+      CORE32.forEach(function (g, i) {
+        var o = el('option', null, g.name + ' (' + Object.keys(coreDone[i]).length + '/8 practiced)');
+        o.value = i; group.appendChild(o);
+      });
+      group.value = coreGroup;
+      group.addEventListener('change', function () { if (!current()) return; stopAudio(); coreGroup = Number(group.value); coreIndex = 0; renderCore(); });
+      body.appendChild(group);
+      var g = CORE32[coreGroup], item = g.items[coreIndex];
+      body.appendChild(el('p', 'muted small', g.note));
+      var status = el('p', 'muted small', 'Verb ' + (coreIndex + 1) + ' of 8 · ' + Object.keys(coreDone[coreGroup]).length + '/8 practiced');
+      status.setAttribute('aria-live', 'polite'); body.appendChild(status);
+      body.appendChild(el('h3', null, item.verb + ' → ' + item.form));
+      body.appendChild(el('p', null, item.model));
+      var voiceStatus = el('p', 'muted small'); voiceStatus.setAttribute('role','status');
+      body.appendChild(btn('Listen to model (device only)', function () {
+        if (!current()) return;
+        voiceStatus.textContent = speakCoreModel(item.model) ? 'Local model requested.' : 'No local voice for your selected country. Read the model instead.';
+      }));
+      body.appendChild(voiceStatus);
+      body.appendChild(el('p', null, item.prompt));
+      var input = el('textarea'); input.rows = 2; input.maxLength = 500;
+      input.setAttribute('aria-label','Your optional practice sentence'); input.placeholder = 'Mi frase…';
+      body.appendChild(input);
+      var actions = el('div', 'drill-field');
+      actions.appendChild(btn(coreDone[coreGroup][coreIndex] ? 'Practiced ✓' : 'I practiced', function () {
+        if (!current()) return; stopAudio(); coreDone[coreGroup][coreIndex] = true; renderCore();
+      }));
+      actions.appendChild(btn('Previous', function () { if (!current()) return; stopAudio(); coreIndex = (coreIndex + 7) % 8; renderCore(); }));
+      actions.appendChild(btn('Next / skip', function () { if (!current()) return; stopAudio(); coreIndex = (coreIndex + 1) % 8; renderCore(); }));
+      actions.appendChild(btn('Reset practice counts', function () { if (!current()) return; stopAudio(); coreDone = CORE32.map(function () { return Object.create(null); }); renderCore(); }));
+      body.appendChild(actions);
+    }
+    root.addEventListener('anf-private-session-change', function () {
+      var field = body.querySelector('[aria-label="Your optional practice sentence"]');
+      if (field) { field.value = ''; stopAudio(); }
+    });
+    // Leaving Grammar clears the optional text immediately, not just on reload.
+    new MutationObserver(function () {
+      if (!host.classList.contains('active')) {
+        var field = body.querySelector('[aria-label="Your optional practice sentence"]');
+        if (field) { field.value = ''; stopAudio(); }
+      }
+    }).observe(host, {attributes:true, attributeFilter:['class']});
+
     function render(mode) {
       if (mode === 'commands') renderCommands();
       else if (mode === 'builder') renderBuilder();
       else if (mode === 'verb') renderVerb();
       else if (mode === 'timeline') renderTimeline();
+      else if (mode === 'core32') renderCore();
       else renderStory();
     }
     render('commands');
