@@ -158,7 +158,7 @@
     card.appendChild(el('h3', null, 'Escalera de pódcasts — podcast ladder'));
     card.appendChild(el('p', 'muted small',
       'Four external podcasts, honest levels (checked 2026-12-23). ' +
-      'No audio is bundled; links open the public RSS feed. ' +
+      'No audio is bundled; links open the public show page or RSS feed. ' +
       'Optional self-reported practice marks, not distinct episodes or a proficiency assessment. ' +
       'Rungs 2 and 3 are both B1–B2; order rests on host clarity.'));
     var rec = el('p', 'gloss');
@@ -167,9 +167,11 @@
       card.appendChild(el('p', 'muted small', (i + 1) + '. ' + step));
     });
     var list = el('div');
-    card.appendChild(list);
     var note = el('p', 'muted small');
+    note.setAttribute('role', 'status');
+    note.setAttribute('aria-live', 'polite');
     card.appendChild(note);
+    card.appendChild(list);
 
     function generation() {
       var safe = root.AnFSpanishSafe;
@@ -183,8 +185,8 @@
       var opened = generation();
       if (opened === null) note.textContent = 'Practice marks and Undo are unavailable in Private session or when privacy state cannot be verified.';
       function mayWrite(button) {
-        return button.isConnected && view.classList.contains('active') &&
-          typeof opened === 'number' && generation() === opened && button.isConnected;
+        return typeof opened === 'number' && generation() === opened &&
+          button.isConnected && view.classList.contains('active');
       }
 
       var r = recommend(state);
@@ -235,7 +237,7 @@
           }
           if (!save(state)) { state = load(); note.textContent = 'Practice mark could not be saved.'; return; }
           gist.value = ''; retold.checked = false;
-          note.textContent = 'Marked on this device only.';
+          note.textContent = 'Practice mark saved on this device; included if you export progress.';
           render();
         });
         var row = el('div', 'drill-field');

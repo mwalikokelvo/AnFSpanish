@@ -7,10 +7,10 @@ async function exercise(p,shot){
  await p.locator('button[data-view=learn]').click();const card=p.locator('#podcast-ladder-card'),row=card.locator('div.card').first();
  const mark=()=>row.getByRole('button',{name:'Save practice mark'}),undo=()=>row.getByRole('button',{name:'Undo last mark'});
  await mark().click();assert.equal(await state(),null);await row.getByRole('spinbutton').fill('70');await mark().click();
- const normal=await state();assert.equal(JSON.parse(normal).marks.length,1);
+ const normal=await state();assert.equal(JSON.parse(normal).marks.length,1);const backup=()=>p.evaluate(k=>AnFProgressBackup.exportProgress(localStorage,Date.UTC(2026,11,24)).file.stores[k],key);assert.deepEqual(await backup(),JSON.parse(normal));
  await p.evaluate(()=>{window.oldPodcastMark=document.querySelector('#podcast-ladder-card button');window.oldPodcastUndo=[...document.querySelectorAll('#podcast-ladder-card button')].find(b=>b.textContent==='Undo last mark');AnFSpanishSafe.setPrivateSession(true)});
- assert.ok(await mark().isDisabled());assert.ok(await undo().isDisabled());await p.evaluate(()=>{oldPodcastMark.dispatchEvent(new MouseEvent('click'));oldPodcastUndo.dispatchEvent(new MouseEvent('click'))});assert.equal(await state(),normal);
- if(shot){await row.scrollIntoViewIfNeeded();await p.screenshot({path:shot});}
+ assert.ok(await mark().isDisabled());assert.ok(await undo().isDisabled());await p.evaluate(()=>{oldPodcastMark.dispatchEvent(new MouseEvent('click'));oldPodcastUndo.dispatchEvent(new MouseEvent('click'))});assert.equal(await state(),normal);assert.deepEqual(await backup(),JSON.parse(normal));
+ if(shot){await card.getByRole('status').scrollIntoViewIfNeeded();await p.screenshot({path:shot});}
  await p.evaluate(()=>{AnFSpanishSafe.setPrivateSession(false);oldPodcastMark.dispatchEvent(new MouseEvent('click'));oldPodcastUndo.dispatchEvent(new MouseEvent('click'))});assert.equal(await state(),normal);
  await row.getByRole('spinbutton').fill('90');await mark().click();assert.equal(JSON.parse(await state()).marks.length,2);
  assert.match(await row.innerText(),/self-reported practice mark/);assert.doesNotMatch(await card.innerText(),/Promotion gate passed|episode\(s\) marked/);
