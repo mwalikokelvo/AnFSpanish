@@ -2071,3 +2071,29 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
 - Research: Common grammar pair. Original explanation and examples.
 - Interview: none.
 - Real example/taste: short quiz with three questions on locations and states.
+
+
+## Proposed by Grok research Dec 24 2026 (queue empty — waiting for claim)
+
+### Street pack At the post office — Spain, Mexico, Argentina
+- Outcome: New street pack with 10 original items + 5-question quiz covering post office vocabulary and phrases for the three regions.
+- Pass/fail: Pack loads in the street packs list; quiz scores correctly; content is original and not recycled from stories; regional tags present.
+- Research: High-frequency everyday speech from Instituto Cervantes and public learning resources. Original content only. Sources: RAE dictionary patterns, FundéuRAE usage.
+- Interview: none — content fits existing regional rule (ES/MX/AR).
+- Real example/taste: short original phrases like "¿Dónde está el buzón?" with regional notes.
+
+### Dictation set At the bank
+- Outcome: New dictation set with 12 original sentences for bank interactions, with Listen radio, regional tags all/es/la.
+- Pass/fail: Set appears in dictation; sentences are unique; Listen works; no story sentence recycle.
+- Research: Everyday speech practice. Original. Sources: common Spanish learning dialogues from public sites.
+- Interview: none.
+- Real example/taste: original sentence "Quiero abrir una cuenta de ahorros."
+
+### Usage-doubts lesson por vs para with time
+- Outcome: Short original lesson + quiz on when to use por vs para for time expressions, in own words from RAE guidance.
+- Pass/fail: Lesson loads; quiz has 5 questions; answers match the rule; no copied text.
+- Research: RAE/ASALE grammar on prepositions. Original wording. Sources: dle.rae.es examples (not copied).
+- Interview: none — mechanical grammar point.
+- Real example/taste: short quiz question on "por la mañana" vs "para mañana".
+
+
