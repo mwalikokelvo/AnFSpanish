@@ -1,9 +1,9 @@
 const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'),
   http = require('node:http'), { chromium } = require('playwright');
 const base = process.env.ANF_BASELINE, root = path.resolve('app');
-// Default is strict sealed reload. The explicit diagnostic mode tests an
-// already-loaded activated page only; it is not proof of offline restart.
-const inPlace = process.env.ANF_SEALED_IN_PLACE === '1';
+// Both modes require a fresh sealed reload; the optional flag bypasses only
+// Chromium network emulation, not the hard origin seal or external blocking.
+const hardSealOnly = process.env.ANF_HARD_SEAL_ONLY === '1';
 let active = base, sealed = false, served = 0;
 const types = { '.html':'text/html', '.js':'application/javascript', '.css':'text/css', '.json':'application/json', '.svg':'image/svg+xml' };
 const server = http.createServer((q,r) => {
@@ -80,17 +80,24 @@ async function exercise(p,shot) {
       active=base; sealed=false; const c=await b.newContext({viewport:{width:w,height:h},hasTouch:w<500});
       await c.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
       const p=await c.newPage(); await p.goto(origin);
-      await p.waitForFunction(async()=>navigator.serviceWorker.controller&&(await caches.keys()).includes('anf-spanish-v109'));
-      active=root; await p.waitForFunction(async()=>{const r=await navigator.serviceWorker.getRegistration();return r?.active?.state==='activated'&&!r.installing&&!r.waiting;});
+      const wait = async (fn, label) => {
+        for(let i=0;i<100;i++){if(await p.evaluate(fn))return;await p.waitForTimeout(300);}
+        throw new Error('Timed out: '+label);
+      };
+      await wait(async()=>navigator.serviceWorker.controller&&(await caches.keys()).includes('anf-spanish-v109'),'old v109 controller');
+      const oldHash=await p.evaluate(async()=>{const c=await caches.open('anf-spanish-v109'),r=await c.match('app.js');return r?[...new Uint8Array(await crypto.subtle.digest('SHA-256',await r.arrayBuffer()))].map(b=>b.toString(16).padStart(2,'0')).join(''):null;});
+      assert.equal(oldHash,require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(base,'app.js'))).digest('hex'));
+      active=root;
+      await wait(async()=>{const r=await navigator.serviceWorker.getRegistration();return r?.active?.state==='activated'&&!r.installing&&!r.waiting;},'old registration settled');
       for(let i=0;i<5;i++){try{await p.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update();});break;}catch(e){if(i===4)throw e;await p.waitForTimeout(300);}}
-      await p.waitForFunction(async()=>navigator.serviceWorker.controller&&(await caches.keys()).includes('anf-spanish-v129')&&!(await caches.keys()).includes('anf-spanish-v109'));
+      await wait(async()=>navigator.serviceWorker.controller&&(await caches.keys()).includes('anf-spanish-v129')&&!(await caches.keys()).includes('anf-spanish-v109'),'new v129 active and old cache gone');
       for(let i=0;i<4;i++){await p.reload();if(await p.evaluate(()=>typeof AnFSpanishSafe.privateSessionGeneration==='function'))break;await p.waitForTimeout(300);}
       assert.ok(await p.evaluate(()=>typeof AnFSpanishSafe.privateSessionGeneration==='function'));
       await p.locator('button[data-view=vocab]').click();
       await p.locator('#vocab-list li > span').first().waitFor();
       const hashes=await p.evaluate(async()=>{const c=await caches.open('anf-spanish-v129');return Promise.all(['app.js','style.css','safe-links.js','index.html'].map(async k=>{const r=await c.match(k);return [k,r?[...new Uint8Array(await crypto.subtle.digest('SHA-256',await r.arrayBuffer()))].map(b=>b.toString(16).padStart(2,'0')).join(''):null]}));});
       for(const [k,h] of hashes) assert.equal(h,require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(root,k))).digest('hex'));
-      if(!inPlace) {
+      {
         let names=[];
         for(let i=0;i<60;i++){
           names=await p.evaluate(async()=>{const c=await caches.open('anf-spanish-v129');return (await c.keys()).map(r=>new URL(r.url).pathname);});
@@ -99,7 +106,15 @@ async function exercise(p,shot) {
         }
         assert.equal(names.filter(x=>x.includes('/dict-')&&x.endsWith('.json')).length,9,'All dictionary shards must actually be cached before sealed restart');
       }
-      sealed=true; await c.setOffline(true); if(!inPlace) await p.reload();
+      const shards=['dict-meta','dict-entries-1','dict-entries-2','dict-entries-3','dict-reverse-1','dict-reverse-2','dict-examples','dict-inflected-1','dict-inflected-2'].map(k=>'data/'+k+'.json');
+      async function checkShardHashes(){
+        const got=await p.evaluate(async files=>{const c=await caches.open('anf-spanish-v129');return Promise.all(files.map(async k=>{const r=await c.match(k);return [k,r?[...new Uint8Array(await crypto.subtle.digest('SHA-256',await r.arrayBuffer()))].map(b=>b.toString(16).padStart(2,'0')).join(''):null];}));},shards);
+        for(const [k,h] of got)assert.equal(h,require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(root,k))).digest('hex'));
+      }
+      await checkShardHashes();
+      sealed=true; if(!hardSealOnly) await c.setOffline(true); await p.reload();
+      await checkShardHashes();
+      console.log('PASS v109/v129 controller and old/new shell hashes; all nine dictionary shard hashes before and after sealed reload');
       const before=served; await exercise(p,process.env.ANF_SHOTS?path.join(process.env.ANF_SHOTS,name+'.png'):null); assert.equal(served,before); await c.close();
     }
     for(const [w,h] of [[1280,900],[390,844]]){
