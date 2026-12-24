@@ -1119,3 +1119,17 @@ select { min-height: 44px; min-width: 44px; }
 .say-next-es { font-weight: 600; }
 .say-next-actions { display: flex; flex-direction: column; gap: 6px; }
 .say-next-actions .btn { min-height: 44px; min-width: 64px; }
+
+/* Original body-region learning diagram; labels provide keyboard equivalents. */
+#body-diagram .body-choice { display:flex; flex-wrap:wrap; gap:.35rem; margin:.5rem 0; }
+#body-diagram button[aria-pressed="true"] { outline:2px solid currentColor; }
+#body-diagram .body-stage { display:flex; flex-wrap:wrap; gap:1rem; align-items:flex-start; }
+#body-diagram .body-drawing { width:min(100%,280px); aspect-ratio:1; position:relative; margin:auto; }
+#body-diagram svg { width:100%; height:100%; display:block; }
+#body-diagram .body-marker { position:absolute; transform:translate(-50%,-50%); padding:0; min-width:44px; min-height:44px; border-radius:999px; }
+#body-diagram .body-labels { display:grid; gap:.35rem; flex:1 1 180px; min-width:0; }
+#body-diagram .body-labels button { white-space:normal; text-align:left; }
+#body-diagram input { max-width:100%; }
+
+#body-diagram summary { cursor:pointer; font-weight:600; min-height:44px; padding:.6rem 0; }
+#body-diagram [role=status]:empty { display:none; }

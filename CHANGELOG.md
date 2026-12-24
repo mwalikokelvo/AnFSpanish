@@ -9,6 +9,8 @@ so keep one `## [x.y.z]` section per release.
 
 ### Added
 
+- **Body parts**: original labelled schematic (19 terms), article practice and two-way session-only recall; no audio or saved answers.
+
 - **Review & reading inbox** (Home): your saved words and started
   stories sorted on this device into Needs you / Worth a look / Low
   priority, each item with a one-line summary and why it landed
