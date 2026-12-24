@@ -19,6 +19,7 @@
       transcript: 'Patreon (paid); none in RSS',
       accent: 'Spain story settings, English narration',
       feed: 'https://feeds.simplecast.com/ayz2pQMG',
+      page: 'https://bleav.com/shows/immersive-spanish/',
       job: 'Vocabulary and phrases inside a sound-designed story.' },
     { id: 'easy', name: 'Easy Spanish podcast', claimed: 'A2 → B1',
       honest: 'B1–B2 in practice — expect a jump from rung 1',
@@ -26,6 +27,7 @@
       transcript: 'Members only (paid); none in RSS',
       accent: 'Mixed Mexico / Colombia / Spain hosts',
       feed: 'https://feeds.fireside.fm/easyspanish/rss',
+      page: 'https://www.easyspanish.fm',
       job: 'Everyday conversation confidence at natural speed.' },
     { id: 'intermediate', name: 'Intermediate Spanish Podcast',
       claimed: 'B1 → B2', honest: 'B1–B2, clear single host',
@@ -33,6 +35,7 @@
       transcript: 'Free on Buzzsprout for many episodes',
       accent: 'Spain (César, Valencia)',
       feed: 'https://rss.buzzsprout.com/2381323.rss',
+      page: 'https://www.buzzsprout.com/2381323',
       job: 'Detailed topics and vocabulary with a free transcript.' },
     { id: 'advanced', name: 'Advanced Spanish Podcast',
       claimed: 'B2 → C1', honest: 'B2–C1, real-speed guests',
@@ -40,6 +43,7 @@
       transcript: 'Free on Buzzsprout for some episodes',
       accent: 'Spain, varied guests',
       feed: 'https://rss.buzzsprout.com/2531655.rss',
+      page: 'https://www.buzzsprout.com/2531655',
       job: 'Native conversation refinement toward fluency.' }
   ];
 
@@ -68,12 +72,20 @@
   }
   function addMark(state, rungId, gist, retold, date) {
     if (!rungById(rungId)) return null;
+    if (gist === '' || gist == null) return null;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) return null;
     gist = Number(gist);
     if (!isFinite(gist) || gist < 0 || gist > 100) return null;
     var m = { rungId: rungId, gist: Math.round(gist),
       retold: !!retold, date: date };
     state.marks.push(m);
     return m;
+  }
+  function removeLastMark(state, rungId) {
+    for (var i = state.marks.length - 1; i >= 0; i--) {
+      if (state.marks[i].rungId === rungId) return state.marks.splice(i, 1)[0];
+    }
+    return null;
   }
   function marksFor(state, rungId) {
     return state.marks.filter(function (m) { return m.rungId === rungId; });
@@ -90,6 +102,19 @@
       if (last.gist >= 70 && last.gist <= 90) best = r;
     });
     if (best) return { rung: best, why: 'Your latest gist there sits in the 70–90% sweet spot.' };
+    var comfort = null;
+    RUNGS.forEach(function (r, i) {
+      var ms = marksFor(state, r.id);
+      if (ms.length && ms[ms.length - 1].gist > 90) comfort = i;
+    });
+    if (comfort !== null && comfort < RUNGS.length - 1) {
+      return { rung: RUNGS[comfort + 1],
+        why: 'The rung below is comfort (>90% gist) — sample this one.' };
+    }
+    if (comfort === RUNGS.length - 1) {
+      return { rung: RUNGS[comfort],
+        why: 'Top rung is comfort — hold it with harder episodes.' };
+    }
     var any = state.marks.length > 0;
     return { rung: RUNGS[0],
       why: any ? 'No rung is in the sweet spot yet — rebuild gist at rung 1.'
@@ -106,13 +131,13 @@
 
   var api = { RUNGS: RUNGS, LOOP: LOOP, rungById: rungById,
     emptyState: emptyState, normalizeState: normalizeState,
-    addMark: addMark, marksFor: marksFor, recommend: recommend,
+    addMark: addMark, removeLastMark: removeLastMark, marksFor: marksFor, recommend: recommend,
     readyToPromote: readyToPromote };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.PodcastLadder = api;
   if (typeof document === 'undefined') return;
 
-  var KEY = 'anfspanish.podcastLadder.v1';
+  var KEY = 'anf-spanish-podcast-ladder-v1';
   function load() {
     try { return normalizeState(JSON.parse(root.localStorage.getItem(KEY))); }
     catch (e) { return emptyState(); }
@@ -136,7 +161,8 @@
     card.appendChild(el('p', 'muted small',
       'Four external podcasts, honest levels (checked 2026-12-23). ' +
       'No audio is bundled; links open the public RSS feed. ' +
-      'Anecdotes promise months — your gist marks decide.'));
+      'Anecdotes promise months — your gist marks decide. ' +
+      'Rungs 2 and 3 are both B1–B2; order rests on host clarity.'));
     var rec = el('p', 'gloss');
     card.appendChild(rec);
     LOOP.forEach(function (step, i) {
@@ -161,15 +187,21 @@
           rung.cadence + '. Transcript: ' + rung.transcript +
           '. Accent: ' + rung.accent + '.'));
         box.appendChild(el('p', 'muted small', rung.job));
-        var a = el('a', null, 'Open RSS feed');
-        a.href = rung.feed; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        var a = el('a', null, 'Open show page');
+        a.href = rung.page; a.target = '_blank'; a.rel = 'noopener noreferrer';
         box.appendChild(a);
+        box.appendChild(el('span', 'muted small', ' · '));
+        var f = el('a', null, 'RSS feed');
+        f.href = rung.feed; f.target = '_blank'; f.rel = 'noopener noreferrer';
+        box.appendChild(f);
         var ms = marksFor(state, rung.id);
         box.appendChild(el('p', 'muted small', ms.length
           ? ms.length + ' episode(s) marked · last gist ' +
             ms[ms.length - 1].gist + '%' +
             (readyToPromote(state, rung.id)
-              ? ' · ¡Listo para subir! Promotion gate passed.'
+              ? (rung.id === 'advanced'
+              ? ' · Top rung held — gate passed, keep sampling harder episodes.'
+              : ' · ¡Listo para subir! Promotion gate passed.')
               : ' · gate: 3 marks ≥85% with 2 retells.')
           : 'No episodes marked yet.'));
         var gist = document.createElement('input');
@@ -200,6 +232,16 @@
         lab.appendChild(retold);
         row.appendChild(lab);
         row.appendChild(btn);
+        if (ms.length) {
+          var undo = el('button', 'btn small', 'Undo last mark');
+          undo.type = 'button';
+          undo.addEventListener('click', function () {
+            removeLastMark(state, rung.id); save(state);
+            note.textContent = 'Last mark removed.';
+            render();
+          });
+          row.appendChild(undo);
+        }
         box.appendChild(row);
         list.appendChild(box);
       });
