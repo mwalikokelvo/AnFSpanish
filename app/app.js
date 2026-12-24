@@ -4138,7 +4138,45 @@
     var saved = storeGet('anf-spanish-story-progress', {});
     return saved[st.id] || { sentence: 0, bookmarked: false };
   }
+  // A reader owns its generation from open until leaving. A Private round
+  // trip invalidates that owner even if the flag is off by the next tap.
+  var builtinStoryOwner = null;
+  function builtinStoryGeneration() {
+    var safe = window.AnFSpanishSafe;
+    try {
+      if (safe && typeof safe.privateSessionGeneration === 'function' &&
+          typeof safe.shouldPersist === 'function' && safe.shouldPersist()) {
+        return safe.privateSessionGeneration();
+      }
+    } catch (e) {}
+    return null;
+  }
+  function ownBuiltinStory(st, previous) {
+    builtinStoryOwner = st;
+    st.builtinGeneration = previous ? previous.builtinGeneration : builtinStoryGeneration();
+  }
+  function builtinStoryCurrent(st) {
+    return !!st && st === builtinStoryOwner && st === currentStory &&
+      !$('story-reader').hidden && $('view-stories').classList.contains('active');
+  }
+  function builtinStoryCanSave(st) {
+    return builtinStoryCurrent(st) && typeof st.builtinGeneration === 'number' &&
+      builtinStoryGeneration() === st.builtinGeneration;
+  }
+  var updatingBuiltinNotice = false;
+  function updateBuiltinStoryNotice() {
+    var notice = $('builtin-position-notice');
+    if (!notice || updatingBuiltinNotice) return;
+    updatingBuiltinNotice = true;
+    try {
+      notice.hidden = !builtinStoryCurrent(currentStory) || builtinStoryCanSave(currentStory);
+      notice.textContent = notice.hidden ? '' :
+        'Reading progress and bookmarks are not saved in this reader session. Reopen from Stories outside Private session to resume saving.';
+    } finally { updatingBuiltinNotice = false; }
+  }
+  window.addEventListener('anf-private-session-change', updateBuiltinStoryNotice);
   function saveStoryProgress(st, patch) {
+    if (!st.imported && !builtinStoryCanSave(st)) return storyProgress(st);
     var saved = storeGet('anf-spanish-story-progress', {});
     saved[st.id] = Object.assign({}, saved[st.id] || { sentence: 0, bookmarked: false }, patch);
     storeSet('anf-spanish-story-progress', saved);
@@ -4155,6 +4193,14 @@
   }
   function wireReaderTools(st) {
     applyReaderSettings();
+    var privacyNotice = $('builtin-position-notice');
+    if (!privacyNotice) {
+      privacyNotice = el('p', 'muted small');
+      privacyNotice.id = 'builtin-position-notice';
+      privacyNotice.setAttribute('role', 'status');
+      $('story-title').after(privacyNotice);
+    }
+    updateBuiltinStoryNotice();
     var down = $('reader-font-down'), up = $('reader-font-up'), themeBtn = $('reader-theme'), bm = $('story-bookmark');
     if (down) down.onclick = function () { storeSet('anf-spanish-reader-size', Math.max(16, storeGet('anf-spanish-reader-size', 20) - 2)); applyReaderSettings(); };
     if (up) up.onclick = function () { storeSet('anf-spanish-reader-size', Math.min(30, storeGet('anf-spanish-reader-size', 20) + 2)); applyReaderSettings(); };
@@ -4165,7 +4211,7 @@
     };
     var prog = storyProgress(st);
     if (bm) { bm.textContent = prog.bookmarked ? 'Bookmarked ✓' : 'Bookmark'; bm.setAttribute('aria-pressed', prog.bookmarked ? 'true' : 'false');
-      bm.onclick = function () { var p = saveStoryProgress(st, { bookmarked: !storyProgress(st).bookmarked }); bm.textContent = p.bookmarked ? 'Bookmarked ✓' : 'Bookmark'; bm.setAttribute('aria-pressed', p.bookmarked ? 'true' : 'false'); }; }
+      bm.onclick = function () { if (!st.imported && !builtinStoryCanSave(st)) { updateBuiltinStoryNotice(); return; } var p = saveStoryProgress(st, { bookmarked: !storyProgress(st).bookmarked }); bm.textContent = p.bookmarked ? 'Bookmarked ✓' : 'Bookmark'; bm.setAttribute('aria-pressed', p.bookmarked ? 'true' : 'false'); }; }
     updateStoryProgress(st, prog.sentence || 0);
   }
   function updateStoryProgress(st, sentenceIdx) {
@@ -4429,6 +4475,7 @@
     return box;
   }
   function renderStories() {
+    builtinStoryOwner = null;
     stopListenAll(); /* leaving the reader for the list ends listen-all */
     var wrap = $('story-list');
     wrap.hidden = false;
@@ -4475,12 +4522,13 @@
     var st = null;
     V3.STORIES.forEach(function (s) { if (s.id === id) st = s; });
     if (!st) return;
+    st = Object.assign({}, st); // a fresh owner, never the shared V3 data object
+    ownBuiltinStory(st);
     currentStory = st;
-    recordStoryOpen(id);
-    recordActivity('reading', 1);
     $('story-list').hidden = true;
     var reader = $('story-reader');
     reader.hidden = false;
+    if (builtinStoryCanSave(st)) { recordStoryOpen(id); recordActivity('reading', 1); }
     $('graded-levels').hidden = true;
     if ($('graded-vocab')) $('graded-vocab').hidden = true;
     $('graded-extra').hidden = true;
@@ -4499,10 +4547,11 @@
       var blocks = document.querySelectorAll('#story-sentences .sentence-block');
       var storyBtn = $('story-listen'); setPlaying(storyBtn, true);
       speakSeq(st.sentences.map(function (s) { return s.es; }), 'es-ES', null, function (i) {
+        if (!builtinStoryCurrent(st)) return;
         setPlaying(storyBtn, true);
         blocks.forEach(function (x) { x.classList.remove('playing'); });
         if (blocks[i]) { blocks[i].classList.add('playing'); preserveHighlight = blocks[i]; scrollToEl(blocks[i], 'nearest'); }
-        saveStoryProgress(st, { sentence: i + 1 }); updateStoryProgress(st, i + 1);
+        saveStoryProgress(st, { sentence: i + 1 }); updateStoryProgress(st, storyProgress(st).sentence || 0);
       }, function () { blocks.forEach(function (x) { x.classList.remove('playing'); }); if (playingBtn) setPlaying(playingBtn, false); });
     };
     var sents = $('story-sentences');
@@ -4521,9 +4570,10 @@
       var lb = el('button', 'btn small', 'Listen');
       lb.type = 'button';
       lb.addEventListener('click', function () {
+        if (!builtinStoryCurrent(st)) return;
         document.querySelectorAll('.sentence-block.playing').forEach(function (x) { x.classList.remove('playing'); });
         wrap.classList.add('playing'); preserveHighlight = wrap;
-        saveStoryProgress(st, { sentence: sIdx + 1 }); updateStoryProgress(st, sIdx + 1);
+        saveStoryProgress(st, { sentence: sIdx + 1 }); updateStoryProgress(st, storyProgress(st).sentence || 0);
         speak(s.es, 'es-ES', null, function () { wrap.classList.remove('playing'); });
       });
       row.appendChild(lb);
@@ -5062,17 +5112,18 @@
       wrap.appendChild(card);
     });
   }
-  function openSeriesChapter(book, ch) {
+  function openSeriesChapter(book, ch, previous) {
+    if (previous && !builtinStoryCurrent(previous)) return;
     stopListenAll();
     var pseudo = seriesPseudo(book, ch);
     if (!pseudo.sentences.length) return;
     gradedReadPlace = 0;
+    ownBuiltinStory(pseudo, previous);
     currentStory = pseudo;
-    recordStoryOpen(pseudo.id);
-    recordActivity('reading', 1);
     $('story-list').hidden = true;
     var reader = $('story-reader');
     reader.hidden = false;
+    if (builtinStoryCanSave(pseudo)) { recordStoryOpen(pseudo.id); recordActivity('reading', 1); }
     var idx = book.chapters.indexOf(ch);
     $('story-level').textContent = 'Level ' + book.level + ' · ' + SERIES.title +
       ' · chapter ' + (idx + 1) + ' of ' + book.chaptersPlanned +
@@ -5119,6 +5170,7 @@
       reveal.setAttribute('aria-label', 'Show English check for paragraph ' + (pi + 1));
       var upTo = sentenceNo;
       reveal.addEventListener('click', function () {
+        if (!builtinStoryCurrent(pseudo)) return;
         en.hidden = !en.hidden;
         reveal.textContent = en.hidden ? 'EN' : 'Hide';
         if (!en.hidden) {
@@ -5135,7 +5187,7 @@
     if (window.IntersectionObserver) {
       gradedPlaceObserver = new IntersectionObserver(function (entries) {
         entries.forEach(function (e) {
-          if (!e.isIntersecting) return;
+          if (!e.isIntersecting || !builtinStoryCurrent(pseudo)) return;
           var n = Number(e.target.getAttribute('data-sentence')) || 0;
           if (n > gradedReadPlace) {
             gradedReadPlace = n;
@@ -5187,7 +5239,7 @@
       nextBtn.type = 'button';
       nextBtn.addEventListener('click', function () {
         saveStoryProgress(pseudo, { sentence: pseudo.sentences.length });
-        openSeriesChapter(book, nextCh);
+        openSeriesChapter(book, nextCh, pseudo);
       });
       nav.appendChild(nextBtn);
       extra.appendChild(nav);
@@ -5223,6 +5275,7 @@
           var b = el('button', 'btn small graded-chip', label);
           b.type = 'button';
           b.addEventListener('click', function () {
+            if (!builtinStoryCanSave(pseudo)) { updateBuiltinStoryNotice(); return; }
             verdicts[book.id] = { verdict: label, at: Date.now() };
             storeSet('anf-spanish-series-verdict', verdicts);
             saveStoryProgress(pseudo, { sentence: pseudo.sentences.length });
@@ -5240,12 +5293,13 @@
       var blocks = document.querySelectorAll('#story-sentences .sentence-block');
       var storyBtn = $('story-listen'); setPlaying(storyBtn, true);
       speakSeq(pseudo.sentences.map(function (s) { return s.es; }), 'es-ES', null, function (i) {
-        if (currentStory !== pseudo) return;
+        if (!builtinStoryCurrent(pseudo)) return;
+        if (!builtinStoryCurrent(pseudo)) return;
         setPlaying(storyBtn, true);
         blocks.forEach(function (x) { x.classList.remove('playing'); });
         if (blocks[i]) { blocks[i].classList.add('playing'); preserveHighlight = blocks[i]; scrollToEl(blocks[i], 'nearest'); }
         var done = Math.max(storyProgress(pseudo).sentence || 0, i + 1);
-        saveStoryProgress(pseudo, { sentence: done }); updateStoryProgress(pseudo, done);
+        saveStoryProgress(pseudo, { sentence: done }); updateStoryProgress(pseudo, storyProgress(pseudo).sentence || 0);
       }, function () { blocks.forEach(function (x) { x.classList.remove('playing'); }); if (playingBtn) setPlaying(playingBtn, false); });
     };
     var sents = $('story-sentences');
@@ -5257,10 +5311,11 @@
       var lb = el('button', 'btn small', 'Listen');
       lb.type = 'button';
       lb.addEventListener('click', function () {
+        if (!builtinStoryCurrent(pseudo)) return;
         document.querySelectorAll('.sentence-block.playing').forEach(function (x) { x.classList.remove('playing'); });
         wrapB.classList.add('playing'); preserveHighlight = wrapB;
         var doneS = Math.max(storyProgress(pseudo).sentence || 0, sIdx + 1);
-        saveStoryProgress(pseudo, { sentence: doneS }); updateStoryProgress(pseudo, doneS);
+        saveStoryProgress(pseudo, { sentence: doneS }); updateStoryProgress(pseudo, storyProgress(pseudo).sentence || 0);
         speak(s.es, 'es-ES', null, function () { wrapB.classList.remove('playing'); });
       });
       row.appendChild(lb);
@@ -5483,21 +5538,27 @@
   }
   var gradedReadPlace = 0; /* furthest sentence seen this open */
   var gradedPlaceObserver = null;
-  function openGraded(st, level, keepSentence) {
+  function openGraded(st, level, keepSentence, fromTriage, previous) {
+    if (previous && !builtinStoryCurrent(previous)) return;
     if (!st || !st.levels || !Array.isArray(st.levels[level])) level = 'A1';
     if (!st || !st.levels || !Array.isArray(st.levels.A1)) return;
     stopListenAll(); /* level switch (or a fresh open) ends listen-all */
     var pseudo = gradedPseudo(st, level);
+    ownBuiltinStory(pseudo, previous);
+    currentStory = pseudo;
+    $('story-list').hidden = true;
+    $('story-reader').hidden = false;
     gradedReadPlace = Math.min(keepSentence || 0, pseudo.sentences.length - 1);
     if (keepSentence) {
       saveStoryProgress(pseudo, { sentence: Math.max(
         storyProgress(pseudo).sentence || 0,
         Math.min(keepSentence, pseudo.sentences.length - 1)) });
     }
-    currentStory = pseudo;
-    recordStoryOpen(pseudo.id);
-    var saved = gradedSaved(); saved[st.id] = { level: level, at: Date.now() }; storeSet('anf-spanish-graded', saved);
-    recordActivity('reading', 1);
+    if (builtinStoryCanSave(pseudo)) {
+      recordStoryOpen(pseudo.id);
+      var saved = gradedSaved(); saved[st.id] = { level: level, at: Date.now() }; storeSet('anf-spanish-graded', saved);
+      recordActivity('reading', 1);
+    }
     $('story-list').hidden = true;
     var reader = $('story-reader');
     reader.hidden = false;
@@ -5524,7 +5585,7 @@
         if (lv === level) return;
         var place = Math.max(storyProgress(pseudo).sentence || 0, gradedReadPlace);
         if (place) saveStoryProgress(pseudo, { sentence: place });
-        openGraded(st, lv, place);
+        openGraded(st, lv, place, false, pseudo);
       });
       bar.appendChild(b);
     });
@@ -5556,6 +5617,7 @@
       reveal.type = 'button';
       reveal.setAttribute('aria-label', 'Show English for sentence ' + (i + 1));
       reveal.addEventListener('click', function () {
+        if (!builtinStoryCurrent(pseudo)) return;
         en.hidden = !en.hidden;
         reveal.textContent = en.hidden ? 'EN' : 'Hide';
         if (!en.hidden) {
@@ -5572,7 +5634,7 @@
     if (window.IntersectionObserver) {
       gradedPlaceObserver = new IntersectionObserver(function (entries) {
         entries.forEach(function (e) {
-          if (!e.isIntersecting) return;
+          if (!e.isIntersecting || !builtinStoryCurrent(pseudo)) return;
           var n = Number(e.target.getAttribute('data-sentence')) || 0;
           if (n > gradedReadPlace) {
             gradedReadPlace = n;
@@ -5635,7 +5697,7 @@
         prevBtn.addEventListener('click', function () {
           var place = Math.max(storyProgress(pseudo).sentence || 0, gradedReadPlace);
           if (place) saveStoryProgress(pseudo, { sentence: place });
-          openGraded(prevCh, level);
+          openGraded(prevCh, level, 0, false, pseudo);
         });
         nav.appendChild(prevBtn);
       }
@@ -5647,7 +5709,7 @@
           /* Advancing chapters counts this chapter as read, even
              Spanish-only with no EN reveal or listen. */
           saveStoryProgress(pseudo, { sentence: pseudo.sentences.length });
-          openGraded(nextCh, level);
+          openGraded(nextCh, level, 0, false, pseudo);
         });
         nav.appendChild(nextBtn);
       } else {
@@ -5661,12 +5723,13 @@
       var blocks = document.querySelectorAll('#story-sentences .sentence-block');
       var storyBtn = $('story-listen'); setPlaying(storyBtn, true);
       speakSeq(pseudo.sentences.map(function (s) { return s.es; }), 'es-ES', null, function (i) {
-        if (currentStory !== pseudo) return; /* level switched mid-listen */
+        if (!builtinStoryCurrent(pseudo)) return; /* level switched mid-listen */
+        if (!builtinStoryCurrent(pseudo)) return;
         setPlaying(storyBtn, true);
         blocks.forEach(function (x) { x.classList.remove('playing'); });
         if (blocks[i]) { blocks[i].classList.add('playing'); preserveHighlight = blocks[i]; scrollToEl(blocks[i], 'nearest'); }
         var done = Math.max(storyProgress(pseudo).sentence || 0, i + 1);
-        saveStoryProgress(pseudo, { sentence: done }); updateStoryProgress(pseudo, done);
+        saveStoryProgress(pseudo, { sentence: done }); updateStoryProgress(pseudo, storyProgress(pseudo).sentence || 0);
       }, function () { blocks.forEach(function (x) { x.classList.remove('playing'); }); if (playingBtn) setPlaying(playingBtn, false); });
     };
     var sents = $('story-sentences');
@@ -5685,10 +5748,11 @@
       var lb = el('button', 'btn small', 'Listen');
       lb.type = 'button';
       lb.addEventListener('click', function () {
+        if (!builtinStoryCurrent(pseudo)) return;
         document.querySelectorAll('.sentence-block.playing').forEach(function (x) { x.classList.remove('playing'); });
         wrapB.classList.add('playing'); preserveHighlight = wrapB;
         var doneS = Math.max(storyProgress(pseudo).sentence || 0, sIdx + 1);
-        saveStoryProgress(pseudo, { sentence: doneS }); updateStoryProgress(pseudo, doneS);
+        saveStoryProgress(pseudo, { sentence: doneS }); updateStoryProgress(pseudo, storyProgress(pseudo).sentence || 0);
         speak(s.es, 'es-ES', null, function () { wrapB.classList.remove('playing'); });
       });
       row.appendChild(lb);
@@ -9737,6 +9801,7 @@
 
   /* ---------- navigation ---------- */
   function showView(name) {
+    if (name !== 'stories') builtinStoryOwner = null;
     if (name !== 'stories' && document.querySelector('#view-stories.active')) stopListenAll();
     document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
     var target = $('view-' + name);
@@ -9909,6 +9974,7 @@
           gradedReadPlace > (storyProgress(currentStory).sentence || 0)) {
         saveStoryProgress(currentStory, { sentence: gradedReadPlace });
       }
+      builtinStoryOwner = null;
       /* Flush imported-book progress first so the library % is fresh. */
       flushImportedProgress().then(function () { renderStories(); });
     });
