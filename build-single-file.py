@@ -47,6 +47,7 @@ def main():
     micro_lessons = (APP / "micro-lessons.js").read_text(encoding="utf-8")
     body_diagram = (APP / "body-diagram.js").read_text(encoding="utf-8")
     graded_translation = (APP / "graded-translation.js").read_text(encoding="utf-8")
+    costa_rica = (APP / "costa-rica.js").read_text(encoding="utf-8")
     pattern_drills = (APP / "pattern-drills.js").read_text(encoding="utf-8")
     cloze_srs = (APP / "cloze-srs.js").read_text(encoding="utf-8")
     listening_loop = (APP / "listening-loop.js").read_text(encoding="utf-8")
@@ -118,6 +119,7 @@ def main():
     html = html.replace('<script src="reading-path.js"></script>', "<script>\n" + reading_path + "\n</script>")
     html = html.replace('<script src="data/reading-practice.js"></script>', "<script>\n" + reading_practice + "\n</script>")
     html = html.replace('<script src="micro-lessons.js"></script>', "<script>\n" + micro_lessons + "\n</script>")
+    html = html.replace('<script src="costa-rica.js"></script>', "<script>\n" + costa_rica + "\n</script>")
     # Pattern drills are device-voice only, so they work whole offline.
     # Asserted: a renamed tag must fail the build, not silently ship a
     # single file whose Grammar drills point at a missing file.
