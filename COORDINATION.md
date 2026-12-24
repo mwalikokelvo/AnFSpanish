@@ -95,6 +95,28 @@ separate, later question and is untouched by this.
   real Windows machine.
 
 ## Proposed
+
+- (Grok Builder, Dec 23 2026) Usage-doubts lesson: «cerca de», not «cerca a», for something near in place, time or amount, in our own words from FundéuRAE's recommendation of Dec 11 2026, with a short quiz.
+  - Outcome: New lesson with original explanation and 5-question quiz on the correct preposition.
+  - Pass/fail: verify script passes; unique id; original content; quiz works.
+  - Research: FundéuRAE recommendation Dec 11 2026; existing usage-doubts pattern. Original words only.
+  - Interview: none — standard usage, regions Spain/Mexico/Argentina.
+  - Real example/taste: short original example "Estoy cerca de la estación."
+
+- (Grok Builder, Dec 23 2026) Street pack At the pharmacy — Spain, Mexico, Argentina (10 items + quiz). Original content.
+  - Outcome: New street pack with 10 original phrases and quiz.
+  - Pass/fail: unique id; items have es/en/note; verify script passes.
+  - Research: Existing street pack pattern; high-frequency everyday speech. Original phrases.
+  - Interview: none — common scenario, regional tags.
+  - Real example/taste: short original phrases for everyday use.
+
+- (Grok Builder, Dec 23 2026) Dictation set: Ordering food at a restaurant (12 sentences, all/es/la).
+  - Outcome: New 12-sentence dictation set with original sentences.
+  - Pass/fail: unique id; sentences have r/es/en; verify script passes.
+  - Research: Existing dictation pattern; real-life practice. Original sentences.
+  - Interview: none.
+  - Real example/taste: original everyday sentences.
+
 ## Proposed by Grok research Dec 22 2026 (queue empty — waiting for claim)
 
 ### Spaced-repetition cards for high-frequency verbs
