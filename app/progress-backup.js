@@ -270,6 +270,22 @@
       // Preserve stable within-day order, but older imported marks must
       // not become the current recommendation merely by being appended.
       joined.marks = marks.sort(function (a, b) {
+  }
+  }
+    if (key === 'anf-spanish-experiment-loop-v1' &&
+        (Array.isArray(cur.trials) || Array.isArray(inc.trials))) {
+      // Legacy trials lack stable IDs. Union by maximum exact occurrence
+      // count, preserving distinct same-day trials and repeat imports.
+      var counts = Object.create(null), incoming = Object.create(null);
+      var trials = Array.isArray(cur.trials) ? cur.trials.slice() : [];
+      trials.forEach(function (t) { var c = canonical(t); counts[c] = (counts[c] || 0) + 1; });
+      (Array.isArray(inc.trials) ? inc.trials : []).forEach(function (t) {
+        var c = canonical(t);
+        incoming[c] = (incoming[c] || 0) + 1;
+        if (incoming[c] > (counts[c] || 0)) trials.push(t);
+      });
+      var joined = deepMerge(cur, inc);
+      joined.trials = trials.sort(function (a, b) {
         return String(a && a.date || '').localeCompare(String(b && b.date || ''));
       });
       return joined;
@@ -315,6 +331,10 @@
             if (key === 'anf-hook-planned-v2') throw e;
             value = data.stores[key];
           } /* other damaged current stores: file wins */
+            // A failed experiment union must not silently replace its history.
+            if (key === 'anf-spanish-experiment-loop-v1') throw e;
+            value = data.stores[key]; /* damaged current store: file wins */
+          }
         }
         storage.setItem(key, STORES[key] === 'raw' ? value : JSON.stringify(value));
       });
