@@ -9353,54 +9353,105 @@
 
   /* ----- v6.6: thinking-method lessons (Language Transfer-style) ----- */
   var thinkLesson = null;
-  function thinkProgress() { return storeGet('anf-spanish-thinking', {}); }
+  var thinkListEpoch = 0;
+  var thinkRenderEpoch = 0;
+  function thinkProgress() {
+    var p = storeGet('anf-spanish-thinking', {});
+    return p && typeof p === 'object' && !Array.isArray(p) ? p : {};
+  }
+  function thinkScope() {
+    try {
+      var h = window.AnFSpanishSafe;
+      if (h && typeof h.shouldPersist === 'function' && typeof h.privateSessionGeneration === 'function') {
+        var ordinary = h.shouldPersist() === true;
+        return { helper: h, generation: h.privateSessionGeneration(), ordinary: ordinary };
+      }
+    } catch (e) { /* no persistence without a trustworthy session */ }
+    return { helper: null, generation: null, ordinary: false };
+  }
+  function thinkCurrent(scope) {
+    var now = thinkScope();
+    return scope.helper === now.helper && scope.generation === now.generation && scope.ordinary === now.ordinary;
+  }
+  function thinkVisible() { return !!document.querySelector('#view-think.active'); }
+  function thinkNotice(box, text) {
+    var note = box.querySelector('.think-save-note');
+    if (!note) { note = el('p', 'muted small think-save-note'); note.setAttribute('role', 'status'); box.appendChild(note); }
+    note.textContent = text;
+  }
   function renderThink() {
     var list = $('think-list');
+    var epoch = ++thinkListEpoch, scope = thinkScope();
     list.innerHTML = '';
+    if (thinkLesson && !thinkCurrent(thinkLesson.scope)) thinkLesson = null;
     var prog = thinkProgress();
+    if (!scope.ordinary) thinkNotice(list, 'Private or unavailable session — thinking practice will not be saved.');
     ANF_V6.THINKING.forEach(function (lesson) {
-      var done = (prog[lesson.id] || 0);
+      var saved = prog[lesson.id];
+      var done = Number.isInteger(saved) && saved >= 0 && saved <= lesson.steps.length ? saved : 0;
       var card = el('div', 'card');
       card.appendChild(el('h3', null, lesson.title));
       card.appendChild(el('p', 'muted small', lesson.intro));
-      card.appendChild(el('p', 'muted small', done + ' of ' + lesson.steps.length + ' steps done'));
+      card.appendChild(el('p', 'muted small', done + ' of ' + lesson.steps.length + ' saved steps done'));
       var open = el('button', 'btn', done ? 'Continue' : 'Start the lesson');
       open.type = 'button';
-      open.addEventListener('click', function () { thinkLesson = { id: lesson.id, step: done < lesson.steps.length ? done : 0, revealed: false }; renderThinkLesson(); });
+      open.addEventListener('click', function () {
+        if (!thinkVisible() || epoch !== thinkListEpoch || !list.contains(open)) return;
+        if (!thinkCurrent(scope)) { thinkLesson = null; renderThink(); return; }
+        thinkLesson = { id: lesson.id, step: done < lesson.steps.length ? done : 0, revealed: false, scope: scope, note: '' };
+        renderThinkLesson();
+      });
       card.appendChild(open);
       list.appendChild(card);
     });
     var box = $('think-lesson');
-    if (thinkLesson) renderThinkLesson(); else box.hidden = true;
+    if (thinkLesson) renderThinkLesson(); else { box.hidden = true; box.innerHTML = ''; }
   }
   function renderThinkLesson() {
     var box = $('think-lesson');
+    var owner = thinkLesson, epoch = ++thinkRenderEpoch;
     box.hidden = false;
     box.innerHTML = '';
-    var lesson = ANF_V6.THINKING.filter(function (l) { return l.id === thinkLesson.id; })[0];
-    if (thinkLesson.step >= lesson.steps.length) {
+    var lesson = ANF_V6.THINKING.filter(function (l) { return l.id === owner.id; })[0];
+    function active(button) {
+      if (!thinkVisible() || epoch !== thinkRenderEpoch || thinkLesson !== owner || !box.contains(button)) return false;
+      if (!thinkCurrent(owner.scope)) {
+        thinkLesson = null;
+        renderThink();
+        thinkNotice($('think-list'), 'Session changed. Open a lesson again; the earlier step was not saved.');
+        return false;
+      }
+      return true;
+    }
+    if (owner.note) thinkNotice(box, owner.note);
+    else if (!owner.scope.ordinary) thinkNotice(box, 'Private or unavailable session — this practice is not saved.');
+    if (owner.step >= lesson.steps.length) {
       box.appendChild(el('h3', null, lesson.title + ' — done'));
       box.appendChild(el('p', null, 'You worked the whole idea through. The point was never the answers — it was the thinking. Come back tomorrow and do it again from the top; it will feel shorter.'));
       var restart = el('button', 'btn primary', 'Do it again from the top');
       restart.type = 'button';
-      restart.addEventListener('click', function () { thinkLesson = { id: lesson.id, step: 0, revealed: false }; renderThinkLesson(); });
+      restart.addEventListener('click', function () {
+        if (!active(restart)) return;
+        thinkLesson = { id: lesson.id, step: 0, revealed: false, scope: owner.scope, note: '' };
+        renderThinkLesson();
+      });
       box.appendChild(restart);
       var back = el('button', 'btn', 'All lessons');
       back.type = 'button';
-      back.addEventListener('click', function () { thinkLesson = null; renderThink(); });
+      back.addEventListener('click', function () { if (active(back)) { thinkLesson = null; renderThink(); } });
       box.appendChild(back);
       return;
     }
-    var step = lesson.steps[thinkLesson.step];
-    box.appendChild(el('p', 'kicker', lesson.title + ' · step ' + (thinkLesson.step + 1) + ' of ' + lesson.steps.length));
+    var step = lesson.steps[owner.step];
+    box.appendChild(el('p', 'kicker', lesson.title + ' · step ' + (owner.step + 1) + ' of ' + lesson.steps.length));
     box.appendChild(el('h3', null, step.x));
     box.appendChild(el('p', null, step.p));
-    if (!thinkLesson.revealed) {
+    if (!owner.revealed) {
       var pause = el('p', 'gloss', 'Pause. Build the answer in your head and say it aloud before you check. No writing, no looking it up.');
       box.appendChild(pause);
       var reveal = el('button', 'btn primary', 'I said it — show the answer');
       reveal.type = 'button';
-      reveal.addEventListener('click', function () { thinkLesson.revealed = true; renderThinkLesson(); });
+      reveal.addEventListener('click', function () { if (active(reveal)) { owner.revealed = true; owner.note = ''; renderThinkLesson(); } });
       box.appendChild(reveal);
     } else {
       var ans = el('div');
@@ -9408,19 +9459,30 @@
       if (step.w) ans.appendChild(el('p', 'gloss', step.w));
       var listen = el('button', 'btn small', 'Listen');
       listen.type = 'button';
-      listen.addEventListener('click', function () { speak(step.m, 'es-ES'); });
+      listen.addEventListener('click', function () { if (active(listen)) speak(step.m, 'es-ES'); });
       ans.appendChild(listen);
       ans.appendChild(el('p', 'gloss', 'Did you get it? Be honest.'));
       [['I got it', 'got'], ['Close — I see it now', 'close'], ['I missed it', 'missed']].forEach(function (g) {
         var b = el('button', 'btn small', g[0]);
         b.type = 'button';
         b.addEventListener('click', function () {
-          var prog = thinkProgress();
-          prog[lesson.id] = thinkLesson.step + 1;
-          storeSet('anf-spanish-thinking', prog);
-          thinkLesson.step++;
-          thinkLesson.revealed = false;
-          renderThinkLesson();
+          if (!active(b)) return;
+          if (owner.scope.ordinary) {
+            try {
+              var raw = localStorage.getItem('anf-spanish-thinking');
+              var prog = raw === null ? {} : JSON.parse(raw);
+              if (!prog || typeof prog !== 'object' || Array.isArray(prog)) throw new Error('Invalid saved progress');
+              prog[lesson.id] = owner.step + 1;
+              localStorage.setItem('anf-spanish-thinking', JSON.stringify(prog));
+              owner.note = 'Step saved.';
+            } catch (e) {
+              owner.note = 'Step not saved — storage unavailable. Try again.';
+              thinkNotice(box, owner.note);
+              return;
+            }
+          } else owner.note = 'Step complete for this session — not saved.';
+          owner.step++;
+          owner.revealed = false;
           renderThink();
         });
         ans.appendChild(b);
@@ -9428,6 +9490,12 @@
       box.appendChild(ans);
     }
   }
+  window.addEventListener('anf-private-session-change', function () {
+    if (!thinkVisible()) { thinkLesson = null; return; }
+    thinkLesson = null;
+    renderThink();
+    thinkNotice($('think-list'), 'Session changed. Open a lesson again; earlier practice is not carried across.');
+  });
 
   /* ----- v6.3: frequency sentence deck (top 1,000) ----- */
   var FREQ = null;
