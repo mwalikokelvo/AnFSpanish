@@ -2041,3 +2041,10 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
 - Research: Common travel speech. Original.
 - Interview: none.
 - Real example/taste: clear short sentences.
+
+### Usage-doubts lesson: «gustar» and similar verbs
+- Outcome: Short original lesson and quiz on how gustar and verbs like encantar work with indirect objects.
+- Pass/fail: Lesson in own words, quiz tests the structure, no copied text.
+- Research: Common grammar. Original explanation.
+- Interview: none.
+- Real example/taste: short quiz with three questions.
