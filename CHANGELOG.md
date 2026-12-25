@@ -7,6 +7,10 @@ so keep one `## [x.y.z]` section per release.
 
 ## [Unreleased]
 
+### Added
+
+- Tense map in Grammar: one verb, nine times — presente to condicional compuesto on one line with English cue, build recipe, signal words and a hear-it example each, plus a name-that-tense drill whose wrong options are the neighbouring tenses learners confuse. Compound tenses teach haber + invariable participle; notes correct the common traps (imperfecto is background, not further past; perfecto regional use; subjunctive is a mood). Original sentences, device voice only, works silently. Covered by `verify-tense-map.js`. Device UNVERIFIED.
+
 ## [1.2.0] — 2026-12-25
 
 > **Android: install the APK over the existing app. Never uninstall
