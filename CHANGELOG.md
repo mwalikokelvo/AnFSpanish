@@ -9,6 +9,16 @@ so keep one `## [x.y.z]` section per release.
 
 - Speaking replay: browser microphone disclosure, private attempts never saved, dialect-aware cues, honest estimated timing, and standalone replay.
 
+## [1.2.0] — 2026-12-25
+
+> **Android: install the APK over the existing app. Never uninstall
+> first** — uninstalling deletes on-device progress. The APK is signed
+> with the same release key as 1.0.0 and 1.1.0, so it updates in place.
+
+Everything merged since 1.1.0 — including the Argentina (es-AR) device
+voice held for this release — bundled whole for Windows, Linux and
+Android as before: private sideload, no app stores, no ads, no spending.
+
 ### Added
 
 - **Offline share packet & store-and-forward queue** (Home): tick up
@@ -66,8 +76,7 @@ so keep one `## [x.y.z]` section per release.
   only, joining the list only when the learner confirms. Entries live
   in localStorage on the device, a fresh install starts empty, nothing
   is sent anywhere, and the whole journal exports as plain text.
-  Covered by `verify-pocket-journal.js`. Device UNVERIFIED; no release
-  in this change.
+  Covered by `verify-pocket-journal.js`. Device UNVERIFIED.
 
 - **Ask about this screen** (screen-ask tutor): type or ask by voice
   where something is and get one next step, circled on the real button
@@ -78,7 +87,7 @@ so keep one `## [x.y.z]` section per release.
   provider), hearing the answer uses a device voice labelled as a
   device voice, never a recorded clip; where either is unavailable the
   panel names the typing/text fallback. Covered by
-  `verify-screen-ask.js`. Device UNVERIFIED; no release in this change.
+  `verify-screen-ask.js`. Device UNVERIFIED.
 
 - **Update popup**: at launch and every 6 hours the app asks GitHub
   Releases (one unauthenticated request, no telemetry) whether a newer
@@ -91,8 +100,8 @@ so keep one `## [x.y.z]` section per release.
   and a mismatch blocks; today's ~370 MB downloads are too large for
   that in-app check, so the popup says so and opens the official
   download with SHA256SUMS on the release page. Offline or
-  rate-limited checks stay silent. The 1.1.0 build does not have this
-  yet — it arrives with the next release.
+  rate-limited checks stay silent. First shipped in this release;
+  the 1.1.0 build does not have it yet.
 
 - **Verb timeline** (Grammar, pattern drills): ser, tener, hacer,
   poder and ir on one colour line — PASADO, PRESENTE, CONDICIONAL,
@@ -104,14 +113,13 @@ so keep one `## [x.y.z]` section per release.
 
 - **Argentina (es-AR) device voice** (#107): a third device-voice
   option beside Mexico and Spain. Device voice only — no bundled
-  clips, tú forms, no voseo yet. Merged after the 1.1.0 cut, so it
-  is not in the 1.1.0 build; real-device es-AR presence and sound
+  clips, tú forms, no voseo yet. Real-device es-AR presence and sound
   are UNVERIFIED.
 
 - **Dictation accent hints** (#109): Listen dictation Check now
   highlights missed accents and ñ instead of a bare wrong/right —
   hablo for habló is taught, not silently passed, and bare n for ñ
-  is wrong with an honest hint. Not in the 1.1.0 build.
+  is wrong with an honest hint.
 
 - **Cloze-in-context SRS** (Review, Cloze recall): rounds now draw
   from the graded stories' own sentences (180 items across A1/A2/B1,
@@ -119,8 +127,50 @@ so keep one `## [x.y.z]` section per release.
   scheduled — missed words return in minutes, correct ones stretch
   from a day to 75 days, due recalls come first, and "Keep going"
   never runs out. No hearts, no daily cap. Schedule is included in
-  progress backup. Not in the 1.1.0 build.
+  progress backup.
 
+- **Listening loop** (Listen/reader): loop one hard sentence 3/5/8/10
+  times, slowing a little each pass, with words lighting in sync
+  (estimated timings), skip-silence between passes, independent
+  speed/pitch (recorded clips keep natural pitch, labelled), and
+  accent/typo-tolerant search across the app's own stories — ñ never
+  folds to n, so ano never matches año. Device UNVERIFIED.
+- **Same story, three times shorter** (Self-Talk): tell one topic
+  aloud in 80/60/40-second rounds with think-time, starters and
+  rescue chunks visible. No microphone, recording or score; parked
+  practice, not a driving claim. Device UNVERIFIED.
+- **Third-student cognate builder** (Grammar): English prompt, pause
+  to speak, a fellow-learner attempt with one common mistake, the
+  correction, then the model slow and normal. First sets cover
+  -ción/-ible/-mente cognates; missed items re-ask in ~10 minutes,
+  correct ones stretch 1d→3d→7d. Device/ears UNVERIFIED.
+- **Speaking replay timeline** (Pronunciation): a speaking attempt
+  laid out in time — target and heard lanes, linked word pairs,
+  word/sound-chunk scores and a feedback layer that never mutates
+  the base timeline. Transcript-text estimates, labelled practice
+  signals, not a pronunciation measurement. Device mic UNVERIFIED.
+- **Explain it simply** (Learn): six topics (ser/estar,
+  pretérito/imperfecto, por/para, gustar, reflexivos, quiero que)
+  where the next topic unlocks only after you explain the current
+  one in plain words with your own example. It checks key ideas +
+  example and says plainly it does not grade grammar. Read/listen/do
+  resources per topic, save-for-later that never guesses.
+  Device UNVERIFIED.
+- **Say Next rescue** (Self-Talk): off by default; when on, a card
+  suggests three ways to say the next thing (simple / natural /
+  stretch) from offline templates written for this app, labelled
+  "no AI, no network". Hear is the only path to speech; nothing is
+  recorded or sent. Device UNVERIFIED.
+- **Podcast ladder** (Learn): four listening rungs over external
+  shows checked against public RSS, with honest levels (the A2 step
+  has a gap — named, not hidden), links only, no audio or
+  transcripts bundled, local gist marks and a promotion gate.
+  Device/listening judgement UNVERIFIED.
+- **Experiment loop** (Learn): pick a study method, log items tried
+  / recalled / minutes, and the next plan evolves from your own
+  numbers with honest sample-size labels ("too few to judge" under
+  n=10). Local only, undo works, fresh install empty.
+  Device UNVERIFIED.
 - Graded story cards invite a prediction before reading, show estimated time for each level using the existing word counts, and offer a two-word glossary preview.
 
 ### Fixed
@@ -132,25 +182,31 @@ so keep one `## [x.y.z]` section per release.
   daily pool rotation; an early correct recall in unlimited fill no
   longer stretches the ladder; a private session writes no cloze
   schedule; the single-file build now inlines the cloze scheduler.
-  Not in the 1.1.0 build.
 
 - **Thumb targets**: the screenshot gate now measures every visible
   interactive element's rendered hit area (44px floor, named
   exceptions for reading words, crossword cells and inline links).
   It found graded level chips and reader text-size buttons at 43px
   wide, selects under 44px, and vocab rows whose tappable span was
-  only the 26px text line; hit areas grown, glyphs unchanged. Not
-  in the 1.1.0 build.
+  only the 26px text line; hit areas grown, glyphs unchanged.
 
 - **Retell speech disclosure** (#110): spoken Retell now discloses
   plainly, before use, that the browser speech-recognition service
-  may receive the audio; typing stays on device. Not in the 1.1.0
-  build.
+  may receive the audio; typing stays on device.
 
 - **Reader repairs** (#108): the chapter 7 question now asks about
   the limón Ana adds last, and a hidden graded story no longer
-  claims "offline ready" without its offline row. Not in the 1.1.0
-  build.
+  claims "offline ready" without its offline row.
+
+### Honest notes — UNVERIFIED
+
+- **Phone/device judgement UNVERIFIED**: this release is test- and
+  CI-proven off-device. How the Argentina voice sounds, whether an
+  es-AR voice is installed on the phone, hands-free driving use,
+  speaking replay with a real microphone, and the in-app look on a
+  real device are not yet judged on hardware.
+- **iOS**: web-first still (add to Home Screen); an AltStore sideload
+  build is a later phase. No Apple Developer account, no spending.
 
 ## [1.1.0] — 2026-12-20
 

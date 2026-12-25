@@ -14,7 +14,7 @@
      Cargo.toml and package.json — scripts/check-version.py enforces all
      four, so a release can never ship checking against a stale number.
      In the native shell the reported app version wins when available. */
-  var CURRENT_VERSION = '1.1.0';
+  var CURRENT_VERSION = '1.2.0';
   var RELEASES_URL =
     'https://api.github.com/repos/mwalikokelvo/AnFSpanish/releases/latest';
   var CHECK_EVERY_MS = 6 * 60 * 60 * 1000;
