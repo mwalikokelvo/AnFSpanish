@@ -7,6 +7,8 @@ so keep one `## [x.y.z]` section per release.
 
 ## [Unreleased]
 
+- Two-minute practice cheat sheets now offer an optional three-step production ladder and a topic recap, with hidden sample answers for self-check. No recording, grading, or saved attempt.
+
 ## [1.2.0] — 2026-12-25
 
 > **Android: install the APK over the existing app. Never uninstall
