@@ -173,6 +173,18 @@ Android as before: private sideload, no app stores, no ads, no spending.
 
 ### Fixed
 
+- **Offline share privacy & receipt repairs** (#173 follow-up): in a
+  Private session the share panel can make/copy a packet in the moment
+  but saves nothing — no queue entry, note, receipt or imported card,
+  and the existing queue is not changed. The import receipt is bound
+  to the exact packet that was checked (editing the paste box
+  invalidates the preview), queued packets can be reopened for
+  copying/chunking after leaving Home, all 24 listed saved words are
+  selectable (the 12-word cap applies to the packet, with an honest
+  refusal above it), storage failures are reported instead of claimed
+  as queued/logged, and the standalone single-file build now embeds
+  the module. Covered by `verify-offline-share.js`. Device UNVERIFIED.
+
 - **Cloze SRS critic fixes**: character names are never the blank
   (sentence-initial "___ patea fuerte." no longer demands "Marcos");
   duplicate sentence/answer pairs occupy one batch slot and count
