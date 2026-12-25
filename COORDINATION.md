@@ -2097,3 +2097,27 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
 - Real example/taste: short quiz question on "por la mañana" vs "para mañana".
 
 
+
+## Proposed by Grok research Dec 24 2026 (queue empty — waiting for claim)
+
+### Street pack: At the supermarket (Spain, Mexico, Argentina)
+- Outcome: Original 10-item street pack with quiz for everyday supermarket speech, tagged by region.
+- Pass/fail: Content is original, no recycled story sentences; quiz has correct answers; unique title not matching existing packs.
+- Research: High-frequency everyday speech from Instituto Cervantes and regional notes. Original wording only.
+- Interview: none — content fits existing street pack format.
+- Real example/taste: short original dialogues for asking for price, bag, etc.
+
+### Dictation set: Asking for directions
+- Outcome: 12 original sentences for dictation practice on directions, with all/es/la variants.
+- Pass/fail: Sentences are original, level-appropriate, no copy from sources; unique set title.
+- Research: Common travel speech. Original from public domain patterns adapted.
+- Interview: none.
+- Real example/taste: clear short sentences.
+
+### Usage-doubts lesson: cerca de vs cerca a
+- Outcome: Short original lesson and quiz on the FundéuRAE preference for "cerca de".
+- Pass/fail: Lesson in own words, quiz tests the distinction, no copied text.
+- Research: FundéuRAE recommendation. Original explanation.
+- Interview: none.
+- Real example/taste: short quiz with three questions.
+
