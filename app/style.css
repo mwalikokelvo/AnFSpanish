@@ -1119,3 +1119,10 @@ select { min-height: 44px; min-width: 44px; }
 .say-next-es { font-weight: 600; }
 .say-next-actions { display: flex; flex-direction: column; gap: 6px; }
 .say-next-actions .btn { min-height: 44px; min-width: 64px; }
+
+/* Offline share packet */
+.offline-share textarea,.offline-share .share-note{width:100%;box-sizing:border-box;margin:6px 0;padding:10px;border:1px solid var(--border,#d9e0d1);border-radius:8px}
+.offline-share .btn{min-height:44px;margin:6px 6px 6px 0}
+.share-word-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:8px 0}
+.share-word{display:flex;gap:6px;align-items:center;min-height:44px}
+.share-queue-item{border:1px solid var(--border,#d9e0d1);border-radius:9px;padding:10px 12px;margin:8px 0}

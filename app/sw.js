@@ -43,6 +43,7 @@ var PRECACHE = [
   'podcast-ladder.js',
   'experiment-loop.js',
   'triage-inbox.js',
+  'offline-share.js',
   'realuse-core.js',
   'voice-pack-core.js',
   'manifest.webmanifest',

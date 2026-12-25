@@ -6872,6 +6872,7 @@
     foot.appendChild(anBtn);
     wrap.appendChild(foot);
     renderTriageInbox();
+    renderOfflineShare();
   }
   /* Review & reading inbox (app/triage-inbox.js): three piles from
      the real FSRS deck and graded-story progress. Confirm-first;
@@ -6891,15 +6892,35 @@
       var done = Math.min(storyProgress(gradedPseudo(st, lv)).sentence || 0, total);
       if (!done) return;
       var id = st.id + ':' + lv;
-      reading.push({ id: id, title: st.title + ' · ' + lv,
+      reading.push({ id: id, title: st.title + ' · ' + lv, at: (last && last.at) || 0,
         pct: total ? Math.round(done / total * 100) : 0 });
       openers[id] = function () { showView('stories'); openGraded(st, lv); };
     });
-    T.mount(host, { fsrs: fsrsGet(), reading: reading }, { el: el,
+    T.mount(host, { fsrs: fsrsGet(), reading: reading,
+      extra: { streaks: streaksGet(), today: todayKey(), yesterday: yesterdayKey() } }, { el: el,
       onAction: function (item) {
         if (item.kind === 'read' && openers[item.storyId]) openers[item.storyId]();
         else startCardQueue(item.kind === 'learn' ? 'learn' : 'practice');
       } });
+  }
+  /* Offline share packet (app/offline-share.js): ticked saved words
+     travel as a checksummed packet the user passes by hand; packets
+     queue on this device, the app sends nothing, and importing adds
+     only words not already saved — schedules are never touched. */
+  function renderOfflineShare() {
+    var host = $('offline-share');
+    var S = (typeof ANF_OFFLINE_SHARE !== 'undefined') ? ANF_OFFLINE_SHARE : null;
+    if (!host || !S) return;
+    var all = fsrsGet();
+    var words = Object.keys(all).map(function (k) { return all[k]; })
+      .filter(function (n) { return n && n.lemma; })
+      .sort(function (a, b) { return (b.added || 0) - (a.added || 0); })
+      .slice(0, 24)
+      .map(function (n) { return { es: n.lemma, en: n.en || '' }; });
+    S.mount(host, { words: words, addWord: function (es, en) {
+      if (fsrsGet()[norm(es)]) return 'kept';
+      fsrsAdd(es, en); return 'added';
+    } });
   }
   /* Own-words game: five multiple-choice questions built only from
      the user's own deck (lemma -> its saved English). */
