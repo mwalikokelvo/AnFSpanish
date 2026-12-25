@@ -1247,13 +1247,14 @@
   }
   /* Unique words actually looked up (a lookup that resolved, Spanish or
      English side). Only the normalized query is kept — no history. */
-  function recordLookup(q) {
+  function recordLookup(q, write) {
     var l = storeGet('anf-spanish-lookups', { words: {} });
     if (!l.words) l.words = {};
     var k = norm(q || '');
     if (!k || l.words[k]) return;
     l.words[k] = true;
-    storeSet('anf-spanish-lookups', l);
+    if (write) { if (!write('anf-spanish-lookups', l)) return; }
+    else storeSet('anf-spanish-lookups', l);
     refreshProgress(true); /* a new word can complete the 100-word badge */
   }
   function lookupCount() {
@@ -2051,7 +2052,7 @@
       var li = el('li', learned[norm(es)] ? 'learned' : '');
       var left = el('span');
       left.style.cursor = 'pointer';
-      onActivate(left, function () { openSheet(es); });
+      onActivate(left, function () { openSheet(es, null, left); });
       left.appendChild(el('span', 'w', es));
       left.appendChild(document.createTextNode(' — '));
       left.appendChild(el('span', 't', e.en));
@@ -2944,7 +2945,7 @@
         var e = state.byEs[norm(es)];
         var li = el('li');
         li.style.cursor = 'pointer';
-        onActivate(li, function () { openSheet(es); }, false); /* contains a Listen button */
+        onActivate(li, function () { openSheet(es, null, li); }, false); /* contains a Listen button */
         var left = el('span');
         left.appendChild(el('span', 'w', es));
         left.appendChild(document.createTextNode(' — '));
@@ -4020,7 +4021,44 @@
 
   /* ----- word sheet (tap-to-deconstruct) ----- */
   function hooksGet() { return storeGet('anf-spanish-hooks', {}); }
-  function openSheet(word, story) {
+  var sheetOwner = null;
+  function closeSheet() {
+    sheetOwner = null;
+    $('sheet').hidden = true;
+    $('sheet-body').textContent = '';
+  }
+  function sheetVisible(node) {
+    return !!(node && node.isConnected && !node.closest('[hidden]') &&
+      node.getClientRects().length && getComputedStyle(node).visibility === 'visible');
+  }
+  function sheetGeneration() {
+    var safe = window.AnFSpanishSafe;
+    return safe && typeof safe.privateSessionGeneration === 'function'
+      ? safe.privateSessionGeneration() : null;
+  }
+  function sheetCurrent(owner, node) {
+    return sheetOwner === owner && document.querySelector('.view.active') === owner.view &&
+      sheetVisible(owner.view) && !$('sheet').hidden && $('sheet-body').contains(node) && sheetVisible(node);
+  }
+  function sheetCanSave(owner, node) {
+    var safe = window.AnFSpanishSafe;
+    return owner.generation !== null && safe && typeof safe.shouldPersist === 'function' &&
+      safe.shouldPersist() && sheetGeneration() === owner.generation &&
+      sheetCurrent(owner, node);
+  }
+  /* The sheet's writes alone report storage failure; other practice paths
+     retain their existing interfaces. Never schedule a widget on failure. */
+  function sheetWrite(owner, node, key, value) {
+    if (!sheetCanSave(owner, node)) return false;
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { return false; }
+    if (WIDGET_KEYS[key]) scheduleWidgetSnapshot();
+    return true;
+  }
+  function openSheet(word, story, source) {
+    var view = document.querySelector('.view.active');
+    if (!view || !sheetVisible(source) ||
+        (!view.contains(source) && !($('sheet-body').contains(source) && sheetOwner &&
+          sheetCurrent(sheetOwner, source)))) return;
     var w = (word || '').trim();
     if (!w) return;
     var key = norm(w);
@@ -4031,7 +4069,10 @@
     var entry = found ? found.entry : null;
     var ann = (story && story.verbs) ? story.verbs[key] : null;
     var body = $('sheet-body');
-    body.innerHTML = '';
+    closeSheet();
+    var owner = { view: view, generation: sheetGeneration() };
+    sheetOwner = owner;
+    $('sheet').hidden = false;
     body.appendChild(el('h2', null, w));
     if (ann) {
       body.appendChild(el('p', 'gloss', 'Root: ' + ann.inf + ' · ' + ann.tense + ', ' + ann.person));
@@ -4055,13 +4096,13 @@
         var p = el('p', 'muted small', '“' + w + '” is also a form of ');
         var b = el('button', 'linklike', alt.entry.es);
         b.type = 'button';
-        b.addEventListener('click', function () { openSheet(alt.entry.es, story); });
+        b.addEventListener('click', function () { if (sheetCurrent(owner, b) && sheetGeneration() === owner.generation) openSheet(alt.entry.es, story, b); });
         p.appendChild(b);
         p.appendChild(document.createTextNode(' — ' + alt.entry.en.split(';')[0]));
         body.appendChild(p);
       });
     }
-    if (ann || entry) recordLookup(ann ? ann.inf : w);
+    if ((ann || entry) && sheetCanSave(owner, body)) recordLookup(ann ? ann.inf : w, function (k, v) { return sheetWrite(owner, body, k, v); });
     var exs = ann ? examplesFor(ann.inf) : (entry ? examplesFor(entry.es) : []);
     if (exs.length) {
       exs.forEach(function (ex) {
@@ -4072,28 +4113,41 @@
     var listen = el('button', 'btn small', 'Listen');
     listen.type = 'button';
     listen.addEventListener('click', function () {
+      if (!sheetCurrent(owner, listen)) return;
       if (speak(w, 'es-ES', null, null, !!(story && story.imported)) === false && story && story.imported) {
         listen.textContent = 'No on-device voice on this device';
       }
     });
     body.appendChild(listen);
     /* memory hook */
+    var canSave = sheetCanSave(owner, body);
+    var status = el('p', 'muted small', canSave ? 'Saved hooks and Review words are included if you export progress.' :
+      'Practice saving is off. Definitions remain available; reopen outside Private to save.');
+    status.setAttribute('role', 'status');
+    status.setAttribute('aria-live', 'polite');
+    body.appendChild(status);
     var hooks = hooksGet();
     body.appendChild(el('p', 'muted small', 'Your memory hook — a vivid picture that makes this word stick:'));
     var hookInput = document.createElement('input');
     hookInput.type = 'text';
     hookInput.name = 'memory-hook';
-    hookInput.value = hooks[key] || '';
+    hookInput.value = canSave ? (hooks[key] || '') : '';
+    hookInput.disabled = !canSave;
     hookInput.placeholder = 'e.g. el pato → a duck wearing a pot';
     hookInput.setAttribute('aria-label', 'Your memory hook for ' + w);
     body.appendChild(hookInput);
     var saveHook = el('button', 'btn small', 'Save hook');
     saveHook.type = 'button';
+    saveHook.disabled = !canSave;
     saveHook.addEventListener('click', function () {
+      if (!sheetCanSave(owner, saveHook)) return;
       var h = hooksGet();
       if (hookInput.value.trim()) h[key] = hookInput.value.trim(); else delete h[key];
-      storeSet('anf-spanish-hooks', h);
-      saveHook.textContent = 'Hook saved ✓';
+      if (sheetWrite(owner, saveHook, 'anf-spanish-hooks', h)) {
+        status.textContent = 'Hook saved on this device; included if you export progress.';
+      } else if (sheetCurrent(owner, saveHook)) {
+        status.textContent = 'Hook was not saved. Try again.';
+      }
     });
     body.appendChild(saveHook);
     /* save to review — saves the dictionary lemma, not the tapped form,
@@ -4105,17 +4159,21 @@
     var saveEn = ann ? (annEntry ? annEntry.en : '') : (entry ? entry.en : '');
     var save = el('button', 'btn primary', 'Save to Review');
     save.type = 'button';
-    if (fsrsGet()[norm(saveLemma)]) {
+    if (!canSave) save.disabled = true;
+    else if (fsrsGet()[norm(saveLemma)]) {
       save.textContent = 'Already in Review ✓';
       save.disabled = true;
     }
     save.addEventListener('click', function () {
-      fsrsAdd(saveLemma, saveEn);
-      save.textContent = 'Saved — it will show up in Review ✓';
-      save.disabled = true;
+      if (!sheetCanSave(owner, save)) return;
+      var saved = fsrsAdd(saveLemma, saveEn, function (k, v) { return sheetWrite(owner, save, k, v); });
+      if (!sheetCurrent(owner, save)) return;
+      if (saved) {
+        save.textContent = 'Saved — it will show up in Review ✓';
+        save.disabled = true;
+      } else status.textContent = 'Word was not saved to Review. Try again.';
     });
     body.appendChild(save);
-    $('sheet').hidden = false;
   }
 
   /* ----- stories ----- */
@@ -4465,7 +4523,7 @@
       var b = el('button', 'story-word ' + wordState(m[2]), m[2]);
       b.type = 'button';
       b.title = 'Tap for meaning';
-      b.addEventListener('click', function () { openSheet(m[2], story); });
+      b.addEventListener('click', function () { openSheet(m[2], story, b); });
       frag.appendChild(b);
       if (m[3]) frag.appendChild(document.createTextNode(m[3]));
     });
@@ -5175,7 +5233,7 @@
     (ch.glossary || []).forEach(function (g) {
       var chip = el('button', 'btn small graded-gloss-chip', g.es + ' — ' + g.en);
       chip.type = 'button';
-      chip.addEventListener('click', function () { openSheet(g.es, pseudo); });
+      chip.addEventListener('click', function () { openSheet(g.es, pseudo, chip); });
       gloss.appendChild(chip);
     });
     extra.appendChild(gloss);
@@ -5621,7 +5679,7 @@
     (Array.isArray(st.glossary) ? st.glossary : []).forEach(function (g) {
       var chip = el('button', 'btn small graded-gloss-chip', g.es + ' — ' + g.en);
       chip.type = 'button';
-      chip.addEventListener('click', function () { openSheet(g.es, pseudo); });
+      chip.addEventListener('click', function () { openSheet(g.es, pseudo, chip); });
       gloss.appendChild(chip);
     });
     extra.appendChild(gloss);
@@ -6599,12 +6657,13 @@
      published FSRS-5 update rules, not the fitted parameters — good enough
      for a personal deck, and honest about it. States are New → Not Yet → Solid. */
   function fsrsGet() { return storeGet('anf-spanish-fsrs', {}); }
-  function fsrsAdd(wordEs, wordEn) {
+  function fsrsAdd(wordEs, wordEn, write) {
     var key = norm(wordEs);
     var all = fsrsGet();
     if (all[key]) return all[key];
     all[key] = { lemma: wordEs, en: wordEn || '', state: 'new', stability: 0, difficulty: 5, due: Date.now(), reps: 0, lapses: 0, added: Date.now() };
-    storeSet('anf-spanish-fsrs', all);
+    if (write) { if (!write('anf-spanish-fsrs', all)) return null; }
+    else storeSet('anf-spanish-fsrs', all);
     return all[key];
   }
   function fsrsRetrievability(elapsedDays, stability) {
@@ -9750,7 +9809,7 @@
       if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
     window.scrollTo(0, 0);
-    $('sheet').hidden = true; /* a word sheet never survives a view change */
+    closeSheet(); /* a word sheet never survives a view change */
     if (name === 'vocab') renderVocab();
     if (name === 'stories') renderStories();
     if (name === 'review') renderReview();
@@ -9926,10 +9985,11 @@
     });
     $('selftalk-next').addEventListener('click', function () { selfTalkIdx++; renderSelfTalk(); });
     $('selftalk-save').addEventListener('click', selfTalkSave);
-    $('sheet-close').addEventListener('click', function () { $('sheet').hidden = true; });
+    $('sheet-close').addEventListener('click', closeSheet);
     $('sheet').addEventListener('click', function (e) {
-      if (e.target === $('sheet')) $('sheet').hidden = true;
+      if (e.target === $('sheet')) closeSheet();
     });
+    window.addEventListener('anf-private-session-change', closeSheet);
     document.querySelectorAll('[data-speak-mode]').forEach(function (t) {
       t.addEventListener('click', function () {
         speakMode = t.getAttribute('data-speak-mode');
