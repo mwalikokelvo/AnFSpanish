@@ -60,4 +60,122 @@ assert.match(app, /renderOfflineShare/);
 assert.match(app, /return 'kept'/, 'existing words kept, never overwritten');
 const sw = fs.readFileSync(path.join(root, 'app/sw.js'), 'utf8');
 assert.match(sw, /'offline-share\.js'/, 'precached for offline use');
+
+
+/* --- #173 follow-up repairs: private session, receipt binding,
+   queue reopen, selectable range, honest storage, standalone --- */
+assert.equal(S.cleanWords(Array.from({length:24},(_,i)=>({es:'w'+i,en:'x'})),24).length,24,
+  'all 24 listed words selectable');
+assert.equal(S.cleanWords(Array.from({length:24},(_,i)=>({es:'w'+i,en:'x'}))).length,12,
+  'packet cap still 12 by default');
+const pktA = S.encodePacket({words:[{es:'ventana',en:'window'}],made:'2026-12-25'});
+const pktB = S.encodePacket({words:[{es:'puerta',en:'door'}],made:'2026-12-25'});
+assert.equal(S.reassemble(pktA.packet).packet, pktA.packet, 'checked packet carried with preview');
+assert.equal(S.reassemble(S.chunkPacket(pktA.packet).join('\n')).packet, pktA.packet,
+  'chunked packet reassembles to the exact checked packet');
+const broken = { getItem: () => null, setItem: () => { throw new Error('full'); } };
+assert.equal(S.enqueue(broken,{packet:pktA.packet,label:'x',state:'waiting'}).saved,false,
+  'storage failure reported, not claimed queued');
+
+/* Minimal DOM stub to exercise mount() for real (synthetic only). */
+class El {
+  constructor(tag){ this.tagName=tag; this.children=[]; this.listeners={}; this.hidden=false;
+    this.value=''; this.checked=false; this._text=''; }
+  set textContent(v){ this._text=String(v); this.children=[]; }
+  get textContent(){ return this._text + this.children.map(c=>c.textContent||'').join(''); }
+  appendChild(c){ this.children.push(c); return c; }
+  replaceChildren(...cs){ this.children=cs; this._text=''; }
+  setAttribute(){}
+  addEventListener(ev,fn){ (this.listeners[ev] ||= []).push(fn); }
+  fire(ev){ (this.listeners[ev]||[]).forEach(fn=>fn()); }
+  click(){ this.fire('click'); }
+  select(){}
+  findAll(pred,out=[]){ if(pred(this)) out.push(this); this.children.forEach(c=>c.findAll&&c.findAll(pred,out)); return out; }
+}
+global.document = { createElement: t => new El(t),
+  createTextNode: t => { const e=new El('#text'); e._text=t; return e; } };
+/* node provides navigator; clipboard absent is fine */
+function mountPanel(opts){
+  const host=new El('section');
+  const mem=new Map(opts.seed||[]);
+  const store={ getItem:k=>mem.get(k)??null, setItem:(k,v)=>mem.set(k,v) };
+  const added=[];
+  S.mount(host,{ words:opts.words||[{es:'ventana',en:'window'}],
+    addWord:opts.addWord||((es,en)=>{ added.push(es); return 'added'; }),
+    store, shouldPersist:()=>opts.persist!==false });
+  const btn=t=>host.findAll(e=>e.tagName==='button'&&e.textContent===t)[0];
+  const status=()=>host.findAll(e=>e.tagName==='p').map(e=>e.textContent).join(' | ');
+  return {host,mem,store,added,btn,status,
+    boxes:host.findAll(e=>e.tagName==='input'&&e.type==='checkbox'),
+    areas:host.findAll(e=>e.tagName==='textarea')};
+}
+/* Private: make+copy allowed in the moment, nothing persisted. */
+let P=mountPanel({persist:false});
+P.boxes[0].checked=true; P.btn('Make packet & queue it').click();
+assert.equal(P.mem.size,0,'private: packet not queued/saved');
+assert.match(P.status(),/Private session: nothing is saved/,'private make named honestly');
+assert.ok(P.areas[0].value.startsWith('ANFS1.'),'private: packet still copyable now');
+P.areas[1].value=pktB.packet; P.btn('Check packet').click();
+P.btn('Confirm & add new words').click();
+assert.deepEqual(P.added,[],'private: no card imported');
+assert.equal(P.mem.size,0,'private: no receipt logged');
+assert.match(P.status(),/Nothing was added or logged/);
+/* Receipt binding: check A, paste B, confirm imports+logs A only;
+   editing after check invalidates the preview. */
+let Q=mountPanel({});
+Q.areas[1].value=pktA.packet; Q.btn('Check packet').click();
+Q.areas[1].value=pktB.packet; Q.areas[1].fire('input');
+assert.match(Q.status(),/Packet changed — check it again/,'edit invalidates preview');
+assert.equal(Q.btn('Confirm & add new words'),undefined,'stale confirm gone after edit');
+Q.areas[1].value=pktA.packet; Q.btn('Check packet').click();
+Q.areas[1].value=pktB.packet; /* no input event: handler must still use checked A */
+Q.btn('Confirm & add new words').click();
+assert.deepEqual(Q.added,['ventana'],'imports the checked packet, not the edited input');
+assert.equal(S.loadQueue(Q.store)[0].packet,pktA.packet,'receipt bound to checked packet');
+/* Queue reopen after remount + selectable 13th word + >12 refusal. */
+let R=mountPanel({words:Array.from({length:24},(_,i)=>({es:'palabra'+i,en:'word'+i})),
+  seed:[[S.QUEUE_KEY,JSON.stringify([{packet:pktA.packet,label:'ventana',state:'waiting',day:'2026-12-25'}])]]});
+assert.equal(R.boxes.length,24,'words 13-24 selectable');
+R.btn('Open packet').click();
+assert.equal(R.areas[0].value,pktA.packet,'queued packet reopened exactly for copying/chunking');
+R.boxes.forEach((b,i)=>b.checked=i<13); R.btn('Make packet & queue it').click();
+assert.match(R.status(),/Tick at most 12/,'over-cap selection refused honestly, not truncated');
+R.boxes.forEach((b,i)=>b.checked=i===23); R.btn('Make packet & queue it').click();
+assert.match(R.status(),/Packet queued/,'24th word can travel in a one-word packet');
+/* Private queue mutation blocked. */
+let V=mountPanel({persist:false,
+  seed:[[S.QUEUE_KEY,JSON.stringify([{packet:pktA.packet,label:'ventana',state:'waiting',day:'2026-12-25'}])]]});
+V.btn('Mark sent').click();
+assert.equal(S.loadQueue(V.store)[0].state,'waiting','private: queue not mutated');
+assert.match(V.status(),/queue was not changed/);
+const builder=fs.readFileSync(path.join(root,'build-single-file.py'),'utf8');
+assert.match(builder,/offline-share\.js/,'standalone builder embeds offline-share');
+assert.match(app,/shouldPersist/,'app wires the private-session gate into the panel');
+
+
+/* Mode transition: stale packet/preview cleared, fresh explicit action
+   required in the new mode (both directions). */
+const mode={persist:true};
+let M=mountPanel(mode);
+M.boxes[0].checked=true; M.btn('Make packet & queue it').click();
+assert.ok(M.areas[0].value.startsWith('ANFS1.'),'ordinary packet made');
+mode.persist=false;
+M.btn('Copy packet').click();
+assert.equal(M.areas[0].value,'','mode change clears stale packet output');
+assert.match(M.status(),/Session mode changed/);
+M.boxes[0].checked=true; M.btn('Make packet & queue it').click();
+assert.ok(M.areas[0].value.startsWith('ANFS1.'),'fresh private packet after explicit make');
+assert.equal(S.loadQueue(M.store).length,1,'only the ordinary packet was queued');
+M.areas[1].value=pktB.packet; M.btn('Check packet').click();
+mode.persist=true;
+M.btn('Confirm & add new words').click();
+assert.deepEqual(M.added,[],'preview from private mode cannot import after toggle');
+assert.match(M.status(),/Session mode changed/);
+/* Partial durable failure distinguished, never claimed added. */
+let F=mountPanel({addWord:es=>es==='ventana'?'added':'failed'});
+F.areas[1].value=S.encodePacket({words:[{es:'ventana',en:'window'},{es:'puerta',en:'door'}],made:'2026-12-25'}).packet;
+F.btn('Check packet').click(); F.btn('Confirm & add new words').click();
+assert.match(F.status(),/1 new word added, 0 already yours/);
+assert.match(F.status(),/1 could NOT be saved.*not added/,'partial failure named');
+assert.match(builder,/safe-links\.js/,'standalone embeds the privacy helper');
 console.log('verify-offline-share: all assertions passed');

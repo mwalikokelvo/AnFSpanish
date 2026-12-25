@@ -51,8 +51,6 @@ def main():
     voice_pack = (APP / "voice-pack-core.js").read_text(encoding="utf-8")
     exposure = (APP / "exposure.js").read_text(encoding="utf-8")
     companion = (APP / "companion.js").read_text(encoding="utf-8")
-    safe_links = (APP / "safe-links.js").read_text(encoding="utf-8")
-    speaking_replay = (APP / "speaking-replay.js").read_text(encoding="utf-8")
     screen_ask = (APP / "screen-ask.js").read_text(encoding="utf-8")
     say_next = (APP / "say-next.js").read_text(encoding="utf-8")
     explain_mastery = (APP / "explain-mastery.js").read_text(encoding="utf-8")
@@ -61,6 +59,9 @@ def main():
     podcast_ladder = (APP / "podcast-ladder.js").read_text(encoding="utf-8")
     experiment_loop = (APP / "experiment-loop.js").read_text(encoding="utf-8")
     triage_inbox = (APP / "triage-inbox.js").read_text(encoding="utf-8")
+    offline_share = (APP / "offline-share.js").read_text(encoding="utf-8")
+    safe_links = (APP / "safe-links.js").read_text(encoding="utf-8")
+    speaking_replay = (APP / "speaking-replay.js").read_text(encoding="utf-8")
     progress_backup = (APP / "progress-backup.js").read_text(encoding="utf-8")
     v3 = (APP / "data" / "v3-content.js").read_text(encoding="utf-8")
     gl1 = (APP / "data" / "grammar-lessons-1.js").read_text(encoding="utf-8")
@@ -105,10 +106,6 @@ def main():
     # single file whose Grammar drills point at a missing file.
     assert '<script src="pattern-drills.js"></script>' in html, "pattern-drills tag not found in index.html"
     html = html.replace('<script src="pattern-drills.js"></script>', "<script>\n" + pattern_drills + "\n</script>")
-    assert '<script src="safe-links.js"></script>' in html
-    html = html.replace('<script src="safe-links.js"></script>', "<script>\n" + safe_links + "\n</script>")
-    assert '<script src="speaking-replay.js"></script>' in html
-    html = html.replace('<script src="speaking-replay.js"></script>', "<script>\n" + speaking_replay + "\n</script>")
     # Asserted like pattern-drills: without this the standalone file
     # silently loses graded cloze + scheduling while promising both.
     assert '<script src="cloze-srs.js"></script>' in html, "cloze-srs tag not found in index.html"
@@ -151,6 +148,16 @@ def main():
     html = html.replace('<script src="experiment-loop.js"></script>', "<script>\n" + experiment_loop + "\n</script>")
     assert '<script src="triage-inbox.js"></script>' in html, "triage-inbox tag not found in index.html"
     html = html.replace('<script src="triage-inbox.js"></script>', "<script>\n" + triage_inbox + "\n</script>")
+    # Asserted like triage-inbox: the standalone file must carry the
+    # offline share packet/queue, not point at a missing module.
+    assert '<script src="offline-share.js"></script>' in html, "offline-share tag not found in index.html"
+    html = html.replace('<script src="offline-share.js"></script>', "<script>\n" + offline_share + "\n</script>")
+    # Asserted: without the privacy helper the standalone panel must
+    # fail closed, so embed safe-links rather than lose Private mode.
+    assert '<script src="safe-links.js"></script>' in html, "safe-links tag not found in index.html"
+    html = html.replace('<script src="safe-links.js"></script>', "<script>\n" + safe_links + "\n</script>")
+    assert '<script src="speaking-replay.js"></script>' in html
+    html = html.replace('<script src="speaking-replay.js"></script>', "<script>\n" + speaking_replay + "\n</script>")
     html = html.replace('<script src="progress-backup.js"></script>', "<script>\n" + progress_backup + "\n</script>")
     html = html.replace(
         '<script src="data/v3-content.js"></script>',
