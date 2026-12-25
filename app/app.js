@@ -198,7 +198,7 @@
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('button') : null;
-    if (!b) return;
+    if (!b || b.getAttribute('data-goto') === 'listen') return;
     if (playingBtn === b) {
       e.preventDefault(); e.stopPropagation(); stopListenAll(); return;
     }
@@ -9202,13 +9202,31 @@
     return out;
   }
   function listenScores() { return storeGet('anf-spanish-listen', { rounds: 0, best: 0, last: 0, total: 5 }); }
+  function dictationScope() {
+    var h = window.AnFSpanishSafe;
+    if (!h || typeof h.shouldPersist !== 'function' || typeof h.privateSessionGeneration !== 'function') return null;
+    var ordinary = h.shouldPersist();
+    return { helper: h, ordinary: ordinary, generation: h.privateSessionGeneration() };
+  }
+  function dictationPermitted(scope) {
+    var now = dictationScope();
+    return !!(scope && now && scope.ordinary && now.ordinary && now.helper === scope.helper && now.generation === scope.generation);
+  }
+  function dictationRead(key, fallback) {
+    var raw = localStorage.getItem(key);
+    return raw === null ? fallback : JSON.parse(raw);
+  }
+  function dictationWrite(key, value) {
+    localStorage.setItem(key, JSON.stringify(value));
+    if (typeof WIDGET_KEYS !== 'undefined' && WIDGET_KEYS && WIDGET_KEYS[key]) scheduleWidgetSnapshot();
+  }
   function listenSaveScore(correct, total) {
-    var s = listenScores();
+    var s = dictationRead('anf-spanish-listen', { rounds: 0, best: 0, last: 0, total: 5 });
     s.rounds++;
     s.last = correct;
     s.total = total;
     s.best = Math.max(s.best || 0, correct);
-    storeSet('anf-spanish-listen', s);
+    dictationWrite('anf-spanish-listen', s);
     return s;
   }
   function listenRate() {
@@ -9234,12 +9252,15 @@
     var items = picked.map(function (s) {
       return { es: s.es, en: s.en, story: s.story, plays: 0, graded: null };
     });
-    listenRound = { items: items, idx: 0, done: false };
+    if (!items.length) { listenRound = null; renderListen(); $('listen-body').appendChild(el('p', 'muted small', 'No sentences available for this selection. Choose another set.')); return; }
+    listenRound = { items: items, idx: 0, done: false, scope: dictationScope(), scoreSaved: false, scoreNote: '' };
     renderListen();
   }
   function renderListen() {
     var body = $('listen-body');
     body.innerHTML = '';
+    var round = listenRound;
+    function current(node) { return node.isConnected && $('view-listen').classList.contains('active') && round === listenRound; }
     var scores = listenScores();
     if (scores.rounds) {
       body.appendChild(el('p', 'muted small', 'Rounds played: ' + scores.rounds + ' · best round: ' + scores.best + ' of ' + scores.total + ' exact · last round: ' + scores.last + ' of ' + scores.total + '.'));
@@ -9247,7 +9268,7 @@
     if (!listenRound) {
       var start = el('button', 'btn primary', 'Start a round — 5 sentences');
       start.type = 'button';
-      start.addEventListener('click', listenStartRound);
+      start.addEventListener('click', function () { if (current(start)) listenStartRound(); });
       body.appendChild(start);
       body.appendChild(el('p', 'muted small', 'Sentences come from the stories at the level above, played with the real recorded voice when a clip exists. You get three listens per sentence — use them, then type what you heard.'));
       return;
@@ -9259,19 +9280,29 @@
       sum.appendChild(el('p', null, correct === listenRound.items.length ? 'Perfect round. Your ear is catching everything at this level — try the next one up.' : 'The sentences you missed are worth hearing again: open the story in Stories and shadow the line a few times.'));
       var again = el('button', 'btn primary', 'New round');
       again.type = 'button';
-      again.addEventListener('click', listenStartRound);
+      again.addEventListener('click', function () { if (current(again)) listenStartRound(); });
+      var receipt = el('p', 'muted small', round.scoreNote);
+      sum.appendChild(receipt);
+      if (!round.scoreSaved && dictationPermitted(round.scope)) {
+        var retry = el('button', 'btn small', 'Retry score save');
+        retry.type = 'button';
+        retry.addEventListener('click', function () { if (current(retry)) { commitListenScore(round); renderListen(); } });
+        sum.appendChild(retry);
+      }
       sum.appendChild(again);
       body.appendChild(sum);
       return;
     }
-    var item = listenRound.items[listenRound.idx];
+    var item = round.items[round.idx];
+    var itemIndex = round.idx;
+    function currentItem(node) { return current(node) && round.idx === itemIndex && !round.done; }
     var card = el('div', 'card');
     card.appendChild(el('p', 'kicker', 'Sentence ' + (listenRound.idx + 1) + ' of ' + listenRound.items.length + ' · ' + item.story));
     var play = el('button', 'btn primary', '▶ Play' + (item.plays ? ' (' + (3 - item.plays) + ' listens left)' : ' (3 listens)'));
     play.type = 'button';
     play.disabled = item.plays >= 3;
     play.addEventListener('click', function () {
-      if (item.plays >= 3) return;
+      if (!currentItem(play) || item.plays >= 3) return;
       item.plays++;
       speak(item.es, 'es', listenRate());
       renderListen();
@@ -9283,13 +9314,21 @@
     input.type = 'text';
     input.setAttribute('aria-label', 'Type the sentence you heard');
     input.autocomplete = 'off';
+    input.value = item.retryAnswer || '';
     q.appendChild(input);
     card.appendChild(q);
     var check = el('button', 'btn', 'Check');
     check.type = 'button';
     var feedback = el('div');
     check.addEventListener('click', function () {
-      item.graded = gradeListenTyped(input.value, item.es); if (item.graded.verdict !== "correct") recordStruggle(item.es, "dictation");
+      if (!currentItem(check)) return;
+      item.graded = gradeListenTyped(input.value, item.es);
+      item.retryAnswer = '';
+      if (item.graded.verdict !== 'correct') {
+        if (!dictationPermitted(round.scope)) item.struggleNote = 'Private or expired round — not remembered.';
+        else try { recordStruggle(item.es, 'dictation'); item.struggleNote = 'Missed sentence remembered locally.'; }
+        catch (e) { item.retryAnswer = input.value; item.struggleNote = 'Not remembered — storage unavailable. Check again to retry.'; }
+      } else item.struggleNote = '';
       renderListen();
     });
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') check.click(); });
@@ -9298,6 +9337,7 @@
       var g = item.graded;
       var verdict = el('p', null, g.verdict === 'correct' ? '✓ Word-perfect — you heard every word, accents and all.' : g.verdict === 'accent' ? 'You heard every word — now the written accents: the highlighted letters below are the ones to fix.' : g.verdict === 'close' ? 'Close — one word off. Listen again and compare.' : 'Not yet — the words below show what you missed.');
       feedback.appendChild(verdict);
+      if (item.struggleNote) feedback.appendChild(el('p', 'muted small', item.struggleNote));
       var diff = el('p', 'listen-diff');
       g.words.forEach(function (wd) {
         var span = el('span', wd.state === 'ok' ? 'w-ok' : wd.state === 'accent' ? 'w-accent' : wd.state === 'wrong' ? 'w-wrong' : 'w-missed');
@@ -9330,26 +9370,49 @@
         var save = el('button', 'btn small', 'Save missed words to Review (' + missed.length + ')');
         save.type = 'button';
         save.addEventListener('click', function () {
-          missed.forEach(function (w) { fsrsAdd(w, ''); });
-          save.textContent = 'Saved to Review ✓';
-          save.disabled = true;
+          if (!currentItem(save)) return;
+          if (!dictationPermitted(round.scope)) { save.textContent = 'Not saved — Private or expired round'; return; }
+          try {
+            var all = dictationRead('anf-spanish-fsrs', {}), changed = false;
+            missed.forEach(function (w) {
+              var k = norm(w);
+              if (!k || k === '__proto__' || k === 'constructor' || k === 'prototype') throw Error('Invalid word');
+              if (!Object.prototype.hasOwnProperty.call(all, k)) {
+                all[k] = { lemma: w, en: '', state: 'new', stability: 0, difficulty: 5, due: Date.now(), reps: 0, lapses: 0, added: Date.now() };
+                changed = true;
+              }
+            });
+            if (changed) dictationWrite('anf-spanish-fsrs', all);
+            save.textContent = 'Saved to Review ✓'; save.disabled = true;
+          } catch (e) { save.textContent = 'Not saved — storage unavailable. Retry'; }
         });
         feedback.appendChild(save);
       }
       var next = el('button', 'btn primary', listenRound.idx + 1 >= listenRound.items.length ? 'See my score' : 'Next sentence');
       next.type = 'button';
       next.addEventListener('click', function () {
-        if (listenRound.idx + 1 >= listenRound.items.length) {
-          listenRound.done = true;
-          var c = listenRound.items.filter(function (it) { return it.graded && it.graded.verdict === 'correct'; }).length;
-          listenSaveScore(c, listenRound.items.length);
-        } else { listenRound.idx++; }
+        if (!currentItem(next)) return;
+        if (round.idx + 1 >= round.items.length) {
+          round.done = true;
+          commitListenScore(round);
+        } else { round.idx++; }
         renderListen();
       });
       feedback.appendChild(next);
     }
     card.appendChild(feedback);
     body.appendChild(card);
+  }
+
+  function commitListenScore(round) {
+    if (round.scoreSaved) return;
+    if (!dictationPermitted(round.scope)) { round.scoreNote = 'Private or expired round — score not saved.'; return; }
+    try {
+      var c = round.items.filter(function (it) { return it.graded && it.graded.verdict === 'correct'; }).length;
+      listenSaveScore(c, round.items.length);
+      round.scoreSaved = true;
+      round.scoreNote = 'Score saved.';
+    } catch (e) { round.scoreNote = 'Score not saved — storage unavailable. Retry.'; }
   }
 
   /* ----- v6.6: thinking-method lessons (Language Transfer-style) ----- */
@@ -9756,7 +9819,7 @@
     if (name === 'review') renderReview();
     if (name === 'selftalk') renderSelfTalk();
     if (name === 'explore') { renderToday(); renderHomeLoop(); }
-    if (name === 'more') renderAnalytics();
+    if (name === 'more') { renderAnalytics(); initStruggled(); }
     if (name === 'speak') renderSpeak();
     if (name === 'shadow') renderShadow();
     if (name === 'frames') renderFrames();
@@ -9972,9 +10035,9 @@
 
   /* ---------- Struggled words (Kevo remembers) ---------- */
   function struggledGet() { return storeGet("anf-spanish-struggled", []); }
-  function struggledSet(list) { storeSet("anf-spanish-struggled", list); }
+  function struggledSet(list) { dictationWrite("anf-spanish-struggled", list); }
   function recordStruggle(text, type) {
-    var list = struggledGet();
+    var list = dictationRead("anf-spanish-struggled", []);
     var key = norm(text);
     if (!list.some(function (s) { return norm(s.text) === key; })) {
       list.unshift({ text: text, type: type || "dictation", at: Date.now() });
@@ -10000,11 +10063,27 @@
     });
   }
   function initStruggled() {
-    var btn = $("clear-struggled");
-    if (btn) btn.addEventListener("click", function () {
-      struggledSet([]);
-      renderStruggled();
-    });
+    var previous = $("clear-struggled");
+    if (previous) {
+      var btn = previous.cloneNode(true); previous.replaceWith(btn);
+      btn.textContent = 'Clear list';
+      var scope = dictationScope(), prior;
+      try { prior = localStorage.getItem('anf-spanish-struggled'); } catch (e) { prior = undefined; }
+      btn.addEventListener("click", function () {
+        if (!btn.isConnected || !$('view-more').classList.contains('active')) return;
+        if (!dictationPermitted(scope)) { btn.textContent = 'Not cleared — Private or expired view'; return; }
+        try {
+          if (prior === undefined || localStorage.getItem('anf-spanish-struggled') !== prior) {
+            if (prior === undefined) { prior = localStorage.getItem('anf-spanish-struggled'); btn.textContent = 'Not cleared — retry'; }
+            else { initStruggled(); }
+            return;
+          }
+          struggledSet([]);
+          initStruggled();
+          $('clear-struggled').textContent = 'List cleared';
+        } catch (e) { btn.textContent = 'Not cleared — storage unavailable. Retry'; }
+      });
+    }
     renderStruggled();
   }
 
@@ -10120,6 +10199,10 @@
   renderUsageDoubts();
   initUserDict();
   initStruggled();
+  window.addEventListener('anf-private-session-change', function () {
+    if (listenRound) listenRound.scope = null;
+    if ($('view-more').classList.contains('active')) initStruggled();
+  });
   /* ---------- Street fillers ---------- */
   var FILLERS = (typeof ANF_STREET_FILLERS !== "undefined") ? ANF_STREET_FILLERS : [];
   function renderStreetFillers() {
