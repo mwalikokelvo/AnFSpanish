@@ -130,9 +130,29 @@
     function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
     host.replaceChildren();
     var store = deps.store || root.localStorage;
+    /* Fail closed: no privacy helper means no persistence claims. */
     function canPersist() {
       if (typeof deps.shouldPersist === 'function') return !!deps.shouldPersist();
-      return !(root.AnFSpanishSafe && !root.AnFSpanishSafe.shouldPersist());
+      return !!(root.AnFSpanishSafe && root.AnFSpanishSafe.shouldPersist());
+    }
+    /* Mode latch: a packet/preview made in one session mode must not
+       survive into another. Any action after a mode change first
+       clears stale output/preview/status and requires a fresh explicit
+       make/check in the current mode. Remounting (view change) is
+       already fresh: mount() rebuilds the whole panel. */
+    var lastMode = canPersist();
+    function guardMode() {
+      var now = canPersist();
+      if (now === lastMode) return true;
+      lastMode = now;
+      current = ''; out.value = ''; chunkBox.hidden = true; chunkBox.replaceChildren();
+      preview.hidden = true; preview.replaceChildren();
+      incoming.value = ''; note.value = '';
+      boxes.forEach(function (b) { b.box.checked = false; });
+      status.textContent = 'Session mode changed — the previous packet and preview were cleared. ' +
+        'Make or check a fresh one in the current mode. Nothing was saved or imported by that change.';
+      renderQueue();
+      return false;
     }
     var PRIVATE_MSG = 'Private session: nothing is saved on this device — no queue, note, receipt or new card. ' +
       'End the private session to queue or import.';
@@ -167,6 +187,7 @@
     var chunkBox = el('div', 'share-chunks'); chunkBox.hidden = true;
     var current = '';
     make.addEventListener('click', function () {
+      if (!guardMode()) return;
       var picked = boxes.filter(function (b) { return b.box.checked; }).map(function (b) { return b.word; });
       if (picked.length > MAX_WORDS) {
         status.textContent = 'Tick at most ' + MAX_WORDS + ' words for one packet — ' + picked.length +
@@ -187,6 +208,7 @@
       renderQueue();
     });
     copy.addEventListener('click', function () {
+      if (!guardMode()) return;
       if (!current) { status.textContent = 'Make a packet first.'; return; }
       function blocked() { out.select(); status.textContent = 'Copy was blocked — the packet is selected, copy it manually. Nothing was sent.'; }
       if (navigator.clipboard && navigator.clipboard.writeText)
@@ -194,6 +216,7 @@
       else blocked();
     });
     chunksBtn.addEventListener('click', function () {
+      if (!guardMode()) return;
       if (!current) { status.textContent = 'Make a packet first.'; return; }
       chunkBox.replaceChildren(el('p', 'muted small',
         'Send these numbered chunks in any order; the other side pastes them all in and missing parts are named.'));
@@ -220,6 +243,7 @@
       }
     });
     check.addEventListener('click', function () {
+      if (!guardMode()) return;
       var r = reassemble(incoming.value);
       preview.replaceChildren();
       if (r.error) { status.textContent = r.error; preview.hidden = true; return; }
@@ -231,13 +255,18 @@
       var yes = el('button', 'btn primary', 'Confirm & add new words'); yes.type = 'button';
       var no = el('button', 'btn', 'Discard'); no.type = 'button';
       yes.addEventListener('click', function () {
+        if (!guardMode()) return;
         if (!canPersist()) {
           status.textContent = PRIVATE_MSG + ' Nothing was added or logged.';
           return;
         }
-        var added = 0, kept = 0;
+        var added = 0, kept = 0, failed = 0;
         r.body.words.forEach(function (w) {
-          if (deps.addWord && deps.addWord(w.es, w.en) === 'added') added++; else kept++;
+          var res;
+          try { res = deps.addWord ? deps.addWord(w.es, w.en) : 'failed'; } catch (e) { res = 'failed'; }
+          if (res === 'added') added++;
+          else if (res === 'kept') kept++;
+          else failed++;
         });
         /* Bound to the checked packet (r.packet), never reread from the
            editable input. */
@@ -245,7 +274,9 @@
         status.textContent = (logged.saved || logged.duplicate
             ? 'Receipt logged: ' : 'Words handled, but the receipt could NOT be saved on this device (storage full or blocked): ') +
           added + ' new word' + (added === 1 ? '' : 's') +
-          ' added, ' + kept + ' already yours and left untouched.';
+          ' added, ' + kept + ' already yours and left untouched' +
+          (failed ? ', and ' + failed + ' could NOT be saved on this device (storage full or blocked) — ' +
+            (failed === 1 ? 'it was' : 'they were') + ' not added.' : '.');
         preview.hidden = true; incoming.value = ''; renderQueue();
       });
       no.addEventListener('click', function () { preview.hidden = true; status.textContent = 'Discarded. Nothing was imported.'; });
@@ -267,6 +298,7 @@
            it stays available in a private session. */
         var open = el('button', 'btn', 'Open packet'); open.type = 'button';
         open.addEventListener('click', function () {
+          if (!guardMode()) return;
           current = item.packet; out.value = current; chunkBox.hidden = true;
           status.textContent = 'Queued packet reopened above — copy it or show its numbered chunks. Nothing was sent by the app.';
         });
@@ -274,6 +306,7 @@
         if (item.state === 'waiting') {
           var sent = el('button', 'btn', 'Mark sent'); sent.type = 'button';
           sent.addEventListener('click', function () {
+            if (!guardMode()) return;
             if (!canPersist()) { status.textContent = PRIVATE_MSG + ' The queue was not changed.'; return; }
             var q2 = markSent(store, item.packet);
             status.textContent = q2.saved
@@ -285,6 +318,7 @@
         }
         var rm = el('button', 'btn', 'Remove'); rm.type = 'button';
         rm.addEventListener('click', function () {
+          if (!guardMode()) return;
           if (!canPersist()) { status.textContent = PRIVATE_MSG + ' The queue was not changed.'; return; }
           var q3 = removeFromQueue(store, item.packet);
           if (!q3.saved) status.textContent = 'Could NOT remove it on this device (storage full or blocked) — it is still in the queue.';

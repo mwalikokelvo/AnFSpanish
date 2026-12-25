@@ -101,7 +101,7 @@ function mountPanel(opts){
   const store={ getItem:k=>mem.get(k)??null, setItem:(k,v)=>mem.set(k,v) };
   const added=[];
   S.mount(host,{ words:opts.words||[{es:'ventana',en:'window'}],
-    addWord:(es,en)=>{ added.push(es); return 'added'; },
+    addWord:opts.addWord||((es,en)=>{ added.push(es); return 'added'; }),
     store, shouldPersist:()=>opts.persist!==false });
   const btn=t=>host.findAll(e=>e.tagName==='button'&&e.textContent===t)[0];
   const status=()=>host.findAll(e=>e.tagName==='p').map(e=>e.textContent).join(' | ');
@@ -151,4 +151,31 @@ assert.match(V.status(),/queue was not changed/);
 const builder=fs.readFileSync(path.join(root,'build-single-file.py'),'utf8');
 assert.match(builder,/offline-share\.js/,'standalone builder embeds offline-share');
 assert.match(app,/shouldPersist/,'app wires the private-session gate into the panel');
+
+
+/* Mode transition: stale packet/preview cleared, fresh explicit action
+   required in the new mode (both directions). */
+const mode={persist:true};
+let M=mountPanel(mode);
+M.boxes[0].checked=true; M.btn('Make packet & queue it').click();
+assert.ok(M.areas[0].value.startsWith('ANFS1.'),'ordinary packet made');
+mode.persist=false;
+M.btn('Copy packet').click();
+assert.equal(M.areas[0].value,'','mode change clears stale packet output');
+assert.match(M.status(),/Session mode changed/);
+M.boxes[0].checked=true; M.btn('Make packet & queue it').click();
+assert.ok(M.areas[0].value.startsWith('ANFS1.'),'fresh private packet after explicit make');
+assert.equal(S.loadQueue(M.store).length,1,'only the ordinary packet was queued');
+M.areas[1].value=pktB.packet; M.btn('Check packet').click();
+mode.persist=true;
+M.btn('Confirm & add new words').click();
+assert.deepEqual(M.added,[],'preview from private mode cannot import after toggle');
+assert.match(M.status(),/Session mode changed/);
+/* Partial durable failure distinguished, never claimed added. */
+let F=mountPanel({addWord:es=>es==='ventana'?'added':'failed'});
+F.areas[1].value=S.encodePacket({words:[{es:'ventana',en:'window'},{es:'puerta',en:'door'}],made:'2026-12-25'}).packet;
+F.btn('Check packet').click(); F.btn('Confirm & add new words').click();
+assert.match(F.status(),/1 new word added, 0 already yours/);
+assert.match(F.status(),/1 could NOT be saved.*not added/,'partial failure named');
+assert.match(builder,/safe-links\.js/,'standalone embeds the privacy helper');
 console.log('verify-offline-share: all assertions passed');

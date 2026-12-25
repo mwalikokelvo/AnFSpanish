@@ -6919,9 +6919,13 @@
       .map(function (n) { return { es: n.lemma, en: n.en || '' }; });
     S.mount(host, { words: words, addWord: function (es, en) {
       if (fsrsGet()[norm(es)]) return 'kept';
-      fsrsAdd(es, en); return 'added';
+      fsrsAdd(es, en);
+      /* storeSet can fail silently (full/blocked storage): only claim
+         'added' when the card is really durable on re-read. */
+      return fsrsGet()[norm(es)] ? 'added' : 'failed';
     }, shouldPersist: function () {
-      return !(window.AnFSpanishSafe && !window.AnFSpanishSafe.shouldPersist());
+      /* Fail closed when the privacy helper is missing. */
+      return !!(window.AnFSpanishSafe && window.AnFSpanishSafe.shouldPersist());
     } });
   }
   /* Own-words game: five multiple-choice questions built only from
