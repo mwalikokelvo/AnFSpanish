@@ -7,6 +7,8 @@ so keep one `## [x.y.z]` section per release.
 
 ## [Unreleased]
 
+- Speaking replay: browser microphone disclosure, private attempts never saved, dialect-aware cues, honest estimated timing, and standalone replay.
+
 ## [1.2.0] — 2026-12-25
 
 > **Android: install the APK over the existing app. Never uninstall
