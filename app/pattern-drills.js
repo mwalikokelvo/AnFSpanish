@@ -327,10 +327,51 @@
   }
   function speak(text, rate) { playQueue([{ text: text, rate: rate }]); }
 
+  /* 6. Leave, ask, describe — three conversation rescues.
+     Salir is you departing (salgo de casa); dejar is a thing or
+     person left behind, or letting someone do something (dejo las
+     llaves aquí; déjame pensar). English "leave" covers both, which
+     is exactly the trap. A yes/no question can keep the statement's
+     words and let the voice rise, written ¿...? (RAE/ASALE
+     Ortografia: opening mark, intonation does the work); word order
+     may also flip, but never needs an added "do". And when a noun
+     escapes you, la cosa para + infinitive / la cosa que + verb
+     keeps the sentence alive instead of freezing. Original scenes. */
+  var LEAVE_ASK = [
+    { kind: 'leave', prompt: 'I leave home early.', answer: 'Salgo de casa temprano.',
+      wrong: 'Dejo de casa temprano.', why: 'You depart: salir. Dejar needs something left behind.' },
+    { kind: 'leave', prompt: 'I leave the keys on the table.', answer: 'Dejo las llaves en la mesa.',
+      wrong: 'Salgo las llaves en la mesa.', why: 'The keys stay behind: dejar + thing.' },
+    { kind: 'leave', prompt: 'We leave on Friday.', answer: 'Salimos el viernes.',
+      wrong: 'Dejamos el viernes.', why: 'People departing: salir. Dejamos alone would need an object.' },
+    { kind: 'leave', prompt: 'Let me think a moment.', answer: 'Déjame pensar un momento.',
+      wrong: 'Sálgame pensar un momento.', why: 'Let/allow someone: dejar + infinitive, pronoun fused: déjame.' },
+    { kind: 'leave', prompt: 'She left her bag in the taxi.', answer: 'Dejó su bolsa en el taxi.',
+      wrong: 'Salió su bolsa en el taxi.', why: 'A thing left behind: dejar. Salió would be she went out.' },
+    { kind: 'leave', prompt: 'They go out with friends on Saturdays.', answer: 'Salen con amigos los sábados.',
+      wrong: 'Dejan con amigos los sábados.', why: 'Going out socially: salir con.' },
+    { kind: 'ask', prompt: 'Statement: Tienes tiempo. Ask it.', answer: '¿Tienes tiempo?',
+      wrong: '¿Haces tienes tiempo?', why: 'Same words, voice rises, ¿ opens it. No added do.' },
+    { kind: 'ask', prompt: 'Statement: Puedo pasar. Ask it.', answer: '¿Puedo pasar?',
+      wrong: '¿Hago puedo pasar?', why: 'Puedo already carries can; intonation asks.' },
+    { kind: 'ask', prompt: 'Statement: Viene mañana. Ask it.', answer: '¿Viene mañana?',
+      wrong: '¿Hace viene mañana?', why: 'Keep the words; ¿...? plus a rising voice.' },
+    { kind: 'describe', prompt: 'You forgot: scissors.', answer: 'la cosa para cortar papel',
+      wrong: 'la cosa de cortar papel es tijeras', why: 'la cosa para + infinitive names it by its job.' },
+    { kind: 'describe', prompt: 'You forgot: fridge.', answer: 'la cosa fría para guardar la comida',
+      wrong: 'el cosa frío para guardar', why: 'Cosa is feminine: la cosa fría.' },
+    { kind: 'describe', prompt: 'You forgot: umbrella.', answer: 'la cosa que te protege de la lluvia',
+      wrong: 'la cosa para protege lluvia', why: 'la cosa que + conjugated verb also works.' }
+  ];
+  var LEAVE_ASK_RULE = 'Salir = you depart. Dejar = something stays behind, or let someone. ' +
+    'A yes/no question can keep the statement words: ¿Tienes tiempo? And a forgotten noun ' +
+    'becomes la cosa para… — describe it, never freeze.';
+
   var api = { COMMANDS: COMMANDS, COMMAND_RULE: COMMAND_RULE, BUILDERS: BUILDERS,
               VERBS: VERBS, STORY: STORY, RATES: RATES, choicesFor: choicesFor,
               TIMELINE_STOPS: TIMELINE_STOPS, timelineFor: timelineFor,
               chantText: chantText, timelineChoices: timelineChoices,
+              LEAVE_ASK: LEAVE_ASK, LEAVE_ASK_RULE: LEAVE_ASK_RULE,
               voiceLang: voiceLang, playQueue: playQueue, stopAudio: stopAudio };
   root.ANF_PATTERN_DRILLS = api;
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
@@ -370,14 +411,16 @@
     var card = el('section', 'card'); card.id = 'pattern-drills';
     card.setAttribute('aria-label', 'Pattern drills');
     card.appendChild(el('p', 'kicker', 'Pattern drills'));
-    card.appendChild(el('h3', null, 'Commands, sentences, one verb, a timeline, a slow story'));
+    card.appendChild(el('h3', null, 'Commands, sentences, one verb, a timeline, a slow story, leave-ask-describe'));
     var tabs = el('div', 'tabs'); tabs.setAttribute('role', 'tablist');
+    tabs.style.flexWrap = 'wrap'; /* six tabs must wrap, not overlap, on a phone */
     var body = el('div'); body.id = 'pattern-drills-body';
     var modes = [['commands', 'Commands'], ['builder', 'Sentence builder'],
                  ['verb', 'One verb, seven times'], ['timeline', 'Verb timeline'],
-                 ['story', 'Slow story']];
+                 ['story', 'Slow story'], ['leaveask', 'Leave, ask, describe']];
     modes.forEach(function (m, i) {
       var t = el('button', 'tab' + (i ? '' : ' active'), m[1]); t.type = 'button';
+      t.style.flex = '1 1 30%';
       t.addEventListener('click', function () {
         stopAudio();
         tabs.querySelectorAll('.tab').forEach(function (x) { x.classList.remove('active'); });
@@ -686,11 +729,46 @@
       });
     }
 
+    function renderLeaveAsk() {
+      body.innerHTML = '';
+      body.appendChild(el('p', 'muted small', LEAVE_ASK_RULE));
+      var i = 0, score = 0;
+      var out = el('div'); body.appendChild(out);
+      function show() {
+        out.innerHTML = '';
+        if (i >= LEAVE_ASK.length) {
+          out.appendChild(el('p', 'gloss', 'Done: ' + score + ' of ' + LEAVE_ASK.length +
+            '. Say each right line aloud once more, slow, then normal.'));
+          out.appendChild(btn('Start over', function () { i = 0; score = 0; show(); }, 'btn primary'));
+          return;
+        }
+        var it = LEAVE_ASK[i];
+        out.appendChild(el('p', 'kicker', it.kind + ' · ' + (i + 1) + ' of ' + LEAVE_ASK.length));
+        out.appendChild(el('p', 'gloss', it.prompt));
+        var verdict = el('p', 'muted small');
+        var row = el('div', 'drill-field');
+        var opts = (i % 2) ? [it.wrong, it.answer] : [it.answer, it.wrong];
+        opts.forEach(function (choice) {
+          row.appendChild(btn(choice, function () {
+            var right = choice === it.answer;
+            if (right) score++;
+            verdict.textContent = (right ? 'Yes. ' : 'Not that one. ') + it.why;
+            speak(it.answer, RATES.slow);
+            row.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+            out.appendChild(btn('Next', function () { i++; show(); }, 'btn primary'));
+          }));
+        });
+        out.appendChild(row); out.appendChild(verdict);
+      }
+      show();
+    }
+
     function render(mode) {
       if (mode === 'commands') renderCommands();
       else if (mode === 'builder') renderBuilder();
       else if (mode === 'verb') renderVerb();
       else if (mode === 'timeline') renderTimeline();
+      else if (mode === 'leaveask') renderLeaveAsk();
       else renderStory();
     }
     render('commands');

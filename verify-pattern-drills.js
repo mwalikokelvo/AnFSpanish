@@ -117,6 +117,14 @@ check(sw.includes("'pattern-drills.js'"), 'service worker precaches pattern-dril
     'service worker CACHE bumped to anf-spanish-v93 or later (found ' +
     (m ? 'v' + m[1] : 'none') + '), not the pre-timeline v92');
 }
+/* Leave, ask, describe: salir/dejar, intonation questions, cosa rescue */
+check(Array.isArray(d.LEAVE_ASK) && d.LEAVE_ASK.length===12,'leave-ask 12 items');
+check(d.LEAVE_ASK.filter(x=>x.kind==='leave').length===6 && d.LEAVE_ASK.filter(x=>x.kind==='ask').length===3 && d.LEAVE_ASK.filter(x=>x.kind==='describe').length===3,'leave 6 ask 3 describe 3');
+d.LEAVE_ASK.forEach(x=>{check(x.prompt&&x.answer&&x.wrong&&x.answer!==x.wrong&&x.why,'leave-ask item complete: '+x.prompt);});
+check(d.LEAVE_ASK.some(x=>x.answer==='Déjame pensar un momento.'),'dejame fused accent pinned');
+check(d.LEAVE_ASK.filter(x=>x.kind==='ask').every(x=>x.answer.startsWith('¿')&&x.answer.endsWith('?')),'ask items open with inverted mark');
+check(!d.LEAVE_ASK.some(x=>/salgo las|salió su bolsa/i.test(x.answer)),'no salir-with-object answer');
+check(fs.readFileSync(path.join(root,'app','pattern-drills.js'),'utf8').includes("'leaveask', 'Leave, ask, describe'")&&fs.readFileSync(path.join(root,'app','pattern-drills.js'),'utf8').includes('renderLeaveAsk'),'leave-ask tab wired');
 const src = fs.readFileSync(path.join(root, 'app', 'pattern-drills.js'), 'utf8');
 check(!/https?:\/\//.test(src), 'no network calls or bundled URLs');
 check(src.includes("getElementById('view-grammar')"), 'mounts in Grammar, self-contained');
