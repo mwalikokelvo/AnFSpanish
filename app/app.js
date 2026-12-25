@@ -6920,6 +6920,8 @@
     S.mount(host, { words: words, addWord: function (es, en) {
       if (fsrsGet()[norm(es)]) return 'kept';
       fsrsAdd(es, en); return 'added';
+    }, shouldPersist: function () {
+      return !(window.AnFSpanishSafe && !window.AnFSpanishSafe.shouldPersist());
     } });
   }
   /* Own-words game: five multiple-choice questions built only from

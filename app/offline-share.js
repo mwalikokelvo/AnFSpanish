@@ -8,7 +8,11 @@
    the user ticked (Spanish + English gloss, at most 12): never the
    whole deck, never progress, streaks or schedules. Import previews
    a receipt first; confirming adds only words not already saved,
-   as brand-new cards — an existing word's schedule is never touched. */
+   as brand-new cards — an existing word's schedule is never touched.
+   Private session (safe-links shouldPersist() false): a packet may be
+   made and copied in the moment, but nothing is queued, no note or
+   receipt is saved, no card is added, and the existing queue is not
+   mutated. The receipt is bound to the exact packet that was checked. */
 (function (root) {
   'use strict';
   var PREFIX = 'ANFS1.', CHUNK = 120, MAX_WORDS = 12;
@@ -21,13 +25,16 @@
   }
   function b64e(s) { return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
   function b64d(s) { return decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/')))); }
-  function cleanWords(words) {
+  /* cap is the packet limit by default; the selectable list passes a
+     larger cap so words past 12 stay tickable for a smaller packet. */
+  function cleanWords(words, cap) {
+    var limit = (typeof cap === 'number' && cap >= 0) ? cap : MAX_WORDS;
     var seen = {}, out = [];
     (words || []).forEach(function (w) {
       var es = String((w && w.es) || '').trim().slice(0, 60);
       var en = String((w && w.en) || '').trim().slice(0, 80);
       var k = es.toLowerCase();
-      if (!es || seen[k] || out.length >= MAX_WORDS) return;
+      if (!es || seen[k] || out.length >= limit) return;
       seen[k] = 1; out.push({ es: es, en: en });
     });
     return out;
@@ -53,7 +60,8 @@
     try { body = JSON.parse(b64d(payload)); } catch (e) { return { error: 'Packet payload could not be read. Nothing was imported.' }; }
     if (!body || body.v !== 1 || body.kind !== 'word-share' || !cleanWords(body.words).length)
       return { error: 'Packet is not a word-share packet this version understands. Nothing was imported.' };
-    return { body: { words: cleanWords(body.words), note: String(body.note || '').slice(0, 140),
+    return { packet: t,
+      body: { words: cleanWords(body.words), note: String(body.note || '').slice(0, 140),
         made: String(body.made || '').slice(0, 10) },
       receipt: 'Packet ' + sum.slice(0, 6) + ' · made ' + (body.made || 'unknown day') };
   }
@@ -89,15 +97,23 @@
     try { var q = JSON.parse(store.getItem(QUEUE_KEY) || '[]'); return Array.isArray(q) ? q.filter(function (x) { return x && x.packet; }) : []; }
     catch (e) { return []; }
   }
-  function saveQueue(store, q) { try { store.setItem(QUEUE_KEY, JSON.stringify(q.slice(-30))); } catch (e) {} return q; }
+  /* Honest storage: saved is true only when the write really landed
+     (read back), so callers never claim "queued" for a lost packet. */
+  function saveQueue(store, q) {
+    var kept = q.slice(-30), text = JSON.stringify(kept), saved = false;
+    try { store.setItem(QUEUE_KEY, text); saved = store.getItem(QUEUE_KEY) === text; } catch (e) {}
+    kept.saved = saved;
+    return kept;
+  }
   function enqueue(store, entry) {
     var q = loadQueue(store);
     if (q.some(function (x) { return x.packet === entry.packet && x.state === entry.state; }))
-      return { queue: q, duplicate: true };
+      return { queue: q, duplicate: true, saved: true };
     q.push({ packet: entry.packet, label: String(entry.label || '').slice(0, 120),
       state: entry.state === 'received' ? 'received' : 'waiting',
       day: entry.day || new Date().toISOString().slice(0, 10) });
-    return { queue: saveQueue(store, q), duplicate: false };
+    var savedQ = saveQueue(store, q);
+    return { queue: savedQ, duplicate: false, saved: savedQ.saved };
   }
   function markSent(store, packet) {
     return saveQueue(store, loadQueue(store).map(function (x) {
@@ -107,15 +123,22 @@
     return saveQueue(store, loadQueue(store).filter(function (x) { return x.packet !== packet; }));
   }
 
-  /* deps: {words:[{es,en}], addWord(es,en)->'added'|'kept', store} */
+  /* deps: {words:[{es,en}], addWord(es,en)->'added'|'kept', store,
+     shouldPersist()->bool (defaults to AnFSpanishSafe.shouldPersist)} */
   function mount(host, deps) {
     if (!host || !deps) return null;
     function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
     host.replaceChildren();
     var store = deps.store || root.localStorage;
-    var words = cleanWords((deps.words || []).slice(0, 60)).concat(
-      (deps.words || []).slice(60).map(function (w) { return { es: String(w.es || '').slice(0, 60), en: String(w.en || '').slice(0, 80) }; })
-        .filter(function (w) { return w.es; })).slice(0, 24);
+    function canPersist() {
+      if (typeof deps.shouldPersist === 'function') return !!deps.shouldPersist();
+      return !(root.AnFSpanishSafe && !root.AnFSpanishSafe.shouldPersist());
+    }
+    var PRIVATE_MSG = 'Private session: nothing is saved on this device — no queue, note, receipt or new card. ' +
+      'End the private session to queue or import.';
+    /* Up to 24 saved words stay selectable; the 12-word cap applies
+       only to the packet actually made. */
+    var words = cleanWords(deps.words || [], 24);
     host.appendChild(el('p', 'kicker', 'Share offline, by packet'));
     host.appendChild(el('p', 'muted small',
       'Tick up to ' + MAX_WORDS + ' saved words and make a tiny checksummed packet to pass by any channel — paste, ' +
@@ -145,11 +168,21 @@
     var current = '';
     make.addEventListener('click', function () {
       var picked = boxes.filter(function (b) { return b.box.checked; }).map(function (b) { return b.word; });
+      if (picked.length > MAX_WORDS) {
+        status.textContent = 'Tick at most ' + MAX_WORDS + ' words for one packet — ' + picked.length +
+          ' are ticked, so nothing was made or queued.';
+        return;
+      }
       var made = encodePacket({ words: picked, note: note.value });
       if (made.error) { status.textContent = made.error; return; }
       current = made.packet; out.value = current; chunkBox.hidden = true;
+      if (!canPersist()) {
+        status.textContent = 'Packet made for copying now (' + made.body.words.length + ' words). ' + PRIVATE_MSG;
+        return;
+      }
       var r = enqueue(store, { packet: current, label: made.body.words.map(function (w) { return w.es; }).join(', '), state: 'waiting' });
       status.textContent = r.duplicate ? 'That exact packet is already waiting in your queue.'
+        : !r.saved ? 'Packet made, but it could NOT be queued on this device (storage full or blocked). Copy it now — it will not be waiting later.'
         : 'Packet queued on this device (' + made.body.words.length + ' words). Copy it and send it however you like — then mark it sent below.';
       renderQueue();
     });
@@ -178,6 +211,14 @@
     incoming.setAttribute('aria-label', 'Paste a received packet or its numbered chunks');
     var check = el('button', 'btn', 'Check packet'); check.type = 'button';
     var preview = el('div', 'share-preview'); preview.hidden = true;
+    /* Editing the input invalidates any checked preview, so a receipt
+       can never describe different material than what was previewed. */
+    incoming.addEventListener('input', function () {
+      if (!preview.hidden) {
+        preview.hidden = true; preview.replaceChildren();
+        status.textContent = 'Packet changed — check it again before importing. Nothing was imported.';
+      }
+    });
     check.addEventListener('click', function () {
       var r = reassemble(incoming.value);
       preview.replaceChildren();
@@ -185,18 +226,25 @@
       preview.appendChild(el('p', null, r.body.words.map(function (w) {
         return w.es + (w.en ? ' — ' + w.en : ''); }).join(' · ') + (r.body.note ? ' · Note: ' + r.body.note : '')));
       preview.appendChild(el('p', 'muted small', r.receipt +
-        '. Confirming adds only words you have not saved yet, as new cards; words you already have keep their schedule untouched.'));
+        '. Confirming adds only words you have not saved yet, as new cards; words you already have keep their schedule untouched.' +
+        (canPersist() ? '' : ' ' + PRIVATE_MSG)));
       var yes = el('button', 'btn primary', 'Confirm & add new words'); yes.type = 'button';
       var no = el('button', 'btn', 'Discard'); no.type = 'button';
       yes.addEventListener('click', function () {
+        if (!canPersist()) {
+          status.textContent = PRIVATE_MSG + ' Nothing was added or logged.';
+          return;
+        }
         var added = 0, kept = 0;
         r.body.words.forEach(function (w) {
           if (deps.addWord && deps.addWord(w.es, w.en) === 'added') added++; else kept++;
         });
-        var packet = incoming.value.trim().indexOf(PREFIX) === 0 ? incoming.value.trim()
-          : encodePacket({ words: r.body.words, note: r.body.note, made: r.body.made }).packet;
-        enqueue(store, { packet: packet, label: r.body.words.map(function (w) { return w.es; }).join(', '), state: 'received' });
-        status.textContent = 'Receipt logged: ' + added + ' new word' + (added === 1 ? '' : 's') +
+        /* Bound to the checked packet (r.packet), never reread from the
+           editable input. */
+        var logged = enqueue(store, { packet: r.packet, label: r.body.words.map(function (w) { return w.es; }).join(', '), state: 'received' });
+        status.textContent = (logged.saved || logged.duplicate
+            ? 'Receipt logged: ' : 'Words handled, but the receipt could NOT be saved on this device (storage full or blocked): ') +
+          added + ' new word' + (added === 1 ? '' : 's') +
           ' added, ' + kept + ' already yours and left untouched.';
         preview.hidden = true; incoming.value = ''; renderQueue();
       });
@@ -214,17 +262,34 @@
         var row = el('div', 'share-queue-item');
         row.appendChild(el('strong', null, item.label || 'Packet'));
         row.appendChild(el('span', 'muted small', ' · ' + item.state + ' · ' + item.day));
+        /* Reopen the exact stored packet so a queued packet can still
+           be copied/chunked after leaving and returning. Read-only, so
+           it stays available in a private session. */
+        var open = el('button', 'btn', 'Open packet'); open.type = 'button';
+        open.addEventListener('click', function () {
+          current = item.packet; out.value = current; chunkBox.hidden = true;
+          status.textContent = 'Queued packet reopened above — copy it or show its numbered chunks. Nothing was sent by the app.';
+        });
+        row.appendChild(open);
         if (item.state === 'waiting') {
           var sent = el('button', 'btn', 'Mark sent'); sent.type = 'button';
           sent.addEventListener('click', function () {
-            markSent(store, item.packet);
-            status.textContent = 'Marked sent. The packet stays as your receipt until you remove it.';
+            if (!canPersist()) { status.textContent = PRIVATE_MSG + ' The queue was not changed.'; return; }
+            var q2 = markSent(store, item.packet);
+            status.textContent = q2.saved
+              ? 'Marked sent. The packet stays as your receipt until you remove it.'
+              : 'Could NOT save that change on this device (storage full or blocked) — it is still marked waiting.';
             renderQueue();
           });
           row.appendChild(sent);
         }
         var rm = el('button', 'btn', 'Remove'); rm.type = 'button';
-        rm.addEventListener('click', function () { removeFromQueue(store, item.packet); renderQueue(); });
+        rm.addEventListener('click', function () {
+          if (!canPersist()) { status.textContent = PRIVATE_MSG + ' The queue was not changed.'; return; }
+          var q3 = removeFromQueue(store, item.packet);
+          if (!q3.saved) status.textContent = 'Could NOT remove it on this device (storage full or blocked) — it is still in the queue.';
+          renderQueue();
+        });
         row.appendChild(rm); queueBox.appendChild(row);
       });
     }
@@ -233,7 +298,7 @@
     return { words: words.length };
   }
 
-  var api = { encodePacket: encodePacket, decodePacket: decodePacket, chunkPacket: chunkPacket,
+  var api = { encodePacket: encodePacket, decodePacket: decodePacket, chunkPacket: chunkPacket, cleanWords: cleanWords,
     reassemble: reassemble, loadQueue: loadQueue, enqueue: enqueue, markSent: markSent,
     removeFromQueue: removeFromQueue, mount: mount, PREFIX: PREFIX, QUEUE_KEY: QUEUE_KEY, MAX_WORDS: MAX_WORDS };
   root.ANF_OFFLINE_SHARE = api;
