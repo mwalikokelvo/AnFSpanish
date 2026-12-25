@@ -9,6 +9,16 @@ so keep one `## [x.y.z]` section per release.
 
 ### Added
 
+- **Follow-up digest** (Home inbox): reviews due a week or more ago
+  are named "Forgotten review", a started story untouched for two
+  weeks lands in Needs you as a stale lesson, and a commitment
+  watcher flags a retrieval streak that needs one finished review
+  today to survive (or a paused chain worth restarting, no catching
+  up owed). A "Draft a progress note" button writes an editable,
+  copy-only progress draft — draft-and-approve, never auto-sent, and
+  nothing new is stored. Covered by `verify-triage-inbox.js`.
+  Device UNVERIFIED.
+
 - **Review & reading inbox** (Home): your saved words and started
   stories sorted on this device into Needs you / Worth a look / Low
   priority, each item with a one-line summary and why it landed
