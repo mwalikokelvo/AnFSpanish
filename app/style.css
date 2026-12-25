@@ -1126,3 +1126,13 @@ select { min-height: 44px; min-width: 44px; }
 .share-word-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:8px 0}
 .share-word{display:flex;gap:6px;align-items:center;min-height:44px}
 .share-queue-item{border:1px solid var(--border,#d9e0d1);border-radius:9px;padding:10px 12px;margin:8px 0}
+
+.privacy-rows{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}
+.privacy-row{display:flex;gap:10px;align-items:flex-start}
+.privacy-kind{flex:0 0 118px;font-size:.78rem;font-weight:700;padding:3px 8px;border-radius:999px;border:1px solid var(--border,#d9e0d1);text-align:center}
+.privacy-stays .privacy-kind{background:rgba(46,125,50,.16)}
+.privacy-tap .privacy-kind{background:rgba(230,160,0,.18)}
+.privacy-never .privacy-kind{background:rgba(90,90,90,.18)}
+.privacy-receipt{white-space:pre-wrap;word-break:break-word;margin-top:10px;padding:10px;border:1px solid var(--border,#d9e0d1);border-radius:8px;font-size:.85rem}
+.privacy-defaults .btn{min-height:44px}
+@media (max-width:480px){.privacy-row{flex-direction:column;gap:4px}.privacy-kind{flex:none}}
