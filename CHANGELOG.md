@@ -7,6 +7,8 @@ so keep one `## [x.y.z]` section per release.
 
 ## [Unreleased]
 
+- Review & reading inbox: one current visible confirmation opens only the named eligible word or story; private/hidden/stale actions refuse. Follow-up drafts stay editable across ordinary refreshes, clear when leaving Home or changing private session, and copy only explicitly. Streak reminders respect the normal review schedule. Existing inbox-origin study stops saving if Private mode changes.
+
 ### Added
 
 - **Follow-up digest** (Home inbox): reviews due a week or more ago

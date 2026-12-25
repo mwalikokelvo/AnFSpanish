@@ -25,6 +25,7 @@ const reading = [
 const piles = T.classify(fsrs, reading, now);
 assert.deepEqual(piles.counts, { needs: 2, worth: 3, low: 2 });
 assert.equal(piles.needs[0].title, 'tarde', 'most overdue + lapsed first');
+assert.equal(piles.needs[0].wordKey, 'tarde', 'named card carries exact saved key');
 assert.match(piles.needs[0].why, /Due 3 days ago/);
 assert.match(piles.needs[0].why, /missed 2 times/);
 assert.ok(piles.worth.some(i => i.kind === 'learn' && i.title === 'nuevo'));
@@ -51,6 +52,8 @@ assert.match(index, /id="triage-inbox"/);
 const app = fs.readFileSync(path.join(root, 'app/app.js'), 'utf8');
 assert.match(app, /renderTriageInbox\(\)/);
 assert.match(app, /ANF_TRIAGE/);
+assert.match(app, /queue: \[exact\.wordKey\]/);
+assert.match(src, /disarm\(\); \/\/ consume the one armed confirmation/);
 const sw = fs.readFileSync(path.join(root, 'app/sw.js'), 'utf8');
 assert.match(sw, /'triage-inbox\.js'/);
 /* Follow-up digest delta: forgotten review, stale lesson, streak watcher, draft. */
@@ -65,14 +68,16 @@ assert.ok(follow.needs.some(i => /Forgotten review/.test(i.summary) && /Forgotte
 assert.ok(follow.needs.some(i => /Stale lesson/.test(i.summary) && /21 days ago/.test(i.why)));
 assert.ok(follow.worth.some(i => i.title === 'Fresh Story · A1'), 'fresh story stays worth-a-look');
 const streak = follow.needs.find(i => i.id === 'streak:retrieval');
-assert.ok(streak && /4-day retrieval streak/.test(streak.title), 'streak watcher fires day after last review');
+assert.ok(streak && streak.kind === 'info' && /4-day retrieval streak/.test(streak.title), 'streak watcher fires day after last review');
 const kept = T.classify({}, [], now, { streaks: { attend: 5, retrieval: 4, lastRetrieval: '2023-11-14' },
   today: '2023-11-14', yesterday: '2023-11-13' });
 assert.equal(kept.counts.needs, 0, 'review already done today: no streak nag');
 const paused = T.classify({}, [], now, { streaks: { attend: 5, retrieval: 4, lastRetrieval: '2023-11-01' },
   today: '2023-11-14', yesterday: '2023-11-13' });
-assert.ok(paused.worth.some(i => /Restart your retrieval streak/.test(i.title)));
+assert.ok(paused.worth.some(i => i.kind === 'info' && /Restart your retrieval streak/.test(i.title) && /No review is due/.test(i.why)));
 const draft = T.progressDraft({}, [], now, null);
 assert.match(draft, /Draft only — edit before sharing; the app sends nothing/);
 assert.doesNotMatch(src, /sendBeacon|navigator\.share/);
+const emptyDue = T.classify(undefined,[{id:'stale',title:'Stale',pct:30,at:now-21*DAY}],now,{streaks:{retrieval:4,lastRetrieval:'2023-11-13'},today:'2023-11-14',yesterday:'2023-11-13'});
+assert.ok(emptyDue.needs.some(i => i.kind === 'info' && /No review is due/.test(i.why)));
 console.log('triage-inbox ok');
