@@ -7,6 +7,8 @@ so keep one `## [x.y.z]` section per release.
 
 ## [Unreleased]
 
+- Phrase Frames and Keep Talking keep Private practice unsaved, protect prepared lines with on-device voice selection, and report failed ordinary saves honestly.
+
 ### Added
 
 - **Follow-up digest** (Home inbox): reviews due a week or more ago
