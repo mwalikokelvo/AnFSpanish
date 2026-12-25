@@ -29,3 +29,5 @@ bundled images; dictionary audio wiring later).
 UNVERIFIED: real-device look, device TTS voice, offline after the
 cache bump. Verifier: `node verify-micro-lessons.js .` (not in CI —
 AGENTS.md says never workflow files).
+
+The six cheat sheets now offer an optional cue → unaided → transfer practice ladder and an explanatory question recap. Samples reveal only by request; speaking or writing happens outside the app. It is self-check, not a proficiency score. All examples are original; practice targets the information-exchange functions in the Instituto Cervantes A1–A2 curriculum and the CEFR Companion Volume.
