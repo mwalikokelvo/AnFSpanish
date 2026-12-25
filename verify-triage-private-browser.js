@@ -74,6 +74,83 @@ async function main(){
     }
     await home();await inbox.waitFor();
     assert.equal(await row('hoy').count(),1);
+    // Streak information never opens unavailable or unrelated practice.
+    await page.evaluate(()=>{
+      const d=new Date(), day=x=>[x.getFullYear(),String(x.getMonth()+1).padStart(2,'0'),String(x.getDate()).padStart(2,'0')].join('-');
+      d.setDate(d.getDate()-1);
+      localStorage.setItem('anf-spanish-streaks',JSON.stringify({retrieval:4,lastRetrieval:day(d)}));
+      window.oldDeck=localStorage.getItem('anf-spanish-fsrs');
+      const future=JSON.parse(oldDeck); Object.keys(future).forEach(k=>future[k].due=Date.now()+86400000*9);
+      localStorage.setItem('anf-spanish-fsrs',JSON.stringify(future));
+    });
+    await home();
+    const streak=row('Keep your 4-day retrieval streak');
+    assert.match(await streak.innerText(),/No review is due right now/);
+    assert.equal(await streak.locator('button').count(),0);
+    await page.evaluate(()=>localStorage.setItem('anf-spanish-fsrs',oldDeck));await home();
+    assert.match(await streak.innerText(),/A review is due/);
+    const draftBtn=inbox.getByRole('button',{name:'Draft a progress note',exact:true});
+    const draftText=inbox.locator('textarea.triage-draft-text');
+    const copyBtn=inbox.getByRole('button',{name:'Copy draft'});
+    await draftBtn.click(); await draftText.fill('Synthetic edit');
+    await page.evaluate(()=>{
+      window.fakeCopies=[];
+      Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText(text){fakeCopies.push(text);return new Promise((resolve,reject)=>{window.finishCopy=resolve;window.failCopy=reject;});}}});
+      window.oldDraft=document.querySelector('.triage-draft-text');
+      window.oldCopy=document.querySelector('.triage-draft button');
+      window.oldReplace=[...document.querySelectorAll('#triage-inbox button')].find(b=>b.textContent==='Replace draft with current summary');
+    });
+    await copyBtn.click();
+    await home(); assert.equal(await draftText.inputValue(),'Synthetic edit');
+    await page.evaluate(()=>{oldCopy.click();oldReplace.click();finishCopy();});
+    assert.deepEqual(await page.evaluate(()=>fakeCopies),['Synthetic edit']);
+    assert.equal(await page.evaluate(()=>oldDraft.value),'');
+    assert.doesNotMatch(await inbox.locator('.triage-draft').innerText(),/Copied\./);
+    await draftText.fill('');await home(); assert.equal(await draftText.inputValue(),'');
+    assert.ok(await draftText.isVisible());
+    await draftText.fill('Synthetic protected draft');
+    if(shots){
+      for(const [name,w,h] of [['desktop',1280,900],['narrow',390,844]]){
+        await page.setViewportSize({width:w,height:h});
+        for(const theme of ['light','dark']){
+          await page.emulateMedia({colorScheme:theme});await page.evaluate(theme=>document.documentElement.setAttribute('data-theme',theme),theme);
+          await copyBtn.evaluate(n=>n.scrollIntoView({block:'center',behavior:'instant'}));
+          await page.screenshot({path:path.join(shots,name+'-'+theme+'-draft.png'),animations:'disabled'});
+        }
+      }
+    }
+    await copyBtn.click();
+    await page.evaluate(()=>{window.privateCopy=document.querySelector('.triage-draft button');window.privateDraft=document.querySelector('.triage-draft-text');});
+    await priv(true);
+    await page.evaluate(()=>{privateCopy.click();failCopy();});
+    assert.equal(await page.evaluate(()=>privateDraft.value),'');
+    assert.equal(await page.evaluate(()=>fakeCopies.length),2);
+    await priv(false);await home();
+    assert.equal(await draftText.inputValue(),'');assert.equal(await draftText.isVisible(),false);
+    await draftBtn.click();await draftText.fill('Synthetic leave');
+    await page.evaluate(()=>{window.leaveCopy=document.querySelector('.triage-draft button');window.leaveDraft=document.querySelector('.triage-draft-text');});
+    await page.locator('button[data-view="grammar"]').click(); await home();
+    await page.evaluate(()=>leaveCopy.click());assert.equal(await page.evaluate(()=>leaveDraft.value),'');assert.equal(await page.evaluate(()=>fakeCopies.length),2);
+    await draftBtn.click();await draftText.fill('Synthetic changed profile');
+    await page.evaluate(()=>{window.profileCopy=document.querySelector('.triage-draft button');window.profileDraft=document.querySelector('.triage-draft-text');window.dispatchEvent(new StorageEvent('storage',{key:'anf-spanish-fsrs'}));profileCopy.click();});
+    assert.equal(await page.evaluate(()=>profileDraft.value),'');assert.equal(await page.evaluate(()=>fakeCopies.length),2);
+    await home(); assert.equal(await draftText.isVisible(),false); 
+    await draftBtn.click(); await draftText.fill('Synthetic hidden');
+    await page.evaluate(()=>{
+      const host=document.querySelector('#triage-inbox'); const c=host.querySelector('.triage-draft button');
+      host.style.opacity='0'; c.click(); host.style.opacity='';
+      host.style.visibility='hidden'; c.click(); host.style.visibility='';
+    });
+    assert.equal(await page.evaluate(()=>fakeCopies.length),2);
+    await page.evaluate(()=>{
+      const host=document.querySelector('#triage-inbox'), parent=host.parentNode, next=host.nextSibling;
+      const c=host.querySelector('.triage-draft button'), field=host.querySelector('textarea');
+      host.remove(); parent.insertBefore(host,next); c.click();
+      window.retiredField=field;
+    });
+    assert.equal(await page.evaluate(()=>retiredField.value),''); assert.equal(await page.evaluate(()=>fakeCopies.length),2);
+    await home(); assert.equal(await draftText.isVisible(),false);
+
     const before=await bytes(), networkBefore=attempted.length;
     await priv(true);
     await row('El mercado de la mañana · A1').getByRole('button',{name:'Open story'}).click();

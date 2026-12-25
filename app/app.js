@@ -6957,11 +6957,11 @@
       var done = Math.min(storyProgress(gradedPseudo(st, lv)).sentence || 0, total);
       if (!done) return;
       var id = st.id + ':' + lv;
-      reading.push({ id: id, title: st.title + ' · ' + lv,
+      reading.push({ id: id, title: st.title + ' · ' + lv, at: (last && last.at) || 0,
         pct: total ? Math.round(done / total * 100) : 0 });
       targets[id] = { story: st, level: lv };
     });
-    return { fsrs: fsrsGet(), reading: reading, targets: targets };
+    return { fsrs: fsrsGet(), reading: reading, targets: targets, extra: { streaks: streaksGet(), today: todayKey(), yesterday: yesterdayKey() } };
   }
   function renderTriageInbox() {
     var host = $('triage-inbox');
@@ -6969,11 +6969,11 @@
     if (!host || !T) return;
     var initial = triageSnapshot();
     T.mount(host, initial, { el: el, visible: triageVisible, allowed: triageMayAct,
-      privacyGeneration: triagePrivacyGeneration,
+      privacyGeneration: triagePrivacyGeneration, snapshot: triageSnapshot,
       onAction: function (item) {
         if (!triageVisible() || !triageMayAct())
           return { ok: false, message: 'Private session or inbox closed — nothing opened or saved.' };
-        var fresh = triageSnapshot(), piles = T.classify(fresh.fsrs, fresh.reading);
+        var fresh = triageSnapshot(), piles = T.classify(fresh.fsrs, fresh.reading, Date.now(), fresh.extra);
         var exact = piles.needs.concat(piles.worth, piles.low).find(function (candidate) {
           return candidate.id === item.id && candidate.kind === item.kind && candidate.title === item.title &&
             candidate.wordKey === item.wordKey && candidate.storyId === item.storyId;
@@ -7557,6 +7557,7 @@
             (strayLearned.length === 1 ? 'is' : 'are') + ' not in this backup and would be added back, so nothing was changed.';
           return;
         }
+        if (window.ANF_TRIAGE) ANF_TRIAGE.reset($('triage-inbox'));
         localStorage.setItem('anf-spanish-fsrs', JSON.stringify(deck));
         /* Direct write (restore must land the deck exactly), so storeSet's
            widget hook never fired: publish explicitly or the widget keeps
@@ -9844,6 +9845,7 @@
 
   /* ---------- navigation ---------- */
   function showView(name) {
+    if (name !== 'explore' && window.ANF_TRIAGE) ANF_TRIAGE.reset($('triage-inbox'));
     if (name !== 'stories' && document.querySelector('#view-stories.active')) stopListenAll();
     document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
     var target = $('view-' + name);

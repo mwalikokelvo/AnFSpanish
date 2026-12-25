@@ -42,6 +42,8 @@
     'anf-spanish-cloze-srs': 'object',
     'anf-spanish-third-student': 'object',
     'anf-spanish-explain-mastery-v1': 'object',
+    'anf-spanish-podcast-ladder-v1': 'object',
+    'anf-spanish-experiment-loop-v1': 'object',
     'anf-spanish-sm2': 'object',
     'anf-spanish-hooks': 'object',
     'anf-spanish-activity': 'object',
