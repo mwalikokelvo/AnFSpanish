@@ -9,6 +9,17 @@ so keep one `## [x.y.z]` section per release.
 
 ### Added
 
+- **Offline share packet & store-and-forward queue** (Home): tick up
+  to 12 saved words and make a tiny checksummed packet (Spanish +
+  gloss + optional short note — never your deck, progress or
+  schedules), copy it or split it into numbered chunks that
+  reassemble in any order with missing parts named, and keep packets
+  in a queue on this device until you send them yourself and mark
+  them sent. Receiving checks the checksum, previews a receipt, and
+  confirming adds only words not already saved, as new cards —
+  existing schedules are never touched. The app sends nothing.
+  Covered by `verify-offline-share.js`. Device UNVERIFIED.
+
 - **Follow-up digest** (Home inbox): reviews due a week or more ago
   are named "Forgotten review", a started story untouched for two
   weeks lands in Needs you as a stale lesson, and a commitment
