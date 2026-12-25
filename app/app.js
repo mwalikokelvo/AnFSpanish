@@ -6891,11 +6891,12 @@
       var done = Math.min(storyProgress(gradedPseudo(st, lv)).sentence || 0, total);
       if (!done) return;
       var id = st.id + ':' + lv;
-      reading.push({ id: id, title: st.title + ' · ' + lv,
+      reading.push({ id: id, title: st.title + ' · ' + lv, at: (last && last.at) || 0,
         pct: total ? Math.round(done / total * 100) : 0 });
       openers[id] = function () { showView('stories'); openGraded(st, lv); };
     });
-    T.mount(host, { fsrs: fsrsGet(), reading: reading }, { el: el,
+    T.mount(host, { fsrs: fsrsGet(), reading: reading,
+      extra: { streaks: streaksGet(), today: todayKey(), yesterday: yesterdayKey() } }, { el: el,
       onAction: function (item) {
         if (item.kind === 'read' && openers[item.storyId]) openers[item.storyId]();
         else startCardQueue(item.kind === 'learn' ? 'learn' : 'practice');

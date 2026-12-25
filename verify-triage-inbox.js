@@ -53,4 +53,26 @@ assert.match(app, /renderTriageInbox\(\)/);
 assert.match(app, /ANF_TRIAGE/);
 const sw = fs.readFileSync(path.join(root, 'app/sw.js'), 'utf8');
 assert.match(sw, /'triage-inbox\.js'/);
+/* Follow-up digest delta: forgotten review, stale lesson, streak watcher, draft. */
+const follow = T.classify(
+  { olvidada: { lemma: 'olvidada', en: 'forgotten', state: 'learning', stability: 1,
+      due: now - 10 * DAY, reps: 3, lapses: 1, added: now - 30 * DAY } },
+  [{ id: 's:A1', title: 'Stale Story · A1', pct: 30, at: now - 21 * DAY },
+   { id: 'f:A1', title: 'Fresh Story · A1', pct: 30, at: now - DAY }],
+  now, { streaks: { attend: 5, retrieval: 4, lastRetrieval: '2023-11-13' },
+         today: '2023-11-14', yesterday: '2023-11-13' });
+assert.ok(follow.needs.some(i => /Forgotten review/.test(i.summary) && /Forgotten for 10 days/.test(i.why)));
+assert.ok(follow.needs.some(i => /Stale lesson/.test(i.summary) && /21 days ago/.test(i.why)));
+assert.ok(follow.worth.some(i => i.title === 'Fresh Story · A1'), 'fresh story stays worth-a-look');
+const streak = follow.needs.find(i => i.id === 'streak:retrieval');
+assert.ok(streak && /4-day retrieval streak/.test(streak.title), 'streak watcher fires day after last review');
+const kept = T.classify({}, [], now, { streaks: { attend: 5, retrieval: 4, lastRetrieval: '2023-11-14' },
+  today: '2023-11-14', yesterday: '2023-11-13' });
+assert.equal(kept.counts.needs, 0, 'review already done today: no streak nag');
+const paused = T.classify({}, [], now, { streaks: { attend: 5, retrieval: 4, lastRetrieval: '2023-11-01' },
+  today: '2023-11-14', yesterday: '2023-11-13' });
+assert.ok(paused.worth.some(i => /Restart your retrieval streak/.test(i.title)));
+const draft = T.progressDraft({}, [], now, null);
+assert.match(draft, /Draft only — edit before sharing; the app sends nothing/);
+assert.doesNotMatch(src, /sendBeacon|navigator\.share/);
 console.log('triage-inbox ok');
