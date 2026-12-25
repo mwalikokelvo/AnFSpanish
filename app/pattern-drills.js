@@ -327,7 +327,21 @@
   }
   function speak(text, rate) { playQueue([{ text: text, rate: rate }]); }
 
-  var api = { COMMANDS: COMMANDS, COMMAND_RULE: COMMAND_RULE, BUILDERS: BUILDERS,
+  // Original A1–A2 plural contexts. Forms: RAE conjugation tables
+  // Uses: PCIC A1–A2 grammar + notions (estar + gerundio).
+  var PLURAL_CONTRAST = [
+    {prompt:'Nosotras ___ las nuevas monitoras del comedor.', options:['somos','estamos'], answer:0, why:'Somos identifies the speakers’ role.'},
+    {prompt:'Nosotros ___ en el patio, junto a la fuente.', options:['somos','estamos'], answer:1, why:'Estamos places people in a location.'},
+    {prompt:'Vosotras ___ las responsables de esta mesa. (Spain · informal plural)', options:['estáis','sois'], answer:1, why:'Sois identifies the role; vosotros/vosotras is informal plural in Spain.'},
+    {prompt:'Vosotros ___ preparando las cajas para la mudanza. (Spain · informal plural)', options:['estáis','sois'], answer:0, why:'Estáis + gerundio describes what the group is doing.'},
+    {prompt:'Ustedes ___ los encargados de abrir el salón.', options:['son','están'], answer:0, why:'Son identifies the group’s role. Ustedes takes third-person plural.'},
+    {prompt:'Ustedes ___ esperando el autobús junto al museo.', options:['son','están'], answer:1, why:'Están + gerundio describes the action in progress.'}
+  ];
+  function pluralAnswer(i, j) {
+    var q = PLURAL_CONTRAST[i];
+    return Number.isInteger(i) && Number.isInteger(j) && q && j>=0 && j<q.options.length ? {matches:j===q.answer,correct:q.options[q.answer],why:q.why} : null;
+  }
+  var api = { PLURAL_CONTRAST: PLURAL_CONTRAST, pluralAnswer: pluralAnswer, COMMANDS: COMMANDS, COMMAND_RULE: COMMAND_RULE, BUILDERS: BUILDERS,
               VERBS: VERBS, STORY: STORY, RATES: RATES, choicesFor: choicesFor,
               TIMELINE_STOPS: TIMELINE_STOPS, timelineFor: timelineFor,
               chantText: chantText, timelineChoices: timelineChoices,
@@ -376,6 +390,7 @@
     var modes = [['commands', 'Commands'], ['builder', 'Sentence builder'],
                  ['verb', 'One verb, seven times'], ['timeline', 'Verb timeline'],
                  ['story', 'Slow story']];
+    modes.push(['plural', 'Ser/estar · plural']);
     modes.forEach(function (m, i) {
       var t = el('button', 'tab' + (i ? '' : ' active'), m[1]); t.type = 'button';
       t.addEventListener('click', function () {
@@ -686,11 +701,47 @@
       });
     }
 
+    var activeMode = '';
+    function pluralPrivacy() {
+      try { var h=root.AnFSpanishSafe; return h && typeof h.privateSessionGeneration==='function' ? String(h.privateSessionGeneration()) : h && typeof h.isPrivateSession==='function' ? String(h.isPrivateSession()) : 'unknown'; } catch (_) { return 'unknown'; }
+    }
+    function renderPlural(notice) {
+      body.replaceChildren();
+      var token=pluralPrivacy();
+      body.appendChild(el('h4', null, 'Ser or estar with plural subjects'));
+      body.appendChild(el('p','muted small','Who or what? Use ser for identity. Where are people or things, or what are they doing? Use estar for their location or estar + gerundio for an ongoing action. Duration is not the deciding rule. Text practice only; no score or saved answers.'));
+      if(typeof notice==='string')body.appendChild(el('p','muted small',notice));
+      PLURAL_CONTRAST.forEach(function(q,i){
+        var row=el('div'), choices=el('div','drill-field'), result=el('p','muted small');
+        result.setAttribute('role','status');
+        row.appendChild(el('p','gloss',q.prompt));
+        q.options.forEach(function(option,j){
+          var b=btn(option,function(){
+            if(activeMode!=='plural'||!host.classList.contains('active')||document.hidden||!b.isConnected||!body.contains(b))return;
+            if(token!==pluralPrivacy()){renderPlural('Privacy changed. Answers cleared; choose again.');return;}
+            var a=pluralAnswer(i,j);
+            Array.prototype.forEach.call(choices.children,function(c){c.setAttribute('aria-pressed',String(c===b));});
+            result.textContent=(a.matches?'Fits this context. ':'This context uses '+a.correct+'. ')+a.why;
+          });
+          b.setAttribute('aria-pressed','false');choices.appendChild(b);
+        });
+        row.appendChild(choices);row.appendChild(result);body.appendChild(row);
+      });
+      var reset=btn('Reset answers',function(){if(activeMode==='plural'&&host.classList.contains('active')&&!document.hidden&&reset.isConnected&&body.contains(reset))renderPlural();});body.appendChild(reset);
+      body.appendChild(el('p','muted small','Forms: RAE conjugation tables. Contexts: Instituto Cervantes PCIC A1–A2 grammar and general notions.'));
+    }
+    function resetPlural(){if(activeMode==='plural')renderPlural();}
+    new root.MutationObserver(resetPlural).observe(host,{attributes:true,attributeFilter:['class']});
+    root.addEventListener('anf-private-session-change',resetPlural);
+    root.addEventListener('pagehide',resetPlural);
+    document.addEventListener('visibilitychange',function(){if(document.hidden)resetPlural();});
     function render(mode) {
+      activeMode=mode;
       if (mode === 'commands') renderCommands();
       else if (mode === 'builder') renderBuilder();
       else if (mode === 'verb') renderVerb();
       else if (mode === 'timeline') renderTimeline();
+      else if (mode === 'plural') renderPlural();
       else renderStory();
     }
     render('commands');
