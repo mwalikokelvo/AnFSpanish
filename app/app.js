@@ -9756,7 +9756,7 @@
     if (name === 'review') renderReview();
     if (name === 'selftalk') renderSelfTalk();
     if (name === 'explore') { renderToday(); renderHomeLoop(); }
-    if (name === 'more') renderAnalytics();
+    if (name === 'more') { renderAnalytics(); initUserDict(); }
     if (name === 'speak') renderSpeak();
     if (name === 'shadow') renderShadow();
     if (name === 'frames') renderFrames();
@@ -10009,10 +10009,23 @@
   }
 
   /* ---------- Custom user dictionary (feed the brain) ---------- */
-  function userDictGet() { return storeGet("anf-spanish-user-dict", []); }
-  function userDictSet(list) { storeSet("anf-spanish-user-dict", list); }
+  var USER_DICT_KEY = "anf-spanish-user-dict";
+  function readUserDict() {
+    var raw = localStorage.getItem(USER_DICT_KEY);
+    var list = raw === null ? [] : JSON.parse(raw);
+    if (!Array.isArray(list) || list.some(function (w) {
+      return !w || typeof w.es !== 'string' || !norm(w.es) || typeof w.en !== 'string' ||
+        (w.exEs !== undefined && typeof w.exEs !== 'string') ||
+        (w.exEn !== undefined && typeof w.exEn !== 'string');
+    })) throw new Error('Invalid custom dictionary');
+    return list;
+  }
+  function userDictGet() {
+    try { return readUserDict(); } catch (e) { return []; }
+  }
   function addUserWord(es, en, exEs, exEn) {
-    var list = userDictGet();
+    // Read strictly before updating; a failed read is not an empty dictionary.
+    var list = readUserDict();
     var key = norm(es);
     var existing = list.find(function (w) { return norm(w.es) === key; });
     if (existing) {
@@ -10022,15 +10035,18 @@
     } else {
       list.push({ es: es, en: en, exEs: exEs || "", exEn: exEn || "" });
     }
-    userDictSet(list);
-    return true;
+    // Let quota/security failures reach the form, rather than claiming success.
+    localStorage.setItem(USER_DICT_KEY, JSON.stringify(list));
   }
   function renderUserDict() {
     var listEl = $("user-dict-list");
-    var status = $("user-dict-status");
     if (!listEl) return;
-    var list = userDictGet();
     listEl.innerHTML = "";
+    var list;
+    try { list = readUserDict(); } catch (e) {
+      listEl.appendChild(el("p", "muted small", "Could not read your saved words."));
+      return;
+    }
     if (!list.length) {
       listEl.appendChild(el("p", "muted small", "No custom words yet."));
       return;
@@ -10043,21 +10059,71 @@
       listEl.appendChild(row);
     });
   }
+  var userDictBinding = false;
   function initUserDict() {
-    var form = $("add-word-form");
-    if (!form) return;
-    form.addEventListener("submit", function (ev) {
-      ev.preventDefault();
-      var es = $("user-es").value.trim();
-      var en = $("user-en").value.trim();
-      if (!es || !en) return;
-      addUserWord(es, en, $("user-ex-es").value.trim(), $("user-ex-en").value.trim());
-      $("user-dict-status").textContent = "Saved “" + es + "”.";
+    var previous = $("add-word-form");
+    if (!previous || userDictBinding) return;
+    // A view or privacy transition retires the entire editor, including drafts
+    // and submit listeners. Old detached controls cannot target a new form.
+    userDictBinding = true;
+    try {
+      var form = previous.cloneNode(true);
       form.reset();
+      previous.replaceWith(form);
+      var status = $("user-dict-status");
+      var safe = window.AnFSpanishSafe;
+      var generation = null;
+      var ordinary = false;
+      try {
+        ordinary = !!safe && safe.shouldPersist() === true &&
+          typeof safe.privateSessionGeneration === 'function';
+        if (ordinary) generation = safe.privateSessionGeneration();
+      } catch (e) { ordinary = false; }
+      status.textContent = ordinary ? "" : "Private or unavailable: words cannot be saved.";
+      function current() {
+        return form.isConnected && $("add-word-form") === form &&
+          !!form.closest("#view-more.active");
+      }
+      function allowed() {
+        try {
+          return current() && ordinary && safe === window.AnFSpanishSafe &&
+            safe.shouldPersist() === true && safe.privateSessionGeneration() === generation &&
+            current();
+        } catch (e) { return false; }
+      }
+      form.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        if (!current()) return;
+        if (!allowed()) {
+          // Even a silent Private on/off invalidates anything typed in its
+          // previous editor: never carry that text into a fresh normal save.
+          if (current()) {
+            initUserDict();
+            status.textContent = "Not saved: Private or unavailable. Enter words again in an ordinary session.";
+          }
+          return;
+        }
+        var es = form.querySelector("#user-es").value.trim();
+        var en = form.querySelector("#user-en").value.trim();
+        if (!norm(es) || !en) {
+          status.textContent = "Not saved: enter a Spanish word and English translation.";
+          return;
+        }
+        try {
+          addUserWord(es, en, form.querySelector("#user-ex-es").value.trim(),
+            form.querySelector("#user-ex-en").value.trim());
+        } catch (e) {
+          status.textContent = "Not saved: could not access device storage. Your fields are still here; retry Save word.";
+          return;
+        }
+        status.textContent = "Saved “" + es + "”.";
+        form.reset();
+        renderUserDict();
+      });
       renderUserDict();
-    });
-    renderUserDict();
+    } finally { userDictBinding = false; }
   }
+  window.addEventListener('anf-private-session-change', initUserDict);
   // Hook into lookup: check user dict first
   var origLookupSpanish = lookupSpanish;
   lookupSpanish = function (q) {
