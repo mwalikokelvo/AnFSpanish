@@ -7,6 +7,10 @@ so keep one `## [x.y.z]` section per release.
 
 ## [Unreleased]
 
+### Added
+
+- Numbers and prices drill in Grammar: hear a price ("Cuesta veintitrés euros"), pick the figure, with the words one tap away and a first-try count at the end. Original items, RAE number spelling (dieciséis, veinti- compounds, ciento/cien, quinientos), device voice only, works silently. Covered by `verify-numbers-prices.js`. Device UNVERIFIED.
+
 ## [1.2.0] — 2026-12-25
 
 > **Android: install the APK over the existing app. Never uninstall
