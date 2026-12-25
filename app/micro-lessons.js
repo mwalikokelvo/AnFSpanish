@@ -165,7 +165,60 @@
       { level: 'Natural', es: 'Perdone la molestia: me dijeron que la plaza quedaba por aquí, pero ya di dos vueltas. ¿Me orienta?', en: 'Sorry to bother you: they told me the square was around here, but I have gone around twice. Can you point me right?', note: 'A small story earns a fuller answer than a bare question.' }] }
   ];
 
-  var api = { CHEATS: CHEATS, SAY: SAY, GRIDS: GRIDS, LADDERS: LADDERS };
+  // Original practice prompts: fade the help within one topic, not across CEFR levels.
+  // Models illustrate possible answers only; the learner's own brief answer is welcome.
+  var PRODUCTION = {
+    hace: {
+      steps: [
+        ['You began swimming three months ago and still swim. Use «desde hace…».', 'Nado desde hace tres meses.'],
+        ['Say you have worked here since March.', 'Trabajo aquí desde marzo.'],
+        ['Tell a friend that you arrived in the city four days ago.', 'Llegué hace cuatro días.']
+      ],
+      recap: ['How long, since when, or how long ago?', 'Use desde hace for a continuing length, desde for a starting point, and hace after a past action for time ago.']
+    },
+    'preposition-a': {
+      steps: [
+        ['You are going to the park. Start with «Voy…».', 'Voy al parque.'],
+        ['Say that you see your sister.', 'Veo a mi hermana.'],
+        ['Tell a friend you are starting to study at six.', 'Empiezo a estudiar a las seis.']
+      ],
+      recap: ['What does a do in these sentences?', 'It marks a destination, a specific person as a direct object, an infinitive after empezar, or a clock time. A + el becomes al.']
+    },
+    'date-line': {
+      steps: [
+        ['You have an appointment Tuesday, 8 September, at 9 a.m. Use «Tengo cita el…».', 'Tengo cita el martes 8 de septiembre, a las nueve de la mañana.'],
+        ['Without the model, move that appointment to Wednesday, 9 September, at 10 a.m.', 'Tengo cita el miércoles 9 de septiembre, a las diez de la mañana.'],
+        ['Tell a classmate that you meet every Friday at four in the afternoon.', 'Nos vemos los viernes a las cuatro de la tarde.']
+      ],
+      recap: ['How do I distinguish one date from a weekly event?', 'El + weekday names one day; los + weekday names recurring days. Use a las for these clock times, and keep days and months lowercase.']
+    },
+    donde: {
+      steps: [
+        ['Ask where the pharmacy is. Start with «¿Dónde…?».', '¿Dónde está la farmacia?'],
+        ['Ask someone where they are going, using the polite usted form.', '¿Adónde va? / ¿A dónde va? / ¿Dónde va?'],
+        ['At a gathering, ask someone where they are from, using usted.', '¿De dónde es?']
+      ],
+      recap: ['Am I asking about a place, destination, or origin?', 'Dónde asks for a place, adónde/a dónde for a destination (dónde also works with movement), and de dónde for origin.']
+    },
+    'pero-sino': {
+      steps: [
+        ['The train is slow, but comfortable. Use «pero».', 'El tren es lento, pero cómodo.'],
+        ['Correct the order: not tea, but water.', 'No quiero té, sino agua.'],
+        ['Correct what someone did: they did not go to the museum; they went to the beach.', 'No fue al museo, sino que fue a la playa.']
+      ],
+      recap: ['Do both facts stand, or am I replacing the first?', 'Pero connects two true facts; sino replaces a negated first element. Use sino que when the replacement has its own conjugated verb.']
+    },
+    'mi-mio': {
+      steps: [
+        ['Say this is your coat. Begin «Este es mi…».', 'Este es mi abrigo.'],
+        ['Say the keys are yours (speaking about yourself).', 'Las llaves son mías.'],
+        ['A friend has a bicycle, and you have one too. Say your bicycle is blue using the long form instead of repeating bicycle.', 'La mía es azul.']
+      ],
+      recap: ['Which form belongs before a noun, and which stands independently?', 'Mi/mis come before a noun; mío/mía/míos/mías can follow a noun or ser, or stand with an article. The long form agrees with what is owned.']
+    }
+  };
+
+  var api = { CHEATS: CHEATS, SAY: SAY, GRIDS: GRIDS, LADDERS: LADDERS, PRODUCTION: PRODUCTION };
   root.ANF_MICRO = api;
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   if (typeof document === 'undefined') return;
@@ -223,6 +276,30 @@
       var out = el('div'); body.appendChild(out); return out;
     }
 
+    function productionLadder(c) {
+      var practice = PRODUCTION[c.id];
+      var section = el('details', 'micro-production');
+      section.appendChild(el('summary', null, 'Try saying it yourself (optional)'));
+      section.appendChild(el('p', 'muted small', 'Say or write your own answer away from the app. Close each sample before trying the next step. No recording or score; a short answer that fits is fine.'));
+      var labels = ['1. With a cue', '2. Without looking', '3. In a new situation'];
+      practice.steps.forEach(function (step, i) {
+        section.appendChild(el('p', 'kicker', labels[i]));
+        section.appendChild(el('p', null, step[0]));
+        var answer = el('details', 'micro-production-answer');
+        answer.appendChild(el('summary', null, 'Show one possible answer'));
+        var model = el('p', 'gloss', step[1]); model.lang = 'es';
+        answer.appendChild(model);
+        section.appendChild(answer);
+      });
+      section.appendChild(el('p', 'kicker', 'Questions answered'));
+      section.appendChild(el('p', null, practice.recap[0]));
+      var recap = el('details', 'micro-production-recap');
+      recap.appendChild(el('summary', null, 'Review the idea'));
+      recap.appendChild(el('p', 'muted small', practice.recap[1]));
+      section.appendChild(recap);
+      return section;
+    }
+
     function render(mode) {
       if (mode === 'cheats') {
         var out = picker(CHEATS, function (c) { return c.title; }, function (c) {
@@ -246,6 +323,7 @@
             out.appendChild(b);
           });
           out.appendChild(verdict);
+          out.appendChild(productionLadder(c));
         });
       } else if (mode === 'say') {
         var out2 = picker(SAY, function (s) { return s.title; }, function (s) {

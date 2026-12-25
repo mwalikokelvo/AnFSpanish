@@ -12,6 +12,13 @@ for (const c of m.CHEATS) {
   ok(new Set(c.quiz.options).size === c.quiz.options.length, c.id + ' quiz options unique');
   ok(/A1|A2|B1/.test(c.level) && c.regions, c.id + ' level+region');
 }
+ok(Object.keys(m.PRODUCTION).length === m.CHEATS.length, 'one production ladder per cheat sheet');
+for (const c of m.CHEATS) {
+  const ladder = m.PRODUCTION[c.id];
+  ok(ladder && ladder.steps.length === 3 && ladder.steps.every(step => step.length === 2 && step.every(Boolean)), c.id + ' three distinct cues and models');
+  ok(ladder && new Set(ladder.steps.map(step => step[0])).size === 3, c.id + ' distinct prompts');
+  ok(ladder && ladder.recap.length === 2 && ladder.recap.every(Boolean), c.id + ' topic recap');
+}
 ok(m.SAY.length === 4 && m.SAY.every(s => s.items.length === 8), '4 sets x 8 ways');
 ok(m.SAY.every(s => s.items.every(i => i.es && i.en && i.tag)), 'every phrase has register tag');
 ok(m.GRIDS.length === 4 && m.GRIDS.every(g => g.words.length === 9), '4 grids x 9 words');
