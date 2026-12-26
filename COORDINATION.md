@@ -2190,3 +2190,26 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
   - Research: Existing dictation pattern. Original everyday sentences.
   - Interview: none.
   - Real example/taste: short original bank sentences.
+
+## Proposed by Grok research Dec 26 2026 (queue empty — waiting for claim)
+
+### Street pack At the market (self-proposed)
+- Outcome: New street pack for the market with 10 items and quiz, original content for Spain, Mexico, Argentina.
+- Pass/fail: verify script passes; unique id; items have es/en/note.
+- Research: Existing street pack pattern in v6-content.js; common shopping scenario. Regional focus Spain/Mexico/Argentina only.
+- Interview: none — mechanical addition of original phrases.
+- Real example/taste: short original phrases for everyday use.
+
+### Dictation set Ordering coffee (self-proposed)
+- Outcome: New 12-sentence dictation set for ordering coffee.
+- Pass/fail: verify script passes; unique id; sentences have r/es/en.
+- Research: Existing dictation pattern.
+- Interview: none.
+- Real example/taste: original everyday sentences.
+
+### Usage-doubts lesson por-vs-para (self-proposed)
+- Outcome: New short lesson on por vs para with examples and quiz, original words.
+- Pass/fail: verify script passes; unique id; content original.
+- Research: Common grammar contrast; RAE/Fundéu guidance in own words.
+- Interview: none.
+- Real example/taste: clear examples for learners.
