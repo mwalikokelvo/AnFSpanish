@@ -29,5 +29,21 @@ for (const [f, needle] of [['app/index.html', 'micro-lessons.js'], ['app/sw.js',
   const p = path.join(root, f);
   if (fs.existsSync(p)) ok(fs.readFileSync(p, 'utf8').includes(needle), f + ' wired');
 }
-console.log(fail ? fail + ' FAILURES' : 'micro-lessons OK: 6 cheats, 32 phrases, 36 grid words, 8 ladder rungs');
+// Leave trio: three jobs, one-place contrast, six-question chooser.
+const L = m.LEAVE;
+ok(L && L.verbs.map(v => v.verb).join(',') === 'salir,irse,dejar', 'leave trio verbs in order');
+ok(L.verbs.every(v => v.job && v.examples.length === 3 &&
+  v.examples.every(e => e.es && e.en && e.tag)), 'leave trio examples complete');
+ok(L.contrast.length === 3 && L.contrast.every(e => /escuela/.test(e.es)),
+  'one place, three verbs contrast');
+ok(L.hook.a >= 0 && L.hook.a < L.hook.options.length && L.hook.why, 'leave hook guess');
+ok(L.quiz.length === 6, 'leave quiz has 6 items');
+for (const q of L.quiz) {
+  ok(q.options.length === 3 && new Set(q.options).size === 3, 'leave quiz options: ' + q.q);
+  ok(q.a >= 0 && q.a < 3 && q.why, 'leave quiz answer+reason: ' + q.q);
+}
+ok(new Set(L.quiz.map(q => q.a)).size === 3, 'leave quiz covers all three verbs');
+ok(/overlap/.test(L.rule) && /dejar de/i.test(src), 'leave overlap + dejar de honesty kept');
+ok(src.includes("'leave', 'Leave ×3'"), 'leave mode wired into tabs');
+console.log(fail ? fail + ' FAILURES' : 'micro-lessons OK: 6 cheats, leave trio (3 jobs, 9 examples, 6 quiz), 32 phrases, 36 grid words, 8 ladder rungs');
 process.exit(fail ? 1 : 0);

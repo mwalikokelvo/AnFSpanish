@@ -165,7 +165,52 @@
       { level: 'Natural', es: 'Perdone la molestia: me dijeron que la plaza quedaba por aquí, pero ya di dos vueltas. ¿Me orienta?', en: 'Sorry to bother you: they told me the square was around here, but I have gone around twice. Can you point me right?', note: 'A small story earns a fuller answer than a bare question.' }] }
   ];
 
-  var api = { CHEATS: CHEATS, SAY: SAY, GRIDS: GRIDS, LADDERS: LADDERS };
+  /* One English word, three Spanish jobs. The chooser question is
+     "what is leaving?": you out of a place (salir), you away from
+     here (irse), or a thing/person staying behind (dejar). Senses
+     checked against RAE Diccionario del estudiante (salir 1-2,
+     dejar 2-3, 11, 14) — salir also turns out / dates someone and
+     dejar also allows and lends; those jobs live elsewhere, this
+     drill is only "leave". Salir and irse honestly overlap. */
+  var LEAVE = {
+    id: 'leave-trio', level: 'A2',
+    hook: { q: 'I left my passport at the hotel. Which verb?',
+            options: ['salí', 'me fui', 'dejé'], a: 2,
+            why: 'The passport stayed behind — that is dejar, not you walking out.' },
+    verbs: [
+      { verb: 'salir', job: 'You go out of a place (or a vehicle departs). The place takes de; de + el = del; de casa needs no article.',
+        examples: [
+          S('Salimos de la oficina a las cinco y media.', 'We leave the office at five thirty.', 'salgo is the irregular yo form'),
+          S('El autobús sale de la terminal a las siete.', 'The bus leaves the terminal at seven.', 'trains, buses and flights salir too'),
+          S('¿A qué hora sales de clase?', 'What time do you leave class?', 'de + place, always')] },
+      { verb: 'irse', job: 'You go away from here. The pronoun (me, te, se, nos) is part of the verb; no destination or origin is needed, though de can add one.',
+        examples: [
+          S('Ya me voy, es tarde.', "I'm off now, it's late.", 'compare voy a casa = I am going home (destination)'),
+          S('Se fueron sin decir nada.', 'They left without saying anything.', 'past of irse is me fui, te fuiste, se fue…'),
+          S('¿Te vas ya? Quédate un rato más.', 'Are you leaving already? Stay a while longer.', 'the focus is going away, not the door')] },
+      { verb: 'dejar', job: 'Something or someone stays behind — in this meaning dejar takes an object. A definite person takes the personal a; things do not. Dejar de + infinitive = stop doing.',
+        examples: [
+          S('Dejé el paraguas en el coche.', 'I left the umbrella in the car.', 'the umbrella stayed; I walked away'),
+          S('Dejó a su equipo en enero.', 'She left her team in January.', 'personal a before the people'),
+          S('Dejó de trabajar los domingos.', 'He stopped working on Sundays.', 'dejar de + verb = quit/stop')] }
+    ],
+    contrast: [
+      S('Salí de la escuela a las tres.', 'I left school at three. (walked out that day)', 'salir: out of the place'),
+      S('Me fui de la escuela temprano.', 'I took off from school early. (went away)', 'irse: away from here'),
+      S('Dejé la escuela en junio.', 'I left school in June. (quit for good)', 'dejar: the school stayed behind me')],
+    rule: 'Leaving a place → salir de. Going away → irse. Leaving something or someone behind → dejar. Salir and irse overlap in real speech; the object test for dejar does not.',
+    quiz: [
+      { q: 'El vuelo ___ a las nueve.', options: ['sale', 'se va', 'deja'], a: 0, why: 'A departing vehicle salir — the timetable verb.' },
+      { q: '___ mi pasaporte en el hotel.', options: ['Salí', 'Me fui', 'Dejé'], a: 2, why: 'The passport stayed behind: dejar + object.' },
+      { q: 'Es tardísimo, ya ___ .', options: ['salimos', 'nos vamos', 'dejamos'], a: 1, why: 'No place named, just going away: irse.' },
+      { q: 'Por fin ___ de llover.', options: ['salió', 'se fue', 'dejó'], a: 2, why: 'Dejar de + infinitive = stop doing.' },
+      { q: '___ del gimnasio a las seis.', options: ['Salgo', 'Me voy', 'Dejo'], a: 0, why: 'Out of a named place with de: salir del gimnasio.' },
+      { q: '___ a vivir a Canadá el año pasado.', options: ['Salió', 'Se fue', 'Dejó'], a: 1, why: 'Moving away from here: irse, even with a destination after it.' }
+    ],
+    prompt: 'Your turn, out loud: ¿Qué dejaste en casa hoy? Answer with Dejé… — then say when you saliste and when te vas.'
+  };
+
+  var api = { CHEATS: CHEATS, SAY: SAY, GRIDS: GRIDS, LADDERS: LADDERS, LEAVE: LEAVE };
   root.ANF_MICRO = api;
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   if (typeof document === 'undefined') return;
@@ -199,7 +244,8 @@
     card.appendChild(el('h3', null, 'One trap, eight ways, nine words'));
     var tabs = el('div', 'tabs'); tabs.setAttribute('role', 'tablist');
     var body = el('div'); body.id = 'micro-body';
-    var modes = [['cheats', 'Cheat sheets'], ['say', 'Ways to say it'],
+    var modes = [['cheats', 'Cheat sheets'], ['leave', 'Leave ×3'],
+                 ['say', 'Ways to say it'],
                  ['grid', 'Nine words'], ['ladder', 'Level ladder']];
     modes.forEach(function (m, i) {
       var t = el('button', 'tab' + (i ? '' : ' active'), m[1]); t.type = 'button';
@@ -247,6 +293,55 @@
           });
           out.appendChild(verdict);
         });
+      } else if (mode === 'leave') {
+        body.innerHTML = '';
+        var L = LEAVE, score = 0, answered = 0;
+        body.appendChild(el('p', 'muted small', L.level + ' · everywhere · one English word, three Spanish jobs'));
+        body.appendChild(el('p', 'gloss', 'First, guess: ' + L.hook.q));
+        var hookVerdict = el('p', 'muted small');
+        L.hook.options.forEach(function (o, i) {
+          var b = el('button', 'btn small', o); b.type = 'button';
+          b.addEventListener('click', function () {
+            hookVerdict.textContent = (i === L.hook.a ? '✓ ' : 'Not yet — ') + L.hook.why;
+          });
+          body.appendChild(b);
+        });
+        body.appendChild(hookVerdict);
+        L.verbs.forEach(function (v, vi) {
+          body.appendChild(el('p', 'kicker', 'Verb ' + (vi + 1) + ' of 3 · ' + v.verb));
+          body.appendChild(el('p', null, v.job));
+          v.examples.forEach(function (ex) {
+            var p = el('p', 'gloss', ex.es + '  '); p.appendChild(listenBtn(ex.es));
+            body.appendChild(p);
+            body.appendChild(el('p', 'muted small', ex.en + ' — ' + ex.tag));
+          });
+        });
+        body.appendChild(el('p', 'kicker', 'One place, three verbs'));
+        L.contrast.forEach(function (ex) {
+          var p = el('p', 'gloss', ex.es + '  '); p.appendChild(listenBtn(ex.es));
+          body.appendChild(p);
+          body.appendChild(el('p', 'muted small', ex.en + ' — ' + ex.tag));
+        });
+        body.appendChild(el('p', null, 'Keep this: ' + L.rule));
+        body.appendChild(el('p', 'kicker', 'Choose the verb'));
+        var scoreLine = el('p', 'muted small', 'Six sentences. A miss explains the job, so it still teaches.');
+        L.quiz.forEach(function (item) {
+          body.appendChild(el('p', 'gloss', item.q));
+          var verdict = el('p', 'muted small'), done = false;
+          item.options.forEach(function (o, i) {
+            var b = el('button', 'btn small', o); b.type = 'button';
+            b.addEventListener('click', function () {
+              if (!done) { done = true; answered += 1; if (i === item.a) score += 1; }
+              verdict.textContent = (i === item.a ? '✓ ' : 'Not yet — ') + item.why;
+              scoreLine.textContent = score + ' of ' + answered + ' right' +
+                (answered === L.quiz.length ? (score === L.quiz.length ? ' — automatic. Say the prompt below aloud.' : ' — reread the three jobs and retry the misses.') : '.');
+            });
+            body.appendChild(b);
+          });
+          body.appendChild(verdict);
+        });
+        body.appendChild(scoreLine);
+        body.appendChild(el('p', null, L.prompt));
       } else if (mode === 'say') {
         var out2 = picker(SAY, function (s) { return s.title; }, function (s) {
           out2.innerHTML = '';
