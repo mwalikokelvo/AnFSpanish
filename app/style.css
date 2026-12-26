@@ -1148,3 +1148,21 @@ select { min-height: 44px; min-width: 44px; }
 .share-word-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:8px 0}
 .share-word{display:flex;gap:6px;align-items:center;min-height:44px}
 .share-queue-item{border:1px solid var(--border,#d9e0d1);border-radius:9px;padding:10px 12px;margin:8px 0}
+
+/* Gancho y respuesta planeada (hook & planned answer) */
+.hook-planned-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.hook-planned-chip { min-height: 44px; cursor: pointer; }
+.hook-planned-chip.active { outline: 2px solid var(--accent); font-weight: 700; }
+.hook-planned-line { display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 0; border-top: 1px solid var(--border, rgba(128,128,128,.25)); }
+.hook-planned-who { flex: 0 0 92px; font-weight: 700; font-size: 14px; }
+.hook-planned-text { flex: 1 1 auto; min-width: 0; }
+.hook-planned-es { margin: 0 0 2px; font-size: 17px; }
+.hook-planned-text .muted { margin: 0; }
+.hook-planned-hidden .hook-planned-who { opacity: .75; }
+.hook-planned-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.hook-planned-actions .btn { min-height: 44px; }
+@media (max-width: 480px) {
+  .hook-planned-who { flex-basis: 72px; }
+  .hook-planned-actions .btn { flex: 1 1 100%; }
+}
