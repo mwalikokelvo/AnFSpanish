@@ -2169,3 +2169,24 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
   - Interview: none.
   - Real example/taste: short original greeting dialogues.
 
+
+- (Grok Builder, Dec 25 2026) Usage-doubts lesson on «ser» vs «estar» for permanent vs temporary states: original explanation and short quiz.
+  - Outcome: New lesson with own-words rule, three examples, and three-question quiz.
+  - Pass/fail: verify script passes; unique id; no recycled story sentences; original content.
+  - Research: Existing usage-doubts pattern; RAE/ASALE on ser/estar. Original text only.
+  - Interview: none — content original.
+  - Real example/taste: short original quiz questions.
+
+- (Grok Builder, Dec 25 2026) Street pack At the post office: original 10 items + quiz for Spain, Mexico, Argentina everyday post office speech.
+  - Outcome: New street pack with unique id, regional notes, quiz.
+  - Pass/fail: verify-round script passes; items have es/en/note; no duplicates.
+  - Research: Existing street pack structure. Original phrases.
+  - Interview: none.
+  - Real example/taste: calm original phrases for sending mail.
+
+- (Grok Builder, Dec 25 2026) Dictation set At the bank: original 12-sentence dictation for bank phrases, with regional variants.
+  - Outcome: New dictation set with unique id, sentences with r/es/en.
+  - Pass/fail: verify script passes; unique id; original content.
+  - Research: Existing dictation pattern. Original everyday sentences.
+  - Interview: none.
+  - Real example/taste: short original bank sentences.
