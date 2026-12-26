@@ -70,13 +70,13 @@
       options: ['Yo estoy cansado hoy.', 'Yo es cansado hoy.'], answer: 0,
       why: 'How you feel right now takes estar, not ser: estoy cansado.' },
     { id: 'g2', peer: 'Ayer yo voy al mercado.',
-      options: ['Ayer yo fui al mercado.', 'Ayer yo va al mercado.'], answer: 0,
+      options: ['Ayer yo va al mercado.', 'Ayer yo fui al mercado.'], answer: 1,
       why: 'Ayer is past, so ir goes to its past form: fui.' },
     { id: 'g3', peer: 'La problema es grande.',
       options: ['El problema es grande.', 'La problema es granda.'], answer: 0,
       why: 'Problema ends in -a but is masculine: el problema.' },
     { id: 'g4', peer: 'Me gusta los libros cortos.',
-      options: ['Me gustan los libros cortos.', 'Me gusta los libro cortos.'], answer: 0,
+      options: ['Me gusta los libro cortos.', 'Me gustan los libros cortos.'], answer: 1,
       why: 'The thing liked is plural (los libros), so gustan, not gusta.' }
   ];
 
