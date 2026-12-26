@@ -228,12 +228,18 @@
      already written today (same words, accents aside) is not
      offered again, so tapping twice never duplicates a line. */
   function pendingYesterday(state, today) {
+    function fold(text) {
+      return normalizePhrase(text)
+        .replace(/[áéíóúü]/g, function (c) {
+          return { 'á': 'a', 'é': 'e', 'í': 'i', 'ó': 'o', 'ú': 'u', 'ü': 'u' }[c];
+        });
+    }
     var written = {};
     entriesFor(state, 'hoy', today).forEach(function (e) {
-      written[normalizePhrase(e.text)] = true;
+      written[fold(e.text)] = true;
     });
     return yesterdayEntries(state, 'hoy', today).filter(function (e) {
-      return !e.done && !written[normalizePhrase(e.text)];
+      return !e.done && !written[fold(e.text)];
     });
   }
   function carryOver(state, today, idPrefix) {

@@ -140,6 +140,11 @@ assert.strictEqual(moved[0].date, '2026-12-25');
 assert.strictEqual(moved[0].done, false, 'carried copy starts undone');
 assert.strictEqual(J.carryOver(d, '2026-12-25', 'carry-test-2').length, 0,
   'carrying twice never duplicates');
+let acc = J.emptyState();
+J.addEntry(acc, 'hoy', 'Comprar café.', '2026-12-24', 'acc1');
+J.addEntry(acc, 'hoy', 'comprar cafe', '2026-12-25', 'acc2');
+assert.deepStrictEqual(J.pendingYesterday(acc, '2026-12-25'), [],
+  'accent/case twin already written today is not offered again');
 assert.strictEqual(J.entriesFor(d, 'hoy', '2026-12-24').length, 2,
   'yesterday stays as it was');
 assert.strictEqual(J.normalizeState(JSON.parse(JSON.stringify(d)))
