@@ -45,7 +45,7 @@ const sw = fs.readFileSync(path.join(root, 'app/sw.js'), 'utf8');
 const src = fs.readFileSync(path.join(root, 'app/third-student.js'), 'utf8');
 assert.ok(index.includes('third-student.js'), 'index loads module');
 assert.ok(sw.includes("'third-student.js'"), 'sw precaches module');
-assert.ok(/anf-spanish-v99/.test(sw), 'cache bumped');
+assert.ok(Number((sw.match(/anf-spanish-v(\d+)/)||[])[1])>=99, 'cache bumped (monotonic)');
 assert.ok(src.includes('view-grammar'), 'mounts in grammar view');
 assert.ok(src.includes('practice cue'), 'device voice labelled');
 assert.ok(!/fluent in|guarantee|perfect Spanish/i.test(src), 'no fluency claims');

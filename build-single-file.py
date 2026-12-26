@@ -58,6 +58,7 @@ def main():
     writing_feedback = (APP / "writing-feedback.js").read_text(encoding="utf-8")
     pocket_journal = (APP / "pocket-journal.js").read_text(encoding="utf-8")
     podcast_ladder = (APP / "podcast-ladder.js").read_text(encoding="utf-8")
+    student_picks = (APP / "student-picks.js").read_text(encoding="utf-8")
     experiment_loop = (APP / "experiment-loop.js").read_text(encoding="utf-8")
     triage_inbox = (APP / "triage-inbox.js").read_text(encoding="utf-8")
     offline_share = (APP / "offline-share.js").read_text(encoding="utf-8")
@@ -148,6 +149,8 @@ def main():
     html = html.replace('<script src="pocket-journal.js"></script>', "<script>\n" + pocket_journal + "\n</script>")
     assert '<script src="podcast-ladder.js"></script>' in html, "podcast-ladder tag not found in index.html"
     html = html.replace('<script src="podcast-ladder.js"></script>', "<script>\n" + podcast_ladder + "\n</script>")
+    assert '<script src="student-picks.js"></script>' in html, "student-picks tag not found in index.html"
+    html = html.replace('<script src="student-picks.js"></script>', "<script>\n" + student_picks + "\n</script>")
     assert '<script src="experiment-loop.js"></script>' in html, "experiment-loop tag not found in index.html"
     html = html.replace('<script src="experiment-loop.js"></script>', "<script>\n" + experiment_loop + "\n</script>")
     assert '<script src="triage-inbox.js"></script>' in html, "triage-inbox tag not found in index.html"
