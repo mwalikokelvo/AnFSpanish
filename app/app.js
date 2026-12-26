@@ -7325,6 +7325,68 @@
   }
   /* ----- end Free Reading ----- */
 
+  /* This Month + 30-day deck growth + one next step, from the pure
+     core in analytics-growth.js. Counts come from the activity log
+     and each card's own added date; where no dated evidence exists
+     the card says so instead of drawing a fake line. */
+  function renderAnalyticsGrowth(wrap, AG, act, counts) {
+    var deck = fsrsGet();
+    var cards = Object.keys(deck).map(function (k) { return deck[k]; });
+    var today = todayKey();
+    var m = AG.monthSummary(act, cards, today);
+    var box = el('div', 'analytics-growth');
+    box.appendChild(el('h4', null, 'This month'));
+    if (!m.reviewed && !m.learned && !m.activeDays) {
+      box.appendChild(el('p', 'muted small',
+        'Nothing recorded yet this month. Read a story or review a card and it will show up here — counted, never invented.'));
+    } else {
+      box.appendChild(el('p', 'analytics-month-line',
+        m.reviewed + ' card' + (m.reviewed === 1 ? '' : 's') + ' reviewed · ' +
+        m.learned + ' new word' + (m.learned === 1 ? '' : 's') + ' saved · ' +
+        m.reading + ' reading session' + (m.reading === 1 ? '' : 's') + ' · ' +
+        'best run ' + m.bestRun + ' day' + (m.bestRun === 1 ? '' : 's') +
+        ' (' + m.activeDays + ' active day' + (m.activeDays === 1 ? '' : 's') + ' this month)'));
+    }
+    var g = AG.vocabGrowth(cards, today, 30);
+    box.appendChild(el('h4', null, 'Your words, last 30 days'));
+    if (!g.hasEvidence) {
+      box.appendChild(el('p', 'muted small', cards.length
+        ? 'Your ' + cards.length + ' saved word' + (cards.length === 1 ? ' has' : 's have') +
+          ' no usable saved date, so there is no honest line to draw yet. Words you save from now on carry their date and will grow this view.'
+        : 'No words saved yet, so there is nothing to chart. Tap a word in a story to save it — from then on this shows your deck growing, day by day.'));
+    } else {
+      var max = Math.max(g.total, 1);
+      var chart = el('div', 'analytics-growth-chart');
+      chart.setAttribute('role', 'img');
+      chart.setAttribute('aria-label', 'Words saved over the last 30 days: deck grew from ' +
+        g.baseline + ' to ' + g.total + ' dated words, ' + g.addedInWindow + ' added in this window');
+      g.points.forEach(function (pt) {
+        var bar = el('span', 'analytics-growth-bar' + (pt.added ? ' analytics-growth-new' : ''), '');
+        bar.style.height = Math.max(4, Math.round(pt.total / max * 100)) + '%';
+        bar.title = pt.day + ' — ' + pt.total + ' dated words' +
+          (pt.added ? ' (+' + pt.added + ' that day)' : '');
+        chart.appendChild(bar);
+      });
+      box.appendChild(chart);
+      box.appendChild(el('p', 'muted small',
+        'Before these 30 days: ' + g.baseline + ' dated word' + (g.baseline === 1 ? '' : 's') +
+        ' · today: ' + g.total + ' · +' + g.addedInWindow + ' saved in this window.' +
+        (g.undated ? ' ' + g.undated + ' saved word' + (g.undated === 1 ? ' has' : 's have') +
+          ' no usable saved date and ' + (g.undated === 1 ? 'is' : 'are') + ' not plotted.' : '') +
+        ' This counts words you saved — it does not claim a level.'));
+    }
+    var next = AG.nextAction(counts, AG.dayIntensity(act[today]).count);
+    var btn = el('button', 'btn primary analytics-next', 'Next: ' + next.label);
+    btn.type = 'button';
+    btn.addEventListener('click', function () {
+      if (next.kind === 'practice') startCardQueue('practice');
+      else if (next.kind === 'learn') startCardQueue('learn');
+      else showView('stories');
+    });
+    box.appendChild(btn);
+    wrap.appendChild(box);
+  }
+
   function renderAnalytics() {
     var wrap = $('personal-stats');
     if (!wrap) return;
@@ -7354,17 +7416,32 @@
     var lead = (first.getDay() + 6) % 7; /* Monday-first */
     for (var i = 0; i < lead; i++) cal.appendChild(el('span', 'analytics-day analytics-blank', ''));
     var lastDay = new Date(year, month + 1, 0).getDate();
+    var AG = (typeof ANF_ANALYTICS_GROWTH !== 'undefined') ? ANF_ANALYTICS_GROWTH : null;
     for (var d = 1; d <= lastDay; d++) {
       var key = year + '-' + String(month + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
-      var cell = el('span', 'analytics-day' + (act[key] ? ' analytics-active' : '') +
+      var inten = AG ? AG.dayIntensity(act[key])
+        : { count: act[key] ? 1 : 0, level: act[key] ? 1 : 0, backfilled: false };
+      var cell = el('span', 'analytics-day' + (inten.level ? ' analytics-active analytics-l' + inten.level : '') +
         (key === todayKey() ? ' analytics-today' : '') + (d > now.getDate() ? ' analytics-future' : ''), String(d));
-      if (act[key]) cell.title = key + ' — active';
+      if (inten.backfilled) cell.title = key + ' — active (dated evidence from before this calendar; no count was kept)';
+      else if (inten.count) cell.title = key + ' — ' + inten.count + ' recorded action' + (inten.count === 1 ? '' : 's');
       cal.appendChild(cell);
     }
     wrap.appendChild(cal);
+    if (AG) {
+      var legend = el('p', 'analytics-legend muted small');
+      legend.appendChild(document.createTextNode('Less '));
+      for (var li = 1; li <= 4; li++) {
+        legend.appendChild(el('span', 'analytics-swatch analytics-l' + li, ''));
+      }
+      legend.appendChild(document.createTextNode(' More recorded that day'));
+      wrap.appendChild(legend);
+    }
     wrap.appendChild(el('p', 'muted small',
-      'Filled days are days you actually used the app (visits, reading, reviews, cards). ' +
-      'Days before this calendar existed are marked only where the app already had dated evidence.'));
+      'Darker days are days you recorded more in the app (visits, reading, reviews, cards). ' +
+      'The lightest shade can also be a day from before this calendar existed, marked only ' +
+      'where the app already had dated evidence — no count was kept for those days.'));
+    if (AG) renderAnalyticsGrowth(wrap, AG, act, c);
     renderFreeReadingAnalytics(wrap);
   }
 
