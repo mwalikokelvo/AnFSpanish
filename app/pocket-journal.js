@@ -5,7 +5,11 @@
    one line, and a tiny entry counts. The phrases list can surface
    chunks the learner already repeats in their own entries — only
    from those entries, never from a phrase bank — and nothing joins
-   the list until the learner confirms it.
+   the list until the learner confirms it. Today's to-dos can be
+   ticked done, yesterday's unfinished ones carry over with one tap
+   (never duplicated), a coverage line names which lists still have
+   no line today, and «Mi semana» flips back over the last seven
+   days so progress is visible by looking back, not by a score.
    Entries live in localStorage on this device only. A fresh install
    starts empty, nothing is seeded, and no entry is sent anywhere:
    this file makes no network calls. Export is a plain-text file the
@@ -71,7 +75,8 @@
           e.text.trim() && /^\d{4}-\d{2}-\d{2}$/.test(e.date || '');
       }).map(function (e) {
         return { id: String(e.id || e.date + '-' + e.listId),
-          listId: e.listId, date: e.date, text: e.text.trim() };
+          listId: e.listId, date: e.date, text: e.text.trim(),
+          done: e.done === true };
       });
     }
     ['confirmedPhrases', 'dismissedPhrases'].forEach(function (k) {
@@ -87,7 +92,7 @@
     var clean = String(text || '').trim();
     if (!listById(listId) || !clean) return null;
     var entry = { id: String(id || (day + '-' + listId + '-' + state.entries.length)),
-      listId: listId, date: day, text: clean };
+      listId: listId, date: day, text: clean, done: false };
     state.entries.push(entry);
     return entry;
   }
@@ -206,6 +211,74 @@
     return clean;
   }
 
+  /* Tick a to-do done (or undo). Only 'hoy' entries carry a done
+     flag in the UI, but the flag itself is harmless on any entry.
+     Returns the new done value, or null if the id is unknown. */
+  function toggleDone(state, id) {
+    for (var i = 0; i < state.entries.length; i++) {
+      if (state.entries[i].id === id) {
+        state.entries[i].done = !state.entries[i].done;
+        return state.entries[i].done;
+      }
+    }
+    return null;
+  }
+
+  /* Yesterday's unfinished to-dos, offered for carry-over. A to-do
+     already written today (same words, accents aside) is not
+     offered again, so tapping twice never duplicates a line. */
+  function pendingYesterday(state, today) {
+    var written = {};
+    entriesFor(state, 'hoy', today).forEach(function (e) {
+      written[normalizePhrase(e.text)] = true;
+    });
+    return yesterdayEntries(state, 'hoy', today).filter(function (e) {
+      return !e.done && !written[normalizePhrase(e.text)];
+    });
+  }
+  function carryOver(state, today, idPrefix) {
+    var moved = [];
+    pendingYesterday(state, today).forEach(function (e, i) {
+      var copy = addEntry(state, 'hoy', e.text, today,
+        String(idPrefix || 'carry') + '-' + i + '-' + e.id);
+      if (copy) moved.push(copy);
+    });
+    return moved;
+  }
+
+  /* Which of the five lists already have a line today, and which
+     are still blank — the gentle version of "always something to
+     write": it names the blank lists, it never blocks or scolds. */
+  function todayCoverage(state, today) {
+    var touched = [], missing = [];
+    LISTS.forEach(function (list) {
+      if (entriesFor(state, list.id, today).length) touched.push(list.id);
+      else missing.push(list.id);
+    });
+    return { touched: touched, missing: missing, count: touched.length };
+  }
+
+  /* The weekly flip-back: last seven days inclusive of today, lines
+     per day, lines per list, and how many of the seven days got at
+     least one line. Looking back is the reward; there is no grade. */
+  function weekReview(state, today) {
+    var days = [], perList = {}, total = 0, daysWritten = 0;
+    LISTS.forEach(function (list) { perList[list.id] = 0; });
+    for (var back = 6; back >= 0; back--) {
+      var day = shiftDateKey(today, -back);
+      var rows = state.entries.filter(function (e) { return e.date === day; });
+      rows.forEach(function (e) { perList[e.listId]++; });
+      if (rows.length) daysWritten++;
+      total += rows.length;
+      days.push({ date: day, count: rows.length,
+        entries: rows.map(function (e) {
+          return { listId: e.listId, text: e.text, done: e.done === true };
+        }) });
+    }
+    return { days: days, perList: perList, total: total,
+      daysWritten: daysWritten };
+  }
+
   /* Plain-text export of everything, grouped by list then date, so
      the journal is never trapped in the app. */
   function exportText(state) {
@@ -215,7 +288,10 @@
       var rows = entriesFor(state, list.id).slice()
         .sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
       if (!rows.length) lines.push('(sin entradas todavía)');
-      rows.forEach(function (e) { lines.push(e.date + '  ' + e.text); });
+      rows.forEach(function (e) {
+        lines.push(e.date + '  ' +
+          (list.id === 'hoy' ? (e.done ? '[x] ' : '[ ] ') : '') + e.text);
+      });
       lines.push('');
     });
     return lines.join('\n');
@@ -229,7 +305,9 @@
     streakDays: streakDays, normalizePhrase: normalizePhrase,
     findRepeatedPhrases: findRepeatedPhrases,
     confirmPhrase: confirmPhrase, dismissPhrase: dismissPhrase,
-    exportText: exportText };
+    toggleDone: toggleDone, pendingYesterday: pendingYesterday,
+    carryOver: carryOver, todayCoverage: todayCoverage,
+    weekReview: weekReview, exportText: exportText };
   root.ANF_POCKET_JOURNAL = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 
@@ -270,6 +348,17 @@
       'sent anywhere, and a fresh install starts empty.'));
     var streak = el('p', 'muted small'); streak.id = 'journal-streak';
     streak.setAttribute('role', 'status');
+    var coverage = el('p', 'muted small'); coverage.id = 'journal-coverage';
+    coverage.setAttribute('role', 'status');
+    var weekBtn = btn('Mi semana — últimos 7 días'); weekBtn.id = 'journal-week-btn';
+    weekBtn.setAttribute('aria-expanded', 'false');
+    var week = el('div'); week.id = 'journal-week';
+    var showWeek = false;
+    weekBtn.addEventListener('click', function () {
+      showWeek = !showWeek;
+      weekBtn.setAttribute('aria-expanded', showWeek ? 'true' : 'false');
+      render();
+    });
     var chips = el('div', 'drill-field'); chips.id = 'journal-list-chips';
     var yesterday = el('div'); yesterday.id = 'journal-yesterday';
     var prompt = el('p', 'gloss'); prompt.id = 'journal-prompt';
@@ -291,8 +380,8 @@
     var row = el('div', 'drill-field');
     row.appendChild(addBtn); row.appendChild(exportBtn);
 
-    [streak, chips, yesterday, prompt, input, row, note, repeats,
-      todayHead, todayList, historyHead, historyList]
+    [streak, coverage, weekBtn, week, chips, yesterday, prompt, input,
+      row, note, repeats, todayHead, todayList, historyHead, historyList]
       .forEach(function (n) { card.appendChild(n); });
     view.appendChild(card);
 
@@ -307,6 +396,15 @@
       streak.textContent = n
         ? 'Racha suave: ' + n + (n === 1 ? ' día' : ' días') + ' escribiendo. Sin presión.'
         : 'Sin racha todavía — una línea hoy la empieza.';
+      var cov = todayCoverage(state, today);
+      coverage.textContent = cov.count === LISTS.length
+        ? 'Hoy escribiste en las 5 listas. Día completo, sin prisa.'
+        : 'Hoy: ' + cov.count + ' de 5 listas. ' +
+          (cov.missing.length === 1 ? 'Te falta una línea en ' : 'Te faltan líneas en ') +
+          cov.missing.map(function (id) {
+            return '«' + listById(id).title + '»';
+          }).join(', ') + '. Una basta en cada una.';
+      renderWeek(today);
       var candidates = findRepeatedPhrases(state);
       chips.textContent = '';
       LISTS.forEach(function (list) {
@@ -332,6 +430,26 @@
         yesterday.appendChild(el('p', 'muted small',
           'Ayer no escribiste aquí — hoy una línea basta.'));
       }
+      if (currentId === 'hoy') {
+        var pending = pendingYesterday(state, today);
+        if (pending.length) {
+          var carry = btn('Pasar lo pendiente de ayer a hoy (' +
+            pending.length + ')');
+          carry.id = 'journal-carry';
+          carry.addEventListener('click', function () {
+            var moved = carryOver(state, dateKey(),
+              'carry-' + Date.now());
+            save();
+            note.textContent = moved.length
+              ? 'Pasé ' + moved.length +
+                (moved.length === 1 ? ' pendiente' : ' pendientes') +
+                ' a hoy. Lo de ayer queda como estaba.'
+              : 'Nada pendiente que pasar — ya está en hoy.';
+            render();
+          });
+          yesterday.appendChild(carry);
+        }
+      }
       prompt.textContent = promptFor(currentId, today);
       renderRepeats(candidates, today);
       todayList.textContent = '';
@@ -340,7 +458,22 @@
         todayList.appendChild(el('p', 'muted small', 'Nada todavía hoy. La primera línea es la fácil.'));
       }
       tRows.forEach(function (e) {
-        var line = el('p', 'muted small', e.date + '  ' + e.text + '  ');
+        var line = el('p', 'muted small');
+        var textSpan = el('span', null, e.date + '  ' + e.text + '  ');
+        if (currentId === 'hoy' && e.done) {
+          textSpan.style.textDecoration = 'line-through';
+        }
+        line.appendChild(textSpan);
+        if (currentId === 'hoy') {
+          var doneBtn = btn(e.done ? 'Todavía no' : 'Hecho');
+          doneBtn.setAttribute('aria-label',
+            (e.done ? 'Mark not done: ' : 'Mark done: ') + e.text);
+          doneBtn.setAttribute('aria-pressed', e.done ? 'true' : 'false');
+          doneBtn.addEventListener('click', function () {
+            toggleDone(state, e.id); save(); render();
+          });
+          line.appendChild(doneBtn);
+        }
         var del = btn('Borrar');
         del.setAttribute('aria-label', 'Delete entry: ' + e.text);
         del.addEventListener('click', function () {
@@ -362,6 +495,34 @@
       older.forEach(function (e) {
         historyList.appendChild(el('p', 'muted small', e.date + '  ' + e.text));
       });
+    }
+    function renderWeek(today) {
+      week.textContent = '';
+      if (!showWeek) return;
+      var review = weekReview(state, today);
+      week.appendChild(el('h4', null, 'Mi semana — últimos 7 días'));
+      week.appendChild(el('p', 'muted small',
+        'Escribiste ' + review.daysWritten + ' de 7 días · ' +
+        review.total + (review.total === 1 ? ' línea' : ' líneas') +
+        ' en total. Mira lo que ya puedes decir.'));
+      LISTS.forEach(function (list) {
+        week.appendChild(el('p', 'muted small',
+          list.title + ': ' + review.perList[list.id] +
+          (review.perList[list.id] === 1 ? ' línea' : ' líneas')));
+      });
+      review.days.forEach(function (day) {
+        if (!day.count) return;
+        week.appendChild(el('p', 'kicker', day.date));
+        day.entries.forEach(function (e) {
+          week.appendChild(el('p', 'muted small',
+            '• [' + listById(e.listId).title + '] ' +
+            (e.listId === 'hoy' && e.done ? '✓ ' : '') + e.text));
+        });
+      });
+      if (!review.total) {
+        week.appendChild(el('p', 'muted small',
+          'Semana en blanco todavía — la primera línea de hoy la empieza.'));
+      }
     }
     function renderRepeats(candidates, today) {
       repeats.textContent = '';

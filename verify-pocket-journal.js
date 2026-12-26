@@ -1,6 +1,7 @@
 /* verify-pocket-journal.js — five lists, dated entries, yesterday +
    prompt, repeated phrases from the learner's own entries only with
-   confirm/dismiss, gentle streak, plain-text export, empty install,
+   confirm/dismiss, gentle streak, done ticks + carry-over,
+   today coverage, weekly flip-back, plain-text export, empty install,
    no network, index/sw/build wiring.
    Run: node verify-pocket-journal.js */
 'use strict';
@@ -122,5 +123,50 @@ const sw = fs.readFileSync(path.join(root, 'app', 'sw.js'), 'utf8');
 assert.ok(sw.includes("'pocket-journal.js'"), 'sw precaches journal');
 const build = fs.readFileSync(path.join(root, 'build-single-file.py'), 'utf8');
 assert.ok(build.includes('pocket-journal.js'), 'single-file build embeds journal');
+
+/* Done ticks, carry-over, coverage, weekly flip-back (Dec 25 delta). */
+let d = J.emptyState();
+J.addEntry(d, 'hoy', 'Estudiar español.', '2026-12-24', 'h1');
+J.addEntry(d, 'hoy', 'Comprar café.', '2026-12-24', 'h2');
+assert.strictEqual(J.toggleDone(d, 'h1'), true, 'tick done');
+assert.strictEqual(J.toggleDone(d, 'h1'), false, 'undo done');
+assert.strictEqual(J.toggleDone(d, 'h1'), true);
+assert.strictEqual(J.toggleDone(d, 'missing'), null, 'unknown id refused');
+assert.deepStrictEqual(J.pendingYesterday(d, '2026-12-25').map(e => e.id), ['h2'],
+  'only unfinished yesterday to-dos are pending');
+let moved = J.carryOver(d, '2026-12-25', 'carry-test');
+assert.strictEqual(moved.length, 1, 'one pending to-do carried');
+assert.strictEqual(moved[0].date, '2026-12-25');
+assert.strictEqual(moved[0].done, false, 'carried copy starts undone');
+assert.strictEqual(J.carryOver(d, '2026-12-25', 'carry-test-2').length, 0,
+  'carrying twice never duplicates');
+assert.strictEqual(J.entriesFor(d, 'hoy', '2026-12-24').length, 2,
+  'yesterday stays as it was');
+assert.strictEqual(J.normalizeState(JSON.parse(JSON.stringify(d)))
+  .entries.find(e => e.id === 'h1').done, true, 'done survives storage round-trip');
+assert.ok(J.exportText(d).includes('[x] Estudiar español.'), 'export marks done');
+assert.ok(J.exportText(d).includes('[ ] Comprar café.'), 'export marks pending');
+
+let cov = J.todayCoverage(d, '2026-12-25');
+assert.deepStrictEqual(cov.touched, ['hoy']);
+assert.strictEqual(cov.count, 1);
+assert.deepStrictEqual(cov.missing, ['frases', 'gustos', 'resumen', 'opiniones'],
+  'coverage names the blank lists');
+J.LISTS.forEach((l, i) => J.addEntry(d, l.id, 'Línea ' + i + '.', '2026-12-25', 'cov' + i));
+assert.strictEqual(J.todayCoverage(d, '2026-12-25').count, 5, 'full day coverage');
+
+let wk = J.weekReview(d, '2026-12-25');
+assert.strictEqual(wk.days.length, 7, 'seven days inclusive');
+assert.strictEqual(wk.days[0].date, '2026-12-19');
+assert.strictEqual(wk.days[6].date, '2026-12-25');
+assert.strictEqual(wk.daysWritten, 2, 'only days with a line count');
+assert.strictEqual(wk.perList.hoy, 2 + 1 + 1, 'per-list lines across the week');
+assert.strictEqual(wk.total, wk.days.reduce((n, x) => n + x.count, 0));
+let emptyWk = J.weekReview(J.emptyState(), '2026-12-25');
+assert.strictEqual(emptyWk.total, 0);
+assert.strictEqual(emptyWk.daysWritten, 0, 'blank week is zero, not an error');
+J.addEntry(d, 'resumen', 'Fuera de la semana.', '2026-12-18', 'old1');
+assert.strictEqual(J.weekReview(d, '2026-12-25').total, wk.total,
+  'entries older than seven days stay out of the week');
 
 console.log('verify-pocket-journal: all checks passed');
