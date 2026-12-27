@@ -584,6 +584,47 @@ Emoji \u55357?\u56832? en el puerto.\par}`;
     { name: 'word/document.xml', data: enc(
       '<!DOCTYPE x [<!ENTITY e SYSTEM "file:///etc/passwd">]><w:document/>') }]),
     inflate), /XXE/, 'DOCX XXE refused');
+  /* XXE declarations in core/footnotes are refused too, not just
+     in document.xml. */
+  const goodDoc = '<w:document xmlns:w="urn:x"><w:body>' +
+    '<w:p><w:r><w:t>Lucía miró el mar.</w:t></w:r></w:p></w:body></w:document>';
+  await rejects(BI.parseBook('x.docx', makeZip([
+    { name: 'word/document.xml', data: enc(goodDoc) },
+    { name: 'docProps/core.xml', data: enc(
+      '<!ENTITY e SYSTEM "file:///etc/passwd"><cp:coreProperties/>') }]),
+    inflate), /XXE/, 'DOCX core.xml XXE refused');
+  await rejects(BI.parseBook('x.docx', makeZip([
+    { name: 'word/document.xml', data: enc(goodDoc) },
+    { name: 'word/footnotes.xml', data: enc(
+      '<!ENTITY e SYSTEM "file:///etc/passwd"><w:footnotes/>') }]),
+    inflate), /XXE/, 'DOCX footnotes.xml XXE refused');
+  /* Quadratic-freeze regression (stored entries: deflated repeats
+     would trip the zip-ratio guard before reaching the parser): 60k unclosed <w:t> runs in one
+     paragraph + 30k unclosed footnotes. The old lazy regexes took
+     ~9 s / ~5 s on these; the linear scan drops the unclosed rest
+     and still imports the readable text around them. (No wall-clock
+     assert: a regression is visibly slow in CI.) */
+  const unclosedDocx = makeZip([
+    { name: 'word/document.xml', data: enc(
+      '<w:document xmlns:w="urn:x"><w:body>' +
+      '<w:p><w:r><w:t>Lucía miró el mar.</w:t></w:r></w:p>' +
+      '<w:p><w:r>' + '<w:t>abc '.repeat(60000) + '</w:r></w:p>' +
+      '<w:p><w:r><w:t>El faro brillaba.</w:t></w:r></w:p>' +
+      '</w:body></w:document>') },
+    { name: 'word/footnotes.xml', data: enc(
+      '<w:footnotes xmlns:w="urn:x">' +
+      '<w:footnote w:id="1"><w:p><w:r><w:t>Nota buena.</w:t></w:r></w:p></w:footnote>' +
+      '<w:footnote w:id="2"><w:p><w:r><w:t>nota '.repeat(30000) +
+      '</w:footnotes>') },
+  ]);
+  const unclosedBook = await BI.parseBook('roto.docx', unclosedDocx, inflate);
+  const unclosedText = unclosedBook.chapters.map(c =>
+    c.title + ' ' + c.sentences.join(' ')).join(' ');
+  assert.match(unclosedText, /Lucía miró el mar/);
+  assert.match(unclosedText, /El faro brillaba/);
+  assert.match(unclosedText, /Nota buena/);
+  assert.ok(!/abc abc/.test(unclosedText),
+    'unclosed DOCX runs dropped, not imported as text');
   const odt = makeZip([
     { name: 'mimetype', data: enc('application/vnd.oasis.opendocument.text') },
     { name: 'content.xml', deflate: true, data: enc(
@@ -632,7 +673,14 @@ Emoji \u55357?\u56832? en el puerto.\par}`;
     ['page1.jpg', 'page2.png', 'page10.png'], 'CBZ natural page order');
   await rejects(BI.parseBook('x.cbz', makeZip([
     { name: 'a.txt', data: enc('hola') }]), inflate),
-    /no readable page images/, 'CBZ without pages refused');
+    /no readable page images \(JPG\/PNG\/WebP\/GIF\)/,
+    'CBZ without pages refused, GIF labelled');
+  const gifPage = Buffer.concat([Buffer.from('GIF89a'),
+    Buffer.from([1, 0, 1, 0, 0, 0, 0, 0x3B])]);
+  const gifCbz = await BI.parseBook('gif.cbz', makeZip([
+    { name: 'page1.gif', data: gifPage }]), inflate);
+  assert.strictEqual(gifCbz.pageCount, 1, 'CBZ GIF page accepted');
+  assert.strictEqual(gifCbz.payload.pages[0].mime, 'image/gif');
   console.log('ok - CBZ metadata/natural order/page payload');
 
   /* --- DjVu text layer --- */
@@ -641,7 +689,7 @@ Emoji \u55357?\u56832? en el puerto.\par}`;
     b.write(id, 0); b.writeUInt32BE(body.length, 4); body.copy(b, 8);
     return b;
   }
-  function djvuPage(text, compressed) {
+  function djvuPage(text, compressed, formType) {
     const info = Buffer.alloc(10);
     info.writeUInt16BE(1200, 0); info.writeUInt16BE(1600, 2);
     info.writeUInt16BE(300, 6);
@@ -658,7 +706,8 @@ Emoji \u55357?\u56832? en el puerto.\par}`;
     }
     const inner = Buffer.concat([djvuChunk('INFO', info),
       djvuChunk('ANTa', ant), textChunk]);
-    return djvuChunk('FORM', Buffer.concat([Buffer.from('DJVU'), inner]));
+    return djvuChunk('FORM',
+      Buffer.concat([Buffer.from(formType || 'DJVU'), inner]));
   }
   const djvu = new Uint8Array(Buffer.concat([Buffer.from('AT&T'),
     djvuChunk('FORM', Buffer.concat([Buffer.from('DJVM'),
@@ -671,6 +720,20 @@ Emoji \u55357?\u56832? en el puerto.\par}`;
   assert.strictEqual(djvuBook.pageCount, 2);
   assert.match(djvuBook.chapters.map(c => c.sentences.join(' ')).join(' '),
     /Lucía miró el mar/);
+  /* DJVI is an included/shared file, not a page: its text must
+     not become "Página 1" and it must not inflate the page count. */
+  const djvuShared = new Uint8Array(Buffer.concat([Buffer.from('AT&T'),
+    djvuChunk('FORM', Buffer.concat([Buffer.from('DJVM'),
+      djvuPage('Texto incluido compartido.', false, 'DJVI'),
+      djvuPage('Página real del libro.', false)]))]));
+  const djvuSharedBook = await BI.parseBook('compartido.djvu',
+    djvuShared, inflate);
+  assert.strictEqual(djvuSharedBook.pageCount, 1, 'DJVI not counted as page');
+  const djvuSharedText = djvuSharedBook.chapters.map(c =>
+    c.title + ' ' + c.sentences.join(' ')).join(' ');
+  assert.match(djvuSharedText, /Página real del libro/);
+  assert.ok(!/compartido/.test(djvuSharedText),
+    'DJVI shared text not imported as a page');
   const djvuZ = new Uint8Array(Buffer.concat([Buffer.from('AT&T'),
     djvuPage('', true)]));
   await rejects(BI.parseBook('z.djvu', djvuZ, inflate),
@@ -718,8 +781,11 @@ Emoji \u55357?\u56832? en el puerto.\par}`;
   id3[6] = (id3Body.length >> 21) & 0x7f; id3[7] = (id3Body.length >> 14) & 0x7f;
   id3[8] = (id3Body.length >> 7) & 0x7f; id3[9] = id3Body.length & 0x7f;
   id3Body.copy(id3, 10);
+  /* MPEG-1 Layer III 128 kbps/44.1 kHz frames are 417 bytes. */
+  const mp3Frame = Buffer.concat([
+    Buffer.from([0xFF, 0xFB, 0x90, 0x00]), Buffer.alloc(413)]);
   const mp3 = new Uint8Array(Buffer.concat([id3,
-    Buffer.from([0xFF, 0xFB, 0x90, 0x00]), Buffer.alloc(16000)]));
+    ...Array.from({ length: 40 }, () => mp3Frame)]));
   const mp3Book = await BI.parseBook('farola.mp3', mp3, inflate);
   assert.strictEqual(mp3Book.kind, 'audio');
   assert.strictEqual(mp3Book.title, 'La farola audio');
@@ -731,6 +797,12 @@ Emoji \u55357?\u56832? en el puerto.\par}`;
     [{ title: 'Capítulo dos', startSec: 60 }]);
   await rejects(BI.parseBook('x.mp3', enc('no mp3'), inflate),
     /no MPEG audio frames/, 'corrupt MP3 refused');
+  /* A lone sync header / single frame is a fragment, not audio. */
+  await rejects(BI.parseBook('tiny.mp3', new Uint8Array(Buffer.concat([
+    Buffer.from([0xFF, 0xFB, 0x90, 0x00]), Buffer.alloc(8)])),
+    inflate), /fragment of audio/, '12-byte MP3 refused');
+  await rejects(BI.parseBook('one.mp3', new Uint8Array(mp3Frame),
+    inflate), /fragment of audio/, 'single-frame MP3 refused');
 
   function atom(type, body) {
     const b = Buffer.alloc(8 + body.length);
@@ -754,10 +826,24 @@ Emoji \u55357?\u56832? en el puerto.\par}`;
     (() => { const b = Buffer.alloc(8);
       b.writeBigUInt64BE(1800n * 10000000n); return b; })(),
     Buffer.from([10]), Buffer.from('Capítulo 2', 'utf8').slice(0, 10)]);
+  function stsd(entry) {
+    return atom('stsd', Buffer.concat([Buffer.alloc(8), entry]));
+  }
+  function audioTrak(entry) {
+    const hdlr = Buffer.concat([Buffer.alloc(8),
+      Buffer.from('soun'), Buffer.alloc(12)]);
+    return atom('trak', atom('mdia', Buffer.concat([
+      atom('hdlr', hdlr),
+      atom('minf', atom('stbl', stsd(entry)))])));
+  }
+  const mp4aEntry = atom('mp4a', Buffer.concat([
+    Buffer.alloc(28), atom('esds', Buffer.alloc(4))]));
   const m4b = new Uint8Array(Buffer.concat([
     atom('ftyp', Buffer.from('M4B \0\0\0\0M4B mp42', 'latin1')),
+    atom('mdat', Buffer.alloc(4096)),
     atom('moov', Buffer.concat([
       atom('mvhd', mvhd),
+      audioTrak(mp4aEntry),
       atom('udta', Buffer.concat([
         atom('chpl', chplBody),
         atom('meta', Buffer.concat([Buffer.alloc(4),
@@ -774,11 +860,28 @@ Emoji \u55357?\u56832? en el puerto.\par}`;
   assert.strictEqual(m4bBook.tracks[1].startSec, 1800);
   const m4aBook = await BI.parseBook('farola.m4a', m4b, inflate);
   assert.strictEqual(m4aBook.format, 'M4A');
+  /* Real FairPlay nesting: sinf inside the drms sample entry,
+     moov>trak>mdia>minf>stbl>stsd>drms>sinf. */
+  const drmsEntry = atom('drms', Buffer.concat([Buffer.alloc(28),
+    atom('sinf', Buffer.concat([
+      atom('frma', Buffer.from('mp4a')),
+      atom('schm', Buffer.alloc(8))]))]));
   const drmM4b = new Uint8Array(Buffer.concat([
     atom('ftyp', Buffer.from('M4B \0\0\0\0M4B ', 'latin1')),
-    atom('moov', atom('trak', atom('sinf', Buffer.alloc(8))))]));
+    atom('mdat', Buffer.alloc(4096)),
+    atom('moov', Buffer.concat([atom('mvhd', mvhd),
+      audioTrak(drmsEntry)]))]));
   await rejects(BI.parseBook('drm.m4b', drmM4b, inflate),
-    /DRM-protected/, 'M4B DRM refused');
+    /DRM-protected/, 'M4B nested-sinf DRM refused');
+  /* Empty containers are not playable audio. */
+  await rejects(BI.parseBook('vacio.m4b', new Uint8Array(
+    atom('ftyp', Buffer.from('M4B \0\0\0\0M4B ', 'latin1'))),
+    inflate), /damaged or incomplete/, 'ftyp-only M4B refused');
+  await rejects(BI.parseBook('sin-datos.m4b', new Uint8Array(Buffer.concat([
+    atom('ftyp', Buffer.from('M4B \0\0\0\0M4B ', 'latin1')),
+    atom('moov', Buffer.concat([atom('mvhd', mvhd),
+      audioTrak(mp4aEntry)]))])),
+    inflate), /no audio data/, 'M4B without mdat refused');
 
   function oggPage(packet, granule, seq) {
     const segs = [];
@@ -880,15 +983,21 @@ Emoji \u55357?\u56832? en el puerto.\par}`;
     body.copy(b, 4);
     return b;
   }
+  const flacFrame = Buffer.concat([
+    Buffer.from([0xFF, 0xF8, 0x69, 0x18]), Buffer.alloc(200)]);
   const flac = new Uint8Array(Buffer.concat([Buffer.from('fLaC'),
     flacBlock(0, streamInfo, false), flacBlock(4, flacComment, true),
-    Buffer.alloc(100)]));
+    flacFrame]));
   const flacBook = await BI.parseBook('farola.flac', flac, inflate);
   assert.strictEqual(flacBook.format, 'FLAC');
   assert.strictEqual(flacBook.title, 'La farola FLAC');
   assert.strictEqual(flacBook.durationSec, 42);
   await rejects(BI.parseBook('x.flac', enc('no flac'), inflate),
     /no fLaC/, 'corrupt FLAC refused');
+  await rejects(BI.parseBook('sin-marcos.flac',
+    new Uint8Array(Buffer.concat([Buffer.from('fLaC'),
+      flacBlock(0, streamInfo, false), flacBlock(4, flacComment, true)])),
+    inflate), /no audio frames/, 'frameless FLAC refused');
   console.log('ok - audio MP3/M4B/M4A/OGG/OPUS/WAV/FLAC metadata/chapters/duration');
 
   /* Media store: save, dedupe, resume progress, delete. */
@@ -988,6 +1097,25 @@ Emoji \u55357?\u56832? en el puerto.\par}`;
   assert.ok(sliceAt !== -1 && clearAt !== -1 && sliceAt < clearAt,
     'picker slices FileList before clearing input');
   console.log('ok - picker FileList slice-before-clear guard');
+
+  /* Share-target cap: files past 20 must be counted rejected,
+     never silently sliced away. Manifest must offer .fb2.zip as
+     a file handler and .djv in the share target. */
+  const fs = require('fs');
+  const swSrc = fs.readFileSync(__dirname + '/app/sw.js', 'utf8');
+  assert.ok(swSrc.includes('files.length >= MAX_FILES'),
+    'SW share counts files past the cap as rejected');
+  assert.ok(!swSrc.includes('.slice(0, 20)'),
+    'SW share does not silently slice past 20 files');
+  const manifest = JSON.parse(
+    fs.readFileSync(__dirname + '/app/manifest.webmanifest', 'utf8'));
+  const handlerExts = Object.values(
+    manifest.file_handlers[0].accept).flat();
+  assert.ok(handlerExts.includes('.fb2.zip'),
+    'manifest file_handlers include .fb2.zip');
+  assert.ok(manifest.share_target.params.files[0].accept.includes('.djv'),
+    'manifest share_target includes .djv');
+  console.log('ok - SW share cap counted + manifest fb2.zip/djv');
 
   console.log('\nAll book-format checks passed.');
 })().catch(e => { console.error(e); process.exit(1); });

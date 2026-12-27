@@ -7,7 +7,7 @@
    the shell stays small. Audio is NEVER cached (110 MB) — it always
    goes to the network. No telemetry, no backend. Bump CACHE when
    the shell changes. */
-var CACHE = 'anf-spanish-v148';
+var CACHE = 'anf-spanish-v149';
 var PDF_CACHE = 'anf-spanish-pdf';
 
 var PRECACHE = [
@@ -151,14 +151,17 @@ self.addEventListener('fetch', function (event) {
          only refuse. Oversized files are counted and reported
          to the page, never silently dropped. */
       var MAX_FILE = 100 * 1024 * 1024, MAX_TOTAL = 150 * 1024 * 1024;
+      var MAX_FILES = 20;
       var rejected = 0, total = 0;
-      var files = form.getAll('books').filter(function (f) {
-        if (!f || typeof f !== 'object' || !(f.size > 0)) return false;
-        if (f.size > MAX_FILE || total + f.size > MAX_TOTAL) {
-          rejected++; return false;
+      var files = [];
+      form.getAll('books').forEach(function (f) {
+        if (!f || typeof f !== 'object' || !(f.size > 0)) return;
+        if (f.size > MAX_FILE || total + f.size > MAX_TOTAL ||
+            files.length >= MAX_FILES) {
+          rejected++; return;
         }
-        total += f.size; return true;
-      }).slice(0, 20);
+        total += f.size; files.push(f);
+      });
       return caches.open('anf-spanish-shared').then(function (cache) {
         /* A new share supersedes any abandoned stash: clear the
            old entries first so shared books never accumulate. */

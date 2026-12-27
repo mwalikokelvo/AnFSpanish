@@ -58,7 +58,8 @@
           ".rtf"
         ],
         "application/x-fictionbook+xml": [
-          ".fb2"
+          ".fb2",
+          ".fb2.zip"
         ],
         "text/rtf": [
           ".rtf"
@@ -167,6 +168,7 @@
             ".odt",
             ".cbz",
             ".djvu",
+            ".djv",
             ".zip",
             ".m4b",
             ".mp3",

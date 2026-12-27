@@ -1748,9 +1748,95 @@
     if (xml.length > LIMITS.markupChars) {
       fail('That ' + label + ' file is too large to import safely.');
     }
-    if (/<!ENTITY|<!DOCTYPE[^>]*\[|SYSTEM\s+["']/i.test(xml)) {
+    /* Linear scan: a <!DOCTYPE ... [ internal subset (or an ENTITY
+       declaration) is refused. A lazy regex rescanned to end of
+       input per unclosed <!DOCTYPE opener (quadratic freeze). */
+    var lower = xml.toLowerCase();
+    var bad = lower.indexOf('<!entity') !== -1;
+    var i = 0, gt = -2, bracket = -2;
+    while (!bad) {
+      var dt = lower.indexOf('<!doctype', i);
+      if (dt === -1) break;
+      if (gt < dt) gt = lower.indexOf('>', dt);
+      if (bracket < dt) bracket = lower.indexOf('[', dt);
+      if (bracket !== -1 && (gt === -1 || bracket < gt)) bad = true;
+      i = dt + 9;
+    }
+    if (bad || /SYSTEM\s+["']/i.test(xml)) {
       fail('That ' + label + ' file declares external entities (XXE) and was not imported.');
     }
+  }
+  /* Linear DOCX scans. The old lazy-regex run/footnote matches
+     rescanned to end of input per unclosed <w:t>/<w:footnote>
+     opener: 60k unclosed runs froze the app for seconds in a
+     synchronous parse the queue cancel cannot interrupt. These
+     walk once with indexOf; when no closing tag remains, the
+     unclosed rest is dropped without rescanning. */
+  function docxRunText(s, withBreaks) {
+    var out = [], i = 0;
+    while (i < s.length) {
+      var lt = s.indexOf('<w:', i);
+      if (lt === -1) break;
+      if (s.startsWith('<w:t', lt) && /[\s>]/.test(s.charAt(lt + 4))) {
+        var gt = scanTagEnd(s, lt);
+        if (gt === -1) break;
+        if (gt < 0) { i = -gt; continue; }
+        if (s.charAt(gt - 1) === '/') { i = gt + 1; continue; }
+        var close = s.indexOf('</w:t>', gt + 1);
+        if (close === -1) break; /* no close left: drop the rest */
+        out.push(decodeEntities(
+          s.slice(gt + 1, close).replace(/<[^>]+>/g, '')));
+        i = close + 6;
+      } else if (withBreaks &&
+          (s.startsWith('<w:tab', lt) || s.startsWith('<w:br', lt))) {
+        var gt2 = scanTagEnd(s, lt);
+        if (gt2 === -1) break;
+        if (gt2 < 0) { i = -gt2; continue; }
+        var tag = s.slice(lt, gt2 + 1);
+        if (/^<w:tab\s*\/>$/.test(tag)) out.push(' ');
+        else if (/^<w:br\s*\/>$/.test(tag)) out.push('\n');
+        i = gt2 + 1;
+      } else i = lt + 3;
+    }
+    return out.join('');
+  }
+  function docxParagraphs(xml) {
+    var paras = [], i = 0;
+    while (i < xml.length) {
+      var lt = xml.indexOf('<w:p', i);
+      if (lt === -1) break;
+      if (!/[\s>]/.test(xml.charAt(lt + 4))) { i = lt + 4; continue; }
+      var gt = scanTagEnd(xml, lt);
+      if (gt === -1) break;
+      if (gt < 0) { i = -gt; continue; }
+      if (xml.charAt(gt - 1) === '/') { i = gt + 1; continue; }
+      var close = xml.indexOf('</w:p>', gt + 1);
+      if (close === -1) { paras.push(xml.slice(gt + 1)); break; }
+      paras.push(xml.slice(gt + 1, close));
+      i = close + 6;
+    }
+    return paras;
+  }
+  function docxFootnotes(fnXml) {
+    var notes = [], i = 0;
+    while (i < fnXml.length) {
+      var lt = fnXml.indexOf('<w:footnote', i);
+      if (lt === -1) break;
+      if (!/[\s>]/.test(fnXml.charAt(lt + 11))) { i = lt + 11; continue; }
+      var gt = scanTagEnd(fnXml, lt);
+      if (gt === -1) break;
+      if (gt < 0) { i = -gt; continue; }
+      if (fnXml.charAt(gt - 1) === '/') { i = gt + 1; continue; }
+      var close = fnXml.indexOf('</w:footnote>', gt + 1);
+      if (close === -1) break; /* no close left: drop the rest */
+      var openTag = fnXml.slice(lt, gt + 1);
+      if (!/w:type="(separator|continuationSeparator)"/.test(openTag)) {
+        var t = docxRunText(fnXml.slice(gt + 1, close), false).trim();
+        if (t) notes.push(t);
+      }
+      i = close + 13;
+    }
+    return notes;
   }
   function zipEntryMap(entries) {
     var byName = Object.create(null);
@@ -1778,6 +1864,7 @@
       var title = '', author = '';
       if (parts[1]) {
         var core = decodeText(parts[1]);
+        checkXmlSafe(core, 'DOCX');
         title = cleanMeta(xmlText(core, 'title'));
         author = cleanMeta(xmlText(core, 'creator'));
       }
@@ -1787,26 +1874,15 @@
         if (text) sections.push({ title: cur.title, text: text });
         cur = { title: '', body: [] };
       }
-      var paras = xml.split(/<w:p(?:\s[^>]*)?>/).slice(1).map(function (chunk) {
-        var end = chunk.indexOf('</w:p>');
-        return end === -1 ? chunk : chunk.slice(0, end);
-      });
-      paras.forEach(function (para) {
-        var style = '';
-        var sm = para.match(/<w:pStyle[^>]*w:val="([^"]+)"/);
-        if (sm) style = sm[1];
-        var ol = para.match(/<w:outlineLvl[^>]*w:val="(\d+)"/);
-        var text = '';
-        var runs = para.match(/<w:t(?:\s[^>]*)?>[\s\S]*?<\/w:t>|<w:tab\s*\/>|<w:br\s*\/>/g) || [];
-        runs.forEach(function (run) {
-          if (run.indexOf('<w:tab') === 0) text += ' ';
-          else if (run.indexOf('<w:br') === 0) text += '\n';
-          else text += decodeEntities(run.replace(/<[^>]+>/g, ''));
-        });
-        text = text.replace(/[ \t]+/g, ' ').trim();
+      docxParagraphs(xml).forEach(function (para) {
+        var styleTag = extractTags(para, 'w:pStyle', 1)[0];
+        var style = styleTag ? xmlAttr(styleTag, 'w:val') : '';
+        var olTag = extractTags(para, 'w:outlineLvl', 1)[0];
+        var ol = olTag ? xmlAttr(olTag, 'w:val') : '';
+        var text = docxRunText(para, true).replace(/[ \t]+/g, ' ').trim();
         if (!text) return;
         var isHeading = /^(heading|title|subtitle)/i.test(style) ||
-          (ol && Number(ol[1]) <= 1);
+          (ol !== '' && Number(ol) <= 1);
         if (isHeading) {
           flush();
           cur.title = text.slice(0, 120);
@@ -1816,16 +1892,8 @@
       flush();
       if (parts[2]) {
         var fnXml = decodeText(parts[2]);
-        var notes = [];
-        (fnXml.match(/<w:footnote(?:\s[^>]*)?>[\s\S]*?<\/w:footnote>/g) || [])
-          .forEach(function (fn) {
-            if (/w:type="(separator|continuationSeparator)"/.test(fn)) return;
-            var t = '';
-            (fn.match(/<w:t(?:\s[^>]*)?>[\s\S]*?<\/w:t>/g) || []).forEach(function (run) {
-              t += decodeEntities(run.replace(/<[^>]+>/g, ''));
-            });
-            if (t.trim()) notes.push(t.trim());
-          });
+        checkXmlSafe(fnXml, 'DOCX');
+        var notes = docxFootnotes(fnXml);
         if (notes.length) sections.push({ title: 'Notas', text: notes.join('\n\n') });
       }
       if (!sections.length) fail('No readable text was found in that DOCX file.');
@@ -1856,6 +1924,7 @@
         var title = '', author = '';
         if (parts[1]) {
           var meta = decodeText(parts[1]);
+          checkXmlSafe(meta, 'ODT');
           title = cleanMeta(xmlText(meta, 'title'));
           author = cleanMeta(xmlText(meta, 'creator') ||
             xmlText(meta, 'initial-creator'));
@@ -2051,22 +2120,64 @@
         pos += 10 + size;
       }
     }
-    /* First MPEG audio frame: validate + duration estimate. */
-    var BITRATES = [0,32,40,48,56,64,80,96,112,128,160,192,224,256,320,0];
-    var RATES = [44100, 48000, 32000, 0];
-    var found = -1, bitrate = 0, rate = 0;
+    /* MPEG audio frames: a lone sync header is not a playable
+       file. Require a run of at least three complete consecutive
+       frames (frame lengths from the real version/layer tables,
+       so MPEG-2/2.5 audiobooks validate too) before importing. */
+    function mp3Header(pos) {
+      if (pos + 4 > bytes.length) return null;
+      if (bytes[pos] !== 0xFF || (bytes[pos + 1] & 0xE0) !== 0xE0) return null;
+      var verBits = (bytes[pos + 1] >> 3) & 3;
+      var layerBits = (bytes[pos + 1] >> 1) & 3;
+      if (verBits === 1 || layerBits === 0) return null;
+      var layer = 4 - layerBits; /* 1, 2 or 3 */
+      var brIdx = (bytes[pos + 2] >> 4) & 0xF;
+      var srIdx = (bytes[pos + 2] >> 2) & 0x3;
+      if (!brIdx || brIdx === 15 || srIdx === 3) return null;
+      var pad = (bytes[pos + 2] >> 1) & 1;
+      var rates = verBits === 3 ? [44100, 48000, 32000]
+        : verBits === 2 ? [22050, 24000, 16000] : [11025, 12000, 8000];
+      var rate = rates[srIdx];
+      var tables = verBits === 3
+        ? [[32,64,96,128,160,192,224,256,288,320,352,384,416,448],
+           [32,48,56,64,80,96,112,128,160,192,224,256,320,384],
+           [32,40,48,56,64,80,96,112,128,160,192,224,256,320]]
+        : [[32,48,56,64,80,96,112,128,144,160,176,192,224,256],
+           [8,16,24,32,40,48,56,64,80,96,112,128,144,160],
+           [8,16,24,32,40,48,56,64,80,96,112,128,144,160]];
+      var bitrate = tables[layer - 1][brIdx - 1] * 1000;
+      var frameLen;
+      if (layer === 1) frameLen = (Math.floor(12 * bitrate / rate) + pad) * 4;
+      else if (layer === 2) frameLen = Math.floor(144 * bitrate / rate) + pad;
+      else frameLen = Math.floor((verBits === 3 ? 144 : 72) * bitrate / rate) + pad;
+      if (frameLen < 4) return null;
+      return { bitrate: bitrate, rate: rate, frameLen: frameLen,
+        samples: layer === 1 ? 384
+          : (layer === 3 && verBits !== 3 ? 576 : 1152) };
+    }
+    var found = -1, first = null, completeFrames = 0;
     var scanEnd = Math.min(bytes.length - 4, audioStart + 65536);
     for (var i = audioStart; i < scanEnd; i++) {
-      if (bytes[i] === 0xFF && (bytes[i + 1] & 0xE0) === 0xE0) {
-        var brIdx = (bytes[i + 2] >> 4) & 0xF;
-        var srIdx = (bytes[i + 2] >> 2) & 0x3;
-        if (BITRATES[brIdx] && RATES[srIdx]) {
-          found = i; bitrate = BITRATES[brIdx] * 1000; rate = RATES[srIdx];
-          break;
-        }
+      var h = mp3Header(i);
+      if (!h) continue;
+      var pos = i, count = 0;
+      while (count < 3 && pos + h.frameLen <= bytes.length) {
+        count++; pos += h.frameLen;
+        if (count >= 3) break;
+        h = mp3Header(pos);
+        if (!h) break;
       }
+      if (found === -1 || count > completeFrames) {
+        completeFrames = count; found = i; first = mp3Header(i);
+      }
+      if (count >= 3) break;
     }
     if (found === -1) fail('That MP3 file is damaged (no MPEG audio frames found).');
+    if (completeFrames < 3) {
+      fail('That MP3 file is only a fragment of audio (too few ' +
+        'complete frames) and was not imported.');
+    }
+    var bitrate = first.bitrate, rate = first.rate;
     /* Xing/Info header carries the true frame count when present. */
     var head = decodeText(bytes.slice(found, Math.min(bytes.length, found + 200)));
     var xing = Math.max(head.indexOf('Xing'), head.indexOf('Info'));
@@ -2075,7 +2186,7 @@
       if (flags & 1) {
         var frames = u32be(bytes, found + xing + 8);
         if (frames > 0 && frames < 10000000) {
-          meta.durationSec = frames * 1152 / rate;
+          meta.durationSec = frames * first.samples / rate;
         }
       }
     }
@@ -2091,7 +2202,7 @@
     }
     var meta = { format: ext === 'm4b' ? 'M4B' : 'M4A',
       title: '', author: '', album: '', tracks: [] };
-    var drm = false;
+    var drm = false, sawMoov = false, audioTrack = false, mdatBytes = 0;
     function walk(start, end, depth) {
       var pos = start;
       while (pos + 8 <= end && pos + 8 <= bytes.length) {
@@ -2105,7 +2216,51 @@
         } else if (size === 0) size = end - pos;
         if (size < header || pos + size > end + 8) return;
         var bodyStart = pos + header, bodyEnd = Math.min(bytes.length, pos + size);
-        if (type === 'sinf' || type === 'drms') drm = true;
+        if (type === 'sinf' || type === 'drms' || type === 'enca' ||
+            type === 'encv') drm = true;
+        else if (type === 'moov') {
+          sawMoov = true;
+          if (depth < 6) walk(bodyStart, bodyEnd, depth + 1);
+        } else if (type === 'mdat') {
+          mdatBytes += Math.max(0, bodyEnd - bodyStart);
+        } else if (type === 'hdlr' && bodyEnd - bodyStart >= 12 &&
+            decodeText(bytes.slice(bodyStart + 8, bodyStart + 12)) === 'soun') {
+          audioTrack = true;
+        } else if (type === 'stsd' && depth < 6) {
+          /* Sample entries: FairPlay nests sinf INSIDE the drms
+             sample entry (stbl/stsd/drms/.../sinf), after the
+             entry's fixed fields — a plain container walk never
+             sees it. Walk the entries and bounded-scan each
+             entry body for a sinf/drms child atom header. */
+          var ep = bodyStart + 8; /* version/flags + entry count */
+          while (ep + 8 <= bodyEnd) {
+            var esize = u32be(bytes, ep);
+            var etype = decodeText(bytes.slice(ep + 4, ep + 8));
+            var eheader = 8;
+            if (esize === 1) {
+              if (ep + 16 > bodyEnd) break;
+              esize = u32be(bytes, ep + 8) * 4294967296 + u32be(bytes, ep + 12);
+              eheader = 16;
+            } else if (esize === 0) esize = bodyEnd - ep;
+            if (esize < eheader || ep + esize > bodyEnd + 8) break;
+            var eEnd = Math.min(bodyEnd, ep + esize);
+            if (etype === 'drms' || etype === 'enca' || etype === 'encv') {
+              drm = true;
+            }
+            var scanTo = Math.min(eEnd, ep + eheader + 262144);
+            for (var sp = ep + eheader; sp + 8 <= scanTo; sp++) {
+              var isSinf = bytes[sp + 4] === 0x73 && bytes[sp + 5] === 0x69 &&
+                bytes[sp + 6] === 0x6E && bytes[sp + 7] === 0x66;
+              var isDrms = bytes[sp + 4] === 0x64 && bytes[sp + 5] === 0x72 &&
+                bytes[sp + 6] === 0x6D && bytes[sp + 7] === 0x73;
+              if (isSinf || isDrms) {
+                var ssize = u32be(bytes, sp);
+                if (ssize >= 8 && sp + ssize <= eEnd + 8) { drm = true; break; }
+              }
+            }
+            ep += esize;
+          }
+        }
         else if (type === 'mvhd' && bodyEnd - bodyStart >= 20) {
           var version = bytes[bodyStart];
           var tsOff = bodyStart + (version === 1 ? 20 : 12);
@@ -2133,9 +2288,9 @@
             }
           }
         } else if (depth < 6 &&
-            ['moov','udta','trak','mdia','minf','stbl'].indexOf(type) !== -1) {
+            ['udta','trak','mdia','minf','stbl','edts','dinf'].indexOf(type) !== -1) {
           walk(bodyStart, bodyEnd, depth + 1);
-        } else if (type === 'meta') {
+        } else if (type === 'meta' && depth < 6) {
           walk(bodyStart + 4, bodyEnd, depth + 1);
         } else if (type === 'ilst') {
           var ip = bodyStart;
@@ -2169,6 +2324,11 @@
     if (drm) {
       fail('That audiobook is DRM-protected and cannot be imported. ' +
         'Import a DRM-free copy you own.');
+    }
+    if (!sawMoov || !audioTrack || !mdatBytes) {
+      fail('That audio file is damaged or incomplete (no ' +
+        (!sawMoov ? 'movie index' : !audioTrack ? 'audio track' : 'audio data') +
+        ') and was not imported.');
     }
     if (!meta.title) meta.title = baseTitle(fileName);
     return audioBook(meta, bytes, ext === 'm4b' ? 'audio/mp4' : 'audio/x-m4a');
@@ -2221,7 +2381,7 @@
     }
     var meta = { format: ext === 'opus' ? 'OPUS' : 'OGG',
       title: '', author: '', album: '', tracks: [] };
-    var packets = [], lastGranule = 0, pos = 0, pages = 0;
+    var packets = [], lastGranule = 0, pos = 0, pages = 0, packetCount = 0;
     var current = [];
     while (pos + 27 <= bytes.length && pages < 200000) {
       if (decodeText(bytes.slice(pos, pos + 4)) !== 'OggS') break;
@@ -2242,6 +2402,7 @@
         }
         dataPos += segLen;
         if (segLen < 255) {
+          packetCount++;
           if (packets.length < 2 && current.length) {
             var total = current.reduce(function (a, c) { return a + c.length; }, 0);
             var packet = new Uint8Array(total), off = 0;
@@ -2253,7 +2414,9 @@
       }
       pos = dataPos; pages++;
     }
-    if (!packets.length) fail('That Ogg file is damaged (no audio packets).');
+    if (!packets.length || packetCount < 3) {
+      fail('That Ogg file is damaged (no audio packets).');
+    }
     var first = packets[0], sampleRate = 0, isOpus = false;
     if (decodeText(first.slice(0, 8)) === 'OpusHead') {
       isOpus = true; sampleRate = 48000;
@@ -2320,7 +2483,7 @@
       fail('That FLAC file is damaged (no fLaC marker).');
     }
     var meta = { format: 'FLAC', title: '', author: '', album: '', tracks: [] };
-    var pos = 4, sampleRate = 0, totalSamples = 0;
+    var pos = 4, sampleRate = 0, totalSamples = 0, frameStart = -1;
     while (pos + 4 <= bytes.length) {
       var last = bytes[pos] & 0x80;
       var type = bytes[pos] & 0x7F;
@@ -2337,9 +2500,15 @@
         commentMeta(vorbisComments(bytes.slice(body, body + len), 0), meta);
       }
       pos = body + len;
-      if (last) break;
+      if (last) { frameStart = pos; break; }
     }
     if (!sampleRate) fail('That FLAC file is damaged (no stream info).');
+    if (frameStart === -1 || bytes.length - frameStart < 16 ||
+        bytes[frameStart] !== 0xFF ||
+        (bytes[frameStart + 1] & 0xFE) !== 0xF8) {
+      fail('That FLAC file has no audio frames (metadata only) ' +
+        'and was not imported.');
+    }
     if (totalSamples) meta.durationSec = totalSamples / sampleRate;
     if (!meta.title) meta.title = baseTitle(fileName);
     return audioBook(meta, bytes, 'audio/flac');
@@ -2366,7 +2535,7 @@
         e.name.indexOf('__MACOSX/') !== 0;
     }).sort(function (a, b) { return naturalCompare(a.name, b.name); });
     if (!pageEntries.length) {
-      fail('That CBZ file contains no readable page images (JPG/PNG/WebP).');
+      fail('That CBZ file contains no readable page images (JPG/PNG/WebP/GIF).');
     }
     if (pageEntries.length > LIMITS.pages) {
       fail('That CBZ file has more than ' + LIMITS.pages + ' pages — too many to import safely.');
@@ -2396,7 +2565,7 @@
     });
     return chain.then(function () { return metaPromise; }).then(function (cm) {
       if (!pages.length) {
-        fail('That CBZ file contains no readable page images (JPG/PNG/WebP).');
+        fail('That CBZ file contains no readable page images (JPG/PNG/WebP/GIF).');
       }
       return mediaBook({ kind: 'pages',
         title: cm.title || baseTitle(fileName), author: cm.author || '',
@@ -2414,7 +2583,6 @@
       fail('That file is not a readable DjVu document.');
     }
     var pages = [], title = '', author = '', sawCompressedText = false;
-    var pageCount = 0;
     function u32beAt(o) { return u32be(bytes, o); }
     function walk(start, end, depth) {
       var pos = start;
@@ -2426,19 +2594,17 @@
         var bodyEnd = body + size;
         if (id === 'FORM' && size >= 4) {
           var formType = decodeText(bytes.slice(body, body + 4));
-          if (formType === 'DJVU' || formType === 'DJVI') {
-            pageCount++;
+          if (formType === 'DJVU') {
             var page = { text: '', width: 0, height: 0 };
             pages.push(page);
             walkPage(body + 4, bodyEnd, page);
+          } else if (formType === 'DJVI') {
+            /* Included/shared file (shared dictionary, annotations):
+               not a page. Read its metadata, never its text as a
+               page, and never count it in the page count. */
+            walkPage(body + 4, bodyEnd, null);
           } else if (depth < 3) {
             walk(body + 4, bodyEnd, depth + 1);
-          }
-        } else if (depth < 3 && id === 'DIRM') {
-          /* multipage directory: page count is a u16 after flags */
-          if (size >= 3) {
-            var n = u16be(bytes, body + 1);
-            if (n > pageCount) pageCount = n;
           }
         }
         pos = bodyEnd + (size % 2);
@@ -2452,10 +2618,10 @@
         var body = pos + 8;
         if (body + size > bytes.length) return;
         var bodyEnd = body + size;
-        if (id === 'INFO' && size >= 10) {
+        if (id === 'INFO' && size >= 10 && page) {
           page.width = u16be(bytes, body);
           page.height = u16be(bytes, body + 2);
-        } else if (id === 'TXTa' && size >= 3) {
+        } else if (id === 'TXTa' && size >= 3 && page) {
           var textLen = (bytes[body] << 16) | (bytes[body + 1] << 8) |
             bytes[body + 2];
           if (3 + textLen <= size) {
@@ -2463,7 +2629,7 @@
               .replace(/[\u000B\u001D\u001F]/g, '\n\n')
               .replace(/\u0000/g, ' ');
           }
-        } else if (id === 'TXTz') {
+        } else if (id === 'TXTz' && page) {
           sawCompressedText = true;
         } else if (id === 'ANTa') {
           var ant = decodeText(bytes.slice(body, bodyEnd));
@@ -2496,7 +2662,7 @@
     }
     var t = title || baseTitle(fileName);
     return finishBook({ title: t, author: author, format: 'DjVu',
-      pageCount: Math.max(pageCount, pages.length),
+      pageCount: pages.length,
       skippedPages: skipped },
       chaptersFromSections(sections, t));
   }
@@ -2652,6 +2818,14 @@
     if (skeletons.length > LIMITS.chapters) {
       fail('That AZW3 book has more than ' + LIMITS.chapters + ' parts — too many to import safely.');
     }
+    /* Group fragments by file once: filtering all fragments per
+       skeleton is O(skeletons x fragments) on a large AZW3. */
+    var fragByFile = {};
+    fragments.forEach(function (f) {
+      var fn = (f.values[3] || [])[0];
+      if (fn == null) return;
+      (fragByFile[fn] = fragByFile[fn] || []).push(f);
+    });
     var chapters = [], images = 0, builtTotal = 0;
     skeletons.forEach(function (skel, fileNo) {
       var pair = skel.values[6] || [];
@@ -2663,9 +2837,11 @@
          piece instead of copying the whole built file each time. */
       var pieces = [flow.slice(start, start + len)];
       var builtLen = len;
-      var mine = fragments.filter(function (f) {
-        return (f.values[3] || [])[0] === fileNo;
-      });
+      var mine = fragByFile[fileNo] || [];
+      /* Insert positions normally advance through the file, so
+         resume the piece scan where the last insertion landed
+         instead of rescanning from piece 0 per fragment. */
+      var scanIdx = 0, scanAcc = 0, lastAt = 0;
       mine.forEach(function (frag) {
         var fp = frag.values[6] || [];
         var fragStart = start + len + (fp[0] || 0);
@@ -2679,18 +2855,22 @@
           fail('That AZW3 book is damaged (fragment insert position).');
         }
         var fragBytes = flow.slice(fragStart, fragStart + fragLen);
-        var acc = 0, idx = 0;
+        if (at < lastAt) { scanIdx = 0; scanAcc = 0; }
+        var acc = scanAcc, idx = scanIdx;
         while (idx < pieces.length && acc + pieces[idx].length < at) {
           acc += pieces[idx].length; idx++;
         }
         if (idx >= pieces.length) {
           pieces.push(fragBytes);
+          scanIdx = idx; scanAcc = acc;
         } else {
           var cut = at - acc;
           var piece = pieces[idx];
           pieces.splice(idx, 1, piece.slice(0, cut), fragBytes,
             piece.slice(cut));
+          scanIdx = idx + 1; scanAcc = at;
         }
+        lastAt = at;
         builtLen += fragLen;
         builtTotal += fragLen;
         if (builtTotal > LIMITS.markupChars) {
