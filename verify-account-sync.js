@@ -203,6 +203,13 @@ async function main() {
   const A = mk(storeA);
   const reg = await A.register('a@example.invalid', 'pw-one', 'A');
   ok(!!reg.recoveryKey, 'register returns recovery key once');
+  ok(/^[0-9a-f]{64}$/.test(accounts.get('a@example.invalid').recoveryProof || ''),
+    'register sends recoveryProof (cross-app recovery reset)');
+  const tieRec = (vv, ct, deviceId) => ({ id: 'a', vv, updatedAt: 10,
+    tombstone: false, deviceId, iv: 'aXY', ciphertext: ct });
+  ok(S.mergePair(tieRec({ d1: 1 }, 'AA', 'dev-aaa'),
+      tieRec({ d2: 1 }, 'BB', 'dev-zzz')).winner.deviceId === 'dev-zzz',
+    'record deviceId breaks concurrent tie (interop rule)');
   await A.syncNow();
   const serverDump = J([...accounts.values()].map(a => [...a.records.values()]));
   ok(!serverDump.includes('42') || serverDump.includes('ciphertext'),

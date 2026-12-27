@@ -171,6 +171,13 @@
     return subtle().subtle.importKey('raw', raw, { name: 'AES-GCM' }, false,
       ['encrypt', 'decrypt']);
   }
+  function recoveryProofOf(recoveryBytes) {
+    var joined = new Uint8Array(recoveryBytes.length + 15);
+    joined.set(recoveryBytes);
+    joined.set(enc.encode('anf-recovery-v1'), recoveryBytes.length);
+    return subtle().subtle.digest('SHA-256', joined)
+      .then(function (h) { return hex(new Uint8Array(h)); });
+  }
   function authProofOf(masterRaw) {
     var joined = new Uint8Array(masterRaw.length + 11);
     joined.set(masterRaw); joined.set(enc.encode('anf-auth-v1'), masterRaw.length);
@@ -249,6 +256,9 @@
   function vvMaxDevice(vv) {
     return Object.keys(vv || {}).sort().pop() || '';
   }
+  function writerOf(rec) {
+    return rec.deviceId || vvMaxDevice(rec.vv);
+  }
   function mergePair(a, b) {
     if (!a) return { winner: b, receipt: null };
     if (!b) return { winner: a, receipt: null };
@@ -265,8 +275,8 @@
     var winner, reason;
     if (a.updatedAt !== b.updatedAt) {
       winner = a.updatedAt > b.updatedAt ? a : b; reason = 'concurrent-lww';
-    } else if (vvMaxDevice(a.vv) !== vvMaxDevice(b.vv)) {
-      winner = vvMaxDevice(a.vv) > vvMaxDevice(b.vv) ? a : b;
+    } else if (writerOf(a) !== writerOf(b)) {
+      winner = writerOf(a) > writerOf(b) ? a : b;
       reason = 'concurrent-tie-device';
     } else {
       winner = a.ciphertext >= b.ciphertext ? a : b;
@@ -428,11 +438,14 @@
         var recovery = newRecoveryKey();
         return deriveMaster(password, salt, iterations).then(function (m) {
           master = m;
-          return wrapMaster(m.raw, recovery.bytes, salt, iterations);
-        }).then(function (wrappedKey) {
+          return Promise.all([
+            wrapMaster(m.raw, recovery.bytes, salt, iterations),
+            recoveryProofOf(recovery.bytes)]);
+        }).then(function (r) {
           return request('POST', '/api/account/register', {
             email: email, salt: salt, authProof: master.authProof,
-            wrappedKey: wrappedKey, deviceName: deviceName || 'This device'
+            recoveryProof: r[1],
+            wrappedKey: r[0], deviceName: deviceName || 'This device'
           });
         }).then(function (data) {
           adoptSession(email, data);
@@ -532,7 +545,8 @@
                      vv at updatedAt 0 so account data is never
                      silently overwritten; clashes become conflicts. */
                   updatedAt: known ? now() : 0,
-                  tombstone: false, iv: sealed.iv, ciphertext: sealed.ciphertext,
+                  tombstone: false, deviceId: session.deviceId,
+                  iv: sealed.iv, ciphertext: sealed.ciphertext,
                   _hash: hash };
               });
           });
@@ -546,6 +560,7 @@
           jobs.push(encryptJSON(master.key, NS, id, { store: id.slice(6), deleted: true })
             .then(function (sealed) {
               return { id: id, vv: vv, updatedAt: now(), tombstone: true,
+                deviceId: session.deviceId,
                 iv: sealed.iv, ciphertext: sealed.ciphertext, _hash: '' };
             }));
         });
@@ -658,12 +673,15 @@
             var newSalt = b64u(randomBytes(16));
             return deriveMaster(newPassword, newSalt, iterations)
               .then(function (m) {
-                return wrapMaster(m.raw, recoveryBytes, newSalt, iterations)
-                  .then(function (newWrapped) {
+                return Promise.all([
+                  wrapMaster(m.raw, recoveryBytes, newSalt, iterations),
+                  recoveryProofOf(recoveryBytes)])
+                  .then(function (r) {
                     return request('POST', '/api/account/reset', {
                       email: email, oldAuthProof: oldAuthProof,
+                      recoveryProof: r[1],
                       salt: newSalt, authProof: m.authProof,
-                      wrappedKey: newWrapped,
+                      wrappedKey: r[0],
                       deviceName: deviceName || 'This device'
                     }).then(function (data) {
                       master = m;
@@ -680,6 +698,7 @@
                                 vv[session.deviceId] = (vv[session.deviceId] || 0) + 1;
                                 return { id: rec.id, vv: vv, updatedAt: now(),
                                   tombstone: rec.tombstone,
+                                  deviceId: session.deviceId,
                                   iv: sealed.iv, ciphertext: sealed.ciphertext };
                               });
                           });
@@ -748,7 +767,8 @@
     NEVER_SYNC: NEVER_SYNC, b64u: b64u, unb64u: unb64u,
     base32Encode: base32Encode, base32Decode: base32Decode,
     groupRecovery: groupRecovery, deriveMaster: deriveMaster,
-    authProofOf: authProofOf, importMaster: importMaster,
+    authProofOf: authProofOf, recoveryProofOf: recoveryProofOf,
+    importMaster: importMaster,
     encryptJSON: encryptJSON, decryptJSON: decryptJSON,
     wrapMaster: wrapMaster, unwrapMaster: unwrapMaster,
     newRecoveryKey: newRecoveryKey, vvDominates: vvDominates,
