@@ -5765,8 +5765,7 @@
         if (lv === level || !triageReadingAllowed(pseudo)) return;
         var place = Math.max(storyProgress(pseudo).sentence || 0, gradedReadPlace);
         if (place) saveStoryProgress(pseudo, { sentence: place });
-        openGraded(st, lv, place, pseudo.triageOwned);
-        openGraded(st, lv, place, false, pseudo);
+        openGraded(st, lv, place, pseudo.triageOwned, pseudo);
       });
       bar.appendChild(b);
     });
@@ -11188,7 +11187,7 @@
       renderUserDict();
     } finally { userDictBinding = false; }
   }
-  window.addEventListener('anf-private-session-change', initUserDict);
+  if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('anf-private-session-change', initUserDict);
   // Hook into lookup: check user dict first
   var origLookupSpanish = lookupSpanish;
   lookupSpanish = function (q) {
