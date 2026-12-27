@@ -4,7 +4,10 @@
    nothing about the user or device is sent. Offline, rate-limited or
    malformed answers are silent and never block the app. A newer version
    shows one glass popup (Update now / Later / Skip this version); the
-   choice persists in localStorage. Updating only ever opens the official
+   choice persists in localStorage. More > About also has a manual
+   "Check for updates" that always answers honestly (up to date /
+   newer / offline / rate-limited) and ignores skip/snooze. Updating
+   only ever opens the official
    release download for the user to install over the existing app —
    never uninstall first, never auto-install. Original code. */
 (function (root) {
@@ -142,6 +145,9 @@
     var cmp = compareVersions(latest.text, input.current);
     if (cmp === null) return no('malformed');
     if (cmp <= 0) return no(cmp === 0 ? 'current' : 'older');
+    /* A manual check is the user asking: skip/snooze/shown never
+       silence it. */
+    if (input.manual) return { show: true, reason: 'newer', version: latest.text };
     var state = (input.state && typeof input.state === 'object')
       ? input.state : {};
     var now = typeof input.now === 'number' ? input.now : Date.now();
@@ -151,9 +157,13 @@
     if (snoozed) return no('snoozed');
     var snoozeExpired = state.snoozeVersion === latest.text &&
       typeof state.snoozeUntil === 'number' && state.snoozeUntil <= now;
-    if (state.shownVersion === latest.text && !snoozeExpired) {
-      return no('already-shown');
-    }
+    /* Shown-once suppresses for 24h only, never forever: if the app
+       was killed with the popup up, the user never chose anything and
+       must not lose the update notice permanently. Legacy state with
+       no shownUntil counts as expired and re-shows once. */
+    var shownFresh = state.shownVersion === latest.text &&
+      typeof state.shownUntil === 'number' && state.shownUntil > now;
+    if (shownFresh && !snoozeExpired) return no('already-shown');
     return { show: true, reason: 'newer', version: latest.text };
   }
 
@@ -232,7 +242,11 @@
       signal: controller ? controller.signal : undefined
     }).then(function (res) {
       if (timer) clearTimeout(timer);
-      if (!res.ok) throw new Error('http ' + res.status);
+      if (!res.ok) {
+        var err = new Error('http ' + res.status);
+        err.status = res.status;
+        throw err;
+      }
       return res.json();
     }).catch(function (err) {
       if (timer) clearTimeout(timer);
@@ -240,17 +254,36 @@
     });
   }
 
-  function check() {
-    if (popupOpen) return;
-    currentVersion().then(function (current) {
+  /* Automatic checks stay silent on any failure. A manual check
+     resolves an honest verdict for the About card to display:
+     {status:'newer'|'current'|'offline'|'rate-limited'|'error',
+      version, current}. */
+  function check(manual) {
+    if (popupOpen) return Promise.resolve({ status: 'busy' });
+    return currentVersion().then(function (current) {
       return fetchJson(RELEASES_URL).then(function (release) {
         var verdict = decide({
           current: current, release: release,
-          state: loadState(), now: Date.now()
+          state: loadState(), now: Date.now(), manual: !!manual
         });
-        if (verdict.show) showPopup(release, verdict.version, current);
+        if (verdict.show) {
+          showPopup(release, verdict.version, current);
+          return { status: 'newer', version: verdict.version, current: current };
+        }
+        if (verdict.reason === 'current' || verdict.reason === 'older') {
+          return { status: 'current', current: current };
+        }
+        if (verdict.reason === 'malformed') {
+          return { status: 'error', current: current };
+        }
+        return { status: 'quiet', reason: verdict.reason, current: current };
+      }).catch(function (err) {
+        if (err && (err.status === 403 || err.status === 429)) {
+          return { status: 'rate-limited', current: current };
+        }
+        return { status: 'offline', current: current };
       });
-    }).catch(function () { /* offline / rate-limited / malformed: silent */ });
+    }).catch(function () { return { status: 'error' }; });
   }
 
   function el(tag, cls, text) {
@@ -311,6 +344,7 @@
     popupOpen = true;
     var state = loadState();
     state.shownVersion = version;
+    state.shownUntil = Date.now() + SNOOZE_MS;
     saveState(state);
 
     var isNative = !!root.__TAURI__;
@@ -377,15 +411,23 @@
 
     function close() {
       popupOpen = false;
+      document.removeEventListener('keydown', onKey);
       if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
     }
-    laterBtn.addEventListener('click', function () {
+    function later() {
+      if (updateBtn.disabled) return; /* download/verify in flight */
       var s = loadState();
       s.snoozeVersion = version;
       s.snoozeUntil = Date.now() + SNOOZE_MS;
       saveState(s);
       close();
+    }
+    function onKey(e) { if (e.key === 'Escape') later(); }
+    document.addEventListener('keydown', onKey);
+    overlay.addEventListener('click', function (e) {
+      if (e.target === overlay) later();
     });
+    laterBtn.addEventListener('click', later);
     skipBtn.addEventListener('click', function () {
       var s = loadState();
       s.skippedVersion = version;
@@ -498,10 +540,50 @@
     });
   }
 
+  function wireManualCheck() {
+    var btn = document.getElementById('update-check-btn');
+    var out = document.getElementById('update-check-status');
+    var ver = document.getElementById('update-check-version');
+    if (ver) {
+      currentVersion().then(function (v) {
+        ver.textContent = 'You have AnF Spanish ' + v + '.';
+      });
+    }
+    if (!btn || !out) return;
+    btn.addEventListener('click', function () {
+      btn.disabled = true;
+      out.textContent = 'Checking for updates…';
+      check(true).then(function (r) {
+        btn.disabled = false;
+        if (r.status === 'newer') {
+          out.textContent = 'AnF Spanish ' + r.version +
+            ' is available — see the update popup.';
+        } else if (r.status === 'current') {
+          out.textContent = 'You are up to date (' + r.current +
+            ' is the latest release).';
+        } else if (r.status === 'rate-limited') {
+          out.textContent = 'GitHub is rate-limiting or refusing ' +
+            'update checks right now. Try again in a while — ' +
+            'nothing is broken.';
+        } else if (r.status === 'busy') {
+          out.textContent = 'An update popup is already open.';
+        } else if (r.status === 'error') {
+          out.textContent = 'Could not check — GitHub sent an ' +
+            'answer the app could not read. Try again later.';
+        } else {
+          out.textContent = 'Could not check — you appear to be ' +
+            'offline. The app keeps working; try again when you ' +
+            'are back online.';
+        }
+      });
+    });
+  }
+
   function start() {
+    wireManualCheck();
     /* Launch check, off the critical path; then every 6 hours. */
-    setTimeout(check, 2500);
-    setInterval(check, CHECK_EVERY_MS);
+    setTimeout(function () { check(false); }, 2500);
+    setInterval(function () { check(false); }, CHECK_EVERY_MS);
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', start);

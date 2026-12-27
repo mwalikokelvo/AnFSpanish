@@ -63,9 +63,9 @@ assert.equal(decide(rel('v1.2.0'),
 assert.equal(A.SNOOZE_MS, 24 * 60 * 60 * 1000);
 assert.equal(A.CHECK_EVERY_MS, 6 * 60 * 60 * 1000);
 
-/* Once per version: shown and ignored (no Later/Skip) stays quiet,
-   but the next version still pops. */
-assert.equal(decide(rel('v1.2.0'), { shownVersion: '1.2.0' }).reason, 'already-shown');
+/* Once per version within the shown window; next version still pops. */
+assert.equal(decide(rel('v1.2.0'),
+  { shownVersion: '1.2.0', shownUntil: NOW + A.SNOOZE_MS }).reason, 'already-shown');
 assert.equal(decide(rel('v1.3.0'), { shownVersion: '1.2.0' }).show, true);
 
 /* Asset pick per platform; only this repo's download URLs count. */
@@ -117,5 +117,25 @@ const long = A.truncateNotes('word '.repeat(300), 600);
 assert.ok(long.length <= 601 && long.endsWith('…'));
 assert.equal(A.formatSize(369788454), '353 MB');
 assert.equal(A.formatSize(0), '');
+
+/* Manual check ignores skip/snooze/shown; automatic stays quiet. */
+const manual = (release, state) => A.decide(
+  { current: '1.1.0', release, state: state || {}, now: NOW, manual: true });
+assert.equal(manual(rel('v1.2.0'), { skippedVersion: '1.2.0' }).show, true,
+  'manual check overrides skip');
+assert.equal(manual(rel('v1.2.0'), snoozed).show, true,
+  'manual check overrides snooze');
+assert.equal(manual(rel('v1.1.0')).reason, 'current',
+  'manual check on latest is honestly current, no popup');
+
+/* Shown-once suppresses 24h, never forever (app killed with popup up). */
+assert.equal(decide(rel('v1.2.0'),
+  { shownVersion: '1.2.0', shownUntil: NOW + A.SNOOZE_MS }).reason,
+  'already-shown');
+assert.equal(decide(rel('v1.2.0'),
+  { shownVersion: '1.2.0', shownUntil: NOW - 1 }).show, true,
+  'expired shown window re-pops');
+assert.equal(decide(rel('v1.2.0'), { shownVersion: '1.2.0' }).show, true,
+  'legacy shown state without shownUntil re-pops once');
 
 console.log('auto-update ok');
