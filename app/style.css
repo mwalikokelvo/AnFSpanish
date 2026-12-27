@@ -820,6 +820,15 @@ button[aria-pressed="true"] { outline: 2px solid var(--accent); }
 .imported-lang-label { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; font-style: normal; color: var(--ink-3); }
 .imported-cancel { align-self: flex-start; }
 .imported-cancel[hidden] { display: none; }
+.imported-drop-zone { border: 2px dashed var(--ink-3, #888); border-radius: 12px; padding: 18px; text-align: center; width: 100%; box-sizing: border-box; cursor: pointer; }
+.imported-drop-zone.drag-over { border-color: var(--accent, #1a7f4b); background: rgba(26,127,75,.12); }
+.imported-drop-zone:focus-visible { outline: 3px solid var(--accent, #1a7f4b); outline-offset: 2px; }
+.imported-queue { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.imported-queue-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.imported-queue-name { font-weight: 600; overflow-wrap: anywhere; }
+.imported-drop-overlay { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; background: rgba(11,61,46,.72); pointer-events: none; padding: 24px; box-sizing: border-box; }
+.imported-drop-overlay[hidden] { display: none; }
+.imported-drop-text { color: #fff; font-size: 1.25rem; text-align: center; border: 3px dashed #fff; border-radius: 16px; padding: 32px; }
 
 /* Home loop + cards split + analytics (original Always&Forever surface) */
 .home-loop-today { font-weight: 600; }

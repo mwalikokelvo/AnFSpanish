@@ -5966,7 +5966,7 @@
     scrollToEl(reader, 'start');
   }
 
-  /* ----- personal book import (TXT / EPUB / PDF, on-device only) -----
+  /* ----- personal book import (TXT/EPUB/PDF/MOBI/RTF/FB2, on-device only) -----
      The user's own book file is parsed by app/book-import.js into
      chapters of sentences and stored in IndexedDB on this device.
      Imported text is rendered only via textContent/DOM APIs (never
@@ -6369,6 +6369,223 @@
         return w.w + ' = ' + (w.en ? w.en.split(';')[0] : '?');
       }).join(' · ');
   }
+  /* ----- import queue + drag-and-drop (all six formats) -----
+     One queue for picker, drag-and-drop, PWA file-handler/share and
+     retry: files import one at a time on this device, each with its
+     own status; a failure never blocks the rest and can be retried.
+     A missed drop must never navigate the browser away to the file. */
+  var IMPORT_ACCEPT = '.txt,.text,.md,.epub,.pdf,.mobi,.azw,.azw3,.prc,.rtf,.fb2,.fb2.zip,' +
+    'text/plain,application/epub+zip,application/pdf,application/x-mobipocket-ebook,' +
+    'application/rtf,text/rtf,application/x-fictionbook+xml';
+  var importQueue = [];      /* {file, state, msg} */
+  var importRunning = false;
+  var importCancel = null;   /* {cancelled, resolve} for current file */
+  function importStatusEl() { return document.querySelector('.imported-status'); }
+  function renderImportQueue() {
+    var host = document.querySelector('.imported-queue');
+    if (!host) return;
+    host.innerHTML = '';
+    importQueue.forEach(function (item) {
+      var row = el('div', 'imported-queue-row');
+      row.appendChild(el('span', 'imported-queue-name', item.file.name));
+      row.appendChild(el('span', 'muted small imported-queue-state', item.msg || item.state));
+      if (item.state === 'failed' || item.state === 'cancelled') {
+        var retry = el('button', 'btn small', 'Retry');
+        retry.type = 'button';
+        retry.setAttribute('aria-label', 'Retry importing ' + item.file.name);
+        retry.addEventListener('click', function () {
+          item.state = 'waiting'; item.msg = 'Waiting…';
+          renderImportQueue(); processImportQueue();
+        });
+        row.appendChild(retry);
+      }
+      host.appendChild(row);
+    });
+    var cancelBtn = document.querySelector('.imported-cancel');
+    if (cancelBtn) {
+      var active = importQueue.some(function (i) {
+        return i.state === 'waiting' || i.state === 'reading';
+      });
+      cancelBtn.hidden = !active;
+      cancelBtn.disabled = false;
+    }
+  }
+  function queueImportedFiles(files) {
+    var list = Array.prototype.slice.call(files || []);
+    if (!list.length || !bookImport()) return;
+    list.forEach(function (file) {
+      importQueue.push({ file: file, state: 'waiting', msg: 'Waiting…' });
+    });
+    renderImportQueue();
+    processImportQueue();
+  }
+  function processImportQueue() {
+    if (importRunning) return;
+    var item = importQueue.filter(function (i) { return i.state === 'waiting'; })[0];
+    if (!item) {
+      /* Queue drained: refresh the shelf once, keep results visible. */
+      if (importQueue.length && document.querySelector('.imported-queue')) {
+        var done = importQueue.filter(function (i) { return i.state === 'done'; }).length;
+        var failed = importQueue.filter(function (i) {
+          return i.state === 'failed' || i.state === 'cancelled';
+        }).length;
+        renderStories();
+        var fresh = importStatusEl();
+        if (fresh) {
+          fresh.textContent = done + ' book' + (done === 1 ? '' : 's') +
+            ' imported — stored only on this device.' +
+            (failed ? ' ' + failed + ' could not be imported (see below, Retry is there).' : '');
+        }
+        renderImportQueue();
+      }
+      return;
+    }
+    importRunning = true;
+    var BI = bookImport(), file = item.file;
+    item.state = 'reading'; item.msg = 'Reading on this device…';
+    renderImportQueue();
+    var status = importStatusEl();
+    if (status) status.textContent = 'Importing "' + file.name + '" on this device…';
+    var cancelState = { cancelled: false };
+    var cancelPromise = new Promise(function (resolve) {
+      importCancel = { state: cancelState, resolve: resolve };
+    });
+    var importedBook = null;
+    var work = file.size > BI.LIMITS.fileBytes
+      ? Promise.reject(new Error('That file is larger than the 20 MB import limit. ' +
+          'Split it or import a smaller copy.'))
+      : file.arrayBuffer().then(function (buf) {
+          var bytes = new Uint8Array(buf);
+          return BI.parseBook(file.name, bytes, null, {
+            pdfExtractor: pdfUnavailableHere() ? null : extractPdf,
+            cancelPromise: cancelPromise,
+            isCancelled: function () { return cancelState.cancelled; },
+            onProgress: function (page, total) {
+              item.msg = 'Reading PDF — page ' + page + ' of ' + total + '…';
+              renderImportQueue();
+            }
+          });
+        }).then(function (book) {
+          if (cancelState.cancelled) {
+            var err = new Error('Import cancelled — nothing was saved.');
+            err.code = 'cancelled'; throw err;
+          }
+          importedBook = book;
+          return BI.store().save(book);
+        });
+    work.then(function (meta) {
+      item.state = 'done';
+      item.msg = meta.duplicate
+        ? 'Already on your shelf as "' + meta.title + '" — kept the existing copy and its progress.'
+        : 'Imported "' + meta.title + '" (' + meta.format + ').';
+      if (importedBook && importedBook.pairedSentences) {
+        item.msg += ' ' + importedBook.pairedSentences +
+          ' sentences carry the book\'s own English ("From your book").';
+      }
+      if (importedBook && importedBook.textlessPages) {
+        item.msg += ' ' + importedBook.textlessPages + ' of ' +
+          importedBook.totalPages + ' pages had no text and were skipped.';
+      }
+      if (importedBook && importedBook.imagesSkipped) {
+        item.msg += ' ' + importedBook.imagesSkipped +
+          ' image(s) skipped — this reader is text with tap-word help.';
+      }
+    }).catch(function (e) {
+      item.state = (e && e.code === 'cancelled') ? 'cancelled' : 'failed';
+      item.msg = (e && e.message) ? e.message : 'That book could not be imported.';
+    }).then(function () {
+      importRunning = false; importCancel = null;
+      renderImportQueue();
+      processImportQueue();
+    });
+  }
+  function cancelImportQueue() {
+    importQueue.forEach(function (i) {
+      if (i.state === 'waiting') { i.state = 'cancelled'; i.msg = 'Cancelled — nothing was saved.'; }
+    });
+    if (importCancel) { importCancel.state.cancelled = true; importCancel.resolve(); }
+    renderImportQueue();
+  }
+  /* Global drag-and-drop: overlay affordance anywhere in the app,
+     missed drops prevented from navigating to the file. */
+  var dropOverlay = null, dragDepth = 0;
+  function ensureDropOverlay() {
+    if (dropOverlay) return dropOverlay;
+    dropOverlay = el('div', 'imported-drop-overlay');
+    dropOverlay.setAttribute('aria-hidden', 'true');
+    dropOverlay.appendChild(el('p', 'imported-drop-text',
+      'Drop your book(s) to import — TXT, EPUB, PDF, MOBI, RTF or FB2. ' +
+      'They stay on this device.'));
+    dropOverlay.hidden = true;
+    document.body.appendChild(dropOverlay);
+    return dropOverlay;
+  }
+  function dragHasFiles(e) {
+    return e.dataTransfer && Array.prototype.indexOf.call(
+      e.dataTransfer.types || [], 'Files') !== -1;
+  }
+  window.addEventListener('dragenter', function (e) {
+    if (!dragHasFiles(e)) return;
+    e.preventDefault(); dragDepth++;
+    ensureDropOverlay().hidden = false;
+  });
+  window.addEventListener('dragover', function (e) {
+    if (!dragHasFiles(e)) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'copy';
+  });
+  window.addEventListener('dragleave', function (e) {
+    if (!dragHasFiles(e)) return;
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (!dragDepth && dropOverlay) dropOverlay.hidden = true;
+  });
+  window.addEventListener('drop', function (e) {
+    if (!dragHasFiles(e)) return;
+    e.preventDefault(); dragDepth = 0;
+    if (dropOverlay) dropOverlay.hidden = true;
+    var files = e.dataTransfer.files;
+    if (!files || !files.length) return;
+    if (!document.querySelector('.imported-queue')) {
+      showView('stories'); renderStories();
+    }
+    queueImportedFiles(files);
+  });
+  /* PWA open-with (file_handlers) + share-target hand-off via the
+     service worker cache. Both feed the same on-device queue. */
+  if (window.launchQueue && window.launchQueue.setConsumer) {
+    window.launchQueue.setConsumer(function (params) {
+      if (!params || !params.files || !params.files.length) return;
+      Promise.all(params.files.map(function (h) { return h.getFile(); }))
+        .then(function (files) {
+          showView('stories'); renderStories(); queueImportedFiles(files);
+        }).catch(function () {});
+    });
+  }
+  function consumeSharedBooks() {
+    if (!window.caches || !/[?&]shared=1/.test(window.location.search)) return;
+    caches.open('anf-spanish-shared').then(function (cache) {
+      return cache.keys().then(function (keys) {
+        return Promise.all(keys.map(function (key) {
+          return cache.match(key).then(function (res) {
+            if (!res) return null;
+            var name = decodeURIComponent(res.headers.get('x-file-name') || 'book.txt');
+            return res.blob().then(function (blob) {
+              return cache.delete(key).then(function () {
+                return new File([blob], name, { type: blob.type });
+              });
+            });
+          });
+        }));
+      });
+    }).then(function (files) {
+      files = (files || []).filter(Boolean);
+      if (files.length) { showView('stories'); renderStories(); queueImportedFiles(files); }
+    }).catch(function () {});
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', consumeSharedBooks);
+  } else consumeSharedBooks();
+
   function renderImportedBooks(wrap) {
     var BI = bookImport();
     wrap.appendChild(el('h3', 'graded-head', 'Your books · import your own'));
@@ -6379,8 +6596,10 @@
         : 'The first PDF import downloads the PDF engine once (about 0.5 MB) ' +
           'and keeps it on this device; after that, PDF import works offline.');
     wrap.appendChild(el('p', 'muted small',
-      'Import a Spanish book you own as TXT, EPUB or PDF (up to 20 MB). It is ' +
-      'parsed and stored only on this device — never uploaded — and reads ' +
+      'Import a Spanish book you own as TXT, EPUB, PDF, MOBI, RTF or FB2 ' +
+      '(up to 20 MB each) — pick one or many, or drag and drop them onto ' +
+      'the app. Each is parsed and stored only on this device — never ' +
+      'uploaded — and reads ' +
       'offline after import, sentence by sentence, with tap-word help. ' +
       'Bilingual PDFs keep their own English, labelled "From your book". ' +
       pdfNote));
@@ -6395,92 +6614,53 @@
     }
     var input = el('input', 'imported-file');
     input.type = 'file';
-    input.accept = '.txt,.text,.md,.epub,.pdf,text/plain,application/epub+zip,application/pdf';
-    input.setAttribute('aria-label', 'Choose a TXT, EPUB or PDF book file from this device');
-    var pick = el('button', 'btn primary', 'Import a book (TXT, EPUB or PDF)');
-    var cancelBtn = el('button', 'btn small imported-cancel', 'Cancel import');
-    cancelBtn.type = 'button';
-    cancelBtn.hidden = true;
+    input.multiple = true;
+    input.accept = IMPORT_ACCEPT;
+    input.setAttribute('aria-label',
+      'Choose TXT, EPUB, PDF, MOBI, RTF or FB2 book files from this device');
+    var pick = el('button', 'btn primary',
+      'Import books (TXT, EPUB, PDF, MOBI, RTF, FB2)');
     pick.type = 'button';
     pick.addEventListener('click', function () { input.click(); });
     input.addEventListener('change', function () {
-      var file = input.files && input.files[0];
+      var files = input.files;
       input.value = '';
-      if (!file) return;
-      if (file.size > BI.LIMITS.fileBytes) {
-        status.textContent = 'That file is larger than the 20 MB import limit. ' +
-          'Split it or import a smaller copy.';
-        return;
-      }
-      pick.disabled = true;
-      var cancelState = { cancelled: false };
-      var cancelResolve = null;
-      var cancelPromise = new Promise(function (resolve) {
-        cancelResolve = resolve;
-      });
-      /* Cancel is PDF-only: TXT/EPUB parse fast and cannot be
-         interrupted mid-parse, so no cancel button is shown. */
-      cancelBtn.hidden = true;
-      cancelBtn.onclick = function () {
-        cancelState.cancelled = true;
-        cancelBtn.disabled = true;
-        status.textContent = 'Cancelling…';
-        cancelResolve();
-      };
-      status.textContent = 'Reading "' + file.name + '" on this device…';
-      var importedBook = null;
-      file.arrayBuffer().then(function (buf) {
-        var bytes = new Uint8Array(buf);
-        var isPdf = bytes.length > 4 && bytes[0] === 0x25 &&
-          bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46;
-        if (isPdf && !pdfUnavailableHere()) {
-          cancelBtn.disabled = false;
-          cancelBtn.hidden = false;
-        }
-        return BI.parseBook(file.name, bytes, null, {
-          pdfExtractor: pdfUnavailableHere() ? null : extractPdf,
-          cancelPromise: cancelPromise,
-          isCancelled: function () { return cancelState.cancelled; },
-          onProgress: function (page, total) {
-            status.textContent = 'Reading PDF on this device — page ' +
-              page + ' of ' + total + '…';
-          }
-        });
-      }).then(function (book) {
-        /* A cancel that landed after extraction must not save. */
-        if (cancelState.cancelled) {
-          var err = new Error('Import cancelled — nothing was saved.');
-          err.code = 'cancelled';
-          throw err;
-        }
-        importedBook = book;
-        return BI.store().save(book);
-      }).then(function (meta) {
-        var note = 'Imported "' + meta.title + '" — stored only on this device.';
-        if (importedBook && importedBook.pairedSentences) {
-          note += ' ' + importedBook.pairedSentences +
-            ' sentences carry the book\'s own English ("From your book").';
-        }
-        if (importedBook && importedBook.textlessPages) {
-          note += ' ' + importedBook.textlessPages + ' of ' +
-            importedBook.totalPages + ' pages had no text and were skipped.';
-        }
-        renderStories();
-        /* renderStories rebuilds the import card, so write the
-           result into the fresh status element or it vanishes. */
-        var fresh = document.querySelector('.imported-status');
-        if (fresh) fresh.textContent = note;
-      }).catch(function (e) {
-        status.textContent = (e && e.message) ? e.message
-          : 'That book could not be imported.';
-        pick.disabled = false;
-      }).then(function () { cancelBtn.hidden = true; });
+      if (files && files.length) queueImportedFiles(files);
     });
+    var dropZone = el('div', 'imported-drop-zone',
+      'Or drop book files here — one or many. Press Enter to pick files instead.');
+    dropZone.tabIndex = 0;
+    dropZone.setAttribute('role', 'button');
+    dropZone.setAttribute('aria-label',
+      'Drop TXT, EPUB, PDF, MOBI, RTF or FB2 book files here to import, ' +
+      'or press Enter to choose files');
+    dropZone.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); }
+    });
+    ['dragenter', 'dragover'].forEach(function (ev) {
+      dropZone.addEventListener(ev, function (e) {
+        e.preventDefault(); dropZone.classList.add('drag-over');
+      });
+    });
+    ['dragleave', 'drop'].forEach(function (ev) {
+      dropZone.addEventListener(ev, function () {
+        dropZone.classList.remove('drag-over');
+      });
+    });
+    var cancelBtn = el('button', 'btn small imported-cancel', 'Cancel import');
+    cancelBtn.type = 'button';
+    cancelBtn.hidden = true;
+    cancelBtn.addEventListener('click', cancelImportQueue);
+    var queueHost = el('div', 'imported-queue');
+    queueHost.setAttribute('aria-live', 'polite');
     card.appendChild(pick);
+    card.appendChild(dropZone);
     card.appendChild(cancelBtn);
     card.appendChild(input);
+    card.appendChild(queueHost);
     card.appendChild(status);
     wrap.appendChild(card);
+    renderImportQueue();
     var list = el('div', 'imported-list');
     wrap.appendChild(list);
     var token = ++importedRenderToken;

@@ -7,7 +7,7 @@
    the shell stays small. Audio is NEVER cached (110 MB) — it always
    goes to the network. No telemetry, no backend. Bump CACHE when
    the shell changes. */
-var CACHE = 'anf-spanish-v145';
+var CACHE = 'anf-spanish-v146';
 var PDF_CACHE = 'anf-spanish-pdf';
 
 var PRECACHE = [
@@ -116,6 +116,7 @@ self.addEventListener('activate', function (event) {
         /* Keep the user's offline downloads (graded stories) across
            shell updates — deleting them would silently un-download. */
         if (key !== CACHE && key !== 'anf-spanish-offline' &&
+            key !== 'anf-spanish-shared' &&
             key !== PDF_CACHE) return caches.delete(key);
       }));
     }).then(function () { return self.clients.claim(); })
@@ -136,6 +137,31 @@ function matchCurrentFirst(req) {
 
 self.addEventListener('fetch', function (event) {
   var req = event.request;
+  /* Share target: another app shares book file(s) to the installed
+     PWA. Stash them in a local cache and hand off to the page,
+     which imports them on-device through the normal queue.
+     Nothing is uploaded anywhere. */
+  if (req.method === 'POST' &&
+      new URL(req.url).pathname.slice(-12) === 'share-target') {
+    event.respondWith(req.formData().then(function (form) {
+      var files = form.getAll('books').filter(function (f) {
+        return f && typeof f === 'object' && f.size > 0;
+      }).slice(0, 20);
+      return caches.open('anf-spanish-shared').then(function (cache) {
+        return Promise.all(files.map(function (file, i) {
+          return cache.put('./shared-' + Date.now() + '-' + i, new Response(file, {
+            headers: { 'x-file-name': encodeURIComponent(file.name || 'book.txt'),
+              'content-type': file.type || 'application/octet-stream' }
+          }));
+        }));
+      });
+    }).then(function () {
+      return Response.redirect('./index.html?shared=1', 303);
+    }).catch(function () {
+      return Response.redirect('./index.html?shared=0', 303);
+    }));
+    return;
+  }
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // external APIs: network only

@@ -1,1 +1,97 @@
-{"background_color":"#0B3D2E","categories":["education","reference"],"description":"Spanish–English dictionary and translator. No ads, no paywall. Works offline.","display":"standalone","icons":[{"purpose":"any","sizes":"192x192","src":"icons/icon-192.png","type":"image/png"},{"purpose":"any","sizes":"512x512","src":"icons/icon-512.png","type":"image/png"},{"purpose":"maskable","sizes":"512x512","src":"icons/icon-maskable-512.png","type":"image/png"}],"lang":"en","name":"AnF Spanish","orientation":"portrait-primary","scope":"./","short_name":"AnF Spanish","start_url":"./index.html","theme_color":"#0B3D2E"}
+{
+  "background_color": "#0B3D2E",
+  "categories": [
+    "education",
+    "reference"
+  ],
+  "description": "Spanish–English dictionary and translator. No ads, no paywall. Works offline.",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "icons/icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "icons/icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "icons/icon-maskable-512.png",
+      "type": "image/png"
+    }
+  ],
+  "lang": "en",
+  "name": "AnF Spanish",
+  "orientation": "portrait-primary",
+  "scope": "./",
+  "short_name": "AnF Spanish",
+  "start_url": "./index.html",
+  "theme_color": "#0B3D2E",
+  "file_handlers": [
+    {
+      "action": "./index.html",
+      "accept": {
+        "text/plain": [
+          ".txt",
+          ".text",
+          ".md"
+        ],
+        "application/epub+zip": [
+          ".epub"
+        ],
+        "application/pdf": [
+          ".pdf"
+        ],
+        "application/x-mobipocket-ebook": [
+          ".mobi",
+          ".azw",
+          ".azw3",
+          ".prc"
+        ],
+        "application/rtf": [
+          ".rtf"
+        ],
+        "application/x-fictionbook+xml": [
+          ".fb2"
+        ]
+      }
+    }
+  ],
+  "share_target": {
+    "action": "./share-target",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "files": [
+        {
+          "name": "books",
+          "accept": [
+            "text/plain",
+            "application/epub+zip",
+            "application/pdf",
+            "application/x-mobipocket-ebook",
+            "application/rtf",
+            "application/x-fictionbook+xml",
+            ".txt",
+            ".text",
+            ".md",
+            ".epub",
+            ".pdf",
+            ".mobi",
+            ".azw",
+            ".azw3",
+            ".prc",
+            ".rtf",
+            ".fb2"
+          ]
+        }
+      ]
+    }
+  }
+}
