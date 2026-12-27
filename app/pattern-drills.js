@@ -485,8 +485,6 @@
     } catch(e) { return false; }
   }
 
-  var api = { CORE32: CORE32, speakCoreModel: speakCoreModel, COMMANDS: COMMANDS, COMMAND_RULE: COMMAND_RULE, BUILDERS: BUILDERS,
-  }
   // Original A1–A2 plural contexts. Forms: RAE conjugation tables
   // Uses: PCIC A1–A2 grammar + notions (estar + gerundio).
   var PLURAL_CONTRAST = [
@@ -501,15 +499,8 @@
     var q = PLURAL_CONTRAST[i];
     return Number.isInteger(i) && Number.isInteger(j) && q && j>=0 && j<q.options.length ? {matches:j===q.answer,correct:q.options[q.answer],why:q.why} : null;
   }
-  var api = { PLURAL_CONTRAST: PLURAL_CONTRAST, pluralAnswer: pluralAnswer, COMMANDS: COMMANDS, COMMAND_RULE: COMMAND_RULE, BUILDERS: BUILDERS,
-              VERBS: VERBS, STORY: STORY, RATES: RATES, choicesFor: choicesFor,
-              TIMELINE_STOPS: TIMELINE_STOPS, timelineFor: timelineFor,
-              chantText: chantText, timelineChoices: timelineChoices,
-              HYPOTHETICALS: HYPOTHETICALS, checkHypothetical: checkHypothetical,
-              QUANTIFIERS: QUANTIFIERS, quantifierMatches: quantifierMatches, quantifierRound: quantifierRound,
-              cardinal: cardinal, numberPattern: numberPattern, checkNumberWords: checkNumberWords,
-              numberDeck: numberDeck, exactLocalVoice: exactLocalVoice,
-              voiceLang: voiceLang, playQueue: playQueue, stopAudio: stopAudio };
+
+  var api = { CORE32: CORE32, speakCoreModel: speakCoreModel, COMMANDS: COMMANDS, COMMAND_RULE: COMMAND_RULE, BUILDERS: BUILDERS, PLURAL_CONTRAST: PLURAL_CONTRAST, pluralAnswer: pluralAnswer, VERBS: VERBS, STORY: STORY, RATES: RATES, choicesFor: choicesFor, TIMELINE_STOPS: TIMELINE_STOPS, timelineFor: timelineFor, chantText: chantText, timelineChoices: timelineChoices, HYPOTHETICALS: HYPOTHETICALS, checkHypothetical: checkHypothetical, QUANTIFIERS: QUANTIFIERS, quantifierMatches: quantifierMatches, quantifierRound: quantifierRound, cardinal: cardinal, numberPattern: numberPattern, checkNumberWords: checkNumberWords, numberDeck: numberDeck, exactLocalVoice: exactLocalVoice, voiceLang: voiceLang, playQueue: playQueue, stopAudio: stopAudio };
   root.ANF_PATTERN_DRILLS = api;
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   if (typeof document === 'undefined') return;
@@ -550,7 +541,7 @@
     card.appendChild(el('p', 'kicker', 'Pattern drills'));
     card.appendChild(el('h3', null, 'Practice a pattern'));
     card.appendChild(el('h3', null, 'Commands, sentences, verbs, stories and numbers'));
-    var tabs = el('div', 'tabs'); tabs.setAttribute('role', 'tablist'); if (tabs.style) tabs.style.flexWrap = 'wrap';
+    var tabs = el('div', 'tabs'); tabs.setAttribute('role', 'tablist'); if (tabs.style) if (tabs.style) tabs.style.flexWrap = 'wrap';
     var body = el('div'); body.id = 'pattern-drills-body';
     var numberReset = null;
     var modes = [['commands', 'Commands'], ['builder', 'Sentence builder'],
@@ -558,7 +549,7 @@
                  ['story', 'Slow story'], ['core32', '32 core verbs'], ['quantifiers', 'How much?'], ['numbers', 'Numbers 0–100'], ['plural', 'Ser/estar · plural']];
     modes.push(['plural', 'Ser/estar · plural']);
     modes.forEach(function (m, i) {
-      var t = el('button', 'tab' + (i ? '' : ' active'), m[1]); t.type = 'button'; if (t.style) t.style.flexBasis = 'auto';
+      var t = el('button', 'tab' + (i ? '' : ' active'), m[1]); t.type = 'button'; if (t.style) if (t.style) t.style.flexBasis = 'auto';
       t.addEventListener('click', function () {
         stopAudio(); numberReset = null;
         tabs.querySelectorAll('.tab').forEach(function (x) { x.classList.remove('active'); });
@@ -1156,10 +1147,10 @@
       body.appendChild(el('p','muted small','Forms: RAE conjugation tables. Contexts: Instituto Cervantes PCIC A1–A2 grammar and general notions.'));
     }
     function resetPlural(){if(activeMode==='plural')renderPlural();}
-    new root.MutationObserver(resetPlural).observe(host,{attributes:true,attributeFilter:['class']});
-    root.addEventListener('anf-private-session-change',resetPlural);
-    root.addEventListener('pagehide',resetPlural);
-    document.addEventListener('visibilitychange',function(){if(document.hidden)resetPlural();});
+    if (root.MutationObserver) new root.MutationObserver(resetPlural).observe(host,{attributes:true,attributeFilter:['class']});
+    if (root.addEventListener) root.addEventListener('anf-private-session-change',resetPlural);
+    if (root.addEventListener) root.addEventListener('pagehide',resetPlural);
+    if (document.addEventListener) document.addEventListener('visibilitychange',function(){if(document.hidden)resetPlural();});
     function render(mode) {
       activeMode=mode;
       if (mode === 'commands') renderCommands();
