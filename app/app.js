@@ -7754,12 +7754,6 @@
       body.appendChild(start);
       return;
     }
-      if (!clozeMayPersist()) clozeSession.privatePractice = true;
-      if (!clozeSession.privatePractice && CLOZE_SRS && item.id) {
-        var content = item.src === 'graded' ? null
-          : { s: item.s, a: item.a, note: item.note, tense: item.tense, src: item.src };
-        storeSet('anf-spanish-cloze-srs',
-          CLOZE_SRS.grade(clozeState(), item.id, ok, Date.now(), content));
     if (clozeSession.i >= clozeSession.items.length) {
       if (!clozeMayPersist()) clozeSession.privatePractice = true;
       if (!clozeSession.privatePractice) recordRetrieval();
