@@ -542,7 +542,7 @@
     'becomes la cosa para… — describe it, never freeze.';
 
 
-  var api = { CORE32: CORE32, speakCoreModel: speakCoreModel, COMMANDS: COMMANDS, COMMAND_RULE: COMMAND_RULE, BUILDERS: BUILDERS, PLURAL_CONTRAST: PLURAL_CONTRAST, pluralAnswer: pluralAnswer, VERBS: VERBS, STORY: STORY, RATES: RATES, choicesFor: choicesFor, TIMELINE_STOPS: TIMELINE_STOPS, timelineFor: timelineFor, chantText: chantText, timelineChoices: timelineChoices, HYPOTHETICALS: HYPOTHETICALS, checkHypothetical: checkHypothetical, QUANTIFIERS: QUANTIFIERS, quantifierMatches: quantifierMatches, quantifierRound: quantifierRound, cardinal: cardinal, numberPattern: numberPattern, checkNumberWords: checkNumberWords, numberDeck: numberDeck, exactLocalVoice: exactLocalVoice, voiceLang: voiceLang, playQueue: playQueue, stopAudio: stopAudio, LEAVE_ASK: LEAVE_ASK, LEAVE_ASK_RULE: LEAVE_ASK_RULE };
+
   /* One noun and meaning at a time: base → comparative (before que) →
      relative superlative (article + adjective when the noun is omitted).
      These are editorial A2/B1 patterns, not a general Spanish grader.
@@ -604,12 +604,8 @@
     });
   }
 
-  var api = { COMMANDS: COMMANDS, COMMAND_RULE: COMMAND_RULE, BUILDERS: BUILDERS,
-              VERBS: VERBS, STORY: STORY, RATES: RATES, choicesFor: choicesFor,
-              TIMELINE_STOPS: TIMELINE_STOPS, timelineFor: timelineFor,
-              chantText: chantText, timelineChoices: timelineChoices,
-              voiceLang: voiceLang, playQueue: playQueue, stopAudio: stopAudio,
-              TRIADS: TRIADS, triadNormalize: triadNormalize, checkTriad: checkTriad };
+
+  var api = { CORE32: CORE32, speakCoreModel: speakCoreModel, COMMANDS: COMMANDS, COMMAND_RULE: COMMAND_RULE, BUILDERS: BUILDERS, PLURAL_CONTRAST: PLURAL_CONTRAST, pluralAnswer: pluralAnswer, VERBS: VERBS, STORY: STORY, RATES: RATES, choicesFor: choicesFor, TIMELINE_STOPS: TIMELINE_STOPS, timelineFor: timelineFor, chantText: chantText, timelineChoices: timelineChoices, HYPOTHETICALS: HYPOTHETICALS, checkHypothetical: checkHypothetical, QUANTIFIERS: QUANTIFIERS, quantifierMatches: quantifierMatches, quantifierRound: quantifierRound, cardinal: cardinal, numberPattern: numberPattern, checkNumberWords: checkNumberWords, numberDeck: numberDeck, exactLocalVoice: exactLocalVoice, voiceLang: voiceLang, playQueue: playQueue, stopAudio: stopAudio, LEAVE_ASK: LEAVE_ASK, LEAVE_ASK_RULE: LEAVE_ASK_RULE, TRIADS: TRIADS, triadNormalize: triadNormalize, checkTriad: checkTriad };
   root.ANF_PATTERN_DRILLS = api;
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   if (typeof document === 'undefined') return;
@@ -650,23 +646,24 @@
     card.appendChild(el('p', 'kicker', 'Pattern drills'));
     card.appendChild(el('h3', null, 'Practice a pattern'));
     card.appendChild(el('h3', null, 'Commands, sentences, verbs, stories and numbers'));
-    var tabs = el('div', 'tabs'); tabs.setAttribute('role', 'tablist'); if (tabs.style) if (tabs.style) if (tabs.style) tabs.style.flexWrap = 'wrap';
+    var tabs = el('div', 'tabs'); tabs.setAttribute('role', 'tablist'); if (tabs.style) if (tabs.style) if (tabs.style) if (tabs.style) tabs.style.flexWrap = 'wrap';
     card.appendChild(el('h3', null, 'Commands, sentences, one verb, a timeline, a slow story, leave-ask-describe'));
     var tabs = el('div', 'tabs'); tabs.setAttribute('role', 'tablist');
-    if (tabs.style) tabs.style.flexWrap = 'wrap'; /* six tabs must wrap, not overlap, on a phone */
+    if (tabs.style) if (tabs.style) tabs.style.flexWrap = 'wrap'; /* six tabs must wrap, not overlap, on a phone */
     var body = el('div'); body.id = 'pattern-drills-body';
     var numberReset = null;
     var modes = [['commands', 'Commands'], ['builder', 'Sentence builder'],
     card.appendChild(el('h3', null, 'Commands, sentences, verbs, comparisons and a slow story'));
-    var tabs = el('div', 'tabs'); tabs.setAttribute('role', 'tablist'); tabs.style.flexWrap = 'wrap';
+    var tabs = el('div', 'tabs'); tabs.setAttribute('role', 'tablist'); if (tabs.style) tabs.style.flexWrap = 'wrap';
     var body = el('div'); body.id = 'pattern-drills-body';
+    var numberReset = null;
     var triadReset = null;
     var modes = [['commands', 'Commands'], ['builder', 'Sentence builder'], ['triads', 'Comparative triads'],
                  ['verb', 'One verb, seven times'], ['timeline', 'Verb timeline'],
                  ['story', 'Slow story'], ['core32', '32 core verbs'], ['quantifiers', 'How much?'], ['numbers', 'Numbers 0–100'], ['plural', 'Ser/estar · plural'], ['leaveask', 'Leave, ask, describe']];
     modes.push(['plural', 'Ser/estar · plural']);
     modes.forEach(function (m, i) {
-      var t = el('button', 'tab' + (i ? '' : ' active'), m[1]); t.type = 'button'; if (t.style) if (t.style) if (t.style) t.style.flexBasis = 'auto';
+      var t = el('button', 'tab' + (i ? '' : ' active'), m[1]); t.type = 'button'; if (t.style) if (t.style) if (t.style) if (t.style) t.style.flexBasis = 'auto';
       if (t.style) t.style.flex = '1 1 30%';
       t.addEventListener('click', function () {
         stopAudio(); numberReset = null;
@@ -679,9 +676,9 @@
     if (typeof MutationObserver !== 'undefined') new MutationObserver(function () { if (numberReset && !host.classList.contains('active')) numberReset(); })
       .observe(host, { attributes: true, attributeFilter: ['class'] });
     if (root.addEventListener) root.addEventListener('pagehide', function () { if (numberReset) numberReset(); });
-    new MutationObserver(function () { if (triadReset && !host.classList.contains('active')) triadReset(); })
+    if (typeof MutationObserver !== 'undefined') new MutationObserver(function () { if (triadReset && !host.classList.contains('active')) triadReset(); })
       .observe(host, { attributes: true, attributeFilter: ['class'] });
-    root.addEventListener('pagehide', function () { if (triadReset) triadReset(); });
+    if (root.addEventListener) root.addEventListener('pagehide', function () { if (triadReset) triadReset(); });
 
     function picker(items, label, show) {
       body.innerHTML = '';
@@ -1268,10 +1265,10 @@
       body.appendChild(el('p','muted small','Forms: RAE conjugation tables. Contexts: Instituto Cervantes PCIC A1–A2 grammar and general notions.'));
     }
     function resetPlural(){if(activeMode==='plural')renderPlural();}
-    if (root.MutationObserver) if (root.MutationObserver) new root.MutationObserver(resetPlural).observe(host,{attributes:true,attributeFilter:['class']});
-    if (root.addEventListener) if (root.addEventListener) root.addEventListener('anf-private-session-change',resetPlural);
+    if (root.MutationObserver) if (root.MutationObserver) if (root.MutationObserver) new root.MutationObserver(resetPlural).observe(host,{attributes:true,attributeFilter:['class']});
+    if (root.addEventListener) if (root.addEventListener) if (root.addEventListener) root.addEventListener('anf-private-session-change',resetPlural);
     if (root.addEventListener) root.addEventListener('pagehide',resetPlural);
-    if (document.addEventListener) if (document.addEventListener) document.addEventListener('visibilitychange',function(){if(document.hidden)resetPlural();});
+    if (document.addEventListener) if (document.addEventListener) if (document.addEventListener) document.addEventListener('visibilitychange',function(){if(document.hidden)resetPlural();});
     function renderLeaveAsk() {
       body.innerHTML = '';
       body.appendChild(el('p', 'muted small', LEAVE_ASK_RULE));
