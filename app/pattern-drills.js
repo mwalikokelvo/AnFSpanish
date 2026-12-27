@@ -884,12 +884,12 @@
       actions.appendChild(btn('Reset practice counts', function () { if (!current()) return; stopAudio(); coreDone = CORE32.map(function () { return Object.create(null); }); renderCore(); }));
       body.appendChild(actions);
     }
-    root.addEventListener('anf-private-session-change', function () {
+    if (root.addEventListener) root.addEventListener('anf-private-session-change', function () {
       var field = body.querySelector('[aria-label="Your optional practice sentence"]');
       if (field) { field.value = ''; stopAudio(); }
     });
     // Leaving Grammar clears the optional text immediately, not just on reload.
-    new MutationObserver(function () {
+    if (typeof MutationObserver !== 'undefined') new MutationObserver(function () {
       if (!host.classList.contains('active')) {
         var field = body.querySelector('[aria-label="Your optional practice sentence"]');
         if (field) { field.value = ''; stopAudio(); }
