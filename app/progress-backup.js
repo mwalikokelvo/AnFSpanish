@@ -43,6 +43,7 @@
     'anf-spanish-third-student': 'object',
     'anf-spanish-explain-mastery-v1': 'object',
     'anf-spanish-podcast-ladder-v1': 'object',
+    'anf-spanish-student-picks-v1': 'object',
     'anf-spanish-experiment-loop-v1': 'object',
     'anf-spanish-sm2': 'object',
     'anf-spanish-hooks': 'object',
@@ -64,9 +65,10 @@
     'anf-spanish-selftalk': 'array',
     'anf-spanish-struggled': 'array',
     'anf-spanish-user-dict': 'array',
-    'anf-pattern-drills-saved-v1': 'array'
+    'anf-pattern-drills-saved-v1': 'array',
+    'anf-hook-planned-v3': 'object'
   };
-  var EXCLUDES = ['cloud API keys', 'imported book text', 'your retell texts', 'caches and audio'];
+  var EXCLUDES = ['cloud API keys', 'imported book text', 'your retell texts', 'caches and audio', 'earlier hook drill counts (privacy provenance unknown)'];
 
   function fail(msg) { throw new Error(msg); }
   function isObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
@@ -103,7 +105,15 @@
     fail('This file holds something that is not plain progress data.');
   }
 
+  function hookCore() {
+    var hp = root.ANF_HOOK_PLANNED;
+    if (!hp && typeof require === 'function') hp = require('./hook-planned.js');
+    if (!hp || !hp.validateProgress) fail('Hook drill count validation unavailable.');
+    return hp;
+  }
   function checkStore(key, v) {
+    if (key === 'anf-hook-planned-v2') return hookCore().validateLegacyProgress(v);
+    if (key === 'anf-hook-planned-v3') return hookCore().validateCurrentProgress(v);
     var want = STORES[key];
     if (want === 'raw') { if (v !== 'es' && v !== 'mx') fail('Bad voice setting.'); return v; }
     if (want === 'string') { if (['', 'dark', 'light'].indexOf(v) < 0) fail('Bad theme setting.'); return v; }
@@ -147,6 +157,13 @@
       try { stores[key] = checkStore(key, STORES[key] === 'raw' ? raw : JSON.parse(raw)); }
       catch (e) { skipped.push(key); } /* one damaged store never blocks the rest */
     });
+    if (storage.getItem('anf-hook-planned-v3') == null) {
+      var legacyHook = storage.getItem('anf-hook-planned-v2');
+      if (legacyHook !== null && legacyHook !== undefined) {
+        try { stores['anf-hook-planned-v3'] = hookCore().validateProgress(checkStore('anf-hook-planned-v2', JSON.parse(legacyHook))); }
+        catch (e) { skipped.push('anf-hook-planned-v2'); }
+      }
+    }
     return {
       skipped: skipped,
       file: {
@@ -176,6 +193,7 @@
     if (!isObj(d.stores)) fail('This backup has no progress sections.');
     var stores = Object.create(null);
     Object.keys(d.stores).forEach(function (key) {
+      if (key === 'anf-hook-planned-v2') { stores[key] = checkStore(key, d.stores[key]); return; }
       if (!Object.prototype.hasOwnProperty.call(STORES, key)) {
         fail('This file tries to write a section that is not progress: ' + key);
       }
@@ -183,6 +201,12 @@
     });
     if (typeof d.checksum !== 'string' || d.checksum !== seal(stores)) {
       fail('This file is corrupted or was edited after export (checksum does not match). Nothing was changed.');
+    }
+    if ('anf-hook-planned-v2' in stores) {
+      var legacy = stores['anf-hook-planned-v2'];
+      delete stores['anf-hook-planned-v2'];
+      stores['anf-hook-planned-v3'] = stores['anf-hook-planned-v3']
+        ? hookCore().mergeProgress(stores['anf-hook-planned-v3'], legacy) : hookCore().validateProgress(legacy);
     }
     return { exportedAt: d.exportedAt || '', stores: stores };
   }
@@ -201,6 +225,7 @@
     add('anf-spanish-story-progress', 'stories in progress');
     add('anf-spanish-learned', 'learned words');
     add('anf-spanish-selftalk', 'self-talk entries');
+    if (s['anf-hook-planned-v3']) lines.push(hookCore().doneCount(s['anf-hook-planned-v3']) + ' hook scenarios recalled');
     add('anf-spanish-user-dict', 'own dictionary words');
     add('anf-pattern-drills-saved-v1', 'pattern-drill words saved');
     if (s['anf-spanish-points'] && Number.isFinite(s['anf-spanish-points'].total)) {
@@ -221,6 +246,7 @@
     return inc; /* leaves and nested lists: the file wins */
   }
   function mergeStore(key, cur, inc) {
+    if (key === 'anf-hook-planned-v3') return hookCore().mergeProgress(cur, inc);
     /* The free-reading log merges itself: deepMerge would let the
        file's sessions[] replace this device's wholesale, breaking
        the "merge keeps what is here" promise. The core loads before
@@ -231,6 +257,55 @@
         try { fr = require('./free-reading.js'); } catch (e) { fr = null; }
       }
       if (fr && fr.merge) return fr.merge(cur, inc);
+    }
+    if (key === 'anf-spanish-explain-mastery-v1') {
+      var mastery = root.ANF_EXPLAIN_MASTERY;
+      if (!mastery && typeof require === 'function') mastery = require('./explain-mastery.js');
+      var merged = deepMerge(cur, inc);
+      var saved = [];
+      (Array.isArray(cur.saved) ? cur.saved : []).concat(Array.isArray(inc.saved) ? inc.saved : []).forEach(function (id) {
+        if (mastery && mastery.resourceById(id) && saved.indexOf(id) === -1) saved.push(id);
+      });
+      merged.saved = saved;
+      return merged;
+  }
+    if (key === 'anf-spanish-podcast-ladder-v1' &&
+        Array.isArray(cur.marks) && Array.isArray(inc.marks)) {
+      // No historical episode IDs: retain existing multiplicity, append
+      // only additional occurrences. Re-importing the same file is stable.
+      var counts = Object.create(null), incoming = Object.create(null);
+      var marks = cur.marks.slice();
+      marks.forEach(function (m) { var c = canonical(m); counts[c] = (counts[c] || 0) + 1; });
+      inc.marks.forEach(function (m) {
+        var c = canonical(m);
+        incoming[c] = (incoming[c] || 0) + 1;
+        if (incoming[c] > (counts[c] || 0)) marks.push(m);
+      });
+      var joined = deepMerge(cur, inc);
+      // Preserve stable within-day order, but older imported marks must
+      // not become the current recommendation merely by being appended.
+      joined.marks = marks.sort(function (a, b) {
+        return String(a && a.date || '').localeCompare(String(b && b.date || ''));
+      });
+      return joined;
+    }
+    if (key === 'anf-spanish-experiment-loop-v1' &&
+        (Array.isArray(cur.trials) || Array.isArray(inc.trials))) {
+      // Legacy trials lack stable IDs. Union by maximum exact occurrence
+      // count, preserving distinct same-day trials and repeat imports.
+      var counts = Object.create(null), incoming = Object.create(null);
+      var trials = Array.isArray(cur.trials) ? cur.trials.slice() : [];
+      trials.forEach(function (t) { var c = canonical(t); counts[c] = (counts[c] || 0) + 1; });
+      (Array.isArray(inc.trials) ? inc.trials : []).forEach(function (t) {
+        var c = canonical(t);
+        incoming[c] = (incoming[c] || 0) + 1;
+        if (incoming[c] > (counts[c] || 0)) trials.push(t);
+      });
+      var joined = deepMerge(cur, inc);
+      joined.trials = trials.sort(function (a, b) {
+        return String(a && a.date || '').localeCompare(String(b && b.date || ''));
+      });
+      return joined;
     }
     if (Array.isArray(cur) && Array.isArray(inc)) {
       var seen = Object.create(null), out = [];
@@ -251,18 +326,43 @@
     if (mode !== 'merge' && mode !== 'replace') fail('Choose merge or replace.');
     var before = Object.create(null);
     Object.keys(STORES).forEach(function (k) { before[k] = storage.getItem(k); });
+    var legacyBefore = storage.getItem('anf-hook-planned-v2');
+    // Count-only hook history cannot be merged against unreadable data.
+    // Reject before writing anything; explicit Replace is a different choice.
+    var hookBefore = before['anf-hook-planned-v3'];
+    var hookBeforeKey = hookBefore == null ? 'anf-hook-planned-v2' : 'anf-hook-planned-v3';
+    if ('anf-hook-planned-v3' in data.stores) {
+      checkStore('anf-hook-planned-v3', data.stores['anf-hook-planned-v3']);
+      if (mode === 'merge') {
+        if (hookBefore == null) hookBefore = storage.getItem('anf-hook-planned-v2');
+        if (hookBefore != null) {
+          try { checkStore(hookBeforeKey, JSON.parse(hookBefore)); }
+          catch (e) { fail('Existing hook drill counts are unreadable; Merge made no changes.'); }
+        }
+      }
+    }
     try {
       Object.keys(STORES).forEach(function (key) {
         if (!(key in data.stores)) {
-          if (mode === 'replace') storage.removeItem(key);
+          if (mode === 'replace') {
+            if (key === 'anf-hook-planned-v3') storage.removeItem('anf-hook-planned-v2');
+            storage.removeItem(key);
+          }
           return;
         }
         var value = data.stores[key];
-        if (mode === 'merge' && before[key] !== null && before[key] !== undefined && STORES[key] !== 'raw') {
-          try { value = checkStore(key, mergeStore(key, checkStore(key, JSON.parse(before[key])), value)); }
-          catch (e) { value = data.stores[key]; } /* damaged current store: file wins */
+        var curRaw = key === 'anf-hook-planned-v3' ? hookBefore : before[key];
+        if (mode === 'merge' && curRaw !== null && curRaw !== undefined && STORES[key] !== 'raw') {
+          try { value = checkStore(key, mergeStore(key, checkStore(key === 'anf-hook-planned-v3' ? hookBeforeKey : key, JSON.parse(curRaw)), value)); }
+          catch (e) {
+            if (key === 'anf-hook-planned-v3' || key === 'anf-spanish-experiment-loop-v1') throw e;
+            value = data.stores[key];
+          } /* other damaged current stores: file wins */
         }
         storage.setItem(key, STORES[key] === 'raw' ? value : JSON.stringify(value));
+        /* v3 confirmed written: retire legacy v2 counts so they can
+           never resurrect over the imported progress. */
+        if (key === 'anf-hook-planned-v3') storage.removeItem('anf-hook-planned-v2');
       });
     } catch (e) {
       Object.keys(STORES).forEach(function (k) {
@@ -271,6 +371,16 @@
           else storage.setItem(k, before[k]);
         } catch (e2) { /* best effort; original error is reported */ }
       });
+      try {
+        if (legacyBefore === null || legacyBefore === undefined) storage.removeItem('anf-hook-planned-v2');
+        else storage.setItem('anf-hook-planned-v2', legacyBefore);
+      } catch (e2) { /* best effort; original error is reported */ }
+      var restored = false;
+      try {
+        restored = Object.keys(STORES).every(function (k) { return storage.getItem(k) === before[k]; })
+          && storage.getItem('anf-hook-planned-v2') === legacyBefore;
+      } catch (e2) { /* storage unavailable: rollback cannot be confirmed */ }
+      if (!restored) fail('Import failed and previous progress could not be fully confirmed restored. Keep your backup.');
       fail('Import failed and your previous progress was put back. (' + (e && e.message || e) + ')');
     }
   }
@@ -294,6 +404,11 @@
     $('progress-export').onclick = function () {
       try {
         var made = exportProgress(localStorage);
+        var n = Object.keys(made.file.stores).length;
+        if (!n && made.skipped.length) {
+          status.textContent = 'No valid progress sections could be exported. Skipped damaged sections: ' + made.skipped.join(', ') + '. Keep your existing backup.';
+          return;
+        }
         var text = JSON.stringify(made.file, null, 2);
         if (text.length > LIMIT) { status.textContent = 'Your progress is too large for one backup file (over 10 MiB).'; return; }
         var link = document.createElement('a');
@@ -301,7 +416,6 @@
         link.download = 'anf-spanish-progress.json';
         link.click();
         setTimeout(function () { URL.revokeObjectURL(link.href); }, 30000);
-        var n = Object.keys(made.file.stores).length;
         status.textContent = n
           ? 'Exported ' + n + ' progress sections. API keys and imported book text are never included.' +
             (made.skipped.length ? ' Skipped damaged sections: ' + made.skipped.join(', ') + '.' : '')

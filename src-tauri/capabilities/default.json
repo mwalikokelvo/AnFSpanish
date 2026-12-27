@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Default capability for the main window. The only plugin permission is opening the Ko-fi tip jar, this repo's GitHub feedback pages, and the dedicated apps email fallback in the system browser/mail app.",
+  "description": "Default capability for the main window. The only plugin permission is opening the Ko-fi tip jar, this repo's GitHub feedback pages, the dedicated apps email fallback, and five exact listening-episode URLs in the system browser/mail app.",
   "windows": ["main"],
   "permissions": [
     "core:default",
@@ -10,7 +10,12 @@
       "allow": [
         { "url": "https://ko-fi.com/*" },
         { "url": "https://github.com/mwalikokelvo/AnFSpanish/*" },
-        { "url": "mailto:alwaysnforeverapps@gmail.com*" }
+        { "url": "mailto:alwaysnforeverapps@gmail.com*" },
+        { "url": "https://coffeebreaklanguages.com/2008/10/lesson-01-coffee-break-spanish/" },
+        { "url": "https://podcast.dreamingspanish.com/2404122/episodes/16145471-spain-vs-mexico-how-do-people-spend-their-free-time" },
+        { "url": "https://www.easyspanish.fm/133r" },
+        { "url": "https://coffeebreaklanguages.com/2019/03/cbs-em-1-04-de-compras-en-el-mercado-de-atarazanas/" },
+        { "url": "https://radioambulante.org/audio/antologia-argentina" }
       ]
     }
   ]

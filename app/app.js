@@ -198,7 +198,7 @@
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('button') : null;
-    if (!b) return;
+    if (!b || b.getAttribute('data-goto') === 'listen') return;
     if (playingBtn === b) {
       e.preventDefault(); e.stopPropagation(); stopListenAll(); return;
     }
@@ -1247,13 +1247,14 @@
   }
   /* Unique words actually looked up (a lookup that resolved, Spanish or
      English side). Only the normalized query is kept — no history. */
-  function recordLookup(q) {
+  function recordLookup(q, write) {
     var l = storeGet('anf-spanish-lookups', { words: {} });
     if (!l.words) l.words = {};
     var k = norm(q || '');
     if (!k || l.words[k]) return;
     l.words[k] = true;
-    storeSet('anf-spanish-lookups', l);
+    if (write) { if (!write('anf-spanish-lookups', l)) return; }
+    else storeSet('anf-spanish-lookups', l);
     refreshProgress(true); /* a new word can complete the 100-word badge */
   }
   function lookupCount() {
@@ -1969,14 +1970,29 @@
     var lvl = (typeof ANF_LEARN_LEVELS !== 'undefined') ? ANF_LEARN_LEVELS[n] : null;
     return lvl ? lvl.lessons : null;
   }
+  function lessonProgress() {
+    var done = storeGet('anf-spanish-lessons', {});
+    return done && typeof done === 'object' && !Array.isArray(done) ? done : {};
+  }
+  function lessonDone(done, id) {
+    return Object.prototype.hasOwnProperty.call(done, id) && done[id] === true;
+  }
+  function lessonSaveGeneration() {
+    var safe = window.AnFSpanishSafe;
+    try {
+      return safe && typeof safe.privateSessionGeneration === 'function' &&
+        typeof safe.shouldPersist === 'function' && safe.shouldPersist()
+        ? safe.privateSessionGeneration() : null;
+    } catch (e) { return null; }
+  }
   function renderLevelLessons(n) {
     var lessons = levelLessons(n);
     if (!lessons) return;
     currentLevel = n;
-    var done = storeGet('anf-spanish-lessons', {});
+    var done = lessonProgress(), generation = lessonSaveGeneration();
     var wrap = $('lessons');
     wrap.innerHTML = '';
-    var count = lessons.filter(function (l) { return done[l.id]; }).length;
+    var count = lessons.filter(function (l) { return lessonDone(done, l.id); }).length;
     $('lesson-progress-label').textContent = count + '/' + lessons.length + ' lessons';
     $('lesson-progress-bar').style.width = (count / lessons.length * 100) + '%';
     $('level-card-kicker').textContent = 'Level ' + n;
@@ -1987,8 +2003,13 @@
     }
     lessons.forEach(function (lesson) {
       var box = el('div', 'lesson');
-      var h = el('h4', null, lesson.title + (done[lesson.id] ? ' ✓' : ''));
-      if (done[lesson.id]) h.classList.add('done');
+      var receipt = el('p', 'muted small', generation === null ? 'Private practice: answers and completion are not saved.' : '');
+      receipt.setAttribute('role', 'status');
+      function maySave() {
+        return wrap.contains(box) && generation !== null && generation === lessonSaveGeneration();
+      }
+      var h = el('h4', null, lesson.title + (lessonDone(done, lesson.id) ? ' ✓' : ''));
+      if (lessonDone(done, lesson.id)) h.classList.add('done');
       box.appendChild(h);
       box.appendChild(el('p', 'muted small', lesson.body));
       lesson.phrases.forEach(function (p) {
@@ -2005,7 +2026,11 @@
           b.type = 'button';
           b.addEventListener('click', function () {
             if (b.disabled) return;
-            if (opt === q[1]) { b.classList.add('correct'); awardPoints(10); } else b.classList.add('wrong');
+            if (opt === q[1]) {
+              b.classList.add('correct');
+              if (maySave()) awardPoints(10);
+              else receipt.textContent = 'Private or earlier practice: answer shown, points not saved.';
+            } else b.classList.add('wrong');
             Array.prototype.forEach.call(grid.children, function (c) {
               c.disabled = true;
               if (c.textContent === q[1]) c.classList.add('correct');
@@ -2017,15 +2042,24 @@
         quizBox.appendChild(qd);
       });
       box.appendChild(quizBox);
-      var mark = el('button', 'btn small', done[lesson.id] ? 'Completed ✓' : 'Mark lesson complete');
+      var mark = el('button', 'btn small', lessonDone(done, lesson.id) ? 'Completed ✓' : (generation === null ? 'Mark complete (not saved)' : 'Mark lesson complete'));
       mark.type = 'button';
-      mark.disabled = !!done[lesson.id];
+      mark.disabled = lessonDone(done, lesson.id);
       mark.addEventListener('click', function () {
-        done[lesson.id] = true;
-        storeSet('anf-spanish-lessons', done);
+        if (!maySave()) {
+          receipt.textContent = 'Private or earlier practice: completion not saved. Reopen the lesson for new ordinary practice.';
+          mark.textContent = 'Not saved';
+          mark.disabled = true;
+          return;
+        }
+        var latest = lessonProgress();
+        latest[lesson.id] = true;
+        storeSet('anf-spanish-lessons', latest);
         renderLessons();
+        renderStartingPoint();
       });
       box.appendChild(mark);
+      box.appendChild(receipt);
       wrap.appendChild(box);
     });
   }
@@ -2051,7 +2085,7 @@
       var li = el('li', learned[norm(es)] ? 'learned' : '');
       var left = el('span');
       left.style.cursor = 'pointer';
-      onActivate(left, function () { openSheet(es); });
+      onActivate(left, function () { openSheet(es, null, left); });
       left.appendChild(el('span', 'w', es));
       left.appendChild(document.createTextNode(' — '));
       left.appendChild(el('span', 't', e.en));
@@ -2895,20 +2929,86 @@
     'Go to the Beach', 'Talk About Hobbies', 'Talk About the Past',
     'Celebrate a Holiday', 'Review Everything', 'Say Goodbye'
   ];
+  function openLearnLevel(n) {
+    if (!levelLessons(n)) return;
+    renderLevelLessons(n);
+    scrollToEl($('level1-card'), 'start');
+  }
+  function renderStartingPoint() {
+    var roadmap = $('levels');
+    if (!roadmap) return;
+    var card = $('learn-starting-point');
+    if (!card) {
+      card = el('details', 'card');
+      card.id = 'learn-starting-point';
+      var summary = el('summary', null, 'Find a starting point');
+      summary.style.minHeight = '44px'; summary.style.display = 'list-item';
+      card.appendChild(summary);
+      card.appendChild(el('p', 'muted small', 'Already know some Spanish? Choose where to practise. This is a suggestion, not a placement test or CEFR result. Nothing is marked complete.'));
+      var body = el('div');
+      body.id = 'learn-starting-resume';
+      card.appendChild(body);
+      var choices = [
+        [1, 'Start with introductions', 'Try saying your name and asking someone theirs.'],
+        [3, 'Describe a home', 'Try naming two things in a room and saying where one is.'],
+        [9, 'Ask for clarification', 'Try asking a station worker to explain an unfamiliar word.'],
+        [23, 'Make small talk', 'Try asking a neighbour about their weekend plans.'],
+        [34, 'Ask for directions', 'Try giving someone two turns to reach a nearby shop.'],
+        [45, 'Talk about the past', 'Try explaining what you did yesterday and why.']
+      ];
+      choices.forEach(function (choice) {
+        if (!levelLessons(choice[0])) return;
+        var row = el('div', 'lesson');
+        row.style.padding = '6px 0';
+        var cue = el('p', 'muted small', choice[2]);
+        cue.style.margin = '0 0 4px';
+        row.appendChild(cue);
+        var button = el('button', 'btn small', 'Level ' + choice[0] + ' · ' + choice[1]);
+        button.type = 'button'; button.style.minHeight = '44px';
+        button.addEventListener('click', function () { openLearnLevel(choice[0]); });
+        row.appendChild(button); card.appendChild(row);
+      });
+      roadmap.parentNode.insertBefore(card, roadmap);
+    }
+    var done = lessonProgress(), highest = 0, complete = false;
+    for (var n = 1; n <= LEVELS.length; n++) {
+      var lessons = levelLessons(n);
+      if (lessons && lessons.some(function (l) { return lessonDone(done, l.id); })) {
+        highest = n;
+        complete = lessons.every(function (l) { return lessonDone(done, l.id); });
+      }
+    }
+    var resume = $('learn-starting-resume');
+    resume.replaceChildren();
+    if (!highest) {
+      resume.appendChild(el('p', 'muted small', 'No saved completed lessons yet. Pick any topic below, or use the full roadmap.'));
+      return;
+    }
+    var target = highest;
+    if (complete && highest < LEVELS.length && levelLessons(highest + 1)) target++;
+    var label = complete && highest === LEVELS.length
+      ? 'The last level has saved completions. Revisit it; gaps elsewhere remain as they are.'
+      : 'Suggested from the highest level with saved completed lessons, not your last visit.';
+    resume.appendChild(el('p', 'muted small', label));
+    var button = el('button', 'btn', (complete && highest === LEVELS.length ? 'Revisit' : 'Continue at') + ' level ' + target + ' · ' + LEVELS[target - 1]);
+    button.type = 'button'; button.style.minHeight = '44px';
+    button.addEventListener('click', function () { openLearnLevel(target); });
+    resume.appendChild(button);
+  }
   function renderRoadmap() {
-    var done = storeGet('anf-spanish-lessons', {});
+    var done = lessonProgress();
     var wrap = $('levels');
     wrap.innerHTML = '';
     LEVELS.forEach(function (name, i) {
       var n = i + 1;
       var lessons = levelLessons(n);
       var open = !!lessons;
-      var allDone = open && lessons.every(function (l) { return done[l.id]; });
+      var allDone = open && lessons.every(function (l) { return lessonDone(done, l.id); });
       var row = el('div', 'level' + (open ? ' open' : ' locked') + (allDone ? ' done' : ''));
       row.appendChild(el('span', 'num', allDone ? '✓' : String(n)));
       row.appendChild(el('span', 'lname', name));
       var stat = open
-        ? (lessons.filter(function (l) { return done[l.id]; }).length + '/' + lessons.length + ' lessons')
+        ? (lessons.filter(function (l) { return lessonDone(done, l.id); }).length + '/' + lessons.length + ' lessons')
         : '🔒 Coming soon';
       row.appendChild(el('span', 'lstat', stat));
       if (open) {
@@ -2944,7 +3044,7 @@
         var e = state.byEs[norm(es)];
         var li = el('li');
         li.style.cursor = 'pointer';
-        onActivate(li, function () { openSheet(es); }, false); /* contains a Listen button */
+        onActivate(li, function () { openSheet(es, null, li); }, false); /* contains a Listen button */
         var left = el('span');
         left.appendChild(el('span', 'w', es));
         left.appendChild(document.createTextNode(' — '));
@@ -4020,7 +4120,47 @@
 
   /* ----- word sheet (tap-to-deconstruct) ----- */
   function hooksGet() { return storeGet('anf-spanish-hooks', {}); }
+  var sheetOwner = null;
+  function closeSheet() {
+    sheetOwner = null;
+    $('sheet').hidden = true;
+    $('sheet-body').textContent = '';
+  }
+  function sheetVisible(node) {
+    return !!(node && node.isConnected && !node.closest('[hidden]') &&
+      node.getClientRects().length && getComputedStyle(node).visibility === 'visible');
+  }
+  function sheetGeneration() {
+    var safe = window.AnFSpanishSafe;
+    return safe && typeof safe.privateSessionGeneration === 'function'
+      ? safe.privateSessionGeneration() : null;
+  }
+  function sheetCurrent(owner, node) {
+    return sheetOwner === owner && document.querySelector('.view.active') === owner.view &&
+      sheetVisible(owner.view) && !$('sheet').hidden && $('sheet-body').contains(node) && sheetVisible(node);
+  }
+  function sheetCanSave(owner, node) {
+    var safe = window.AnFSpanishSafe;
+    return owner.generation !== null && safe && typeof safe.shouldPersist === 'function' &&
+      safe.shouldPersist() && sheetGeneration() === owner.generation &&
+      sheetCurrent(owner, node);
+  }
+  /* The sheet's writes alone report storage failure; other practice paths
+     retain their existing interfaces. Never schedule a widget on failure. */
+  function sheetWrite(owner, node, key, value) {
+    if (!sheetCanSave(owner, node)) return false;
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { return false; }
+    if (WIDGET_KEYS[key]) scheduleWidgetSnapshot();
+    return true;
+  }
+  function openSheet(word, story, source) {
+    var view = document.querySelector('.view.active');
+    if (!view || !sheetVisible(source) ||
+        (!view.contains(source) && !($('sheet-body').contains(source) && sheetOwner &&
+          sheetCurrent(sheetOwner, source)))) return;
+  }
   function openSheet(word, story) {
+    if (!triageReadingAllowed(story)) return;
     var w = (word || '').trim();
     if (!w) return;
     var key = norm(w);
@@ -4031,7 +4171,10 @@
     var entry = found ? found.entry : null;
     var ann = (story && story.verbs) ? story.verbs[key] : null;
     var body = $('sheet-body');
-    body.innerHTML = '';
+    closeSheet();
+    var owner = { view: view, generation: sheetGeneration() };
+    sheetOwner = owner;
+    $('sheet').hidden = false;
     body.appendChild(el('h2', null, w));
     if (ann) {
       body.appendChild(el('p', 'gloss', 'Root: ' + ann.inf + ' · ' + ann.tense + ', ' + ann.person));
@@ -4055,13 +4198,13 @@
         var p = el('p', 'muted small', '“' + w + '” is also a form of ');
         var b = el('button', 'linklike', alt.entry.es);
         b.type = 'button';
-        b.addEventListener('click', function () { openSheet(alt.entry.es, story); });
+        b.addEventListener('click', function () { if (sheetCurrent(owner, b) && sheetGeneration() === owner.generation) openSheet(alt.entry.es, story, b); });
         p.appendChild(b);
         p.appendChild(document.createTextNode(' — ' + alt.entry.en.split(';')[0]));
         body.appendChild(p);
       });
     }
-    if (ann || entry) recordLookup(ann ? ann.inf : w);
+    if ((ann || entry) && sheetCanSave(owner, body)) recordLookup(ann ? ann.inf : w, function (k, v) { return sheetWrite(owner, body, k, v); });
     var exs = ann ? examplesFor(ann.inf) : (entry ? examplesFor(entry.es) : []);
     if (exs.length) {
       exs.forEach(function (ex) {
@@ -4072,28 +4215,42 @@
     var listen = el('button', 'btn small', 'Listen');
     listen.type = 'button';
     listen.addEventListener('click', function () {
+      if (!sheetCurrent(owner, listen)) return;
       if (speak(w, 'es-ES', null, null, !!(story && story.imported)) === false && story && story.imported) {
         listen.textContent = 'No on-device voice on this device';
       }
     });
     body.appendChild(listen);
     /* memory hook */
+    var canSave = sheetCanSave(owner, body);
+    var status = el('p', 'muted small', canSave ? 'Saved hooks and Review words are included if you export progress.' :
+      'Practice saving is off. Definitions remain available; reopen outside Private to save.');
+    status.setAttribute('role', 'status');
+    status.setAttribute('aria-live', 'polite');
+    body.appendChild(status);
     var hooks = hooksGet();
     body.appendChild(el('p', 'muted small', 'Your memory hook — a vivid picture that makes this word stick:'));
     var hookInput = document.createElement('input');
     hookInput.type = 'text';
     hookInput.name = 'memory-hook';
-    hookInput.value = hooks[key] || '';
+    hookInput.value = canSave ? (hooks[key] || '') : '';
+    hookInput.disabled = !canSave;
     hookInput.placeholder = 'e.g. el pato → a duck wearing a pot';
     hookInput.setAttribute('aria-label', 'Your memory hook for ' + w);
     body.appendChild(hookInput);
     var saveHook = el('button', 'btn small', 'Save hook');
     saveHook.type = 'button';
+    saveHook.disabled = !canSave;
     saveHook.addEventListener('click', function () {
+      if (!sheetCanSave(owner, saveHook)) return;
+      if (!triageReadingAllowed(story)) { saveHook.textContent = 'Private session — not saved'; return; }
       var h = hooksGet();
       if (hookInput.value.trim()) h[key] = hookInput.value.trim(); else delete h[key];
-      storeSet('anf-spanish-hooks', h);
-      saveHook.textContent = 'Hook saved ✓';
+      if (sheetWrite(owner, saveHook, 'anf-spanish-hooks', h)) {
+        status.textContent = 'Hook saved on this device; included if you export progress.';
+      } else if (sheetCurrent(owner, saveHook)) {
+        status.textContent = 'Hook was not saved. Try again.';
+      }
     });
     body.appendChild(saveHook);
     /* save to review — saves the dictionary lemma, not the tapped form,
@@ -4105,17 +4262,21 @@
     var saveEn = ann ? (annEntry ? annEntry.en : '') : (entry ? entry.en : '');
     var save = el('button', 'btn primary', 'Save to Review');
     save.type = 'button';
-    if (fsrsGet()[norm(saveLemma)]) {
+    if (!canSave) save.disabled = true;
+    else if (fsrsGet()[norm(saveLemma)]) {
       save.textContent = 'Already in Review ✓';
       save.disabled = true;
     }
     save.addEventListener('click', function () {
-      fsrsAdd(saveLemma, saveEn);
-      save.textContent = 'Saved — it will show up in Review ✓';
-      save.disabled = true;
+      if (!sheetCanSave(owner, save)) return;
+      var saved = fsrsAdd(saveLemma, saveEn, function (k, v) { return sheetWrite(owner, save, k, v); });
+      if (!sheetCurrent(owner, save)) return;
+      if (saved) {
+        save.textContent = 'Saved — it will show up in Review ✓';
+        save.disabled = true;
+      } else status.textContent = 'Word was not saved to Review. Try again.';
     });
     body.appendChild(save);
-    $('sheet').hidden = false;
   }
 
   /* ----- stories ----- */
@@ -4138,7 +4299,47 @@
     var saved = storeGet('anf-spanish-story-progress', {});
     return saved[st.id] || { sentence: 0, bookmarked: false };
   }
+  // A reader owns its generation from open until leaving. A Private round
+  // trip invalidates that owner even if the flag is off by the next tap.
+  var builtinStoryOwner = null;
+  function builtinStoryGeneration() {
+    var safe = window.AnFSpanishSafe;
+    try {
+      if (safe && typeof safe.privateSessionGeneration === 'function' &&
+          typeof safe.shouldPersist === 'function' && safe.shouldPersist()) {
+        return safe.privateSessionGeneration();
+      }
+    } catch (e) {}
+    return null;
+  }
+  function ownBuiltinStory(st, previous) {
+    builtinStoryOwner = st;
+    st.builtinGeneration = previous ? previous.builtinGeneration : builtinStoryGeneration();
+  }
+  function builtinStoryCurrent(st) {
+    return !!st && st === builtinStoryOwner && st === currentStory &&
+      !$('story-reader').hidden && $('view-stories').classList.contains('active');
+  }
+  function builtinStoryCanSave(st) {
+    return builtinStoryCurrent(st) && typeof st.builtinGeneration === 'number' &&
+      builtinStoryGeneration() === st.builtinGeneration;
+  }
+  var updatingBuiltinNotice = false;
+  function updateBuiltinStoryNotice() {
+    var notice = $('builtin-position-notice');
+    if (!notice || updatingBuiltinNotice) return;
+    updatingBuiltinNotice = true;
+    try {
+      notice.hidden = !builtinStoryCurrent(currentStory) || builtinStoryCanSave(currentStory);
+      notice.textContent = notice.hidden ? '' :
+        'Reading progress and bookmarks are not saved in this reader session. Reopen from Stories outside Private session to resume saving.';
+    } finally { updatingBuiltinNotice = false; }
+  }
+  window.addEventListener('anf-private-session-change', updateBuiltinStoryNotice);
   function saveStoryProgress(st, patch) {
+    if (st.imported && !importedReaderCanSave(st)) return storyProgress(st);
+    if (!triageReadingAllowed(st)) return storyProgress(st);
+    if (!st.imported && !builtinStoryCanSave(st)) return storyProgress(st);
     var saved = storeGet('anf-spanish-story-progress', {});
     saved[st.id] = Object.assign({}, saved[st.id] || { sentence: 0, bookmarked: false }, patch);
     storeSet('anf-spanish-story-progress', saved);
@@ -4155,6 +4356,14 @@
   }
   function wireReaderTools(st) {
     applyReaderSettings();
+    var privacyNotice = $('builtin-position-notice');
+    if (!privacyNotice) {
+      privacyNotice = el('p', 'muted small');
+      privacyNotice.id = 'builtin-position-notice';
+      privacyNotice.setAttribute('role', 'status');
+      $('story-title').after(privacyNotice);
+    }
+    updateBuiltinStoryNotice();
     var down = $('reader-font-down'), up = $('reader-font-up'), themeBtn = $('reader-theme'), bm = $('story-bookmark');
     if (down) down.onclick = function () { storeSet('anf-spanish-reader-size', Math.max(16, storeGet('anf-spanish-reader-size', 20) - 2)); applyReaderSettings(); };
     if (up) up.onclick = function () { storeSet('anf-spanish-reader-size', Math.min(30, storeGet('anf-spanish-reader-size', 20) + 2)); applyReaderSettings(); };
@@ -4165,7 +4374,7 @@
     };
     var prog = storyProgress(st);
     if (bm) { bm.textContent = prog.bookmarked ? 'Bookmarked ✓' : 'Bookmark'; bm.setAttribute('aria-pressed', prog.bookmarked ? 'true' : 'false');
-      bm.onclick = function () { var p = saveStoryProgress(st, { bookmarked: !storyProgress(st).bookmarked }); bm.textContent = p.bookmarked ? 'Bookmarked ✓' : 'Bookmark'; bm.setAttribute('aria-pressed', p.bookmarked ? 'true' : 'false'); }; }
+      bm.onclick = function () { if (st.imported && !importedReaderCanSave(st)) { importedPrivacyNotice(); return; } if (!st.imported && !builtinStoryCanSave(st)) { updateBuiltinStoryNotice(); return; } var p = saveStoryProgress(st, { bookmarked: !storyProgress(st).bookmarked }); bm.textContent = p.bookmarked ? 'Bookmarked ✓' : 'Bookmark'; bm.setAttribute('aria-pressed', p.bookmarked ? 'true' : 'false'); }; }
     updateStoryProgress(st, prog.sentence || 0);
   }
   function updateStoryProgress(st, sentenceIdx) {
@@ -4429,6 +4638,8 @@
     return box;
   }
   function renderStories() {
+    importedOpenToken++;
+    builtinStoryOwner = null;
     stopListenAll(); /* leaving the reader for the list ends listen-all */
     var wrap = $('story-list');
     wrap.hidden = false;
@@ -4465,22 +4676,24 @@
       var b = el('button', 'story-word ' + wordState(m[2]), m[2]);
       b.type = 'button';
       b.title = 'Tap for meaning';
-      b.addEventListener('click', function () { openSheet(m[2], story); });
+      b.addEventListener('click', function () { openSheet(m[2], story, b); });
       frag.appendChild(b);
       if (m[3]) frag.appendChild(document.createTextNode(m[3]));
     });
     return frag;
   }
   function openStory(id) {
+    importedOpenToken++;
     var st = null;
     V3.STORIES.forEach(function (s) { if (s.id === id) st = s; });
     if (!st) return;
+    st = Object.assign({}, st); // a fresh owner, never the shared V3 data object
+    ownBuiltinStory(st);
     currentStory = st;
-    recordStoryOpen(id);
-    recordActivity('reading', 1);
     $('story-list').hidden = true;
     var reader = $('story-reader');
     reader.hidden = false;
+    if (builtinStoryCanSave(st)) { recordStoryOpen(id); recordActivity('reading', 1); }
     $('graded-levels').hidden = true;
     if ($('graded-vocab')) $('graded-vocab').hidden = true;
     $('graded-extra').hidden = true;
@@ -4499,10 +4712,11 @@
       var blocks = document.querySelectorAll('#story-sentences .sentence-block');
       var storyBtn = $('story-listen'); setPlaying(storyBtn, true);
       speakSeq(st.sentences.map(function (s) { return s.es; }), 'es-ES', null, function (i) {
+        if (!builtinStoryCurrent(st)) return;
         setPlaying(storyBtn, true);
         blocks.forEach(function (x) { x.classList.remove('playing'); });
         if (blocks[i]) { blocks[i].classList.add('playing'); preserveHighlight = blocks[i]; scrollToEl(blocks[i], 'nearest'); }
-        saveStoryProgress(st, { sentence: i + 1 }); updateStoryProgress(st, i + 1);
+        saveStoryProgress(st, { sentence: i + 1 }); updateStoryProgress(st, storyProgress(st).sentence || 0);
       }, function () { blocks.forEach(function (x) { x.classList.remove('playing'); }); if (playingBtn) setPlaying(playingBtn, false); });
     };
     var sents = $('story-sentences');
@@ -4521,9 +4735,10 @@
       var lb = el('button', 'btn small', 'Listen');
       lb.type = 'button';
       lb.addEventListener('click', function () {
+        if (!builtinStoryCurrent(st)) return;
         document.querySelectorAll('.sentence-block.playing').forEach(function (x) { x.classList.remove('playing'); });
         wrap.classList.add('playing'); preserveHighlight = wrap;
-        saveStoryProgress(st, { sentence: sIdx + 1 }); updateStoryProgress(st, sIdx + 1);
+        saveStoryProgress(st, { sentence: sIdx + 1 }); updateStoryProgress(st, storyProgress(st).sentence || 0);
         speak(s.es, 'es-ES', null, function () { wrap.classList.remove('playing'); });
       });
       row.appendChild(lb);
@@ -4584,7 +4799,7 @@
     'data/v6-content.js', 'data/dictation-sets.js', 'data/usage-doubts.js',
     'data/street-fillers.js', 'data/daily-words.js', 'data/learn-levels.js',
     'data/graded-stories.js', 'data/series-valdeluz.js', 'data/vocab-report.js',
-    'data/reading-practice.js', 'phrase-frames.js', 'keep-talking.js', 'micro-lessons.js', 'realuse-core.js',
+    'data/reading-practice.js', 'phrase-frames.js', 'cognate-frames.js', 'keep-talking.js', 'micro-lessons.js', 'realuse-core.js',
     'widget-snapshot.js', 'pattern-drills.js', 'cloze-srs.js', 'voice-pack-core.js'
   ];
   function gradedOfflineKind() {
@@ -4717,7 +4932,14 @@
     var all = (typeof ANF_READING_PRACTICE !== 'undefined' && ANF_READING_PRACTICE.units) || {};
     if (!SC || !extra || !pseudo) return;
     var practice = all[pseudo.id] || null;
-    var deps = { el: el, storeGet: storeGet, storeSet: storeSet, todayKey: todayKey,
+    if (extra.triageGuard) extra.removeEventListener('click', extra.triageGuard, true);
+    extra.triageGuard = function (event) {
+      if (!triageReadingAllowed(pseudo)) { event.preventDefault(); event.stopImmediatePropagation(); }
+    };
+    if (pseudo.triageOwned) extra.addEventListener('click', extra.triageGuard, true);
+    var deps = { el: el, storeGet: storeGet, storeSet: function (key, value) {
+      if (triageReadingAllowed(pseudo)) storeSet(key, value);
+    }, todayKey: todayKey,
       speak: function (text) { speak(text, 'es-ES'); },
       speakingCheck: function (onHeard) {
         /* Quiet transcript only: a free retell is never graded
@@ -5063,16 +5285,20 @@
     });
   }
   function openSeriesChapter(book, ch) {
+    importedOpenToken++;
+  }
+  function openSeriesChapter(book, ch, previous) {
+    if (previous && !builtinStoryCurrent(previous)) return;
     stopListenAll();
     var pseudo = seriesPseudo(book, ch);
     if (!pseudo.sentences.length) return;
     gradedReadPlace = 0;
+    ownBuiltinStory(pseudo, previous);
     currentStory = pseudo;
-    recordStoryOpen(pseudo.id);
-    recordActivity('reading', 1);
     $('story-list').hidden = true;
     var reader = $('story-reader');
     reader.hidden = false;
+    if (builtinStoryCanSave(pseudo)) { recordStoryOpen(pseudo.id); recordActivity('reading', 1); }
     var idx = book.chapters.indexOf(ch);
     $('story-level').textContent = 'Level ' + book.level + ' · ' + SERIES.title +
       ' · chapter ' + (idx + 1) + ' of ' + book.chaptersPlanned +
@@ -5119,6 +5345,7 @@
       reveal.setAttribute('aria-label', 'Show English check for paragraph ' + (pi + 1));
       var upTo = sentenceNo;
       reveal.addEventListener('click', function () {
+        if (!builtinStoryCurrent(pseudo)) return;
         en.hidden = !en.hidden;
         reveal.textContent = en.hidden ? 'EN' : 'Hide';
         if (!en.hidden) {
@@ -5135,7 +5362,7 @@
     if (window.IntersectionObserver) {
       gradedPlaceObserver = new IntersectionObserver(function (entries) {
         entries.forEach(function (e) {
-          if (!e.isIntersecting) return;
+          if (!e.isIntersecting || !builtinStoryCurrent(pseudo)) return;
           var n = Number(e.target.getAttribute('data-sentence')) || 0;
           if (n > gradedReadPlace) {
             gradedReadPlace = n;
@@ -5175,7 +5402,7 @@
     (ch.glossary || []).forEach(function (g) {
       var chip = el('button', 'btn small graded-gloss-chip', g.es + ' — ' + g.en);
       chip.type = 'button';
-      chip.addEventListener('click', function () { openSheet(g.es, pseudo); });
+      chip.addEventListener('click', function () { openSheet(g.es, pseudo, chip); });
       gloss.appendChild(chip);
     });
     extra.appendChild(gloss);
@@ -5187,7 +5414,7 @@
       nextBtn.type = 'button';
       nextBtn.addEventListener('click', function () {
         saveStoryProgress(pseudo, { sentence: pseudo.sentences.length });
-        openSeriesChapter(book, nextCh);
+        openSeriesChapter(book, nextCh, pseudo);
       });
       nav.appendChild(nextBtn);
       extra.appendChild(nav);
@@ -5223,6 +5450,7 @@
           var b = el('button', 'btn small graded-chip', label);
           b.type = 'button';
           b.addEventListener('click', function () {
+            if (!builtinStoryCanSave(pseudo)) { updateBuiltinStoryNotice(); return; }
             verdicts[book.id] = { verdict: label, at: Date.now() };
             storeSet('anf-spanish-series-verdict', verdicts);
             saveStoryProgress(pseudo, { sentence: pseudo.sentences.length });
@@ -5240,12 +5468,12 @@
       var blocks = document.querySelectorAll('#story-sentences .sentence-block');
       var storyBtn = $('story-listen'); setPlaying(storyBtn, true);
       speakSeq(pseudo.sentences.map(function (s) { return s.es; }), 'es-ES', null, function (i) {
-        if (currentStory !== pseudo) return;
+        if (!builtinStoryCurrent(pseudo)) return;
         setPlaying(storyBtn, true);
         blocks.forEach(function (x) { x.classList.remove('playing'); });
         if (blocks[i]) { blocks[i].classList.add('playing'); preserveHighlight = blocks[i]; scrollToEl(blocks[i], 'nearest'); }
         var done = Math.max(storyProgress(pseudo).sentence || 0, i + 1);
-        saveStoryProgress(pseudo, { sentence: done }); updateStoryProgress(pseudo, done);
+        saveStoryProgress(pseudo, { sentence: done }); updateStoryProgress(pseudo, storyProgress(pseudo).sentence || 0);
       }, function () { blocks.forEach(function (x) { x.classList.remove('playing'); }); if (playingBtn) setPlaying(playingBtn, false); });
     };
     var sents = $('story-sentences');
@@ -5257,10 +5485,11 @@
       var lb = el('button', 'btn small', 'Listen');
       lb.type = 'button';
       lb.addEventListener('click', function () {
+        if (!builtinStoryCurrent(pseudo)) return;
         document.querySelectorAll('.sentence-block.playing').forEach(function (x) { x.classList.remove('playing'); });
         wrapB.classList.add('playing'); preserveHighlight = wrapB;
         var doneS = Math.max(storyProgress(pseudo).sentence || 0, sIdx + 1);
-        saveStoryProgress(pseudo, { sentence: doneS }); updateStoryProgress(pseudo, doneS);
+        saveStoryProgress(pseudo, { sentence: doneS }); updateStoryProgress(pseudo, storyProgress(pseudo).sentence || 0);
         speak(s.es, 'es-ES', null, function () { wrapB.classList.remove('playing'); });
       });
       row.appendChild(lb);
@@ -5484,23 +5713,35 @@
   var gradedReadPlace = 0; /* furthest sentence seen this open */
   var gradedPlaceObserver = null;
   function openGraded(st, level, keepSentence) {
+    importedOpenToken++;
+  }
+  function openGraded(st, level, keepSentence, fromTriage) {
+    if (fromTriage && !triageMayAct()) { triageReaderNotice(); return; }
+    var oldNotice = $('triage-reader-notice'); if (oldNotice) oldNotice.remove();
+  }
+  function openGraded(st, level, keepSentence, fromTriage, previous) {
+    if (previous && !builtinStoryCurrent(previous)) return;
     if (!st || !st.levels || !Array.isArray(st.levels[level])) level = 'A1';
     if (!st || !st.levels || !Array.isArray(st.levels.A1)) return;
     stopListenAll(); /* level switch (or a fresh open) ends listen-all */
     var pseudo = gradedPseudo(st, level);
+    if (fromTriage) { ownTriageSession(pseudo); currentStory = pseudo; }
+    ownBuiltinStory(pseudo, previous);
+    currentStory = pseudo;
+    $('story-list').hidden = true;
+    var reader = $('story-reader');
+    reader.hidden = false;
     gradedReadPlace = Math.min(keepSentence || 0, pseudo.sentences.length - 1);
     if (keepSentence) {
       saveStoryProgress(pseudo, { sentence: Math.max(
         storyProgress(pseudo).sentence || 0,
         Math.min(keepSentence, pseudo.sentences.length - 1)) });
     }
-    currentStory = pseudo;
-    recordStoryOpen(pseudo.id);
-    var saved = gradedSaved(); saved[st.id] = { level: level, at: Date.now() }; storeSet('anf-spanish-graded', saved);
-    recordActivity('reading', 1);
-    $('story-list').hidden = true;
-    var reader = $('story-reader');
-    reader.hidden = false;
+    if (builtinStoryCanSave(pseudo)) {
+      recordStoryOpen(pseudo.id);
+      var saved = gradedSaved(); saved[st.id] = { level: level, at: Date.now() }; storeSet('anf-spanish-graded', saved);
+      recordActivity('reading', 1);
+    }
     $('story-level').textContent = level + ' · ' + st.place + ' · ' +
       (typeof st.novelIndex === 'number' ? 'short story · chapter ' + (st.novelIndex + 1) + ' of ' + NOVEL_CHAPTERS.length : 'graded story') +
       ' · Spanish → English';
@@ -5521,10 +5762,10 @@
       b.type = 'button';
       b.setAttribute('aria-pressed', lv === level ? 'true' : 'false');
       b.addEventListener('click', function () {
-        if (lv === level) return;
+        if (lv === level || !triageReadingAllowed(pseudo)) return;
         var place = Math.max(storyProgress(pseudo).sentence || 0, gradedReadPlace);
         if (place) saveStoryProgress(pseudo, { sentence: place });
-        openGraded(st, lv, place);
+        openGraded(st, lv, place, pseudo.triageOwned, pseudo);
       });
       bar.appendChild(b);
     });
@@ -5556,6 +5797,7 @@
       reveal.type = 'button';
       reveal.setAttribute('aria-label', 'Show English for sentence ' + (i + 1));
       reveal.addEventListener('click', function () {
+        if (!builtinStoryCurrent(pseudo)) return;
         en.hidden = !en.hidden;
         reveal.textContent = en.hidden ? 'EN' : 'Hide';
         if (!en.hidden) {
@@ -5571,8 +5813,9 @@
     if (gradedPlaceObserver) gradedPlaceObserver.disconnect();
     if (window.IntersectionObserver) {
       gradedPlaceObserver = new IntersectionObserver(function (entries) {
+        if (!triageReadingAllowed(pseudo)) return;
         entries.forEach(function (e) {
-          if (!e.isIntersecting) return;
+          if (!e.isIntersecting || !builtinStoryCurrent(pseudo)) return;
           var n = Number(e.target.getAttribute('data-sentence')) || 0;
           if (n > gradedReadPlace) {
             gradedReadPlace = n;
@@ -5621,7 +5864,7 @@
     (Array.isArray(st.glossary) ? st.glossary : []).forEach(function (g) {
       var chip = el('button', 'btn small graded-gloss-chip', g.es + ' — ' + g.en);
       chip.type = 'button';
-      chip.addEventListener('click', function () { openSheet(g.es, pseudo); });
+      chip.addEventListener('click', function () { openSheet(g.es, pseudo, chip); });
       gloss.appendChild(chip);
     });
     extra.appendChild(gloss);
@@ -5633,9 +5876,11 @@
         var prevBtn = el('button', 'btn small', '← ' + prevCh.title);
         prevBtn.type = 'button';
         prevBtn.addEventListener('click', function () {
+          if (!triageReadingAllowed(pseudo)) return;
           var place = Math.max(storyProgress(pseudo).sentence || 0, gradedReadPlace);
           if (place) saveStoryProgress(pseudo, { sentence: place });
-          openGraded(prevCh, level);
+          openGraded(prevCh, level, 0, pseudo.triageOwned);
+          openGraded(prevCh, level, 0, false, pseudo);
         });
         nav.appendChild(prevBtn);
       }
@@ -5644,10 +5889,12 @@
         var nextBtn = el('button', 'btn primary small', 'Next chapter — ' + nextCh.title + ' →');
         nextBtn.type = 'button';
         nextBtn.addEventListener('click', function () {
+          if (!triageReadingAllowed(pseudo)) return;
           /* Advancing chapters counts this chapter as read, even
              Spanish-only with no EN reveal or listen. */
           saveStoryProgress(pseudo, { sentence: pseudo.sentences.length });
-          openGraded(nextCh, level);
+          openGraded(nextCh, level, 0, pseudo.triageOwned);
+          openGraded(nextCh, level, 0, false, pseudo);
         });
         nav.appendChild(nextBtn);
       } else {
@@ -5658,15 +5905,16 @@
     }
     resetStoryListenLabel();
     $('story-listen').onclick = function () {
+      if (!triageReadingAllowed(pseudo)) return;
       var blocks = document.querySelectorAll('#story-sentences .sentence-block');
       var storyBtn = $('story-listen'); setPlaying(storyBtn, true);
       speakSeq(pseudo.sentences.map(function (s) { return s.es; }), 'es-ES', null, function (i) {
-        if (currentStory !== pseudo) return; /* level switched mid-listen */
+        if (!builtinStoryCurrent(pseudo)) return; /* level switched mid-listen */
         setPlaying(storyBtn, true);
         blocks.forEach(function (x) { x.classList.remove('playing'); });
         if (blocks[i]) { blocks[i].classList.add('playing'); preserveHighlight = blocks[i]; scrollToEl(blocks[i], 'nearest'); }
         var done = Math.max(storyProgress(pseudo).sentence || 0, i + 1);
-        saveStoryProgress(pseudo, { sentence: done }); updateStoryProgress(pseudo, done);
+        saveStoryProgress(pseudo, { sentence: done }); updateStoryProgress(pseudo, storyProgress(pseudo).sentence || 0);
       }, function () { blocks.forEach(function (x) { x.classList.remove('playing'); }); if (playingBtn) setPlaying(playingBtn, false); });
     };
     var sents = $('story-sentences');
@@ -5685,10 +5933,12 @@
       var lb = el('button', 'btn small', 'Listen');
       lb.type = 'button';
       lb.addEventListener('click', function () {
+        if (!triageReadingAllowed(pseudo)) return;
+        if (!builtinStoryCurrent(pseudo)) return;
         document.querySelectorAll('.sentence-block.playing').forEach(function (x) { x.classList.remove('playing'); });
         wrapB.classList.add('playing'); preserveHighlight = wrapB;
         var doneS = Math.max(storyProgress(pseudo).sentence || 0, sIdx + 1);
-        saveStoryProgress(pseudo, { sentence: doneS }); updateStoryProgress(pseudo, doneS);
+        saveStoryProgress(pseudo, { sentence: doneS }); updateStoryProgress(pseudo, storyProgress(pseudo).sentence || 0);
         speak(s.es, 'es-ES', null, function () { wrapB.classList.remove('playing'); });
       });
       row.appendChild(lb);
@@ -5716,7 +5966,7 @@
     scrollToEl(reader, 'start');
   }
 
-  /* ----- personal book import (TXT / EPUB / PDF, on-device only) -----
+  /* ----- personal book import (TXT/EPUB/PDF/MOBI/RTF/FB2, on-device only) -----
      The user's own book file is parsed by app/book-import.js into
      chapters of sentences and stored in IndexedDB on this device.
      Imported text is rendered only via textContent/DOM APIs (never
@@ -5727,6 +5977,35 @@
      The parse/storage core is the shared-core candidate for
      AnFBooks; see docs/graded-stories-harvest.md. */
   var importedRenderToken = 0;
+  var importedOpenToken = 0;
+  // Generation belongs to the whole open reader, not whichever privacy
+  // mode happens to be present when a delayed callback runs.
+  function importedGeneration() {
+    var safe = window.AnFSpanishSafe;
+    try {
+      return safe && typeof safe.privateSessionGeneration === 'function' &&
+        typeof safe.shouldPersist === 'function' && safe.shouldPersist()
+        ? safe.privateSessionGeneration() : null;
+    } catch (e) { return null; }
+  }
+  function importedGenerationValid(generation) {
+    return typeof generation === 'number' && importedGeneration() === generation;
+  }
+  function importedReaderCurrent(st) {
+    return currentStory === st && st.importedToken === importedOpenToken &&
+      !$('story-reader').hidden && $('view-stories').classList.contains('active');
+  }
+  function importedReaderCanSave(st) {
+    return importedReaderCurrent(st) && importedGenerationValid(st.importedGeneration);
+  }
+  function importedPrivacyNotice() {
+    var notice = $('imported-position-notice');
+    if (notice && currentStory && currentStory.imported) {
+      notice.textContent = importedReaderCanSave(currentStory) ? 'Reading position is kept on this device. A pending library update is skipped if Private starts.'
+        : 'Position and bookmark changes are not saved in this reader session. Reopen the book outside Private session to resume saving.';
+    }
+  }
+  window.addEventListener('anf-private-session-change', importedPrivacyNotice);
   var importedProgressTimer = null;
   var importedPendingProgress = {};
   var importedFlushWired = false;
@@ -5739,7 +6018,10 @@
     });
     importedPendingProgress = {};
     return Promise.all(pendings.map(function (pending) {
-      return bookImport().store().setProgress(pending.id, pending.progress)
+      function allowed() { return importedGenerationValid(pending.generation); }
+      if (!allowed()) return Promise.resolve();
+      // Recheck after the asynchronous IndexedDB read and before its put.
+      return bookImport().store().setProgress(pending.id, pending.progress, allowed)
         .catch(function () {});
     }));
   }
@@ -6087,6 +6369,444 @@
         return w.w + ' = ' + (w.en ? w.en.split(';')[0] : '?');
       }).join(' · ');
   }
+  function formatDuration(sec) {
+    sec = Math.max(0, Math.round(sec || 0));
+    var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60),
+      r = sec % 60;
+    return h ? h + 'h ' + ('0' + m).slice(-2) + 'm'
+      : m + ':' + ('0' + r).slice(-2);
+  }
+  /* ----- import queue + drag-and-drop (books, audio, images) -----
+     One queue for picker, drag-and-drop, PWA file-handler/share and
+     retry: files import one at a time on this device, each with its
+     own status; a failure never blocks the rest and can be retried.
+     A missed drop must never navigate the browser away to the file. */
+  var IMPORT_ACCEPT = '.txt,.text,.md,.markdown,.html,.htm,.epub,.pdf,.mobi,.azw,.azw3,.prc,' +
+    '.rtf,.fb2,.fb2.zip,.docx,.odt,.cbz,.djvu,.djv,.zip,' +
+    '.m4b,.mp3,.m4a,.ogg,.opus,.wav,.flac,.jpg,.jpeg,.png,.webp,' +
+    /* Parked formats stay pickable so the refusal is honest and
+       named, never a silent picker filter. */
+    '.cbr,.cb7,.chm,.xps,.oxps,.lit,.pdb,.doc,.kfx,' +
+    'text/plain,text/markdown,text/html,application/epub+zip,application/pdf,' +
+    'application/x-mobipocket-ebook,application/rtf,text/rtf,' +
+    'application/x-fictionbook+xml,' +
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document,' +
+    'application/vnd.oasis.opendocument.text,application/vnd.comicbook+zip,' +
+    'image/vnd.djvu,application/zip,audio/*,image/jpeg,image/png,image/webp';
+  var importQueue = [];      /* {file, state, msg, batch} */
+  var importBatch = 0;       /* summary is scoped to one batch */
+  var importSummarisedBatch = -1;
+  var sharedRejectedNote = '';
+  var importRunning = false;
+  var importCancel = null;   /* {cancelled, resolve} for current file */
+  function importStatusEl() { return document.querySelector('.imported-status'); }
+  function renderImportQueue() {
+    var host = document.querySelector('.imported-queue');
+    if (!host) return;
+    host.innerHTML = '';
+    importQueue.forEach(function (item) {
+      var row = el('div', 'imported-queue-row');
+      row.appendChild(el('span', 'imported-queue-name', item.file.name));
+      row.appendChild(el('span', 'muted small imported-queue-state', item.msg || item.state));
+      if ((item.state === 'failed' || item.state === 'cancelled') &&
+          item.file && item.file.arrayBuffer) {
+        var retry = el('button', 'btn small', 'Retry');
+        retry.type = 'button';
+        retry.setAttribute('aria-label', 'Retry importing ' + item.file.name);
+        retry.addEventListener('click', function () {
+          item.state = 'waiting'; item.msg = 'Waiting…';
+          item.batch = ++importBatch;
+          renderImportQueue(); processImportQueue();
+        });
+        row.appendChild(retry);
+      }
+      host.appendChild(row);
+    });
+    var active = importQueue.some(function (i) {
+      return i.state === 'waiting' || i.state === 'reading';
+    });
+    var cancelBtn = document.querySelector('.imported-cancel');
+    if (cancelBtn) {
+      cancelBtn.hidden = !active;
+      cancelBtn.disabled = false;
+    }
+    var clearBtn = document.querySelector('.imported-clear');
+    if (clearBtn) clearBtn.hidden = active || !importQueue.length;
+  }
+  function clearFinishedImports() {
+    /* Dismiss finished rows and release their File handles.
+       Failed/cancelled rows kept for Retry go too — this button
+       is the user's explicit dismiss. */
+    importQueue = importQueue.filter(function (i) {
+      return i.state === 'waiting' || i.state === 'reading';
+    });
+    var status = importStatusEl();
+    if (status) status.textContent = '';
+    renderImportQueue();
+  }
+  function queueImportedFiles(files) {
+    var list = Array.prototype.slice.call(files || []);
+    if (!list.length) return;
+    if (!bookImport()) {
+      var st = importStatusEl();
+      if (st) st.textContent = 'Book import is unavailable in this build — ' +
+        'the file was not imported.';
+      return;
+    }
+    var active = importQueue.some(function (i) {
+      return i.state === 'waiting' || i.state === 'reading';
+    });
+    if (!active) {
+      /* New batch: finished rows from the last batch clear (their
+         File handles are released); failed/cancelled rows stay
+         for Retry. Files added mid-run join the running batch. */
+      importQueue = importQueue.filter(function (i) {
+        return i.state === 'failed' || i.state === 'cancelled';
+      });
+      importBatch++;
+    }
+    list.forEach(function (file) {
+      importQueue.push({ file: file, state: 'waiting', msg: 'Waiting…',
+        batch: importBatch });
+    });
+    renderImportQueue();
+    processImportQueue();
+  }
+  function processImportQueue() {
+    if (importRunning) return;
+    var item = importQueue.filter(function (i) { return i.state === 'waiting'; })[0];
+    if (!item) {
+      /* Queue drained: refresh the shelf once and summarise THIS
+         batch only — never a cumulative recount of earlier ones. */
+      if (importQueue.length && document.querySelector('.imported-queue') &&
+          importSummarisedBatch !== importBatch) {
+        importSummarisedBatch = importBatch;
+        var batchItems = importQueue.filter(function (i) {
+          return i.batch === importBatch;
+        });
+        var done = batchItems.filter(function (i) {
+          return i.state === 'done' && !i.duplicate;
+        }).length;
+        var dupes = batchItems.filter(function (i) {
+          return i.state === 'done' && i.duplicate;
+        }).length;
+        var failed = batchItems.filter(function (i) {
+          return i.state === 'failed' || i.state === 'cancelled';
+        }).length;
+        renderStories();
+        var fresh = importStatusEl();
+        if (fresh) {
+          fresh.textContent = done + ' book' + (done === 1 ? '' : 's') +
+            ' imported — stored only on this device.' +
+            (dupes ? ' ' + dupes + ' already on your shelf (kept the existing copy).' : '') +
+            (failed ? ' ' + failed + ' could not be imported (see below, Retry is there).' : '') +
+            (sharedRejectedNote ? ' ' + sharedRejectedNote : '');
+        }
+        sharedRejectedNote = '';
+        renderImportQueue();
+      }
+      return;
+    }
+    importRunning = true;
+    var BI = bookImport(), file = item.file;
+    item.state = 'reading'; item.msg = 'Reading on this device…';
+    renderImportQueue();
+    var status = importStatusEl();
+    if (status) status.textContent = 'Importing "' + file.name + '" on this device…';
+    var cancelState = { cancelled: false };
+    var cancelPromise = new Promise(function (resolve) {
+      importCancel = { state: cancelState, resolve: resolve };
+    });
+    var importedBook = null;
+    var fileLimit = BI.limitForFile ? BI.limitForFile(file.name)
+      : BI.LIMITS.fileBytes;
+    var work = file.size > fileLimit
+      ? Promise.reject(new Error('That file is larger than the ' +
+          Math.round(fileLimit / (1024 * 1024)) +
+          ' MB import limit for its format. Split it or import a smaller copy.'))
+      : file.arrayBuffer().then(function (buf) {
+          var bytes = new Uint8Array(buf);
+          return BI.parseBook(file.name, bytes, null, {
+            pdfExtractor: pdfUnavailableHere() ? null : extractPdf,
+            cancelPromise: cancelPromise,
+            isCancelled: function () { return cancelState.cancelled; },
+            onProgress: function (page, total) {
+              item.msg = 'Reading PDF — page ' + page + ' of ' + total + '…';
+              renderImportQueue();
+            }
+          });
+        }).then(function (book) {
+          importedBook = book;
+          /* Synchronous parsers (TXT/EPUB/MOBI/RTF/FB2) cannot be
+             interrupted mid-parse, and a cancel tap during parsing
+             is queued behind it. Yield a macrotask so that tap is
+             delivered, then honour it before anything is saved. */
+          return new Promise(function (resolve) {
+            setTimeout(resolve, 0);
+          }).then(function () {
+            if (cancelState.cancelled) {
+              var err = new Error('Import cancelled — nothing was saved.');
+              err.code = 'cancelled'; throw err;
+            }
+          }).then(function () {
+            /* Save one book, or every book in a ZIP archive with a
+               receipt per item. Cancel between saves undoes the
+               copies saved by this queue item (pre-existing
+               duplicates are never deleted). */
+            var books = book.kind === 'archive'
+              ? book.items.filter(function (i) { return i.ok; })
+                  .map(function (i) { return i.book; })
+              : [book];
+            var saved = [];
+            var chain = Promise.resolve();
+            books.forEach(function (one) {
+              chain = chain.then(function () {
+                if (cancelState.cancelled) {
+                  var err = new Error('Import cancelled — nothing was saved.');
+                  err.code = 'cancelled'; throw err;
+                }
+                return BI.store().save(one).then(function (meta) {
+                  saved.push(meta);
+                });
+              });
+            });
+            return chain.then(function () {
+              if (cancelState.cancelled) {
+                var err = new Error('Import cancelled — nothing was saved.');
+                err.code = 'cancelled'; throw err;
+              }
+              if (book.kind === 'archive') {
+                var okIdx = 0;
+                item.receipts = book.items.map(function (i) {
+                  if (!i.ok) return '✗ ' + i.name + ' — ' + i.error;
+                  var meta = saved[okIdx++];
+                  return (meta.duplicate ? '• ' : '✓ ') + i.name +
+                    (meta.duplicate
+                      ? ' — already on your shelf as "' + meta.title + '"'
+                      : ' — imported "' + meta.title + '" (' + meta.format + ')');
+                });
+                return { title: book.title, format: 'ZIP',
+                  duplicate: saved.length > 0 &&
+                    saved.every(function (m) { return m.duplicate; }) };
+              }
+              return saved[0];
+            }).catch(function (err) {
+              if (err && err.code === 'cancelled' && saved.length) {
+                return Promise.all(saved.filter(function (m) {
+                  return !m.duplicate;
+                }).map(function (m) {
+                  return BI.store().remove(m.id).catch(function () {});
+                })).then(function () { throw err; });
+              }
+              throw err;
+            });
+          });
+        });
+    work.then(function (meta) {
+      item.state = 'done';
+      item.duplicate = !!meta.duplicate;
+      item.msg = item.receipts
+        ? item.receipts.join('\n')
+        : meta.duplicate
+          ? 'Already on your shelf as "' + meta.title + '" — kept the existing copy and its progress.'
+          : 'Imported "' + meta.title + '" (' + meta.format + ').';
+      if (importedBook && importedBook.kind === 'audio' &&
+          importedBook.durationSec) {
+        item.msg += ' Listening time ' + formatDuration(importedBook.durationSec) +
+          (importedBook.tracks && importedBook.tracks.length
+            ? ' · ' + importedBook.tracks.length + ' chapter(s).' : '.');
+      }
+      if (importedBook && importedBook.kind === 'pages') {
+        item.msg += ' ' + importedBook.pageCount + ' pages to read.';
+      }
+      if (importedBook && importedBook.kind === 'image') {
+        item.msg += ' ' + importedBook.width + '×' + importedBook.height +
+          ' preview (no OCR — the image itself is kept).';
+      }
+      if (importedBook && importedBook.skippedPages) {
+        item.msg += ' ' + importedBook.skippedPages +
+          ' page(s) had no readable text/image and were skipped.';
+      }
+      if (importedBook && importedBook.pairedSentences) {
+        item.msg += ' ' + importedBook.pairedSentences +
+          ' sentences carry the book\'s own English ("From your book").';
+      }
+      if (importedBook && importedBook.textlessPages) {
+        item.msg += ' ' + importedBook.textlessPages + ' of ' +
+          importedBook.totalPages + ' pages had no text and were skipped.';
+      }
+      if (importedBook && importedBook.imagesSkipped) {
+        item.msg += ' ' + importedBook.imagesSkipped +
+          ' image(s) skipped — this reader is text with tap-word help.';
+      }
+    }).catch(function (e) {
+      item.state = (e && e.code === 'cancelled') ? 'cancelled' : 'failed';
+      item.msg = (e && e.message) ? e.message : 'That book could not be imported.';
+    }).then(function () {
+      importRunning = false; importCancel = null;
+      renderImportQueue();
+      processImportQueue();
+    });
+  }
+  function cancelImportQueue() {
+    importQueue.forEach(function (i) {
+      if (i.state === 'waiting') { i.state = 'cancelled'; i.msg = 'Cancelled — nothing was saved.'; }
+      if (i.state === 'reading') {
+        i.msg = 'Cancelling — nothing will be saved.';
+      }
+    });
+    if (importCancel) { importCancel.state.cancelled = true; importCancel.resolve(); }
+    renderImportQueue();
+  }
+  /* Global drag-and-drop: overlay affordance anywhere in the app,
+     missed drops prevented from navigating to the file. */
+  var dropOverlay = null, dragDepth = 0;
+  function ensureDropOverlay() {
+    if (dropOverlay) return dropOverlay;
+    dropOverlay = el('div', 'imported-drop-overlay');
+    dropOverlay.setAttribute('aria-hidden', 'true');
+    dropOverlay.appendChild(el('p', 'imported-drop-text',
+      'Drop books, audio or images to import — EPUB, PDF, MOBI/AZW3, DOCX, CBZ, audiobooks and more. ' +
+      'They stay on this device.'));
+    dropOverlay.hidden = true;
+    document.body.appendChild(dropOverlay);
+    return dropOverlay;
+  }
+  function dragHasFiles(e) {
+    return e.dataTransfer && Array.prototype.indexOf.call(
+      e.dataTransfer.types || [], 'Files') !== -1;
+  }
+  window.addEventListener('dragenter', function (e) {
+    if (!dragHasFiles(e)) return;
+    e.preventDefault(); dragDepth++;
+    ensureDropOverlay().hidden = false;
+  });
+  window.addEventListener('dragover', function (e) {
+    if (!dragHasFiles(e)) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'copy';
+  });
+  window.addEventListener('dragleave', function (e) {
+    if (!dragHasFiles(e)) return;
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (!dragDepth && dropOverlay) dropOverlay.hidden = true;
+  });
+  window.addEventListener('drop', function (e) {
+    if (!dragHasFiles(e)) return;
+    e.preventDefault(); dragDepth = 0;
+    if (dropOverlay) dropOverlay.hidden = true;
+    var files = e.dataTransfer.files;
+    if (!files || !files.length) return;
+    if (!document.querySelector('.imported-queue')) {
+      showView('stories'); renderStories();
+    }
+    queueImportedFiles(files);
+  });
+  /* PWA open-with (file_handlers) + share-target hand-off via the
+     service worker cache. Both feed the same on-device queue. */
+  if (window.launchQueue && window.launchQueue.setConsumer) {
+    window.launchQueue.setConsumer(function (params) {
+      if (!params || !params.files || !params.files.length) return;
+      Promise.all(params.files.map(function (h) { return h.getFile(); }))
+        .then(function (files) {
+          showView('stories'); renderStories(); queueImportedFiles(files);
+        }).catch(function () {});
+    });
+  }
+  function consumeSharedBooks() {
+    if (!window.caches) return;
+    var params = new URLSearchParams(window.location.search);
+    var shared = params.get('shared');
+    var rejected = parseInt(params.get('sharedRejected') || '0', 10) || 0;
+    if (rejected > 0) {
+      sharedRejectedNote = rejected + ' shared file' +
+        (rejected === 1 ? ' was' : 's were') +
+        ' over the import size limit and not imported.';
+    }
+    caches.has('anf-spanish-shared').then(function (exists) {
+      if (!exists) {
+        if (sharedRejectedNote && shared !== '0') {
+          showView('stories'); renderStories();
+          var st0 = importStatusEl();
+          if (st0) st0.textContent = sharedRejectedNote;
+          sharedRejectedNote = '';
+        }
+        return [];
+      }
+      return caches.open('anf-spanish-shared').then(function (cache) {
+        return cache.keys().then(function (keys) {
+          function dropAll() {
+            return Promise.all(keys.map(function (k) { return cache.delete(k); }));
+          }
+          if (shared === '0') {
+            /* The share hand-off failed: clear any partial stash so
+               book text never lingers in Cache Storage, and say so. */
+            return dropAll().then(function () {
+              showView('stories'); renderStories();
+              var st = importStatusEl();
+              if (st) st.textContent = 'That shared book could not be ' +
+                'received. Pick it with Import books instead.';
+              return [];
+            });
+          }
+          var now = Date.now();
+          var fresh = [], stale = [];
+          keys.forEach(function (key) {
+            var m = /shared-(\d+)-/.exec(key.url || '');
+            var age = m ? now - parseInt(m[1], 10) : 0;
+            /* A stash from a share whose page never loaded is
+               consumed on the next open within a day; older than
+               that it is expired and deleted, never imported by
+               surprise and never left sitting in the cache. */
+            if (shared !== '1' && age > 24 * 60 * 60 * 1000) stale.push(key);
+            else fresh.push(key);
+          });
+          return Promise.all(stale.map(function (k) { return cache.delete(k); }))
+            .then(function () {
+              return Promise.all(fresh.map(function (key) {
+                return cache.match(key).then(function (res) {
+                  if (!res) return cache.delete(key).then(function () { return null; });
+                  var name = 'book.txt';
+                  try {
+                    name = decodeURIComponent(
+                      res.headers.get('x-file-name') || 'book.txt');
+                  } catch (e) { /* malformed name: fall back, still consume */ }
+                  return res.blob().then(function (blob) {
+                    return cache.delete(key).then(function () {
+                      return new File([blob], name, { type: blob.type });
+                    });
+                  });
+                });
+              }));
+            })
+            .catch(function (err) {
+              return dropAll().then(function () { throw err; });
+            });
+        });
+      });
+    }).then(function (files) {
+      files = (files || []).filter(Boolean);
+      if (files.length) {
+        showView('stories'); renderStories(); queueImportedFiles(files);
+      } else if (sharedRejectedNote && shared !== '0') {
+        showView('stories'); renderStories();
+        var st = importStatusEl();
+        if (st) st.textContent = sharedRejectedNote;
+        sharedRejectedNote = '';
+      }
+    }).catch(function () {
+      if (shared === '1') {
+        showView('stories'); renderStories();
+        var st = importStatusEl();
+        if (st) st.textContent = 'That shared book could not be ' +
+          'received. Pick it with Import books instead.';
+      }
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', consumeSharedBooks);
+  } else consumeSharedBooks();
+
   function renderImportedBooks(wrap) {
     var BI = bookImport();
     wrap.appendChild(el('h3', 'graded-head', 'Your books · import your own'));
@@ -6097,11 +6817,16 @@
         : 'The first PDF import downloads the PDF engine once (about 0.5 MB) ' +
           'and keeps it on this device; after that, PDF import works offline.');
     wrap.appendChild(el('p', 'muted small',
-      'Import a Spanish book you own as TXT, EPUB or PDF (up to 20 MB). It is ' +
-      'parsed and stored only on this device — never uploaded — and reads ' +
-      'offline after import, sentence by sentence, with tap-word help. ' +
-      'Bilingual PDFs keep their own English, labelled "From your book". ' +
-      pdfNote));
+      'Import Spanish material you own — pick one or many, or drag and ' +
+      'drop them onto the app. Books/documents: TXT, Markdown, HTML, ' +
+      'EPUB, PDF, MOBI/AZW/AZW3/PRC, RTF, FB2, DOCX, ODT, DjVu text, ' +
+      'CBZ page comics, and ZIP archives of books. Listening: ' +
+      'M4B/MP3/M4A/OGG/OPUS/WAV/FLAC with chapters and resume. ' +
+      'Images: JPG/PNG/WebP preview (no OCR). Everything is parsed ' +
+      'and stored only on this device — never uploaded — and works ' +
+      'offline after import. Text reads sentence by sentence with ' +
+      'tap-word help; bilingual PDFs keep their own English, ' +
+      'labelled "From your book". ' + pdfNote));
     var card = el('div', 'card imported-import-card');
     var status = el('p', 'muted small imported-status');
     status.setAttribute('aria-live', 'polite');
@@ -6113,92 +6838,60 @@
     }
     var input = el('input', 'imported-file');
     input.type = 'file';
-    input.accept = '.txt,.text,.md,.epub,.pdf,text/plain,application/epub+zip,application/pdf';
-    input.setAttribute('aria-label', 'Choose a TXT, EPUB or PDF book file from this device');
-    var pick = el('button', 'btn primary', 'Import a book (TXT, EPUB or PDF)');
-    var cancelBtn = el('button', 'btn small imported-cancel', 'Cancel import');
-    cancelBtn.type = 'button';
-    cancelBtn.hidden = true;
+    input.multiple = true;
+    input.accept = IMPORT_ACCEPT;
+    input.setAttribute('aria-label',
+      'Choose book, document, audio or image files from this device');
+    var pick = el('button', 'btn primary', 'Import books, audio or images');
     pick.type = 'button';
     pick.addEventListener('click', function () { input.click(); });
     input.addEventListener('change', function () {
-      var file = input.files && input.files[0];
+      /* input.files is a LIVE FileList: copy it first, because
+         clearing the input (so the same file can be picked again)
+         empties the list itself. */
+      var files = Array.prototype.slice.call(input.files || []);
       input.value = '';
-      if (!file) return;
-      if (file.size > BI.LIMITS.fileBytes) {
-        status.textContent = 'That file is larger than the 20 MB import limit. ' +
-          'Split it or import a smaller copy.';
-        return;
-      }
-      pick.disabled = true;
-      var cancelState = { cancelled: false };
-      var cancelResolve = null;
-      var cancelPromise = new Promise(function (resolve) {
-        cancelResolve = resolve;
-      });
-      /* Cancel is PDF-only: TXT/EPUB parse fast and cannot be
-         interrupted mid-parse, so no cancel button is shown. */
-      cancelBtn.hidden = true;
-      cancelBtn.onclick = function () {
-        cancelState.cancelled = true;
-        cancelBtn.disabled = true;
-        status.textContent = 'Cancelling…';
-        cancelResolve();
-      };
-      status.textContent = 'Reading "' + file.name + '" on this device…';
-      var importedBook = null;
-      file.arrayBuffer().then(function (buf) {
-        var bytes = new Uint8Array(buf);
-        var isPdf = bytes.length > 4 && bytes[0] === 0x25 &&
-          bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46;
-        if (isPdf && !pdfUnavailableHere()) {
-          cancelBtn.disabled = false;
-          cancelBtn.hidden = false;
-        }
-        return BI.parseBook(file.name, bytes, null, {
-          pdfExtractor: pdfUnavailableHere() ? null : extractPdf,
-          cancelPromise: cancelPromise,
-          isCancelled: function () { return cancelState.cancelled; },
-          onProgress: function (page, total) {
-            status.textContent = 'Reading PDF on this device — page ' +
-              page + ' of ' + total + '…';
-          }
-        });
-      }).then(function (book) {
-        /* A cancel that landed after extraction must not save. */
-        if (cancelState.cancelled) {
-          var err = new Error('Import cancelled — nothing was saved.');
-          err.code = 'cancelled';
-          throw err;
-        }
-        importedBook = book;
-        return BI.store().save(book);
-      }).then(function (meta) {
-        var note = 'Imported "' + meta.title + '" — stored only on this device.';
-        if (importedBook && importedBook.pairedSentences) {
-          note += ' ' + importedBook.pairedSentences +
-            ' sentences carry the book\'s own English ("From your book").';
-        }
-        if (importedBook && importedBook.textlessPages) {
-          note += ' ' + importedBook.textlessPages + ' of ' +
-            importedBook.totalPages + ' pages had no text and were skipped.';
-        }
-        renderStories();
-        /* renderStories rebuilds the import card, so write the
-           result into the fresh status element or it vanishes. */
-        var fresh = document.querySelector('.imported-status');
-        if (fresh) fresh.textContent = note;
-      }).catch(function (e) {
-        status.textContent = (e && e.message) ? e.message
-          : 'That book could not be imported.';
-        pick.disabled = false;
-      }).then(function () { cancelBtn.hidden = true; });
+      if (files.length) queueImportedFiles(files);
     });
+    var dropZone = el('div', 'imported-drop-zone',
+      'Or drop book files here — one or many. Press Enter to pick files instead.');
+    dropZone.tabIndex = 0;
+    dropZone.setAttribute('role', 'button');
+    dropZone.setAttribute('aria-label',
+      'Drop book, document, audio or image files here to import, ' +
+      'or press Enter to choose files');
+    dropZone.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); }
+    });
+    ['dragenter', 'dragover'].forEach(function (ev) {
+      dropZone.addEventListener(ev, function (e) {
+        e.preventDefault(); dropZone.classList.add('drag-over');
+      });
+    });
+    ['dragleave', 'drop'].forEach(function (ev) {
+      dropZone.addEventListener(ev, function () {
+        dropZone.classList.remove('drag-over');
+      });
+    });
+    var cancelBtn = el('button', 'btn small imported-cancel', 'Cancel import');
+    cancelBtn.type = 'button';
+    cancelBtn.hidden = true;
+    cancelBtn.addEventListener('click', cancelImportQueue);
+    var clearBtn = el('button', 'btn small imported-clear', 'Clear finished');
+    clearBtn.type = 'button';
+    clearBtn.hidden = true;
+    clearBtn.addEventListener('click', clearFinishedImports);
+    var queueHost = el('div', 'imported-queue');
+    queueHost.setAttribute('aria-live', 'polite');
     card.appendChild(pick);
+    card.appendChild(dropZone);
     card.appendChild(cancelBtn);
+    card.appendChild(clearBtn);
     card.appendChild(input);
+    card.appendChild(queueHost);
     card.appendChild(status);
     wrap.appendChild(card);
+    renderImportQueue();
     var list = el('div', 'imported-list');
     wrap.appendChild(list);
     var token = ++importedRenderToken;
@@ -6225,20 +6918,33 @@
     cover.type = 'button';
     cover.style.background = 'linear-gradient(160deg, hsl(' + hue +
       ',45%,40%), hsl(' + ((hue + 40) % 360) + ',50%,25%))';
-    cover.appendChild(el('span', 'graded-cover-place', meta.format + ' · your book'));
+    cover.appendChild(el('span', 'graded-cover-place', meta.format + ' · your ' +
+      (meta.kind === 'audio' ? 'audio' : meta.kind === 'image' ? 'image' : 'book')));
     cover.appendChild(el('span', 'graded-cover-title', meta.title));
     cover.appendChild(el('span', 'graded-cover-brand', 'On this device · offline'));
-    cover.setAttribute('aria-label', 'Read ' + meta.title);
+    cover.setAttribute('aria-label',
+      (meta.kind === 'audio' ? 'Listen to ' : 'Open ') + meta.title);
     cover.addEventListener('click', function () { openImportedBook(meta); });
     card.appendChild(cover);
     var body = el('div', 'novel-body');
     if (meta.author) body.appendChild(el('p', 'muted small graded-about', meta.author));
     body.appendChild(el('p', 'muted small graded-about',
-      meta.chapterCount + ' chapters · ' + meta.totalSentences +
-      ' sentences · Spanish → English (offline help)'));
+      meta.kind === 'audio'
+        ? (meta.album ? meta.album + ' · ' : '') +
+          (meta.durationSec ? formatDuration(meta.durationSec) + ' · ' : '') +
+          (meta.tracks && meta.tracks.length
+            ? meta.tracks.length + ' chapters · ' : '') + 'listening, on this device'
+        : meta.kind === 'pages'
+          ? meta.pageCount + ' pages · page reader, on this device'
+          : meta.kind === 'image'
+            ? meta.width + '×' + meta.height + ' · image preview (no OCR)'
+            : meta.chapterCount + ' chapters · ' + meta.totalSentences +
+              ' sentences · Spanish → English (offline help)'));
     body.appendChild(el('p', 'muted small graded-continue',
       pct >= 100 ? 'Finished · 100%'
-        : (pct > 0 ? 'Continue · ' + pct + '% read' : 'Not started yet')));
+        : (pct > 0 ? 'Continue · ' + pct + '% ' +
+            (meta.kind === 'audio' ? 'listened' : 'read')
+          : 'Not started yet')));
     var bar = el('div', 'progress');
     var fill = el('div', 'progress-fill');
     fill.style.width = pct + '%';
@@ -6276,6 +6982,14 @@
         chip.setAttribute('aria-label',
           'Put “' + meta.title + '” on the ' + s.label + ' shelf');
         chip.addEventListener('click', function () {
+          if (!chip.isConnected) return;
+          var safe = window.AnFSpanishSafe;
+          if (!safe || !safe.shouldPersist()) {
+            shelfNote.textContent = safe
+              ? 'Private session: shelf changes are not saved. Turn Private off to change your shelf.'
+              : 'Shelf changes are unavailable because the privacy setting could not be checked.';
+            return;
+          }
           var state = frLoad();
           var cur = fr().shelfStatus(state, meta.id);
           fr().setShelf(state, meta.id, cur === s.status ? null : s.status,
@@ -6290,7 +7004,11 @@
       paintShelf();
     }
     var row = el('div', 'imported-actions');
-    var read = el('button', 'btn primary', pct > 0 && pct < 100 ? 'Continue reading' : 'Read');
+    var read = el('button', 'btn primary',
+      meta.kind === 'audio'
+        ? (pct > 0 && pct < 100 ? 'Continue listening' : 'Listen')
+        : pct > 0 && pct < 100 ? 'Continue reading'
+        : meta.kind === 'image' ? 'View' : 'Read');
     read.type = 'button';
     read.addEventListener('click', function () { openImportedBook(meta); });
     row.appendChild(read);
@@ -6306,7 +7024,14 @@
           if (k.indexOf('imported-' + meta.id) === 0) delete saved[k];
         });
         storeSet('anf-spanish-story-progress', saved);
-        if (fr()) { fr().setShelf(frLoad(), meta.id, null, Date.now()); frSave(); }
+        if (fr()) {
+          var state = frLoad();
+          if (fr().removeImportedShelf(state, meta.id)) {
+            frLive = false;
+            frNotice = 'The deleted book’s timer was discarded. Nothing was logged.';
+          }
+          frSave();
+        }
         renderStories();
       }).catch(function () { del.disabled = false; });
     });
@@ -6318,7 +7043,13 @@
   function openImportedBook(meta) {
     var BI = bookImport();
     if (!BI) return;
+    var token = ++importedOpenToken, generation = importedGeneration();
     BI.store().get(meta.id).then(function (rec) {
+      if (token !== importedOpenToken || !$('view-stories').classList.contains('active')) return;
+      if (rec.meta.kind && rec.meta.kind !== 'text') {
+        openImportedMedia(rec, generation, token);
+        return;
+      }
       if (!rec.chapters || !rec.chapters.length) {
         window.alert('That imported book has no readable chapters on this device. Delete it and import it again.');
         renderStories();
@@ -6326,26 +7057,42 @@
       }
       var p = rec.meta.progress || {};
       var chapter = Math.min(Math.max(p.chapter || 0, 0), rec.chapters.length - 1);
-      openImportedChapter(rec, chapter, p.sentence || 0);
+      var sentence = Math.min(Math.max(p.sentence || 0, 0), rec.chapters[chapter].sentences.length);
+      // A normal-origin local mark may have been saved before a Private
+      // transition invalidated its pending library transaction. Read the
+      // existing ordinary local position only; do not create a new write.
+      var furthest = importedDoneSentences(rec, chapter, sentence);
+      rec.chapters.forEach(function (c, i) {
+        var pos = storyProgress({ id: 'imported-' + rec.meta.id + '-' + i }).sentence || 0;
+        pos = Math.min(Math.max(pos, 0), c.sentences.length);
+        if (!pos) return;
+        var done = importedDoneSentences(rec, i, pos);
+        if (done > furthest) { furthest = done; chapter = i; sentence = pos; }
+      });
+      openImportedChapter(rec, chapter, sentence, generation, token);
     }).catch(function (e) {
+      if (token !== importedOpenToken) return;
       window.alert((e && e.message) ? e.message : 'That book could not be opened.');
       renderStories();
     });
   }
-  function importedDoneSentences(rec, chapterIdx, sentenceIdx) {
-    var done = 0;
-    for (var i = 0; i < chapterIdx && i < rec.chapters.length; i++) {
-      done += rec.chapters[i].sentences.length;
-    }
-    return done + Math.min(sentenceIdx, rec.chapters[chapterIdx].sentences.length);
+
+  var importedMediaUrls = [];
+  function revokeImportedMediaUrls() {
+    importedMediaUrls.forEach(function (u) {
+      try { URL.revokeObjectURL(u); } catch (e) {}
+    });
+    importedMediaUrls = [];
   }
-  function saveImportedProgress(rec, chapterIdx, sentenceIdx) {
-    var progress = { chapter: chapterIdx, sentence: sentenceIdx,
-      doneSentences: importedDoneSentences(rec, chapterIdx, sentenceIdx) };
-    var existing = rec.meta.progress || {};
-    if ((existing.doneSentences || 0) > progress.doneSentences) return; /* furthest point wins */
-    rec.meta.progress = progress;
-    importedPendingProgress[rec.meta.id] = { id: rec.meta.id, progress: progress };
+  function mediaObjectUrl(data, mime) {
+    var url = URL.createObjectURL(new Blob([data], { type: mime || '' }));
+    importedMediaUrls.push(url);
+    return url;
+  }
+  function saveImportedMediaProgress(rec, pseudo, progress) {
+    if (!importedReaderCanSave(pseudo)) { importedPrivacyNotice(); return; }
+    importedPendingProgress[rec.meta.id] = { id: rec.meta.id,
+      progress: progress, generation: pseudo.importedGeneration };
     if (!importedFlushWired && typeof window !== 'undefined') {
       importedFlushWired = true;
       window.addEventListener('pagehide', flushImportedProgress);
@@ -6356,7 +7103,225 @@
     if (importedProgressTimer) clearTimeout(importedProgressTimer);
     importedProgressTimer = setTimeout(flushImportedProgress, 600);
   }
-  function openImportedChapter(rec, chapterIdx, keepSentence) {
+  function openImportedMedia(rec, generation, token) {
+    if (token !== importedOpenToken) return;
+    stopListenAll();
+    revokeImportedMediaUrls();
+    var meta = rec.meta, payload = rec.payload;
+    var pseudo = {
+      id: 'imported-' + meta.id, title: meta.title, level: meta.format,
+      place: meta.title, imported: true,
+      importedGeneration: generation, importedToken: token,
+      sentences: [], es: '', en: ''
+    };
+    currentStory = pseudo;
+    $('story-list').hidden = true;
+    var reader = $('story-reader');
+    reader.hidden = false;
+    $('graded-levels').hidden = true;
+    if ($('graded-vocab')) $('graded-vocab').hidden = true;
+    $('story-level').textContent = meta.title + ' · ' + meta.format +
+      ' · your imported ' +
+      (meta.kind === 'audio' ? 'audio' : meta.kind === 'image' ? 'image' : 'book') +
+      ' · on this device';
+    var offReader = $('graded-offline');
+    offReader.hidden = false;
+    offReader.innerHTML = '';
+    offReader.appendChild(el('span', 'graded-offline-ok',
+      'On this device ✓ · imported ' + meta.format + ', works offline'));
+    var positionNotice = el('p', 'muted small');
+    positionNotice.id = 'imported-position-notice';
+    positionNotice.setAttribute('role', 'status');
+    offReader.appendChild(positionNotice);
+    importedPrivacyNotice();
+    $('story-title').textContent = meta.title;
+    var enP = $('story-en');
+    enP.hidden = true;
+    if ($('story-translate')) $('story-translate').hidden = true;
+    if ($('story-listen')) $('story-listen').hidden = true;
+    var textP = $('story-text');
+    textP.innerHTML = '';
+    var sents = $('story-sentences');
+    sents.innerHTML = '';
+    var extra = $('graded-extra');
+    extra.hidden = false;
+    extra.innerHTML = '';
+    if (!payload) {
+      textP.appendChild(el('p', 'muted',
+        'That imported file has no playable/viewable copy on this ' +
+        'device. Delete it and import it again.'));
+      scrollToEl(reader, 'start');
+      return;
+    }
+    if (meta.kind === 'audio' && payload.data) {
+      var note = el('p', 'muted small',
+        (meta.author ? meta.author + ' · ' : '') +
+        (meta.album ? meta.album + ' · ' : '') +
+        (meta.durationSec ? formatDuration(meta.durationSec) + ' · ' : '') +
+        'Listening position is kept on this device; nothing is uploaded.');
+      textP.appendChild(note);
+      var audio = document.createElement('audio');
+      audio.className = 'imported-audio';
+      audio.controls = true;
+      audio.preload = 'metadata';
+      audio.src = mediaObjectUrl(payload.data, payload.mime || meta.mime);
+      audio.setAttribute('aria-label', 'Play ' + meta.title);
+      extra.appendChild(audio);
+      var speedRow = el('div', 'imported-media-row');
+      speedRow.appendChild(el('span', 'muted small', 'Speed:'));
+      [0.75, 1, 1.25, 1.5].forEach(function (rate) {
+        var b = el('button', 'btn small', rate + '×');
+        b.type = 'button';
+        b.addEventListener('click', function () { audio.playbackRate = rate; });
+        speedRow.appendChild(b);
+      });
+      extra.appendChild(speedRow);
+      var savedPos = (meta.progress && meta.progress.positionSec) || 0;
+      var lastSaved = 0;
+      function savePos() {
+        if (!isFinite(audio.currentTime)) return;
+        saveImportedMediaProgress(rec, pseudo, {
+          positionSec: Math.round(audio.currentTime * 10) / 10,
+          durationSec: isFinite(audio.duration) && audio.duration
+            ? Math.round(audio.duration * 10) / 10 : meta.durationSec || 0,
+          doneSentences: 0
+        });
+      }
+      audio.addEventListener('loadedmetadata', function () {
+        if (savedPos > 5 && (!audio.duration || savedPos < audio.duration - 5)) {
+          try { audio.currentTime = savedPos; } catch (e) {}
+          note.textContent += ' Resumed at ' + formatDuration(savedPos) + '.';
+        }
+      });
+      audio.addEventListener('timeupdate', function () {
+        if (Math.abs(audio.currentTime - lastSaved) >= 5) {
+          lastSaved = audio.currentTime;
+          savePos();
+        }
+      });
+      audio.addEventListener('pause', savePos);
+      audio.addEventListener('ended', savePos);
+      audio.addEventListener('error', function () {
+        note.textContent = 'This device/browser cannot play this ' +
+          meta.format + ' file (codec not supported here). The file ' +
+          'is kept on your shelf; try another device or convert it ' +
+          'to MP3/M4A.';
+      }, true);
+      if (meta.tracks && meta.tracks.length) {
+        extra.appendChild(el('h4', null, 'Chapters'));
+        var list = el('div', 'imported-track-list');
+        meta.tracks.forEach(function (track, i) {
+          var b = el('button', 'btn small imported-track',
+            (i + 1) + '. ' + track.title + ' · ' +
+            formatDuration(track.startSec));
+          b.type = 'button';
+          b.addEventListener('click', function () {
+            try { audio.currentTime = track.startSec; } catch (e) {}
+            audio.play().catch(function () {});
+          });
+          list.appendChild(b);
+        });
+        extra.appendChild(list);
+      }
+    } else if (meta.kind === 'image' && payload.data) {
+      textP.appendChild(el('p', 'muted small',
+        meta.width + '×' + meta.height + ' · Image preview only — ' +
+        'this app does not run OCR, so no text is extracted or ' +
+        'invented from the picture.'));
+      var img = document.createElement('img');
+      img.className = 'imported-image';
+      img.alt = meta.title;
+      img.src = mediaObjectUrl(payload.data, payload.mime || meta.mime);
+      extra.appendChild(img);
+      var zoom = el('button', 'btn small', 'Zoom to full width');
+      zoom.type = 'button';
+      zoom.addEventListener('click', function () {
+        var on = img.classList.toggle('imported-image-zoom');
+        zoom.textContent = on ? 'Fit to screen' : 'Zoom to full width';
+      });
+      extra.appendChild(zoom);
+      saveImportedMediaProgress(rec, pseudo,
+        { viewed: true, doneSentences: 0 });
+    } else if (meta.kind === 'pages' && payload.pages && payload.pages.length) {
+      var page = Math.min(Math.max(
+        (meta.progress && meta.progress.page) || 0, 0),
+        payload.pages.length - 1);
+      var pageNote = el('p', 'muted small', '');
+      textP.appendChild(pageNote);
+      var pageImg = document.createElement('img');
+      pageImg.className = 'imported-image imported-page';
+      extra.appendChild(pageImg);
+      var nav = el('div', 'imported-media-row');
+      var prev = el('button', 'btn small', '← Previous page');
+      prev.type = 'button';
+      var next = el('button', 'btn primary small', 'Next page →');
+      next.type = 'button';
+      var label = el('span', 'muted small imported-page-label', '');
+      nav.appendChild(prev);
+      nav.appendChild(label);
+      nav.appendChild(next);
+      extra.appendChild(nav);
+      var pageUrl = null;
+      function showPage(n) {
+        page = Math.min(Math.max(n, 0), payload.pages.length - 1);
+        var pg = payload.pages[page];
+        if (pageUrl) {
+          try { URL.revokeObjectURL(pageUrl); } catch (e) {}
+          importedMediaUrls = importedMediaUrls.filter(function (u) {
+            return u !== pageUrl;
+          });
+        }
+        pageUrl = mediaObjectUrl(pg.data, pg.mime);
+        pageImg.src = pageUrl;
+        pageImg.alt = meta.title + ', page ' + (page + 1) +
+          ' of ' + payload.pages.length;
+        label.textContent = 'Page ' + (page + 1) + ' of ' +
+          payload.pages.length;
+        pageNote.textContent = 'Page-image reading · ' + pg.width + '×' +
+          pg.height + ' · your place is kept on this device.';
+        prev.disabled = page === 0;
+        next.disabled = page === payload.pages.length - 1;
+        saveImportedMediaProgress(rec, pseudo,
+          { page: page, doneSentences: 0 });
+      }
+      prev.addEventListener('click', function () { showPage(page - 1); });
+      next.addEventListener('click', function () { showPage(page + 1); });
+      showPage(page);
+    } else {
+      textP.appendChild(el('p', 'muted',
+        'That imported file cannot be opened in this build.'));
+    }
+    scrollToEl(reader, 'start');
+  }
+  function importedDoneSentences(rec, chapterIdx, sentenceIdx) {
+    var done = 0;
+    for (var i = 0; i < chapterIdx && i < rec.chapters.length; i++) {
+      done += rec.chapters[i].sentences.length;
+    }
+    return done + Math.min(sentenceIdx, rec.chapters[chapterIdx].sentences.length);
+  }
+  function saveImportedProgress(rec, chapterIdx, sentenceIdx, pseudo) {
+    if (!importedReaderCanSave(pseudo)) return;
+    var progress = { chapter: chapterIdx, sentence: sentenceIdx,
+      doneSentences: importedDoneSentences(rec, chapterIdx, sentenceIdx) };
+    var queued = importedPendingProgress[rec.meta.id];
+    var existing = queued && queued.generation === pseudo.importedGeneration
+      ? queued.progress : (rec.meta.progress || {});
+    if ((existing.doneSentences || 0) > progress.doneSentences) return; /* furthest point wins */
+    importedPendingProgress[rec.meta.id] = { id: rec.meta.id, progress: progress,
+      generation: pseudo.importedGeneration };
+    if (!importedFlushWired && typeof window !== 'undefined') {
+      importedFlushWired = true;
+      window.addEventListener('pagehide', flushImportedProgress);
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'hidden') flushImportedProgress();
+      });
+    }
+    if (importedProgressTimer) clearTimeout(importedProgressTimer);
+    importedProgressTimer = setTimeout(flushImportedProgress, 600);
+  }
+  function openImportedChapter(rec, chapterIdx, keepSentence, generation, token) {
+    if (token !== importedOpenToken) return;
     stopListenAll();
     var chapter = rec.chapters[chapterIdx];
     if (!chapter) return;
@@ -6366,6 +7331,7 @@
       level: rec.meta.format,
       place: rec.meta.title,
       imported: true,
+      importedGeneration: generation, importedToken: token,
       sentences: chapter.sentences.map(function (s) {
         return typeof s === 'string'
           ? { es: s, en: '', lang: '' }
@@ -6379,11 +7345,15 @@
     };
     currentStory = pseudo;
     gradedReadPlace = Math.min(keepSentence || 0, pseudo.sentences.length);
-    recordStoryOpen(pseudo.id);
-    recordActivity('reading', 1);
     $('story-list').hidden = true;
     var reader = $('story-reader');
     reader.hidden = false;
+    if ($('story-listen')) $('story-listen').hidden = false;
+    if ($('story-translate')) $('story-translate').hidden = false;
+    if (importedReaderCanSave(pseudo)) {
+      recordStoryOpen(pseudo.id);
+      recordActivity('reading', 1);
+    }
     $('graded-levels').hidden = true;
     if ($('graded-vocab')) $('graded-vocab').hidden = true;
     $('story-level').textContent = rec.meta.title + ' · chapter ' +
@@ -6394,6 +7364,11 @@
     offReader.innerHTML = '';
     offReader.appendChild(el('span', 'graded-offline-ok',
       'On this device ✓ · imported book, reads offline'));
+    var positionNotice = el('p', 'muted small');
+    positionNotice.id = 'imported-position-notice';
+    positionNotice.setAttribute('role', 'status');
+    offReader.appendChild(positionNotice);
+    importedPrivacyNotice();
     $('story-title').textContent = chapter.title;
     var enP = $('story-en');
     enP.textContent = 'English help for your book stays on this device: ' +
@@ -6405,10 +7380,12 @@
     enP.hidden = true;
     $('story-translate').textContent = 'About English help';
     function markRead(n) {
+      if (!importedReaderCurrent(pseudo)) return;
       var done = Math.max(storyProgress(pseudo).sentence || 0, n);
+      if (!importedReaderCanSave(pseudo)) { importedPrivacyNotice(); return; }
       saveStoryProgress(pseudo, { sentence: done });
       updateStoryProgress(pseudo, done);
-      saveImportedProgress(rec, chapterIdx, done);
+      saveImportedProgress(rec, chapterIdx, done, pseudo);
       return done;
     }
     var textP = $('story-text');
@@ -6478,7 +7455,7 @@
     });
     select.value = String(chapterIdx);
     select.addEventListener('change', function () {
-      openImportedChapter(rec, Number(select.value), 0);
+      if (importedReaderCurrent(pseudo)) openImportedChapter(rec, Number(select.value), 0, generation, token);
     });
     extra.appendChild(select);
     var nav = el('div', 'novel-nav');
@@ -6487,7 +7464,7 @@
         '← ' + rec.chapters[chapterIdx - 1].title);
       prevBtn.type = 'button';
       prevBtn.addEventListener('click', function () {
-        openImportedChapter(rec, chapterIdx - 1, 0);
+        if (importedReaderCurrent(pseudo)) openImportedChapter(rec, chapterIdx - 1, 0, generation, token);
       });
       nav.appendChild(prevBtn);
     }
@@ -6496,8 +7473,9 @@
         'Next chapter — ' + rec.chapters[chapterIdx + 1].title + ' →');
       nextBtn.type = 'button';
       nextBtn.addEventListener('click', function () {
+        if (!importedReaderCurrent(pseudo)) return;
         markRead(pseudo.sentences.length);
-        openImportedChapter(rec, chapterIdx + 1, 0);
+        openImportedChapter(rec, chapterIdx + 1, 0, generation, token);
       });
       nav.appendChild(nextBtn);
     } else {
@@ -6599,12 +7577,13 @@
      published FSRS-5 update rules, not the fitted parameters — good enough
      for a personal deck, and honest about it. States are New → Not Yet → Solid. */
   function fsrsGet() { return storeGet('anf-spanish-fsrs', {}); }
-  function fsrsAdd(wordEs, wordEn) {
+  function fsrsAdd(wordEs, wordEn, write) {
     var key = norm(wordEs);
     var all = fsrsGet();
     if (all[key]) return all[key];
     all[key] = { lemma: wordEs, en: wordEn || '', state: 'new', stability: 0, difficulty: 5, due: Date.now(), reps: 0, lapses: 0, added: Date.now() };
-    storeSet('anf-spanish-fsrs', all);
+    if (write) { if (!write('anf-spanish-fsrs', all)) return null; }
+    else storeSet('anf-spanish-fsrs', all);
     return all[key];
   }
   function fsrsRetrievability(elapsedDays, stability) {
@@ -6878,11 +7857,58 @@
      the real FSRS deck and graded-story progress. Confirm-first;
      opening Review or a story is the only action, nothing is
      deleted, archived or rescheduled. */
-  function renderTriageInbox() {
-    var host = $('triage-inbox');
-    var T = (typeof ANF_TRIAGE !== 'undefined') ? ANF_TRIAGE : null;
-    if (!host || !T) return;
-    var saved = gradedSaved(), openers = {}, reading = [];
+  function triageMayAct() {
+    try { return !!(window.AnFSpanishSafe && window.AnFSpanishSafe.shouldPersist()); }
+    catch (e) { return false; }
+  }
+  function triagePrivacyGeneration() {
+    return window.AnFSpanishSafe && window.AnFSpanishSafe.privateSessionGeneration
+      ? window.AnFSpanishSafe.privateSessionGeneration() : null;
+  }
+  function ownTriageSession(owner) {
+    owner.triageOwned = true;
+    owner.triageGeneration = triagePrivacyGeneration();
+    return owner;
+  }
+  function triageOwnerAllowed(owner) {
+    if (!owner || !owner.triageOwned) return true;
+    if (owner.triageBlocked || !triageMayAct() ||
+        (owner.triageGeneration !== null && owner.triageGeneration !== triagePrivacyGeneration())) {
+      owner.triageBlocked = true;
+      return false;
+    }
+    return true;
+  }
+  function triageReaderNotice() {
+    var reader = $('story-reader'), notice = $('triage-reader-notice');
+    if (!reader) return;
+    if (!notice) {
+      notice = el('p', 'muted small'); notice.id = 'triage-reader-notice';
+      notice.setAttribute('role', 'status'); reader.prepend(notice);
+    }
+    notice.textContent = 'Private session changed — this inbox reading is not saving progress. Reopen from the inbox in normal mode to resume saving.';
+  }
+  function triageReadingAllowed(st) {
+    if (st && st.triageOwned && (currentStory !== st || !$('view-stories').classList.contains('active'))) return false;
+    if (triageOwnerAllowed(st)) return true;
+    triageReaderNotice();
+    return false;
+  }
+  window.addEventListener('anf-private-session-change', function () {
+    if (currentStory && currentStory.triageOwned && !triageOwnerAllowed(currentStory) &&
+        $('view-stories').classList.contains('active')) triageReaderNotice();
+    if (reviewSession && reviewSession.triageOwned && !triageOwnerAllowed(reviewSession) &&
+        $('view-review').classList.contains('active')) {
+      var body = $('review-body');
+      if (body) body.appendChild(el('p', 'muted small', 'Private session changed — this inbox review cannot save.'));
+    }
+  });
+  function triageVisible() {
+    var home = $('view-explore');
+    return !!(home && home.classList.contains('active'));
+  }
+  function triageSnapshot() {
+    var saved = gradedSaved(), targets = Object.create(null), reading = [];
     GRADED.concat(NOVEL_CHAPTERS).forEach(function (st) {
       if (!st || !st.levels || !Array.isArray(st.levels.A1)) return;
       var last = saved[st.id];
@@ -6894,13 +7920,43 @@
       var id = st.id + ':' + lv;
       reading.push({ id: id, title: st.title + ' · ' + lv, at: (last && last.at) || 0,
         pct: total ? Math.round(done / total * 100) : 0 });
-      openers[id] = function () { showView('stories'); openGraded(st, lv); };
+      targets[id] = { story: st, level: lv };
     });
-    T.mount(host, { fsrs: fsrsGet(), reading: reading,
-      extra: { streaks: streaksGet(), today: todayKey(), yesterday: yesterdayKey() } }, { el: el,
+    return { fsrs: fsrsGet(), reading: reading, targets: targets,
+      extra: { streaks: streaksGet(), today: todayKey(), yesterday: yesterdayKey() } };
+  }
+  function renderTriageInbox() {
+    var host = $('triage-inbox');
+    var T = (typeof ANF_TRIAGE !== 'undefined') ? ANF_TRIAGE : null;
+    if (!host || !T) return;
+    var initial = triageSnapshot();
+    T.mount(host, initial, { el: el, visible: triageVisible, allowed: triageMayAct,
+      privacyGeneration: triagePrivacyGeneration,
       onAction: function (item) {
-        if (item.kind === 'read' && openers[item.storyId]) openers[item.storyId]();
-        else startCardQueue(item.kind === 'learn' ? 'learn' : 'practice');
+        if (!triageVisible() || !triageMayAct())
+          return { ok: false, message: 'Private session or inbox closed — nothing opened or saved.' };
+        var fresh = triageSnapshot(), piles = T.classify(fresh.fsrs, fresh.reading);
+        var exact = piles.needs.concat(piles.worth, piles.low).find(function (candidate) {
+          return candidate.id === item.id && candidate.kind === item.kind && candidate.title === item.title &&
+            candidate.wordKey === item.wordKey && candidate.storyId === item.storyId;
+        });
+        if (!exact) return { ok: false, message: 'That item changed. Reopen Home and choose it again.' };
+        if (exact.kind === 'read') {
+          var target = fresh.targets[exact.storyId];
+          if (!target) return { ok: false, message: 'That story is no longer available.' };
+          showView('stories'); openGraded(target.story, target.level, 0, true);
+          return { ok: true };
+        }
+        var node = Object.prototype.hasOwnProperty.call(fresh.fsrs, exact.wordKey) ? fresh.fsrs[exact.wordKey] : null;
+        if (!node || (exact.kind !== 'learn' && exact.kind !== 'practice'))
+          return { ok: false, message: 'That exact word is no longer available.' };
+        if (exact.kind === 'learn' ? node.reps !== 0 :
+            !(node.reps > 0 && typeof node.due === 'number' && isFinite(node.due) && node.due <= Date.now()))
+          return { ok: false, message: 'That word is not ready for its normal review queue. Nothing opened or rescheduled.' };
+        reviewMode = 'cards';
+        reviewSession = ownTriageSession({ queue: [exact.wordKey], i: 0, done: 0 });
+        showView('review');
+        return { ok: true };
       } });
   }
   /* Offline share packet (app/offline-share.js): ticked saved words
@@ -7023,6 +8079,41 @@
     var b = el('button', 'btn small' + (cls ? ' ' + cls : ''), label);
     b.type = 'button'; b.addEventListener('click', fn); return b;
   }
+  function frGeneration() {
+    var safe = window.AnFSpanishSafe;
+    try { return safe && typeof safe.privateSessionGeneration === 'function' &&
+      safe.shouldPersist() ? safe.privateSessionGeneration() : null; }
+    catch (e) { return null; }
+  }
+  function frCurrent(owner) {
+    return !!owner && owner.isConnected && $('view-stories').classList.contains('active') &&
+      (!owner.closest('.fr-card') || $('story-reader').hidden);
+  }
+  function frAllowed(owner, generation) {
+    return frCurrent(owner) && typeof generation === 'number' && frGeneration() === generation;
+  }
+  function frRead() {
+    var read;
+    try { read = fr().readDurable(localStorage); } catch (e) { read = { ok: false }; }
+    if (read.ok) frState = read.state;
+    return read;
+  }
+  function frError(reason) {
+    if (reason === 'private') return 'Private or earlier form — not saved. Open a fresh ordinary form to continue.';
+    if (reason === 'stale') return 'That timer changed. Reopen Free Reading to check the current timer.';
+    if (reason === 'read' || reason === 'write') return 'Storage unavailable — nothing saved. Your existing log is unchanged. Try again.';
+    return 'Give minutes between 1 and ' + fr().CAP_MIN + '.';
+  }
+  function frCommit(owner, generation, expected, mutate, status) {
+    var result;
+    if (!frAllowed(owner, generation)) result = { ok: false, reason: 'private' };
+    else try { result = fr().transact(localStorage, expected, function () {
+      return frAllowed(owner, generation);
+    }, mutate); } catch (e) { result = { ok: false, reason: 'read' }; }
+    if (!result.ok) { if (status.isConnected) status.textContent = frError(result.reason); return null; }
+    frState = result.state;
+    return result.value;
+  }
   function frAfterLog(session) {
     frLive = false;
     frNotice = 'Logged ' + session.minutes + ' minutes of “' + session.title + '”' +
@@ -7031,6 +8122,19 @@
     renderFreeReadingBar();
     if ($('story-reader').hidden) renderStories();
   }
+  var frRefreshingPrivacy = false;
+  window.addEventListener('anf-private-session-change', function () {
+    if (frRefreshingPrivacy || !fr() || !$('view-stories').classList.contains('active')) return;
+    frRefreshingPrivacy = true;
+    try {
+      var old = $('story-list').querySelector('.fr-card');
+      if (old && $('story-reader').hidden) {
+        var wrap = el('div');
+        renderFreeReading(wrap);
+        old.replaceWith(wrap.firstChild);
+      } else renderFreeReadingBar();
+    } finally { frRefreshingPrivacy = false; }
+  });
   function renderFreeReadingBar() {
     if (!fr()) return;
     var list = $('story-list');
@@ -7041,100 +8145,141 @@
     }
     if (frTick) { clearInterval(frTick); frTick = null; }
     bar.innerHTML = '';
-    var state = frLoad();
-    var found = fr().assess(state, Date.now());
-    if (found && found.status === 'backwards') {
-      frSave();
-      frNotice = 'A reading timer was discarded because the clock had moved backwards. Nothing was logged.';
-      found = null;
-    }
+    bar.classList.remove('fr-done');
+    var read = frRead();
+    var state = read.ok ? read.state : frState || fr().empty();
+    // assess may mutate its argument on clock rollback; only a disposable
+    // copy is inspected. A recovered timer is never silently discarded.
+    var found = fr().assess(fr().normalize(state), Date.now());
+    var generation = frGeneration();
+    var status = el('p', 'muted small'); status.setAttribute('aria-live', 'polite');
+    if (!read.ok) status.textContent = frError('read');
+    if (generation === null) status.textContent = 'Private session: timers and reading logs are not saved. Your previous timer is kept.';
     if (!found) {
-      bar.hidden = !frNotice;
+      bar.hidden = !frNotice && !status.textContent;
       if (frNotice) {
         var note = el('p', 'fr-note', frNotice);
         note.setAttribute('aria-live', 'polite');
         bar.appendChild(note);
-        bar.appendChild(frBtn('OK', '', function () { frNotice = ''; renderFreeReadingBar(); }));
+        bar.appendChild(frBtn('OK', '', function () { if (!frCurrent(this)) return; frNotice = ''; renderFreeReadingBar(); }));
       }
+      bar.appendChild(status);
       return;
     }
     bar.hidden = false;
-    var a = found.active;
+    var a = state.active;
+    var expected = fr().normalize(state).active;
     bar.appendChild(el('p', 'kicker', 'Free Reading'));
-    if (!frLive) { /* found after a reload or a killed tab: offer, never assume */
+    function discard() {
+      if (!frCommit(this, generation, expected, function (candidate) {
+        fr().discard(candidate); return true;
+      }, status)) return;
+      frLive = false; frNotice = ''; renderFreeReadingBar();
+      if ($('story-reader').hidden) renderStories();
+    }
+    function keep() {
+      if (!frAllowed(this, generation)) { status.textContent = frError('private'); return; }
+      frLive = true; renderFreeReadingBar();
+    }
+    function openForm(minutes, owner) {
+      if (!frAllowed(owner, generation)) { status.textContent = frError('private'); return; }
+      var current = frRead();
+      if (!current.ok) { status.textContent = frError('read'); return; }
+      if (!fr().sameActive(current.state.active, expected)) { status.textContent = frError('stale'); return; }
+      if (Date.now() < expected.startedAt) {
+        status.textContent = 'Clock moved backwards. Timer kept; nothing was logged. Discard explicitly or wait for the clock to recover.';
+        return;
+      }
+      if (frTick) { clearInterval(frTick); frTick = null; }
+      frStopForm(bar, minutes, expected, generation);
+    }
+    if (found.status === 'backwards') {
+      bar.appendChild(el('p', 'fr-note', 'Clock moved backwards. Timer kept; nothing was logged. Discard explicitly or wait for the clock to recover.'));
+      bar.appendChild(frBtn('Discard timer', '', discard));
+      bar.appendChild(status);
+      return;
+    }
+    if (!frLive) {
       bar.appendChild(el('p', 'fr-note',
         'You started “' + a.title + '” ' + found.elapsedMin + ' minute' +
         (found.elapsedMin === 1 ? '' : 's') + ' ago, for ' + a.plannedMin +
         '. Nothing was logged — the app does not know how much of that was reading.'));
       var row = el('div', 'fr-row');
       row.appendChild(frBtn('Log ' + a.plannedMin + ' min', 'primary',
-        function () { frStopForm(bar, a.plannedMin); }));
+        function () { openForm(a.plannedMin, this); }));
       if (found.cappedMin !== a.plannedMin) {
         row.appendChild(frBtn('Log ' + found.cappedMin + ' min' +
           (found.elapsedMin > fr().CAP_MIN ? ' (capped)' : ''), '',
-          function () { frStopForm(bar, found.cappedMin); }));
+          function () { openForm(found.cappedMin, this); }));
       }
-      row.appendChild(frBtn('Keep reading', '', function () { frLive = true; renderFreeReadingBar(); }));
-      row.appendChild(frBtn('Discard timer', '', function () {
-        fr().discard(state); frSave(); frNotice = ''; renderFreeReadingBar();
-        if ($('story-reader').hidden) renderStories();
-      }));
-      bar.appendChild(row);
+      row.appendChild(frBtn('Keep reading', '', keep));
+      row.appendChild(frBtn('Discard timer', '', discard));
+      bar.appendChild(row); bar.appendChild(status);
       return;
     }
-    var clock = el('p', 'fr-clock');
-    clock.setAttribute('aria-live', 'off');
+    var clock = el('p', 'fr-clock'); clock.setAttribute('aria-live', 'off');
     bar.appendChild(el('p', 'fr-note', 'Reading “' + a.title + '” — just read. No quiz at the end.'));
     bar.appendChild(clock);
     var row2 = el('div', 'fr-row');
     row2.appendChild(frBtn('Stop and log', 'primary', function () {
-      var now = fr().assess(state, Date.now());
-      if (frTick) { clearInterval(frTick); frTick = null; }
-      frStopForm(bar, now ? Math.max(1, Math.round((Date.now() - a.startedAt) / 60000)) : a.plannedMin);
+      openForm(Math.max(1, Math.round((Date.now() - a.startedAt) / 60000)), this);
     }));
-    row2.appendChild(frBtn('Discard timer', '', function () {
-      fr().discard(state); frSave(); frLive = false; renderFreeReadingBar();
-      if ($('story-reader').hidden) renderStories();
-    }));
-    bar.appendChild(row2);
+    row2.appendChild(frBtn('Discard timer', '', discard));
+    bar.appendChild(row2); bar.appendChild(status);
     function tick() {
+      if (Date.now() < a.startedAt) {
+        clock.textContent = 'Clock moved backwards. Timer kept; nothing was logged.';
+        if (frTick) { clearInterval(frTick); frTick = null; }
+        return;
+      }
       var left = a.startedAt + a.plannedMin * 60000 - Date.now();
       if (left > 0) {
         var s = Math.ceil(left / 1000);
         clock.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + ' left';
       } else {
-        clock.textContent = 'Time is up — keep reading if you like. ' +
-          'Nothing is logged until you choose.';
+        clock.textContent = 'Time is up — keep reading if you like. Nothing is logged until you choose.';
         bar.classList.add('fr-done');
-        if (frTick) { clearInterval(frTick); frTick = null; } /* nothing left to count */
+        if (frTick) { clearInterval(frTick); frTick = null; }
       }
     }
     tick();
     if (!bar.classList.contains('fr-done')) frTick = setInterval(tick, 1000);
   }
-  function frStopForm(bar, minutes) {
-    var state = frLoad(), a = state.active;
-    if (!a) { renderFreeReadingBar(); return; }
+  function frStopForm(bar, minutes, expected, generation) {
+    if (!expected) { renderFreeReadingBar(); return; }
     bar.innerHTML = '';
     bar.classList.remove('fr-done');
     bar.appendChild(el('p', 'kicker', 'Free Reading'));
-    var label = el('label', 'fr-field', 'Minutes you actually read — “' + a.title + '”');
+    var label = el('label', 'fr-field', 'Minutes you actually read — “' + expected.title + '”');
     var input = el('input', 'fr-minutes');
     input.type = 'number'; input.min = '1'; input.max = String(fr().CAP_MIN);
     input.value = String(fr().clampMinutes(minutes) || 1);
-    label.appendChild(input);
-    bar.appendChild(label);
+    label.appendChild(input); bar.appendChild(label);
     var status = el('p', 'muted small'); status.setAttribute('aria-live', 'polite');
     function choose(outcome) {
+      if (!input.isConnected || state.active !== a) return;
       var session = fr().log(state, Number(input.value), outcome, Date.now());
       if (!session) { status.textContent = 'Give minutes between 1 and ' + fr().CAP_MIN + '.'; return; }
       frSave(); frAfterLog(session);
+  }
+    function choose(owner, outcome) {
+      if (Date.now() < expected.startedAt) {
+        if (status.isConnected) status.textContent = 'Clock moved backwards. Timer kept; nothing was logged.';
+        return;
+      }
+      var session = frCommit(owner, generation, expected, function (candidate) {
+        return fr().log(candidate, Number(input.value), outcome, Date.now());
+      }, status);
+      if (session) frAfterLog(session);
     }
     var row = el('div', 'fr-row');
-    row.appendChild(frBtn('Stopped for now', 'primary', function () { choose('stopped'); }));
-    row.appendChild(frBtn('Finished it', '', function () { choose('finished'); }));
-    row.appendChild(frBtn('Abandon it — that is fine', '', function () { choose('abandoned'); }));
-    row.appendChild(frBtn('Keep reading', '', function () { frLive = true; renderFreeReadingBar(); }));
+    row.appendChild(frBtn('Stopped for now', 'primary', function () { choose(this, 'stopped'); }));
+    row.appendChild(frBtn('Finished it', '', function () { choose(this, 'finished'); }));
+    row.appendChild(frBtn('Abandon it — that is fine', '', function () { choose(this, 'abandoned'); }));
+    row.appendChild(frBtn('Keep reading', '', function () {
+      if (!frAllowed(this, generation)) { status.textContent = frError('private'); return; }
+      frLive = true; renderFreeReadingBar();
+    }));
     bar.appendChild(row);
     bar.appendChild(el('p', 'muted small',
       'Abandoning loses nothing: your place and words stay, and there is nothing to keep up.'));
@@ -7143,7 +8288,9 @@
   function renderFreeReading(wrap) {
     if (!fr()) return;
     renderFreeReadingBar();
-    var state = frLoad();
+    var read = frRead();
+    var state = read.ok ? read.state : frState || fr().empty();
+    var generation = frGeneration();
     var card = el('div', 'card fr-card');
     card.appendChild(el('p', 'kicker', 'Read for pleasure'));
     card.appendChild(el('h3', null, 'Free Reading'));
@@ -7152,6 +8299,9 @@
       'yourself. No quiz, no book report, nothing to keep up — putting a book ' +
       'down for good is a normal choice. The log stays on this device and ' +
       'travels in your progress backup; imported book text never does.'));
+    if (generation === null) card.appendChild(el('p', 'muted small',
+      'Private session: no reading timer or log will be saved. You can still read stories.'));
+    if (!read.ok) card.appendChild(el('p', 'muted small', frError('read')));
     var sum = fr().summarize(state, Date.now());
     if (sum.totalSessions) {
       card.appendChild(el('p', 'muted small fr-summary',
@@ -7243,11 +8393,19 @@
     card.appendChild(row);
     var status = el('p', 'muted small'); status.setAttribute('aria-live', 'polite');
     card.appendChild(frBtn('Start reading', 'primary', function () {
+      if (!select.isConnected) return;
+      if (!frCurrent(this)) return;
       var entry = entries[select.value];
       if (!entry) { status.textContent = 'Pick something to read first.'; return; }
-      frNotice = '';
-      fr().start(state, entry.make(level.value), Number(planned.value), Date.now());
-      frSave(); frLive = true;
+      if (generation === null && frGeneration() === null) {
+        // This path opens the usual reader only; its own privacy gates
+        // are supplied separately by the built-in/imported reader PRs.
+        entry.open(level.value); return; /* no Free Reading write */
+      }
+      if (!frCommit(this, generation, null, function (candidate) {
+        return fr().start(candidate, entry.make(level.value), Number(planned.value), Date.now());
+      }, status)) return;
+      frNotice = ''; frLive = true;
       entry.open(level.value);
       renderFreeReadingBar();
     }));
@@ -7263,9 +8421,10 @@
     mrow.appendChild(frBtn('Start timer for it', '', function () {
       var item = fr().manualItem(title.value);
       if (!item) { status.textContent = 'Give it a title first.'; return; }
-      frNotice = '';
-      fr().start(state, item, Number(planned.value), Date.now());
-      frSave(); frLive = true; renderStories();
+      if (!frCommit(this, generation, null, function (candidate) {
+        return fr().start(candidate, item, Number(planned.value), Date.now());
+      }, status)) return;
+      frNotice = ''; frLive = true; renderStories();
     }));
     var did = el('input', 'fr-minutes');
     did.type = 'number'; did.min = '1'; did.max = String(fr().CAP_MIN); did.placeholder = 'Minutes';
@@ -7280,9 +8439,10 @@
     mrow.appendChild(frBtn('Log reading I already did', '', function () {
       var item = fr().manualItem(title.value);
       if (!item) { status.textContent = 'Give it a title first.'; return; }
-      var session = fr().log(state, Number(did.value), outcome.value, Date.now(), item, true);
-      if (!session) { status.textContent = 'Give minutes between 1 and ' + fr().CAP_MIN + '.'; return; }
-      frSave(); frAfterLog(session);
+      var session = frCommit(this, generation, null, function (candidate) {
+        return fr().log(candidate, Number(did.value), outcome.value, Date.now(), item, true);
+      }, status);
+      if (session) frAfterLog(session);
     }));
     card.appendChild(mrow);
     card.appendChild(status);
@@ -7394,7 +8554,8 @@
     var c = reviewCounts();
     var s = streaksGet();
     var p = pointsGet();
-    var days = activeDays();
+    var today = todayKey();
+    var days = activeDays().filter(function (key) { return key <= today; });
     var act = activityGet();
     wrap.innerHTML = '';
     var stats = el('div', 'loop-tiles analytics-tiles');
@@ -7419,10 +8580,12 @@
     var AG = (typeof ANF_ANALYTICS_GROWTH !== 'undefined') ? ANF_ANALYTICS_GROWTH : null;
     for (var d = 1; d <= lastDay; d++) {
       var key = year + '-' + String(month + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
-      var inten = AG ? AG.dayIntensity(act[key])
-        : { count: act[key] ? 1 : 0, level: act[key] ? 1 : 0, backfilled: false };
+      var future = key > today;
+      var entry = future ? null : act[key];
+      var inten = AG ? AG.dayIntensity(entry)
+        : { count: entry ? 1 : 0, level: entry ? 1 : 0, backfilled: false };
       var cell = el('span', 'analytics-day' + (inten.level ? ' analytics-active analytics-l' + inten.level : '') +
-        (key === todayKey() ? ' analytics-today' : '') + (d > now.getDate() ? ' analytics-future' : ''), String(d));
+        (key === today ? ' analytics-today' : '') + (future ? ' analytics-future' : ''), String(d));
       if (inten.backfilled) cell.title = key + ' — active (dated evidence from before this calendar; no count was kept)';
       else if (inten.count) cell.title = key + ' — ' + inten.count + ' recorded action' + (inten.count === 1 ? '' : 's');
       cal.appendChild(cell);
@@ -7617,6 +8780,11 @@
       }
       return;
     }
+    var owner = reviewSession;
+    if (!triageOwnerAllowed(owner)) {
+      body.appendChild(el('p', 'muted small', 'Private session changed — this inbox review is not saved. Reopen the inbox in normal mode.'));
+      return;
+    }
     var all = fsrsGet();
     if (reviewSession.i >= reviewSession.queue.length) {
       recordRetrieval();
@@ -7661,7 +8829,13 @@
         var b = el('button', null, g[1] + ' · ' + fsrsIntervalLabel(node, g[0]));
         b.type = 'button';
         b.addEventListener('click', function () {
+          if (owner.triageOwned && (reviewSession !== owner || owner.queue[owner.i] !== key ||
+              !$('view-review').classList.contains('active') || !body.contains(b) || !triageOwnerAllowed(owner))) {
+            body.appendChild(el('p', 'muted small', 'Private session changed or this inbox review closed — nothing saved.'));
+            return;
+          }
           var all2 = fsrsGet();
+          if (owner.triageOwned && !all2[key]) { body.appendChild(el('p', 'muted small', 'That exact word is no longer available. Nothing saved.')); return; }
           fsrsApply(all2[key], g[0], Date.now());
           storeSet('anf-spanish-fsrs', all2);
           recordActivity('cards', 1);
@@ -7725,12 +8899,19 @@
       CLOZE_SRS.scheduledItems(clozeState())));
   }
   function clozeState() { return storeGet('anf-spanish-cloze-srs', {}); }
+  function clozeMayPersist(round) {
+    var safe = window.AnFSpanishSafe;
+    return safe && typeof safe.privateSessionGeneration === 'function' && safe.shouldPersist() &&
+      (!round || round.privateGeneration === safe.privateSessionGeneration());
+  }
   function buildClozeSession(excludeIds) {
     var pool = clozePool();
     var items = CLOZE_SRS
       ? CLOZE_SRS.pickBatch(pool, clozeState(), Date.now(), 5, excludeIds || [])
       : pool.sort(function () { return Math.random() - 0.5; }).slice(0, 5);
-    return { items: items, i: 0, done: 0, total: 0 };
+    var canSave = clozeMayPersist();
+    return { items: items, i: 0, done: 0, total: 0, privatePractice: !canSave,
+      privateGeneration: canSave ? window.AnFSpanishSafe.privateSessionGeneration() : null };
   }
   var clozeSession = null;
   function renderCloze(body) {
@@ -7738,7 +8919,9 @@
       var due = CLOZE_SRS ? CLOZE_SRS.dueCount(clozePool(), clozeState(), Date.now()) : 0;
       body.appendChild(el('p', null, 'Five sentences, five missing words — from the graded stories and examples, mixed levels, no hints until you answer. Type the word from memory.' +
         (due ? ' ' + due + ' recall' + (due === 1 ? ' is' : 's are') + ' due back now.' : '') +
-        ' Missed words return soon, known words stretch out. No hearts, no daily cap — keep going as long as you like, stop whenever.'));
+        (clozeMayPersist() ? ' Missed words return soon, known words stretch out.' :
+           ' Private session: your answers do not change your saved schedule.') +
+         ' No hearts, no daily cap — keep going as long as you like, stop whenever.'));
       var start = el('button', 'btn primary', 'Start cloze recall');
       start.type = 'button';
       start.addEventListener('click', function () { clozeSession = buildClozeSession(); renderReview(); });
@@ -7746,7 +8929,8 @@
       return;
     }
     if (clozeSession.i >= clozeSession.items.length) {
-      recordRetrieval();
+      if (!clozeMayPersist()) clozeSession.privatePractice = true;
+      if (!clozeSession.privatePractice) recordRetrieval();
       if (!clozeSession.celebrated) {
         clozeSession.celebrated = true;
         showWinBanner(body, 'Recall complete!');
@@ -7755,7 +8939,9 @@
       body.appendChild(el('h3', null, 'Recall complete'));
       body.appendChild(el('p', 'gloss', 'You finished ' + clozeSession.done + ' recalls this round' +
         (clozeSession.total > clozeSession.done ? ' (' + clozeSession.total + ' this sitting)' : '') +
-        ' — levels mixed together, the way real Spanish mixes them. Missed words are already scheduled to return soon.'));
+        ' — levels mixed together, the way real Spanish mixes them.' +
+         (clozeSession.privatePractice ? ' Private answers were not added to your schedule.' :
+           ' Missed words are already scheduled to return soon.')));
       var again = el('button', 'btn primary', 'Keep going — five more');
       again.type = 'button';
       again.addEventListener('click', function () {
@@ -7800,11 +8986,8 @@
       }
       clozeSession.done++;
       clozeSession.total++;
-      /* Private session: practice is not saved — no schedule write,
-         so nothing new becomes exportable. Existing state is left
-         untouched, never deleted. */
-      if (CLOZE_SRS && item.id &&
-          !(window.AnFSpanishSafe && !window.AnFSpanishSafe.shouldPersist())) {
+      if (!clozeMayPersist(clozeSession)) clozeSession.privatePractice = true;
+      if (!clozeSession.privatePractice && CLOZE_SRS && item.id) {
         var content = item.src === 'graded' ? null
           : { s: item.s, a: item.a, note: item.note, tense: item.tense, src: item.src };
         storeSet('anf-spanish-cloze-srs',
@@ -7863,7 +9046,73 @@
   }
 
   /* ----- self-talk studio ----- */
-  var selfTalkIdx = 0;
+  var selfTalkIdx = 0, selfTalkOwner = 0, selfTalkSpeech = null, selfTalkPrivacyRenderPending = false;
+  function selfTalkScope() {
+    var h = window.AnFSpanishSafe;
+    if (!h || typeof h.privateSessionGeneration !== 'function' || typeof h.shouldPersist !== 'function') return null;
+    var ordinary = h.shouldPersist();
+    return { owner: selfTalkOwner, helper: h, generation: h.privateSessionGeneration(), ordinary: ordinary, prompt: selfTalkPrompt().es, day: todayKey() };
+  }
+  function selfTalkCurrent(scope, persist) {
+    var now = selfTalkScope();
+    return !!(scope && now && scope.owner === now.owner && scope.helper === now.helper &&
+      scope.generation === now.generation && scope.ordinary === now.ordinary &&
+      scope.prompt === now.prompt && scope.day === now.day &&
+      $('view-selftalk').classList.contains('active') && (!persist || now.ordinary));
+  }
+  function selfTalkRead(key, fallback) {
+    var raw = localStorage.getItem(key);
+    return raw === null ? fallback : JSON.parse(raw);
+  }
+  function selfTalkWrite(key, value) {
+    localStorage.setItem(key, JSON.stringify(value));
+    if (typeof WIDGET_KEYS !== 'undefined' && WIDGET_KEYS && WIDGET_KEYS[key]) scheduleWidgetSnapshot();
+  }
+  function selfTalkInvalidate() {
+    selfTalkOwner++;
+    if (selfTalkSpeech) {
+      var speech = selfTalkSpeech; selfTalkSpeech = null;
+      try { speech.abort(); } catch (e) {}
+    }
+    selfTalkStopRecording();
+    $('selftalk-input').value = '';
+  }
+  function selfTalkBind(id, handler) {
+    var previous = $(id), next = previous.cloneNode(true);
+    previous.replaceWith(next);
+    next.addEventListener('click', handler);
+    return next;
+  }
+  function selfTalkRecognize(scope) {
+    if (!selfTalkCurrent(scope, true)) return;
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR || selfTalkSpeech) return;
+    if (!window.confirm('Your browser may send microphone audio to a speech recognition service. Continue, or cancel and type instead?')) return;
+    if (!selfTalkCurrent(scope, true)) return;
+    var rec;
+    try {
+      rec = new SR();
+      selfTalkSpeech = rec;
+      rec.lang = voiceLang();
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      $('selftalk-mic-note').textContent = 'Listening… your browser may send audio to a speech service.';
+      rec.onresult = function (ev) {
+        if (selfTalkSpeech !== rec || !selfTalkCurrent(scope, true)) return;
+        var text = ev.results[0][0].transcript;
+        $('selftalk-input').value += ($('selftalk-input').value ? ' ' : '') + text;
+        $('selftalk-mic-note').textContent = 'Heard: “' + text + '” — edit it if you like, then save.';
+      };
+      rec.onerror = function () {
+        if (selfTalkSpeech === rec && selfTalkCurrent(scope, true)) $('selftalk-mic-note').textContent = 'I could not hear that — try again, or type instead.';
+      };
+      rec.onend = function () { if (selfTalkSpeech === rec) selfTalkSpeech = null; };
+      rec.start();
+    } catch (e) {
+      if (selfTalkSpeech === rec) selfTalkSpeech = null;
+      $('selftalk-mic-note').textContent = 'Voice input could not start — type instead.';
+    }
+  }
   function selfTalkPrompt() {
     var rnd = mulberry32(daySeed('selftalk-' + todayKey()));
     var base = Math.floor(rnd() * V3.SELF_TALK_PROMPTS.length);
@@ -7889,25 +9138,45 @@
       });
     }
     var sr = window.SpeechRecognition || window.webkitSpeechRecognition;
-    var mic = $('selftalk-mic');
-    if (!sr) {
+    var scope = selfTalkScope();
+    var mic = selfTalkBind('selftalk-mic', function () { selfTalkRecognize(scope); });
+    mic.disabled = !sr || !scope || !scope.ordinary;
+    if (!scope || !scope.ordinary) {
+      $('selftalk-mic-note').textContent = 'Private or unavailable privacy guard — type instead. Practice is not saved.';
+    } else if (!sr) {
       mic.disabled = true;
       $('selftalk-mic-note').textContent = 'Voice input is not supported in this browser — type your answer instead.';
     } else {
-      $('selftalk-mic-note').textContent = 'Voice input uses your browser’s built-in speech recognition (Spanish).';
+      $('selftalk-mic-note').textContent = 'Your browser may send audio to a speech recognition service. You can type instead.';
     }
-    renderSelfTalkExtras();
+    selfTalkBind('selftalk-save', function () { selfTalkSave(scope); });
+    selfTalkBind('selftalk-next', function () {
+      if (!selfTalkCurrent(scope, false)) return;
+      selfTalkInvalidate(); selfTalkIdx++; renderSelfTalk();
+    });
+    renderSelfTalkExtras(scope);
   }
-  function selfTalkSave() {
+  function selfTalkSave(scope) {
+    if (!selfTalkCurrent(scope, true)) {
+      $('selftalk-mic-note').textContent = 'Not saved — Private or expired practice. Type a fresh entry in ordinary mode to save.';
+      return;
+    }
     var text = $('selftalk-input').value.trim();
     if (!text) { $('selftalk-mic-note').textContent = 'Write or speak a sentence first — even one word counts.'; return; }
     var pr = selfTalkPrompt();
-    var entries = storeGet('anf-spanish-selftalk', []);
-    entries.unshift({ date: todayKey(), prompt: pr.es, text: text });
-    storeSet('anf-spanish-selftalk', entries.slice(0, 50));
-    $('selftalk-input').value = '';
-    $('selftalk-saved-note').hidden = false;
+    try {
+      var entries = selfTalkRead('anf-spanish-selftalk', []);
+      entries.unshift({ date: todayKey(), prompt: pr.es, text: text });
+      selfTalkWrite('anf-spanish-selftalk', entries.slice(0, 50));
+    } catch (e) {
+      $('selftalk-mic-note').textContent = 'Not saved — storage unavailable. Your text is still here; try again.';
+      return;
+    }
+    var gaps = Array.from(document.querySelectorAll('#gap-log input')).map(function (input) { return input.value; });
+    selfTalkInvalidate();
     renderSelfTalk();
+    document.querySelectorAll('#gap-log input').forEach(function (input, i) { input.value = gaps[i] || ''; });
+    $('selftalk-saved-note').hidden = false;
   }
 
   /* ----- Today: i+1 queue + 10-minute loop ----- */
@@ -8600,41 +9869,49 @@
     box.appendChild(rec);
   }
   var shadowRec = { rec: null, chunks: [], stream: null, timer: null, left: 60 };
-  function shadowRecord(btn, box) {
+  function shadowRecord(btn, box, scope) {
     if (shadowRec.rec && shadowRec.rec.state === 'recording') { shadowRec.rec.stop(); return; }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
       btn.textContent = 'Recording is not available in this browser — listen and shadow along instead';
       btn.disabled = true;
       return;
     }
+    var owner = { scope: scope, box: box, url: null, rec: null, stream: null, timer: null };
+    if (scope) { framesStopRecording(); framesRecording = owner; }
+    function current() { return !scope || (framesRecording === owner && framesCurrent(scope, box, false)); }
     navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
-      shadowRec.stream = stream;
-      shadowRec.chunks = [];
-      var rec = new MediaRecorder(stream);
+      if (!current()) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+      owner.stream = stream;
+      var chunks = [], rec = new MediaRecorder(stream), left = 60;
+      owner.rec = rec;
       shadowRec.rec = rec;
-      shadowRec.left = 60;
       btn.textContent = 'Stop recording (0:60)';
-      rec.ondataavailable = function (e) { if (e.data && e.data.size) shadowRec.chunks.push(e.data); };
+      rec.ondataavailable = function (e) { if (current() && e.data && e.data.size) chunks.push(e.data); };
       rec.onstop = function () {
-        clearInterval(shadowRec.timer);
+        clearInterval(owner.timer);
         stream.getTracks().forEach(function (t) { t.stop(); });
+        if (!current()) return;
         btn.textContent = 'Record my take (60s max)';
-        var blob = new Blob(shadowRec.chunks, { type: rec.mimeType || 'audio/webm' });
+        var blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' });
         var old = box.querySelector('audio');
-        if (old) old.remove();
+        if (old) { URL.revokeObjectURL(old.src); old.remove(); }
         var audio = document.createElement('audio');
         audio.controls = true;
-        audio.src = URL.createObjectURL(blob);
+        owner.url = URL.createObjectURL(blob);
+        audio.src = owner.url;
         box.appendChild(el('p', 'muted small', 'Your take — listen once and note one thing to fix:'));
         box.appendChild(audio);
       };
       rec.start();
-      shadowRec.timer = setInterval(function () {
-        shadowRec.left--;
-        btn.textContent = 'Stop recording (0:' + String(shadowRec.left).padStart(2, '0') + ')';
-        if (shadowRec.left <= 0) rec.stop();
+      owner.timer = setInterval(function () {
+        if (!current()) { clearInterval(owner.timer); if (rec.state === 'recording') rec.stop(); return; }
+        left--;
+        btn.textContent = 'Stop recording (0:' + String(left).padStart(2, '0') + ')';
+        if (left <= 0) rec.stop();
       }, 1000);
     }).catch(function () {
+      if (owner.stream) owner.stream.getTracks().forEach(function (t) { t.stop(); });
+      if (!current()) return;
       btn.textContent = 'Microphone is not available here — listen and shadow along instead';
       btn.disabled = true;
     });
@@ -8647,9 +9924,11 @@
      real infinitives; gerund frames only offer verbs whose gerund is
      safely known, and English is never invented for own words. */
   var PF = (typeof ANF_PHRASE_FRAMES !== 'undefined') ? ANF_PHRASE_FRAMES : null;
+  var CG = (typeof ANF_COGNATE_FRAMES !== 'undefined') ? ANF_COGNATE_FRAMES : null;
   var framesState = { person: 'yo', gender: 'm', level: 'all', frame: 'acabo-de',
     verb: 'trabajar', adj: 'cansado', chain: ['trabajar', 'correr', 'descansar'],
-    chainAdj: 'cansado', mid: 'pero', end: 'así que' };
+    chainAdj: 'cansado', mid: 'pero', end: 'así que',
+    cogPattern: 'cion', cogWord: 'información', cogFrame: 'es' };
   var framesTimer = null;
   function framesOwnVerbs() {
     if (!PF) return [];
@@ -8695,29 +9974,98 @@
     wrap.appendChild(sel);
     return { wrap: wrap, sel: sel };
   }
-  function framesActions(box, result, meaning) {
+  function framesScope(view) {
+    var h = window.AnFSpanishSafe;
+    if (!h || typeof h.shouldPersist !== 'function' || typeof h.privateSessionGeneration !== 'function') return null;
+    var ordinary = h.shouldPersist();
+    return { helper: h, generation: h.privateSessionGeneration(), ordinary: ordinary, view: view };
+  }
+  function framesCurrent(scope, node, persist) {
+    var view = node && node.closest('.view');
+    var now = view && framesScope(view.id);
+    return !!(node && node.isConnected && view && view.classList.contains('active') && scope && now &&
+      now.helper === scope.helper && now.generation === scope.generation &&
+      now.ordinary === scope.ordinary && now.view === scope.view && (!persist || now.ordinary));
+  }
+  function framesRead(key, fallback) {
+    var raw = localStorage.getItem(key);
+    return raw === null ? fallback : JSON.parse(raw);
+  }
+  function framesWrite(key, value) {
+    localStorage.setItem(key, JSON.stringify(value));
+    if (typeof WIDGET_KEYS !== 'undefined' && WIDGET_KEYS && WIDGET_KEYS[key]) scheduleWidgetSnapshot();
+  }
+  var framesView = '', framesRecording = null, framesSpeech = null;
+  function framesStopRecording() {
+    var old = framesRecording;
+    if (!old) return;
+    framesRecording = null;
+    clearInterval(old.timer);
+    if (old.rec && old.rec.state === 'recording') old.rec.stop();
+    if (old.stream) old.stream.getTracks().forEach(function (t) { t.stop(); });
+    if (old.url) URL.revokeObjectURL(old.url);
+    var audio = old.box.querySelector('audio');
+    if (audio) audio.remove();
+  }
+  function framesSpeak(box, text, rate, localOnly, button, repeat) {
+    var owner = { box: box, sequence: null };
+    framesSpeech = owner;
+    function done(ok) {
+      if (framesSpeech === owner) framesSpeech = null;
+      if (ok === false && box.isConnected) button.textContent = 'No on-device voice';
+    }
+    if (repeat) speakSeq([text, text, text], 'es-ES', rate, null, done, localOnly);
+    else if (speak(text, 'es-ES', rate, done, localOnly) === false) done(false);
+    // A sequence advances with the same token; a different player increments it.
+    owner.sequence = speakSeqToken;
+  }
+  function framesDiscardPreview(preview) {
+    if (framesRecording && preview.contains(framesRecording.box)) framesStopRecording();
+    if (framesSpeech && preview.contains(framesSpeech.box)) {
+      var old = framesSpeech;
+      framesSpeech = null;
+      if (old.sequence === speakSeqToken) stopListenAll();
+    }
+    preview.remove();
+  }
+  function framesActions(box, result, meaning, personal) {
+    var scope = framesScope(framesView);
+    // User-owned vocabulary and prepared lines must never reach network voices.
+    var localOnly = personal || !result.en;
     var row = el('div', 'timer-row');
     var listen = el('button', 'btn small primary', 'Listen');
     listen.type = 'button';
-    listen.addEventListener('click', function () { speak(result.es, 'es-ES'); });
+    listen.addEventListener('click', function () {
+      if (framesCurrent(scope, box, false)) framesSpeak(box, result.es, null, localOnly, listen, false);
+    });
     var slow = el('button', 'btn small', 'Slow');
     slow.type = 'button';
-    slow.addEventListener('click', function () { speak(result.es, 'es-ES', 0.75); });
+    slow.addEventListener('click', function () {
+      if (framesCurrent(scope, box, false)) framesSpeak(box, result.es, 0.75, localOnly, slow, false);
+    });
     var shadow = el('button', 'btn small', 'Shadow ×3');
     shadow.type = 'button';
     shadow.title = 'Plays three times — speak along, half a second behind';
     shadow.addEventListener('click', function () {
-      speakSeq([result.es, result.es, result.es], 'es-ES', 0.9, null, null);
+      if (!framesCurrent(scope, box, false)) return;
+      framesSpeak(box, result.es, 0.9, localOnly, shadow, true);
     });
     var rec = el('button', 'btn small', 'Record my take');
     rec.type = 'button';
-    rec.addEventListener('click', function () { shadowRecord(rec, box); });
+    rec.addEventListener('click', function () { if (framesCurrent(scope, box, false)) shadowRecord(rec, box, scope); });
     var save = el('button', 'btn small', 'Save to Review');
     save.type = 'button';
     save.addEventListener('click', function () {
-      if (fsrsGet()[norm(result.es)]) { save.textContent = 'Already in Review ✓'; return; }
-      fsrsAdd(result.es, result.en || meaning || 'Phrase Frames');
-      save.textContent = 'Saved to Review ✓';
+      if (!framesCurrent(scope, box, true)) { save.textContent = 'Not saved — Private or expired practice'; return; }
+      try {
+        var all = framesRead('anf-spanish-fsrs', {}), key = norm(result.es);
+        if (!key || key === '__proto__' || key === 'constructor' || key === 'prototype') { save.textContent = 'Not saved — invalid review key'; return; }
+        if (Object.prototype.hasOwnProperty.call(all, key)) { save.textContent = 'Already in Review ✓'; return; }
+        var now = Date.now();
+        all[key] = { lemma: result.es, en: result.en || meaning || 'Phrase Frames', state: 'new', stability: 0, difficulty: 5, due: now, reps: 0, lapses: 0, added: now };
+        framesWrite('anf-spanish-fsrs', all);
+        save.textContent = 'Saved to Review ✓';
+      } catch (e) { save.textContent = 'Not saved — storage unavailable. Retry'; }
     });
     [listen, slow, shadow, rec, save].forEach(function (b) { row.appendChild(b); });
     box.appendChild(row);
@@ -8730,6 +10078,8 @@
     return box;
   }
   function renderFrames() {
+    framesView = 'view-frames';
+    framesStopRecording();
     var body = $('frames-body');
     if (!body) return;
     if (framesTimer) { clearInterval(framesTimer); framesTimer = null; }
@@ -8815,7 +10165,7 @@
     if (result) {
       var sbox = framesSentenceBox(result, ownNote);
       card.appendChild(sbox);
-      framesActions(sbox, result, f.meaning + ': ' + (item.es || ''));
+      framesActions(sbox, result, f.meaning + ': ' + (item.es || ''), !!item.own);
     }
     card.appendChild(el('p', 'muted small frames-note', f.note));
     body.appendChild(card);
@@ -8858,7 +10208,7 @@
     if (chainResult) {
       var cbox = framesSentenceBox(chainResult, 'Your own words are in this story, so no English is invented — the Spanish is exact.');
       chain.appendChild(cbox);
-      framesActions(cbox, chainResult, 'Four-anchor mini-story');
+      framesActions(cbox, chainResult, 'Four-anchor mini-story', S.chain.some(function (es) { return !!framesVerb(es, own).own; }));
     }
     body.appendChild(chain);
 
@@ -8910,13 +10260,26 @@
     var doneBtn = el('button', 'btn small', doneStore[todayKey()] ? 'Spoken today ✓' : 'Mark spoken');
     doneBtn.type = 'button';
     doneBtn.disabled = !!doneStore[todayKey()];
+    var dailyScope = framesScope(framesView), dailyDate = todayKey();
     doneBtn.addEventListener('click', function () {
-      var d = storeGet('anf-spanish-frames-daily', {});
-      if (d[todayKey()]) return;
-      d[todayKey()] = true;
-      storeSet('anf-spanish-frames-daily', d);
-      recordActivity('speaking', 1);
-      renderFrames();
+      if (!framesCurrent(dailyScope, doneBtn, true) || dailyDate !== todayKey()) { doneBtn.textContent = 'Not saved — Private or expired practice'; return; }
+      try {
+        var old = localStorage.getItem('anf-spanish-frames-daily');
+        var d = old === null ? {} : JSON.parse(old);
+        if (d[dailyDate]) { renderFrames(); return; }
+        var a = framesRead('anf-spanish-activity', {});
+        if (!a[dailyDate]) a[dailyDate] = {};
+        a[dailyDate].speaking = (a[dailyDate].speaking || 0) + 1;
+        d[dailyDate] = true;
+        framesWrite('anf-spanish-frames-daily', d);
+        try { framesWrite('anf-spanish-activity', a); }
+        catch (e) {
+          if (old === null) localStorage.removeItem('anf-spanish-frames-daily');
+          else localStorage.setItem('anf-spanish-frames-daily', old);
+          throw e;
+        }
+        renderFrames();
+      } catch (e) { doneBtn.textContent = 'Not saved — storage unavailable. Retry'; }
     });
     trow.appendChild(doneBtn);
     daily.appendChild(trow);
@@ -8933,11 +10296,44 @@
     var recRow = el('div', 'timer-row');
     var recBtn = el('button', 'btn small', 'Record my minute (60s max)');
     recBtn.type = 'button';
-    recBtn.addEventListener('click', function () { shadowRecord(recBtn, daily); });
+    recBtn.addEventListener('click', function () { if (framesCurrent(dailyScope, daily, false)) shadowRecord(recBtn, daily, dailyScope); });
     recRow.appendChild(recBtn);
     daily.appendChild(recRow);
     daily.appendChild(el('p', 'muted small', 'Recordings stay on this device and are never uploaded.'));
     body.appendChild(daily);
+
+    /* ---- Cognate Frames: pattern + fixed frame = a sentence ---- */
+    if (CG) {
+      var cog = el('div', 'card');
+      cog.appendChild(el('h3', null, 'Cognate Frames — words you already recognise'));
+      cog.appendChild(el('p', 'muted small', 'English -tion, -ty, -ly, -ous and -ist become Spanish -ción, -dad, -mente, -oso and -ista. That is a recognition head start, not fluency: say the word the Spanish way, and watch the false friends below. Pick a pattern, drop a word into a frame, then mix the frames.'));
+      var cogRow = el('div', 'frames-row');
+      cogRow.appendChild(framesSelect('Pattern', CG.PATTERNS.map(function (p) {
+        return { value: p.id, label: p.en + ' → ' + p.es };
+      }), S.cogPattern, function (v) {
+        S.cogPattern = v; S.cogWord = CG.wordsFor(v)[0].id; renderFrames();
+      }).wrap);
+      cogRow.appendChild(framesSelect('Word', CG.wordsFor(S.cogPattern).map(function (w) {
+        return { value: w.id, label: w.es + ' — ' + w.en };
+      }), S.cogWord, function (v) { S.cogWord = v; renderFrames(); }).wrap);
+      cogRow.appendChild(framesSelect('Frame', CG.FRAMES.map(function (f) {
+        return { value: f.id, label: f.label };
+      }), S.cogFrame, function (v) { S.cogFrame = v; renderFrames(); }).wrap);
+      cog.appendChild(cogRow);
+      cog.appendChild(el('p', 'muted small frames-note', CG.pattern(S.cogPattern).rule));
+      var cogResult = CG.build(S.cogWord, S.cogFrame);
+      if (cogResult) {
+        var cogBox = framesSentenceBox(cogResult, null);
+        cog.appendChild(cogBox);
+        framesActions(cogBox, cogResult, 'Cognate Frames: ' + cogResult.word.es);
+      }
+      var round = CG.buildRound(S.cogPattern);
+      cog.appendChild(el('p', 'kicker', 'Mixed round — say all six out loud'));
+      round.forEach(function (r) { cog.appendChild(el('p', 'muted small', r.es)); });
+      var trap = CG.TRAPS[new Date().getDate() % CG.TRAPS.length];
+      cog.appendChild(el('p', 'muted small frames-note', 'False friend of the day: ' + trap.es + ' looks like ' + trap.looks + ' but means ' + trap.means + ' — say ' + trap.say + ' instead.'));
+      body.appendChild(cog);
+    }
   }
 
   /* ----- Keep Talking: conversation control on Phrase Frames -----
@@ -8960,21 +10356,23 @@
     body.appendChild(c);
     return c;
   }
-  function ktSay(card, result, meaning) {
+  function ktSay(card, result, meaning, personal) {
     if (!result) {
       card.appendChild(el('p', 'muted small', 'That verb cannot go in this frame safely — its form is not known, and guessing is banned here. Pick another verb.'));
       return;
     }
     var box = framesSentenceBox(result, null);
     card.appendChild(box);
-    framesActions(box, result, meaning);
+    framesActions(box, result, meaning, personal);
   }
   function ktSelect(card, label, items, value, key) {
     card.appendChild(framesSelect(label, items.map(function (i) {
       return { value: i.id || i.es, label: i.label || i.title || i.es };
     }), value, function (v) { ktState[key] = v; renderKeepTalking(); }).wrap);
   }
-  function renderKeepTalking() {
+  function renderKeepTalking(draft) {
+    framesView = 'view-keeptalking';
+    framesStopRecording();
     var body = $('keeptalking-body');
     if (!body) return;
     if (ktTimer) { clearInterval(ktTimer); ktTimer = null; }
@@ -9017,7 +10415,7 @@
         return { value: v.es, label: v.es + (v.comp ? ' ' + v.comp : '') + (v.own ? '  · your word' : '') };
       }), S.verb, function (v) { S.verb = v; renderKeepTalking(); }).wrap);
       if (f.verbs) fc.appendChild(el('p', 'muted small', 'Only verbs you would really leave the house for are offered here — fui a oír las noticias is grammatical and strange.'));
-      ktSay(fc, KT.buildFrame(f.id, S.person, S.gender, framesVerb(S.verb, own)), f.meaning + ': ' + S.verb);
+      ktSay(fc, KT.buildFrame(f.id, S.person, S.gender, framesVerb(S.verb, own)), f.meaning + ': ' + S.verb, !!framesVerb(S.verb, own).own);
     }
     fc.appendChild(el('p', 'muted small frames-note', f.note));
 
@@ -9040,7 +10438,7 @@
       }), S.declineVerb, function (v) { S.declineVerb = v; renderKeepTalking(); }).wrap);
     }
     ktSelect(dc, 'Honest reason', KT.DECLINE_REASONS, S.reason, 'reason');
-    ktSay(dc, KT.buildDecline(S.decline, S.person, S.gender, framesVerb(S.declineVerb, own), S.reason), 'Polite decline');
+    ktSay(dc, KT.buildDecline(S.decline, S.person, S.gender, framesVerb(S.declineVerb, own), S.reason), 'Polite decline', !!framesVerb(S.declineVerb, own).own);
 
     /* Buy time */
     var bc = ktCard(body, 'Buy time — silence is the only real mistake',
@@ -9077,34 +10475,55 @@
     var lines = storeGet('anf-spanish-my-lines-v1', {});
     var ta = document.createElement('textarea');
     ta.rows = 4;
-    ta.value = lines[op.id] || '';
+    ta.value = typeof draft === 'string' ? draft : (lines[op.id] || '');
     ta.placeholder = op.lines;
     ta.setAttribute('aria-label', 'My prepared lines for ' + op.topic);
-    ta.addEventListener('input', function () {
-      var d = storeGet('anf-spanish-my-lines-v1', {});
-      d[op.id] = ta.value;
-      storeSet('anf-spanish-my-lines-v1', d);
-    });
+    var lineScope = framesScope(framesView);
+    var status = el('p', 'muted small', 'Your ordinary edits are saved on this device; Private drafts are not saved.');
+    status.setAttribute('role', 'status');
+    function commitLine() {
+      if (!framesCurrent(lineScope, ta, true)) { status.textContent = 'Not saved — Private or expired practice'; return false; }
+      try {
+        var d = framesRead('anf-spanish-my-lines-v1', {});
+        d[op.id] = ta.value;
+        framesWrite('anf-spanish-my-lines-v1', d);
+        status.textContent = 'Saved on this device.';
+        return true;
+      } catch (e) { status.textContent = 'Not saved — storage unavailable. Edit again or retry saving.'; return false; }
+    }
+    function clearLinePreview() { var old = oc.querySelector('.prepared-line-preview'); if (old) framesDiscardPreview(old); }
+    ta.addEventListener('input', function () { clearLinePreview(); commitLine(); });
     oc.appendChild(ta);
+    oc.appendChild(status);
     var scRow = el('div', 'timer-row');
     var scBtn = el('button', 'btn small', 'Start from the scaffold');
     scBtn.type = 'button';
     scBtn.addEventListener('click', function () {
+      if (!framesCurrent(lineScope, ta, false)) return;
       if (ta.value.trim() && !window.confirm('Replace what you wrote here with the blank scaffold?')) return;
-      var d = storeGet('anf-spanish-my-lines-v1', {});
-      d[op.id] = op.lines;
-      storeSet('anf-spanish-my-lines-v1', d);
-      renderKeepTalking();
+      if (!framesCurrent(lineScope, ta, false)) return;
+      ta.value = op.lines;
+      clearLinePreview();
+      commitLine();
     });
     scRow.appendChild(scBtn);
+    var retry = el('button', 'btn small', 'Save my lines');
+    retry.type = 'button';
+    retry.addEventListener('click', commitLine);
+    scRow.appendChild(retry);
     var prBtn = el('button', 'btn small', 'Practise what I wrote');
     prBtn.type = 'button';
-    prBtn.addEventListener('click', function () { renderKeepTalking(); });
+    prBtn.addEventListener('click', function () {
+      if (!framesCurrent(lineScope, ta, false)) return;
+      renderKeepTalking(ta.value);
+    });
     scRow.appendChild(prBtn);
     oc.appendChild(scRow);
-    if ((lines[op.id] || '').trim()) {
-      oc.appendChild(el('p', 'kicker', 'My lines — say them until they are yours'));
-      ktSay(oc, { es: lines[op.id].trim(), en: 'Your own lines, on this device only. No English is invented for them.' }, 'My lines: ' + op.topic);
+    if (ta.value.trim()) {
+      var preview = el('div', 'prepared-line-preview');
+      preview.appendChild(el('p', 'kicker', 'My lines — say them until they are yours'));
+      oc.appendChild(preview);
+      ktSay(preview, { es: ta.value.trim(), en: 'Your own lines, on this device only. No English is invented for them.' }, 'My lines: ' + op.topic, true);
     }
 
     /* Greetings + -mente */
@@ -9305,13 +10724,31 @@
     return out;
   }
   function listenScores() { return storeGet('anf-spanish-listen', { rounds: 0, best: 0, last: 0, total: 5 }); }
+  function dictationScope() {
+    var h = window.AnFSpanishSafe;
+    if (!h || typeof h.shouldPersist !== 'function' || typeof h.privateSessionGeneration !== 'function') return null;
+    var ordinary = h.shouldPersist();
+    return { helper: h, ordinary: ordinary, generation: h.privateSessionGeneration() };
+  }
+  function dictationPermitted(scope) {
+    var now = dictationScope();
+    return !!(scope && now && scope.ordinary && now.ordinary && now.helper === scope.helper && now.generation === scope.generation);
+  }
+  function dictationRead(key, fallback) {
+    var raw = localStorage.getItem(key);
+    return raw === null ? fallback : JSON.parse(raw);
+  }
+  function dictationWrite(key, value) {
+    localStorage.setItem(key, JSON.stringify(value));
+    if (typeof WIDGET_KEYS !== 'undefined' && WIDGET_KEYS && WIDGET_KEYS[key]) scheduleWidgetSnapshot();
+  }
   function listenSaveScore(correct, total) {
-    var s = listenScores();
+    var s = dictationRead('anf-spanish-listen', { rounds: 0, best: 0, last: 0, total: 5 });
     s.rounds++;
     s.last = correct;
     s.total = total;
     s.best = Math.max(s.best || 0, correct);
-    storeSet('anf-spanish-listen', s);
+    dictationWrite('anf-spanish-listen', s);
     return s;
   }
   function listenRate() {
@@ -9337,12 +10774,15 @@
     var items = picked.map(function (s) {
       return { es: s.es, en: s.en, story: s.story, plays: 0, graded: null };
     });
-    listenRound = { items: items, idx: 0, done: false };
+    if (!items.length) { listenRound = null; renderListen(); $('listen-body').appendChild(el('p', 'muted small', 'No sentences available for this selection. Choose another set.')); return; }
+    listenRound = { items: items, idx: 0, done: false, scope: dictationScope(), scoreSaved: false, scoreNote: '' };
     renderListen();
   }
   function renderListen() {
     var body = $('listen-body');
     body.innerHTML = '';
+    var round = listenRound;
+    function current(node) { return node.isConnected && $('view-listen').classList.contains('active') && round === listenRound; }
     var scores = listenScores();
     if (scores.rounds) {
       body.appendChild(el('p', 'muted small', 'Rounds played: ' + scores.rounds + ' · best round: ' + scores.best + ' of ' + scores.total + ' exact · last round: ' + scores.last + ' of ' + scores.total + '.'));
@@ -9350,7 +10790,7 @@
     if (!listenRound) {
       var start = el('button', 'btn primary', 'Start a round — 5 sentences');
       start.type = 'button';
-      start.addEventListener('click', listenStartRound);
+      start.addEventListener('click', function () { if (current(start)) listenStartRound(); });
       body.appendChild(start);
       body.appendChild(el('p', 'muted small', 'Sentences come from the stories at the level above, played with the real recorded voice when a clip exists. You get three listens per sentence — use them, then type what you heard.'));
       return;
@@ -9362,19 +10802,29 @@
       sum.appendChild(el('p', null, correct === listenRound.items.length ? 'Perfect round. Your ear is catching everything at this level — try the next one up.' : 'The sentences you missed are worth hearing again: open the story in Stories and shadow the line a few times.'));
       var again = el('button', 'btn primary', 'New round');
       again.type = 'button';
-      again.addEventListener('click', listenStartRound);
+      again.addEventListener('click', function () { if (current(again)) listenStartRound(); });
+      var receipt = el('p', 'muted small', round.scoreNote);
+      sum.appendChild(receipt);
+      if (!round.scoreSaved && dictationPermitted(round.scope)) {
+        var retry = el('button', 'btn small', 'Retry score save');
+        retry.type = 'button';
+        retry.addEventListener('click', function () { if (current(retry)) { commitListenScore(round); renderListen(); } });
+        sum.appendChild(retry);
+      }
       sum.appendChild(again);
       body.appendChild(sum);
       return;
     }
-    var item = listenRound.items[listenRound.idx];
+    var item = round.items[round.idx];
+    var itemIndex = round.idx;
+    function currentItem(node) { return current(node) && round.idx === itemIndex && !round.done; }
     var card = el('div', 'card');
     card.appendChild(el('p', 'kicker', 'Sentence ' + (listenRound.idx + 1) + ' of ' + listenRound.items.length + ' · ' + item.story));
     var play = el('button', 'btn primary', '▶ Play' + (item.plays ? ' (' + (3 - item.plays) + ' listens left)' : ' (3 listens)'));
     play.type = 'button';
     play.disabled = item.plays >= 3;
     play.addEventListener('click', function () {
-      if (item.plays >= 3) return;
+      if (!currentItem(play) || item.plays >= 3) return;
       item.plays++;
       speak(item.es, 'es', listenRate());
       renderListen();
@@ -9386,13 +10836,21 @@
     input.type = 'text';
     input.setAttribute('aria-label', 'Type the sentence you heard');
     input.autocomplete = 'off';
+    input.value = item.retryAnswer || '';
     q.appendChild(input);
     card.appendChild(q);
     var check = el('button', 'btn', 'Check');
     check.type = 'button';
     var feedback = el('div');
     check.addEventListener('click', function () {
-      item.graded = gradeListenTyped(input.value, item.es); if (item.graded.verdict !== "correct") recordStruggle(item.es, "dictation");
+      if (!currentItem(check)) return;
+      item.graded = gradeListenTyped(input.value, item.es);
+      item.retryAnswer = '';
+      if (item.graded.verdict !== 'correct') {
+        if (!dictationPermitted(round.scope)) item.struggleNote = 'Private or expired round — not remembered.';
+        else try { recordStruggle(item.es, 'dictation'); item.struggleNote = 'Missed sentence remembered locally.'; }
+        catch (e) { item.retryAnswer = input.value; item.struggleNote = 'Not remembered — storage unavailable. Check again to retry.'; }
+      } else item.struggleNote = '';
       renderListen();
     });
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') check.click(); });
@@ -9401,6 +10859,7 @@
       var g = item.graded;
       var verdict = el('p', null, g.verdict === 'correct' ? '✓ Word-perfect — you heard every word, accents and all.' : g.verdict === 'accent' ? 'You heard every word — now the written accents: the highlighted letters below are the ones to fix.' : g.verdict === 'close' ? 'Close — one word off. Listen again and compare.' : 'Not yet — the words below show what you missed.');
       feedback.appendChild(verdict);
+      if (item.struggleNote) feedback.appendChild(el('p', 'muted small', item.struggleNote));
       var diff = el('p', 'listen-diff');
       g.words.forEach(function (wd) {
         var span = el('span', wd.state === 'ok' ? 'w-ok' : wd.state === 'accent' ? 'w-accent' : wd.state === 'wrong' ? 'w-wrong' : 'w-missed');
@@ -9433,20 +10892,32 @@
         var save = el('button', 'btn small', 'Save missed words to Review (' + missed.length + ')');
         save.type = 'button';
         save.addEventListener('click', function () {
-          missed.forEach(function (w) { fsrsAdd(w, ''); });
-          save.textContent = 'Saved to Review ✓';
-          save.disabled = true;
+          if (!currentItem(save)) return;
+          if (!dictationPermitted(round.scope)) { save.textContent = 'Not saved — Private or expired round'; return; }
+          try {
+            var all = dictationRead('anf-spanish-fsrs', {}), changed = false;
+            missed.forEach(function (w) {
+              var k = norm(w);
+              if (!k || k === '__proto__' || k === 'constructor' || k === 'prototype') throw Error('Invalid word');
+              if (!Object.prototype.hasOwnProperty.call(all, k)) {
+                all[k] = { lemma: w, en: '', state: 'new', stability: 0, difficulty: 5, due: Date.now(), reps: 0, lapses: 0, added: Date.now() };
+                changed = true;
+              }
+            });
+            if (changed) dictationWrite('anf-spanish-fsrs', all);
+            save.textContent = 'Saved to Review ✓'; save.disabled = true;
+          } catch (e) { save.textContent = 'Not saved — storage unavailable. Retry'; }
         });
         feedback.appendChild(save);
       }
       var next = el('button', 'btn primary', listenRound.idx + 1 >= listenRound.items.length ? 'See my score' : 'Next sentence');
       next.type = 'button';
       next.addEventListener('click', function () {
-        if (listenRound.idx + 1 >= listenRound.items.length) {
-          listenRound.done = true;
-          var c = listenRound.items.filter(function (it) { return it.graded && it.graded.verdict === 'correct'; }).length;
-          listenSaveScore(c, listenRound.items.length);
-        } else { listenRound.idx++; }
+        if (!currentItem(next)) return;
+        if (round.idx + 1 >= round.items.length) {
+          round.done = true;
+          commitListenScore(round);
+        } else { round.idx++; }
         renderListen();
       });
       feedback.appendChild(next);
@@ -9455,56 +10926,118 @@
     body.appendChild(card);
   }
 
+  function commitListenScore(round) {
+    if (round.scoreSaved) return;
+    if (!dictationPermitted(round.scope)) { round.scoreNote = 'Private or expired round — score not saved.'; return; }
+    try {
+      var c = round.items.filter(function (it) { return it.graded && it.graded.verdict === 'correct'; }).length;
+      listenSaveScore(c, round.items.length);
+      round.scoreSaved = true;
+      round.scoreNote = 'Score saved.';
+    } catch (e) { round.scoreNote = 'Score not saved — storage unavailable. Retry.'; }
+  }
+
   /* ----- v6.6: thinking-method lessons (Language Transfer-style) ----- */
   var thinkLesson = null;
-  function thinkProgress() { return storeGet('anf-spanish-thinking', {}); }
+  var thinkListEpoch = 0;
+  var thinkRenderEpoch = 0;
+  function thinkProgress() {
+    var p = storeGet('anf-spanish-thinking', {});
+    return p && typeof p === 'object' && !Array.isArray(p) ? p : {};
+  }
+  function thinkScope() {
+    try {
+      var h = window.AnFSpanishSafe;
+      if (h && typeof h.shouldPersist === 'function' && typeof h.privateSessionGeneration === 'function') {
+        var ordinary = h.shouldPersist() === true;
+        return { helper: h, generation: h.privateSessionGeneration(), ordinary: ordinary };
+      }
+    } catch (e) { /* no persistence without a trustworthy session */ }
+    return { helper: null, generation: null, ordinary: false };
+  }
+  function thinkCurrent(scope) {
+    var now = thinkScope();
+    return scope.helper === now.helper && scope.generation === now.generation && scope.ordinary === now.ordinary;
+  }
+  function thinkVisible() { return !!document.querySelector('#view-think.active'); }
+  function thinkNotice(box, text) {
+    var note = box.querySelector('.think-save-note');
+    if (!note) { note = el('p', 'muted small think-save-note'); note.setAttribute('role', 'status'); box.appendChild(note); }
+    note.textContent = text;
+  }
   function renderThink() {
     var list = $('think-list');
+    var epoch = ++thinkListEpoch, scope = thinkScope();
     list.innerHTML = '';
+    if (thinkLesson && !thinkCurrent(thinkLesson.scope)) thinkLesson = null;
     var prog = thinkProgress();
+    if (!scope.ordinary) thinkNotice(list, 'Private or unavailable session — thinking practice will not be saved.');
     ANF_V6.THINKING.forEach(function (lesson) {
-      var done = (prog[lesson.id] || 0);
+      var saved = prog[lesson.id];
+      var done = Number.isInteger(saved) && saved >= 0 && saved <= lesson.steps.length ? saved : 0;
       var card = el('div', 'card');
       card.appendChild(el('h3', null, lesson.title));
       card.appendChild(el('p', 'muted small', lesson.intro));
-      card.appendChild(el('p', 'muted small', done + ' of ' + lesson.steps.length + ' steps done'));
+      card.appendChild(el('p', 'muted small', done + ' of ' + lesson.steps.length + ' saved steps done'));
       var open = el('button', 'btn', done ? 'Continue' : 'Start the lesson');
       open.type = 'button';
-      open.addEventListener('click', function () { thinkLesson = { id: lesson.id, step: done < lesson.steps.length ? done : 0, revealed: false }; renderThinkLesson(); });
+      open.addEventListener('click', function () {
+        if (!thinkVisible() || epoch !== thinkListEpoch || !list.contains(open)) return;
+        if (!thinkCurrent(scope)) { thinkLesson = null; renderThink(); return; }
+        thinkLesson = { id: lesson.id, step: done < lesson.steps.length ? done : 0, revealed: false, scope: scope, note: '' };
+        renderThinkLesson();
+      });
       card.appendChild(open);
       list.appendChild(card);
     });
     var box = $('think-lesson');
-    if (thinkLesson) renderThinkLesson(); else box.hidden = true;
+    if (thinkLesson) renderThinkLesson(); else { box.hidden = true; box.innerHTML = ''; }
   }
   function renderThinkLesson() {
     var box = $('think-lesson');
+    var owner = thinkLesson, epoch = ++thinkRenderEpoch;
     box.hidden = false;
     box.innerHTML = '';
-    var lesson = ANF_V6.THINKING.filter(function (l) { return l.id === thinkLesson.id; })[0];
-    if (thinkLesson.step >= lesson.steps.length) {
+    var lesson = ANF_V6.THINKING.filter(function (l) { return l.id === owner.id; })[0];
+    function active(button) {
+      if (!thinkVisible() || epoch !== thinkRenderEpoch || thinkLesson !== owner || !box.contains(button)) return false;
+      if (!thinkCurrent(owner.scope)) {
+        thinkLesson = null;
+        renderThink();
+        thinkNotice($('think-list'), 'Session changed. Open a lesson again; the earlier step was not saved.');
+        return false;
+      }
+      return true;
+    }
+    if (owner.note) thinkNotice(box, owner.note);
+    else if (!owner.scope.ordinary) thinkNotice(box, 'Private or unavailable session — this practice is not saved.');
+    if (owner.step >= lesson.steps.length) {
       box.appendChild(el('h3', null, lesson.title + ' — done'));
       box.appendChild(el('p', null, 'You worked the whole idea through. The point was never the answers — it was the thinking. Come back tomorrow and do it again from the top; it will feel shorter.'));
       var restart = el('button', 'btn primary', 'Do it again from the top');
       restart.type = 'button';
-      restart.addEventListener('click', function () { thinkLesson = { id: lesson.id, step: 0, revealed: false }; renderThinkLesson(); });
+      restart.addEventListener('click', function () {
+        if (!active(restart)) return;
+        thinkLesson = { id: lesson.id, step: 0, revealed: false, scope: owner.scope, note: '' };
+        renderThinkLesson();
+      });
       box.appendChild(restart);
       var back = el('button', 'btn', 'All lessons');
       back.type = 'button';
-      back.addEventListener('click', function () { thinkLesson = null; renderThink(); });
+      back.addEventListener('click', function () { if (active(back)) { thinkLesson = null; renderThink(); } });
       box.appendChild(back);
       return;
     }
-    var step = lesson.steps[thinkLesson.step];
-    box.appendChild(el('p', 'kicker', lesson.title + ' · step ' + (thinkLesson.step + 1) + ' of ' + lesson.steps.length));
+    var step = lesson.steps[owner.step];
+    box.appendChild(el('p', 'kicker', lesson.title + ' · step ' + (owner.step + 1) + ' of ' + lesson.steps.length));
     box.appendChild(el('h3', null, step.x));
     box.appendChild(el('p', null, step.p));
-    if (!thinkLesson.revealed) {
+    if (!owner.revealed) {
       var pause = el('p', 'gloss', 'Pause. Build the answer in your head and say it aloud before you check. No writing, no looking it up.');
       box.appendChild(pause);
       var reveal = el('button', 'btn primary', 'I said it — show the answer');
       reveal.type = 'button';
-      reveal.addEventListener('click', function () { thinkLesson.revealed = true; renderThinkLesson(); });
+      reveal.addEventListener('click', function () { if (active(reveal)) { owner.revealed = true; owner.note = ''; renderThinkLesson(); } });
       box.appendChild(reveal);
     } else {
       var ans = el('div');
@@ -9512,19 +11045,30 @@
       if (step.w) ans.appendChild(el('p', 'gloss', step.w));
       var listen = el('button', 'btn small', 'Listen');
       listen.type = 'button';
-      listen.addEventListener('click', function () { speak(step.m, 'es-ES'); });
+      listen.addEventListener('click', function () { if (active(listen)) speak(step.m, 'es-ES'); });
       ans.appendChild(listen);
       ans.appendChild(el('p', 'gloss', 'Did you get it? Be honest.'));
       [['I got it', 'got'], ['Close — I see it now', 'close'], ['I missed it', 'missed']].forEach(function (g) {
         var b = el('button', 'btn small', g[0]);
         b.type = 'button';
         b.addEventListener('click', function () {
-          var prog = thinkProgress();
-          prog[lesson.id] = thinkLesson.step + 1;
-          storeSet('anf-spanish-thinking', prog);
-          thinkLesson.step++;
-          thinkLesson.revealed = false;
-          renderThinkLesson();
+          if (!active(b)) return;
+          if (owner.scope.ordinary) {
+            try {
+              var raw = localStorage.getItem('anf-spanish-thinking');
+              var prog = raw === null ? {} : JSON.parse(raw);
+              if (!prog || typeof prog !== 'object' || Array.isArray(prog)) throw new Error('Invalid saved progress');
+              prog[lesson.id] = owner.step + 1;
+              localStorage.setItem('anf-spanish-thinking', JSON.stringify(prog));
+              owner.note = 'Step saved.';
+            } catch (e) {
+              owner.note = 'Step not saved — storage unavailable. Try again.';
+              thinkNotice(box, owner.note);
+              return;
+            }
+          } else owner.note = 'Step complete for this session — not saved.';
+          owner.step++;
+          owner.revealed = false;
           renderThink();
         });
         ans.appendChild(b);
@@ -9532,6 +11076,12 @@
       box.appendChild(ans);
     }
   }
+  window.addEventListener('anf-private-session-change', function () {
+    if (!thinkVisible()) { thinkLesson = null; return; }
+    thinkLesson = null;
+    renderThink();
+    thinkNotice($('think-list'), 'Session changed. Open a lesson again; earlier practice is not carried across.');
+  });
 
   /* ----- v6.3: frequency sentence deck (top 1,000) ----- */
   var FREQ = null;
@@ -9753,7 +11303,7 @@
   /* ----- v6.9: self-talk recording (60 s) + gap log ----- */
   var stRec = { rec: null, chunks: [], stream: null, timer: null, left: 60 };
   function gapLogGet() { return storeGet('anf-spanish-gaplog', { date: todayKey(), items: [{ en: '', es: '' }, { en: '', es: '' }, { en: '', es: '' }] }); }
-  function renderSelfTalkExtras() {
+  function renderSelfTalkExtras(scope) {
     var log = gapLogGet();
     var box = $('gap-log');
     if (!box) return;
@@ -9775,72 +11325,118 @@
       var add = el('button', 'btn small', 'Add to Review');
       add.type = 'button';
       add.addEventListener('click', function () {
+        if (!selfTalkCurrent(scope, true) || !r.isConnected) {
+          $('gap-note').textContent = 'Not saved — Private or expired practice.';
+          return;
+        }
         var e = es.value.trim();
         var n = en.value.trim();
         if (!e) { $('gap-note').textContent = 'Write the Spanish first — look it up, ask, then add it.'; return; }
-        fsrsAdd(e, n);
-        $('gap-note').textContent = '“' + e + '” is in Review now.';
+        try {
+          var all = selfTalkRead('anf-spanish-fsrs', {}), key = norm(e);
+          if (!Object.prototype.hasOwnProperty.call(all, key)) {
+            if (!key || key === "__proto__" || key === "constructor" || key === "prototype") throw Error("Invalid word");
+            all[key] = { lemma: e, en: n, state: 'new', stability: 0, difficulty: 5, due: Date.now(), reps: 0, lapses: 0, added: Date.now() };
+            selfTalkWrite('anf-spanish-fsrs', all);
+          }
+          $('gap-note').textContent = '“' + e + '” is in Review now.';
+        } catch (err) { $('gap-note').textContent = 'Not saved — storage unavailable. Try again.'; }
       });
       r.appendChild(en);
       r.appendChild(es);
       r.appendChild(add);
       box.appendChild(r);
     });
+    selfTalkBind('gap-save', function () { gapLogSave(scope); });
+    selfTalkBind('selftalk-rec', function () { selfTalkRecordToggle(scope); });
+    $('gap-note').textContent = '';
   }
-  function gapLogSave() {
+  function gapLogSave(scope) {
+    if (!selfTalkCurrent(scope, true)) {
+      $('gap-note').textContent = 'Not saved — Private or expired practice.';
+      return;
+    }
     var rows = document.querySelectorAll('#gap-log .gap-row');
     var items = [];
     rows.forEach(function (r) {
       var ins = r.querySelectorAll('input');
       items.push({ en: ins[0].value.trim(), es: ins[1].value.trim() });
     });
-    storeSet('anf-spanish-gaplog', { date: todayKey(), items: items });
-    $('gap-note').textContent = 'Saved. Tomorrow these are your words to review.';
+    try {
+      selfTalkRead('anf-spanish-gaplog', null);
+      selfTalkWrite('anf-spanish-gaplog', { date: todayKey(), items: items });
+      $('gap-note').textContent = 'Saved. Tomorrow these are your words to review.';
+    } catch (e) { $('gap-note').textContent = 'Not saved — storage unavailable. Your words are still here; try again.'; }
   }
-  function selfTalkRecordToggle() {
-    var btn = $('selftalk-rec');
-    var clock = $('selftalk-rec-clock');
+  function selfTalkStopRecording() {
+    var prev = stRec;
+    stRec = { rec: null, chunks: [], stream: null, timer: null, left: 60 };
+    clearInterval(prev.timer);
+    if (prev.rec && prev.rec.state === 'recording') {
+      try { prev.rec.stop(); } catch (e) {}
+    }
+    if (prev.stream) prev.stream.getTracks().forEach(function (t) { t.stop(); });
     var audio = $('selftalk-rec-play');
-    var note = $('selftalk-rec-note');
+    if (audio && audio.getAttribute('src')) {
+      URL.revokeObjectURL(audio.src); audio.removeAttribute('src'); audio.load();
+    }
+    if (audio) audio.hidden = true;
+    $('selftalk-rec').textContent = 'Start recording';
+    $('selftalk-rec-clock').textContent = '1:00';
+    $('selftalk-rec-note').textContent = '';
+  }
+  function selfTalkRecordToggle(scope) {
+    if (!selfTalkCurrent(scope, false)) return;
+    var btn = $('selftalk-rec'), clock = $('selftalk-rec-clock'), audio = $('selftalk-rec-play'), note = $('selftalk-rec-note');
     if (stRec.rec && stRec.rec.state === 'recording') { stRec.rec.stop(); return; }
+    if (stRec.pending) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
-      note.textContent = 'Recording is not available in this browser — type your answer instead, or read it aloud anyway.';
-      btn.disabled = true;
+      note.textContent = 'Recording is not available here — type instead.';
       return;
     }
+    selfTalkStopRecording();
+    var current = stRec; current.pending = true;
     navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
-      stRec.stream = stream;
-      stRec.chunks = [];
-      var rec = new MediaRecorder(stream);
-      stRec.rec = rec;
-      stRec.left = 60;
+      if (stRec !== current || !selfTalkCurrent(scope, false)) {
+        stream.getTracks().forEach(function (t) { t.stop(); }); return;
+      }
+      current.pending = false; current.stream = stream;
+      var rec = new MediaRecorder(stream); current.rec = rec;
       btn.textContent = 'Stop recording';
-      note.textContent = 'Recording… talk for up to a minute, then listen back once for one thing to fix.';
-      rec.ondataavailable = function (e) { if (e.data && e.data.size) stRec.chunks.push(e.data); };
+      note.textContent = 'Recording locally for up to a minute.';
+      rec.ondataavailable = function (e) { if (stRec === current && e.data && e.data.size) current.chunks.push(e.data); };
       rec.onstop = function () {
-        clearInterval(stRec.timer);
+        clearInterval(current.timer);
         stream.getTracks().forEach(function (t) { t.stop(); });
-        btn.textContent = 'Start recording';
-        clock.textContent = '1:00';
-        var blob = new Blob(stRec.chunks, { type: rec.mimeType || 'audio/webm' });
-        audio.hidden = false;
-        audio.src = URL.createObjectURL(blob);
-        note.textContent = 'Saved on this device only — nothing is uploaded. Listen once and note one thing to fix.';
+        if (stRec !== current || !selfTalkCurrent(scope, false)) return;
+        btn.textContent = 'Start recording'; clock.textContent = '1:00';
+        var blob = new Blob(current.chunks, { type: rec.mimeType || 'audio/webm' });
+        audio.hidden = false; audio.src = URL.createObjectURL(blob);
+        note.textContent = 'Temporary playback in this view only — not saved or uploaded.';
       };
       rec.start();
-      stRec.timer = setInterval(function () {
-        stRec.left--;
-        clock.textContent = '0:' + String(stRec.left).padStart(2, '0');
-        if (stRec.left <= 0) rec.stop();
+      current.timer = setInterval(function () {
+        if (stRec !== current) return;
+        if (!selfTalkCurrent(scope, false)) { selfTalkStopRecording(); return; }
+        current.left--; clock.textContent = '0:' + String(current.left).padStart(2, '0');
+        if (current.left <= 0 && rec.state === 'recording') rec.stop();
       }, 1000);
     }).catch(function () {
-      note.textContent = 'The microphone is not available here — type your answer instead, or read it aloud anyway.';
-      btn.disabled = true;
+      if (stRec !== current || !selfTalkCurrent(scope, false)) return;
+      selfTalkStopRecording(); note.textContent = 'The microphone is not available here — type instead.';
     });
   }
 
+  window.addEventListener('anf-private-session-change', function () {
+    if ($('view-frames').classList.contains('active')) { stopListenAll(); renderFrames(); }
+    if ($('view-keeptalking').classList.contains('active')) { stopListenAll(); renderKeepTalking(); }
+  });
   /* ---------- navigation ---------- */
   function showView(name) {
+    if (name !== 'stories') importedOpenToken++;
+    if (name !== 'stories') builtinStoryOwner = null;
+    if (document.querySelector('#view-selftalk.active')) selfTalkInvalidate();
+    if (document.querySelector('#view-frames.active, #view-keeptalking.active')) { framesStopRecording(); stopListenAll(); }
     if (name !== 'stories' && document.querySelector('#view-stories.active')) stopListenAll();
     document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
     var target = $('view-' + name);
@@ -9853,13 +11449,16 @@
       if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
     window.scrollTo(0, 0);
+    closeSheet(); /* a word sheet never survives a view change */
     $('sheet').hidden = true; /* a word sheet never survives a view change */
+    if (name === 'learn') { renderLessons(); renderStartingPoint(); }
     if (name === 'vocab') renderVocab();
     if (name === 'stories') renderStories();
     if (name === 'review') renderReview();
     if (name === 'selftalk') renderSelfTalk();
     if (name === 'explore') { renderToday(); renderHomeLoop(); }
-    if (name === 'more') renderAnalytics();
+    if (name === 'more') { renderAnalytics(); initStruggled(); }
+    if (name === 'more') { renderAnalytics(); initUserDict(); }
     if (name === 'speak') renderSpeak();
     if (name === 'shadow') renderShadow();
     if (name === 'frames') renderFrames();
@@ -9928,6 +11527,7 @@
     renderPuzzle();
     renderLessons();
     renderRoadmap();
+    renderStartingPoint();
     renderVocab();
     renderThemedLists();
     renderGrammar();
@@ -10013,6 +11613,7 @@
           gradedReadPlace > (storyProgress(currentStory).sentence || 0)) {
         saveStoryProgress(currentStory, { sentence: gradedReadPlace });
       }
+      builtinStoryOwner = null;
       /* Flush imported-book progress first so the library % is fresh. */
       flushImportedProgress().then(function () { renderStories(); });
     });
@@ -10029,10 +11630,24 @@
     });
     $('selftalk-next').addEventListener('click', function () { selfTalkIdx++; renderSelfTalk(); });
     $('selftalk-save').addEventListener('click', selfTalkSave);
+    $('sheet-close').addEventListener('click', closeSheet);
+    window.addEventListener('anf-private-session-change', function () {
+      // Some helper failures announce while checking the guard; avoid a recursive render.
+      if (!document.querySelector('#view-selftalk.active')) return;
+      selfTalkInvalidate();
+      if (!selfTalkPrivacyRenderPending) {
+        selfTalkPrivacyRenderPending = true;
+        setTimeout(function () {
+          if (document.querySelector('#view-selftalk.active')) renderSelfTalk();
+          selfTalkPrivacyRenderPending = false;
+        }, 0);
+      }
+    });
     $('sheet-close').addEventListener('click', function () { $('sheet').hidden = true; });
     $('sheet').addEventListener('click', function (e) {
-      if (e.target === $('sheet')) $('sheet').hidden = true;
+      if (e.target === $('sheet')) closeSheet();
     });
+    window.addEventListener('anf-private-session-change', closeSheet);
     document.querySelectorAll('[data-speak-mode]').forEach(function (t) {
       t.addEventListener('click', function () {
         speakMode = t.getAttribute('data-speak-mode');
@@ -10040,8 +11655,6 @@
         renderSpeak();
       });
     });
-    $('selftalk-rec').addEventListener('click', selfTalkRecordToggle);
-    $('gap-save').addEventListener('click', gapLogSave);
     bindReviewBackup();
     document.querySelectorAll('[data-review-mode]').forEach(function (t) {
       t.addEventListener('click', function () {
@@ -10052,32 +11665,15 @@
         renderReview();
       });
     });
-    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (SR) {
-      $('selftalk-mic').addEventListener('click', function () {
-        var rec = new SR();
-        rec.lang = voiceLang();
-        rec.interimResults = false;
-        rec.maxAlternatives = 1;
-        $('selftalk-mic-note').textContent = 'Listening… speak in Spanish.';
-        rec.onresult = function (ev) {
-          var text = ev.results[0][0].transcript;
-          $('selftalk-input').value = ($('selftalk-input').value ? $('selftalk-input').value + ' ' : '') + text;
-          $('selftalk-mic-note').textContent = 'Heard: “' + text + '” — edit it if you like, then save.';
-        };
-        rec.onerror = function () { $('selftalk-mic-note').textContent = 'I could not hear that — try again, or type instead.'; };
-        try { rec.start(); } catch (e) { $('selftalk-mic-note').textContent = 'Voice input could not start — type instead.'; }
-      });
-    }
     loadData();
   });
 
 
   /* ---------- Struggled words (Kevo remembers) ---------- */
   function struggledGet() { return storeGet("anf-spanish-struggled", []); }
-  function struggledSet(list) { storeSet("anf-spanish-struggled", list); }
+  function struggledSet(list) { dictationWrite("anf-spanish-struggled", list); }
   function recordStruggle(text, type) {
-    var list = struggledGet();
+    var list = dictationRead("anf-spanish-struggled", []);
     var key = norm(text);
     if (!list.some(function (s) { return norm(s.text) === key; })) {
       list.unshift({ text: text, type: type || "dictation", at: Date.now() });
@@ -10103,19 +11699,48 @@
     });
   }
   function initStruggled() {
-    var btn = $("clear-struggled");
-    if (btn) btn.addEventListener("click", function () {
-      struggledSet([]);
-      renderStruggled();
-    });
+    var previous = $("clear-struggled");
+    if (previous) {
+      var btn = previous.cloneNode(true); previous.replaceWith(btn);
+      btn.textContent = 'Clear list';
+      var scope = dictationScope(), prior;
+      try { prior = localStorage.getItem('anf-spanish-struggled'); } catch (e) { prior = undefined; }
+      btn.addEventListener("click", function () {
+        if (!btn.isConnected || !$('view-more').classList.contains('active')) return;
+        if (!dictationPermitted(scope)) { btn.textContent = 'Not cleared — Private or expired view'; return; }
+        try {
+          if (prior === undefined || localStorage.getItem('anf-spanish-struggled') !== prior) {
+            if (prior === undefined) { prior = localStorage.getItem('anf-spanish-struggled'); btn.textContent = 'Not cleared — retry'; }
+            else { initStruggled(); }
+            return;
+          }
+          struggledSet([]);
+          initStruggled();
+          $('clear-struggled').textContent = 'List cleared';
+        } catch (e) { btn.textContent = 'Not cleared — storage unavailable. Retry'; }
+      });
+    }
     renderStruggled();
   }
 
   /* ---------- Custom user dictionary (feed the brain) ---------- */
-  function userDictGet() { return storeGet("anf-spanish-user-dict", []); }
-  function userDictSet(list) { storeSet("anf-spanish-user-dict", list); }
+  var USER_DICT_KEY = "anf-spanish-user-dict";
+  function readUserDict() {
+    var raw = localStorage.getItem(USER_DICT_KEY);
+    var list = raw === null ? [] : JSON.parse(raw);
+    if (!Array.isArray(list) || list.some(function (w) {
+      return !w || typeof w.es !== 'string' || !norm(w.es) || typeof w.en !== 'string' ||
+        (w.exEs !== undefined && typeof w.exEs !== 'string') ||
+        (w.exEn !== undefined && typeof w.exEn !== 'string');
+    })) throw new Error('Invalid custom dictionary');
+    return list;
+  }
+  function userDictGet() {
+    try { return readUserDict(); } catch (e) { return []; }
+  }
   function addUserWord(es, en, exEs, exEn) {
-    var list = userDictGet();
+    // Read strictly before updating; a failed read is not an empty dictionary.
+    var list = readUserDict();
     var key = norm(es);
     var existing = list.find(function (w) { return norm(w.es) === key; });
     if (existing) {
@@ -10125,15 +11750,18 @@
     } else {
       list.push({ es: es, en: en, exEs: exEs || "", exEn: exEn || "" });
     }
-    userDictSet(list);
-    return true;
+    // Let quota/security failures reach the form, rather than claiming success.
+    localStorage.setItem(USER_DICT_KEY, JSON.stringify(list));
   }
   function renderUserDict() {
     var listEl = $("user-dict-list");
-    var status = $("user-dict-status");
     if (!listEl) return;
-    var list = userDictGet();
     listEl.innerHTML = "";
+    var list;
+    try { list = readUserDict(); } catch (e) {
+      listEl.appendChild(el("p", "muted small", "Could not read your saved words."));
+      return;
+    }
     if (!list.length) {
       listEl.appendChild(el("p", "muted small", "No custom words yet."));
       return;
@@ -10146,21 +11774,71 @@
       listEl.appendChild(row);
     });
   }
+  var userDictBinding = false;
   function initUserDict() {
-    var form = $("add-word-form");
-    if (!form) return;
-    form.addEventListener("submit", function (ev) {
-      ev.preventDefault();
-      var es = $("user-es").value.trim();
-      var en = $("user-en").value.trim();
-      if (!es || !en) return;
-      addUserWord(es, en, $("user-ex-es").value.trim(), $("user-ex-en").value.trim());
-      $("user-dict-status").textContent = "Saved “" + es + "”.";
+    var previous = $("add-word-form");
+    if (!previous || userDictBinding) return;
+    // A view or privacy transition retires the entire editor, including drafts
+    // and submit listeners. Old detached controls cannot target a new form.
+    userDictBinding = true;
+    try {
+      var form = previous.cloneNode(true);
       form.reset();
+      previous.replaceWith(form);
+      var status = $("user-dict-status");
+      var safe = window.AnFSpanishSafe;
+      var generation = null;
+      var ordinary = false;
+      try {
+        ordinary = !!safe && safe.shouldPersist() === true &&
+          typeof safe.privateSessionGeneration === 'function';
+        if (ordinary) generation = safe.privateSessionGeneration();
+      } catch (e) { ordinary = false; }
+      status.textContent = ordinary ? "" : "Private or unavailable: words cannot be saved.";
+      function current() {
+        return form.isConnected && $("add-word-form") === form &&
+          !!form.closest("#view-more.active");
+      }
+      function allowed() {
+        try {
+          return current() && ordinary && safe === window.AnFSpanishSafe &&
+            safe.shouldPersist() === true && safe.privateSessionGeneration() === generation &&
+            current();
+        } catch (e) { return false; }
+      }
+      form.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        if (!current()) return;
+        if (!allowed()) {
+          // Even a silent Private on/off invalidates anything typed in its
+          // previous editor: never carry that text into a fresh normal save.
+          if (current()) {
+            initUserDict();
+            status.textContent = "Not saved: Private or unavailable. Enter words again in an ordinary session.";
+          }
+          return;
+        }
+        var es = form.querySelector("#user-es").value.trim();
+        var en = form.querySelector("#user-en").value.trim();
+        if (!norm(es) || !en) {
+          status.textContent = "Not saved: enter a Spanish word and English translation.";
+          return;
+        }
+        try {
+          addUserWord(es, en, form.querySelector("#user-ex-es").value.trim(),
+            form.querySelector("#user-ex-en").value.trim());
+        } catch (e) {
+          status.textContent = "Not saved: could not access device storage. Your fields are still here; retry Save word.";
+          return;
+        }
+        status.textContent = "Saved “" + es + "”.";
+        form.reset();
+        renderUserDict();
+      });
       renderUserDict();
-    });
-    renderUserDict();
+    } finally { userDictBinding = false; }
   }
+  if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('anf-private-session-change', initUserDict);
   // Hook into lookup: check user dict first
   var origLookupSpanish = lookupSpanish;
   lookupSpanish = function (q) {
@@ -10223,6 +11901,10 @@
   renderUsageDoubts();
   initUserDict();
   initStruggled();
+  window.addEventListener('anf-private-session-change', function () {
+    if (listenRound) listenRound.scope = null;
+    if ($('view-more').classList.contains('active')) initStruggled();
+  });
   /* ---------- Street fillers ---------- */
   var FILLERS = (typeof ANF_STREET_FILLERS !== "undefined") ? ANF_STREET_FILLERS : [];
   function renderStreetFillers() {

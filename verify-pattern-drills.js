@@ -51,6 +51,42 @@ d.BUILDERS.forEach(b => {
   check(b.pair && b.pair !== b.full && b.pairEn, b.id + ' has a distinct minimal pair');
 });
 
+/* Test each English-intent/agreement trap with a separate expectation;
+   the shuffler must carry every prompt exactly once, preserving its answer. */
+const quantityCases = [
+  ['examen', 'mucho', ['mucha', 'demasiado', 'muy']],
+  ['niebla', 'mucha', ['mucho', 'muchas', 'muy']],
+  ['abrigos', 'muchos', ['mucho', 'muchas', 'demasiados']],
+  ['frío', 'muy', ['mucho', 'tan', 'demasiado']],
+  ['despacio', 'muy', ['mucho', 'tan', 'demasiado']],
+  ['pimienta', 'demasiada', ['demasiado', 'demasiadas', 'mucha']],
+  ['copias', 'demasiadas', ['demasiado', 'demasiada', 'muchas']],
+  ['ensayamos', 'demasiado', ['demasiada', 'mucho', 'tanto']],
+  ['bajo que', 'tan', ['tanto', 'muy', 'demasiado']],
+  ['preguntas', 'tantas', ['tanto', 'tanta', 'muchas']],
+  ['ruido', 'tanto', ['tan', 'tanta', 'mucho']]
+];
+check(d.QUANTIFIERS.length === quantityCases.length, 'every quantity prompt has an independent test case');
+quantityCases.forEach(([cue, right, wrong]) => {
+  const items = d.QUANTIFIERS.filter(item => item[0].includes(cue));
+  check(items.length === 1, cue + ' has one independent fixture');
+  if (items.length !== 1) return;
+  const item = items[0];
+  check(item[0].split('___').length === 2 && item[1] && item[3], cue + ' has a blank, cue and explanation');
+  check(d.quantifierMatches(item, ' ' + right.toUpperCase() + ' '), cue + ' accepts intended word, trimmed and case-insensitive');
+  wrong.concat(['', ' ']).forEach(value => check(!d.quantifierMatches(item, value), cue + ' rejects ' + JSON.stringify(value)));
+});
+const firstQuantityRound = d.quantifierRound(() => 0);
+const secondQuantityRound = d.quantifierRound(() => 0.99);
+const originalQuantityOrder = d.QUANTIFIERS.map(item => item[0]);
+for (const round of [firstQuantityRound, secondQuantityRound]) {
+  check(new Set(round).size === quantityCases.length && round.every(item => d.QUANTIFIERS.includes(item)),
+    'shuffled quantity round includes each intact fixture once');
+}
+check(firstQuantityRound[0] !== secondQuantityRound[0], 'quantity order responds to shuffle');
+check(JSON.stringify(d.QUANTIFIERS.map(item => item[0])) === JSON.stringify(originalQuantityOrder),
+  'shuffle leaves base quantity order intact');
+
 const TENSES = ['present', 'preterite', 'imperfect', 'near future', 'future', 'conditional', 'present perfect'];
 check(d.VERBS.length === 5, 'five verbs');
 d.VERBS.forEach(v => {
@@ -104,6 +140,35 @@ d.STORY.glossary.forEach(w =>
   check(text.includes(lower(w[0])), 'glossary word in story exactly: ' + w[0]));
 check(d.RATES.slow < d.RATES.normal && d.RATES.slow >= 0.5, 'slow is slower but still speech');
 
+/* Production: check both slots and preserve Spanish accents. -se is valid;
+ * the exercise illustrates -ra without treating -se as an error. */
+const expectedHypotheticals = [
+  ['yo','tuviera','tuviese','viajaría'],
+  ['tú','comieras','comieses','tendrías'],
+  ['ella','fuera','fuese','compraría'],
+  ['nosotros','habláramos','hablásemos','evitaríamos'],
+  ['vosotros (Spain)','quisierais','quisieseis','apagaríais'],
+  ['ellos','dijeran','dijesen','encontrarían'],
+];
+const same = (a,b) => JSON.stringify(a) === JSON.stringify(b);
+check(same(d.HYPOTHETICALS.map(r=>[r.person,r.condition,r.alternate,r.result]), expectedHypotheticals),
+      'six persons: regular -er, accented nosotros and irregular preterite stems');
+d.HYPOTHETICALS.forEach((row, i)=>{
+  const [,condition,alternate,result] = expectedHypotheticals[i];
+  check(same(d.checkHypothetical(row,' '+condition.toUpperCase().normalize('NFD')+' ',result),
+      {condition:true,result:true,alternate:false}), row.person+' accepts written forms with canonical accents');
+  check(same(d.checkHypothetical(row,alternate,result), {condition:true,result:true,alternate:true}),
+      row.person+' recognizes valid -se without calling it wrong');
+  check(!d.checkHypothetical(row,condition,'').result, row.person+' requires the result');
+});
+const firstHypo = d.HYPOTHETICALS[0];
+check(!d.checkHypothetical(firstHypo,'tuve','viajaría').condition, 'rejects preterite in the imagined if clause');
+check(!d.checkHypothetical(firstHypo,'tuvieras','viajaría').condition, 'rejects subjunctive in the wrong person');
+check(!d.checkHypothetical(firstHypo,'tuviera','viajaria').result, 'result accent is not swallowed');
+check(!d.checkHypothetical(d.HYPOTHETICALS[3],'hablaramos','evitaríamos').condition, 'nosotros accent counts');
+check(same(d.checkHypothetical(firstHypo,undefined,undefined), {condition:false,result:false,alternate:false}),
+      'empty submission gets no credit');
+
 const index = fs.readFileSync(path.join(root, 'app', 'index.html'), 'utf8');
 const sw = fs.readFileSync(path.join(root, 'app', 'sw.js'), 'utf8');
 check(index.includes('<script src="pattern-drills.js"></script>'), 'index loads pattern-drills.js');
@@ -117,6 +182,14 @@ check(sw.includes("'pattern-drills.js'"), 'service worker precaches pattern-dril
     'service worker CACHE bumped to anf-spanish-v93 or later (found ' +
     (m ? 'v' + m[1] : 'none') + '), not the pre-timeline v92');
 }
+/* Leave, ask, describe: salir/dejar, intonation questions, cosa rescue */
+check(Array.isArray(d.LEAVE_ASK) && d.LEAVE_ASK.length===12,'leave-ask 12 items');
+check(d.LEAVE_ASK.filter(x=>x.kind==='leave').length===6 && d.LEAVE_ASK.filter(x=>x.kind==='ask').length===3 && d.LEAVE_ASK.filter(x=>x.kind==='describe').length===3,'leave 6 ask 3 describe 3');
+d.LEAVE_ASK.forEach(x=>{check(x.prompt&&x.answer&&x.wrong&&x.answer!==x.wrong&&x.why,'leave-ask item complete: '+x.prompt);});
+check(d.LEAVE_ASK.some(x=>x.answer==='Déjame pensar un momento.'),'dejame fused accent pinned');
+check(d.LEAVE_ASK.filter(x=>x.kind==='ask').every(x=>x.answer.startsWith('¿')&&x.answer.endsWith('?')),'ask items open with inverted mark');
+check(!d.LEAVE_ASK.some(x=>/salgo las|salió su bolsa/i.test(x.answer)),'no salir-with-object answer');
+check(fs.readFileSync(path.join(root,'app','pattern-drills.js'),'utf8').includes("'leaveask', 'Leave, ask, describe'")&&fs.readFileSync(path.join(root,'app','pattern-drills.js'),'utf8').includes('renderLeaveAsk'),'leave-ask tab wired');
 const src = fs.readFileSync(path.join(root, 'app', 'pattern-drills.js'), 'utf8');
 check(!/https?:\/\//.test(src), 'no network calls or bundled URLs');
 check(src.includes("getElementById('view-grammar')"), 'mounts in Grammar, self-contained');
@@ -126,6 +199,58 @@ check(src.includes("'timeline', 'Verb timeline'") && src.includes('renderTimelin
 check(src.includes('Yo only') && src.includes('imperfect') && src.includes('era, iba'),
   'timeline names its limits inside: yo only, preterite only, imperfect named');
 check(src.includes('ser and ir share fui'), 'timeline teaches the fui collision out loud');
+
+/* Drive the actual mounted Builder > hypothetical activity with a minimal
+ * offline DOM. It has no fetch, speech, storage or framework dependency. */
+{
+  class Node {
+    constructor(tag, text = '') {
+      this.tag = tag; this.textContent = text; this.children = []; this.attrs = {};
+      this.listeners = {}; this.className = ''; this.value = '';
+      this.classList = {remove: c => { this.className = this.className.split(' ').filter(x=>x!==c).join(' '); },
+        add: c => { this.className += ' '+c; }};
+    }
+    set innerHTML(value) { this.children = []; this.textContent = value; }
+    get firstChild() { return this.children[0]; }
+    appendChild(n) { this.children.push(n); return n; }
+    insertBefore(n, ref) { this.children.splice(this.children.indexOf(ref),0,n); }
+    setAttribute(a,b) { this.attrs[a]=b; }
+    addEventListener(name,fn) { this.listeners[name]=fn; }
+    click() { this.listeners.click?.(); }
+    focus() {}
+    get all() { return this.children.flatMap(x=>[x,...x.all]); }
+    querySelectorAll(s) { return this.all.filter(x=>x.className.split(' ').includes(s.slice(1))); }
+    querySelector(s) { return this.querySelectorAll(s.split(' ')[0])[0]?.all.find(x=>x.tag==='button'); }
+  }
+  const host = new Node('main');
+  const document = {readyState:'complete',createElement:t=>new Node(t),
+    createTextNode:t=>new Node('#text',t),getElementById:id=>id==='view-grammar'?host:null};
+  require('vm').runInNewContext(src,{window:{},document});
+  const button = label=>host.all.find(x=>x.tag==='button' && x.textContent===label);
+  const status = ()=>host.all.find(x=>x.attrs.role==='status').textContent;
+  button('Sentence builder').click();
+  button('Build a hypothetical if sentence (B2)').click();
+  const [condition, result] = host.all.filter(x=>x.tag==='input');
+  const submit = ()=>host.all.find(x=>x.tag==='form').listeners.submit({preventDefault(){}});
+  check(!!condition.attrs['aria-label'] && !!result.attrs['aria-label'], 'both slots have labels');
+  check(host.all.some(x=>x.textContent==='Real condition: Si tengo tiempo, viajo.'), 'main contrast is visible');
+  check(!host.all.some(x=>x.tag==='p' && x.hidden===false && x.className==='gloss' &&
+      x.children.some(y=>y.textContent.includes('Si tuviera tiempo, viajaría.'))), 'model starts hidden');
+  condition.value='tuve'; result.value='viajaría'; submit();
+  check(/^If clause:/.test(status()) && condition.attrs['aria-invalid']==='true' &&
+      result.attrs['aria-invalid']==='false', 'wrong preterite flags only the if clause');
+  condition.value='tuviera'; result.value='viajó'; submit();
+  check(/^Result clause:/.test(status()), 'wrong result flags only the result clause');
+  condition.value='tuviese'; result.value='viajaría'; submit();
+  check(status().includes('Your -se form is valid'), 'accepted -se gets truthful feedback');
+  check(host.all.some(x=>x.tag==='p' && x.hidden===false && x.className==='gloss' &&
+      x.children.some(y=>y.textContent.includes('Si tuviera tiempo, viajaría.'))), 'show the -ra model after success');
+  button('Next sentence').click();
+  check(host.all.some(x=>x.textContent.includes('2 / 6')) && host.all.filter(x=>x.tag==='input').every(x=>!x.value),
+      'next exercise progresses and starts with empty input');
+  button('Back to sentence builder').click();
+  check(!!button('Build a hypothetical if sentence (B2)'), 'return to existing Builder');
+}
 
 /* ---- Tab isolation (the blocker): drill tabs wear .tab for the shared
    styling and load before app.js, so app.js must wire Vocabulary by
@@ -365,7 +490,7 @@ async function audioChecks() {
 audioChecks().then(() => {
   if (fails) { console.error(fails + ' pattern-drill failures'); process.exit(1); }
   console.log('pattern drills ok: ' + d.COMMANDS.length + ' commands, ' + d.BUILDERS.length +
-    ' builders, ' + d.VERBS.length + ' verbs x7, story ' + d.STORY.sentences.length +
+    ' builders, ' + d.QUANTIFIERS.length + ' typed quantity prompts, ' + d.VERBS.length + ' verbs x7, story ' + d.STORY.sentences.length +
     ' sentences / ' + d.STORY.glossary.length + ' glossary words; tab isolation, ' +
     'Mexico/Spain/Argentina voice, cancellation, single-file and backup checked');
 }, e => { console.error(e); process.exit(1); });

@@ -260,6 +260,102 @@
       ['moneda', 'coin'], ['rieron', 'they laughed (reír)'], ['despacio', 'slowly']
     ]
   };
+  // Each row keeps the real and hypothetical sentences in the same frame.
+  var HYPOTHETICALS = [
+    { person: 'yo', real: 'Si tengo tiempo, viajo.', en: 'If I had time, I would travel.',
+      lead: 'Si', middle: 'tiempo,', end: '.', condition: 'tuviera', alternate: 'tuviese', result: 'viajaría' },
+    { person: 'tú', real: 'Si comes antes de salir, tienes más energía.', en: 'If you ate before leaving, you would have more energy.',
+      lead: 'Si', middle: 'antes de salir,', end: 'más energía.', condition: 'comieras', alternate: 'comieses', result: 'tendrías' },
+    { person: 'ella', real: 'Si va a la feria, compra pan.', en: 'If she went to the fair, she would buy bread.',
+      lead: 'Si ella', middle: 'a la feria,', end: 'pan.', condition: 'fuera', alternate: 'fuese', result: 'compraría' },
+    { person: 'nosotros', real: 'Si hablamos más claro, evitamos malentendidos.', en: 'If we spoke more clearly, we would avoid misunderstandings.',
+      lead: 'Si', middle: 'más claro,', end: 'malentendidos.', condition: 'habláramos', alternate: 'hablásemos', result: 'evitaríamos' },
+    { person: 'vosotros (Spain)', real: 'Si queréis descansar, apagáis el móvil.', en: 'If you all wanted to rest, you would turn off the phone.',
+      lead: 'Si', middle: 'descansar,', end: 'el móvil.', condition: 'quisierais', alternate: 'quisieseis', result: 'apagaríais' },
+    { person: 'ellos', real: 'Si dicen dónde están, encuentran ayuda.', en: 'If they said where they were, they would find help.',
+      lead: 'Si', middle: 'dónde están,', end: 'ayuda.', condition: 'dijeran', alternate: 'dijesen', result: 'encontrarían' }
+  ];
+
+  function checkHypothetical(row, condition, result) {
+    function form(value) { return String(value || '').trim().normalize('NFC').toLowerCase(); }
+    condition = form(condition);
+    var alternate = !!condition && condition === row.alternate;
+    return { condition: condition === row.condition || alternate,
+             result: form(result) === row.result, alternate: alternate };
+  }
+  /* RAE/ASALE DLE: mucho, muy, demasiado, tan, tanto. These are
+     everyday contrasts, not exhaustive rules for each form. */
+  var QUANTIFIERS = [
+    ['Estudié ___ para el examen.', 'I studied a lot for the exam.', 'mucho', 'It describes how much you studied, so it stays mucho.'],
+    ['Hay ___ niebla junto al río.', 'There is a lot of fog by the river.', 'mucha', 'Niebla is feminine singular, so use mucha.'],
+    ['En la entrada había ___ abrigos.', 'There were many coats by the entrance.', 'muchos', 'Abrigos is masculine plural, so use muchos.'],
+    ['El banco de madera está ___ frío.', 'The wooden bench is very cold.', 'muy', 'Muy raises the degree of frío without suggesting excess.'],
+    ['La puerta se cierra ___ despacio.', 'The door closes very slowly.', 'muy', 'Muy raises the degree of despacio.'],
+    ['Pusimos ___ pimienta en el guiso.', 'We put too much pepper in the stew.', 'demasiada', 'This is more than wanted. Pimienta is feminine singular.'],
+    ['Imprimí ___ copias del mapa.', 'I printed too many copies of the map.', 'demasiadas', 'This is more than needed. Copias is feminine plural.'],
+    ['Ayer ensayamos ___.', 'We rehearsed too much yesterday.', 'demasiado', 'It describes an excessive amount of rehearsing, so it stays demasiado.'],
+    ['Hablas ___ bajo que no te oigo.', 'You speak so quietly that I cannot hear you.', 'tan', 'Tan goes with bajo here. The que clause tells you the result.'],
+    ['Tengo ___ preguntas que no sé por dónde empezar.', 'I have so many questions that I do not know where to start.', 'tantas', 'The result follows que. Preguntas is feminine plural, so use tantas.'],
+    ['Había ___ ruido que cerramos la ventana.', 'There was so much noise that we closed the window.', 'tanto', 'The result follows que. Ruido is masculine singular, so use tanto.']
+  ];
+
+  function quantifierMatches(item, answer) {
+    return answer.trim().toLowerCase() === item[2];
+  }
+
+  function quantifierRound(random) {
+    var items = QUANTIFIERS.slice();
+    for (var i = items.length - 1; i > 0; i--) {
+      var j = Math.floor(random() * (i + 1));
+      var item = items[i]; items[i] = items[j]; items[j] = item;
+    }
+    return items;
+  }
+  /* Cardinal patterns, checked against RAE Diccionario del estudiante,
+     Numerales.
+     Teach the usual separated form above 30, and accents on fused words. */
+  var CARDINAL_BASE = ['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve',
+    'diez','once','doce','trece','catorce','quince'];
+  var CARDINAL_TENS = ['','','veinte','treinta','cuarenta','cincuenta','sesenta','setenta','ochenta','noventa'];
+  function cardinal(n) {
+    if (!Number.isInteger(n) || n < 0 || n > 101) return null;
+    if (n < 16) return CARDINAL_BASE[n];
+    if (n < 20) return n === 16 ? 'dieciséis' : 'dieci' + CARDINAL_BASE[n - 10];
+    if (n === 100) return 'cien';
+    if (n === 101) return 'ciento uno';
+    var t = Math.floor(n / 10), u = n % 10;
+    if (!u) return CARDINAL_TENS[t];
+    if (t === 2) return ({2:'veintidós',3:'veintitrés',6:'veintiséis'})[u] || 'veinti' + CARDINAL_BASE[u];
+    return CARDINAL_TENS[t] + ' y ' + CARDINAL_BASE[u];
+  }
+  function numberPattern(n) {
+    if (n <= 10) return 'Base number.';
+    if (n <= 15) return 'Memorize once through quince as a small group.';
+    if (n < 20) return 'dieci + unit, fused (dieciséis needs an accent).';
+    if (n < 30) return 'veinte; fuse veinti + unit, with accents in veintidós, veintitrés and veintiséis.';
+    if (n < 100) return n % 10 ? CARDINAL_TENS[Math.floor(n / 10)] + ' + y + ' + CARDINAL_BASE[n % 10] : 'A whole ten; no y.';
+    return 'Exactly 100 is cien; 101 is ciento uno.';
+  }
+  function normalizedCardinal(value) {
+    return String(value).normalize('NFC').trim().toLowerCase().replace(/\s+/g, ' ');
+  }
+  function checkNumberWords(n, value) {
+    var answer = cardinal(n);
+    return !!answer && normalizedCardinal(value) === answer;
+  }
+  function numberDeck(rng) {
+    var deck = Array.from({length:101}, function (_, n) { return n; });
+    for (var i = deck.length - 1; i > 0; i--) {
+      var j = Math.floor(rng() * (i + 1)), temp = deck[i]; deck[i] = deck[j]; deck[j] = temp;
+    }
+    return deck;
+  }
+  function exactLocalVoice(voices, lang) {
+    return voices.find(function (v) {
+      return v.localService === true && String(v.lang || '').toLowerCase().replace(/_/g, '-') === lang.toLowerCase();
+    }) || null;
+  }
+
   var RATES = { normal: 0.92, slow: 0.62 };
   var SAVED_KEY = 'anf-pattern-drills-saved-v1';
 
@@ -327,11 +423,189 @@
   }
   function speak(text, rate) { playQueue([{ text: text, rate: rate }]); }
 
-  var api = { COMMANDS: COMMANDS, COMMAND_RULE: COMMAND_RULE, BUILDERS: BUILDERS,
-              VERBS: VERBS, STORY: STORY, RATES: RATES, choicesFor: choicesFor,
-              TIMELINE_STOPS: TIMELINE_STOPS, timelineFor: timelineFor,
-              chantText: chantText, timelineChoices: timelineChoices,
-              voiceLang: voiceLang, playQueue: playQueue, stopAudio: stopAudio };
+  /* Four practice families, not a corpus ranking. The pronominal family
+     can overlap with stem changes; the first-person model makes it visible.
+     A1–A2 scope: Instituto Cervantes PCIC, Gramática A1–A2; compare
+     RAE/ASALE CORPES XXI frequency methodology (not a top-32 claim).
+     All model sentences and learner prompts are original. */
+  function C(verb, form, model, prompt) { return {verb:verb, form:form, model:model, prompt:prompt}; }
+  var CORE32 = [
+    {name:'Regular in the present', note:'The yo ending is -o; the stem stays the same.', items:[
+      C('hablar','hablo','Hablo con mi vecino por la tarde.','¿Con quién hablas normalmente?'),
+      C('trabajar','trabajo','Trabajo junto a una ventana.','¿Dónde trabajas o estudias?'),
+      C('estudiar','estudio','Estudio después de desayunar.','¿Cuándo estudias?'),
+      C('comprar','compro','Compro fruta los sábados.','¿Qué compras para casa?'),
+      C('comer','como','Como arroz con verduras.','¿Qué comes a mediodía?'),
+      C('beber','bebo','Bebo agua durante la comida.','¿Qué bebes por la mañana?'),
+      C('vivir','vivo','Vivo cerca de una plaza.','¿Dónde vives, sin dar una dirección?'),
+      C('escribir','escribo','Escribo una lista antes de salir.','¿Qué escribes durante el día?')]},
+    {name:'Stem-changing in the present', note:'Notice the stressed vowel: e→ie, o→ue, e→i or u→ue. Nosotros keeps the original vowel in these present-tense patterns.', items:[
+      C('pensar','pienso','Pienso en el plan de mañana.','¿En qué piensas al final del día?'),
+      C('querer','quiero','Quiero leer un capítulo.','¿Qué quieres hacer esta tarde?'),
+      C('preferir','prefiero','Prefiero caminar sin prisa.','¿Qué prefieres hacer el fin de semana?'),
+      C('volver','vuelvo','Vuelvo a casa antes de cenar.','¿A qué hora vuelves normalmente?'),
+      C('dormir','duermo','Duermo con la ventana cerrada.','¿Cómo duermes mejor?'),
+      C('pedir','pido','Pido sopa cuando hace frío.','¿Qué pides en un restaurante?'),
+      C('servir','sirvo','Sirvo té en una taza pequeña.','¿Qué sirves cuando tienes visita?'),
+      C('jugar','juego','Juego a las cartas con mis amigos.','¿A qué juegas en tu tiempo libre?')]},
+    {name:'Pronominal / reflexive', note:'Use me with yo. Some also change their stem; this family is about the pronoun, not an exclusive conjugation class.', items:[
+      C('levantarse','me levanto','Me levanto antes de las siete.','¿A qué hora te levantas?'),
+      C('lavarse','me lavo','Me lavo las manos antes de comer.','¿Cuándo te lavas las manos?'),
+      C('ducharse','me ducho','Me ducho después de caminar.','¿Cuándo te duchas?'),
+      C('vestirse','me visto','Me visto con ropa cómoda.','¿Cómo te vistes para descansar?'),
+      C('sentarse','me siento','Me siento cerca de la puerta.','¿Dónde te sientas para leer?'),
+      C('acostarse','me acuesto','Me acuesto después de leer.','¿Cuándo te acuestas?'),
+      C('llamarse','me llamo','Me llamo Alex.','¿Cómo te llamas? Puedes usar un nombre inventado.'),
+      C('acordarse','me acuerdo','Me acuerdo de cerrar la puerta.','¿De qué te acuerdas antes de salir?')]},
+    {name:'Other irregular yo forms', note:'Learn these yo forms as a whole. Some have additional changes elsewhere in the present.', items:[
+      C('ser','soy','Soy una persona curiosa.','¿Cómo eres?'),
+      C('estar','estoy','Estoy en la sala.','¿Dónde estás ahora?'),
+      C('ir','voy','Voy a la biblioteca los lunes.','¿Adónde vas durante la semana?'),
+      C('tener','tengo','Tengo un libro en la mesa.','¿Qué tienes cerca de ti?'),
+      C('hacer','hago','Hago una pausa después de estudiar.','¿Qué haces para descansar?'),
+      C('decir','digo','Digo «buenos días» al entrar.','¿Qué dices cuando saludas a alguien?'),
+      C('poner','pongo','Pongo las llaves en un cuenco.','¿Dónde pones las llaves?'),
+      C('salir','salgo','Salgo a caminar por la mañana.','¿Cuándo sales de casa?')]}
+  ];
+
+  function localModelVoice() {
+    if (!root.speechSynthesis) return null;
+    try { return root.speechSynthesis.getVoices().find(function(v) {
+      return v.localService === true && v.lang.toLowerCase() === voiceLang().toLowerCase();
+    }) || null; } catch(e) { return null; }
+  }
+  function speakCoreModel(model) {
+    var voice = localModelVoice();
+    if (!voice || !root.SpeechSynthesisUtterance) return false;
+    stopAudio();
+    try {
+      var u = new root.SpeechSynthesisUtterance(model);
+      u.voice = voice; u.lang = voiceLang(); root.speechSynthesis.speak(u);
+      return true;
+    } catch(e) { return false; }
+  }
+
+  // Original A1–A2 plural contexts. Forms: RAE conjugation tables
+  // Uses: PCIC A1–A2 grammar + notions (estar + gerundio).
+  var PLURAL_CONTRAST = [
+    {prompt:'Nosotras ___ las nuevas monitoras del comedor.', options:['somos','estamos'], answer:0, why:'Somos identifies the speakers’ role.'},
+    {prompt:'Nosotros ___ en el patio, junto a la fuente.', options:['somos','estamos'], answer:1, why:'Estamos places people in a location.'},
+    {prompt:'Vosotras ___ las responsables de esta mesa. (Spain · informal plural)', options:['estáis','sois'], answer:1, why:'Sois identifies the role; vosotros/vosotras is informal plural in Spain.'},
+    {prompt:'Vosotros ___ preparando las cajas para la mudanza. (Spain · informal plural)', options:['estáis','sois'], answer:0, why:'Estáis + gerundio describes what the group is doing.'},
+    {prompt:'Ustedes ___ los encargados de abrir el salón.', options:['son','están'], answer:0, why:'Son identifies the group’s role. Ustedes takes third-person plural.'},
+    {prompt:'Ustedes ___ esperando el autobús junto al museo.', options:['son','están'], answer:1, why:'Están + gerundio describes the action in progress.'}
+  ];
+  function pluralAnswer(i, j) {
+    var q = PLURAL_CONTRAST[i];
+    return Number.isInteger(i) && Number.isInteger(j) && q && j>=0 && j<q.options.length ? {matches:j===q.answer,correct:q.options[q.answer],why:q.why} : null;
+  }
+
+
+  /* 6. Leave, ask, describe — three conversation rescues.
+     Salir is you departing (salgo de casa); dejar is a thing or
+     person left behind, or letting someone do something (dejo las
+     llaves aquí; déjame pensar). English "leave" covers both, which
+     is exactly the trap. A yes/no question can keep the statement's
+     words and let the voice rise, written ¿...? (RAE/ASALE
+     Ortografia: opening mark, intonation does the work); word order
+     may also flip, but never needs an added "do". And when a noun
+     escapes you, la cosa para + infinitive / la cosa que + verb
+     keeps the sentence alive instead of freezing. Original scenes. */
+  var LEAVE_ASK = [
+    { kind: 'leave', prompt: 'I leave home early.', answer: 'Salgo de casa temprano.',
+      wrong: 'Dejo de casa temprano.', why: 'You depart: salir. Dejar needs something left behind.' },
+    { kind: 'leave', prompt: 'I leave the keys on the table.', answer: 'Dejo las llaves en la mesa.',
+      wrong: 'Salgo las llaves en la mesa.', why: 'The keys stay behind: dejar + thing.' },
+    { kind: 'leave', prompt: 'We leave on Friday.', answer: 'Salimos el viernes.',
+      wrong: 'Dejamos el viernes.', why: 'People departing: salir. Dejamos alone would need an object.' },
+    { kind: 'leave', prompt: 'Let me think a moment.', answer: 'Déjame pensar un momento.',
+      wrong: 'Sálgame pensar un momento.', why: 'Let/allow someone: dejar + infinitive, pronoun fused: déjame.' },
+    { kind: 'leave', prompt: 'She left her bag in the taxi.', answer: 'Dejó su bolsa en el taxi.',
+      wrong: 'Salió su bolsa en el taxi.', why: 'A thing left behind: dejar. Salió would be she went out.' },
+    { kind: 'leave', prompt: 'They go out with friends on Saturdays.', answer: 'Salen con amigos los sábados.',
+      wrong: 'Dejan con amigos los sábados.', why: 'Going out socially: salir con.' },
+    { kind: 'ask', prompt: 'Statement: Tienes tiempo. Ask it.', answer: '¿Tienes tiempo?',
+      wrong: '¿Haces tienes tiempo?', why: 'Same words, voice rises, ¿ opens it. No added do.' },
+    { kind: 'ask', prompt: 'Statement: Puedo pasar. Ask it.', answer: '¿Puedo pasar?',
+      wrong: '¿Hago puedo pasar?', why: 'Puedo already carries can; intonation asks.' },
+    { kind: 'ask', prompt: 'Statement: Viene mañana. Ask it.', answer: '¿Viene mañana?',
+      wrong: '¿Hace viene mañana?', why: 'Keep the words; ¿...? plus a rising voice.' },
+    { kind: 'describe', prompt: 'You forgot: scissors.', answer: 'la cosa para cortar papel',
+      wrong: 'la cosa de cortar papel es tijeras', why: 'la cosa para + infinitive names it by its job.' },
+    { kind: 'describe', prompt: 'You forgot: fridge.', answer: 'la cosa fría para guardar la comida',
+      wrong: 'el cosa frío para guardar', why: 'Cosa is feminine: la cosa fría.' },
+    { kind: 'describe', prompt: 'You forgot: umbrella.', answer: 'la cosa que te protege de la lluvia',
+      wrong: 'la cosa para protege lluvia', why: 'la cosa que + conjugated verb also works.' }
+  ];
+  var LEAVE_ASK_RULE = 'Salir = you depart. Dejar = something stays behind, or let someone. ' +
+    'A yes/no question can keep the statement words: ¿Tienes tiempo? And a forgotten noun ' +
+    'becomes la cosa para… — describe it, never freeze.';
+
+
+
+  /* One noun and meaning at a time: base → comparative (before que) →
+     relative superlative (article + adjective when the noun is omitted).
+     These are editorial A2/B1 patterns, not a general Spanish grader.
+     Analytic variants are listed only for the meanings that support them. */
+  var TRIADS = [
+    { id: 'good-quality', level: 'A2', cue: 'bueno — good', noun: 'la cámara',
+      context: 'Compare the quality of three cameras.',
+      forms: [['buena'], ['mejor'], ['la mejor']],
+      note: 'Mejor is the usual quality comparative; it stays the same for masculine and feminine. The article is la for cámara. Más bueno / buena is possible especially for kindness or taste.' },
+    { id: 'bad-quality', level: 'A2', cue: 'malo — bad', noun: 'el plan',
+      context: 'Compare how poorly three plans work.',
+      forms: [['malo'], ['peor'], ['el peor']],
+      note: 'Peor is the usual quality comparative. El agrees with plan. Más malo / mala is also used for character or unpleasant taste, not the pattern being practised here.' },
+    { id: 'older-sister', level: 'B1', cue: 'grande — age (not size)', noun: 'la hermana',
+      context: 'Compare the ages of sisters, then name the oldest.',
+      forms: [['grande'], ['mayor', 'más grande'], ['la mayor', 'la más grande', 'la más mayor']],
+      note: 'Mayor is a common age comparative; más grande for age is usual in much of Latin America. La más mayor can occur as an age superlative; mayor que is the simpler explicit comparative.' },
+    { id: 'younger-brother', level: 'B1', cue: 'pequeño — age (not size)', noun: 'el hermano',
+      context: 'Compare the ages of brothers, then name the youngest.',
+      forms: [['pequeño'], ['menor', 'más pequeño'], ['el menor', 'el más pequeño']],
+      note: 'Both menor and más pequeño work for age. Menor does not change for gender; pequeño / pequeña and the article do.' },
+    { id: 'good-taste', level: 'B1', cue: 'bueno — tasty', noun: 'la sopa',
+      context: 'Compare how three soups taste.',
+      forms: [['buena'], ['mejor', 'más buena'], ['la mejor', 'la más buena']],
+      note: 'For taste, both mejor and más buena are standard. The feminine forms are buena and la; mejor itself has no gender ending.' },
+    { id: 'bad-taste', level: 'B1', cue: 'malo — unpleasant taste', noun: 'el café',
+      context: 'Compare how three coffees taste.',
+      forms: [['malo'], ['peor', 'más malo'], ['el peor', 'el más malo']],
+      note: 'Both peor and más malo can describe unpleasant taste. Do not combine más with peor in this comparison.' },
+    { id: 'large-size', level: 'A2', cue: 'grande — physical size', noun: 'la casa',
+      context: 'Compare the physical size of three houses, not age.',
+      forms: [['grande'], ['más grande', 'mayor'], ['la más grande', 'la mayor']],
+      note: 'Más grande is common for size; mayor also works. Grande and mayor do not change for gender, but la agrees with casa.' },
+    { id: 'small-size', level: 'A2', cue: 'pequeño — physical size', noun: 'la caja',
+      context: 'Compare the physical size of three boxes, not age.',
+      forms: [['pequeña'], ['más pequeña', 'menor'], ['la más pequeña', 'la menor']],
+      note: 'Más pequeña is a common size comparison; menor also works. Pequeña and la agree with caja.' },
+    { id: 'pretty-feminine', level: 'A2', cue: 'bonito — pretty', noun: 'la plaza',
+      context: 'Compare how pretty three town squares are.',
+      forms: [['bonita'], ['más bonita'], ['la más bonita']],
+      note: 'Regular pattern: más + adjective; la + más + feminine adjective. The article is only needed once.' },
+    { id: 'pretty-masculine', level: 'A2', cue: 'bonito — pretty', noun: 'el jardín',
+      context: 'Compare how pretty three gardens are.',
+      forms: [['bonito'], ['más bonito'], ['el más bonito']],
+      note: 'Bonito agrees with jardín. El is the masculine article for the relative superlative.' },
+    { id: 'fast-feminine', level: 'A2', cue: 'rápido — fast', noun: 'la bicicleta',
+      context: 'Compare the speed of three bicycles.',
+      forms: [['rápida'], ['más rápida'], ['la más rápida']],
+      note: 'Both más and rápida keep their accents. Rápida and la agree with bicicleta.' }
+  ];
+  function triadNormalize(value) {
+    return String(value || '').normalize('NFC').trim().toLocaleLowerCase('es')
+      .replace(/\s+/g, ' ').replace(/[.!?]+$/, '').trim();
+  }
+  function checkTriad(item, values) {
+    return item.forms.map(function (forms, i) {
+      var value = triadNormalize(values[i]);
+      return !value ? 'blank' : forms.some(function (f) { return triadNormalize(f) === value; }) ? 'listed' : 'compare';
+    });
+  }
+
+
+  var api = { CORE32: CORE32, speakCoreModel: speakCoreModel, COMMANDS: COMMANDS, COMMAND_RULE: COMMAND_RULE, BUILDERS: BUILDERS, PLURAL_CONTRAST: PLURAL_CONTRAST, pluralAnswer: pluralAnswer, VERBS: VERBS, STORY: STORY, RATES: RATES, choicesFor: choicesFor, TIMELINE_STOPS: TIMELINE_STOPS, timelineFor: timelineFor, chantText: chantText, timelineChoices: timelineChoices, HYPOTHETICALS: HYPOTHETICALS, checkHypothetical: checkHypothetical, QUANTIFIERS: QUANTIFIERS, quantifierMatches: quantifierMatches, quantifierRound: quantifierRound, cardinal: cardinal, numberPattern: numberPattern, checkNumberWords: checkNumberWords, numberDeck: numberDeck, exactLocalVoice: exactLocalVoice, voiceLang: voiceLang, playQueue: playQueue, stopAudio: stopAudio, LEAVE_ASK: LEAVE_ASK, LEAVE_ASK_RULE: LEAVE_ASK_RULE, TRIADS: TRIADS, triadNormalize: triadNormalize, checkTriad: checkTriad };
   root.ANF_PATTERN_DRILLS = api;
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   if (typeof document === 'undefined') return;
@@ -370,22 +644,32 @@
     var card = el('section', 'card'); card.id = 'pattern-drills';
     card.setAttribute('aria-label', 'Pattern drills');
     card.appendChild(el('p', 'kicker', 'Pattern drills'));
-    card.appendChild(el('h3', null, 'Commands, sentences, one verb, a timeline, a slow story'));
-    var tabs = el('div', 'tabs'); tabs.setAttribute('role', 'tablist');
+    card.appendChild(el('h3', null, 'Practice a pattern'));
+    card.appendChild(el('h3', null, 'Commands, sentences, verbs, comparisons and a slow story'));
+    var tabs = el('div', 'tabs'); tabs.setAttribute('role', 'tablist'); if (tabs.style) tabs.style.flexWrap = 'wrap';
     var body = el('div'); body.id = 'pattern-drills-body';
-    var modes = [['commands', 'Commands'], ['builder', 'Sentence builder'],
+    var numberReset = null;
+    var triadReset = null;
+    var modes = [['commands', 'Commands'], ['builder', 'Sentence builder'], ['triads', 'Comparative triads'],
                  ['verb', 'One verb, seven times'], ['timeline', 'Verb timeline'],
-                 ['story', 'Slow story']];
+                 ['story', 'Slow story'], ['core32', '32 core verbs'], ['quantifiers', 'How much?'], ['numbers', 'Numbers 0–100'], ['plural', 'Ser/estar · plural'], ['leaveask', 'Leave, ask, describe']];
     modes.forEach(function (m, i) {
-      var t = el('button', 'tab' + (i ? '' : ' active'), m[1]); t.type = 'button';
+      var t = el('button', 'tab' + (i ? '' : ' active'), m[1]); t.type = 'button'; if (t.style) if (t.style) if (t.style) if (t.style) t.style.flexBasis = 'auto';
+      if (t.style) t.style.flex = '1 1 30%';
       t.addEventListener('click', function () {
-        stopAudio();
+        stopAudio(); numberReset = null;
         tabs.querySelectorAll('.tab').forEach(function (x) { x.classList.remove('active'); });
         t.classList.add('active'); render(m[0]);
       });
       tabs.appendChild(t);
     });
     card.appendChild(tabs); card.appendChild(body); host.appendChild(card);
+    if (typeof MutationObserver !== 'undefined') new MutationObserver(function () { if (numberReset && !host.classList.contains('active')) numberReset(); })
+      .observe(host, { attributes: true, attributeFilter: ['class'] });
+    if (root.addEventListener) root.addEventListener('pagehide', function () { if (numberReset) numberReset(); });
+    if (typeof MutationObserver !== 'undefined') new MutationObserver(function () { if (triadReset && !host.classList.contains('active')) triadReset(); })
+      .observe(host, { attributes: true, attributeFilter: ['class'] });
+    if (root.addEventListener) root.addEventListener('pagehide', function () { if (triadReset) triadReset(); });
 
     function picker(items, label, show) {
       body.innerHTML = '';
@@ -471,6 +755,74 @@
       });
       var first = body.querySelector('.drill-field button');
       if (first) first.click();
+      body.insertBefore(btn('Build a hypothetical if sentence (B2)', renderHypothetical), body.firstChild);
+    }
+
+    function renderHypothetical() {
+      var index = 0;
+      function show() {
+        stopAudio();
+        body.innerHTML = '';
+        body.appendChild(btn('Back to sentence builder', renderBuilder));
+        var heading = el('h4', null, 'Hypothetical if sentences');
+        heading.tabIndex = -1;
+        body.appendChild(heading);
+        var intro = 'English often uses a past word after “if”. In Spanish, use the imperfect subjunctive for this imagined condition, then the conditional for the result.';
+        body.appendChild(el('p', 'muted small', intro));
+        body.appendChild(el('p', 'gloss', 'Not for this hypothetical: Si caminé más, estaría cansado.'));
+        body.appendChild(el('p', 'gloss', 'Hypothetical: Si caminara más, estaría cansado.'));
+        body.appendChild(el('p', 'muted small', 'Try the -ra forms you saw in Imperfect Subjunctive. The -se forms are also valid.'));
+        var row = HYPOTHETICALS[index];
+        body.appendChild(el('p', 'kicker', (index + 1) + ' / ' + HYPOTHETICALS.length + ' · ' + row.person));
+        body.appendChild(el('p', null, 'Real condition: ' + row.real));
+        body.appendChild(el('p', 'gloss', 'Imagine it instead: ' + row.en));
+        var form = el('form'), phrase = el('p', 'drill-q');
+        function slot(label, tail) {
+          var input = el('input'); input.type = 'text'; input.lang = 'es'; input.autocomplete = 'off';
+          input.setAttribute('aria-label', label);
+          phrase.appendChild(input);
+          phrase.appendChild(document.createTextNode(tail));
+          return input;
+        }
+        phrase.appendChild(document.createTextNode(row.lead + ' '));
+        var condition = slot('Verb in the if clause', ' ' + row.middle + ' ');
+        var result = slot('Verb in the result clause', row.end === '.' ? '.' : ' ' + row.end);
+        form.appendChild(phrase);
+        var check = el('button', 'btn primary small', 'Check both verbs'); check.type = 'submit';
+        form.appendChild(check);
+        var verdict = el('p', 'drill-hint'); verdict.setAttribute('role', 'status');
+        var model = el('p', 'gloss'); model.hidden = true;
+        var answer = row.lead + ' ' + row.condition + ' ' + row.middle + ' ' + row.result +
+          (row.end === '.' ? '.' : ' ' + row.end);
+        model.appendChild(document.createTextNode(answer + ' '));
+        model.appendChild(btn('Listen to the model', function () { speak(answer, RATES.slow); }));
+        var reveal = btn('Show the -ra model', function () { model.hidden = false; });
+        form.appendChild(reveal);
+        form.appendChild(verdict);
+        form.appendChild(model);
+        form.addEventListener('submit', function (event) {
+          event.preventDefault();
+          var scored = checkHypothetical(row, condition.value, result.value);
+          condition.className = scored.condition ? 'correct' : 'wrong';
+          result.className = scored.result ? 'correct' : 'wrong';
+          condition.setAttribute('aria-invalid', String(!scored.condition));
+          result.setAttribute('aria-invalid', String(!scored.result));
+          if (scored.condition && scored.result) {
+            verdict.textContent = scored.alternate ? 'Both verbs are right. Your -se form is valid; compare the -ra model.' : 'Both verbs are right.';
+            model.hidden = false;
+          } else {
+            verdict.textContent = (scored.condition ? '' : 'If clause: use the imperfect subjunctive for ' + row.person + '. ') +
+              (scored.result ? '' : 'Result clause: use the conditional for ' + row.person + '.');
+          }
+        });
+        body.appendChild(form);
+        body.appendChild(btn(index + 1 < HYPOTHETICALS.length ? 'Next sentence' : 'Start again', function () {
+          index = (index + 1) % HYPOTHETICALS.length;
+          show();
+        }));
+        heading.focus();
+      }
+      show();
     }
 
     function renderVerb() {
@@ -686,11 +1038,324 @@
       });
     }
 
+    // Counts only the learner's explicit self-report; no storage, grading,
+    // transcript, or speech of their input. Text exists only in the card.
+    var coreDone = CORE32.map(function () { return Object.create(null); });
+    var coreGroup = 0, coreIndex = 0, coreRender = 0;
+    function renderCore() {
+      var mine = ++coreRender;
+      function current() { return mine === coreRender && host.classList.contains('active') && group.isConnected; }
+      body.innerHTML = '';
+      body.appendChild(el('h4', null, '32 useful common verbs · present tense'));
+      body.appendChild(el('p', 'muted small', 'Prompts use tú; your yo model works across countries. Say or type your own sentence; nothing is graded or saved. Practice counts reset when you reload.'));
+      var group = el('select'); group.setAttribute('aria-label', 'Verb family');
+      CORE32.forEach(function (g, i) {
+        var o = el('option', null, g.name + ' (' + Object.keys(coreDone[i]).length + '/8 practiced)');
+        o.value = i; group.appendChild(o);
+      });
+      group.value = coreGroup;
+      group.addEventListener('change', function () { if (!current()) return; stopAudio(); coreGroup = Number(group.value); coreIndex = 0; renderCore(); });
+      body.appendChild(group);
+      var g = CORE32[coreGroup], item = g.items[coreIndex];
+      body.appendChild(el('p', 'muted small', g.note));
+      var status = el('p', 'muted small', 'Verb ' + (coreIndex + 1) + ' of 8 · ' + Object.keys(coreDone[coreGroup]).length + '/8 practiced');
+      status.setAttribute('aria-live', 'polite'); body.appendChild(status);
+      body.appendChild(el('h3', null, item.verb + ' → ' + item.form));
+      body.appendChild(el('p', null, item.model));
+      var voiceStatus = el('p', 'muted small'); voiceStatus.setAttribute('role','status');
+      body.appendChild(btn('Listen to model (device only)', function () {
+        if (!current()) return;
+        voiceStatus.textContent = speakCoreModel(item.model) ? 'Local model requested.' : 'No local voice for your selected country. Read the model instead.';
+      }));
+      body.appendChild(voiceStatus);
+      body.appendChild(el('p', null, item.prompt));
+      var input = el('textarea'); input.rows = 2; input.maxLength = 500;
+      input.setAttribute('aria-label','Your optional practice sentence'); input.placeholder = 'Mi frase…';
+      body.appendChild(input);
+      var actions = el('div', 'drill-field');
+      actions.appendChild(btn(coreDone[coreGroup][coreIndex] ? 'Practiced ✓' : 'I practiced', function () {
+        if (!current()) return; stopAudio(); coreDone[coreGroup][coreIndex] = true; renderCore();
+      }));
+      actions.appendChild(btn('Previous', function () { if (!current()) return; stopAudio(); coreIndex = (coreIndex + 7) % 8; renderCore(); }));
+      actions.appendChild(btn('Next / skip', function () { if (!current()) return; stopAudio(); coreIndex = (coreIndex + 1) % 8; renderCore(); }));
+      actions.appendChild(btn('Reset practice counts', function () { if (!current()) return; stopAudio(); coreDone = CORE32.map(function () { return Object.create(null); }); renderCore(); }));
+      body.appendChild(actions);
+    }
+    if (root.addEventListener) root.addEventListener('anf-private-session-change', function () {
+      var field = body.querySelector('[aria-label="Your optional practice sentence"]');
+      if (field) { field.value = ''; stopAudio(); }
+    });
+    // Leaving Grammar clears the optional text immediately, not just on reload.
+    if (typeof MutationObserver !== 'undefined') new MutationObserver(function () {
+      if (!host.classList.contains('active')) {
+        var field = body.querySelector('[aria-label="Your optional practice sentence"]');
+        if (field) { field.value = ''; stopAudio(); }
+      }
+    }).observe(host, {attributes:true, attributeFilter:['class']});
+    function renderQuantifiers() {
+      body.innerHTML = '';
+      body.appendChild(el('h3', null, 'How much?'));
+      body.appendChild(el('p', 'muted small', 'Use a form of mucho, muy, demasiado, tan or tanto. Follow the English cue, then look at what the blank describes.'));
+      var round = quantifierRound(Math.random), index = 0;
+      var panel = el('div', 'drill-field');
+      body.appendChild(panel);
+
+      function show(focus) {
+        panel.innerHTML = '';
+        if (index === round.length) {
+          panel.appendChild(el('p', 'gloss', 'Round complete.'));
+          var again = btn('Start another round', function () {
+            round = quantifierRound(Math.random); index = 0; show(true);
+          }, 'btn primary');
+          panel.appendChild(again);
+          again.focus();
+          return;
+        }
+        var item = round[index];
+        var count = el('p', 'kicker', (index + 1) + ' of ' + round.length);
+        var label = el('label', 'drill-label', item[0]);
+        label.id = 'pattern-quantity-sentence'; label.htmlFor = 'pattern-quantity-answer';
+        label.lang = 'es';
+        var cue = el('p', 'muted small', item[1]); cue.id = 'pattern-quantity-cue';
+        var form = el('form', 'drill-q');
+        var input = el('input'); input.id = 'pattern-quantity-answer'; input.type = 'text';
+        input.lang = 'es'; input.autocomplete = 'off'; input.spellcheck = false;
+        input.setAttribute('autocapitalize', 'none');
+        input.setAttribute('aria-describedby', cue.id);
+        var check = el('button', 'btn primary', 'Check'); check.type = 'submit';
+        form.appendChild(input); form.appendChild(check);
+        var feedback = el('p', 'drill-hint'); feedback.setAttribute('role', 'status');
+        var next = btn('Next', function () { index++; show(true); }); next.hidden = true;
+        var reveal = btn('Show answer', function () { resolve(false); });
+        function resolve(correct) {
+          input.value = item[2]; input.readOnly = true;
+          input.removeAttribute('aria-invalid');
+          input.className = correct ? 'correct' : '';
+          feedback.textContent = (correct ? 'Correct: ' : 'Answer: ') + item[2] + '. ' + item[3];
+          check.hidden = true; reveal.hidden = true; next.hidden = false;
+          next.focus();
+        }
+        form.addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          if (input.readOnly) return;
+          if (quantifierMatches(item, input.value)) resolve(true);
+          else {
+            input.setAttribute('aria-invalid', 'true'); input.className = 'wrong';
+            feedback.textContent = input.value.trim()
+              ? 'Try again. Use the English cue for the meaning and check agreement if the blank comes before a noun.'
+              : 'Type one Spanish word first.';
+            input.focus();
+          }
+        });
+        panel.appendChild(count); panel.appendChild(label); panel.appendChild(cue);
+        panel.appendChild(form); panel.appendChild(feedback); panel.appendChild(reveal); panel.appendChild(next);
+        if (focus) input.focus();
+      }
+      show(false);
+  }
+    function renderNumbers() {
+      body.innerHTML = '';
+      body.appendChild(el('p', 'muted small', 'A1 · Build and say numbers, not a list of 101 words. 0–10 are the base; memorize 11–15, fuse dieci- and veinti-, then join tens and units with y. Think of cuarenta through noventa as the -enta family. Cien is exactly 100; 101 is ciento uno.'));
+      body.appendChild(el('p', 'muted small', 'Nothing is recorded or saved. Speaking is self-check only. Listen uses only an installed voice for your selected Spanish country; otherwise use the written clue.'));
+      var deck = numberDeck(Math.random), n, phone, mode = 'build', contextIndex = 0;
+      function model() { return mode === 'phone' ? phone.split('').map(function (d) { return cardinal(Number(d)); }).join(', ') : cardinal(n); }
+      var contexts = ['Price (whole amount, number only)', 'Age (number only)', 'Time (minutes, number only)', 'Counting (number only)'];
+      var modes = el('div', 'drill-field');
+      var question = el('p', 'gloss');
+      var label = el('label', null, 'Your answer');
+      var input = el('input'); input.type = 'text'; input.id = 'pattern-number-answer';
+      input.autocomplete = 'off'; input.spellcheck = false; label.htmlFor = input.id;
+      var verdict = el('p', 'muted small'); verdict.setAttribute('role','status');
+      var clue = el('p', 'gloss'); clue.hidden = true;
+      var audioStatus = el('p', 'muted small'); audioStatus.setAttribute('role','status');
+      var controls = el('div', 'drill-field');
+      var listen = btn('Listen (local voice)', function () {
+        stopAudio();
+        var mine = playing;
+        audioStatus.textContent = 'Checking for an installed voice…';
+        try {
+          var synth = root.speechSynthesis;
+          var lang = voiceLang();
+          var voice = synth && exactLocalVoice(synth.getVoices(), lang);
+          if (!voice || !root.SpeechSynthesisUtterance) {
+            audioStatus.textContent = 'No installed voice for ' + lang + '. Use the written clue.'; return;
+          }
+          var utterance = new root.SpeechSynthesisUtterance(model());
+          utterance.voice = voice; utterance.lang = lang; utterance.rate = RATES.slow;
+          utterance.onend = function () { if (mine === playing) audioStatus.textContent = 'Model audio ended. Answer with the digits.'; };
+          utterance.onerror = function () { if (mine === playing) audioStatus.textContent = 'Audio unavailable. Use the written clue.'; };
+          audioStatus.textContent = 'Audio requested from installed ' + lang + ' voice.';
+          synth.speak(utterance);
+        } catch (e) { audioStatus.textContent = 'Audio unavailable. Use the written clue.'; }
+      });
+      var stop = btn('Stop audio', function () { stopAudio(); audioStatus.textContent = 'Stopped.'; });
+      var show = btn('Show written clue', function () {
+        clue.textContent = model(); clue.hidden = false;
+      });
+      function check() {
+        if (!input.value.trim()) { verdict.textContent = 'Enter an answer first.'; return; }
+        var ok = mode === 'phone' ? input.value.trim() === phone : mode === 'listen' ? /^\d{1,3}$/.test(input.value.trim()) && Number(input.value) === n : checkNumberWords(n,input.value);
+        verdict.textContent = (ok ? 'Yes. ' : 'Compare: ') + (mode === 'phone' ? phone + ' = ' + model() + '. Read each digit in order.' : n + ' = ' + cardinal(n) + '. ' + numberPattern(n) + ' Say it aloud once.');
+      }
+      function paint() {
+        stopAudio(); input.value = ''; verdict.textContent = ''; audioStatus.textContent = '';
+        clue.textContent = ''; clue.hidden = true;
+        question.textContent = mode === 'phone' ? 'Fictional phone digits: hear each of three digits, then type them in order.' : mode === 'listen' ? 'Hear the number, then enter its digits.' :
+          (n > 59 && contextIndex % contexts.length === 2 ? contexts[3] : contexts[contextIndex % contexts.length]) + ': ' + n + ' — say it, then write it in Spanish.';
+        input.inputMode = mode === 'build' ? 'text' : 'numeric';
+        listen.hidden = show.hidden = stop.hidden = mode === 'build';
+      }
+      function next() {
+        if (!deck.length) deck = numberDeck(Math.random);
+        if (mode === 'phone') phone = String(Math.floor(Math.random() * 1000)).padStart(3, '0');
+        else { n = deck.pop(); contextIndex++; }
+        paint();
+      }
+      modes.appendChild(btn('Build & say', function () { mode = 'build'; next(); }));
+      modes.appendChild(btn('Listen & type digits', function () { mode = 'listen'; next(); }));
+      modes.appendChild(btn('Phone digits', function () { mode = 'phone'; next(); }));
+      controls.appendChild(listen); controls.appendChild(stop); controls.appendChild(show);
+      controls.appendChild(btn('Check', check, 'btn primary'));
+      controls.appendChild(btn('Next number', next));
+      input.addEventListener('input', function () { verdict.textContent = ''; });
+      input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); check(); } });
+      body.appendChild(modes); body.appendChild(question); body.appendChild(clue);
+      body.appendChild(label); body.appendChild(input); body.appendChild(controls);
+      body.appendChild(verdict); body.appendChild(audioStatus);
+      numberReset = paint;
+      next();
+    }
+
+    var activeMode = '';
+    function pluralPrivacy() {
+      try { var h=root.AnFSpanishSafe; return h && typeof h.privateSessionGeneration==='function' ? String(h.privateSessionGeneration()) : h && typeof h.isPrivateSession==='function' ? String(h.isPrivateSession()) : 'unknown'; } catch (_) { return 'unknown'; }
+    }
+    function renderPlural(notice) {
+      body.replaceChildren();
+      var token=pluralPrivacy();
+      body.appendChild(el('h4', null, 'Ser or estar with plural subjects'));
+      body.appendChild(el('p','muted small','Who or what? Use ser for identity. Where are people or things, or what are they doing? Use estar for their location or estar + gerundio for an ongoing action. Duration is not the deciding rule. Text practice only; no score or saved answers.'));
+      if(typeof notice==='string')body.appendChild(el('p','muted small',notice));
+      PLURAL_CONTRAST.forEach(function(q,i){
+        var row=el('div'), choices=el('div','drill-field'), result=el('p','muted small');
+        result.setAttribute('role','status');
+        row.appendChild(el('p','gloss',q.prompt));
+        q.options.forEach(function(option,j){
+          var b=btn(option,function(){
+            if(activeMode!=='plural'||!host.classList.contains('active')||document.hidden||!b.isConnected||!body.contains(b))return;
+            if(token!==pluralPrivacy()){renderPlural('Privacy changed. Answers cleared; choose again.');return;}
+            var a=pluralAnswer(i,j);
+            Array.prototype.forEach.call(choices.children,function(c){c.setAttribute('aria-pressed',String(c===b));});
+            result.textContent=(a.matches?'Fits this context. ':'This context uses '+a.correct+'. ')+a.why;
+          });
+          b.setAttribute('aria-pressed','false');choices.appendChild(b);
+        });
+        row.appendChild(choices);row.appendChild(result);body.appendChild(row);
+      });
+      var reset=btn('Reset answers',function(){if(activeMode==='plural'&&host.classList.contains('active')&&!document.hidden&&reset.isConnected&&body.contains(reset))renderPlural();});body.appendChild(reset);
+      body.appendChild(el('p','muted small','Forms: RAE conjugation tables. Contexts: Instituto Cervantes PCIC A1–A2 grammar and general notions.'));
+    }
+    function resetPlural(){if(activeMode==='plural')renderPlural();}
+    if (root.MutationObserver) if (root.MutationObserver) if (root.MutationObserver) new root.MutationObserver(resetPlural).observe(host,{attributes:true,attributeFilter:['class']});
+    if (root.addEventListener) if (root.addEventListener) if (root.addEventListener) root.addEventListener('anf-private-session-change',resetPlural);
+    if (root.addEventListener) root.addEventListener('pagehide',resetPlural);
+    if (document.addEventListener) if (document.addEventListener) if (document.addEventListener) document.addEventListener('visibilitychange',function(){if(document.hidden)resetPlural();});
+    function renderLeaveAsk() {
+      body.innerHTML = '';
+      body.appendChild(el('p', 'muted small', LEAVE_ASK_RULE));
+      var i = 0, score = 0;
+      var out = el('div'); body.appendChild(out);
+      function show() {
+        out.innerHTML = '';
+        if (i >= LEAVE_ASK.length) {
+          out.appendChild(el('p', 'gloss', 'Done: ' + score + ' of ' + LEAVE_ASK.length +
+            '. Say each right line aloud once more, slow, then normal.'));
+          out.appendChild(btn('Start over', function () { i = 0; score = 0; show(); }, 'btn primary'));
+          return;
+        }
+        var it = LEAVE_ASK[i];
+        out.appendChild(el('p', 'kicker', it.kind + ' · ' + (i + 1) + ' of ' + LEAVE_ASK.length));
+        out.appendChild(el('p', 'gloss', it.prompt));
+        var verdict = el('p', 'muted small');
+        var row = el('div', 'drill-field');
+        var opts = (i % 2) ? [it.wrong, it.answer] : [it.answer, it.wrong];
+        opts.forEach(function (choice) {
+          row.appendChild(btn(choice, function () {
+            var right = choice === it.answer;
+            if (right) score++;
+            verdict.textContent = (right ? 'Yes. ' : 'Not that one. ') + it.why;
+            speak(it.answer, RATES.slow);
+            row.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+            out.appendChild(btn('Next', function () { i++; show(); }, 'btn primary'));
+          }));
+        });
+        out.appendChild(row); out.appendChild(verdict);
+  }
+  }
+    function renderTriads() {
+      body.innerHTML = '';
+      body.appendChild(el('p', 'muted small',
+        'A2–B1 · Start with the adjective, make the comparison, then name the most or least in the group. ' +
+        'Try saying the three forms to yourself or type them. No recording, score or saved answer.'));
+      var panel = el('div'); panel.id = 'triad-card'; body.appendChild(panel);
+      var at = 0;
+      function show() {
+        panel.replaceChildren();
+        var item = TRIADS[at];
+        panel.appendChild(el('p', 'kicker', item.level + ' · ' + (at + 1) + ' of ' + TRIADS.length));
+        panel.appendChild(el('h3', null, item.cue));
+        panel.appendChild(el('p', 'gloss', item.noun + ' · ' + item.context));
+        var prompts = ['Base adjective (agree with the noun)', 'Comparative (before que)',
+          'Relative superlative (el/la + comparative form; omit the noun)'];
+        var fields = prompts.map(function (prompt, i) {
+          var wrap = el('div', 'drill-field'), label = el('label', 'muted small', prompt);
+          var input = el('input'); input.type = 'text'; input.id = 'triad-input-' + i;
+          input.maxLength = 60; input.style.width = '100%'; input.setAttribute('autocomplete', 'off');
+          input.setAttribute('autocorrect', 'off'); input.spellcheck = false;
+          label.htmlFor = input.id; wrap.append(label, input); panel.appendChild(wrap);
+          return input;
+        });
+        var out = el('div'); out.id = 'triad-result'; out.setAttribute('role', 'status');
+        function clear() { fields.forEach(function (f) { f.value = ''; }); out.replaceChildren(); }
+        triadReset = clear;
+        fields.forEach(function (f) { f.addEventListener('input', function () { out.replaceChildren(); }); });
+        function reveal(compare) {
+          out.replaceChildren();
+          out.appendChild(el('p', 'kicker', 'Listed forms for this context'));
+          var values = fields.map(function (f) { return f.value; });
+          var result = compare ? checkTriad(item, values) : null;
+          item.forms.forEach(function (forms, i) {
+            out.appendChild(el('p', 'gloss', forms.join(' / ')));
+            if (result) out.appendChild(el('p', 'muted small',
+              result[i] === 'listed' ? 'Matches a listed form.' :
+                result[i] === 'blank' ? 'No form entered — compare the model.' :
+                'Compare with the forms above; other meanings may use other constructions.'));
+          });
+          out.appendChild(el('p', 'muted small', item.note));
+          out.appendChild(el('p', 'muted small', 'This checks only the listed phrases, not all possible Spanish.'));
+        }
+        var controls = el('div', 'drill-field');
+        controls.appendChild(btn('Check my forms', function () { reveal(true); }, 'btn primary'));
+        controls.appendChild(btn('Reveal models', function () { reveal(false); }, 'btn'));
+        controls.appendChild(btn('Next / skip', function () { at = (at + 1) % TRIADS.length; show(); }, 'btn'));
+        panel.append(controls, out);
+      }
+      show();
+    }
+
     function render(mode) {
+      activeMode=mode;
+      triadReset = null;
       if (mode === 'commands') renderCommands();
       else if (mode === 'builder') renderBuilder();
+      else if (mode === 'triads') renderTriads();
       else if (mode === 'verb') renderVerb();
       else if (mode === 'timeline') renderTimeline();
+      else if (mode === 'core32') renderCore();
+      else if (mode === 'quantifiers') renderQuantifiers();
+      else if (mode === 'numbers') renderNumbers();
+      else if (mode === 'plural') renderPlural();
+      else if (mode === 'leaveask') renderLeaveAsk();
       else renderStory();
     }
     render('commands');

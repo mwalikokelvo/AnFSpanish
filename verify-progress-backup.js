@@ -9,7 +9,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const root = process.argv[2] || '.';
+const root = path.resolve(process.argv[2] || '.');
 const P = require(path.join(root, 'app/progress-backup.js'));
 let fails = 0, total = 0;
 function ok(cond, msg) { total++; if (!cond) { fails++; console.error('FAIL:', msg); } }
@@ -100,6 +100,16 @@ const local = storage({
   'anf-spanish-explain': J({ keys: { x: 'LOCAL-KEY' } })
 });
 P.applyProgress(local, P.parseProgress(text), 'merge');
+const masteryKey = 'anf-spanish-explain-mastery-v1';
+const localMastery = storage({[masteryKey]: J({mastered:{pasado:10}, selfChecked:{pasado:11}, saved:['pasado-do', 'ser-estar-read']})});
+const importedMastery = storage({[masteryKey]: J({mastered:{gustar:20}, selfChecked:{gustar:21}, saved:[]})});
+P.applyProgress(localMastery, P.parseProgress(J(P.exportProgress(importedMastery).file)), 'merge');
+ok(JSON.parse(localMastery.m[masteryKey]).saved.join(',') === 'pasado-do,ser-estar-read', 'empty imported saved list preserves local');
+importedMastery.m[masteryKey] = J({mastered:{gustar:20}, selfChecked:{gustar:21}, saved:['ser-estar-read','ghost','gustar-listen']});
+P.applyProgress(localMastery, P.parseProgress(J(P.exportProgress(importedMastery).file)), 'merge');
+ok(JSON.parse(localMastery.m[masteryKey]).saved.join(',') === 'pasado-do,ser-estar-read,gustar-listen', 'saved resources union in local order and filters unknown IDs');
+ok(JSON.parse(localMastery.m[masteryKey]).mastered.pasado === 10, 'existing practice identity preserved');
+ok(JSON.parse(localMastery.m[masteryKey]).selfChecked.pasado === 11 && JSON.parse(localMastery.m[masteryKey]).selfChecked.gustar === 21, 'explicit self-check metadata union preserved');
 ok(JSON.parse(local.m['anf-spanish-lessons'])['l9-1'] === true &&
    JSON.parse(local.m['anf-spanish-lessons'])['l1-1'] === true, 'merge keeps both sides');
 ok(JSON.parse(local.m['anf-spanish-points']).total === 340, 'merge: file wins shared leaf');

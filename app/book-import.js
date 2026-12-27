@@ -1,6 +1,7 @@
 /* AnF Spanish — personal book import core (shared-core candidate).
  *
- * Parses the user's own TXT / EPUB book file entirely on this device
+ * Parses the user's own TXT / EPUB / PDF / MOBI / RTF / FB2 book
+ * file entirely on this device
  * into chapters of sentences, and stores it in IndexedDB on this
  * device only. Imported text is never uploaded, never sent to any
  * translation or analytics service, and never enters the repo.
@@ -30,7 +31,17 @@
   'use strict';
 
   var LIMITS = {
-    fileBytes: 20 * 1024 * 1024,      /* whole picked file */
+    fileBytes: 20 * 1024 * 1024,      /* whole picked book/document/image file */
+    audioBytes: 100 * 1024 * 1024,    /* one audiobook/track file */
+    archiveBytes: 100 * 1024 * 1024,  /* one ZIP archive of books */
+    cbzBytes: 100 * 1024 * 1024,      /* one CBZ page archive */
+    djvuBytes: 50 * 1024 * 1024,      /* one DjVu file */
+    archiveItems: 50,                 /* books inside archives, nested total */
+    archiveDepth: 2,                  /* ZIP inside ZIP, no deeper */
+    archiveUncompressed: 200 * 1024 * 1024,
+    pages: 1000,                      /* CBZ/DjVu pages */
+    pageBytes: 20 * 1024 * 1024,      /* one page image */
+    pagesBytes: 150 * 1024 * 1024,    /* all page images together */
     zipEntries: 2000,                  /* EPUB entry count */
     entryBytes: 16 * 1024 * 1024,      /* one uncompressed entry */
     totalUncompressed: 64 * 1024 * 1024,
@@ -166,6 +177,34 @@
     return chapters;
   }
 
+  function contentHashFor(chapters) {
+    var h1 = 0x811c9dc5, h2 = 5381, total = 0, chars = 0;
+    function mix(str) {
+      var norm = str.toLowerCase()
+        .replace(/[\u2018\u2019]/g, "'")
+        .replace(/[\u201C\u201D]/g, '"')
+        .replace(/[\u2013\u2014]/g, '-')
+        .replace(/\s+/g, ' ').trim();
+      chars += norm.length;
+      for (var i = 0; i < norm.length; i++) {
+        var c = norm.charCodeAt(i);
+        h1 ^= c; h1 = Math.imul(h1, 0x01000193) >>> 0;
+        h2 = (Math.imul(h2, 33) ^ c) >>> 0;
+      }
+      h1 ^= 0x0a; h1 = Math.imul(h1, 0x01000193) >>> 0;
+      h2 = (Math.imul(h2, 33) ^ 0x0a) >>> 0;
+    }
+    (chapters || []).forEach(function (ch) {
+      (ch.sentences || []).forEach(function (sent) {
+        total++;
+        mix(typeof sent === 'string' ? sent
+          : (sent.es || '') + ' ' + (sent.en || ''));
+      });
+    });
+    function hex(h) { return ('0000000' + h.toString(16)).slice(-8); }
+    return 'v2-' + hex(h1) + hex(h2) + '-' + total + '-' + chars;
+  }
+
   function finishBook(meta, chapters) {
     chapters = chapters.filter(function (c) { return c.sentences.length; });
     if (!chapters.length) fail('No readable text was found in that file.');
@@ -184,16 +223,27 @@
       fail('That book\'s text is larger than the ' + Math.round(LIMITS.textChars / 1e6) +
         ' million character import limit.');
     }
+    /* Content hash over the sentences only (never the title), so
+       the same book in two formats dedupes even when the metadata
+       titles differ. Two independent 32-bit mixes (FNV-1a + a
+       djb2-xor variant) over normalised text, plus sentence and
+       character counts: a collision must fool all four at once
+       before a different book is refused as a duplicate. */
     var book = {
+      kind: 'text',
       title: (meta.title || 'Untitled book').trim().slice(0, 200) || 'Untitled book',
       author: (meta.author || '').trim().slice(0, 200),
       format: meta.format,
       chapters: chapters,
-      totalSentences: total
+      totalSentences: total,
+      contentHash: contentHashFor(chapters)
     };
+    if (meta.imagesSkipped) book.imagesSkipped = meta.imagesSkipped;
     if (meta.textlessPages) book.textlessPages = meta.textlessPages;
     if (meta.totalPages) book.totalPages = meta.totalPages;
     if (meta.pairedSentences) book.pairedSentences = meta.pairedSentences;
+    if (meta.skippedPages) book.skippedPages = meta.skippedPages;
+    if (meta.pageCount) book.pageCount = meta.pageCount;
     return book;
   }
 
@@ -201,18 +251,27 @@
 
   function decodeText(bytes) {
     var text;
-    try {
-      text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-    } catch (e) {
-      /* Older Spanish texts are often Windows-1252; decode that way
-         rather than refusing, but never guess beyond it. */
-      text = new TextDecoder('windows-1252').decode(bytes);
+    if (bytes.length >= 2 && bytes[0] === 0xFF && bytes[1] === 0xFE) {
+      text = new TextDecoder('utf-16le').decode(bytes);
+    } else if (bytes.length >= 2 && bytes[0] === 0xFE && bytes[1] === 0xFF) {
+      text = new TextDecoder('utf-16be').decode(bytes);
+    } else {
+      try {
+        text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+      } catch (e) {
+        /* Older Spanish texts are often Windows-1252; decode that way
+           rather than refusing, but never guess beyond it. */
+        text = new TextDecoder('windows-1252').decode(bytes);
+      }
     }
     return text.replace(/^\uFEFF/, '');
   }
 
   function parseTxt(bytes, fileName) {
-    if (bytes.indexOf(0) !== -1) {
+    var utf16 = bytes.length >= 2 &&
+      ((bytes[0] === 0xFF && bytes[1] === 0xFE) ||
+       (bytes[0] === 0xFE && bytes[1] === 0xFF));
+    if (!utf16 && bytes.indexOf(0) !== -1) {
       fail('That does not look like a plain text file (it contains binary data).');
     }
     var text = decodeText(bytes);
@@ -258,40 +317,43 @@
   }
 
   function checkEntryName(name) {
-    if (!name || name.length > 512) fail('That EPUB contains an entry with an invalid name.');
+    if (!name || name.length > 512) fail('That book file contains an entry with an invalid name.');
     if (name.indexOf('\\') !== -1 || name.charAt(0) === '/' ||
         /^[a-zA-Z]:/.test(name) ||
         name.split('/').indexOf('..') !== -1) {
-      fail('That EPUB contains an unsafe file path ("' + name.slice(0, 60) + '") and was not imported.');
+      fail('That book file contains an unsafe file path ("' + name.slice(0, 60) + '") and was not imported.');
     }
   }
 
   /* Read the central directory only; nothing is decompressed until
      every declared size has passed the guards. */
-  function readZipDirectory(bytes) {
+  function readZipDirectory(bytes, opts) {
+    opts = opts || {};
+    var entryCap = opts.entryBytes || LIMITS.entryBytes;
+    var totalCap = opts.totalUncompressed || LIMITS.totalUncompressed;
     var view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
     var eocd = -1;
     var scanFrom = Math.max(0, bytes.length - 65557);
     for (var i = bytes.length - 22; i >= scanFrom; i--) {
       if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
     }
-    if (eocd === -1) fail('That file is not a readable EPUB (no zip directory found).');
+    if (eocd === -1) fail('That file is not a readable zip-based book (no zip directory found).');
     var count = view.getUint16(eocd + 10, true);
     var dirSize = view.getUint32(eocd + 12, true);
     var dirOffset = view.getUint32(eocd + 16, true);
     if (count === 0xFFFF || dirOffset === 0xFFFFFFFF) {
-      fail('That EPUB uses ZIP64, which this importer does not support yet.');
+      fail('That book file uses ZIP64, which this importer does not support yet.');
     }
     if (count > LIMITS.zipEntries) {
-      fail('That EPUB has ' + count + ' files inside — over the ' +
+      fail('That book file has ' + count + ' files inside — over the ' +
         LIMITS.zipEntries + ' entry safety limit.');
     }
-    if (dirOffset + dirSize > bytes.length) fail('That EPUB is damaged (directory past end of file).');
+    if (dirOffset + dirSize > bytes.length) fail('That book file is damaged (directory past end of file).');
     var entries = [], totalUncompressed = 0, pos = dirOffset;
     var decoder = new TextDecoder('utf-8');
     for (var n = 0; n < count; n++) {
       if (pos + 46 > bytes.length || view.getUint32(pos, true) !== 0x02014b50) {
-        fail('That EPUB is damaged (bad directory entry).');
+        fail('That book file is damaged (bad directory entry).');
       }
       var flags = view.getUint16(pos + 8, true);
       var method = view.getUint16(pos + 10, true);
@@ -306,23 +368,23 @@
       pos += 46 + nameLen + extraLen + commentLen;
       if (name.slice(-1) === '/') continue; /* directory */
       checkEntryName(name);
-      if (flags & 0x1) fail('That EPUB is encrypted/DRM-protected and cannot be imported.');
+      if (flags & 0x1) fail('That book file is encrypted/DRM-protected and cannot be imported.');
       if (method !== 0 && method !== 8) {
-        fail('That EPUB uses a compression method this importer does not support.');
+        fail('That book file uses a compression method this importer does not support.');
       }
       if (compSize === 0xFFFFFFFF || uncompSize === 0xFFFFFFFF) {
-        fail('That EPUB uses ZIP64, which this importer does not support yet.');
+        fail('That book file uses ZIP64, which this importer does not support yet.');
       }
-      if (uncompSize > LIMITS.entryBytes) {
-        fail('One file inside that EPUB expands past the ' + mb(LIMITS.entryBytes) + ' safety limit.');
+      if (uncompSize > entryCap) {
+        fail('One file inside that book expands past the ' + mb(entryCap) + ' safety limit.');
       }
       if (uncompSize > LIMITS.ratioFloor &&
           uncompSize > Math.max(1, compSize) * LIMITS.ratio) {
-        fail('That EPUB expands at an unsafe ratio (possible zip bomb) and was not imported.');
+        fail('That book file expands at an unsafe ratio (possible zip bomb) and was not imported.');
       }
       totalUncompressed += uncompSize;
-      if (totalUncompressed > LIMITS.totalUncompressed) {
-        fail('That EPUB expands past the ' + mb(LIMITS.totalUncompressed) + ' safety limit.');
+      if (totalUncompressed > totalCap) {
+        fail('That book file expands past the ' + mb(totalCap) + ' safety limit.');
       }
       entries.push({ name: name, method: method, crc: crc, compSize: compSize,
         uncompSize: uncompSize, localOffset: localOffset });
@@ -336,7 +398,7 @@
   function platformInflate(compBytes, cap) {
     if (typeof DecompressionStream === 'undefined') {
       return Promise.reject(new Error(
-        'This browser cannot unpack EPUB files (no DecompressionStream). TXT import still works.'));
+        'This browser cannot unpack zipped book files (no DecompressionStream). TXT import still works.'));
     }
     var stream = new DecompressionStream('deflate-raw');
     var writer = stream.writable.getWriter();
@@ -354,7 +416,7 @@
         total += r.value.length;
         if (total > cap) {
           try { reader.cancel(); } catch (e) {}
-          fail('A file inside that EPUB expands past its declared size and was not imported.');
+          fail('A file inside that book expands past its declared size and was not imported.');
         }
         chunks.push(r.value);
         return pump();
@@ -362,7 +424,7 @@
     }
     return pump().catch(function (e) {
       if (e && /expands past/.test(e.message)) throw e;
-      fail('That EPUB is damaged (a file inside could not be unpacked).');
+      fail('That book file is damaged (a file inside could not be unpacked).');
     });
   }
 
@@ -370,29 +432,29 @@
     var view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
     var pos = entry.localOffset;
     if (pos + 30 > bytes.length || view.getUint32(pos, true) !== 0x04034b50) {
-      fail('That EPUB is damaged (bad local header for "' + entry.name + '").');
+      fail('That book file is damaged (bad local header for "' + entry.name + '").');
     }
     var nameLen = view.getUint16(pos + 26, true);
     var extraLen = view.getUint16(pos + 28, true);
     var dataStart = pos + 30 + nameLen + extraLen;
     var dataEnd = dataStart + entry.compSize;
-    if (dataEnd > bytes.length) fail('That EPUB is damaged (truncated file inside).');
+    if (dataEnd > bytes.length) fail('That book file is damaged (truncated file inside).');
     var comp = bytes.subarray(dataStart, dataEnd);
     var done = entry.method === 0
       ? Promise.resolve(new Uint8Array(comp))
       : Promise.resolve().then(function () {
-          return inflate(comp, Math.min(entry.uncompSize, LIMITS.entryBytes));
+          return inflate(comp, entry.uncompSize);
         });
     return done.catch(function (e) {
       if (e && /expands past|larger than|maxOutputLength/i.test(e.message || '')) {
-        fail('A file inside that EPUB expands past its declared size and was not imported.');
+        fail('A file inside that book expands past its declared size and was not imported.');
       }
-      fail('That EPUB is damaged (a file inside could not be unpacked).');
+      fail('That book file is damaged (a file inside could not be unpacked).');
     }).then(function (out) {
       if (out.length !== entry.uncompSize) {
-        fail('That EPUB is damaged (size mismatch inside).');
+        fail('That book file is damaged (size mismatch inside).');
       }
-      if (crc32(out) !== entry.crc) fail('That EPUB is damaged (checksum mismatch inside).');
+      if (crc32(out) !== entry.crc) fail('That book file is damaged (checksum mismatch inside).');
       return out;
     });
   }
@@ -440,6 +502,26 @@
       if (s.charAt(k) === '<') return -k;
     }
     return -1;
+  }
+  /* Linear equivalent of s.replace(/<[^>]+>/g, replacement): one
+     indexOf pass, '<' to the next '>'. The regex rescanned to end
+     of input per '<' with no '>' after it (quadratic freeze on a
+     closed DOCX run or Markdown line full of '<x ' repeats). No
+     '>' left keeps the rest once, exactly as the regex left it;
+     '<>' is not a tag ([^>]+ needs a character) and stays. */
+  function stripTagSpans(s, replacement) {
+    var out = [], i = 0;
+    while (i < s.length) {
+      var lt = s.indexOf('<', i);
+      if (lt === -1) { out.push(s.slice(i)); break; }
+      var gt = s.indexOf('>', lt + 1);
+      if (gt === -1) { out.push(s.slice(i)); break; }
+      if (gt === lt + 1) { out.push(s.slice(i, lt + 1)); i = lt + 1; continue; }
+      out.push(s.slice(i, lt));
+      if (replacement) out.push(replacement);
+      i = gt + 1;
+    }
+    return out.join('');
   }
   function stripDangerousBlocks(s) {
     var lower = s.toLowerCase();
@@ -1399,27 +1481,1888 @@
     return finalizePdfChapters(raw, meta);
   }
 
+  /* ---------- RTF / FB2 / MOBI (original parsers, no deps) ----------
+     Same contract as TXT/EPUB/PDF: plain-text chapters of sentences,
+     parsed on this device, markup never survives, hard caps first.
+     Images are counted and skipped (the reader is text + tap-word);
+     the count is reported so nothing vanishes silently. */
+
+  function cleanMeta(s) {
+    return decodeEntities(String(s || '')).replace(/<[^>]*>/g, ' ')
+      .replace(/\u0000/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
+  }
+
+  /* --- RTF --- */
+  var RTF_SKIP = { fonttbl:1, colortbl:1, stylesheet:1, listtable:1,
+    listoverridetable:1, rsidtbl:1, generator:1, themedata:1,
+    colorschememapping:1, latentstyles:1, datastbl:1, filetbl:1,
+    revtbl:1, objdata:1, pict:1, shpict:1, nonshppict:1,
+    header:1, footer:1, headerl:1, headerr:1, footerl:1, footerr:1,
+    footnote:1, annotation:1, fldinst:1, bkmkstart:1,
+    bkmkend:1, pntext:1, listtext:1, xmlnstbl:1, wgrffmtfilter:1 };
+  function parseRtf(bytes, fileName) {
+    var s = decodeText(bytes);
+    if (!/^\s*\{\\rtf/.test(s)) fail('That RTF file is damaged (it does not start like RTF).');
+    if (s.length > LIMITS.markupChars) fail('That RTF file is too large to import safely.');
+    var title = '', author = '', images = 0;
+    var out = [], stack = [], skipDepth = 0, ucSkip = 1, pendingSkip = 0;
+    var infoMode = ''; /* 'title' | 'author' while inside \info fields */
+    var i = 0, n = s.length;
+    function emit(t) {
+      if (skipDepth > 0) {
+        if (infoMode === 'title') title += t;
+        else if (infoMode === 'author') author += t;
+        return;
+      }
+      out.push(t);
+    }
+    while (i < n) {
+      var ch = s.charAt(i);
+      if (ch === '{') { stack.push({ skip: skipDepth, info: infoMode, uc: ucSkip }); i++; continue; }
+      if (ch === '}') {
+        var st = stack.pop();
+        if (st) { skipDepth = st.skip; infoMode = st.info; ucSkip = st.uc; }
+        i++; continue;
+      }
+      if (ch === '\\') {
+        var rest = s.slice(i + 1, i + 40);
+        var m = rest.match(/^([a-zA-Z]+)(-?\d+)? ?/);
+        if (m) {
+          var word = m[1], arg = m[2] !== undefined ? parseInt(m[2], 10) : null;
+          i += 1 + m[0].length;
+          if (RTF_SKIP[word]) {
+            if (word === 'pict' || word === 'shpict') images++;
+            skipDepth = stack.length + 1; infoMode = ''; continue;
+          }
+          if (word === 'info') { skipDepth = stack.length + 1; continue; }
+          if ((word === 'title' || word === 'author') && skipDepth > 0) {
+            infoMode = word; continue;
+          }
+          if (skipDepth > 0) continue;
+          if (word === 'par' || word === 'sect') emit('\n\n');
+          else if (word === 'line') emit('\n');
+          else if (word === 'tab') emit(' ');
+          else if (word === 'page') emit('\n\n');
+          else if (word === 'uc') ucSkip = Math.max(0, Math.min(8, arg || 0));
+          else if (word === 'u' && arg !== null) {
+            var code = arg < 0 ? arg + 65536 : arg;
+            if (code > 0 && code < 0x10000) emit(String.fromCharCode(code));
+            pendingSkip = ucSkip;
+          }
+          else if (word === 'outlinelevel' && arg !== null && arg <= 1) emit('\n\n');
+          continue;
+        }
+        var sym = s.charAt(i + 1);
+        if (sym === "'") {
+          var hex = s.slice(i + 2, i + 4);
+          if (/^[0-9a-fA-F]{2}$/.test(hex)) {
+            if (pendingSkip > 0) pendingSkip--;
+            else emit(new TextDecoder('windows-1252')
+              .decode(new Uint8Array([parseInt(hex, 16)])));
+          }
+          i += 4; continue;
+        }
+        if (sym === '*' ) { /* ignorable destination: skip this group */
+          skipDepth = stack.length + 1; infoMode = ''; i += 2; continue;
+        }
+        if (sym === '\\' || sym === '{' || sym === '}') { emit(sym); i += 2; continue; }
+        if (sym === '~') { emit(' '); i += 2; continue; }
+        if (sym === '-') { i += 2; continue; }
+        if (sym === '_') { emit('-'); i += 2; continue; }
+        i += 2; continue;
+      }
+      if (ch === '\r' || ch === '\n') { i++; continue; }
+      if (pendingSkip > 0) { pendingSkip--; i++; continue; }
+      emit(ch); i++;
+    }
+    var text = out.join('').replace(/[ \t]+/g, ' ')
+      .replace(/ ?\n ?/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+    if (!text) fail('No readable text was found in that RTF file.');
+    var t = cleanMeta(title) ||
+      String(fileName || 'Book').replace(/\.[^.]+$/, '');
+    return finishBook({ title: t, author: cleanMeta(author), format: 'RTF',
+      imagesSkipped: images }, chaptersFromText(text, t));
+  }
+
+  /* --- FB2 (FictionBook XML; XXE refused, binary skipped) --- */
+  function fb2SectionText(xml) {
+    var s = stripDangerousBlocks(xml)
+      .replace(/<binary[\s\S]*?(<\/binary>|$)/gi, ' ')
+      .replace(/<image[^>]*\/?>(<\/image>)?/gi, ' ');
+    s = s.replace(/<\/?(p|v|subtitle|text-author|date|empty-line|stanza|poem|cite|epigraph|annotation|title)[\s>]/gi,
+      function (m) { return m.charAt(1) === '/' ? '\n\n' : '\n'; });
+    s = stripTagsLinear(s);
+    return decodeEntities(s).replace(/[ \t]+/g, ' ')
+      .replace(/ ?\n ?/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  }
+  function parseFb2(bytes, fileName) {
+    var s = decodeText(bytes);
+    if (s.length > LIMITS.markupChars) fail('That FB2 file is too large to import safely.');
+    /* Linear XXE scan (checkXmlSafe): the old
+       /<!DOCTYPE[^>]*\[/ regex rescanned to end of file per
+       unclosed <!DOCTYPE opener — same quadratic freeze. */
+    checkXmlSafe(s, 'FB2');
+    if (!/<FictionBook[\s>]/i.test(s)) {
+      fail('That file is not a readable FB2 book (no FictionBook root).');
+    }
+    var images = (s.match(/<image[\s>]/gi) || []).length;
+    var title = cleanMeta(xmlText(s, 'book-title')) ||
+      String(fileName || 'Book').replace(/\.[^.]+$/, '');
+    var author = '';
+    var ti = s.match(/<title-info>[\s\S]*?<\/title-info>/i);
+    if (ti) {
+      var first = xmlText(ti[0], 'first-name'), last = xmlText(ti[0], 'last-name'),
+        nick = xmlText(ti[0], 'nickname');
+      author = cleanMeta([first, last].filter(Boolean).join(' ') || nick);
+    }
+    var body = s, bodyRe = /<body([^>]*)>([\s\S]*?)<\/body>/gi, bm;
+    var bodies = [];
+    while ((bm = bodyRe.exec(s)) !== null) bodies.push(bm);
+    if (bodies.length) {
+      var mainBody = bodies.filter(function (b) {
+        return !/name\s*=\s*["'](notes|comments)["']/i.test(b[1]);
+      })[0] || bodies[0];
+      body = mainBody[2];
+    }
+    /* Top-level <section> split with nesting depth, linear scan. */
+    var lower = body.toLowerCase(), chapters = [], pos = 0, guard = 0;
+    while (pos < body.length && guard++ < LIMITS.chapters + 5) {
+      var open = lower.indexOf('<section', pos);
+      if (open === -1) break;
+      var depth = 0, j = open, end = -1;
+      while (j < body.length) {
+        var no = lower.indexOf('<section', j);
+        var nc = lower.indexOf('</section>', j);
+        if (nc === -1) break;
+        if (no !== -1 && no < nc) { depth++; j = no + 8; }
+        else { depth--; j = nc + 10; if (depth === 0) { end = j; break; } }
+      }
+      if (end === -1) break;
+      var sec = body.slice(open, end);
+      var secTitle = '';
+      var tm = sec.match(/<title>([\s\S]*?)<\/title>/i);
+      if (tm) secTitle = fb2SectionText(tm[1]).replace(/\n+/g, ' ').slice(0, 120);
+      var text = fb2SectionText(sec.replace(/<title>[\s\S]*?<\/title>/i, ' '));
+      var sents = splitSentences(text);
+      if (sents.length) {
+        chunkChapter(secTitle || title, sents, chapters);
+      }
+      pos = end;
+    }
+    if (!chapters.length) {
+      var allText = fb2SectionText(body);
+      chapters = chaptersFromText(allText, title);
+    }
+    return finishBook({ title: title, author: author, format: 'FB2',
+      imagesSkipped: images }, chapters);
+  }
+  function parseFb2Zip(bytes, fileName, inflate) {
+    var entries = readZipDirectory(bytes);
+    var fb2 = entries.filter(function (e) { return /\.fb2$/i.test(e.name); });
+    if (fb2.length !== 1) {
+      fail('That zip does not contain exactly one FB2 book.');
+    }
+    return extractEntry(bytes, fb2[0], inflate).then(function (inner) {
+      return parseFb2(inner, fb2[0].name);
+    });
+  }
+
+
+  /* --- HTML / Markdown / DOCX / ODT (original parsers, no deps) --- */
+  function baseTitle(fileName) {
+    return String(fileName || 'Book').replace(/\.[^.]+$/, '')
+      .replace(/[_-]+/g, ' ').trim() || 'Book';
+  }
+  function chaptersFromSections(sections, fallbackTitle) {
+    var chapters = [];
+    sections.forEach(function (sec) {
+      var sents = splitSentences(sec.text || '');
+      if (sents.length) chunkChapter(sec.title || fallbackTitle, sents, chapters);
+    });
+    return chapters;
+  }
+  function parseHtml(bytes, fileName) {
+    var s = decodeText(bytes);
+    if (s.length > LIMITS.markupChars) fail('That HTML file is too large to import safely.');
+    var title = cleanMeta(xmlText(s, 'title')) || baseTitle(fileName);
+    var author = '';
+    var metaTags = extractTags(s, 'meta', 200);
+    metaTags.forEach(function (tag) {
+      if (/name\s*=\s*["']author["']/i.test(tag)) author = cleanMeta(xmlAttr(tag, 'content'));
+    });
+    var images = (s.match(/<img[\s>]/gi) || []).length;
+    /* Split on h1/h2 so a saved article/book keeps its chapters;
+       script/style/head/svg are stripped whole by xhtmlToText. */
+    var parts = s.split(/(?=<h[12][\s>])/i);
+    var sections = [];
+    parts.forEach(function (part) {
+      var conv = xhtmlToText(part);
+      if (!conv.text) return;
+      var text = conv.text;
+      if (conv.heading && text.indexOf(conv.heading) === 0) {
+        text = text.slice(conv.heading.length).trim();
+      }
+      if (text) sections.push({ title: conv.heading || title, text: text });
+    });
+    if (!sections.length) fail('No readable text was found in that HTML file.');
+    return finishBook({ title: title, author: author, format: 'HTML',
+      imagesSkipped: images }, chaptersFromSections(sections, title));
+  }
+  function parseMarkdown(bytes, fileName) {
+    var s = decodeText(bytes);
+    if (s.length > LIMITS.markupChars) fail('That Markdown file is too large to import safely.');
+    var title = '', author = '', images = 0;
+    var lines = s.replace(/\r\n?/g, '\n').split('\n');
+    if (lines[0] && lines[0].trim() === '---') {
+      for (var fm = 1; fm < Math.min(lines.length, 60); fm++) {
+        if (lines[fm].trim() === '---') { lines = lines.slice(fm + 1); break; }
+        var m = lines[fm].match(/^(title|author)\s*:\s*["']?(.+?)["']?\s*$/i);
+        if (m) { if (/title/i.test(m[1])) title = cleanMeta(m[2]); else author = cleanMeta(m[2]); }
+      }
+    }
+    var sections = [], cur = { title: '', body: [] }, inFence = false;
+    function flush() {
+      var text = cur.body.join('\n').trim();
+      if (text) sections.push({ title: cur.title, text: text });
+      cur = { title: '', body: [] };
+    }
+    lines.forEach(function (line) {
+      if (/^\s*```/.test(line)) { inFence = !inFence; return; }
+      if (!inFence) {
+        var h = line.match(/^(#{1,3})\s+(.+?)\s*#*\s*$/);
+        if (h) {
+          flush();
+          cur.title = cleanMdInline(h[2]);
+          if (!title && h[1] === '#') title = cur.title;
+          return;
+        }
+        if (/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(line)) { cur.body.push(''); return; }
+        line = line.replace(/^\s{0,3}>\s?/, '')
+          .replace(/^\s*[-*+]\s+/, '')
+          .replace(/^\s*\d+[.)]\s+/, '');
+        if (/^\s*\|?[\s:|-]+\|[\s:|-]*$/.test(line) && line.indexOf('-') !== -1) return;
+        if (line.indexOf('|') !== -1) line = line.replace(/\|/g, ' ');
+      }
+      images += mdBracketPass(line, 'image', true);
+      cur.body.push(cleanMdInline(line));
+    });
+    flush();
+    if (!sections.length) fail('No readable text was found in that Markdown file.');
+    var t = title || baseTitle(fileName);
+    sections.forEach(function (sec) { if (!sec.title) sec.title = t; });
+    return finishBook({ title: t, author: author, format: 'Markdown',
+      imagesSkipped: images }, chaptersFromSections(sections, t));
+  }
+  /* Linear equivalent of the Markdown bracket regexes
+     (image / link / reference-link, in that order, plus the
+     image count): one indexOf pass per kind. The regexes
+     rescanned to end of line per '[' opener on a crafted line
+     ('[x ' repeats, no ']' anywhere) — quadratic freeze, the
+     same class as the tag strip above. Semantics match the
+     regexes exactly, with no length bound: alt/text/ref run
+     to the first ']', the URL to the first ')', link/ref text
+     must be non-empty, unmatched constructs stay literal.
+     The next-']' position is cached (it only moves forward);
+     the closing ')'/']' search is cached per ']' and a miss
+     means no closer exists in the rest of the line, so no
+     later opener can match either. */
+  function mdBracketPass(s, kind, countOnly) {
+    var open = kind === 'image' ? '![' : '[';
+    var mid = kind === 'ref' ? '[' : '(';
+    var closeCh = kind === 'ref' ? ']' : ')';
+    var out = [], count = 0, i = 0, copied = 0;
+    var rb = -2, end = -2, endFor = -2;
+    while (i < s.length) {
+      var at = s.indexOf(open, i);
+      if (at === -1) break;
+      var textStart = at + open.length;
+      if (rb === -2 || (rb !== -1 && rb < textStart)) {
+        rb = s.indexOf(']', textStart);
+      }
+      if (rb === -1) break;
+      if ((kind !== 'image' && rb === textStart) ||
+          s.charAt(rb + 1) !== mid) {
+        i = at + 1;
+        continue;
+      }
+      if (endFor !== rb) {
+        end = s.indexOf(closeCh, rb + 2);
+        endFor = rb;
+      }
+      if (end === -1) break;
+      if (countOnly) {
+        count++;
+      } else {
+        out.push(s.slice(copied, at));
+        out.push(kind === 'image' ? ' ' : s.slice(textStart, rb));
+      }
+      i = end + 1;
+      copied = i;
+    }
+    if (countOnly) return count;
+    out.push(s.slice(copied));
+    return out.join('');
+  }
+  function cleanMdInline(line) {
+    /* Tag spans (incl. <https://...> autolinks) strip linearly
+       first; the old /<[^>]+>/g rescanned per '<' on a crafted
+       line. Both strips became a space, as before. */
+    var s = stripTagSpans(String(line), ' ');
+    s = mdBracketPass(s, 'image');
+    s = mdBracketPass(s, 'link');
+    s = mdBracketPass(s, 'ref');
+    return s
+      .replace(/(\*\*|__)(.+?)\1/g, '$2')
+      .replace(/(\*|_)(.+?)\1/g, '$2')
+      .replace(/~~(.+?)~~/g, '$1')
+      .replace(/`([^`]+)`/g, '$1');
+  }
+  function checkXmlSafe(xml, label) {
+    if (xml.length > LIMITS.markupChars) {
+      fail('That ' + label + ' file is too large to import safely.');
+    }
+    /* Linear scan: a <!DOCTYPE ... [ internal subset (or an ENTITY
+       declaration) is refused. A lazy regex rescanned to end of
+       input per unclosed <!DOCTYPE opener (quadratic freeze). */
+    var lower = xml.toLowerCase();
+    var bad = lower.indexOf('<!entity') !== -1;
+    /* gt/bracket cache the next '>'/'['; -1 (none in the rest of
+       the file) is cached too — refetching it per <!DOCTYPE
+       opener rescanned to end of input every time (quadratic). */
+    var i = 0, gt = -2, bracket = -2;
+    while (!bad) {
+      var dt = lower.indexOf('<!doctype', i);
+      if (dt === -1) break;
+      if (gt !== -1 && gt < dt) gt = lower.indexOf('>', dt);
+      if (bracket !== -1 && bracket < dt) bracket = lower.indexOf('[', dt);
+      if (bracket !== -1 && (gt === -1 || bracket < gt)) bad = true;
+      i = dt + 9;
+    }
+    if (bad || /SYSTEM\s+["']/i.test(xml)) {
+      fail('That ' + label + ' file declares external entities (XXE) and was not imported.');
+    }
+  }
+  /* Linear DOCX scans. The old lazy-regex run/footnote matches
+     rescanned to end of input per unclosed <w:t>/<w:footnote>
+     opener: 60k unclosed runs froze the app for seconds in a
+     synchronous parse the queue cancel cannot interrupt. These
+     walk once with indexOf; when no closing tag remains, the
+     unclosed rest is dropped without rescanning. */
+  function docxRunText(s, withBreaks) {
+    var out = [], i = 0;
+    while (i < s.length) {
+      var lt = s.indexOf('<w:', i);
+      if (lt === -1) break;
+      if (s.startsWith('<w:t', lt) && /[\s>]/.test(s.charAt(lt + 4))) {
+        var gt = scanTagEnd(s, lt);
+        if (gt === -1) break;
+        if (gt < 0) { i = -gt; continue; }
+        if (s.charAt(gt - 1) === '/') { i = gt + 1; continue; }
+        var close = s.indexOf('</w:t>', gt + 1);
+        if (close === -1) break; /* no close left: drop the rest */
+        out.push(decodeEntities(
+          stripTagSpans(s.slice(gt + 1, close), '')));
+        i = close + 6;
+      } else if (withBreaks &&
+          (s.startsWith('<w:tab', lt) || s.startsWith('<w:br', lt))) {
+        var gt2 = scanTagEnd(s, lt);
+        if (gt2 === -1) break;
+        if (gt2 < 0) { i = -gt2; continue; }
+        var tag = s.slice(lt, gt2 + 1);
+        if (/^<w:tab\s*\/>$/.test(tag)) out.push(' ');
+        else if (/^<w:br\s*\/>$/.test(tag)) out.push('\n');
+        i = gt2 + 1;
+      } else i = lt + 3;
+    }
+    return out.join('');
+  }
+  function docxParagraphs(xml) {
+    var paras = [], i = 0;
+    while (i < xml.length) {
+      var lt = xml.indexOf('<w:p', i);
+      if (lt === -1) break;
+      if (!/[\s>]/.test(xml.charAt(lt + 4))) { i = lt + 4; continue; }
+      var gt = scanTagEnd(xml, lt);
+      if (gt === -1) break;
+      if (gt < 0) { i = -gt; continue; }
+      if (xml.charAt(gt - 1) === '/') { i = gt + 1; continue; }
+      var close = xml.indexOf('</w:p>', gt + 1);
+      if (close === -1) { paras.push(xml.slice(gt + 1)); break; }
+      paras.push(xml.slice(gt + 1, close));
+      i = close + 6;
+    }
+    return paras;
+  }
+  function docxFootnotes(fnXml) {
+    var notes = [], i = 0;
+    while (i < fnXml.length) {
+      var lt = fnXml.indexOf('<w:footnote', i);
+      if (lt === -1) break;
+      if (!/[\s>]/.test(fnXml.charAt(lt + 11))) { i = lt + 11; continue; }
+      var gt = scanTagEnd(fnXml, lt);
+      if (gt === -1) break;
+      if (gt < 0) { i = -gt; continue; }
+      if (fnXml.charAt(gt - 1) === '/') { i = gt + 1; continue; }
+      var close = fnXml.indexOf('</w:footnote>', gt + 1);
+      if (close === -1) break; /* no close left: drop the rest */
+      var openTag = fnXml.slice(lt, gt + 1);
+      if (!/w:type="(separator|continuationSeparator)"/.test(openTag)) {
+        var t = docxRunText(fnXml.slice(gt + 1, close), false).trim();
+        if (t) notes.push(t);
+      }
+      i = close + 13;
+    }
+    return notes;
+  }
+  function zipEntryMap(entries) {
+    var byName = Object.create(null);
+    entries.forEach(function (e) { byName[e.name] = e; });
+    return byName;
+  }
+  function parseDocx(bytes, fileName, inflate) {
+    inflate = inflate || platformInflate;
+    var entries = readZipDirectory(bytes);
+    var byName = zipEntryMap(entries);
+    if (!byName['word/document.xml']) {
+      fail('That file is a zip, but not a DOCX document (no word/document.xml inside).');
+    }
+    var images = entries.filter(function (e) {
+      return /^word\/media\//.test(e.name);
+    }).length;
+    function read(name) {
+      return byName[name] ? extractEntry(bytes, byName[name], inflate)
+        : Promise.resolve(null);
+    }
+    return Promise.all([read('word/document.xml'), read('docProps/core.xml'),
+      read('word/footnotes.xml')]).then(function (parts) {
+      var xml = decodeText(parts[0]);
+      checkXmlSafe(xml, 'DOCX');
+      var title = '', author = '';
+      if (parts[1]) {
+        var core = decodeText(parts[1]);
+        checkXmlSafe(core, 'DOCX');
+        title = cleanMeta(xmlText(core, 'title'));
+        author = cleanMeta(xmlText(core, 'creator'));
+      }
+      var sections = [], cur = { title: '', body: [] };
+      function flush() {
+        var text = cur.body.join('\n\n').trim();
+        if (text) sections.push({ title: cur.title, text: text });
+        cur = { title: '', body: [] };
+      }
+      docxParagraphs(xml).forEach(function (para) {
+        var styleTag = extractTags(para, 'w:pStyle', 1)[0];
+        var style = styleTag ? xmlAttr(styleTag, 'w:val') : '';
+        var olTag = extractTags(para, 'w:outlineLvl', 1)[0];
+        var ol = olTag ? xmlAttr(olTag, 'w:val') : '';
+        var text = docxRunText(para, true).replace(/[ \t]+/g, ' ').trim();
+        if (!text) return;
+        var isHeading = /^(heading|title|subtitle)/i.test(style) ||
+          (ol !== '' && Number(ol) <= 1);
+        if (isHeading) {
+          flush();
+          cur.title = text.slice(0, 120);
+          if (!title && /^title/i.test(style)) title = cur.title;
+        } else cur.body.push(text);
+      });
+      flush();
+      if (parts[2]) {
+        var fnXml = decodeText(parts[2]);
+        checkXmlSafe(fnXml, 'DOCX');
+        var notes = docxFootnotes(fnXml);
+        if (notes.length) sections.push({ title: 'Notas', text: notes.join('\n\n') });
+      }
+      if (!sections.length) fail('No readable text was found in that DOCX file.');
+      var t2 = title || baseTitle(fileName);
+      sections.forEach(function (sec) { if (!sec.title) sec.title = t2; });
+      return finishBook({ title: t2, author: author, format: 'DOCX',
+        imagesSkipped: images }, chaptersFromSections(sections, t2));
+    });
+  }
+  function parseOdt(bytes, fileName, inflate) {
+    inflate = inflate || platformInflate;
+    var entries = readZipDirectory(bytes);
+    var byName = zipEntryMap(entries);
+    if (!byName['content.xml']) {
+      fail('That file is a zip, but not an ODT document (no content.xml inside).');
+    }
+    var images = entries.filter(function (e) {
+      return /^Pictures\//.test(e.name);
+    }).length;
+    function read(name) {
+      return byName[name] ? extractEntry(bytes, byName[name], inflate)
+        : Promise.resolve(null);
+    }
+    return Promise.all([read('content.xml'), read('meta.xml')])
+      .then(function (parts) {
+        var xml = decodeText(parts[0]);
+        checkXmlSafe(xml, 'ODT');
+        var title = '', author = '';
+        if (parts[1]) {
+          var meta = decodeText(parts[1]);
+          checkXmlSafe(meta, 'ODT');
+          title = cleanMeta(xmlText(meta, 'title'));
+          author = cleanMeta(xmlText(meta, 'creator') ||
+            xmlText(meta, 'initial-creator'));
+        }
+        var sections = [], cur = { title: '', body: [] };
+        function flush() {
+          var text = cur.body.join('\n\n').trim();
+          if (text) sections.push({ title: cur.title, text: text });
+          cur = { title: '', body: [] };
+        }
+        var blocks = [];
+        xml.split(/(<text:[hp](?:\s[^>]*)?>)/).forEach(function (piece, idx, arr) {
+          if (/^<text:[hp][\s>]/.test(piece) && arr[idx + 1] != null) {
+            var close = piece.indexOf('<text:h') === 0 ? '</text:h>' : '</text:p>';
+            var body = arr[idx + 1];
+            var end = body.indexOf(close);
+            blocks.push(piece + (end === -1 ? body : body.slice(0, end)));
+          }
+        });
+        blocks.forEach(function (block) {
+          var isHeading = block.indexOf('<text:h') === 0;
+          var inner = block
+            .replace(/<text:s(?:\s[^>]*)?\/>/g, ' ')
+            .replace(/<text:tab\s*\/>/g, ' ')
+            .replace(/<text:line-break\s*\/>/g, '\n');
+          var text = decodeEntities(stripTagsLinear(
+            stripDangerousBlocks(inner)))
+            .replace(/[ \t]+/g, ' ').replace(/ ?\n ?/g, '\n').trim();
+          if (!text) return;
+          if (isHeading) { flush(); cur.title = text.slice(0, 120); }
+          else cur.body.push(text);
+        });
+        flush();
+        if (!sections.length) fail('No readable text was found in that ODT file.');
+        var t = title || baseTitle(fileName);
+        sections.forEach(function (sec) { if (!sec.title) sec.title = t; });
+        return finishBook({ title: t, author: author, format: 'ODT',
+          imagesSkipped: images }, chaptersFromSections(sections, t));
+      });
+  }
+
+
+  /* --- Images (preview only; no OCR is claimed) + audio --- */
+  function mediaBook(meta, payload) {
+    var book = {
+      kind: meta.kind,
+      title: (meta.title || 'Untitled').trim().slice(0, 200) || 'Untitled',
+      author: (meta.author || '').trim().slice(0, 200),
+      format: meta.format, chapters: [], totalSentences: 0,
+      contentHash: '', payload: payload
+    };
+    ['durationSec', 'pageCount', 'width', 'height', 'album', 'mime',
+     'tracks', 'skippedPages'].forEach(function (k) {
+      if (meta[k] != null) book[k] = meta[k];
+    });
+    return book;
+  }
+  function imageInfo(bytes) {
+    /* Validate by magic and read real dimensions; returns
+       {format, mime, width, height} or null. */
+    if (bytes.length >= 24 && bytes[0] === 0x89 && bytes[1] === 0x50 &&
+        bytes[2] === 0x4E && bytes[3] === 0x47) {
+      var w = u32be(bytes, 16), h = u32be(bytes, 20);
+      if (decodeText(bytes.slice(12, 16)) !== 'IHDR' || !w || !h ||
+          w > 100000 || h > 100000) return null;
+      return { format: 'PNG', mime: 'image/png', width: w, height: h };
+    }
+    if (bytes.length >= 4 && bytes[0] === 0xFF && bytes[1] === 0xD8) {
+      var i = 2;
+      while (i + 4 <= bytes.length) {
+        if (bytes[i] !== 0xFF) return null;
+        var marker = bytes[i + 1];
+        if (marker === 0xD9 || marker === 0xDA) break;
+        var segLen = u16be(bytes, i + 2);
+        if (segLen < 2 || i + 2 + segLen > bytes.length) return null;
+        if ((marker >= 0xC0 && marker <= 0xCF) &&
+            marker !== 0xC4 && marker !== 0xC8 && marker !== 0xCC) {
+          var jh = u16be(bytes, i + 5), jw = u16be(bytes, i + 7);
+          if (!jw || !jh) return null;
+          return { format: 'JPEG', mime: 'image/jpeg', width: jw, height: jh };
+        }
+        i += 2 + segLen;
+      }
+      return null;
+    }
+    if (bytes.length >= 30 &&
+        decodeText(bytes.slice(0, 4)) === 'RIFF' &&
+        decodeText(bytes.slice(8, 12)) === 'WEBP') {
+      var kind = decodeText(bytes.slice(12, 16));
+      if (kind === 'VP8X') {
+        var vw = 1 + (bytes[24] | (bytes[25] << 8) | (bytes[26] << 16));
+        var vh = 1 + (bytes[27] | (bytes[28] << 8) | (bytes[29] << 16));
+        return { format: 'WebP', mime: 'image/webp', width: vw, height: vh };
+      }
+      if (kind === 'VP8L' && bytes[20] === 0x2F) {
+        var bits = bytes[21] | (bytes[22] << 8) | (bytes[23] << 16) |
+          (bytes[24] << 24);
+        return { format: 'WebP', mime: 'image/webp',
+          width: 1 + (bits & 0x3FFF), height: 1 + ((bits >> 14) & 0x3FFF) };
+      }
+      if (kind === 'VP8 ' && bytes.length >= 30) {
+        var fw = (bytes[26] | (bytes[27] << 8)) & 0x3FFF;
+        var fh = (bytes[28] | (bytes[29] << 8)) & 0x3FFF;
+        if (fw && fh) {
+          return { format: 'WebP', mime: 'image/webp', width: fw, height: fh };
+        }
+      }
+      return null;
+    }
+    if (bytes.length >= 10 && decodeText(bytes.slice(0, 3)) === 'GIF') {
+      var gw = bytes[6] | (bytes[7] << 8), gh = bytes[8] | (bytes[9] << 8);
+      if (gw && gh) return { format: 'GIF', mime: 'image/gif', width: gw, height: gh };
+    }
+    return null;
+  }
+  function parseImage(bytes, fileName) {
+    var info = imageInfo(bytes);
+    if (!info || info.format === 'GIF') {
+      fail('That image is not a readable JPG, PNG or WebP file.');
+    }
+    return mediaBook({ kind: 'image', title: baseTitle(fileName),
+      format: info.format, mime: info.mime,
+      width: info.width, height: info.height },
+      { kind: 'image', mime: info.mime, data: bytes });
+  }
+  function cleanTracks(tracks) {
+    return (tracks || []).filter(function (t) {
+      return t && isFinite(t.startSec) && t.startSec >= 0;
+    }).sort(function (a, b) { return a.startSec - b.startSec; })
+      .slice(0, 500).map(function (t) {
+        return { title: cleanMeta(t.title) || 'Chapter',
+          startSec: Math.round(t.startSec * 10) / 10 };
+      });
+  }
+  function audioBook(meta, bytes, mime) {
+    meta.kind = 'audio'; meta.mime = mime;
+    meta.tracks = cleanTracks(meta.tracks);
+    if (meta.durationSec) meta.durationSec = Math.round(meta.durationSec * 10) / 10;
+    return mediaBook(meta, { kind: 'audio', mime: mime, data: bytes });
+  }
+  function id3Text(bytes) {
+    if (!bytes.length) return '';
+    var enc = bytes[0], body = bytes.slice(1);
+    try {
+      if (enc === 3) return new TextDecoder('utf-8').decode(body);
+      if (enc === 1) return new TextDecoder('utf-16').decode(body);
+      if (enc === 2) return new TextDecoder('utf-16be').decode(body);
+      return new TextDecoder('windows-1252').decode(body);
+    } catch (e) { return decodeText(body); }
+  }
+  function parseMp3(bytes, fileName) {
+    var meta = { format: 'MP3', title: '', author: '', album: '', tracks: [] };
+    var audioStart = 0;
+    if (bytes.length >= 10 && decodeText(bytes.slice(0, 3)) === 'ID3') {
+      var major = bytes[3];
+      var tagSize = ((bytes[6] & 0x7F) << 21) | ((bytes[7] & 0x7F) << 14) |
+        ((bytes[8] & 0x7F) << 7) | (bytes[9] & 0x7F);
+      var tagEnd = Math.min(bytes.length, 10 + tagSize);
+      audioStart = tagEnd;
+      var pos = 10;
+      while (pos + 10 <= tagEnd) {
+        var id = decodeText(bytes.slice(pos, pos + 4));
+        if (!/^[A-Z0-9]{4}$/.test(id)) break;
+        var size = major >= 4
+          ? ((bytes[pos + 4] & 0x7F) << 21) | ((bytes[pos + 5] & 0x7F) << 14) |
+            ((bytes[pos + 6] & 0x7F) << 7) | (bytes[pos + 7] & 0x7F)
+          : u32be(bytes, pos + 4);
+        if (size < 0 || pos + 10 + size > tagEnd) break;
+        var frame = bytes.slice(pos + 10, pos + 10 + size);
+        if (id === 'TIT2') meta.title = cleanMeta(id3Text(frame));
+        else if (id === 'TPE1') meta.author = cleanMeta(id3Text(frame));
+        else if (id === 'TALB') meta.album = cleanMeta(id3Text(frame));
+        else if (id === 'CHAP' && frame.length >= 17) {
+          var nul = frame.indexOf(0);
+          var startMs = nul >= 0 && nul + 5 <= frame.length
+            ? u32be(frame, nul + 1) : 0;
+          var chapTitle = '';
+          var sub = nul + 17;
+          while (sub + 10 <= frame.length) {
+            var sid = decodeText(frame.slice(sub, sub + 4));
+            var ssize = major >= 4
+              ? ((frame[sub + 4] & 0x7F) << 21) | ((frame[sub + 5] & 0x7F) << 14) |
+                ((frame[sub + 6] & 0x7F) << 7) | (frame[sub + 7] & 0x7F)
+              : u32be(frame, sub + 4);
+            if (ssize < 0 || sub + 10 + ssize > frame.length) break;
+            if (sid === 'TIT2') {
+              chapTitle = cleanMeta(id3Text(frame.slice(sub + 10, sub + 10 + ssize)));
+            }
+            sub += 10 + ssize;
+          }
+          meta.tracks.push({ title: chapTitle, startSec: startMs / 1000 });
+        }
+        pos += 10 + size;
+      }
+    }
+    /* MPEG audio frames: a lone sync header is not a playable
+       file. Require a run of at least three complete consecutive
+       frames (frame lengths from the real version/layer tables,
+       so MPEG-2/2.5 audiobooks validate too) before importing. */
+    function mp3Header(pos) {
+      if (pos + 4 > bytes.length) return null;
+      if (bytes[pos] !== 0xFF || (bytes[pos + 1] & 0xE0) !== 0xE0) return null;
+      var verBits = (bytes[pos + 1] >> 3) & 3;
+      var layerBits = (bytes[pos + 1] >> 1) & 3;
+      if (verBits === 1 || layerBits === 0) return null;
+      var layer = 4 - layerBits; /* 1, 2 or 3 */
+      var brIdx = (bytes[pos + 2] >> 4) & 0xF;
+      var srIdx = (bytes[pos + 2] >> 2) & 0x3;
+      if (!brIdx || brIdx === 15 || srIdx === 3) return null;
+      var pad = (bytes[pos + 2] >> 1) & 1;
+      var rates = verBits === 3 ? [44100, 48000, 32000]
+        : verBits === 2 ? [22050, 24000, 16000] : [11025, 12000, 8000];
+      var rate = rates[srIdx];
+      var tables = verBits === 3
+        ? [[32,64,96,128,160,192,224,256,288,320,352,384,416,448],
+           [32,48,56,64,80,96,112,128,160,192,224,256,320,384],
+           [32,40,48,56,64,80,96,112,128,160,192,224,256,320]]
+        : [[32,48,56,64,80,96,112,128,144,160,176,192,224,256],
+           [8,16,24,32,40,48,56,64,80,96,112,128,144,160],
+           [8,16,24,32,40,48,56,64,80,96,112,128,144,160]];
+      var bitrate = tables[layer - 1][brIdx - 1] * 1000;
+      var frameLen;
+      if (layer === 1) frameLen = (Math.floor(12 * bitrate / rate) + pad) * 4;
+      else if (layer === 2) frameLen = Math.floor(144 * bitrate / rate) + pad;
+      else frameLen = Math.floor((verBits === 3 ? 144 : 72) * bitrate / rate) + pad;
+      if (frameLen < 4) return null;
+      return { bitrate: bitrate, rate: rate, frameLen: frameLen,
+        samples: layer === 1 ? 384
+          : (layer === 3 && verBits !== 3 ? 576 : 1152) };
+    }
+    var found = -1, first = null, completeFrames = 0;
+    var scanEnd = Math.min(bytes.length - 4, audioStart + 65536);
+    for (var i = audioStart; i < scanEnd; i++) {
+      var h = mp3Header(i);
+      if (!h) continue;
+      var pos = i, count = 0;
+      while (count < 3 && pos + h.frameLen <= bytes.length) {
+        count++; pos += h.frameLen;
+        if (count >= 3) break;
+        h = mp3Header(pos);
+        if (!h) break;
+      }
+      if (found === -1 || count > completeFrames) {
+        completeFrames = count; found = i; first = mp3Header(i);
+      }
+      if (count >= 3) break;
+    }
+    if (found === -1) fail('That MP3 file is damaged (no MPEG audio frames found).');
+    if (completeFrames < 3) {
+      fail('That MP3 file is only a fragment of audio (too few ' +
+        'complete frames) and was not imported.');
+    }
+    var bitrate = first.bitrate, rate = first.rate;
+    /* Xing/Info header carries the true frame count when present. */
+    var head = decodeText(bytes.slice(found, Math.min(bytes.length, found + 200)));
+    var xing = Math.max(head.indexOf('Xing'), head.indexOf('Info'));
+    if (xing !== -1 && found + xing + 12 <= bytes.length) {
+      var flags = u32be(bytes, found + xing + 4);
+      if (flags & 1) {
+        var frames = u32be(bytes, found + xing + 8);
+        if (frames > 0 && frames < 10000000) {
+          meta.durationSec = frames * first.samples / rate;
+        }
+      }
+    }
+    if (!meta.durationSec && bitrate) {
+      meta.durationSec = (bytes.length - found) * 8 / bitrate;
+    }
+    if (!meta.title) meta.title = baseTitle(fileName);
+    return audioBook(meta, bytes, 'audio/mpeg');
+  }
+  function parseMp4Audio(bytes, fileName, ext) {
+    if (bytes.length < 12 || decodeText(bytes.slice(4, 8)) !== 'ftyp') {
+      fail('That audio file is damaged (not an MP4/M4A/M4B container).');
+    }
+    var meta = { format: ext === 'm4b' ? 'M4B' : 'M4A',
+      title: '', author: '', album: '', tracks: [] };
+    var drm = false, sawMoov = false, audioTrack = false, mdatBytes = 0;
+    function walk(start, end, depth) {
+      var pos = start;
+      while (pos + 8 <= end && pos + 8 <= bytes.length) {
+        var size = u32be(bytes, pos);
+        var type = decodeText(bytes.slice(pos + 4, pos + 8));
+        var header = 8;
+        if (size === 1) {
+          if (pos + 16 > bytes.length) return;
+          size = u32be(bytes, pos + 8) * 4294967296 + u32be(bytes, pos + 12);
+          header = 16;
+        } else if (size === 0) size = end - pos;
+        if (size < header || pos + size > end + 8) return;
+        var bodyStart = pos + header, bodyEnd = Math.min(bytes.length, pos + size);
+        if (type === 'sinf' || type === 'drms' || type === 'enca' ||
+            type === 'encv') drm = true;
+        else if (type === 'moov') {
+          sawMoov = true;
+          if (depth < 6) walk(bodyStart, bodyEnd, depth + 1);
+        } else if (type === 'mdat') {
+          mdatBytes += Math.max(0, bodyEnd - bodyStart);
+        } else if (type === 'hdlr' && bodyEnd - bodyStart >= 12 &&
+            decodeText(bytes.slice(bodyStart + 8, bodyStart + 12)) === 'soun') {
+          audioTrack = true;
+        } else if (type === 'stsd' && depth < 6) {
+          /* Sample entries: FairPlay nests sinf INSIDE the drms
+             sample entry (stbl/stsd/drms/.../sinf), after the
+             entry's fixed fields — a plain container walk never
+             sees it. Walk the entries and bounded-scan each
+             entry body for a sinf/drms child atom header. */
+          var ep = bodyStart + 8; /* version/flags + entry count */
+          while (ep + 8 <= bodyEnd) {
+            var esize = u32be(bytes, ep);
+            var etype = decodeText(bytes.slice(ep + 4, ep + 8));
+            /* DRM entry type first: a drms/enca/encv entry with a
+               bogus declared size must still refuse, not break
+               out of the walk as if it were plain audio. */
+            if (etype === 'drms' || etype === 'enca' || etype === 'encv') {
+              drm = true;
+            }
+            var eheader = 8;
+            if (esize === 1) {
+              if (ep + 16 > bodyEnd) break;
+              esize = u32be(bytes, ep + 8) * 4294967296 + u32be(bytes, ep + 12);
+              eheader = 16;
+            } else if (esize === 0) esize = bodyEnd - ep;
+            if (esize < eheader || ep + esize > bodyEnd + 8) break;
+            var eEnd = Math.min(bodyEnd, ep + esize);
+            var scanTo = Math.min(eEnd, ep + eheader + 262144);
+            for (var sp = ep + eheader; sp + 8 <= scanTo; sp++) {
+              var isSinf = bytes[sp + 4] === 0x73 && bytes[sp + 5] === 0x69 &&
+                bytes[sp + 6] === 0x6E && bytes[sp + 7] === 0x66;
+              var isDrms = bytes[sp + 4] === 0x64 && bytes[sp + 5] === 0x72 &&
+                bytes[sp + 6] === 0x6D && bytes[sp + 7] === 0x73;
+              if (isSinf || isDrms) {
+                var ssize = u32be(bytes, sp);
+                if (ssize >= 8 && sp + ssize <= eEnd + 8) { drm = true; break; }
+              }
+            }
+            ep += esize;
+          }
+        }
+        else if (type === 'mvhd' && bodyEnd - bodyStart >= 20) {
+          var version = bytes[bodyStart];
+          var tsOff = bodyStart + (version === 1 ? 20 : 12);
+          if (tsOff + 8 <= bodyEnd) {
+            var timescale = u32be(bytes, tsOff);
+            var duration = version === 1
+              ? u32be(bytes, tsOff + 4) * 4294967296 + u32be(bytes, tsOff + 8)
+              : u32be(bytes, tsOff + 4);
+            if (timescale) meta.durationSec = duration / timescale;
+          }
+        } else if (type === 'chpl') {
+          var p = bodyStart;
+          if (p + 5 <= bodyEnd) {
+            var ver = bytes[p]; p += 4;
+            var count;
+            if (ver >= 1) { p += 4; count = bytes[p]; p += 1; }
+            else { p += 1; count = u32be(bytes, p); p += 4; }
+            for (var c = 0; c < count && c < 500 && p + 9 <= bodyEnd; c++) {
+              var start100ns = u32be(bytes, p) * 4294967296 + u32be(bytes, p + 4);
+              p += 8;
+              var tlen = bytes[p]; p += 1;
+              var t = decodeText(bytes.slice(p, Math.min(bodyEnd, p + tlen)));
+              p += tlen;
+              meta.tracks.push({ title: t, startSec: start100ns / 10000000 });
+            }
+          }
+        } else if (depth < 6 &&
+            ['udta','trak','mdia','minf','stbl','edts','dinf'].indexOf(type) !== -1) {
+          walk(bodyStart, bodyEnd, depth + 1);
+        } else if (type === 'meta' && depth < 6) {
+          walk(bodyStart + 4, bodyEnd, depth + 1);
+        } else if (type === 'ilst') {
+          var ip = bodyStart;
+          while (ip + 8 <= bodyEnd) {
+            var isize = u32be(bytes, ip);
+            if (isize < 8 || ip + isize > bodyEnd) break;
+            var itype = decodeText(bytes.slice(ip + 4, ip + 8));
+            /* data atom inside the item */
+            var dp = ip + 8, dend = ip + isize;
+            while (dp + 8 <= dend) {
+              var dsize = u32be(bytes, dp);
+              if (dsize < 8 || dp + dsize > dend) break;
+              if (decodeText(bytes.slice(dp + 4, dp + 8)) === 'data' &&
+                  dp + 16 <= dend) {
+                var val = cleanMeta(decodeText(
+                  bytes.slice(dp + 16, dp + dsize)));
+                if (itype === '\u00A9nam') meta.title = val;
+                else if (itype === '\u00A9ART' || itype === 'aART') {
+                  if (!meta.author) meta.author = val;
+                } else if (itype === '\u00A9alb') meta.album = val;
+              }
+              dp += dsize;
+            }
+            ip += isize;
+          }
+        }
+        pos += size;
+      }
+    }
+    walk(0, bytes.length, 0);
+    if (drm) {
+      fail('That audiobook is DRM-protected and cannot be imported. ' +
+        'Import a DRM-free copy you own.');
+    }
+    if (!sawMoov || !audioTrack || !mdatBytes) {
+      fail('That audio file is damaged or incomplete (no ' +
+        (!sawMoov ? 'movie index' : !audioTrack ? 'audio track' : 'audio data') +
+        ') and was not imported.');
+    }
+    if (!meta.title) meta.title = baseTitle(fileName);
+    return audioBook(meta, bytes, ext === 'm4b' ? 'audio/mp4' : 'audio/x-m4a');
+  }
+  function vorbisComments(bytes, pos) {
+    var out = {};
+    function u32le(o) {
+      return (bytes[o] | (bytes[o + 1] << 8) | (bytes[o + 2] << 16) |
+        (bytes[o + 3] << 24)) >>> 0;
+    }
+    if (pos + 4 > bytes.length) return out;
+    var vendorLen = u32le(pos); pos += 4 + vendorLen;
+    if (pos + 4 > bytes.length) return out;
+    var count = u32le(pos); pos += 4;
+    for (var i = 0; i < count && i < 1000 && pos + 4 <= bytes.length; i++) {
+      var len = u32le(pos); pos += 4;
+      if (len > 100000 || pos + len > bytes.length) break;
+      var entry = decodeText(bytes.slice(pos, pos + len));
+      pos += len;
+      var eq = entry.indexOf('=');
+      if (eq > 0) out[entry.slice(0, eq).toUpperCase()] = entry.slice(eq + 1);
+    }
+    return out;
+  }
+  function commentMeta(comments, meta) {
+    meta.title = cleanMeta(comments.TITLE || '');
+    meta.author = cleanMeta(comments.ARTIST || comments.AUTHOR || '');
+    meta.album = cleanMeta(comments.ALBUM || '');
+    var chapters = {};
+    Object.keys(comments).forEach(function (k) {
+      var m = k.match(/^CHAPTER(\d+)(NAME)?$/);
+      if (!m) return;
+      chapters[m[1]] = chapters[m[1]] || {};
+      if (m[2]) chapters[m[1]].title = comments[k];
+      else {
+        var t = comments[k].match(/(?:(\d+):)?(\d+):(\d+(?:\.\d+)?)/);
+        if (t) {
+          chapters[m[1]].startSec = Number(t[1] || 0) * 3600 +
+            Number(t[2]) * 60 + Number(t[3]);
+        }
+      }
+    });
+    meta.tracks = Object.keys(chapters).sort().map(function (k) {
+      return chapters[k];
+    }).filter(function (c) { return c.startSec != null; });
+  }
+  function parseOgg(bytes, fileName, ext) {
+    if (bytes.length < 27 || decodeText(bytes.slice(0, 4)) !== 'OggS') {
+      fail('That audio file is damaged (not an Ogg container).');
+    }
+    var meta = { format: ext === 'opus' ? 'OPUS' : 'OGG',
+      title: '', author: '', album: '', tracks: [] };
+    var packets = [], lastGranule = 0, pos = 0, pages = 0, packetCount = 0;
+    var current = [];
+    while (pos + 27 <= bytes.length && pages < 200000) {
+      if (decodeText(bytes.slice(pos, pos + 4)) !== 'OggS') break;
+      var granule = 0;
+      for (var g = 7; g >= 0; g--) granule = granule * 256 + bytes[pos + 6 + g];
+      if (granule > 0 && granule < 9007199254740992) lastGranule = granule;
+      var segCount = bytes[pos + 26];
+      if (pos + 27 + segCount > bytes.length) break;
+      var dataPos = pos + 27 + segCount, pageBytes = 0;
+      for (var sg = 0; sg < segCount; sg++) {
+        var segLen = bytes[pos + 27 + sg];
+        pageBytes += segLen;
+        /* Only the first packets (id + comments) are accumulated;
+           the rest of a 100 MB file is header-scanned for the
+           final granule, never copied. */
+        if (packets.length < 2) {
+          current.push(bytes.slice(dataPos, dataPos + segLen));
+        }
+        dataPos += segLen;
+        if (segLen < 255) {
+          packetCount++;
+          if (packets.length < 2 && current.length) {
+            var total = current.reduce(function (a, c) { return a + c.length; }, 0);
+            var packet = new Uint8Array(total), off = 0;
+            current.forEach(function (c) { packet.set(c, off); off += c.length; });
+            packets.push(packet);
+          }
+          current = [];
+        }
+      }
+      pos = dataPos; pages++;
+    }
+    if (!packets.length || packetCount < 3) {
+      fail('That Ogg file is damaged (no audio packets).');
+    }
+    var first = packets[0], sampleRate = 0, isOpus = false;
+    if (decodeText(first.slice(0, 8)) === 'OpusHead') {
+      isOpus = true; sampleRate = 48000;
+      meta.format = 'OPUS';
+      if (packets[1] && decodeText(packets[1].slice(0, 8)) === 'OpusTags') {
+        commentMeta(vorbisComments(packets[1], 8), meta);
+      }
+    } else if (first.length >= 16 && first[0] === 1 &&
+        decodeText(first.slice(1, 7)) === 'vorbis') {
+      sampleRate = (first[12] | (first[13] << 8) | (first[14] << 16) |
+        (first[15] << 24)) >>> 0;
+      if (packets[1] && packets[1][0] === 3 &&
+          decodeText(packets[1].slice(1, 7)) === 'vorbis') {
+        commentMeta(vorbisComments(packets[1], 7), meta);
+      }
+    } else {
+      fail('That Ogg file does not contain Vorbis or Opus audio.');
+    }
+    if (sampleRate && lastGranule) meta.durationSec = lastGranule / sampleRate;
+    if (!meta.title) meta.title = baseTitle(fileName);
+    return audioBook(meta, bytes, isOpus ? 'audio/opus' : 'audio/ogg');
+  }
+  function parseWav(bytes, fileName) {
+    if (bytes.length < 44 || decodeText(bytes.slice(0, 4)) !== 'RIFF' ||
+        decodeText(bytes.slice(8, 12)) !== 'WAVE') {
+      fail('That WAV file is damaged (not a RIFF/WAVE file).');
+    }
+    function u32le(o) {
+      return (bytes[o] | (bytes[o + 1] << 8) | (bytes[o + 2] << 16) |
+        (bytes[o + 3] << 24)) >>> 0;
+    }
+    var meta = { format: 'WAV', title: '', author: '', album: '', tracks: [] };
+    var byteRate = 0, dataBytes = 0, pos = 12;
+    while (pos + 8 <= bytes.length) {
+      var id = decodeText(bytes.slice(pos, pos + 4));
+      var size = u32le(pos + 4);
+      var body = pos + 8;
+      if (body + size > bytes.length + 8) break;
+      if (id === 'fmt ' && size >= 12) byteRate = u32le(body + 8);
+      else if (id === 'data') dataBytes = Math.min(size, bytes.length - body);
+      else if (id === 'LIST' && size >= 4 &&
+          decodeText(bytes.slice(body, body + 4)) === 'INFO') {
+        var ip = body + 4, iend = body + size;
+        while (ip + 8 <= iend) {
+          var iid = decodeText(bytes.slice(ip, ip + 4));
+          var isize = u32le(ip + 4);
+          var val = cleanMeta(decodeText(
+            bytes.slice(ip + 8, Math.min(iend, ip + 8 + isize))));
+          if (iid === 'INAM') meta.title = val;
+          else if (iid === 'IART') meta.author = val;
+          else if (iid === 'IPRD') meta.album = val;
+          ip += 8 + isize + (isize % 2);
+        }
+      }
+      pos = body + size + (size % 2);
+    }
+    if (!byteRate || !dataBytes) fail('That WAV file has no readable audio data.');
+    meta.durationSec = dataBytes / byteRate;
+    if (!meta.title) meta.title = baseTitle(fileName);
+    return audioBook(meta, bytes, 'audio/wav');
+  }
+  function parseFlac(bytes, fileName) {
+    if (bytes.length < 42 || decodeText(bytes.slice(0, 4)) !== 'fLaC') {
+      fail('That FLAC file is damaged (no fLaC marker).');
+    }
+    var meta = { format: 'FLAC', title: '', author: '', album: '', tracks: [] };
+    var pos = 4, sampleRate = 0, totalSamples = 0, frameStart = -1;
+    while (pos + 4 <= bytes.length) {
+      var last = bytes[pos] & 0x80;
+      var type = bytes[pos] & 0x7F;
+      var len = (bytes[pos + 1] << 16) | (bytes[pos + 2] << 8) | bytes[pos + 3];
+      var body = pos + 4;
+      if (body + len > bytes.length) break;
+      if (type === 0 && len >= 18) {
+        sampleRate = (bytes[body + 10] << 12) | (bytes[body + 11] << 4) |
+          (bytes[body + 12] >> 4);
+        totalSamples = ((bytes[body + 13] & 0xF) * 4294967296) +
+          ((bytes[body + 14] << 24) >>> 0) + (bytes[body + 15] << 16) +
+          (bytes[body + 16] << 8) + bytes[body + 17];
+      } else if (type === 4) {
+        commentMeta(vorbisComments(bytes.slice(body, body + len), 0), meta);
+      }
+      pos = body + len;
+      if (last) { frameStart = pos; break; }
+    }
+    if (!sampleRate) fail('That FLAC file is damaged (no stream info).');
+    if (frameStart === -1 || bytes.length - frameStart < 16 ||
+        bytes[frameStart] !== 0xFF ||
+        (bytes[frameStart + 1] & 0xFE) !== 0xF8) {
+      fail('That FLAC file has no audio frames (metadata only) ' +
+        'and was not imported.');
+    }
+    if (totalSamples) meta.durationSec = totalSamples / sampleRate;
+    if (!meta.title) meta.title = baseTitle(fileName);
+    return audioBook(meta, bytes, 'audio/flac');
+  }
+
+
+  /* --- CBZ page reader + DjVu text layer --- */
+  function naturalCompare(a, b) {
+    var ax = String(a).split(/(\d+)/), bx = String(b).split(/(\d+)/);
+    for (var i = 0; i < Math.min(ax.length, bx.length); i++) {
+      if (ax[i] === bx[i]) continue;
+      var an = /^\d+$/.test(ax[i]), bn = /^\d+$/.test(bx[i]);
+      if (an && bn) return Number(ax[i]) - Number(bx[i]);
+      return ax[i] < bx[i] ? -1 : 1;
+    }
+    return ax.length - bx.length;
+  }
+  function parseCbz(bytes, fileName, inflate) {
+    inflate = inflate || platformInflate;
+    var entries = readZipDirectory(bytes, {
+      entryBytes: LIMITS.pageBytes, totalUncompressed: LIMITS.pagesBytes });
+    var pageEntries = entries.filter(function (e) {
+      return /\.(jpe?g|png|webp|gif)$/i.test(e.name) &&
+        e.name.indexOf('__MACOSX/') !== 0;
+    }).sort(function (a, b) { return naturalCompare(a.name, b.name); });
+    if (!pageEntries.length) {
+      fail('That CBZ file contains no readable page images (JPG/PNG/WebP/GIF).');
+    }
+    if (pageEntries.length > LIMITS.pages) {
+      fail('That CBZ file has more than ' + LIMITS.pages + ' pages — too many to import safely.');
+    }
+    var byName = zipEntryMap(entries);
+    var comicInfo = entries.filter(function (e) {
+      return /(^|\/)ComicInfo\.xml$/i.test(e.name);
+    })[0];
+    var metaPromise = comicInfo
+      ? extractEntry(bytes, comicInfo, inflate).then(function (b) {
+          var xml = decodeText(b);
+          return { title: cleanMeta(xmlText(xml, 'Title')),
+            author: cleanMeta(xmlText(xml, 'Writer')) };
+        }).catch(function () { return {}; })
+      : Promise.resolve({});
+    var pages = [], skipped = 0;
+    var chain = Promise.resolve();
+    pageEntries.forEach(function (entry) {
+      chain = chain.then(function () {
+        return extractEntry(bytes, entry, inflate).then(function (data) {
+          var info = imageInfo(data);
+          if (!info) { skipped++; return; }
+          pages.push({ name: entry.name, mime: info.mime,
+            width: info.width, height: info.height, data: data });
+        }).catch(function () { skipped++; });
+      });
+    });
+    return chain.then(function () { return metaPromise; }).then(function (cm) {
+      if (!pages.length) {
+        fail('That CBZ file contains no readable page images (JPG/PNG/WebP/GIF).');
+      }
+      return mediaBook({ kind: 'pages',
+        title: cm.title || baseTitle(fileName), author: cm.author || '',
+        format: 'CBZ', pageCount: pages.length, skippedPages: skipped },
+        { kind: 'pages', pages: pages });
+    });
+  }
+  function parseDjvu(bytes, fileName) {
+    /* IFF85 container: 'AT&T' then FORM chunks. We read the text
+       layer (TXTa, plain) and metadata honestly: BZZ-compressed
+       text (TXTz) and the IW44 page images are not decoded, and
+       a file with only those is refused by name, never faked. */
+    if (bytes.length < 16 || decodeText(bytes.slice(0, 4)) !== 'AT&T' ||
+        decodeText(bytes.slice(12, 16)).indexOf('DJV') !== 0) {
+      fail('That file is not a readable DjVu document.');
+    }
+    var pages = [], title = '', author = '', sawCompressedText = false;
+    function u32beAt(o) { return u32be(bytes, o); }
+    function walk(start, end, depth) {
+      var pos = start;
+      while (pos + 8 <= end && pos + 8 <= bytes.length) {
+        var id = decodeText(bytes.slice(pos, pos + 4));
+        var size = u32beAt(pos + 4);
+        var body = pos + 8;
+        if (size < 0 || body + size > bytes.length) return;
+        var bodyEnd = body + size;
+        if (id === 'FORM' && size >= 4) {
+          var formType = decodeText(bytes.slice(body, body + 4));
+          if (formType === 'DJVU') {
+            var page = { text: '', width: 0, height: 0 };
+            pages.push(page);
+            walkPage(body + 4, bodyEnd, page);
+          } else if (formType === 'DJVI') {
+            /* Included/shared file (shared dictionary, annotations):
+               not a page. Read its metadata, never its text as a
+               page, and never count it in the page count. */
+            walkPage(body + 4, bodyEnd, null);
+          } else if (depth < 3) {
+            walk(body + 4, bodyEnd, depth + 1);
+          }
+        }
+        pos = bodyEnd + (size % 2);
+      }
+    }
+    function walkPage(start, end, page) {
+      var pos = start;
+      while (pos + 8 <= end && pos + 8 <= bytes.length) {
+        var id = decodeText(bytes.slice(pos, pos + 4));
+        var size = u32beAt(pos + 4);
+        var body = pos + 8;
+        if (body + size > bytes.length) return;
+        var bodyEnd = body + size;
+        if (id === 'INFO' && size >= 10 && page) {
+          page.width = u16be(bytes, body);
+          page.height = u16be(bytes, body + 2);
+        } else if (id === 'TXTa' && size >= 3 && page) {
+          var textLen = (bytes[body] << 16) | (bytes[body + 1] << 8) |
+            bytes[body + 2];
+          if (3 + textLen <= size) {
+            page.text = decodeText(bytes.slice(body + 3, body + 3 + textLen))
+              .replace(/[\u000B\u001D\u001F]/g, '\n\n')
+              .replace(/\u0000/g, ' ');
+          }
+        } else if (id === 'TXTz' && page) {
+          sawCompressedText = true;
+        } else if (id === 'ANTa') {
+          var ant = decodeText(bytes.slice(body, bodyEnd));
+          var tm = ant.match(/\(Title\s+"((?:[^"\\]|\\.)*)"\)/i);
+          var am = ant.match(/\(Author\s+"((?:[^"\\]|\\.)*)"\)/i);
+          if (tm && !title) title = cleanMeta(tm[1].replace(/\\"/g, '"'));
+          if (am && !author) author = cleanMeta(am[1].replace(/\\"/g, '"'));
+        }
+        pos = bodyEnd + (size % 2);
+      }
+    }
+    walk(4, bytes.length, 0);
+    if (pages.length > LIMITS.pages) {
+      fail('That DjVu file has more than ' + LIMITS.pages + ' pages — too many to import safely.');
+    }
+    var sections = [], skipped = 0;
+    pages.forEach(function (page, i) {
+      var text = (page.text || '').trim();
+      if (text) sections.push({ title: 'Página ' + (i + 1), text: text });
+      else skipped++;
+    });
+    if (!sections.length) {
+      fail(sawCompressedText
+        ? 'That DjVu book stores its text layer BZZ-compressed (TXTz), ' +
+          'which this importer cannot decode yet, and its page images ' +
+          'use IW44. Convert it to PDF or EPUB and import that copy.'
+        : 'That DjVu book has no text layer to read (image-only pages), ' +
+          'and this importer does not decode DjVu page images yet. ' +
+          'Convert it to PDF or EPUB and import that copy.');
+    }
+    var t = title || baseTitle(fileName);
+    return finishBook({ title: t, author: author, format: 'DjVu',
+      pageCount: pages.length,
+      skippedPages: skipped },
+      chaptersFromSections(sections, t));
+  }
+
+  /* --- MOBI (PalmDOC; DRM/HUFF refused honestly, never bypassed) --- */
+  function u16be(b, o) { return (b[o] << 8) | b[o + 1]; }
+  function u32be(b, o) {
+    return ((b[o] * 16777216) + (b[o + 1] << 16) + (b[o + 2] << 8) + b[o + 3]) >>> 0;
+  }
+  function palmdocDecompress(src, cap) {
+    var out = [], i = 0;
+    while (i < src.length) {
+      var c = src[i++];
+      if (c === 0) out.push(0);
+      else if (c >= 1 && c <= 8) {
+        for (var k = 0; k < c && i < src.length; k++) out.push(src[i++]);
+      } else if (c <= 0x7f) out.push(c);
+      else if (c <= 0xbf) {
+        if (i >= src.length) break;
+        var pair = (c << 8) | src[i++];
+        var dist = (pair >> 3) & 0x7ff, len = (pair & 7) + 3;
+        if (!dist || dist > out.length) fail('That MOBI file is damaged (bad compression).');
+        for (var r = 0; r < len; r++) out.push(out[out.length - dist]);
+      } else { out.push(0x20); out.push(c ^ 0x80); }
+      if (out.length > cap) fail('That MOBI book expands past the import safety limit.');
+    }
+    return new Uint8Array(out);
+  }
+  function mobiTrailingSize(rec, flags) {
+    /* Strip MOBI extra-data entries from a record tail. */
+    var size = 0, test = flags >> 1;
+    while (test) {
+      if (test & 1) {
+        var v = 0, shift = 0, p = rec.length - size - 1;
+        while (p >= 0 && shift < 28) {
+          var byte = rec[p--];
+          v |= (byte & 0x7f) << shift; shift += 7;
+          if (byte & 0x80) break;
+        }
+        size += v;
+        if (size >= rec.length) return rec.length;
+      }
+      test >>= 1;
+    }
+    if (flags & 1) size += (rec[rec.length - size - 1] & 3) + 1;
+    return Math.min(size, rec.length);
+  }
+
+  /* KF8 INDX indexes (skeleton/fragment): meta INDX record with a
+     TAGX table, then entry INDX records with IDXT offsets. Entry
+     values are forward-encoded variable-width integers (7 bits per
+     byte, high bit set on the last byte). Original implementation
+     from the documented layout; every offset is bounds-checked. */
+  function readVwi(bytes, pos, end) {
+    var value = 0, count = 0;
+    while (pos < end && count < 5) {
+      var b = bytes[pos++];
+      value = value * 128 + (b & 0x7F);
+      count++;
+      if (b & 0x80) return { value: value, next: pos };
+    }
+    fail('That AZW3 book is damaged (bad index integer).');
+    return null;
+  }
+  function parseIndx(record, base, indexRecord, numRecords) {
+    if (indexRecord == null || indexRecord === 0xFFFFFFFF ||
+        base + indexRecord >= numRecords) return null;
+    var meta = record(base + indexRecord);
+    if (meta.length < 192 || decodeText(meta.slice(0, 4)) !== 'INDX') return null;
+    var headerLen = u32be(meta, 4);
+    var entryRecords = u32be(meta, 24);
+    var totalEntries = u32be(meta, 36);
+    var tagxStart = meta.length >= 184 ? u32be(meta, 180) : 0;
+    if (!tagxStart || tagxStart + 12 > meta.length) tagxStart = headerLen;
+    if (tagxStart + 12 > meta.length ||
+        decodeText(meta.slice(tagxStart, tagxStart + 4)) !== 'TAGX') return null;
+    var tagxLen = u32be(meta, tagxStart + 4);
+    var controlBytes = u32be(meta, tagxStart + 8);
+    if (controlBytes < 1 || controlBytes > 8 ||
+        tagxStart + tagxLen > meta.length || tagxLen < 12) return null;
+    var tags = [];
+    for (var tp = tagxStart + 12; tp + 4 <= tagxStart + tagxLen; tp += 4) {
+      tags.push({ tag: meta[tp], values: meta[tp + 1],
+        mask: meta[tp + 2], end: meta[tp + 3] });
+    }
+    if (!tags.length || entryRecords > 1000 || totalEntries > 100000) return null;
+    var entries = [];
+    for (var r = 1; r <= entryRecords; r++) {
+      if (base + indexRecord + r >= numRecords) return null;
+      var rec = record(base + indexRecord + r);
+      if (rec.length < 192 || decodeText(rec.slice(0, 4)) !== 'INDX') return null;
+      var idxtStart = u32be(rec, 20);
+      var count = u32be(rec, 24);
+      if (count > 10000 || idxtStart + 4 + count * 2 > rec.length ||
+          decodeText(rec.slice(idxtStart, idxtStart + 4)) !== 'IDXT') return null;
+      for (var e = 0; e < count; e++) {
+        var off = u16be(rec, idxtStart + 4 + e * 2);
+        if (off >= rec.length) return null;
+        var keyLen = rec[off];
+        var keyEnd = off + 1 + keyLen;
+        if (keyEnd + controlBytes > rec.length) return null;
+        var key = decodeText(rec.slice(off + 1, keyEnd));
+        var pos = keyEnd + controlBytes;
+        var controlIdx = 0;
+        var values = {};
+        for (var ti = 0; ti < tags.length; ti++) {
+          var t = tags[ti];
+          if (t.end) { controlIdx++; continue; }
+          if (controlIdx >= controlBytes) break;
+          var masked = rec[keyEnd + controlIdx] & t.mask;
+          if (!masked) continue;
+          var groups;
+          if (masked === t.mask && (t.mask & (t.mask - 1)) !== 0) {
+            var byteCount = readVwi(rec, pos, rec.length);
+            pos = byteCount.next;
+            var valueEnd = pos + byteCount.value;
+            if (valueEnd > rec.length) return null;
+            var list = [];
+            while (pos < valueEnd) {
+              var v = readVwi(rec, pos, valueEnd);
+              list.push(v.value); pos = v.next;
+            }
+            values[t.tag] = list;
+            continue;
+          }
+          var shift = 0, mask = t.mask;
+          while (mask && !(mask & 1)) { mask >>= 1; shift++; }
+          groups = masked >> shift;
+          var vals = [];
+          for (var vi = 0; vi < groups * t.values; vi++) {
+            var vv = readVwi(rec, pos, rec.length);
+            vals.push(vv.value); pos = vv.next;
+          }
+          values[t.tag] = vals;
+        }
+        entries.push({ key: key, values: values });
+        if (entries.length > 100000) return null;
+      }
+    }
+    return entries;
+  }
+  function kf8Chapters(flow, record, base, numRecords, header, title) {
+    /* Rebuild each XHTML file: skeleton bytes from flow 0 with its
+       fragments inserted at their insert positions (which count in
+       the text as it is built). */
+    var skeletons = parseIndx(record, base, header.skeletonIndex, numRecords);
+    var fragments = parseIndx(record, base, header.fragmentIndex, numRecords);
+    if (!skeletons || !skeletons.length || !fragments) {
+      fail('That AZW3 book is missing its KF8 skeleton/fragment index, ' +
+        'so it cannot be rebuilt faithfully. Convert it to EPUB and ' +
+        'import that copy.');
+    }
+    if (skeletons.length > LIMITS.chapters) {
+      fail('That AZW3 book has more than ' + LIMITS.chapters + ' parts — too many to import safely.');
+    }
+    /* Group fragments by file once: filtering all fragments per
+       skeleton is O(skeletons x fragments) on a large AZW3. */
+    var fragByFile = {};
+    fragments.forEach(function (f) {
+      var fn = (f.values[3] || [])[0];
+      if (fn == null) return;
+      (fragByFile[fn] = fragByFile[fn] || []).push(f);
+    });
+    var chapters = [], images = 0, builtTotal = 0;
+    skeletons.forEach(function (skel, fileNo) {
+      var pair = skel.values[6] || [];
+      var start = pair[0], len = pair[1];
+      if (start == null || len == null || start + len > flow.length) {
+        fail('That AZW3 book is damaged (skeleton outside the text).');
+      }
+      /* Rope of byte pieces: inserting a fragment splits one
+         piece instead of copying the whole built file each time. */
+      var pieces = [flow.slice(start, start + len)];
+      var builtLen = len;
+      var mine = fragByFile[fileNo] || [];
+      /* Insert positions normally advance through the file, so
+         resume the piece scan where the last insertion landed
+         instead of rescanning from piece 0 per fragment. */
+      var scanIdx = 0, scanAcc = 0, lastAt = 0;
+      mine.forEach(function (frag) {
+        var fp = frag.values[6] || [];
+        var fragStart = start + len + (fp[0] || 0);
+        var fragLen = fp[1] || 0;
+        var insertPos = parseInt(frag.key, 10);
+        if (!isFinite(insertPos) || fragStart + fragLen > flow.length) {
+          fail('That AZW3 book is damaged (fragment outside the text).');
+        }
+        var at = insertPos - start;
+        if (at < 0 || at > builtLen) {
+          fail('That AZW3 book is damaged (fragment insert position).');
+        }
+        var fragBytes = flow.slice(fragStart, fragStart + fragLen);
+        if (at < lastAt) { scanIdx = 0; scanAcc = 0; }
+        var acc = scanAcc, idx = scanIdx;
+        while (idx < pieces.length && acc + pieces[idx].length < at) {
+          acc += pieces[idx].length; idx++;
+        }
+        if (idx >= pieces.length) {
+          pieces.push(fragBytes);
+          scanIdx = idx; scanAcc = acc;
+        } else {
+          var cut = at - acc;
+          var piece = pieces[idx];
+          pieces.splice(idx, 1, piece.slice(0, cut), fragBytes,
+            piece.slice(cut));
+          scanIdx = idx + 1; scanAcc = at;
+        }
+        lastAt = at;
+        builtLen += fragLen;
+        builtTotal += fragLen;
+        if (builtTotal > LIMITS.markupChars) {
+          fail('That AZW3 book expands past the import safety limit.');
+        }
+      });
+      var built = new Uint8Array(builtLen), boff = 0;
+      pieces.forEach(function (piece) { built.set(piece, boff); boff += piece.length; });
+      var html = decodeText(built);
+      images += (html.match(/<img[\s>]/gi) || []).length;
+      images += (html.match(/kindle:embed:/gi) || []).length;
+      var conv = xhtmlToText(html);
+      if (!conv.text) return;
+      var text = conv.text;
+      if (conv.heading && text.indexOf(conv.heading) === 0) {
+        text = text.slice(conv.heading.length).trim();
+      }
+      var sents = splitSentences(text);
+      if (sents.length) {
+        chunkChapter(conv.heading || title || 'Book', sents, chapters);
+      }
+    });
+    return { chapters: chapters, images: images };
+  }
+  function parseMobiPart(bytes, fileName, base, record, numRecords) {
+    var rec0 = record(base);
+    if (rec0.length < 16) fail('That MOBI file is damaged (header).');
+    var compression = u16be(rec0, 0);
+    var textLength = u32be(rec0, 4);
+    var textRecords = u16be(rec0, 8);
+    var encryption = u16be(rec0, 12);
+    if (encryption !== 0) {
+      fail('That MOBI book is DRM-protected/encrypted and cannot be imported. ' +
+        'Import a DRM-free copy you own.');
+    }
+    if (compression === 17480) {
+      fail('That MOBI book uses HUFF/CDIC compression, which this importer ' +
+        'does not support yet. Convert it to EPUB or TXT and import that.');
+    }
+    if (compression !== 1 && compression !== 2) {
+      fail('That MOBI book uses an unsupported compression method.');
+    }
+    if (textLength > LIMITS.markupChars) {
+      fail('That MOBI book is larger than the import safety limit.');
+    }
+    if (!textRecords || base + textRecords >= numRecords) {
+      fail('That MOBI file is damaged (text records).');
+    }
+    var title = '', author = '', encoding = 65001, extraFlags = 0;
+    var fileVersion = 0, kf8Boundary = 0;
+    var kf8Header = {};
+    if (rec0.length >= 20 && decodeText(rec0.slice(16, 20)) === 'MOBI') {
+      /* MOBI header field offsets are counted from the start of
+         record 0 (the PalmDOC header is 16 bytes, then 'MOBI'):
+         header length 20, text encoding 28, file version 36,
+         full-name offset/length 84/88, EXTH flags 128, and the
+         extra-record-data flags u32 at 240 — inside even the
+         shortest common header (headerLen 228 ends at 244).
+         Unknown/reserved fields are never read. */
+      var headerLen = u32be(rec0, 20);
+      var headerEnd = 16 + headerLen;
+      if (headerLen >= 24 && headerEnd <= rec0.length + 512) {
+        encoding = u32be(rec0, 28);
+        fileVersion = u32be(rec0, 36);
+        if (headerLen >= 76 && rec0.length >= 92) {
+          var nameOff = u32be(rec0, 84), nameLen = u32be(rec0, 88);
+          if (nameOff >= headerEnd && nameLen > 0 && nameLen <= 512 &&
+              nameOff + nameLen <= rec0.length) {
+            title = cleanMeta(decodeText(rec0.slice(nameOff, nameOff + nameLen)));
+          }
+        }
+        var exthFlags = headerLen >= 116 && rec0.length >= 132
+          ? u32be(rec0, 128) : 0;
+        if (headerLen >= 228 && rec0.length >= 244) {
+          extraFlags = u32be(rec0, 240) & 0xffff;
+        }
+        /* KF8 fields (record-0 offsets): FDST record 192, flow
+           count 196, fragment index 248, skeleton index 252.
+           Record numbers count from this part's own record 0. */
+        if (rec0.length >= 256) {
+          kf8Header.fdstRecord = u32be(rec0, 192);
+          kf8Header.fdstFlowCount = u32be(rec0, 196);
+          kf8Header.fragmentIndex = u32be(rec0, 248);
+          kf8Header.skeletonIndex = u32be(rec0, 252);
+        }
+        var exthStart = headerEnd;
+        if ((exthFlags & 0x40) && exthStart + 12 <= rec0.length &&
+            decodeText(rec0.slice(exthStart, exthStart + 4)) === 'EXTH') {
+          var exthLen = Math.min(u32be(rec0, exthStart + 4), rec0.length - exthStart);
+          var count = u32be(rec0, exthStart + 8), p = exthStart + 12;
+          for (var e = 0; e < count && e < 200 && p + 8 <= exthStart + exthLen; e++) {
+            var etype = u32be(rec0, p), elen = u32be(rec0, p + 4);
+            if (elen < 8 || p + elen > exthStart + exthLen) break;
+            if (etype === 121 && elen >= 12) {
+              kf8Boundary = u32be(rec0, p + 8); /* KF8 boundary record */
+            } else {
+              var val = cleanMeta(decodeText(rec0.slice(p + 8, p + elen)));
+              if (etype === 100 && val) author = val;
+              if (etype === 503 && val) title = val;
+            }
+            p += elen;
+          }
+        }
+      }
+    }
+    var chunks = [], total = 0;
+    for (var t = 1; t <= textRecords; t++) {
+      var rec = record(base + t);
+      if (extraFlags) rec = rec.slice(0, rec.length - mobiTrailingSize(rec, extraFlags));
+      var plain = compression === 2
+        ? palmdocDecompress(rec, LIMITS.markupChars - total) : rec;
+      chunks.push(plain); total += plain.length;
+      if (total > LIMITS.markupChars) {
+        fail('That MOBI book expands past the import safety limit.');
+      }
+    }
+    var all = new Uint8Array(total), off = 0;
+    chunks.forEach(function (c) { all.set(c, off); off += c.length; });
+    if (textLength && total > textLength) all = all.slice(0, textLength);
+    var ext = (String(fileName || '').toLowerCase().match(/\.([a-z0-9]+)$/) || [])[1] || '';
+    var format = fileVersion >= 8 || ext === 'azw3' ? 'AZW3'
+      : ext === 'azw' ? 'AZW' : ext === 'prc' ? 'PRC' : 'MOBI';
+    if (fileVersion >= 8) {
+      /* KF8: flow 0 is the XHTML (skeletons + fragments); later
+         flows are CSS/SVG. FDST gives the flow boundaries. */
+      var flow = all;
+      if (kf8Header.fdstFlowCount > 1 &&
+          kf8Header.fdstRecord !== 0xFFFFFFFF &&
+          base + kf8Header.fdstRecord < numRecords) {
+        var fdst = record(base + kf8Header.fdstRecord);
+        if (fdst.length >= 20 && decodeText(fdst.slice(0, 4)) === 'FDST') {
+          var flowStart = u32be(fdst, 12), flowEnd = u32be(fdst, 16);
+          if (flowStart <= flowEnd && flowEnd <= all.length) {
+            flow = all.slice(flowStart, flowEnd);
+          }
+        }
+      }
+      var kf8 = kf8Chapters(flow, record, base, numRecords, kf8Header,
+        title || baseTitle(fileName));
+      if (!kf8.chapters.length) {
+        fail('No readable text was found in that AZW3 file.');
+      }
+      return finishBook({ title: title || baseTitle(fileName),
+        author: author, format: 'AZW3', imagesSkipped: kf8.images },
+        kf8.chapters);
+    }
+    var html;
+    try {
+      html = new TextDecoder(encoding === 1252 ? 'windows-1252' : 'utf-8')
+        .decode(all);
+    } catch (e) { html = decodeText(all); }
+    var images = (html.match(/<img[\s>]/gi) || []).length;
+    html = html.replace(/<mbp:pagebreak[^>]*>/gi, '\n\n<chapterbreak/>\n\n');
+    var parts = html.split(/<chapterbreak\/>/i);
+    var chapters = [];
+    parts.forEach(function (part) {
+      var conv = xhtmlToText(part);
+      if (!conv.text) return;
+      var sents = splitSentences(conv.text);
+      /* Drop a leading heading repeated as first sentence. */
+      if (conv.heading && sents.length > 1 &&
+          sents[0].replace(/[.!?…]+$/, '') === conv.heading) sents = sents.slice(1);
+      if (sents.length) chunkChapter(conv.heading || title || 'Book', sents, chapters);
+    });
+    if (!chapters.length) {
+      chapters = chaptersFromText(xhtmlToText(html).text, title || 'Book');
+    }
+    var t2 = title || baseTitle(fileName);
+    return finishBook({ title: t2, author: author, format: format,
+      imagesSkipped: images }, chapters);
+  }
+
+
+  function parseMobi(bytes, fileName) {
+    if (bytes.length < 78) fail('That MOBI file is damaged (too small).');
+    var type = decodeText(bytes.slice(60, 68));
+    if (type !== 'BOOKMOBI' && type !== 'TEXtREAd') {
+      fail('That file is not a readable MOBI/AZW book.');
+    }
+    var numRecords = u16be(bytes, 76);
+    if (!numRecords || numRecords > 100000) fail('That MOBI file is damaged (record count).');
+    if (78 + numRecords * 8 > bytes.length) fail('That MOBI file is damaged (truncated).');
+    var offsets = [];
+    for (var r = 0; r < numRecords; r++) offsets.push(u32be(bytes, 78 + r * 8));
+    function record(idx) {
+      var start = offsets[idx];
+      var end = idx + 1 < numRecords ? offsets[idx + 1] : bytes.length;
+      if (start > bytes.length || end > bytes.length || end < start) {
+        fail('That MOBI file is damaged (record offsets).');
+      }
+      return bytes.slice(start, end);
+    }
+    /* Dual MOBI6+KF8: EXTH 121 in record 0 names the BOUNDARY
+       record; a complete KF8 book follows it with record numbers
+       counting from its own record 0. Prefer the KF8 half (real
+       chapters/CSS structure); if that half is damaged, the
+       MOBI6 half is still a faithful read. DRM/HUFF refusals
+       are never masked by the fallback. */
+    var rec0 = record(0);
+    var boundary = 0, version = 0;
+    if (rec0.length >= 40 && decodeText(rec0.slice(16, 20)) === 'MOBI') {
+      version = u32be(rec0, 36);
+      var headerLen = u32be(rec0, 20);
+      var exthStart = 16 + headerLen;
+      if (version < 8 && rec0.length >= 132 &&
+          (u32be(rec0, 128) & 0x40) && exthStart + 12 <= rec0.length &&
+          decodeText(rec0.slice(exthStart, exthStart + 4)) === 'EXTH') {
+        var exthLen = Math.min(u32be(rec0, exthStart + 4), rec0.length - exthStart);
+        var count = u32be(rec0, exthStart + 8), p = exthStart + 12;
+        for (var e = 0; e < count && e < 200 && p + 8 <= exthStart + exthLen; e++) {
+          var etype = u32be(rec0, p), elen = u32be(rec0, p + 4);
+          if (elen < 8 || p + elen > exthStart + exthLen) break;
+          if (etype === 121 && elen >= 12) boundary = u32be(rec0, p + 8);
+          p += elen;
+        }
+      }
+    }
+    if (boundary > 0 && boundary + 1 < numRecords &&
+        decodeText(record(boundary).slice(0, 8)) === 'BOUNDARY') {
+      var kf8Rec0 = record(boundary + 1);
+      if (kf8Rec0.length >= 40 &&
+          decodeText(kf8Rec0.slice(16, 20)) === 'MOBI' &&
+          u32be(kf8Rec0, 36) >= 8) {
+        try {
+          return parseMobiPart(bytes, fileName, boundary + 1, record, numRecords);
+        } catch (err) {
+          if (/DRM-protected|HUFF\/CDIC/.test(err.message || '')) throw err;
+          /* damaged KF8 half: fall through to the MOBI6 half */
+        }
+      }
+    }
+    return parseMobiPart(bytes, fileName, 0, record, numRecords);
+  }
+
   /* ---------- entry point ---------- */
 
+  var PARKED = {
+    cbr: 'CBR (RAR comic archive)', cb7: 'CB7 (7z comic archive)',
+    chm: 'CHM (compiled HTML help)', xps: 'XPS', oxps: 'OXPS',
+    lit: 'LIT (Microsoft Reader)', pdb: 'PDB (Palm database book)',
+    doc: 'legacy DOC (binary Word)', kfx: 'KFX (Kindle Format 10)'
+  };
+  function limitForFile(fileName) {
+    var ext = (String(fileName || '').toLowerCase()
+      .match(/\.([a-z0-9]+)$/) || [])[1] || '';
+    if (['mp3','m4a','m4b','ogg','opus','wav','flac'].indexOf(ext) !== -1) {
+      return LIMITS.audioBytes;
+    }
+    if (ext === 'zip') return LIMITS.archiveBytes;
+    if (ext === 'cbz') return LIMITS.cbzBytes;
+    if (ext === 'djvu' || ext === 'djv') return LIMITS.djvuBytes;
+    return LIMITS.fileBytes;
+  }
+  function ensureContentHash(book) {
+    if (!book || book.contentHash || !book.payload) {
+      return Promise.resolve(book);
+    }
+    var parts = [];
+    if (book.payload.data) parts.push(book.payload.data);
+    if (book.payload.pages) {
+      book.payload.pages.forEach(function (pg) { parts.push(pg.data); });
+    }
+    var total = parts.reduce(function (a, c) { return a + c.length; }, 0);
+    function fallbackHash() {
+      var h1 = 0x811c9dc5, h2 = 5381;
+      parts.forEach(function (part) {
+        var step = part.length > 1048576 ? Math.floor(part.length / 1048576) : 1;
+        for (var i = 0; i < part.length; i += step) {
+          h1 ^= part[i]; h1 = Math.imul(h1, 0x01000193) >>> 0;
+          h2 = (Math.imul(h2, 33) ^ part[i]) >>> 0;
+        }
+      });
+      function hex(h) { return ('0000000' + h.toString(16)).slice(-8); }
+      return 'm1-' + hex(h1) + hex(h2) + '-' + total;
+    }
+    var subtle = typeof crypto !== 'undefined' && crypto.subtle &&
+      crypto.subtle.digest;
+    if (!subtle || total > 32 * 1024 * 1024) {
+      book.contentHash = fallbackHash();
+      return Promise.resolve(book);
+    }
+    var all = new Uint8Array(total), off = 0;
+    parts.forEach(function (part) { all.set(part, off); off += part.length; });
+    return crypto.subtle.digest('SHA-256', all).then(function (digest) {
+      book.contentHash = 'm1-' + Array.prototype.map.call(
+        new Uint8Array(digest), function (b) {
+          return ('0' + b.toString(16)).slice(-2);
+        }).join('') + '-' + total;
+      return book;
+    }).catch(function () {
+      book.contentHash = fallbackHash();
+      return book;
+    });
+  }
   function parseBook(fileName, bytes, inflate, opts) {
     /* Always a promise: guard failures reject, never throw sync.
        opts.pdfExtractor (injected by the app) extracts {title, author,
        pages, outline} from PDF bytes; opts.onProgress / opts.isCancelled
-       are passed through to it. */
+       are passed through to it. A ZIP archive returns
+       {kind:'archive', items:[{name, ok, book|error}]} — the app
+       saves each book and shows a receipt per item. */
+    opts = opts || {};
+    function throwIfCancelled() {
+      if (opts.isCancelled && opts.isCancelled()) {
+        var err = new Error('Import cancelled — nothing was saved.');
+        err.code = 'cancelled'; throw err;
+      }
+    }
     return Promise.resolve().then(function () {
-      return parseBookInner(fileName, bytes, inflate, opts || {});
+      throwIfCancelled();
+      return parseBookInner(fileName, bytes, inflate, opts);
+    }).then(function (book) {
+      return ensureContentHash(book);
+    }).then(function (book) {
+      /* A cancel that landed while an async stage (EPUB unzip,
+         PDF pages, archive items) was running still stops the
+         save. A purely synchronous parse cannot be interrupted
+         mid-run; the app yields a macrotask after parsing and
+         re-checks before saving, so a cancel tap during parsing
+         is honoured. */
+      throwIfCancelled();
+      return book;
+    });
+  }
+  function parseArchive(bytes, fileName, inflate, opts) {
+    var depth = opts.depth || 0;
+    if (depth >= LIMITS.archiveDepth) {
+      fail('That ZIP archive is nested too deeply (more than ' +
+        LIMITS.archiveDepth + ' levels) and was not imported.');
+    }
+    var budget = opts.budget || { items: 0, uncompressed: 0 };
+    var entries = readZipDirectory(bytes, {
+      entryBytes: LIMITS.archiveBytes,
+      totalUncompressed: LIMITS.archiveUncompressed });
+    var items = [];
+    var chain = Promise.resolve();
+    entries.forEach(function (entry) {
+      chain = chain.then(function () {
+        if (opts.isCancelled && opts.isCancelled()) {
+          var err = new Error('Import cancelled — nothing was saved.');
+          err.code = 'cancelled'; throw err;
+        }
+        budget.items++;
+        budget.uncompressed += entry.uncompSize;
+        if (budget.items > LIMITS.archiveItems) {
+          items.push({ name: entry.name, ok: false,
+            error: 'Skipped: archive item limit (' + LIMITS.archiveItems + ') reached.' });
+          return null;
+        }
+        if (budget.uncompressed > LIMITS.archiveUncompressed) {
+          items.push({ name: entry.name, ok: false,
+            error: 'Skipped: archive expands past the ' +
+              mb(LIMITS.archiveUncompressed) + ' safety limit.' });
+          return null;
+        }
+        return extractEntry(bytes, entry, inflate || platformInflate)
+          .then(function (data) {
+            var base = entry.name.split('/').pop();
+            return parseBookInner(base, data, inflate,
+              Object.assign({}, opts, { depth: depth + 1, budget: budget }));
+          }).then(function (book) {
+            return ensureContentHash(book).then(function () { return book; });
+          }).then(function (book) {
+            if (book.kind === 'archive') {
+              book.items.forEach(function (sub) {
+                items.push({ name: entry.name + ' › ' + sub.name,
+                  ok: sub.ok, book: sub.book, error: sub.error });
+              });
+            } else {
+              items.push({ name: entry.name, ok: true, book: book });
+            }
+          }).catch(function (e) {
+            if (e && e.code === 'cancelled') throw e;
+            items.push({ name: entry.name, ok: false,
+              error: (e && e.message) || 'Could not be imported.' });
+          });
+      });
+    });
+    return chain.then(function () {
+      var okCount = items.filter(function (i) { return i.ok; }).length;
+      if (!okCount) {
+        var first = items.filter(function (i) { return !i.ok; })[0];
+        fail('No readable books were found in that ZIP archive.' +
+          (first ? ' First problem: ' + first.name + ' — ' + first.error : ''));
+      }
+      return { kind: 'archive', format: 'ZIP',
+        title: baseTitle(fileName), author: '', chapters: [],
+        totalSentences: 0, contentHash: '', items: items };
     });
   }
   function parseBookInner(fileName, bytes, inflate, opts) {
+    opts = opts || {};
     if (!bytes || !bytes.length) fail('That file is empty.');
-    if (bytes.length > LIMITS.fileBytes) {
-      fail('That file is larger than the ' + mb(LIMITS.fileBytes) +
-        ' import limit. Split it or import a smaller copy.');
-    }
     var name = String(fileName || '').toLowerCase();
+    var ext = (name.match(/\.([a-z0-9]+)$/) || [])[1] || '';
+    var limit = limitForFile(fileName);
+    if (bytes.length > limit) {
+      fail('That file is larger than the ' + mb(limit) +
+        ' import limit for its format. Split it or import a smaller copy.');
+    }
+    if (PARKED[ext]) {
+      fail(PARKED[ext] + ' import is not supported yet. Convert it to ' +
+        'EPUB, PDF or TXT and import that copy.');
+    }
+    /* Legacy DOC is an OLE compound file; name it even misnamed. */
+    if (bytes.length >= 8 && bytes[0] === 0xD0 && bytes[1] === 0xCF &&
+        bytes[2] === 0x11 && bytes[3] === 0xE0) {
+      fail('legacy DOC (binary Word) import is not supported yet. ' +
+        'Save it as DOCX and import that copy.');
+    }
     var isPdf = bytes.length > 4 && bytes[0] === 0x25 && bytes[1] === 0x50 &&
       bytes[2] === 0x44 && bytes[3] === 0x46; /* %PDF */
-    if (isPdf || /\.pdf$/.test(name)) {
+    if (isPdf || ext === 'pdf') {
       if (!isPdf) fail('That PDF file is damaged (it does not start like a PDF).');
       if (!opts.pdfExtractor) {
         fail('PDF import is unavailable in this build — the single-file ' +
@@ -1436,21 +3379,109 @@
     }
     var isZip = bytes.length > 4 && bytes[0] === 0x50 && bytes[1] === 0x4B &&
       bytes[2] === 0x03 && bytes[3] === 0x04;
-    if (isZip || /\.epub$/.test(name)) {
-      if (!isZip) fail('That EPUB file is damaged (it does not start like a zip).');
-      return parseEpub(bytes, fileName, inflate);
+    if (/\.fb2\.zip$/.test(name)) {
+      if (!isZip) fail('That FB2 zip file is damaged (it does not start like a zip).');
+      return parseFb2Zip(bytes, fileName, inflate);
     }
-    if (/\.txt$/.test(name) || /\.text$/.test(name) || /\.md$/.test(name)) {
+    if (isZip || ['epub','docx','odt','cbz','zip'].indexOf(ext) !== -1) {
+      if (!isZip) {
+        fail('That ' + (ext || 'zip-based') +
+          ' file is damaged (it does not start like a zip).');
+      }
+      if (ext === 'cbz') return parseCbz(bytes, fileName, inflate);
+      if (ext === 'docx') return parseDocx(bytes, fileName, inflate);
+      if (ext === 'odt') return parseOdt(bytes, fileName, inflate);
+      if (ext === 'epub') return parseEpub(bytes, fileName, inflate);
+      if (ext === 'zip') return parseArchive(bytes, fileName, inflate, opts);
+      /* Misnamed zip: sniff the container contents. */
+      var entries = readZipDirectory(bytes, {
+        entryBytes: LIMITS.archiveBytes,
+        totalUncompressed: LIMITS.archiveUncompressed });
+      var names = entries.map(function (e) { return e.name; });
+      if (names.indexOf('word/document.xml') !== -1) {
+        return parseDocx(bytes, fileName, inflate);
+      }
+      if (names.indexOf('content.xml') !== -1 &&
+          names.indexOf('META-INF/manifest.xml') !== -1) {
+        return parseOdt(bytes, fileName, inflate);
+      }
+      if (names.indexOf('META-INF/container.xml') !== -1) {
+        return parseEpub(bytes, fileName, inflate);
+      }
+      if (names.length && names.every(function (n) {
+        return /\.(jpe?g|png|webp|gif)$/i.test(n) ||
+          /(^|\/)ComicInfo\.xml$/i.test(n);
+      })) {
+        return parseCbz(bytes, fileName, inflate);
+      }
+      return parseArchive(bytes, fileName, inflate, opts);
+    }
+    if (['mobi','azw','azw3','prc'].indexOf(ext) !== -1 ||
+        (bytes.length > 68 && decodeText(bytes.slice(60, 68)) === 'BOOKMOBI')) {
+      return Promise.resolve().then(function () { return parseMobi(bytes, fileName); });
+    }
+    if (ext === 'djvu' || ext === 'djv' ||
+        decodeText(bytes.slice(0, 4)) === 'AT&T') {
+      return Promise.resolve().then(function () { return parseDjvu(bytes, fileName); });
+    }
+    if (ext === 'mp3') return Promise.resolve().then(function () { return parseMp3(bytes, fileName); });
+    if (ext === 'm4a' || ext === 'm4b') {
+      return Promise.resolve().then(function () { return parseMp4Audio(bytes, fileName, ext); });
+    }
+    if (ext === 'ogg' || ext === 'opus') {
+      return Promise.resolve().then(function () { return parseOgg(bytes, fileName, ext); });
+    }
+    if (ext === 'wav') return Promise.resolve().then(function () { return parseWav(bytes, fileName); });
+    if (ext === 'flac') return Promise.resolve().then(function () { return parseFlac(bytes, fileName); });
+    if (['jpg','jpeg','png','webp'].indexOf(ext) !== -1) {
+      return Promise.resolve().then(function () { return parseImage(bytes, fileName); });
+    }
+    /* Content sniffing (a misnamed file imports as what it is). */
+    var head = decodeText(bytes.slice(0, 8192));
+    if (ext === 'rtf' || /^\s*\{\\rtf/.test(head)) {
+      return Promise.resolve().then(function () { return parseRtf(bytes, fileName); });
+    }
+    if (ext === 'fb2' || /<FictionBook[\s>]/i.test(head)) {
+      return Promise.resolve().then(function () { return parseFb2(bytes, fileName); });
+    }
+    if (ext === 'html' || ext === 'htm' ||
+        /^\s*(<!doctype\s+html|<html[\s>])/i.test(head)) {
+      return Promise.resolve().then(function () { return parseHtml(bytes, fileName); });
+    }
+    if (ext === 'md' || ext === 'markdown') {
+      return Promise.resolve().then(function () { return parseMarkdown(bytes, fileName); });
+    }
+    var sniffedImage = imageInfo(bytes);
+    if (sniffedImage && sniffedImage.format !== 'GIF') {
+      return Promise.resolve().then(function () { return parseImage(bytes, fileName); });
+    }
+    if (ext === 'txt' || ext === 'text') {
       return Promise.resolve().then(function () { return parseTxt(bytes, fileName); });
     }
-    fail('Only TXT, EPUB and PDF books can be imported right now.');
+    fail('That format cannot be imported yet. Supported: TXT, Markdown, ' +
+      'HTML, EPUB, PDF, MOBI/AZW/AZW3/PRC, RTF, FB2, DOCX, ODT, CBZ, ' +
+      'DjVu, ZIP archives of books, M4B/MP3/M4A/OGG/OPUS/WAV/FLAC ' +
+      'audio, and JPG/PNG/WebP images.');
     return null; /* unreachable */
   }
 
   /* ---------- on-device storage (IndexedDB; injectable for tests) ---------- */
 
   function progressPct(meta) {
-    if (!meta || !meta.totalSentences) return 0;
+    if (!meta) return 0;
+    var mp = meta.progress || {};
+    if (meta.kind === 'audio') {
+      var dur = mp.durationSec || meta.durationSec || 0;
+      if (!dur) return 0;
+      return Math.min(100, Math.round((mp.positionSec || 0) / dur * 100));
+    }
+    if (meta.kind === 'pages') {
+      if (!meta.pageCount) return 0;
+      return Math.min(100, Math.round(((mp.page || 0) + (mp.page != null ? 1 : 0)) /
+        meta.pageCount * 100));
+    }
+    if (meta.kind === 'image') return mp.viewed ? 100 : 0;
+    if (!meta.totalSentences) return 0;
     var p = meta.progress || {};
     var done = Math.min(meta.totalSentences,
       Math.max(0, (p.doneSentences || 0)));
@@ -1463,11 +3494,75 @@
         var id = 'book-' + Date.now().toString(36) + '-' +
           Math.random().toString(36).slice(2, 9);
         var meta = { id: id, title: book.title, author: book.author || '',
-          format: book.format, addedAt: Date.now(),
-          chapterCount: book.chapters.length,
-          totalSentences: book.totalSentences,
+          format: book.format, kind: book.kind || 'text',
+          addedAt: Date.now(),
+          chapterCount: (book.chapters || []).length,
+          totalSentences: book.totalSentences || 0,
+          contentHash: book.contentHash || '',
           progress: { chapter: 0, sentence: 0, doneSentences: 0 } };
-        return adapter.put(id, meta, book.chapters).then(function () { return meta; });
+        ['durationSec', 'pageCount', 'width', 'height', 'album',
+         'mime', 'tracks', 'skippedPages'].forEach(function (k) {
+          if (book[k] != null) meta[k] = book[k];
+        });
+        /* Dedupe: same content already on the shelf returns the
+           existing copy (flagged duplicate), progress untouched.
+           Shelf books from before content hashes (or with the old
+           32-bit title-mixed hash) are compared by recomputing
+           the hash from their stored chapters once, and the meta
+           is backfilled — so a legacy copy is never duplicated,
+           and a garbled old copy never locks out a good import
+           (its recomputed hash simply will not match). */
+        var check = book.contentHash && adapter.listMeta
+          ? adapter.listMeta() : Promise.resolve([]);
+        return check.then(function (metas) {
+          metas = metas || [];
+          var existing = metas.filter(function (m) {
+            return m.contentHash && m.contentHash === book.contentHash;
+          })[0];
+          if (existing) {
+            var dup = JSON.parse(JSON.stringify(existing));
+            dup.duplicate = true;
+            return dup;
+          }
+          var legacy = metas.filter(function (m) {
+            return (!m.kind || m.kind === 'text') &&
+              !/^v2-/.test(m.contentHash || '');
+          });
+          var found = null;
+          var chain = Promise.resolve();
+          legacy.forEach(function (m) {
+            chain = chain.then(function () {
+              if (found || !adapter.get) return null;
+              return adapter.get(m.id).then(function (rec) {
+                if (!rec || !rec.chapters) return null;
+                var hash = contentHashFor(rec.chapters);
+                var backfill = adapter.updateMeta
+                  ? adapter.updateMeta(m.id, function (fresh) {
+                      if (!fresh) return null;
+                      fresh.contentHash = hash; return fresh;
+                    })
+                  : (adapter.putMeta
+                      ? adapter.putMeta(Object.assign({}, m,
+                          { contentHash: hash }))
+                      : Promise.resolve());
+                return Promise.resolve(backfill).catch(function () {})
+                  .then(function () {
+                    if (hash === book.contentHash) found = m;
+                  });
+              }).catch(function () { /* unreadable legacy copy: skip */ });
+            });
+          });
+          return chain.then(function () {
+            if (found) {
+              var dup2 = JSON.parse(JSON.stringify(found));
+              dup2.contentHash = book.contentHash;
+              dup2.duplicate = true;
+              return dup2;
+            }
+            return adapter.put(id, meta, book.chapters || [], book.payload || null)
+              .then(function () { return meta; });
+          });
+        });
       },
       list: function () {
         return adapter.listMeta().then(function (metas) {
@@ -1480,20 +3575,24 @@
           return rec; /* {meta, chapters} */
         });
       },
-      setProgress: function (id, progress) {
+      setProgress: function (id, progress, allowed) {
+        if (allowed && !allowed()) return Promise.resolve(null);
         /* Single read-modify-write: interleaving with delete must not
            resurrect a meta record with no chapters. */
         if (adapter.updateMeta) {
           return adapter.updateMeta(id, function (meta) {
-            if (!meta) return null;
-            if ((meta.progress && meta.progress.doneSentences || 0) >
+            if (!meta || (allowed && !allowed())) return null;
+            var mediaPos = progress.positionSec != null ||
+              progress.page != null || progress.viewed;
+            if (!mediaPos &&
+                (meta.progress && meta.progress.doneSentences || 0) >
                 (progress.doneSentences || 0)) return meta; /* furthest wins, even across tabs */
             meta.progress = progress;
             return meta;
           });
         }
         return adapter.getMeta(id).then(function (meta) {
-          if (!meta) return null;
+          if (!meta || (allowed && !allowed())) return null;
           meta.progress = progress;
           return adapter.putMeta(meta).then(function () { return meta; });
         });
@@ -1502,12 +3601,27 @@
     };
   }
 
+  function clonePayload(payload) {
+    if (!payload) return null;
+    if (typeof structuredClone === 'function') {
+      try { return structuredClone(payload); } catch (e) { /* fall through */ }
+    }
+    var copy = Object.assign({}, payload);
+    if (payload.data) copy.data = new Uint8Array(payload.data);
+    if (payload.pages) {
+      copy.pages = payload.pages.map(function (pg) {
+        return Object.assign({}, pg, { data: new Uint8Array(pg.data) });
+      });
+    }
+    return copy;
+  }
   function memoryAdapter() {
-    var metas = {}, books = {};
+    var metas = {}, books = {}, payloads = {};
     return {
-      put: function (id, meta, chapters) {
+      put: function (id, meta, chapters, payload) {
         metas[id] = JSON.parse(JSON.stringify(meta));
-        books[id] = JSON.parse(JSON.stringify(chapters));
+        books[id] = JSON.parse(JSON.stringify(chapters || []));
+        payloads[id] = clonePayload(payload);
         return Promise.resolve();
       },
       listMeta: function () {
@@ -1531,9 +3645,13 @@
       get: function (id) {
         if (!metas[id]) return Promise.resolve(null);
         return Promise.resolve({ meta: JSON.parse(JSON.stringify(metas[id])),
-          chapters: JSON.parse(JSON.stringify(books[id])) });
+          chapters: JSON.parse(JSON.stringify(books[id] || [])),
+          payload: clonePayload(payloads[id]) });
       },
-      remove: function (id) { delete metas[id]; delete books[id]; return Promise.resolve(); }
+      remove: function (id) {
+        delete metas[id]; delete books[id]; delete payloads[id];
+        return Promise.resolve();
+      }
     };
   }
 
@@ -1576,10 +3694,11 @@
       req.onsuccess = function () { set(req.result); };
     }
     return {
-      put: function (id, meta, chapters) {
+      put: function (id, meta, chapters, payload) {
         return tx(['meta', 'chapters'], 'readwrite', function (t) {
           t.objectStore('meta').put(meta);
-          t.objectStore('chapters').put({ id: id, chapters: chapters });
+          t.objectStore('chapters').put(
+            { id: id, chapters: chapters || [], payload: payload || null });
         });
       },
       listMeta: function () {
@@ -1610,14 +3729,21 @@
       },
       get: function (id) {
         return tx(['meta', 'chapters'], 'readonly', function (t, set) {
-          var meta = null, chapters = null, pending = 2;
+          var meta = null, chapters = null, payload = null, pending = 2;
           function done() {
-            if (--pending === 0) set(meta ? { meta: meta, chapters: chapters || [] } : null);
+            if (--pending === 0) {
+              set(meta ? { meta: meta, chapters: chapters || [],
+                payload: payload || null } : null);
+            }
           }
           var r1 = t.objectStore('meta').get(id);
           r1.onsuccess = function () { meta = r1.result || null; done(); };
           var r2 = t.objectStore('chapters').get(id);
-          r2.onsuccess = function () { chapters = r2.result ? r2.result.chapters : null; done(); };
+          r2.onsuccess = function () {
+            chapters = r2.result ? r2.result.chapters : null;
+            payload = r2.result ? r2.result.payload : null;
+            done();
+          };
         });
       },
       remove: function (id) {
@@ -1642,6 +3768,14 @@
     xhtmlToText: xhtmlToText,
     resolveHref: resolveHref,
     parseBook: parseBook,
+    parseRtf: parseRtf,
+    parseFb2: parseFb2,
+    parseMobi: parseMobi,
+    contentHashFor: contentHashFor,
+    limitForFile: limitForFile,
+    parseHtml: parseHtml,
+    parseMarkdown: parseMarkdown,
+    parseImage: parseImage,
     sentenceText: sentenceText,
     classifySentence: classifySentence,
     pairSentences: pairSentences,
