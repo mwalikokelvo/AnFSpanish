@@ -3,9 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#C1272D">
+<meta name="theme-color" content="#0B3D2E">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="AnF Spanish">
@@ -16,7 +18,7 @@
 <header class="topbar">
  <div class="topbar-inner">
   <div class="brand">
-    <span class="brand-mark" aria-hidden="true">C</span>
+    <img class="brand-mark" src="icons/icon-192.png" alt="" aria-hidden="true">
     <div>
       <h1>AnF Spanish</h1>
       <p class="tagline">Spanish–English dictionary &amp; translator. No ads, no paywall.</p>
@@ -285,7 +287,7 @@
     <div id="say-next-card" class="say-next-card" role="dialog" aria-label="What you could say next" hidden></div>
     <div class="card" id="hook-planned-card">
       <h3>Gancho y respuesta planeada — hook &amp; planned answer</h3>
-      <p class="muted small">Rehearse one whole exchange out loud: greet, say a small opinion that invites <em>¿Por qué?</em>, then give your planned answer — <em>primero / también / y otra cosa</em>. Then the script hides and you say it from memory. Honest scope: this is one rehearsed minute on ground you chose, not fluency — and a real partner may not ask <em>¿por qué?</em> at all; the hook invites it, it cannot force it. Lines use tú; swap to usted with elders or officials. Original drills on this device (no AI); nothing is recorded. Hear requests only a matching voice reported local by your device; otherwise read aloud yourself.</p>
+      <p class="muted small">Rehearse one whole exchange out loud: greet, say a small opinion that invites <em>¿Por qué?</em>, then give your planned answer — <em>primero / también / y otra cosa</em>. Then the script hides and you say it from memory. Honest scope: this is one rehearsed minute on ground you chose, not fluency — and a real partner may not ask <em>¿por qué?</em> at all; the hook invites it, it cannot force it. Choose tú or usted above — greet, fallback and follow-up change with the register. After recall, the partner asks one unplanned follow-up (transfer), and recalled topics come back on a spaced schedule (1/3/7/14/30 days) with progress over time on this device. Original drills on this device (no AI); nothing is recorded or sent. Hear requests only a matching voice reported local by your device; otherwise read aloud yourself.</p>
       <div id="hook-planned-chips" class="hook-planned-chips" role="group" aria-label="Choose a topic"></div>
       <div id="hook-planned-stage"></div>
       <p id="hook-planned-progress" class="muted small" role="status"></p>
@@ -833,6 +835,7 @@
 <script src="realuse-core.js"></script>
 <script src="voice-pack-core.js"></script>
 <script src="analytics-growth.js"></script>
+<script src="diplomat-drill.js"></script>
 <script src="app.js"></script>
 <script src="exposure.js"></script>
 <script src="companion.js"></script>

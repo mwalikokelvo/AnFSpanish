@@ -94,10 +94,9 @@ h1, h2, h3, h4 { line-height: 1.25; }
 }
 .brand { display: flex; gap: 10px; align-items: center; margin: 0; flex: 1; min-width: 0; }
 .brand-mark {
-  width: 32px; height: 32px; border-radius: 9px; flex-shrink: 0;
-  background: var(--accent-fill); color: #fff;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 18px; font-weight: 800;
+  width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+  display: block; object-fit: cover;
+  box-shadow: 0 1px 4px rgba(11, 61, 46, .35);
 }
 .brand h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
 .tagline { margin: 0; font-size: 12px; color: var(--ink-3); }
@@ -821,6 +820,15 @@ button[aria-pressed="true"] { outline: 2px solid var(--accent); }
 .imported-lang-label { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; font-style: normal; color: var(--ink-3); }
 .imported-cancel { align-self: flex-start; }
 .imported-cancel[hidden] { display: none; }
+.imported-drop-zone { border: 2px dashed var(--ink-3, #888); border-radius: 12px; padding: 18px; text-align: center; width: 100%; box-sizing: border-box; cursor: pointer; }
+.imported-drop-zone.drag-over { border-color: var(--accent, #1a7f4b); background: rgba(26,127,75,.12); }
+.imported-drop-zone:focus-visible { outline: 3px solid var(--accent, #1a7f4b); outline-offset: 2px; }
+.imported-queue { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.imported-queue-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.imported-queue-name { font-weight: 600; overflow-wrap: anywhere; }
+.imported-drop-overlay { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; background: rgba(11,61,46,.72); pointer-events: none; padding: 24px; box-sizing: border-box; }
+.imported-drop-overlay[hidden] { display: none; }
+.imported-drop-text { color: #fff; font-size: 1.25rem; text-align: center; border: 3px dashed #fff; border-radius: 16px; padding: 32px; }
 
 /* Home loop + cards split + analytics (original Always&Forever surface) */
 .home-loop-today { font-weight: 600; }
@@ -1361,3 +1369,14 @@ html[data-theme="dark"] :is(#view-explore, #view-learn, #view-grammar, #view-dri
 .privacy-receipt{white-space:pre-wrap;word-break:break-word;margin-top:10px;padding:10px;border:1px solid var(--border,#d9e0d1);border-radius:8px;font-size:.85rem}
 .privacy-defaults .btn{min-height:44px}
 @media (max-width:480px){.privacy-row{flex-direction:column;gap:4px}.privacy-kind{flex:none}}
+
+/* Imported media reader (audio/image/CBZ pages) + archive receipts */
+.imported-queue-state { white-space: pre-line; overflow-wrap: anywhere; }
+.imported-audio { width: 100%; max-width: 640px; display: block; margin: 12px 0; }
+.imported-media-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+.imported-track-list { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.imported-track { text-align: left; }
+.imported-image { max-width: 100%; height: auto; display: block; margin: 12px auto; border-radius: 8px; }
+.imported-image-zoom { max-width: none; width: 100%; }
+.imported-page { box-shadow: 0 2px 14px rgba(0,0,0,.25); }
+.imported-page-label { min-width: 110px; text-align: center; }

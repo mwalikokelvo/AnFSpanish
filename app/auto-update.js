@@ -17,7 +17,7 @@
      Cargo.toml and package.json — scripts/check-version.py enforces all
      four, so a release can never ship checking against a stale number.
      In the native shell the reported app version wins when available. */
-  var CURRENT_VERSION = '1.2.0';
+  var CURRENT_VERSION = '1.3.0';
   var RELEASES_URL =
     'https://api.github.com/repos/mwalikokelvo/AnFSpanish/releases/latest';
   var CHECK_EVERY_MS = 6 * 60 * 60 * 1000;
@@ -48,7 +48,7 @@
   }
 
   /* Semver order: -1 / 0 / 1, or null when either side is malformed.
-     A release outranks its prereleases (1.2.0 > 1.2.0-beta.1);
+     A release outranks its prereleases (1.3.0 > 1.3.0-beta.1);
      prerelease identifiers compare numerically when numeric, numeric
      before alphanumeric, shorter list first when it is a prefix. */
   function compareVersions(a, b) {
