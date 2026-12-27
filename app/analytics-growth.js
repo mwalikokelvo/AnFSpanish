@@ -70,10 +70,10 @@
   /* Longest run of consecutive active days inside one YYYY-MM month.
      A run that started last month counts only its days in this month;
      the label in the UI says "best run this month", nothing more. */
-  function bestRunInMonth(activity, monthPrefix) {
+  function bestRunInMonth(activity, monthPrefix, today) {
     var best = 0, run = 0, prev = null;
     activeKeys(activity).forEach(function (k) {
-      if (k.slice(0, 7) !== monthPrefix) { run = 0; prev = null; return; }
+      if (k.slice(0, 7) !== monthPrefix || (today && k > today)) { run = 0; prev = null; return; }
       run = (prev && shiftKey(prev, 1) === k) ? run + 1 : 1;
       prev = k;
       if (run > best) best = run;
@@ -83,11 +83,17 @@
 
   /* Words saved in a month, from each card's own added timestamp.
      Cards without a usable timestamp are not guessed into a month. */
+  function addedKey(card) {
+    if (!card || typeof card.added !== 'number' || !isFinite(card.added) || card.added <= 0) return null;
+    var key = dateKey(new Date(card.added));
+    return parseKey(key) ? key : null;
+  }
+
   function addedInMonth(cards, monthPrefix, today) {
     var n = 0;
     (cards || []).forEach(function (c) {
-      if (!c || typeof c.added !== 'number' || !isFinite(c.added) || c.added <= 0) return;
-      var k = dateKey(new Date(c.added));
+      var k = addedKey(c);
+      if (!k) return;
       if (k.slice(0, 7) === monthPrefix && (!today || k <= today)) n++;
     });
     return n;
@@ -117,7 +123,7 @@
       reading: reading,
       learned: addedInMonth(cards, month, today),
       activeDays: active,
-      bestRun: bestRunInMonth(activity, month)
+      bestRun: bestRunInMonth(activity, month, today)
     };
   }
 
@@ -131,12 +137,8 @@
     var start = shiftKey(today, -(days - 1));
     var perDay = {}, baseline = 0, undated = 0, dated = 0;
     (cards || []).forEach(function (c) {
-      if (!c || typeof c.added !== 'number' || !isFinite(c.added) || c.added <= 0) {
-        undated++;
-        return;
-      }
-      var k = dateKey(new Date(c.added));
-      if (k > today) { undated++; return; } /* future stamp: not evidence yet */
+      var k = addedKey(c);
+      if (!k || k > today) { undated++; return; } /* future stamp: not evidence yet */
       dated++;
       if (k < start) baseline++;
       else perDay[k] = (perDay[k] || 0) + 1;

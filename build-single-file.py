@@ -53,6 +53,7 @@ def main():
     auto_update = (APP / "auto-update.js").read_text(encoding="utf-8")
     realuse = (APP / "realuse-core.js").read_text(encoding="utf-8")
     voice_pack = (APP / "voice-pack-core.js").read_text(encoding="utf-8")
+    analytics_growth = (APP / "analytics-growth.js").read_text(encoding="utf-8")
     exposure = (APP / "exposure.js").read_text(encoding="utf-8")
     companion = (APP / "companion.js").read_text(encoding="utf-8")
     safe_links = (APP / "safe-links.js").read_text(encoding="utf-8")
@@ -138,6 +139,8 @@ def main():
     # Pack labels/picker only: the sample MP3s are not embedded (like the
     # recorded clips), and a preview tap says so instead of substituting.
     html = html.replace('<script src="voice-pack-core.js"></script>', "<script>\n" + voice_pack + "\n</script>")
+    assert html.count('<script src="analytics-growth.js"></script>') == 1, "expected one analytics-growth tag in index.html"
+    html = html.replace('<script src="analytics-growth.js"></script>', "<script>\n" + analytics_growth + "\n</script>")
     html = html.replace('<script src="exposure.js"></script>', "<script>\n" + exposure + "\n</script>")
     html = html.replace('<script src="companion.js"></script>', "<script>\n" + companion + "\n</script>")
     # Asserted like pattern-drills: the single file must keep the

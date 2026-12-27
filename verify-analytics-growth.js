@@ -55,6 +55,14 @@ assert.deepStrictEqual(AG.monthSummary({}, [], '2026-12-10'),
 assert.strictEqual(AG.bestRunInMonth({ '2026-11-29': { visit: 1 }, '2026-11-30': { visit: 1 }, '2026-12-01': { visit: 1 } }, '2026-12'), 1,
   'run crossing the boundary counts only in-month days');
 
+const futureOnly = { '2026-12-01': { visit: 1 }, '2026-12-20': { cards: 2 },
+  '2026-12-21': { backfilled: true }, '2026-12-22': { reading: 1 } };
+assert.strictEqual(AG.monthSummary(futureOnly, [], '2026-12-10').activeDays, 1);
+assert.strictEqual(AG.monthSummary(futureOnly, [], '2026-12-10').bestRun, 1,
+  'future dates do not lengthen the best run');
+assert.strictEqual(AG.monthSummary(futureOnly, [], '2026-12-21').bestRun, 2,
+  'include only active days on or before the cutoff');
+
 /* 30-day growth: baseline before window, cumulative inside it,
    undated/future-stamped cards named not plotted, empty state. */
 const g = AG.vocabGrowth(cards.concat([
@@ -79,6 +87,14 @@ const empty = AG.vocabGrowth([], '2026-12-10', 30);
 assert.strictEqual(empty.hasEvidence, false, 'no dated evidence = honest empty state');
 assert.strictEqual(AG.vocabGrowth([{}, { added: 0 }], '2026-12-10', 30).hasEvidence, false);
 
+const unusable = [{ added: Number.MAX_VALUE }, { added: 8640000000000001 },
+  { added: new Date(10000, 0, 1).getTime() }];
+const invalidGrowth = AG.vocabGrowth(unusable, '2026-12-10', 30);
+assert.strictEqual(invalidGrowth.hasEvidence, false);
+assert.strictEqual(invalidGrowth.undated, 3);
+assert.strictEqual(invalidGrowth.total, 0);
+assert.strictEqual(AG.monthSummary({}, unusable, '2026-12-10').learned, 0);
+
 /* Next action: due practice, then new words, then reading. */
 assert.strictEqual(AG.nextAction({ practice: 3, fresh: 5 }, 0).kind, 'practice');
 assert.strictEqual(AG.nextAction({ practice: 0, fresh: 2 }, 0).kind, 'learn');
@@ -102,4 +118,83 @@ assert.ok(!/fetch\(|XMLHttpRequest|https?:\/\//.test(core), 'no network, no exte
 assert.ok(!/fluent|fluency/i.test(app.slice(app.indexOf('renderAnalyticsGrowth'), app.indexOf('function renderAnalytics()'))),
   'no fluency claims in the growth UI');
 
+/* Actual renderAnalytics entry: fixed local date, inert DOM/other panels,
+   original activity records retained; check both full and cached fallback. */
+const vm = require('vm');
+const render = app.slice(app.indexOf('  function renderAnalytics() {'),
+  app.indexOf('  /* ----- review UI ----- */'));
+const activity = { '2026-12-01': { cards: 5 }, '2026-12-20': { cards: 9 },
+  '2026-12-21': { backfilled: true }, '2026-12-22': { reading: 1 } };
+const snapshot = JSON.stringify(activity);
+class FixedDate extends Date {
+  constructor(...args) { super(...(args.length ? args : [2026, 11, 10, 12])); }
+}
+function testEl(tag, cls, text) {
+  return { tag, cls: cls || '', text, children: [], attrs: {}, title: '',
+    appendChild(child) { this.children.push(child); },
+    setAttribute(key, val) { this.attrs[key] = val; } };
+}
+for (const core of [AG, undefined]) {
+  const wrap = testEl('div');
+  vm.runInNewContext(render + '\nrenderAnalytics();', {
+    $: () => wrap, recordVisit() {}, reviewCounts: () => ({}), streaksGet: () => ({}),
+    pointsGet: () => ({}), activeDays: () => Object.keys(activity), activityGet: () => activity,
+    el: testEl, loopTile: () => testEl('div'), Date: FixedDate, todayKey: () => '2026-12-10',
+    ANF_ANALYTICS_GROWTH: core, document: { createTextNode: text => ({ text }) },
+    renderAnalyticsGrowth() {}, renderFreeReadingAnalytics() {}
+  });
+  const cal = wrap.children.find(child => child.cls === 'analytics-cal');
+  for (const day of ['20', '21', '22']) {
+    const cell = cal.children.find(child => child.text === day);
+    assert.strictEqual(cell.cls, 'analytics-day analytics-future');
+    assert.strictEqual(cell.title, '', 'future day has date only, no activity title');
+  }
+  const past = cal.children.find(child => child.text === '1');
+  assert.strictEqual(past.cls, 'analytics-day analytics-active analytics-l' + (core ? '3' : '1'));
+  assert.ok(past.title.includes(core ? '5 recorded actions' : '1 recorded action'));
+  assert.ok(cal.attrs['aria-label'].endsWith('1 active days in total'));
+}
+assert.strictEqual(JSON.stringify(activity), snapshot, 'render does not rewrite records');
+
+/* CSS: test the actual intensity rules and theme palette, including system
+   and explicit light/dark. Alpha-composite against each card before contrast. */
+const css = fs.readFileSync(path.join(root, 'app', 'style.css'), 'utf8');
+const rule = name => css.match(new RegExp('\\.' + name + '\\s*\\{([^}]+)\\}'))[1];
+const hex = value => {
+  let h = value.replace('#', '');
+  if (h.length === 3) h = h.split('').map(v => v + v).join('');
+  return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16));
+};
+const token = (s, name) => s.match(new RegExp('--' + name + ':\\s*(#[a-f0-9]+|rgba\\([^)]*\\))', 'i'))[1];
+const luminance = rgb => rgb.map(v => v / 255).map(v =>
+  v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
+  .reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
+const contrast = (a, b) => (Math.max(luminance(a), luminance(b)) + .05) /
+  (Math.min(luminance(a), luminance(b)) + .05);
+const systemLight = css.slice(css.indexOf(':root'), css.indexOf('@media (prefers-color-scheme'));
+const systemDark = css.slice(css.indexOf('@media (prefers-color-scheme'), css.indexOf('html[data-theme="dark"]'));
+const explicit = theme => css.match(new RegExp('html\\[data-theme="' + theme + '"\\] body\\s*\\{([^}]+)\\}'))[1];
+for (const theme of [systemLight, systemDark, explicit('light'), explicit('dark')]) {
+  const futureFill = hex(token(theme, 'fill'));
+  const futureInk = token(theme, 'ink-3');
+  const rgba = futureInk.match(/rgba\(([^)]+)\)/);
+  const parts = rgba && rgba[1].split(',').map(Number);
+  const futureRGB = parts ? futureFill.map((c, i) => c * (1 - parts[3]) + parts[i] * parts[3]) : hex(futureInk);
+  assert.ok(contrast(futureRGB, futureFill) >= 4.5, 'future date-only number contrast');
+  for (let level = 1; level <= 4; level++) {
+    const day = rule('analytics-l' + level);
+    const fill = day.match(/rgba\(([^)]+)\)/)[1].split(',').map(Number);
+    const card = hex(token(theme, 'card'));
+    const composite = card.map((c, i) => c * (1 - fill[3]) + fill[i] * fill[3]);
+    const color = day.match(/color:\s*([^;]+)/);
+    const fg = color ? color[1].trim() : 'var(--good-ink)';
+    const ink = hex(fg.startsWith('var(') ? token(theme, fg.slice(6, -1)) : fg);
+    assert.ok(contrast(ink, composite) >= 4.5, 'insufficient contrast at intensity level ' + level);
+  }
+}
+
+const builder = fs.readFileSync(path.join(root, 'build-single-file.py'), 'utf8');
+assert.ok(builder.includes('analytics_growth = (APP / "analytics-growth.js").read_text'));
+assert.ok(builder.includes(`html.replace('<script src="analytics-growth.js"></script>'`),
+  'standalone builder inlines the analytics module');
 console.log('verify-analytics-growth: all checks passed');

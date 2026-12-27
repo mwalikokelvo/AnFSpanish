@@ -7537,7 +7537,8 @@
     var c = reviewCounts();
     var s = streaksGet();
     var p = pointsGet();
-    var days = activeDays();
+    var today = todayKey();
+    var days = activeDays().filter(function (key) { return key <= today; });
     var act = activityGet();
     wrap.innerHTML = '';
     var stats = el('div', 'loop-tiles analytics-tiles');
@@ -7562,10 +7563,12 @@
     var AG = (typeof ANF_ANALYTICS_GROWTH !== 'undefined') ? ANF_ANALYTICS_GROWTH : null;
     for (var d = 1; d <= lastDay; d++) {
       var key = year + '-' + String(month + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
-      var inten = AG ? AG.dayIntensity(act[key])
-        : { count: act[key] ? 1 : 0, level: act[key] ? 1 : 0, backfilled: false };
+      var future = key > today;
+      var entry = future ? null : act[key];
+      var inten = AG ? AG.dayIntensity(entry)
+        : { count: entry ? 1 : 0, level: entry ? 1 : 0, backfilled: false };
       var cell = el('span', 'analytics-day' + (inten.level ? ' analytics-active analytics-l' + inten.level : '') +
-        (key === todayKey() ? ' analytics-today' : '') + (d > now.getDate() ? ' analytics-future' : ''), String(d));
+        (key === today ? ' analytics-today' : '') + (future ? ' analytics-future' : ''), String(d));
       if (inten.backfilled) cell.title = key + ' — active (dated evidence from before this calendar; no count was kept)';
       else if (inten.count) cell.title = key + ' — ' + inten.count + ' recorded action' + (inten.count === 1 ? '' : 's');
       cal.appendChild(cell);
