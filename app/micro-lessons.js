@@ -586,6 +586,7 @@
       recap: ['Is ñ just n with decoration?', 'No — ñ is its own letter and changes meaning: año is year.'] }
   };
 
+  api.PRODUCTION = PRODUCTION;
   root.ANF_MICRO = api;
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   if (typeof document === 'undefined') return;
