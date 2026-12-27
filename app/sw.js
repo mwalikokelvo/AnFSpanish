@@ -30,6 +30,7 @@ var PRECACHE = [
   'free-reading.js',
   'keep-talking.js',
   'story-circles.js',
+  'verb-senses.js',
   'retell.js',
   'reading-path.js',
   'micro-lessons.js',
