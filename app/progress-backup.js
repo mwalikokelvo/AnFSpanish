@@ -43,6 +43,7 @@
     'anf-spanish-third-student': 'object',
     'anf-spanish-explain-mastery-v1': 'object',
     'anf-spanish-podcast-ladder-v1': 'object',
+    'anf-spanish-student-picks-v1': 'object',
     'anf-spanish-experiment-loop-v1': 'object',
     'anf-spanish-sm2': 'object',
     'anf-spanish-hooks': 'object',
@@ -231,6 +232,17 @@
         try { fr = require('./free-reading.js'); } catch (e) { fr = null; }
       }
       if (fr && fr.merge) return fr.merge(cur, inc);
+    }
+    if (key === 'anf-spanish-explain-mastery-v1') {
+      var mastery = root.ANF_EXPLAIN_MASTERY;
+      if (!mastery && typeof require === 'function') mastery = require('./explain-mastery.js');
+      var merged = deepMerge(cur, inc);
+      var saved = [];
+      (Array.isArray(cur.saved) ? cur.saved : []).concat(Array.isArray(inc.saved) ? inc.saved : []).forEach(function (id) {
+        if (mastery && mastery.resourceById(id) && saved.indexOf(id) === -1) saved.push(id);
+      });
+      merged.saved = saved;
+      return merged;
     }
     if (Array.isArray(cur) && Array.isArray(inc)) {
       var seen = Object.create(null), out = [];

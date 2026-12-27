@@ -180,6 +180,25 @@
       <details id="key-sentences">
         <summary>Shadow practice — key sentences (optional)</summary>
         <p class="muted small">The same sentences again, to say out loud. English stays hidden until you ask.</p>
+        <div id="loop-bar" class="loop-bar" aria-label="Listening loop settings">
+          <label>Repeats
+            <select id="loop-n"><option>3</option><option selected>5</option><option>8</option><option>10</option></select>
+          </label>
+          <label>Speed
+            <select id="loop-speed"><option value="0.75">0.75×</option><option value="0.9">0.9×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option></select>
+          </label>
+          <label>Pitch (device voice)
+            <select id="loop-pitch"><option value="-4">Lower</option><option value="-2">A little lower</option><option value="0" selected>Natural</option><option value="2">A little higher</option><option value="4">Higher</option></select>
+          </label>
+          <label class="loop-skip"><input type="checkbox" id="loop-skip"> Skip silence</label>
+          <button id="loop-stop" class="btn small loop-stop" type="button" hidden>Stop loop</button>
+          <p id="loop-status" class="small loop-status" role="status" aria-live="polite"></p>
+          <p class="muted small">Tap Loop on a sentence: it repeats, slowing each pass, words lighting as they are spoken. Speed and pitch move separately; recorded clips keep their natural pitch at any speed.</p>
+          <label class="loop-search-label">Find a line in the app stories
+            <input type="search" id="loop-search" placeholder="Try: maria compra, or estacion" autocomplete="off">
+          </label>
+          <div id="loop-results" class="loop-results"></div>
+        </div>
         <div id="story-sentences"></div>
       </details>
     </div>
@@ -253,7 +272,7 @@
     </div>
     <div class="card" id="say-next-rescue">
       <h3>Conversation rescue — what can I say next?</h3>
-      <p class="muted small">Stuck mid-conversation? Turn rescue on, pick the situation, and get three lines you could say next: simple, natural, or a stretch. Off by default. While it is on, a badge stays visible so you always know. Nothing is recorded, sent, or spoken for you — suggestions are offline templates on this device (no AI, no network), and a line is only heard when you tap Hear. Lines use tú where a person is addressed; swap to usted with elders or officials.</p>
+      <p class="muted small">Stuck mid-conversation? Turn rescue on, pick the situation, and get three lines you could say next: simple, natural, or a stretch. Off by default. While it is on, a badge stays visible so you always know. Nothing is recorded, sent, or spoken for you — suggestions are offline templates on this device (no AI, no network), and a line is only heard when you tap Hear using a matching on-device voice for your selected country; otherwise it stays text-only. Lines use tú where a person is addressed; swap to usted with elders or officials.</p>
       <p id="say-next-badge" class="say-next-badge" role="status" hidden>● Rescue on — only you see this</p>
       <button id="say-next-toggle" class="btn" type="button" aria-pressed="false">Turn on rescue</button>
       <div id="say-next-panel" class="say-next-panel" hidden>
@@ -303,6 +322,10 @@
       </div>
     </div>
     <p class="muted">A path of 48 levels. Short lessons, written for this app. Your progress is saved on this device only.</p>
+    <details id="body-diagram" class="card" aria-label="Body parts">
+      <summary>Body parts · el cuerpo (optional practice)</summary>
+      <p class="muted small">Explore 19 familiar regions, then recall words in both directions. No audio here: say the labels aloud yourself. Answers and scores are not saved.</p>
+    </details>
     <div id="levels" class="roadmap"></div>
     <div class="card" id="level1-card">
       <p class="kicker"><span id="level-card-kicker">Level 1</span> · <span id="lesson-progress-label">0/3 lessons</span></p>
@@ -626,6 +649,19 @@
   <section id="view-listen" class="view r2-sec-review r2-sec-sub">
     <button class="btn small back" type="button" data-goto="more">← More</button>
     <h2 class="section-title">Listening — dictation</h2>
+    <details class="card listening-ladder" id="listening-ladder">
+      <summary>Listening ladder · Free episodes outside the app</summary>
+      <p class="muted small">These levels are our suggestions, not a placement test. The publisher’s player needs internet.</p>
+      <p class="kicker" data-ladder-guide role="status"></p>
+      <h3 data-ladder-title></h3>
+      <p class="muted small" data-ladder-region></p>
+      <p data-ladder-why></p>
+      <p><a class="btn small" data-ladder-link target="_blank" rel="noopener noreferrer">Open episode on publisher site</a></p>
+      <div class="drill-field">
+        <button class="btn small" data-ladder-hard type="button">Too hard</button>
+        <button class="btn small" data-ladder-easy type="button">Too easy</button>
+      </div>
+    </details>
     <p class="muted">Hear a sentence from the stories and type exactly what you heard — no transcript, no hints. This is the one skill the rest of the app never tests: decoding real speech. Five sentences a round, three listens each. Written accents count: miss one and Check highlights the letter. And ñ is its own letter — <i>año</i> is not <i>ano</i>.</p>
     <div class="card">
       <p class="kicker">Level</p>
@@ -751,30 +787,39 @@
 <script src="data/series-valdeluz.js"></script>
 <script src="data/vocab-report.js"></script>
 <script src="safe-links.js"></script>
+<script src="listening-ladder.js"></script>
 <script src="auto-update.js"></script>
 <script src="widget-snapshot.js"></script>
 <script src="book-import.js"></script>
 <script src="data/reading-practice.js"></script>
 <script src="phrase-frames.js"></script>
+<script src="cognate-frames.js"></script>
 <script src="free-reading.js"></script>
 <script src="keep-talking.js"></script>
 <script src="story-circles.js"></script>
+<script src="verb-senses.js"></script>
 <script src="retell.js"></script>
 <script src="reading-path.js"></script>
 <script src="micro-lessons.js"></script>
 <script src="pattern-drills.js"></script>
+<script src="body-diagram.js"></script>
 <script src="cloze-srs.js"></script>
+<script src="listening-loop.js"></script>
 <script src="third-student.js"></script>
 <script src="listening-loop.js"></script>
 <script src="same-story.js"></script>
+<script src="describe-it.js"></script>
 <script src="speaking-replay.js"></script>
 <script src="explain-mastery.js"></script>
 <script src="writing-feedback.js"></script>
 <script src="pocket-journal.js"></script>
 <script src="podcast-ladder.js"></script>
+<script src="student-picks.js"></script>
+<script src="dual-captions.js"></script>
 <script src="experiment-loop.js"></script>
 <script src="triage-inbox.js"></script>
 <script src="offline-share.js"></script>
+<script src="query-fanout.js"></script>
 <script src="realuse-core.js"></script>
 <script src="voice-pack-core.js"></script>
 <script src="analytics-growth.js"></script>

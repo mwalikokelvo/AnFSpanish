@@ -99,5 +99,90 @@ check('floating card styled', css.includes('.say-next-card') && css.includes('po
 check('touch targets at least 44px', /\.say-next-chip \{[^}]*min-height: 44px/.test(css) &&
   /\.say-next-dismiss \{[^}]*min-height: 44px/.test(css));
 
+/* --- actual Hear handler, fake browser/device voices (never audible) --- */
+const vm = require('node:vm');
+const RU = require('./app/realuse-core.js');
+const voice = (name, lang, localService) => ({ name, lang, localService });
+const mexico = voice('Mexico Natural', 'es-MX', true);
+const spain = voice('Spain Natural', 'es-ES', true);
+const argentina = voice('Argentina Natural', 'es-AR', true);
+const remote = voice('Remote Natural', 'es-MX', false);
+eq('exact local Mexico, not remote', SN.localVoice([remote, spain, mexico], 'es-MX', RU.pickVoice), mexico);
+eq('remote-only refused', SN.localVoice([remote], 'es-MX', RU.pickVoice), null);
+eq('wrong locale refused', SN.localVoice([spain], 'es-MX', RU.pickVoice), null);
+eq('unknown localService refused', SN.localVoice([voice('Unknown', 'es-MX')], 'es-MX', RU.pickVoice), null);
+eq('truthy non-boolean localService refused', SN.localVoice([voice('Unknown', 'es-MX', 'true')], 'es-MX', RU.pickVoice), null);
+eq('missing helper refuses', SN.localVoice([mexico], 'es-MX', null), null);
+
+class Element {
+  constructor(tag) {
+    this.tag = tag; this.children = []; this.attrs = {}; this.events = {};
+    this.value = ''; this.hidden = false; this.className = ''; this.textContent = '';
+    this.classes = new Set();
+    this.classList = { contains: k => this.classes.has(k),
+      toggle: (k, on) => on ? this.classes.add(k) : this.classes.delete(k) };
+  }
+  set innerHTML(_) { this.children = []; }
+  setAttribute(k, v) { this.attrs[k] = v; }
+  getAttribute(k) { return this.attrs[k]; }
+  addEventListener(k, fn) { this.events[k] = fn; }
+  appendChild(n) { this.children.push(n); }
+  insertBefore(n, before) { this.children.splice(this.children.indexOf(before), 0, n); }
+  querySelectorAll(selector) { return this.children.filter(n => selector === '[data-say-next-situation]' && n.attrs['data-say-next-situation']); }
+  contains(node) { return !!this.find(n => n === node); }
+  find(f) { return f(this) ? this : this.children.map(n => n.find(f)).find(Boolean); }
+  click() { if (this.events.click) this.events.click(); }
+  focus() {}
+}
+const ids = {};
+['view-selftalk','say-next-toggle','say-next-badge','say-next-panel','say-next-stuck','say-next-card','say-next-note','selftalk-input'].forEach(id => { ids[id] = new Element('div'); ids[id].id = id; });
+ids['view-selftalk'].classes.add('active');
+ids['say-next-panel'].children.push(ids['say-next-stuck']);
+const document = { readyState: 'complete', hidden: false, events: {},
+  getElementById(id) { return ids[id] || ids['say-next-card'].find(n => n.id === id); },
+  createElement(tag) { return new Element(tag); },
+  addEventListener(k, fn) { this.events[k] = fn; }
+};
+let preference = 'mx', voices = [remote], spoken = [], cancels = 0, storageWrites = 0, observe;
+const speechSynthesis = { getVoices: () => voices, speak: u => spoken.push(u), cancel: () => cancels++ };
+function SpeechSynthesisUtterance(text) { this.text = text; }
+function MutationObserver(fn) { observe = fn; this.observe = () => {}; }
+const context = { document, speechSynthesis, SpeechSynthesisUtterance, MutationObserver, ANF_REALUSE: RU,
+  localStorage: { getItem: () => preference, setItem: () => storageWrites++ },
+  AnFSpanishSafe: { shouldPersist: () => false } };
+context.window = context;
+vm.runInNewContext(core, context);
+const toggle = ids['say-next-toggle'], stuck = ids['say-next-stuck'], card = ids['say-next-card'];
+const hear = () => card.find(n => n.attrs['aria-label'] && n.attrs['aria-label'].startsWith('Hear:'));
+const note = () => document.getElementById('say-next-hear-note').textContent;
+stuck.click(); eq('off cannot speak', spoken.length, 0);
+toggle.click(); stuck.click();
+eq('show suggestions never automatically speaks', spoken.length, 0);
+hear().click(); eq('remote-only Hear does not emit', spoken.length, 0); check('remote-only text-only notice', /Mexico.*text only/.test(note()));
+voices = []; hear().click(); eq('no voices Hear does not emit', spoken.length, 0);
+voices = [spain]; hear().click(); eq('wrong-country local Hear does not emit', spoken.length, 0);
+voices = [remote, spain, mexico, argentina];
+hear().click(); eq('Mexico exact object assigned', spoken.at(-1).voice, mexico);
+eq('Mexico utterance language', spoken.at(-1).lang, 'es-MX');
+preference = 'es'; hear().click(); eq('Spain selected at next tap', spoken.at(-1).voice, spain);
+preference = 'ar'; hear().click(); eq('Argentina private-mode local voice', spoken.at(-1).voice, argentina);
+eq('Argentina utterance language', spoken.at(-1).lang, 'es-AR');
+spoken.at(-1).onerror(); check('voice error honest text-only', /Argentina.*text only/.test(note()));
+const hiddenHear = hear();
+const hiddenUse = card.find(n => n.attrs['aria-label'] && n.attrs['aria-label'].startsWith('Use this line'));
+card.find(n => n.attrs['aria-label'] === 'Dismiss suggestions').click(); const count = spoken.length;
+hiddenHear.click(); eq('hidden card handler cannot speak', spoken.length, count);
+stuck.click(); hiddenHear.click(); hiddenUse.click();
+eq('detached old Hear cannot speak after a new card is shown', spoken.length, count);
+eq('detached old Use cannot append after a new card is shown', ids['selftalk-input'].value, '');
+hear().click(); const before = cancels;
+ids['view-selftalk'].classes.delete('active'); observe(); check('leaving view hides card and cancels active voice', card.hidden && cancels > before);
+hiddenUse.click(); eq('old Use after rescue off cannot append', ids['selftalk-input'].value, '');
+ids['view-selftalk'].classes.add('active'); toggle.click(); stuck.click();
+const use = card.find(n => n.attrs['aria-label'] && n.attrs['aria-label'].startsWith('Use this line'));
+const beforeUse = spoken.length; use.click();
+check('Use appends original line, no hidden audio', ids['selftalk-input'].value === SN.suggest('lost-word').options[0].es && spoken.length === beforeUse && card.hidden);
+eq('private use writes no storage', storageWrites, 0);
+
 console.log(fails ? '\n' + fails + ' FAILURES' : '\nALL PASS');
 process.exit(fails ? 1 : 0);

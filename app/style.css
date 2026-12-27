@@ -429,7 +429,7 @@ input[type="text"] { padding-left: 14px; background-image: none; }
   font: inherit; color: var(--ink); cursor: pointer; border-radius: 4px;
 }
 .sheet {
-  position: fixed; left: 0; right: 0; bottom: 58px; z-index: 20;
+  position: fixed; left: 0; right: 0; bottom: 58px; z-index: 71; /* above the floating screen tutor while open */
   background: rgba(0, 0, 0, .4); padding-top: 40px;
 }
 .sheet-inner {
@@ -528,6 +528,10 @@ textarea {
 .listen-diff .w-accent { color: var(--amber-ink); font-weight: 700; }
 .listen-diff .accent-char { background: var(--amber-tint); border-radius: 3px; padding: 0 1px; box-shadow: inset 0 -2px 0 var(--amber); }
 .listen-hint { margin: 4px 0; }
+.listening-ladder summary { min-height: 44px; align-content: center; cursor: pointer; font-weight: 700; }
+.listening-ladder h3 { margin: 0; }
+.listening-ladder .btn { min-height: 44px; }
+.listening-ladder [aria-disabled="true"] { opacity: .65; cursor: default; }
 .shadow-line.active { background: var(--blue-tint); outline: 2px solid var(--blue); }
 .freq-row { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .freq-rank { font-weight: 700; color: var(--accent); min-width: 3ch; }
@@ -844,12 +848,12 @@ button[aria-pressed="true"] { outline: 2px solid var(--accent); }
 .analytics-today { outline: 2px solid var(--accent); outline-offset: -2px; font-weight: 800; }
 .analytics-future { color: var(--ink-3); } /* muted by token, not 2.28:1 opacity */
 /* Intensity shades: lightest = one recorded action or backfilled
-   evidence-only day; darkest = 8+ recorded actions. Text stays on
-   --good-ink so the day number remains readable at every level. */
-.analytics-l1 { background: rgba(52, 199, 89, .14); }
-.analytics-l2 { background: rgba(52, 199, 89, .30); }
-.analytics-l3 { background: rgba(52, 199, 89, .48); }
-.analytics-l4 { background: rgba(52, 199, 89, .68); }
+   evidence-only day; deepest = 8+ recorded actions. Theme ink is
+   legible on levels 1–3; the highest green needs dark ink in both themes. */
+.analytics-l1 { background: rgba(52, 199, 89, .14); color: var(--ink); }
+.analytics-l2 { background: rgba(52, 199, 89, .30); color: var(--ink); }
+.analytics-l3 { background: rgba(52, 199, 89, .48); color: var(--ink); }
+.analytics-l4 { background: rgba(52, 199, 89, .68); color: #000; }
 .analytics-legend { display: flex; align-items: center; gap: 4px; margin: 4px 0; }
 .analytics-swatch { display: inline-block; width: 14px; height: 14px; border-radius: 4px; }
 .analytics-growth { margin-top: 14px; }
@@ -1165,4 +1169,181 @@ select { min-height: 44px; min-width: 44px; }
 @media (max-width: 480px) {
   .hook-planned-who { flex-basis: 72px; }
   .hook-planned-actions .btn { flex: 1 1 100%; }
+/* Always&Forever dark frost: the two material levels chosen by the user.
+   In-flow learning cards use .58; chrome, menus and sheets use .70.
+   Readability comes first: cap the brightest possible backdrop (even
+   white) before compositing. Blur is static, never animated. The solid
+   starting values work without filter support; no change to light skin. */
+html[data-theme="dark"] body {
+  --frost-panel: #10261b;
+  --frost-floating: #10261b;
+  --frost-edge: #78643d;
+  --frost-sky: radial-gradient(ellipse 780px 580px at 50% 0, #203b2a, transparent 88%);
+  --frost-ground: #07150f;
+  --frost-bad-ink: #ff958a;
+  --frost-active-ink: #ff958a;
+  --frost-ink-2: #d0ddd7;
+  --frost-ink-3: #b8cac0;
+  --frost-drill-ink: #b8b5ff;
+  --frost-learn-ink: #d5a0ff;
 }
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) body {
+    --frost-panel: #10261b;
+    --frost-floating: #10261b;
+    --frost-edge: #78643d;
+    --frost-sky: radial-gradient(ellipse 780px 580px at 50% 0, #203b2a, transparent 88%);
+    --frost-ground: #07150f;
+    --frost-bad-ink: #ff958a;
+    --frost-active-ink: #ff958a;
+    --frost-ink-2: #d0ddd7;
+    --frost-ink-3: #b8cac0;
+    --frost-drill-ink: #b8b5ff;
+    --frost-learn-ink: #d5a0ff;
+  }
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-theme="dark"] body {
+    --frost-panel: rgba(6, 32, 26, .58);
+    --frost-floating: rgba(6, 32, 26, .70);
+    --frost-filter: blur(18px) brightness(.30);
+    --frost-edge: rgba(232, 197, 109, .55);
+  }
+  @media (prefers-color-scheme: dark) {
+    html:not([data-theme="light"]) body {
+      --frost-panel: rgba(6, 32, 26, .58);
+      --frost-floating: rgba(6, 32, 26, .70);
+      --frost-filter: blur(18px) brightness(.30);
+      --frost-edge: rgba(232, 197, 109, .55);
+    }
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  html[data-theme="dark"] body {
+    --frost-panel: #10261b;
+    --frost-floating: #10261b;
+    --frost-filter: none;
+    --frost-edge: #78643d;
+  }
+  @media (prefers-color-scheme: dark) {
+    html:not([data-theme="light"]) body {
+      --frost-panel: #10261b;
+      --frost-floating: #10261b;
+      --frost-filter: none;
+      --frost-edge: #78643d;
+    }
+  }
+}
+/* Forced colors must use the platform's own high-contrast palette. */
+@media (forced-colors: active) {
+  html body, html[data-theme] body, html:not([data-theme="light"]) body {
+    --frost-panel: Canvas;
+    --frost-floating: Canvas;
+    --frost-filter: none;
+    --frost-edge: CanvasText;
+    --frost-sky: none;
+    --frost-ground: Canvas;
+    --frost-bad-ink: CanvasText;
+    --frost-active-ink: CanvasText;
+    --frost-ink-2: CanvasText;
+    --frost-ink-3: CanvasText;
+    --frost-drill-ink: CanvasText;
+    --frost-learn-ink: CanvasText;
+  }
+}
+
+html[data-theme="dark"] body {
+  background-color: var(--frost-ground);
+  background-image: var(--frost-sky);
+  background-repeat: no-repeat;
+}
+html[data-theme="dark"] :is(#view-explore, #view-learn, #view-grammar, #view-drill) .card:not(.r2-hero, .menu),
+html[data-theme="dark"] #view-learn .roadmap,
+html[data-theme="dark"] #view-explore .r2-hero {
+  background-color: var(--frost-panel);
+}
+html[data-theme="dark"] :is(.topbar, .bottomnav, .card.menu, .suggestions, .sheet-inner, .say-next-card) {
+  background-color: var(--frost-floating);
+}
+html[data-theme="dark"] :is(#view-explore, #view-learn, #view-grammar, #view-drill) .card,
+html[data-theme="dark"] #view-learn .roadmap,
+html[data-theme="dark"] :is(.topbar, .bottomnav, .card.menu, .suggestions, .sheet-inner, .say-next-card) {
+  border-color: var(--frost-edge);
+  --ink-2: var(--frost-ink-2);
+  --ink-3: var(--frost-ink-3);
+  -webkit-backdrop-filter: var(--frost-filter, none);
+  backdrop-filter: var(--frost-filter, none);
+}
+html[data-theme="dark"] :is(#view-grammar, #view-drill) .card .kicker {
+  color: var(--frost-drill-ink);
+}
+html[data-theme="dark"] :is(#screen-ask-open, #screen-ask-panel) {
+  background-color: var(--frost-floating) !important;
+  border-color: var(--frost-edge) !important;
+  --ink-2: var(--frost-ink-2);
+  --ink-3: var(--frost-ink-3);
+  -webkit-backdrop-filter: var(--frost-filter, none);
+  backdrop-filter: var(--frost-filter, none);
+}
+html[data-theme="dark"] #screen-ask-open { color: var(--frost-active-ink); }
+html[data-theme="dark"] .navbtn.active { color: var(--frost-active-ink); }
+html[data-theme="dark"] #view-learn .card .kicker { color: var(--frost-learn-ink); }
+html[data-theme="dark"] :is(#view-explore, #view-learn, #view-grammar, #view-drill) :is(.quiz-opts, .challenge-opts) button.wrong::after,
+html[data-theme="dark"] :is(#view-explore, #view-learn, #view-grammar, #view-drill) .speak-check-result.wrong {
+  color: var(--frost-bad-ink);
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) body {
+    background-color: var(--frost-ground);
+    background-image: var(--frost-sky);
+    background-repeat: no-repeat;
+  }
+  html:not([data-theme="light"]) :is(#view-explore, #view-learn, #view-grammar, #view-drill) .card:not(.r2-hero, .menu),
+  html:not([data-theme="light"]) #view-learn .roadmap,
+  html:not([data-theme="light"]) #view-explore .r2-hero {
+    background-color: var(--frost-panel);
+  }
+  html:not([data-theme="light"]) :is(.topbar, .bottomnav, .card.menu, .suggestions, .sheet-inner, .say-next-card) {
+    background-color: var(--frost-floating);
+  }
+  html:not([data-theme="light"]) :is(#view-explore, #view-learn, #view-grammar, #view-drill) .card,
+  html:not([data-theme="light"]) #view-learn .roadmap,
+  html:not([data-theme="light"]) :is(.topbar, .bottomnav, .card.menu, .suggestions, .sheet-inner, .say-next-card) {
+    border-color: var(--frost-edge);
+    --ink-2: var(--frost-ink-2);
+    --ink-3: var(--frost-ink-3);
+    -webkit-backdrop-filter: var(--frost-filter, none);
+    backdrop-filter: var(--frost-filter, none);
+  }
+  html:not([data-theme="light"]) :is(#view-grammar, #view-drill) .card .kicker {
+    color: var(--frost-drill-ink);
+  }
+  html:not([data-theme="light"]) :is(#screen-ask-open, #screen-ask-panel) {
+    background-color: var(--frost-floating) !important;
+    border-color: var(--frost-edge) !important;
+    --ink-2: var(--frost-ink-2);
+    --ink-3: var(--frost-ink-3);
+    -webkit-backdrop-filter: var(--frost-filter, none);
+    backdrop-filter: var(--frost-filter, none);
+  }
+  html:not([data-theme="light"]) #screen-ask-open { color: var(--frost-active-ink); }
+  html:not([data-theme="light"]) .navbtn.active { color: var(--frost-active-ink); }
+  html:not([data-theme="light"]) #view-learn .card .kicker { color: var(--frost-learn-ink); }
+  html:not([data-theme="light"]) :is(#view-explore, #view-learn, #view-grammar, #view-drill) :is(.quiz-opts, .challenge-opts) button.wrong::after,
+  html:not([data-theme="light"]) :is(#view-explore, #view-learn, #view-grammar, #view-drill) .speak-check-result.wrong {
+    color: var(--frost-bad-ink);
+  }
+}
+/* Original body-region learning diagram; labels provide keyboard equivalents. */
+#body-diagram .body-choice { display:flex; flex-wrap:wrap; gap:.35rem; margin:.5rem 0; }
+#body-diagram button[aria-pressed="true"] { outline:2px solid currentColor; }
+#body-diagram .body-stage { display:flex; flex-wrap:wrap; gap:1rem; align-items:flex-start; }
+#body-diagram .body-drawing { width:min(100%,280px); aspect-ratio:1; position:relative; margin:auto; }
+#body-diagram svg { width:100%; height:100%; display:block; }
+#body-diagram .body-marker { position:absolute; transform:translate(-50%,-50%); padding:0; min-width:44px; min-height:44px; border-radius:999px; }
+#body-diagram .body-labels { display:grid; gap:.35rem; flex:1 1 180px; min-width:0; }
+#body-diagram .body-labels button { white-space:normal; text-align:left; }
+#body-diagram input { max-width:100%; }
+
+#body-diagram summary { cursor:pointer; font-weight:600; min-height:44px; padding:.6rem 0; }
+#body-diagram [role=status]:empty { display:none; }

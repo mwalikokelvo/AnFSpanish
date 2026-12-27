@@ -110,7 +110,7 @@ check(app.indexOf("'accent-char'") !== -1, 'render highlights missed letters');
 check(app.indexOf('listen-hint') !== -1, 'render shows hint lines');
 check(css.indexOf('.listen-diff .w-accent') !== -1, 'w-accent style missing');
 check(css.indexOf('.listen-diff .accent-char') !== -1, 'accent-char style missing');
-check(sw.indexOf('anf-spanish-v92') !== -1, 'service worker cache not bumped to v92');
+check(Number((sw.match(/anf-spanish-v(\d+)/)||[])[1])>=92, 'service worker cache bumped to v92 or later (monotonic)');
 
 console.log(`dictation accent hints harness: ${checked} checks, ${fail} failures`);
 process.exit(fail ? 1 : 0);
