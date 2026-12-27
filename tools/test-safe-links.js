@@ -22,3 +22,6 @@ require('./test-widget-snapshot.js');
 /* Auto-update rules ride this CI entry the same way (workflows are
    human-only). Manual: node tools/test-auto-update.js */
 require('./test-auto-update.js');
+
+/* Word-sheet owner regression: this is the existing CI test entry. */
+require('./test-word-sheet-owner.js');
