@@ -534,14 +534,14 @@
     card.appendChild(el('p', 'kicker', 'Pattern drills'));
     card.appendChild(el('h3', null, 'Practice a pattern'));
     card.appendChild(el('h3', null, 'Commands, sentences, verbs, stories and numbers'));
-    var tabs = el('div', 'tabs'); tabs.setAttribute('role', 'tablist'); tabs.style.flexWrap = 'wrap';
+    var tabs = el('div', 'tabs'); tabs.setAttribute('role', 'tablist'); if (tabs.style) tabs.style.flexWrap = 'wrap';
     var body = el('div'); body.id = 'pattern-drills-body';
     var numberReset = null;
     var modes = [['commands', 'Commands'], ['builder', 'Sentence builder'],
                  ['verb', 'One verb, seven times'], ['timeline', 'Verb timeline'],
                  ['story', 'Slow story'], ['core32', '32 core verbs'], ['quantifiers', 'How much?'], ['numbers', 'Numbers 0–100']];
     modes.forEach(function (m, i) {
-      var t = el('button', 'tab' + (i ? '' : ' active'), m[1]); t.type = 'button'; t.style.flexBasis = 'auto';
+      var t = el('button', 'tab' + (i ? '' : ' active'), m[1]); t.type = 'button'; if (t.style) t.style.flexBasis = 'auto';
       t.addEventListener('click', function () {
         stopAudio(); numberReset = null;
         tabs.querySelectorAll('.tab').forEach(function (x) { x.classList.remove('active'); });
@@ -550,9 +550,9 @@
       tabs.appendChild(t);
     });
     card.appendChild(tabs); card.appendChild(body); host.appendChild(card);
-    new MutationObserver(function () { if (numberReset && !host.classList.contains('active')) numberReset(); })
+    if (typeof MutationObserver !== 'undefined') new MutationObserver(function () { if (numberReset && !host.classList.contains('active')) numberReset(); })
       .observe(host, { attributes: true, attributeFilter: ['class'] });
-    root.addEventListener('pagehide', function () { if (numberReset) numberReset(); });
+    if (root.addEventListener) root.addEventListener('pagehide', function () { if (numberReset) numberReset(); });
 
     function picker(items, label, show) {
       body.innerHTML = '';
