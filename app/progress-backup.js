@@ -66,7 +66,7 @@
     'anf-spanish-struggled': 'array',
     'anf-spanish-user-dict': 'array',
     'anf-pattern-drills-saved-v1': 'array',
-    'anf-hook-planned-v2': 'object'
+    'anf-hook-planned-v3': 'object'
   };
   var EXCLUDES = ['cloud API keys', 'imported book text', 'your retell texts', 'caches and audio', 'earlier hook drill counts (privacy provenance unknown)'];
 
@@ -112,7 +112,7 @@
     return hp;
   }
   function checkStore(key, v) {
-    if (key === 'anf-hook-planned-v2') return hookCore().validateProgress(v);
+    if (key === 'anf-hook-planned-v3' || key === 'anf-hook-planned-v2') return hookCore().validateProgress(v);
     var want = STORES[key];
     if (want === 'raw') { if (v !== 'es' && v !== 'mx') fail('Bad voice setting.'); return v; }
     if (want === 'string') { if (['', 'dark', 'light'].indexOf(v) < 0) fail('Bad theme setting.'); return v; }
@@ -156,6 +156,13 @@
       try { stores[key] = checkStore(key, STORES[key] === 'raw' ? raw : JSON.parse(raw)); }
       catch (e) { skipped.push(key); } /* one damaged store never blocks the rest */
     });
+    if (!('anf-hook-planned-v3' in stores)) {
+      var legacyHook = storage.getItem('anf-hook-planned-v2');
+      if (legacyHook !== null && legacyHook !== undefined) {
+        try { stores['anf-hook-planned-v3'] = checkStore('anf-hook-planned-v2', JSON.parse(legacyHook)); }
+        catch (e) { skipped.push('anf-hook-planned-v2'); }
+      }
+    }
     return {
       skipped: skipped,
       file: {
@@ -185,6 +192,7 @@
     if (!isObj(d.stores)) fail('This backup has no progress sections.');
     var stores = Object.create(null);
     Object.keys(d.stores).forEach(function (key) {
+      if (key === 'anf-hook-planned-v2') { stores[key] = checkStore(key, d.stores[key]); return; }
       if (!Object.prototype.hasOwnProperty.call(STORES, key)) {
         fail('This file tries to write a section that is not progress: ' + key);
       }
@@ -192,6 +200,12 @@
     });
     if (typeof d.checksum !== 'string' || d.checksum !== seal(stores)) {
       fail('This file is corrupted or was edited after export (checksum does not match). Nothing was changed.');
+    }
+    if ('anf-hook-planned-v2' in stores) {
+      var legacy = stores['anf-hook-planned-v2'];
+      delete stores['anf-hook-planned-v2'];
+      stores['anf-hook-planned-v3'] = stores['anf-hook-planned-v3']
+        ? hookCore().mergeProgress(stores['anf-hook-planned-v3'], legacy) : legacy;
     }
     return { exportedAt: d.exportedAt || '', stores: stores };
   }
@@ -210,7 +224,7 @@
     add('anf-spanish-story-progress', 'stories in progress');
     add('anf-spanish-learned', 'learned words');
     add('anf-spanish-selftalk', 'self-talk entries');
-    if (s['anf-hook-planned-v2']) lines.push(hookCore().doneCount(s['anf-hook-planned-v2']) + ' hook scenarios recalled');
+    if (s['anf-hook-planned-v3']) lines.push(hookCore().doneCount(s['anf-hook-planned-v3']) + ' hook scenarios recalled');
     add('anf-spanish-user-dict', 'own dictionary words');
     add('anf-pattern-drills-saved-v1', 'pattern-drill words saved');
     if (s['anf-spanish-points'] && Number.isFinite(s['anf-spanish-points'].total)) {
@@ -231,7 +245,7 @@
     return inc; /* leaves and nested lists: the file wins */
   }
   function mergeStore(key, cur, inc) {
-    if (key === 'anf-hook-planned-v2') return hookCore().mergeProgress(cur, inc);
+    if (key === 'anf-hook-planned-v3') return hookCore().mergeProgress(cur, inc);
     /* The free-reading log merges itself: deepMerge would let the
        file's sessions[] replace this device's wholesale, breaking
        the "merge keeps what is here" promise. The core loads before
@@ -311,13 +325,18 @@
     if (mode !== 'merge' && mode !== 'replace') fail('Choose merge or replace.');
     var before = Object.create(null);
     Object.keys(STORES).forEach(function (k) { before[k] = storage.getItem(k); });
+    var legacyBefore = storage.getItem('anf-hook-planned-v2');
     // Count-only hook history cannot be merged against unreadable data.
     // Reject before writing anything; explicit Replace is a different choice.
-    if ('anf-hook-planned-v2' in data.stores) {
-      checkStore('anf-hook-planned-v2', data.stores['anf-hook-planned-v2']);
-      if (mode === 'merge' && before['anf-hook-planned-v2'] != null) {
-        try { checkStore('anf-hook-planned-v2', JSON.parse(before['anf-hook-planned-v2'])); }
-        catch (e) { fail('Existing hook drill counts are unreadable; Merge made no changes.'); }
+    var hookBefore = before['anf-hook-planned-v3'];
+    if ('anf-hook-planned-v3' in data.stores) {
+      checkStore('anf-hook-planned-v3', data.stores['anf-hook-planned-v3']);
+      if (mode === 'merge') {
+        if (hookBefore == null) hookBefore = storage.getItem('anf-hook-planned-v2');
+        if (hookBefore != null) {
+          try { checkStore('anf-hook-planned-v3', JSON.parse(hookBefore)); }
+          catch (e) { fail('Existing hook drill counts are unreadable; Merge made no changes.'); }
+        }
       }
     }
     try {
@@ -327,14 +346,18 @@
           return;
         }
         var value = data.stores[key];
-        if (mode === 'merge' && before[key] !== null && before[key] !== undefined && STORES[key] !== 'raw') {
-          try { value = checkStore(key, mergeStore(key, checkStore(key, JSON.parse(before[key])), value)); }
+        var curRaw = key === 'anf-hook-planned-v3' ? hookBefore : before[key];
+        if (mode === 'merge' && curRaw !== null && curRaw !== undefined && STORES[key] !== 'raw') {
+          try { value = checkStore(key, mergeStore(key, checkStore(key, JSON.parse(curRaw)), value)); }
           catch (e) {
-            if (key === 'anf-hook-planned-v2' || key === 'anf-spanish-experiment-loop-v1') throw e;
+            if (key === 'anf-hook-planned-v3' || key === 'anf-spanish-experiment-loop-v1') throw e;
             value = data.stores[key];
           } /* other damaged current stores: file wins */
         }
         storage.setItem(key, STORES[key] === 'raw' ? value : JSON.stringify(value));
+        /* v3 confirmed written: retire legacy v2 counts so they can
+           never resurrect over the imported progress. */
+        if (key === 'anf-hook-planned-v3') storage.removeItem('anf-hook-planned-v2');
       });
     } catch (e) {
       Object.keys(STORES).forEach(function (k) {
@@ -343,6 +366,10 @@
           else storage.setItem(k, before[k]);
         } catch (e2) { /* best effort; original error is reported */ }
       });
+      try {
+        if (legacyBefore === null || legacyBefore === undefined) storage.removeItem('anf-hook-planned-v2');
+        else storage.setItem('anf-hook-planned-v2', legacyBefore);
+      } catch (e2) { /* best effort; original error is reported */ }
       fail('Import failed and your previous progress was put back. (' + (e && e.message || e) + ')');
     }
   }

@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const fs = require('node:fs');
-const key = 'anf-hook-planned-v2', old = 'anf-hook-planned-v1';
+const key = 'anf-hook-planned-v3', old = 'anf-hook-planned-v1', v2 = 'anf-hook-planned-v2';
 const HP = require('./app/hook-planned.js'), backup = require('./app/progress-backup.js');
 function storage(initial = {}) {
   const m = new Map(Object.entries(initial));
@@ -24,7 +24,7 @@ function fixture() {
   const context={window:w,document:{readyState:'complete',getElementById:id=>nodes[id],createElement:tag=>node(tag)},speechSynthesis:s,SpeechSynthesisUtterance:function(text){this.text=text;},Event:function(type){this.type=type;}};
   vm.runInNewContext(fs.readFileSync(__dirname+'/app/hook-planned.js','utf8'),context);
   function click(label){function find(n){if(n.tag==='button' && n.textContent===label)return n;for(const ch of n.children){let r=find(ch);if(r)return r;}} let b=find(nodes['hook-planned-stage']);assert.ok(b,label);b.events.click();}
-  function finishStarted(){click('I said it — next');click('I said it — next');click('Now my planned answer');click('Reveal: Primero…');click('Reveal: También…');click('Reveal: Y otra cosa…');click('Hide the script — say it from memory');click('I said it all');}
+  function finishStarted(){click('I said it — next');click('I said it — next');click('Now my planned answer');click('Reveal: Primero…');click('Reveal: También…');click('Reveal: Y otra cosa…');click('Hide the script — say it from memory');click('I said it all');click('I answered out loud');}
   function finish(first=true){if(first)click('Start: La comida · Food');else click('Run it again');finishStarted();}
   return {nodes,w,store,calls,voices,click,finish,finishStarted};
 }
@@ -50,12 +50,57 @@ const goodRead=f.store.getItem;f.store.getItem=function(k){if(k===key)throw Erro
 f.finish(false);f.store.getItem=goodRead;assert.equal(JSON.parse(f.store.getItem(key)).done.comida,1);
 f.store.fail=true;f.finish(false);assert.match(f.nodes['hook-planned-progress'].textContent,/Could not save/);f.store.fail=false;
 f.nodes['selftalk-input'].value='Draft sin borrar';f.click('Put my script in Your answer above');assert.equal(f.nodes['selftalk-input'].value,'Draft sin borrar '+HP.myLines('comida'));assert.equal(f.nodes['selftalk-input'].lastEvent,'input');
-f.store.setItem(key,JSON.stringify({done:{comida:4},gotIt:{comida:3}}));f.finish(false);assert.equal(JSON.parse(f.store.getItem(key)).done.comida,5);
+f.store.setItem(key,JSON.stringify({done:{comida:4},gotIt:{comida:3},due:{},streak:{},history:[]}));f.finish(false);assert.equal(JSON.parse(f.store.getItem(key)).done.comida,5);
 f.click('Run it again');f.store.setItem('anf-spanish-voice','ar');f.click('Hear');assert.equal(f.calls[0].voice.lang,'es-AR');assert.equal(f.calls[0].voice.localService,true);f.voices.splice(0);f.click('Hear');assert.equal(f.calls.length,1);
-const x=backup.exportProgress(f.store).file;assert.ok(x.stores[key]);assert.ok(!x.stores[old]);const parsed=backup.parseProgress(JSON.stringify(x));const dst=storage({[key]:JSON.stringify({done:{comida:3},gotIt:{comida:2}}),[old]:'legacy'});backup.applyProgress(dst,parsed,'merge');assert.deepEqual(JSON.parse(dst.getItem(key)),{done:{comida:5},gotIt:{comida:4}});assert.equal(dst.getItem(old),'legacy');
+const x=backup.exportProgress(f.store).file;assert.ok(x.stores[key]);assert.ok(!x.stores[old]);const parsed=backup.parseProgress(JSON.stringify(x));const dst=storage({[key]:JSON.stringify({done:{comida:3},gotIt:{comida:2},due:{},streak:{},history:[]}),[old]:'legacy'});backup.applyProgress(dst,parsed,'merge');const mergedHook=JSON.parse(dst.getItem(key));assert.equal(mergedHook.done.comida,5);assert.equal(mergedHook.gotIt.comida,4);assert.ok(Array.isArray(mergedHook.history));assert.equal(dst.getItem(old),'legacy');
 const corrupt = storage({[key]:'{"done":{"comida":"bad"},"gotIt":{}}','anf-spanish-points':'{"total":7}',[old]:'legacy'});
 let beforeCorrupt = [...corrupt.m.entries()];const restore = {...parsed,stores:{...parsed.stores,'anf-spanish-points':{total:99}}};
 assert.throws(()=>backup.applyProgress(corrupt,restore,'merge'),/unreadable/);
 assert.deepEqual([...corrupt.m.entries()],beforeCorrupt);
 assert.throws(()=>HP.validateProgress({done:{evil:1},gotIt:{}}));assert.throws(()=>HP.validateProgress({done:{comida:0},gotIt:{comida:1}}));assert.throws(()=>HP.validateProgress({done:{comida:1},gotIt:{},prose:'private'}));
 console.log('actual DOM privacy, draft, local voice, backup verification PASS');
+
+// v2 counts (saved under the privacy gate) migrate/export/import as v3;
+// v1 counts stay excluded everywhere.
+const legacyOnly = storage({[v2]:JSON.stringify({done:{comida:2},gotIt:{comida:1}}),[old]:'{"done":{"comida":9},"gotIt":{"comida":9}}'});
+const legacyFile = backup.exportProgress(legacyOnly).file;
+assert.ok(legacyFile.stores[key] && !legacyFile.stores[v2] && !legacyFile.stores[old]);
+assert.equal(legacyFile.stores[key].done.comida,2);
+const dstV2 = storage({[v2]:JSON.stringify({done:{comida:7},gotIt:{comida:7}})});
+backup.applyProgress(dstV2,backup.parseProgress(JSON.stringify(legacyFile)),'merge');
+assert.equal(JSON.parse(dstV2.getItem(key)).done.comida,7,'merge keeps unmigrated v2 counts');
+assert.equal(dstV2.getItem(v2),null,'merge writing v3 retires legacy v2');
+assert.throws(()=>HP.validateProgress({done:{comida:1},gotIt:{},history:[{d:1,id:'comida',r:1,prose:'x'}]}));
+
+// Legacy v2 is retired after a confirmed v3 write — in saveResult and
+// in backup Replace — so stale counts cannot resurrect; a failed
+// import rolls the legacy key back too.
+const mig=fixture();
+mig.store.setItem(v2,JSON.stringify({done:{comida:2},gotIt:{comida:1}}));
+mig.finish();
+assert.equal(JSON.parse(mig.store.getItem(key)).done.comida,3,'migrated v2 counts kept in v3');
+assert.equal(mig.store.getItem(v2),null,'saveResult retires legacy v2 after v3 write');
+assert.equal(mig.store.getItem(old),'{"done":{"comida":6},"gotIt":{"comida":6}}','v1 still untouched');
+const dstReplace=storage({[v2]:JSON.stringify({done:{comida:50},gotIt:{comida:50}})});
+backup.applyProgress(dstReplace,backup.parseProgress(JSON.stringify(legacyFile)),'replace');
+assert.equal(JSON.parse(dstReplace.getItem(key)).done.comida,2,'replace writes file counts');
+assert.equal(dstReplace.getItem(v2),null,'replace writing v3 retires legacy v2');
+const dstRollback=storage({[v2]:JSON.stringify({done:{comida:50},gotIt:{comida:50}})});
+dstRollback.removeItem=k=>{if(k===v2)throw Error('refused');dstRollback.m.delete(k);};
+assert.throws(()=>backup.applyProgress(dstRollback,backup.parseProgress(JSON.stringify(legacyFile)),'replace'),/put back/);
+assert.equal(dstRollback.getItem(key),null,'failed import rolls v3 back');
+assert.equal(JSON.parse(dstRollback.getItem(v2)).done.comida,50,'failed import restores legacy v2');
+
+// Private mode says practice is not saved (no misleading 0-of-12), and
+// a stale Saved note is cleared when the next run starts.
+const priv=fixture();
+priv.w.AnFSpanishSafe.shouldPersist=()=>false;
+priv.click('Start: La comida · Food');
+assert.match(priv.nodes['hook-planned-progress'].textContent,/Practice is not saved in this session/);
+assert.doesNotMatch(priv.nodes['hook-planned-progress'].textContent,/0 of 12/);
+const stale=fixture();
+stale.finish();
+assert.match(stale.nodes['hook-planned-progress'].textContent,/Saved\. Next recall/);
+stale.click('Run it again');
+assert.doesNotMatch(stale.nodes['hook-planned-progress'].textContent,/Saved\. Next recall/,'stale Saved note cleared on again');
+console.log('reviewer fixes: strict shape, multiset merge, v2 retirement, private copy PASS');
