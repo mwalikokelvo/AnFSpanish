@@ -40,6 +40,7 @@ var PRECACHE = [
   'body-diagram.js',
   'graded-translation.js',
   'numbers-prices.js',
+  'street-srs.js',
   'tense-map.js',
   'cloze-srs.js',
   'listening-loop.js',
