@@ -4059,6 +4059,9 @@
     if (!view || !sheetVisible(source) ||
         (!view.contains(source) && !($('sheet-body').contains(source) && sheetOwner &&
           sheetCurrent(sheetOwner, source)))) return;
+  }
+  function openSheet(word, story) {
+    if (!triageReadingAllowed(story)) return;
     var w = (word || '').trim();
     if (!w) return;
     var key = norm(w);
@@ -4141,6 +4144,7 @@
     saveHook.disabled = !canSave;
     saveHook.addEventListener('click', function () {
       if (!sheetCanSave(owner, saveHook)) return;
+      if (!triageReadingAllowed(story)) { saveHook.textContent = 'Private session — not saved'; return; }
       var h = hooksGet();
       if (hookInput.value.trim()) h[key] = hookInput.value.trim(); else delete h[key];
       if (sheetWrite(owner, saveHook, 'anf-spanish-hooks', h)) {
@@ -4196,8 +4200,47 @@
     var saved = storeGet('anf-spanish-story-progress', {});
     return saved[st.id] || { sentence: 0, bookmarked: false };
   }
+  // A reader owns its generation from open until leaving. A Private round
+  // trip invalidates that owner even if the flag is off by the next tap.
+  var builtinStoryOwner = null;
+  function builtinStoryGeneration() {
+    var safe = window.AnFSpanishSafe;
+    try {
+      if (safe && typeof safe.privateSessionGeneration === 'function' &&
+          typeof safe.shouldPersist === 'function' && safe.shouldPersist()) {
+        return safe.privateSessionGeneration();
+      }
+    } catch (e) {}
+    return null;
+  }
+  function ownBuiltinStory(st, previous) {
+    builtinStoryOwner = st;
+    st.builtinGeneration = previous ? previous.builtinGeneration : builtinStoryGeneration();
+  }
+  function builtinStoryCurrent(st) {
+    return !!st && st === builtinStoryOwner && st === currentStory &&
+      !$('story-reader').hidden && $('view-stories').classList.contains('active');
+  }
+  function builtinStoryCanSave(st) {
+    return builtinStoryCurrent(st) && typeof st.builtinGeneration === 'number' &&
+      builtinStoryGeneration() === st.builtinGeneration;
+  }
+  var updatingBuiltinNotice = false;
+  function updateBuiltinStoryNotice() {
+    var notice = $('builtin-position-notice');
+    if (!notice || updatingBuiltinNotice) return;
+    updatingBuiltinNotice = true;
+    try {
+      notice.hidden = !builtinStoryCurrent(currentStory) || builtinStoryCanSave(currentStory);
+      notice.textContent = notice.hidden ? '' :
+        'Reading progress and bookmarks are not saved in this reader session. Reopen from Stories outside Private session to resume saving.';
+    } finally { updatingBuiltinNotice = false; }
+  }
+  window.addEventListener('anf-private-session-change', updateBuiltinStoryNotice);
   function saveStoryProgress(st, patch) {
     if (st.imported && !importedReaderCanSave(st)) return storyProgress(st);
+    if (!triageReadingAllowed(st)) return storyProgress(st);
+    if (!st.imported && !builtinStoryCanSave(st)) return storyProgress(st);
     var saved = storeGet('anf-spanish-story-progress', {});
     saved[st.id] = Object.assign({}, saved[st.id] || { sentence: 0, bookmarked: false }, patch);
     storeSet('anf-spanish-story-progress', saved);
@@ -4214,6 +4257,14 @@
   }
   function wireReaderTools(st) {
     applyReaderSettings();
+    var privacyNotice = $('builtin-position-notice');
+    if (!privacyNotice) {
+      privacyNotice = el('p', 'muted small');
+      privacyNotice.id = 'builtin-position-notice';
+      privacyNotice.setAttribute('role', 'status');
+      $('story-title').after(privacyNotice);
+    }
+    updateBuiltinStoryNotice();
     var down = $('reader-font-down'), up = $('reader-font-up'), themeBtn = $('reader-theme'), bm = $('story-bookmark');
     if (down) down.onclick = function () { storeSet('anf-spanish-reader-size', Math.max(16, storeGet('anf-spanish-reader-size', 20) - 2)); applyReaderSettings(); };
     if (up) up.onclick = function () { storeSet('anf-spanish-reader-size', Math.min(30, storeGet('anf-spanish-reader-size', 20) + 2)); applyReaderSettings(); };
@@ -4224,7 +4275,7 @@
     };
     var prog = storyProgress(st);
     if (bm) { bm.textContent = prog.bookmarked ? 'Bookmarked ✓' : 'Bookmark'; bm.setAttribute('aria-pressed', prog.bookmarked ? 'true' : 'false');
-      bm.onclick = function () { if (st.imported && !importedReaderCanSave(st)) { importedPrivacyNotice(); return; } var p = saveStoryProgress(st, { bookmarked: !storyProgress(st).bookmarked }); bm.textContent = p.bookmarked ? 'Bookmarked ✓' : 'Bookmark'; bm.setAttribute('aria-pressed', p.bookmarked ? 'true' : 'false'); }; }
+      bm.onclick = function () { if (st.imported && !importedReaderCanSave(st)) { importedPrivacyNotice(); return; } if (!st.imported && !builtinStoryCanSave(st)) { updateBuiltinStoryNotice(); return; } var p = saveStoryProgress(st, { bookmarked: !storyProgress(st).bookmarked }); bm.textContent = p.bookmarked ? 'Bookmarked ✓' : 'Bookmark'; bm.setAttribute('aria-pressed', p.bookmarked ? 'true' : 'false'); }; }
     updateStoryProgress(st, prog.sentence || 0);
   }
   function updateStoryProgress(st, sentenceIdx) {
@@ -4489,6 +4540,7 @@
   }
   function renderStories() {
     importedOpenToken++;
+    builtinStoryOwner = null;
     stopListenAll(); /* leaving the reader for the list ends listen-all */
     var wrap = $('story-list');
     wrap.hidden = false;
@@ -4536,12 +4588,13 @@
     var st = null;
     V3.STORIES.forEach(function (s) { if (s.id === id) st = s; });
     if (!st) return;
+    st = Object.assign({}, st); // a fresh owner, never the shared V3 data object
+    ownBuiltinStory(st);
     currentStory = st;
-    recordStoryOpen(id);
-    recordActivity('reading', 1);
     $('story-list').hidden = true;
     var reader = $('story-reader');
     reader.hidden = false;
+    if (builtinStoryCanSave(st)) { recordStoryOpen(id); recordActivity('reading', 1); }
     $('graded-levels').hidden = true;
     if ($('graded-vocab')) $('graded-vocab').hidden = true;
     $('graded-extra').hidden = true;
@@ -4560,10 +4613,11 @@
       var blocks = document.querySelectorAll('#story-sentences .sentence-block');
       var storyBtn = $('story-listen'); setPlaying(storyBtn, true);
       speakSeq(st.sentences.map(function (s) { return s.es; }), 'es-ES', null, function (i) {
+        if (!builtinStoryCurrent(st)) return;
         setPlaying(storyBtn, true);
         blocks.forEach(function (x) { x.classList.remove('playing'); });
         if (blocks[i]) { blocks[i].classList.add('playing'); preserveHighlight = blocks[i]; scrollToEl(blocks[i], 'nearest'); }
-        saveStoryProgress(st, { sentence: i + 1 }); updateStoryProgress(st, i + 1);
+        saveStoryProgress(st, { sentence: i + 1 }); updateStoryProgress(st, storyProgress(st).sentence || 0);
       }, function () { blocks.forEach(function (x) { x.classList.remove('playing'); }); if (playingBtn) setPlaying(playingBtn, false); });
     };
     var sents = $('story-sentences');
@@ -4582,9 +4636,10 @@
       var lb = el('button', 'btn small', 'Listen');
       lb.type = 'button';
       lb.addEventListener('click', function () {
+        if (!builtinStoryCurrent(st)) return;
         document.querySelectorAll('.sentence-block.playing').forEach(function (x) { x.classList.remove('playing'); });
         wrap.classList.add('playing'); preserveHighlight = wrap;
-        saveStoryProgress(st, { sentence: sIdx + 1 }); updateStoryProgress(st, sIdx + 1);
+        saveStoryProgress(st, { sentence: sIdx + 1 }); updateStoryProgress(st, storyProgress(st).sentence || 0);
         speak(s.es, 'es-ES', null, function () { wrap.classList.remove('playing'); });
       });
       row.appendChild(lb);
@@ -4778,7 +4833,14 @@
     var all = (typeof ANF_READING_PRACTICE !== 'undefined' && ANF_READING_PRACTICE.units) || {};
     if (!SC || !extra || !pseudo) return;
     var practice = all[pseudo.id] || null;
-    var deps = { el: el, storeGet: storeGet, storeSet: storeSet, todayKey: todayKey,
+    if (extra.triageGuard) extra.removeEventListener('click', extra.triageGuard, true);
+    extra.triageGuard = function (event) {
+      if (!triageReadingAllowed(pseudo)) { event.preventDefault(); event.stopImmediatePropagation(); }
+    };
+    if (pseudo.triageOwned) extra.addEventListener('click', extra.triageGuard, true);
+    var deps = { el: el, storeGet: storeGet, storeSet: function (key, value) {
+      if (triageReadingAllowed(pseudo)) storeSet(key, value);
+    }, todayKey: todayKey,
       speak: function (text) { speak(text, 'es-ES'); },
       speakingCheck: function (onHeard) {
         /* Quiet transcript only: a free retell is never graded
@@ -5125,16 +5187,19 @@
   }
   function openSeriesChapter(book, ch) {
     importedOpenToken++;
+  }
+  function openSeriesChapter(book, ch, previous) {
+    if (previous && !builtinStoryCurrent(previous)) return;
     stopListenAll();
     var pseudo = seriesPseudo(book, ch);
     if (!pseudo.sentences.length) return;
     gradedReadPlace = 0;
+    ownBuiltinStory(pseudo, previous);
     currentStory = pseudo;
-    recordStoryOpen(pseudo.id);
-    recordActivity('reading', 1);
     $('story-list').hidden = true;
     var reader = $('story-reader');
     reader.hidden = false;
+    if (builtinStoryCanSave(pseudo)) { recordStoryOpen(pseudo.id); recordActivity('reading', 1); }
     var idx = book.chapters.indexOf(ch);
     $('story-level').textContent = 'Level ' + book.level + ' · ' + SERIES.title +
       ' · chapter ' + (idx + 1) + ' of ' + book.chaptersPlanned +
@@ -5181,6 +5246,7 @@
       reveal.setAttribute('aria-label', 'Show English check for paragraph ' + (pi + 1));
       var upTo = sentenceNo;
       reveal.addEventListener('click', function () {
+        if (!builtinStoryCurrent(pseudo)) return;
         en.hidden = !en.hidden;
         reveal.textContent = en.hidden ? 'EN' : 'Hide';
         if (!en.hidden) {
@@ -5197,7 +5263,7 @@
     if (window.IntersectionObserver) {
       gradedPlaceObserver = new IntersectionObserver(function (entries) {
         entries.forEach(function (e) {
-          if (!e.isIntersecting) return;
+          if (!e.isIntersecting || !builtinStoryCurrent(pseudo)) return;
           var n = Number(e.target.getAttribute('data-sentence')) || 0;
           if (n > gradedReadPlace) {
             gradedReadPlace = n;
@@ -5249,7 +5315,7 @@
       nextBtn.type = 'button';
       nextBtn.addEventListener('click', function () {
         saveStoryProgress(pseudo, { sentence: pseudo.sentences.length });
-        openSeriesChapter(book, nextCh);
+        openSeriesChapter(book, nextCh, pseudo);
       });
       nav.appendChild(nextBtn);
       extra.appendChild(nav);
@@ -5285,6 +5351,7 @@
           var b = el('button', 'btn small graded-chip', label);
           b.type = 'button';
           b.addEventListener('click', function () {
+            if (!builtinStoryCanSave(pseudo)) { updateBuiltinStoryNotice(); return; }
             verdicts[book.id] = { verdict: label, at: Date.now() };
             storeSet('anf-spanish-series-verdict', verdicts);
             saveStoryProgress(pseudo, { sentence: pseudo.sentences.length });
@@ -5302,12 +5369,12 @@
       var blocks = document.querySelectorAll('#story-sentences .sentence-block');
       var storyBtn = $('story-listen'); setPlaying(storyBtn, true);
       speakSeq(pseudo.sentences.map(function (s) { return s.es; }), 'es-ES', null, function (i) {
-        if (currentStory !== pseudo) return;
+        if (!builtinStoryCurrent(pseudo)) return;
         setPlaying(storyBtn, true);
         blocks.forEach(function (x) { x.classList.remove('playing'); });
         if (blocks[i]) { blocks[i].classList.add('playing'); preserveHighlight = blocks[i]; scrollToEl(blocks[i], 'nearest'); }
         var done = Math.max(storyProgress(pseudo).sentence || 0, i + 1);
-        saveStoryProgress(pseudo, { sentence: done }); updateStoryProgress(pseudo, done);
+        saveStoryProgress(pseudo, { sentence: done }); updateStoryProgress(pseudo, storyProgress(pseudo).sentence || 0);
       }, function () { blocks.forEach(function (x) { x.classList.remove('playing'); }); if (playingBtn) setPlaying(playingBtn, false); });
     };
     var sents = $('story-sentences');
@@ -5319,10 +5386,11 @@
       var lb = el('button', 'btn small', 'Listen');
       lb.type = 'button';
       lb.addEventListener('click', function () {
+        if (!builtinStoryCurrent(pseudo)) return;
         document.querySelectorAll('.sentence-block.playing').forEach(function (x) { x.classList.remove('playing'); });
         wrapB.classList.add('playing'); preserveHighlight = wrapB;
         var doneS = Math.max(storyProgress(pseudo).sentence || 0, sIdx + 1);
-        saveStoryProgress(pseudo, { sentence: doneS }); updateStoryProgress(pseudo, doneS);
+        saveStoryProgress(pseudo, { sentence: doneS }); updateStoryProgress(pseudo, storyProgress(pseudo).sentence || 0);
         speak(s.es, 'es-ES', null, function () { wrapB.classList.remove('playing'); });
       });
       row.appendChild(lb);
@@ -5547,23 +5615,34 @@
   var gradedPlaceObserver = null;
   function openGraded(st, level, keepSentence) {
     importedOpenToken++;
+  }
+  function openGraded(st, level, keepSentence, fromTriage) {
+    if (fromTriage && !triageMayAct()) { triageReaderNotice(); return; }
+    var oldNotice = $('triage-reader-notice'); if (oldNotice) oldNotice.remove();
+  }
+  function openGraded(st, level, keepSentence, fromTriage, previous) {
+    if (previous && !builtinStoryCurrent(previous)) return;
     if (!st || !st.levels || !Array.isArray(st.levels[level])) level = 'A1';
     if (!st || !st.levels || !Array.isArray(st.levels.A1)) return;
     stopListenAll(); /* level switch (or a fresh open) ends listen-all */
     var pseudo = gradedPseudo(st, level);
+    if (fromTriage) { ownTriageSession(pseudo); currentStory = pseudo; }
+    ownBuiltinStory(pseudo, previous);
+    currentStory = pseudo;
+    $('story-list').hidden = true;
+    var reader = $('story-reader');
+    reader.hidden = false;
     gradedReadPlace = Math.min(keepSentence || 0, pseudo.sentences.length - 1);
     if (keepSentence) {
       saveStoryProgress(pseudo, { sentence: Math.max(
         storyProgress(pseudo).sentence || 0,
         Math.min(keepSentence, pseudo.sentences.length - 1)) });
     }
-    currentStory = pseudo;
-    recordStoryOpen(pseudo.id);
-    var saved = gradedSaved(); saved[st.id] = { level: level, at: Date.now() }; storeSet('anf-spanish-graded', saved);
-    recordActivity('reading', 1);
-    $('story-list').hidden = true;
-    var reader = $('story-reader');
-    reader.hidden = false;
+    if (builtinStoryCanSave(pseudo)) {
+      recordStoryOpen(pseudo.id);
+      var saved = gradedSaved(); saved[st.id] = { level: level, at: Date.now() }; storeSet('anf-spanish-graded', saved);
+      recordActivity('reading', 1);
+    }
     $('story-level').textContent = level + ' · ' + st.place + ' · ' +
       (typeof st.novelIndex === 'number' ? 'short story · chapter ' + (st.novelIndex + 1) + ' of ' + NOVEL_CHAPTERS.length : 'graded story') +
       ' · Spanish → English';
@@ -5584,10 +5663,11 @@
       b.type = 'button';
       b.setAttribute('aria-pressed', lv === level ? 'true' : 'false');
       b.addEventListener('click', function () {
-        if (lv === level) return;
+        if (lv === level || !triageReadingAllowed(pseudo)) return;
         var place = Math.max(storyProgress(pseudo).sentence || 0, gradedReadPlace);
         if (place) saveStoryProgress(pseudo, { sentence: place });
-        openGraded(st, lv, place);
+        openGraded(st, lv, place, pseudo.triageOwned);
+        openGraded(st, lv, place, false, pseudo);
       });
       bar.appendChild(b);
     });
@@ -5619,6 +5699,7 @@
       reveal.type = 'button';
       reveal.setAttribute('aria-label', 'Show English for sentence ' + (i + 1));
       reveal.addEventListener('click', function () {
+        if (!builtinStoryCurrent(pseudo)) return;
         en.hidden = !en.hidden;
         reveal.textContent = en.hidden ? 'EN' : 'Hide';
         if (!en.hidden) {
@@ -5634,8 +5715,9 @@
     if (gradedPlaceObserver) gradedPlaceObserver.disconnect();
     if (window.IntersectionObserver) {
       gradedPlaceObserver = new IntersectionObserver(function (entries) {
+        if (!triageReadingAllowed(pseudo)) return;
         entries.forEach(function (e) {
-          if (!e.isIntersecting) return;
+          if (!e.isIntersecting || !builtinStoryCurrent(pseudo)) return;
           var n = Number(e.target.getAttribute('data-sentence')) || 0;
           if (n > gradedReadPlace) {
             gradedReadPlace = n;
@@ -5696,9 +5778,11 @@
         var prevBtn = el('button', 'btn small', '← ' + prevCh.title);
         prevBtn.type = 'button';
         prevBtn.addEventListener('click', function () {
+          if (!triageReadingAllowed(pseudo)) return;
           var place = Math.max(storyProgress(pseudo).sentence || 0, gradedReadPlace);
           if (place) saveStoryProgress(pseudo, { sentence: place });
-          openGraded(prevCh, level);
+          openGraded(prevCh, level, 0, pseudo.triageOwned);
+          openGraded(prevCh, level, 0, false, pseudo);
         });
         nav.appendChild(prevBtn);
       }
@@ -5707,10 +5791,12 @@
         var nextBtn = el('button', 'btn primary small', 'Next chapter — ' + nextCh.title + ' →');
         nextBtn.type = 'button';
         nextBtn.addEventListener('click', function () {
+          if (!triageReadingAllowed(pseudo)) return;
           /* Advancing chapters counts this chapter as read, even
              Spanish-only with no EN reveal or listen. */
           saveStoryProgress(pseudo, { sentence: pseudo.sentences.length });
-          openGraded(nextCh, level);
+          openGraded(nextCh, level, 0, pseudo.triageOwned);
+          openGraded(nextCh, level, 0, false, pseudo);
         });
         nav.appendChild(nextBtn);
       } else {
@@ -5721,15 +5807,16 @@
     }
     resetStoryListenLabel();
     $('story-listen').onclick = function () {
+      if (!triageReadingAllowed(pseudo)) return;
       var blocks = document.querySelectorAll('#story-sentences .sentence-block');
       var storyBtn = $('story-listen'); setPlaying(storyBtn, true);
       speakSeq(pseudo.sentences.map(function (s) { return s.es; }), 'es-ES', null, function (i) {
-        if (currentStory !== pseudo) return; /* level switched mid-listen */
+        if (!builtinStoryCurrent(pseudo)) return; /* level switched mid-listen */
         setPlaying(storyBtn, true);
         blocks.forEach(function (x) { x.classList.remove('playing'); });
         if (blocks[i]) { blocks[i].classList.add('playing'); preserveHighlight = blocks[i]; scrollToEl(blocks[i], 'nearest'); }
         var done = Math.max(storyProgress(pseudo).sentence || 0, i + 1);
-        saveStoryProgress(pseudo, { sentence: done }); updateStoryProgress(pseudo, done);
+        saveStoryProgress(pseudo, { sentence: done }); updateStoryProgress(pseudo, storyProgress(pseudo).sentence || 0);
       }, function () { blocks.forEach(function (x) { x.classList.remove('playing'); }); if (playingBtn) setPlaying(playingBtn, false); });
     };
     var sents = $('story-sentences');
@@ -5748,10 +5835,12 @@
       var lb = el('button', 'btn small', 'Listen');
       lb.type = 'button';
       lb.addEventListener('click', function () {
+        if (!triageReadingAllowed(pseudo)) return;
+        if (!builtinStoryCurrent(pseudo)) return;
         document.querySelectorAll('.sentence-block.playing').forEach(function (x) { x.classList.remove('playing'); });
         wrapB.classList.add('playing'); preserveHighlight = wrapB;
         var doneS = Math.max(storyProgress(pseudo).sentence || 0, sIdx + 1);
-        saveStoryProgress(pseudo, { sentence: doneS }); updateStoryProgress(pseudo, doneS);
+        saveStoryProgress(pseudo, { sentence: doneS }); updateStoryProgress(pseudo, storyProgress(pseudo).sentence || 0);
         speak(s.es, 'es-ES', null, function () { wrapB.classList.remove('playing'); });
       });
       row.appendChild(lb);
@@ -7019,11 +7108,58 @@
      the real FSRS deck and graded-story progress. Confirm-first;
      opening Review or a story is the only action, nothing is
      deleted, archived or rescheduled. */
-  function renderTriageInbox() {
-    var host = $('triage-inbox');
-    var T = (typeof ANF_TRIAGE !== 'undefined') ? ANF_TRIAGE : null;
-    if (!host || !T) return;
-    var saved = gradedSaved(), openers = {}, reading = [];
+  function triageMayAct() {
+    try { return !!(window.AnFSpanishSafe && window.AnFSpanishSafe.shouldPersist()); }
+    catch (e) { return false; }
+  }
+  function triagePrivacyGeneration() {
+    return window.AnFSpanishSafe && window.AnFSpanishSafe.privateSessionGeneration
+      ? window.AnFSpanishSafe.privateSessionGeneration() : null;
+  }
+  function ownTriageSession(owner) {
+    owner.triageOwned = true;
+    owner.triageGeneration = triagePrivacyGeneration();
+    return owner;
+  }
+  function triageOwnerAllowed(owner) {
+    if (!owner || !owner.triageOwned) return true;
+    if (owner.triageBlocked || !triageMayAct() ||
+        (owner.triageGeneration !== null && owner.triageGeneration !== triagePrivacyGeneration())) {
+      owner.triageBlocked = true;
+      return false;
+    }
+    return true;
+  }
+  function triageReaderNotice() {
+    var reader = $('story-reader'), notice = $('triage-reader-notice');
+    if (!reader) return;
+    if (!notice) {
+      notice = el('p', 'muted small'); notice.id = 'triage-reader-notice';
+      notice.setAttribute('role', 'status'); reader.prepend(notice);
+    }
+    notice.textContent = 'Private session changed — this inbox reading is not saving progress. Reopen from the inbox in normal mode to resume saving.';
+  }
+  function triageReadingAllowed(st) {
+    if (st && st.triageOwned && (currentStory !== st || !$('view-stories').classList.contains('active'))) return false;
+    if (triageOwnerAllowed(st)) return true;
+    triageReaderNotice();
+    return false;
+  }
+  window.addEventListener('anf-private-session-change', function () {
+    if (currentStory && currentStory.triageOwned && !triageOwnerAllowed(currentStory) &&
+        $('view-stories').classList.contains('active')) triageReaderNotice();
+    if (reviewSession && reviewSession.triageOwned && !triageOwnerAllowed(reviewSession) &&
+        $('view-review').classList.contains('active')) {
+      var body = $('review-body');
+      if (body) body.appendChild(el('p', 'muted small', 'Private session changed — this inbox review cannot save.'));
+    }
+  });
+  function triageVisible() {
+    var home = $('view-explore');
+    return !!(home && home.classList.contains('active'));
+  }
+  function triageSnapshot() {
+    var saved = gradedSaved(), targets = Object.create(null), reading = [];
     GRADED.concat(NOVEL_CHAPTERS).forEach(function (st) {
       if (!st || !st.levels || !Array.isArray(st.levels.A1)) return;
       var last = saved[st.id];
@@ -7035,13 +7171,43 @@
       var id = st.id + ':' + lv;
       reading.push({ id: id, title: st.title + ' · ' + lv, at: (last && last.at) || 0,
         pct: total ? Math.round(done / total * 100) : 0 });
-      openers[id] = function () { showView('stories'); openGraded(st, lv); };
+      targets[id] = { story: st, level: lv };
     });
-    T.mount(host, { fsrs: fsrsGet(), reading: reading,
-      extra: { streaks: streaksGet(), today: todayKey(), yesterday: yesterdayKey() } }, { el: el,
+    return { fsrs: fsrsGet(), reading: reading, targets: targets,
+      extra: { streaks: streaksGet(), today: todayKey(), yesterday: yesterdayKey() } };
+  }
+  function renderTriageInbox() {
+    var host = $('triage-inbox');
+    var T = (typeof ANF_TRIAGE !== 'undefined') ? ANF_TRIAGE : null;
+    if (!host || !T) return;
+    var initial = triageSnapshot();
+    T.mount(host, initial, { el: el, visible: triageVisible, allowed: triageMayAct,
+      privacyGeneration: triagePrivacyGeneration,
       onAction: function (item) {
-        if (item.kind === 'read' && openers[item.storyId]) openers[item.storyId]();
-        else startCardQueue(item.kind === 'learn' ? 'learn' : 'practice');
+        if (!triageVisible() || !triageMayAct())
+          return { ok: false, message: 'Private session or inbox closed — nothing opened or saved.' };
+        var fresh = triageSnapshot(), piles = T.classify(fresh.fsrs, fresh.reading);
+        var exact = piles.needs.concat(piles.worth, piles.low).find(function (candidate) {
+          return candidate.id === item.id && candidate.kind === item.kind && candidate.title === item.title &&
+            candidate.wordKey === item.wordKey && candidate.storyId === item.storyId;
+        });
+        if (!exact) return { ok: false, message: 'That item changed. Reopen Home and choose it again.' };
+        if (exact.kind === 'read') {
+          var target = fresh.targets[exact.storyId];
+          if (!target) return { ok: false, message: 'That story is no longer available.' };
+          showView('stories'); openGraded(target.story, target.level, 0, true);
+          return { ok: true };
+        }
+        var node = Object.prototype.hasOwnProperty.call(fresh.fsrs, exact.wordKey) ? fresh.fsrs[exact.wordKey] : null;
+        if (!node || (exact.kind !== 'learn' && exact.kind !== 'practice'))
+          return { ok: false, message: 'That exact word is no longer available.' };
+        if (exact.kind === 'learn' ? node.reps !== 0 :
+            !(node.reps > 0 && typeof node.due === 'number' && isFinite(node.due) && node.due <= Date.now()))
+          return { ok: false, message: 'That word is not ready for its normal review queue. Nothing opened or rescheduled.' };
+        reviewMode = 'cards';
+        reviewSession = ownTriageSession({ queue: [exact.wordKey], i: 0, done: 0 });
+        showView('review');
+        return { ok: true };
       } });
   }
   /* Offline share packet (app/offline-share.js): ticked saved words
@@ -7164,6 +7330,41 @@
     var b = el('button', 'btn small' + (cls ? ' ' + cls : ''), label);
     b.type = 'button'; b.addEventListener('click', fn); return b;
   }
+  function frGeneration() {
+    var safe = window.AnFSpanishSafe;
+    try { return safe && typeof safe.privateSessionGeneration === 'function' &&
+      safe.shouldPersist() ? safe.privateSessionGeneration() : null; }
+    catch (e) { return null; }
+  }
+  function frCurrent(owner) {
+    return !!owner && owner.isConnected && $('view-stories').classList.contains('active') &&
+      (!owner.closest('.fr-card') || $('story-reader').hidden);
+  }
+  function frAllowed(owner, generation) {
+    return frCurrent(owner) && typeof generation === 'number' && frGeneration() === generation;
+  }
+  function frRead() {
+    var read;
+    try { read = fr().readDurable(localStorage); } catch (e) { read = { ok: false }; }
+    if (read.ok) frState = read.state;
+    return read;
+  }
+  function frError(reason) {
+    if (reason === 'private') return 'Private or earlier form — not saved. Open a fresh ordinary form to continue.';
+    if (reason === 'stale') return 'That timer changed. Reopen Free Reading to check the current timer.';
+    if (reason === 'read' || reason === 'write') return 'Storage unavailable — nothing saved. Your existing log is unchanged. Try again.';
+    return 'Give minutes between 1 and ' + fr().CAP_MIN + '.';
+  }
+  function frCommit(owner, generation, expected, mutate, status) {
+    var result;
+    if (!frAllowed(owner, generation)) result = { ok: false, reason: 'private' };
+    else try { result = fr().transact(localStorage, expected, function () {
+      return frAllowed(owner, generation);
+    }, mutate); } catch (e) { result = { ok: false, reason: 'read' }; }
+    if (!result.ok) { if (status.isConnected) status.textContent = frError(result.reason); return null; }
+    frState = result.state;
+    return result.value;
+  }
   function frAfterLog(session) {
     frLive = false;
     frNotice = 'Logged ' + session.minutes + ' minutes of “' + session.title + '”' +
@@ -7172,6 +7373,19 @@
     renderFreeReadingBar();
     if ($('story-reader').hidden) renderStories();
   }
+  var frRefreshingPrivacy = false;
+  window.addEventListener('anf-private-session-change', function () {
+    if (frRefreshingPrivacy || !fr() || !$('view-stories').classList.contains('active')) return;
+    frRefreshingPrivacy = true;
+    try {
+      var old = $('story-list').querySelector('.fr-card');
+      if (old && $('story-reader').hidden) {
+        var wrap = el('div');
+        renderFreeReading(wrap);
+        old.replaceWith(wrap.firstChild);
+      } else renderFreeReadingBar();
+    } finally { frRefreshingPrivacy = false; }
+  });
   function renderFreeReadingBar() {
     if (!fr()) return;
     var list = $('story-list');
@@ -7182,101 +7396,141 @@
     }
     if (frTick) { clearInterval(frTick); frTick = null; }
     bar.innerHTML = '';
-    var state = frLoad();
-    var found = fr().assess(state, Date.now());
-    if (found && found.status === 'backwards') {
-      frSave();
-      frNotice = 'A reading timer was discarded because the clock had moved backwards. Nothing was logged.';
-      found = null;
-    }
+    bar.classList.remove('fr-done');
+    var read = frRead();
+    var state = read.ok ? read.state : frState || fr().empty();
+    // assess may mutate its argument on clock rollback; only a disposable
+    // copy is inspected. A recovered timer is never silently discarded.
+    var found = fr().assess(fr().normalize(state), Date.now());
+    var generation = frGeneration();
+    var status = el('p', 'muted small'); status.setAttribute('aria-live', 'polite');
+    if (!read.ok) status.textContent = frError('read');
+    if (generation === null) status.textContent = 'Private session: timers and reading logs are not saved. Your previous timer is kept.';
     if (!found) {
-      bar.hidden = !frNotice;
+      bar.hidden = !frNotice && !status.textContent;
       if (frNotice) {
         var note = el('p', 'fr-note', frNotice);
         note.setAttribute('aria-live', 'polite');
         bar.appendChild(note);
-        bar.appendChild(frBtn('OK', '', function () { frNotice = ''; renderFreeReadingBar(); }));
+        bar.appendChild(frBtn('OK', '', function () { if (!frCurrent(this)) return; frNotice = ''; renderFreeReadingBar(); }));
       }
+      bar.appendChild(status);
       return;
     }
     bar.hidden = false;
-    var a = found.active;
+    var a = state.active;
+    var expected = fr().normalize(state).active;
     bar.appendChild(el('p', 'kicker', 'Free Reading'));
-    if (!frLive) { /* found after a reload or a killed tab: offer, never assume */
+    function discard() {
+      if (!frCommit(this, generation, expected, function (candidate) {
+        fr().discard(candidate); return true;
+      }, status)) return;
+      frLive = false; frNotice = ''; renderFreeReadingBar();
+      if ($('story-reader').hidden) renderStories();
+    }
+    function keep() {
+      if (!frAllowed(this, generation)) { status.textContent = frError('private'); return; }
+      frLive = true; renderFreeReadingBar();
+    }
+    function openForm(minutes, owner) {
+      if (!frAllowed(owner, generation)) { status.textContent = frError('private'); return; }
+      var current = frRead();
+      if (!current.ok) { status.textContent = frError('read'); return; }
+      if (!fr().sameActive(current.state.active, expected)) { status.textContent = frError('stale'); return; }
+      if (Date.now() < expected.startedAt) {
+        status.textContent = 'Clock moved backwards. Timer kept; nothing was logged. Discard explicitly or wait for the clock to recover.';
+        return;
+      }
+      if (frTick) { clearInterval(frTick); frTick = null; }
+      frStopForm(bar, minutes, expected, generation);
+    }
+    if (found.status === 'backwards') {
+      bar.appendChild(el('p', 'fr-note', 'Clock moved backwards. Timer kept; nothing was logged. Discard explicitly or wait for the clock to recover.'));
+      bar.appendChild(frBtn('Discard timer', '', discard));
+      bar.appendChild(status);
+      return;
+    }
+    if (!frLive) {
       bar.appendChild(el('p', 'fr-note',
         'You started “' + a.title + '” ' + found.elapsedMin + ' minute' +
         (found.elapsedMin === 1 ? '' : 's') + ' ago, for ' + a.plannedMin +
         '. Nothing was logged — the app does not know how much of that was reading.'));
       var row = el('div', 'fr-row');
       row.appendChild(frBtn('Log ' + a.plannedMin + ' min', 'primary',
-        function () { frStopForm(bar, a.plannedMin); }));
+        function () { openForm(a.plannedMin, this); }));
       if (found.cappedMin !== a.plannedMin) {
         row.appendChild(frBtn('Log ' + found.cappedMin + ' min' +
           (found.elapsedMin > fr().CAP_MIN ? ' (capped)' : ''), '',
-          function () { frStopForm(bar, found.cappedMin); }));
+          function () { openForm(found.cappedMin, this); }));
       }
-      row.appendChild(frBtn('Keep reading', '', function () { frLive = true; renderFreeReadingBar(); }));
-      row.appendChild(frBtn('Discard timer', '', function () {
-        fr().discard(state); frSave(); frNotice = ''; renderFreeReadingBar();
-        if ($('story-reader').hidden) renderStories();
-      }));
-      bar.appendChild(row);
+      row.appendChild(frBtn('Keep reading', '', keep));
+      row.appendChild(frBtn('Discard timer', '', discard));
+      bar.appendChild(row); bar.appendChild(status);
       return;
     }
-    var clock = el('p', 'fr-clock');
-    clock.setAttribute('aria-live', 'off');
+    var clock = el('p', 'fr-clock'); clock.setAttribute('aria-live', 'off');
     bar.appendChild(el('p', 'fr-note', 'Reading “' + a.title + '” — just read. No quiz at the end.'));
     bar.appendChild(clock);
     var row2 = el('div', 'fr-row');
     row2.appendChild(frBtn('Stop and log', 'primary', function () {
-      var now = fr().assess(state, Date.now());
-      if (frTick) { clearInterval(frTick); frTick = null; }
-      frStopForm(bar, now ? Math.max(1, Math.round((Date.now() - a.startedAt) / 60000)) : a.plannedMin);
+      openForm(Math.max(1, Math.round((Date.now() - a.startedAt) / 60000)), this);
     }));
-    row2.appendChild(frBtn('Discard timer', '', function () {
-      fr().discard(state); frSave(); frLive = false; renderFreeReadingBar();
-      if ($('story-reader').hidden) renderStories();
-    }));
-    bar.appendChild(row2);
+    row2.appendChild(frBtn('Discard timer', '', discard));
+    bar.appendChild(row2); bar.appendChild(status);
     function tick() {
+      if (Date.now() < a.startedAt) {
+        clock.textContent = 'Clock moved backwards. Timer kept; nothing was logged.';
+        if (frTick) { clearInterval(frTick); frTick = null; }
+        return;
+      }
       var left = a.startedAt + a.plannedMin * 60000 - Date.now();
       if (left > 0) {
         var s = Math.ceil(left / 1000);
         clock.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + ' left';
       } else {
-        clock.textContent = 'Time is up — keep reading if you like. ' +
-          'Nothing is logged until you choose.';
+        clock.textContent = 'Time is up — keep reading if you like. Nothing is logged until you choose.';
         bar.classList.add('fr-done');
-        if (frTick) { clearInterval(frTick); frTick = null; } /* nothing left to count */
+        if (frTick) { clearInterval(frTick); frTick = null; }
       }
     }
     tick();
     if (!bar.classList.contains('fr-done')) frTick = setInterval(tick, 1000);
   }
-  function frStopForm(bar, minutes) {
-    var state = frLoad(), a = state.active;
-    if (!a) { renderFreeReadingBar(); return; }
+  function frStopForm(bar, minutes, expected, generation) {
+    if (!expected) { renderFreeReadingBar(); return; }
     bar.innerHTML = '';
     bar.classList.remove('fr-done');
     bar.appendChild(el('p', 'kicker', 'Free Reading'));
-    var label = el('label', 'fr-field', 'Minutes you actually read — “' + a.title + '”');
+    var label = el('label', 'fr-field', 'Minutes you actually read — “' + expected.title + '”');
     var input = el('input', 'fr-minutes');
     input.type = 'number'; input.min = '1'; input.max = String(fr().CAP_MIN);
     input.value = String(fr().clampMinutes(minutes) || 1);
-    label.appendChild(input);
-    bar.appendChild(label);
+    label.appendChild(input); bar.appendChild(label);
     var status = el('p', 'muted small'); status.setAttribute('aria-live', 'polite');
     function choose(outcome) {
       if (!input.isConnected || state.active !== a) return;
       var session = fr().log(state, Number(input.value), outcome, Date.now());
       if (!session) { status.textContent = 'Give minutes between 1 and ' + fr().CAP_MIN + '.'; return; }
       frSave(); frAfterLog(session);
+  }
+    function choose(owner, outcome) {
+      if (Date.now() < expected.startedAt) {
+        if (status.isConnected) status.textContent = 'Clock moved backwards. Timer kept; nothing was logged.';
+        return;
+      }
+      var session = frCommit(owner, generation, expected, function (candidate) {
+        return fr().log(candidate, Number(input.value), outcome, Date.now());
+      }, status);
+      if (session) frAfterLog(session);
     }
     var row = el('div', 'fr-row');
-    row.appendChild(frBtn('Stopped for now', 'primary', function () { choose('stopped'); }));
-    row.appendChild(frBtn('Finished it', '', function () { choose('finished'); }));
-    row.appendChild(frBtn('Abandon it — that is fine', '', function () { choose('abandoned'); }));
-    row.appendChild(frBtn('Keep reading', '', function () { frLive = true; renderFreeReadingBar(); }));
+    row.appendChild(frBtn('Stopped for now', 'primary', function () { choose(this, 'stopped'); }));
+    row.appendChild(frBtn('Finished it', '', function () { choose(this, 'finished'); }));
+    row.appendChild(frBtn('Abandon it — that is fine', '', function () { choose(this, 'abandoned'); }));
+    row.appendChild(frBtn('Keep reading', '', function () {
+      if (!frAllowed(this, generation)) { status.textContent = frError('private'); return; }
+      frLive = true; renderFreeReadingBar();
+    }));
     bar.appendChild(row);
     bar.appendChild(el('p', 'muted small',
       'Abandoning loses nothing: your place and words stay, and there is nothing to keep up.'));
@@ -7285,7 +7539,9 @@
   function renderFreeReading(wrap) {
     if (!fr()) return;
     renderFreeReadingBar();
-    var state = frLoad();
+    var read = frRead();
+    var state = read.ok ? read.state : frState || fr().empty();
+    var generation = frGeneration();
     var card = el('div', 'card fr-card');
     card.appendChild(el('p', 'kicker', 'Read for pleasure'));
     card.appendChild(el('h3', null, 'Free Reading'));
@@ -7294,6 +7550,9 @@
       'yourself. No quiz, no book report, nothing to keep up — putting a book ' +
       'down for good is a normal choice. The log stays on this device and ' +
       'travels in your progress backup; imported book text never does.'));
+    if (generation === null) card.appendChild(el('p', 'muted small',
+      'Private session: no reading timer or log will be saved. You can still read stories.'));
+    if (!read.ok) card.appendChild(el('p', 'muted small', frError('read')));
     var sum = fr().summarize(state, Date.now());
     if (sum.totalSessions) {
       card.appendChild(el('p', 'muted small fr-summary',
@@ -7386,11 +7645,18 @@
     var status = el('p', 'muted small'); status.setAttribute('aria-live', 'polite');
     card.appendChild(frBtn('Start reading', 'primary', function () {
       if (!select.isConnected) return;
+      if (!frCurrent(this)) return;
       var entry = entries[select.value];
       if (!entry) { status.textContent = 'Pick something to read first.'; return; }
-      frNotice = '';
-      fr().start(state, entry.make(level.value), Number(planned.value), Date.now());
-      frSave(); frLive = true;
+      if (generation === null && frGeneration() === null) {
+        // This path opens the usual reader only; its own privacy gates
+        // are supplied separately by the built-in/imported reader PRs.
+        entry.open(level.value); return; /* no Free Reading write */
+      }
+      if (!frCommit(this, generation, null, function (candidate) {
+        return fr().start(candidate, entry.make(level.value), Number(planned.value), Date.now());
+      }, status)) return;
+      frNotice = ''; frLive = true;
       entry.open(level.value);
       renderFreeReadingBar();
     }));
@@ -7406,9 +7672,10 @@
     mrow.appendChild(frBtn('Start timer for it', '', function () {
       var item = fr().manualItem(title.value);
       if (!item) { status.textContent = 'Give it a title first.'; return; }
-      frNotice = '';
-      fr().start(state, item, Number(planned.value), Date.now());
-      frSave(); frLive = true; renderStories();
+      if (!frCommit(this, generation, null, function (candidate) {
+        return fr().start(candidate, item, Number(planned.value), Date.now());
+      }, status)) return;
+      frNotice = ''; frLive = true; renderStories();
     }));
     var did = el('input', 'fr-minutes');
     did.type = 'number'; did.min = '1'; did.max = String(fr().CAP_MIN); did.placeholder = 'Minutes';
@@ -7423,9 +7690,10 @@
     mrow.appendChild(frBtn('Log reading I already did', '', function () {
       var item = fr().manualItem(title.value);
       if (!item) { status.textContent = 'Give it a title first.'; return; }
-      var session = fr().log(state, Number(did.value), outcome.value, Date.now(), item, true);
-      if (!session) { status.textContent = 'Give minutes between 1 and ' + fr().CAP_MIN + '.'; return; }
-      frSave(); frAfterLog(session);
+      var session = frCommit(this, generation, null, function (candidate) {
+        return fr().log(candidate, Number(did.value), outcome.value, Date.now(), item, true);
+      }, status);
+      if (session) frAfterLog(session);
     }));
     card.appendChild(mrow);
     card.appendChild(status);
@@ -7537,7 +7805,8 @@
     var c = reviewCounts();
     var s = streaksGet();
     var p = pointsGet();
-    var days = activeDays();
+    var today = todayKey();
+    var days = activeDays().filter(function (key) { return key <= today; });
     var act = activityGet();
     wrap.innerHTML = '';
     var stats = el('div', 'loop-tiles analytics-tiles');
@@ -7562,10 +7831,12 @@
     var AG = (typeof ANF_ANALYTICS_GROWTH !== 'undefined') ? ANF_ANALYTICS_GROWTH : null;
     for (var d = 1; d <= lastDay; d++) {
       var key = year + '-' + String(month + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
-      var inten = AG ? AG.dayIntensity(act[key])
-        : { count: act[key] ? 1 : 0, level: act[key] ? 1 : 0, backfilled: false };
+      var future = key > today;
+      var entry = future ? null : act[key];
+      var inten = AG ? AG.dayIntensity(entry)
+        : { count: entry ? 1 : 0, level: entry ? 1 : 0, backfilled: false };
       var cell = el('span', 'analytics-day' + (inten.level ? ' analytics-active analytics-l' + inten.level : '') +
-        (key === todayKey() ? ' analytics-today' : '') + (d > now.getDate() ? ' analytics-future' : ''), String(d));
+        (key === today ? ' analytics-today' : '') + (future ? ' analytics-future' : ''), String(d));
       if (inten.backfilled) cell.title = key + ' — active (dated evidence from before this calendar; no count was kept)';
       else if (inten.count) cell.title = key + ' — ' + inten.count + ' recorded action' + (inten.count === 1 ? '' : 's');
       cal.appendChild(cell);
@@ -7760,6 +8031,11 @@
       }
       return;
     }
+    var owner = reviewSession;
+    if (!triageOwnerAllowed(owner)) {
+      body.appendChild(el('p', 'muted small', 'Private session changed — this inbox review is not saved. Reopen the inbox in normal mode.'));
+      return;
+    }
     var all = fsrsGet();
     if (reviewSession.i >= reviewSession.queue.length) {
       recordRetrieval();
@@ -7804,7 +8080,13 @@
         var b = el('button', null, g[1] + ' · ' + fsrsIntervalLabel(node, g[0]));
         b.type = 'button';
         b.addEventListener('click', function () {
+          if (owner.triageOwned && (reviewSession !== owner || owner.queue[owner.i] !== key ||
+              !$('view-review').classList.contains('active') || !body.contains(b) || !triageOwnerAllowed(owner))) {
+            body.appendChild(el('p', 'muted small', 'Private session changed or this inbox review closed — nothing saved.'));
+            return;
+          }
           var all2 = fsrsGet();
+          if (owner.triageOwned && !all2[key]) { body.appendChild(el('p', 'muted small', 'That exact word is no longer available. Nothing saved.')); return; }
           fsrsApply(all2[key], g[0], Date.now());
           storeSet('anf-spanish-fsrs', all2);
           recordActivity('cards', 1);
@@ -9707,54 +9989,105 @@
 
   /* ----- v6.6: thinking-method lessons (Language Transfer-style) ----- */
   var thinkLesson = null;
-  function thinkProgress() { return storeGet('anf-spanish-thinking', {}); }
+  var thinkListEpoch = 0;
+  var thinkRenderEpoch = 0;
+  function thinkProgress() {
+    var p = storeGet('anf-spanish-thinking', {});
+    return p && typeof p === 'object' && !Array.isArray(p) ? p : {};
+  }
+  function thinkScope() {
+    try {
+      var h = window.AnFSpanishSafe;
+      if (h && typeof h.shouldPersist === 'function' && typeof h.privateSessionGeneration === 'function') {
+        var ordinary = h.shouldPersist() === true;
+        return { helper: h, generation: h.privateSessionGeneration(), ordinary: ordinary };
+      }
+    } catch (e) { /* no persistence without a trustworthy session */ }
+    return { helper: null, generation: null, ordinary: false };
+  }
+  function thinkCurrent(scope) {
+    var now = thinkScope();
+    return scope.helper === now.helper && scope.generation === now.generation && scope.ordinary === now.ordinary;
+  }
+  function thinkVisible() { return !!document.querySelector('#view-think.active'); }
+  function thinkNotice(box, text) {
+    var note = box.querySelector('.think-save-note');
+    if (!note) { note = el('p', 'muted small think-save-note'); note.setAttribute('role', 'status'); box.appendChild(note); }
+    note.textContent = text;
+  }
   function renderThink() {
     var list = $('think-list');
+    var epoch = ++thinkListEpoch, scope = thinkScope();
     list.innerHTML = '';
+    if (thinkLesson && !thinkCurrent(thinkLesson.scope)) thinkLesson = null;
     var prog = thinkProgress();
+    if (!scope.ordinary) thinkNotice(list, 'Private or unavailable session — thinking practice will not be saved.');
     ANF_V6.THINKING.forEach(function (lesson) {
-      var done = (prog[lesson.id] || 0);
+      var saved = prog[lesson.id];
+      var done = Number.isInteger(saved) && saved >= 0 && saved <= lesson.steps.length ? saved : 0;
       var card = el('div', 'card');
       card.appendChild(el('h3', null, lesson.title));
       card.appendChild(el('p', 'muted small', lesson.intro));
-      card.appendChild(el('p', 'muted small', done + ' of ' + lesson.steps.length + ' steps done'));
+      card.appendChild(el('p', 'muted small', done + ' of ' + lesson.steps.length + ' saved steps done'));
       var open = el('button', 'btn', done ? 'Continue' : 'Start the lesson');
       open.type = 'button';
-      open.addEventListener('click', function () { thinkLesson = { id: lesson.id, step: done < lesson.steps.length ? done : 0, revealed: false }; renderThinkLesson(); });
+      open.addEventListener('click', function () {
+        if (!thinkVisible() || epoch !== thinkListEpoch || !list.contains(open)) return;
+        if (!thinkCurrent(scope)) { thinkLesson = null; renderThink(); return; }
+        thinkLesson = { id: lesson.id, step: done < lesson.steps.length ? done : 0, revealed: false, scope: scope, note: '' };
+        renderThinkLesson();
+      });
       card.appendChild(open);
       list.appendChild(card);
     });
     var box = $('think-lesson');
-    if (thinkLesson) renderThinkLesson(); else box.hidden = true;
+    if (thinkLesson) renderThinkLesson(); else { box.hidden = true; box.innerHTML = ''; }
   }
   function renderThinkLesson() {
     var box = $('think-lesson');
+    var owner = thinkLesson, epoch = ++thinkRenderEpoch;
     box.hidden = false;
     box.innerHTML = '';
-    var lesson = ANF_V6.THINKING.filter(function (l) { return l.id === thinkLesson.id; })[0];
-    if (thinkLesson.step >= lesson.steps.length) {
+    var lesson = ANF_V6.THINKING.filter(function (l) { return l.id === owner.id; })[0];
+    function active(button) {
+      if (!thinkVisible() || epoch !== thinkRenderEpoch || thinkLesson !== owner || !box.contains(button)) return false;
+      if (!thinkCurrent(owner.scope)) {
+        thinkLesson = null;
+        renderThink();
+        thinkNotice($('think-list'), 'Session changed. Open a lesson again; the earlier step was not saved.');
+        return false;
+      }
+      return true;
+    }
+    if (owner.note) thinkNotice(box, owner.note);
+    else if (!owner.scope.ordinary) thinkNotice(box, 'Private or unavailable session — this practice is not saved.');
+    if (owner.step >= lesson.steps.length) {
       box.appendChild(el('h3', null, lesson.title + ' — done'));
       box.appendChild(el('p', null, 'You worked the whole idea through. The point was never the answers — it was the thinking. Come back tomorrow and do it again from the top; it will feel shorter.'));
       var restart = el('button', 'btn primary', 'Do it again from the top');
       restart.type = 'button';
-      restart.addEventListener('click', function () { thinkLesson = { id: lesson.id, step: 0, revealed: false }; renderThinkLesson(); });
+      restart.addEventListener('click', function () {
+        if (!active(restart)) return;
+        thinkLesson = { id: lesson.id, step: 0, revealed: false, scope: owner.scope, note: '' };
+        renderThinkLesson();
+      });
       box.appendChild(restart);
       var back = el('button', 'btn', 'All lessons');
       back.type = 'button';
-      back.addEventListener('click', function () { thinkLesson = null; renderThink(); });
+      back.addEventListener('click', function () { if (active(back)) { thinkLesson = null; renderThink(); } });
       box.appendChild(back);
       return;
     }
-    var step = lesson.steps[thinkLesson.step];
-    box.appendChild(el('p', 'kicker', lesson.title + ' · step ' + (thinkLesson.step + 1) + ' of ' + lesson.steps.length));
+    var step = lesson.steps[owner.step];
+    box.appendChild(el('p', 'kicker', lesson.title + ' · step ' + (owner.step + 1) + ' of ' + lesson.steps.length));
     box.appendChild(el('h3', null, step.x));
     box.appendChild(el('p', null, step.p));
-    if (!thinkLesson.revealed) {
+    if (!owner.revealed) {
       var pause = el('p', 'gloss', 'Pause. Build the answer in your head and say it aloud before you check. No writing, no looking it up.');
       box.appendChild(pause);
       var reveal = el('button', 'btn primary', 'I said it — show the answer');
       reveal.type = 'button';
-      reveal.addEventListener('click', function () { thinkLesson.revealed = true; renderThinkLesson(); });
+      reveal.addEventListener('click', function () { if (active(reveal)) { owner.revealed = true; owner.note = ''; renderThinkLesson(); } });
       box.appendChild(reveal);
     } else {
       var ans = el('div');
@@ -9762,19 +10095,30 @@
       if (step.w) ans.appendChild(el('p', 'gloss', step.w));
       var listen = el('button', 'btn small', 'Listen');
       listen.type = 'button';
-      listen.addEventListener('click', function () { speak(step.m, 'es-ES'); });
+      listen.addEventListener('click', function () { if (active(listen)) speak(step.m, 'es-ES'); });
       ans.appendChild(listen);
       ans.appendChild(el('p', 'gloss', 'Did you get it? Be honest.'));
       [['I got it', 'got'], ['Close — I see it now', 'close'], ['I missed it', 'missed']].forEach(function (g) {
         var b = el('button', 'btn small', g[0]);
         b.type = 'button';
         b.addEventListener('click', function () {
-          var prog = thinkProgress();
-          prog[lesson.id] = thinkLesson.step + 1;
-          storeSet('anf-spanish-thinking', prog);
-          thinkLesson.step++;
-          thinkLesson.revealed = false;
-          renderThinkLesson();
+          if (!active(b)) return;
+          if (owner.scope.ordinary) {
+            try {
+              var raw = localStorage.getItem('anf-spanish-thinking');
+              var prog = raw === null ? {} : JSON.parse(raw);
+              if (!prog || typeof prog !== 'object' || Array.isArray(prog)) throw new Error('Invalid saved progress');
+              prog[lesson.id] = owner.step + 1;
+              localStorage.setItem('anf-spanish-thinking', JSON.stringify(prog));
+              owner.note = 'Step saved.';
+            } catch (e) {
+              owner.note = 'Step not saved — storage unavailable. Try again.';
+              thinkNotice(box, owner.note);
+              return;
+            }
+          } else owner.note = 'Step complete for this session — not saved.';
+          owner.step++;
+          owner.revealed = false;
           renderThink();
         });
         ans.appendChild(b);
@@ -9782,6 +10126,12 @@
       box.appendChild(ans);
     }
   }
+  window.addEventListener('anf-private-session-change', function () {
+    if (!thinkVisible()) { thinkLesson = null; return; }
+    thinkLesson = null;
+    renderThink();
+    thinkNotice($('think-list'), 'Session changed. Open a lesson again; earlier practice is not carried across.');
+  });
 
   /* ----- v6.3: frequency sentence deck (top 1,000) ----- */
   var FREQ = null;
@@ -10092,6 +10442,7 @@
   /* ---------- navigation ---------- */
   function showView(name) {
     if (name !== 'stories') importedOpenToken++;
+    if (name !== 'stories') builtinStoryOwner = null;
     if (name !== 'stories' && document.querySelector('#view-stories.active')) stopListenAll();
     document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
     var target = $('view-' + name);
@@ -10264,6 +10615,7 @@
           gradedReadPlace > (storyProgress(currentStory).sentence || 0)) {
         saveStoryProgress(currentStory, { sentence: gradedReadPlace });
       }
+      builtinStoryOwner = null;
       /* Flush imported-book progress first so the library % is fresh. */
       flushImportedProgress().then(function () { renderStories(); });
     });

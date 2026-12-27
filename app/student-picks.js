@@ -277,11 +277,13 @@
       });
     }
     saveBtn.addEventListener('click', function () {
-      if (!tapped) return;
-      var current = normal() && tapped.normal && tapped.epoch === epoch ? load() : null;
-      var saved = !!current && !!saveWord(current, tapped.es, tapped.en, tapped.context) && store(current);
+      var picked = tapped;
+      if (!picked) return;
+      var current = normal() && picked.normal && picked.epoch === epoch ? load() : null;
+      var saved = !!current && !!saveWord(current, picked.es, picked.en, picked.context) && store(current);
       renderSaved();
-      status.textContent = saved ? 'Saved: ' + tapped.es + ' — ' + tapped.en : 'Not saved on this device: ' + tapped.es + ' — ' + tapped.en;
+      if (picked.epoch !== epoch) return;
+      status.textContent = saved ? 'Saved: ' + picked.es + ' — ' + picked.en : 'Not saved on this device: ' + picked.es + ' — ' + picked.en;
     });
     renderSaved();
     card.appendChild(savedBox);
@@ -351,6 +353,9 @@
       renderSaved();
     }
     if (root && typeof root.addEventListener === 'function') {
+      root.addEventListener('anf-private-session-change', function () {
+        if (!privateEntered && !shouldPersist()) resetSession(true);
+      });
       root.addEventListener('anf-spanish-private-entered', function () { resetSession(true); });
       root.addEventListener('anf-spanish-private-exited', function () { resetSession(false); });
     }

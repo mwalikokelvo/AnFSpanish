@@ -27,7 +27,7 @@
 (function (root) {
   'use strict';
 
-  var SOURCE_LABEL = 'Original drills · on this device · no AI, no network';
+  var SOURCE_LABEL = 'Original drills · on this device · no AI';
   var CONNECTORS = ['Primero', 'También', 'Y otra cosa'];
   var GREET = { es: 'Hola, ¿cómo estás?', en: 'Hello, how are you?' };
   var WHY = { es: '¿Por qué?', en: 'Why?' };
@@ -35,7 +35,7 @@
     es: 'Si no pregunta «¿por qué?», escucha su respuesta y di: «Cuéntame más».',
     en: 'If they do not ask "why?", listen to their answer and say: "Tell me more."'
   };
-  var STORAGE_KEY = 'anf-hook-planned-v1';
+  var STORAGE_KEY = 'anf-hook-planned-v2';
 
   /* Six original scenarios. Each hook is a small opinion that invites
      ¿Por qué?; each planned answer is three connector lines. */
@@ -188,6 +188,36 @@
     if (result === 'got-it') p.gotIt[id] = (p.gotIt[id] || 0) + 1;
     return p;
   }
+  // Strict count-only data. Legacy v1 has no privacy provenance and is
+  // deliberately left untouched and excluded from portable progress.
+  function validateProgress(value) {
+    function object(v) { return v && typeof v === 'object' && !Array.isArray(v); }
+    if (!object(value) || Object.keys(value).length !== 2 ||
+        !object(value.done) || !object(value.gotIt)) throw new Error('Invalid hook drill counts.');
+    var out = emptyProgress();
+    ['done', 'gotIt'].forEach(function (kind) {
+      Object.keys(value[kind]).forEach(function (id) {
+        var n = value[kind][id];
+        if (!scenario(id) || !Number.isSafeInteger(n) || n < 0) throw new Error('Invalid hook drill counts.');
+        out[kind][id] = n;
+      });
+    });
+    Object.keys(out.gotIt).forEach(function (id) {
+      if (out.gotIt[id] > (out.done[id] || 0)) throw new Error('Invalid hook drill recall count.');
+    });
+    return out;
+  }
+  function mergeProgress(a, b) {
+    a = validateProgress(a); b = validateProgress(b);
+    var out = emptyProgress();
+    ['done', 'gotIt'].forEach(function (kind) {
+      SCENARIOS.forEach(function (s) {
+        var n = Math.max(a[kind][s.id] || 0, b[kind][s.id] || 0);
+        if (n) out[kind][s.id] = n;
+      });
+    });
+    return out;
+  }
   function doneCount(progress) {
     if (!progress || !progress.done) return 0;
     return SCENARIOS.filter(function (s) {
@@ -201,7 +231,8 @@
     STORAGE_KEY: STORAGE_KEY, SCENARIOS: SCENARIOS, STEPS: STEPS,
     scenario: scenario, script: script, myLines: myLines,
     nextStep: nextStep, emptyProgress: emptyProgress,
-    recordResult: recordResult, doneCount: doneCount
+    recordResult: recordResult, doneCount: doneCount,
+    validateProgress: validateProgress, mergeProgress: mergeProgress
   };
   root.ANF_HOOK_PLANNED = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -211,7 +242,12 @@
 
   var picked = SCENARIOS[0].id;
   var state = { step: 'pick', revealed: 0 };
-  var progress = loadProgress();
+  var attemptCanSave = false;
+  if (typeof window.addEventListener === 'function') {
+    window.addEventListener('anf-spanish-private-entered', function () { attemptCanSave = false; });
+  }
+  var progress = emptyProgress();
+  var progressNote = "";
 
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, text) {
@@ -220,30 +256,53 @@
     if (text != null) n.textContent = text;
     return n;
   }
-  function loadProgress() {
-    try {
-      var raw = window.localStorage.getItem(STORAGE_KEY);
-      var p = raw ? JSON.parse(raw) : null;
-      return p && p.done ? p : emptyProgress();
-    } catch (e) { return emptyProgress(); }
+  function canSave() {
+    try { return !!(window.AnFSpanishSafe && window.AnFSpanishSafe.shouldPersist() === true); }
+    catch (e) { return false; }
   }
-  function saveProgress() {
-    try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); }
-    catch (e) { /* storage full/blocked: drill still works, unsaved */ }
+  function observePrivacy() {
+    if (!canSave()) attemptCanSave = false;
+  }
+  function loadProgress() {
+    var raw = window.localStorage.getItem(STORAGE_KEY);
+    return raw === null ? emptyProgress() : validateProgress(JSON.parse(raw));
+  }
+  function saveResult(id, result) {
+    observePrivacy();
+    if (!attemptCanSave) { progressNote = 'Private or unavailable saving: this practice was not saved.'; return; }
+    try {
+      var current = loadProgress();
+      if ((current.done[id] || 0) >= Number.MAX_SAFE_INTEGER) throw new Error('Count limit');
+      var next = validateProgress(recordResult(current, id, result));
+      observePrivacy();
+      if (!attemptCanSave) { progressNote = 'This practice was not saved.'; return; }
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      progress = next;
+      progressNote = 'Practice saved.';
+    } catch (e) { progressNote = 'Could not save or confirm this practice. Existing counts were not reset.'; }
   }
 
-  /* The ONLY path to speech in this module: a Hear tap. Device
-     voice, labelled in the UI — never automatic. */
+  /* A Hear tap uses only an explicitly local, matching device voice. */
   function hear(text) {
+    observePrivacy();
     var note = $('hook-planned-note');
-    if (!('speechSynthesis' in window)) {
-      if (note) note.textContent = 'No text-to-speech in this browser — read the line aloud yourself.';
-      return;
+    try {
+      var choice = window.localStorage.getItem('anf-spanish-voice');
+      var lang = choice === 'es' ? 'es-ES' : choice === 'ar' ? 'es-AR' : 'es-MX';
+      var voice = speechSynthesis.getVoices().find(function (v) {
+        return v.localService === true && String(v.lang).replace(/_/g, '-').toLowerCase() === lang.toLowerCase();
+      });
+      if (!voice) throw new Error('No matching local voice');
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.voice = voice;
+      u.lang = lang;
+      u.onerror = function () { if (note) note.textContent = 'Local speech could not be confirmed. Read the line aloud yourself.'; };
+      speechSynthesis.speak(u);
+      if (note) note.textContent = 'Local voice requested.';
+    } catch (e) {
+      if (note) note.textContent = 'No matching local voice available — read the line aloud yourself.';
     }
-    speechSynthesis.cancel();
-    var u = new SpeechSynthesisUtterance(text);
-    u.lang = 'es-ES';
-    speechSynthesis.speak(u);
   }
 
   function lineRow(who, line, hearLabel) {
@@ -268,22 +327,33 @@
     return b;
   }
   function go(action) {
+    if ((state.step === 'pick' && action === 'start') ||
+        (state.step === 'done' && action === 'again')) {
+      attemptCanSave = canSave();
+      progressNote = '';
+    } else observePrivacy();
     state = nextStep(state.step, action, state.revealed);
     if (state.step === 'done' && state.result) {
-      progress = recordResult(progress, picked, state.result);
-      saveProgress();
+      saveResult(picked, state.result);
     }
     render();
   }
 
   function render() {
+    if (state.step !== 'pick' && state.step !== 'done') observePrivacy();
     var stage = $('hook-planned-stage');
     var chips = $('hook-planned-chips');
     var prog = $('hook-planned-progress');
     if (!stage || !chips) return;
     if (prog) {
-      prog.textContent = doneCount(progress) + ' of ' + SCENARIOS.length +
-        ' scenarios recalled from memory on this device.';
+      if (canSave()) {
+        try { progress = loadProgress(); } catch (e) {
+          progressNote = 'Saved counts are unavailable; they will not be reset.';
+        }
+      }
+      prog.textContent = (canSave() ? doneCount(progress) + ' of ' + SCENARIOS.length +
+        ' scenarios recalled in exportable practice. ' : 'Practice is not saved in this session. ') +
+        progressNote + ' Earlier v1 counts stay on this device only (privacy provenance unknown).';
     }
     chips.innerHTML = '';
     SCENARIOS.forEach(function (s) {
@@ -378,7 +448,8 @@
         function () {
           var input = $('selftalk-input');
           if (input) {
-            input.value = myLines(picked);
+            input.value += (input.value && !/\s$/.test(input.value) ? " " : "") + myLines(picked);
+            input.dispatchEvent(new Event("input", { bubbles: true }));
             input.focus();
             input.scrollIntoView({ block: 'center' });
           }

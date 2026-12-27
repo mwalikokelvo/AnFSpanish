@@ -266,6 +266,9 @@ input[type="text"] { padding-left: 14px; background-image: none; }
   border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; color: var(--ink);
 }
 .tab.active { background: var(--card); box-shadow: var(--shadow); }
+#pattern-drills .tabs { flex-wrap: wrap; }
+#pattern-drills .tab { flex: 1 0 92px; }
+#pattern-drills .drill-q { display: flex; flex-wrap: wrap; gap: 8px; }
 
 .vocab-tools { display: flex; gap: 8px; margin-bottom: 10px; }
 
@@ -848,12 +851,12 @@ button[aria-pressed="true"] { outline: 2px solid var(--accent); }
 .analytics-today { outline: 2px solid var(--accent); outline-offset: -2px; font-weight: 800; }
 .analytics-future { color: var(--ink-3); } /* muted by token, not 2.28:1 opacity */
 /* Intensity shades: lightest = one recorded action or backfilled
-   evidence-only day; darkest = 8+ recorded actions. Text stays on
-   --good-ink so the day number remains readable at every level. */
-.analytics-l1 { background: rgba(52, 199, 89, .14); }
-.analytics-l2 { background: rgba(52, 199, 89, .30); }
-.analytics-l3 { background: rgba(52, 199, 89, .48); }
-.analytics-l4 { background: rgba(52, 199, 89, .68); }
+   evidence-only day; deepest = 8+ recorded actions. Theme ink is
+   legible on levels 1–3; the highest green needs dark ink in both themes. */
+.analytics-l1 { background: rgba(52, 199, 89, .14); color: var(--ink); }
+.analytics-l2 { background: rgba(52, 199, 89, .30); color: var(--ink); }
+.analytics-l3 { background: rgba(52, 199, 89, .48); color: var(--ink); }
+.analytics-l4 { background: rgba(52, 199, 89, .68); color: #000; }
 .analytics-legend { display: flex; align-items: center; gap: 4px; margin: 4px 0; }
 .analytics-swatch { display: inline-block; width: 14px; height: 14px; border-radius: 4px; }
 .analytics-growth { margin-top: 14px; }
@@ -1347,3 +1350,12 @@ html[data-theme="dark"] :is(#view-explore, #view-learn, #view-grammar, #view-dri
 
 #body-diagram summary { cursor:pointer; font-weight:600; min-height:44px; padding:.6rem 0; }
 #body-diagram [role=status]:empty { display:none; }
+.privacy-rows{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}
+.privacy-row{display:flex;gap:10px;align-items:flex-start}
+.privacy-kind{flex:0 0 118px;font-size:.78rem;font-weight:700;padding:3px 8px;border-radius:999px;border:1px solid var(--border,#d9e0d1);text-align:center}
+.privacy-stays .privacy-kind{background:rgba(46,125,50,.16)}
+.privacy-tap .privacy-kind{background:rgba(230,160,0,.18)}
+.privacy-never .privacy-kind{background:rgba(90,90,90,.18)}
+.privacy-receipt{white-space:pre-wrap;word-break:break-word;margin-top:10px;padding:10px;border:1px solid var(--border,#d9e0d1);border-radius:8px;font-size:.85rem}
+.privacy-defaults .btn{min-height:44px}
+@media (max-width:480px){.privacy-row{flex-direction:column;gap:4px}.privacy-kind{flex:none}}

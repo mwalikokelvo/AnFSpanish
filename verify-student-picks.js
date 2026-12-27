@@ -103,6 +103,35 @@ function run(src,safeSrc,scenario){
     word('ventana').click();button('Save this word').click();
     check(writes===1&&!JSON.parse(data).saved.some(x=>x.es==='andén'),'failed transition contaminated normal state');return true;
   }
+  if(scenario==='failedSessionRead'){
+    word('andén').click();
+    const get=win.sessionStorage.getItem;
+    win.sessionStorage.getItem=()=>{throw Error('synthetic session read failure')};
+    check(win.AnFSpanishSafe.shouldPersist()===false,'failed session read did not fail closed');
+    check(!all(host).some(x=>x.textContent.includes('old — old')),'normal words visible after failed session read');
+    button('Save this word').click();check(writes===0&&data===snapshot,'failed read saved');
+    win.sessionStorage.getItem=get;
+    check(win.AnFSpanishSafe.shouldPersist()===false,'latched failure silently recovered');
+    win.AnFSpanishSafe.setPrivateSession(false);button('Save this word').click();
+    check(writes===0&&data===snapshot,'failed read tap survived recovery');
+    word('ventana').click();button('Save this word').click();
+    check(writes===1&&!JSON.parse(data).saved.some(x=>x.es==='andén'),'failed read contaminated normal state');return true;
+  }
+  if(scenario==='lateFailedSessionRead'){
+    word('andén').click();
+    const get=win.sessionStorage.getItem;
+    win.sessionStorage.getItem=()=>{throw Error('synthetic session read failure during Save')};
+    button('Save this word').click();
+    check(writes===0&&data===snapshot,'late read failure saved');
+    check(!all(host).some(x=>x.textContent.includes('old — old')),'normal words visible after late read failure');
+    check(!all(host).some(x=>/^Saved:|^Not saved on this device:/.test(x.textContent)),'stale Save receipt appeared');
+    win.sessionStorage.getItem=get;
+    check(win.AnFSpanishSafe.shouldPersist()===false,'late read failure silently recovered');
+    win.AnFSpanishSafe.setPrivateSession(false);button('Save this word').click();
+    check(writes===0&&data===snapshot,'old tap survived recovery');
+    word('ventana').click();button('Save this word').click();
+    check(writes===1&&!JSON.parse(data).saved.some(x=>x.es==='andén'),'late read failure contaminated normal state');return true;
+  }
   if(scenario==='generation'){
     const before=win.AnFSpanishSafe.privateSessionGeneration();
     win.AnFSpanishSafe.setPrivateSession(true);
@@ -134,7 +163,7 @@ function run(src,safeSrc,scenario){
 }
 const safeSrc=fs.readFileSync(path.join(root,'app','safe-links.js'),'utf8');
 const failures=[];
-for(const scenario of ['normal','transition','privateInitial','missing','throwing','readfail','failwrite','gamePrivate','corrupt','failedPrivateEntry','failedPrivateExit','generation']){
+for(const scenario of ['normal','transition','privateInitial','missing','throwing','readfail','failwrite','gamePrivate','corrupt','failedPrivateEntry','failedPrivateExit','failedSessionRead','lateFailedSessionRead','generation']){
   try { assert.ok(run(spSrc,safeSrc,scenario),scenario); console.log('PASS',scenario); }
   catch(e) { failures.push(scenario); console.log('FAIL',scenario,e.message); }
 }

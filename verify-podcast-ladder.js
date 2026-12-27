@@ -62,3 +62,26 @@ assert.strictEqual(L.marksFor(u, 'immersive').length, 2);
 const backup = fs.readFileSync(path.join(root, 'app', 'progress-backup.js'), 'utf8');
 assert.ok(backup.includes("'anf-spanish-podcast-ladder-v1'"), 'backup store wired');
 console.log('verify-podcast-ladder: PASS');
+const B = require('./app/progress-backup.js');
+const key = 'anf-spanish-podcast-ladder-v1';
+function memory(data) {
+  const m = new Map([[key,JSON.stringify(data)]]);
+  return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};
+}
+const a={rungId:'easy',gist:90,retold:true,date:'2026-12-23'};
+const b={rungId:'immersive',gist:75,retold:false,date:'2026-12-23'};
+const c={...a,gist:91};
+const destination=memory({marks:[a,a,c]});
+const incoming=memory({marks:[a,b]});
+const parsed=B.parseProgress(JSON.stringify(B.exportProgress(incoming,Date.UTC(2026,11,24)).file));
+B.applyProgress(destination,parsed,'merge');
+assert.deepStrictEqual(JSON.parse(destination.getItem(key)).marks,[a,a,c,b]);
+B.applyProgress(destination,parsed,'merge');
+assert.deepStrictEqual(JSON.parse(destination.getItem(key)).marks,[a,a,c,b]);
+assert.strictEqual(L.addMark(L.emptyState(),'easy',' ',false,'2026-12-23'),null);
+console.log('podcast backup union retains existing multiplicity and is idempotent');
+
+const older = {...a,date:'2026-12-20',gist:20};
+const oldFile=B.parseProgress(JSON.stringify(B.exportProgress(memory({marks:[older]}),Date.UTC(2026,11,24)).file));
+B.applyProgress(destination,oldFile,'merge');
+assert.deepStrictEqual(JSON.parse(destination.getItem(key)).marks,[older,a,a,c,b]);
