@@ -12,9 +12,9 @@ var ANF_USAGE_DOUBTS = [
       { es: 'Salimos para el aeropuerto a las seis.', en: 'We left for the airport at six.' }
     ],
     quiz: [
-      { q: 'Which fits: “Estudio ___ el examen”?', o: ['por', 'para', 'both', 'neither'], a: 1, w: 'Para indicates the purpose: I study in order to (pass) the exam.' },
-      { q: 'Which fits: “Lo hice ___ ti”?', o: ['por', 'para', 'both', 'neither'], a: 0, w: 'Por here means “because of you” or “for your sake”.' },
-      { q: '“El tren pasa ___ Barcelona” — which preposition?', o: ['por', 'para', 'both', 'neither'], a: 0, w: 'Por shows the route: the train goes through Barcelona.' }
+      { q: 'Which fits: “Estudio ___ el examen” (to prepare for the exam)?', o: ['por', 'para', 'both', 'neither'], a: 1, w: 'Para indicates the purpose: I study in order to (pass) the exam.' },
+      { q: 'Which can complete “Lo hice ___ ti”, with different meanings?', o: ['por', 'para', 'both', 'neither'], a: 2, w: 'Lo hice por ti: you were my reason, or I acted for your sake. Lo hice para ti: I made or did it with you as the intended recipient.' },
+      { q: 'Which fits: “El tren pasa ___ Barcelona” (through Barcelona, on its route)?', o: ['por', 'para', 'both', 'neither'], a: 0, w: 'Por shows the route: the train goes through Barcelona.' }
     ]
   },
   {

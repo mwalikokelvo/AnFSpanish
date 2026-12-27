@@ -84,6 +84,7 @@ def main():
     gl3 = (APP / "data" / "grammar-lessons-3.js").read_text(encoding="utf-8")
     v6 = (APP / "data" / "v6-content.js").read_text(encoding="utf-8")
     learn = (APP / "data" / "learn-levels.js").read_text(encoding="utf-8")
+    usage_doubts = (APP / "data" / "usage-doubts.js").read_text(encoding="utf-8")
     graded = (APP / "data" / "graded-stories.js").read_text(encoding="utf-8")
     vocab_report = (APP / "data" / "vocab-report.js").read_text(encoding="utf-8")
     series_valdeluz = (APP / "data" / "series-valdeluz.js").read_text(encoding="utf-8")
@@ -210,6 +211,8 @@ def main():
     # Cloze requires the private-session gate in standalone files too.
     assert '<script src="safe-links.js"></script>' in html, "safe-links tag not found in index.html"
     html = html.replace('<script src="safe-links.js"></script>', "<script>\n" + safe_links + "\n</script>")
+    assert '<script src="data/usage-doubts.js"></script>' in html, "usage-doubts tag not found in index.html"
+    html = html.replace('<script src="data/usage-doubts.js"></script>', "<script>\n" + usage_doubts + "\n</script>")
     html = html.replace(
         '<script src="data/v3-content.js"></script>',
         "<script>\n" + v3 + "\n</script>",
