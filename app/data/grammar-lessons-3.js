@@ -334,7 +334,7 @@ ANF_GRAMMAR_LESSONS['Comparatives and Superlatives'] = [
       { q: '"Tan rápido como el tren" means…', options: ['faster than the train', 'as fast as the train', 'slower than the train', 'the fastest train'], a: 1, why: 'Tan… como means as… as.' }
     ] },
   { id: 'comparatives-3', title: 'The Irregulars: Mejor, Peor, Mayor, Menor',
-    body: 'Four adjectives have their own comparatives — no más needed. Bueno becomes mejor (better), malo becomes peor (worse), grande becomes mayor (older/bigger) and pequeño becomes menor (younger/smaller). El café es mejor que el té. Mi hermano es mayor que yo — older, not just bigger.',
+    body: 'Four adjectives have shorter comparative forms: mejor, peor, mayor and menor. Use mejor/peor for quality; más bueno/malo can also describe taste or character. Mayor/menor work for age, and más grande/pequeño are common for physical size (and some age uses). El café es mejor que el té. Mi hermano es mayor que yo — in an age comparison, older.',
     examples: [
       { es: 'Este restaurante es mejor que el otro.', en: 'This restaurant is better than the other one.' },
       { es: 'El clima hoy es peor que ayer.', en: 'The weather today is worse than yesterday.' },
@@ -342,12 +342,12 @@ ANF_GRAMMAR_LESSONS['Comparatives and Superlatives'] = [
       { es: 'Mi hermano es menor que yo.', en: 'My brother is younger than I am.' }
     ],
     quiz: [
-      { q: 'What is the comparative of "bueno"?', options: ['más bueno', 'mejor', 'buenísimo', 'buen'], a: 1, why: 'Bueno has the irregular comparative mejor.' },
-      { q: 'Complete: "Hoy estoy ___ que ayer." (worse)', options: ['peor', 'más malo', 'mal', 'malísimo'], a: 0, why: 'Peor is the irregular comparative of malo.' },
-      { q: '"Mi hermana es mayor que yo" means…', options: ['My sister is bigger than me.', 'My sister is older than me.', 'My sister is better than me.', 'My sister is smaller than me.'], a: 1, why: 'Mayor means older (or bigger) when comparing people.' }
+      { q: 'Which is the usual shorter comparative of "bueno" for quality?', options: ['más bueno', 'mejor', 'buenísimo', 'buen'], a: 1, why: 'Mejor is the usual quality comparative. Más bueno is also possible in meanings such as taste or kindness.' },
+      { q: 'Complete: "Hoy estoy ___ que ayer." (worse)', options: ['peor', 'más malo', 'mal', 'malísimo'], a: 0, why: 'Peor is the usual form for feeling worse. Más malo is also possible for taste or character.' },
+      { q: 'In an age comparison, "Mi hermana es mayor que yo" means…', options: ['My sister is bigger than me.', 'My sister is older than me.', 'My sister is better than me.', 'My sister is smaller than me.'], a: 1, why: 'Here mayor compares age, not physical size.' }
     ] },
   { id: 'comparatives-4', title: 'Superlatives: The Most and the -ísimo',
-    body: 'The superlative adds the article: el más + adjective + de (the most… of). Es el restaurante más bueno de la ciudad — or, with the irregular, el mejor restaurante de la ciudad. For emphasis without comparing, add -ísimo: buenísimo, rapidísimo, facilísimo. El tren es rapidísimo — the train is super fast.',
+    body: 'A relative superlative uses one definite article with the group: la chica más inteligente de la clase, or la más inteligente if chica is omitted. The usual short quality form is el mejor restaurante de la ciudad. For emphasis without a group comparison, add -ísimo: buenísimo, rapidísimo, facilísimo. El tren es rapidísimo — the train is super fast.',
     examples: [
       { es: 'Es el mejor restaurante de la ciudad.', en: 'It is the best restaurant in the city.' },
       { es: 'María es la más amable de la familia.', en: 'María is the kindest in the family.' },
@@ -355,8 +355,8 @@ ANF_GRAMMAR_LESSONS['Comparatives and Superlatives'] = [
       { es: 'La paella es buenísima.', en: 'The paella is really delicious.' }
     ],
     quiz: [
-      { q: 'How do you say "the best restaurant in the city"?', options: ['el restaurante más bueno de la ciudad', 'el mejor restaurante de la ciudad', 'el restaurante buenísimo de la ciudad', 'el restaurante más mejor de la ciudad'], a: 1, why: 'The superlative of bueno is el mejor.' },
-      { q: 'Complete: "Es la chica ___ de la clase." (most intelligent)', options: ['más inteligente', 'la más inteligente', 'más inteligente que', 'inteligentísima'], a: 1, why: 'The superlative needs the article: la más inteligente.' },
+      { q: 'Which uses the usual shorter form for "the best restaurant in the city"?', options: ['el restaurante más bueno de la ciudad', 'el mejor restaurante de la ciudad', 'el restaurante buenísimo de la ciudad', 'el restaurante más mejor de la ciudad'], a: 1, why: 'El mejor is the usual shorter relative superlative here; más bueno can also occur for tastes or character.' },
+      { q: 'Complete: "Es la chica ___ de la clase." (most intelligent)', options: ['más inteligente', 'la más inteligente', 'más inteligente que', 'inteligentísima'], a: 0, why: 'La chica already has the article. Add más inteligente; la más inteligente works only if chica is omitted here.' },
       { q: '"Buenísimo" means…', options: ['better', 'the best', 'very good', 'good enough'], a: 2, why: 'The -ísimo ending adds strong emphasis: very good.' }
     ] },
   { id: 'comparatives-5', title: 'Más de and menos de with numbers', body: 'With numbers, more than and less than are más de and menos de — not más que. Más de cien personas came to the party; menos de diez euros is cheap. Use que only when you compare two things directly: más grande que tu casa. If a number follows, it is always de.', examples: [
