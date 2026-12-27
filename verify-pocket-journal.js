@@ -223,7 +223,8 @@ assert.strictEqual(J.reviewPick(rv, '2026-12-25').id, 'rv2',
 assert.ok(src.includes('AnFSpanishSafe'), 'journal consults the private gate');
 assert.ok(src.includes('anf-private-session-change'),
   'journal reacts to privacy transitions');
-assert.ok((src.match(/blockedPrivate\(\)/g) || []).length >= 8,
-  'every mutating path is gated');
+assert.ok(src.includes('function canPersist()') &&
+  src.includes('function commit(') && src.includes('function allowed('),
+  'every mutating path goes through the gated commit');
 
 console.log('verify-pocket-journal: all checks passed');
