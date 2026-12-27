@@ -7,7 +7,7 @@
    the shell stays small. Audio is NEVER cached (110 MB) — it always
    goes to the network. No telemetry, no backend. Bump CACHE when
    the shell changes. */
-var CACHE = 'anf-spanish-v144';
+var CACHE = 'anf-spanish-v174';
 var PDF_CACHE = 'anf-spanish-pdf';
 
 var PRECACHE = [
@@ -117,6 +117,7 @@ self.addEventListener('activate', function (event) {
         /* Keep the user's offline downloads (graded stories) across
            shell updates — deleting them would silently un-download. */
         if (key !== CACHE && key !== 'anf-spanish-offline' &&
+            key !== 'anf-spanish-shared' &&
             key !== PDF_CACHE) return caches.delete(key);
       }));
     }).then(function () { return self.clients.claim(); })
@@ -137,6 +138,60 @@ function matchCurrentFirst(req) {
 
 self.addEventListener('fetch', function (event) {
   var req = event.request;
+  /* Share target: another app shares book file(s) to the installed
+     PWA. Stash them in a local cache and hand off to the page,
+     which imports them on-device through the normal queue.
+     Nothing is uploaded anywhere. */
+  if (req.method === 'POST' &&
+      new URL(req.url).pathname.slice(-12) === 'share-target') {
+    event.respondWith(req.formData().then(function (form) {
+      /* Same per-file ceiling as the import queue's largest
+         format limit (100 MB audio/archive/CBZ), enforced BEFORE
+         anything is stashed, plus a total stash cap — a share
+         must never fill Cache Storage with files the queue would
+         only refuse. Oversized files are counted and reported
+         to the page, never silently dropped. */
+      var MAX_FILE = 100 * 1024 * 1024, MAX_TOTAL = 150 * 1024 * 1024;
+      var MAX_FILES = 20;
+      var rejected = 0, total = 0;
+      var files = [];
+      form.getAll('books').forEach(function (f) {
+        if (!f || typeof f !== 'object' || !(f.size > 0)) return;
+        if (f.size > MAX_FILE || total + f.size > MAX_TOTAL ||
+            files.length >= MAX_FILES) {
+          rejected++; return;
+        }
+        total += f.size; files.push(f);
+      });
+      return caches.open('anf-spanish-shared').then(function (cache) {
+        /* A new share supersedes any abandoned stash: clear the
+           old entries first so shared books never accumulate. */
+        return cache.keys().then(function (keys) {
+          return Promise.all(keys.map(function (k) { return cache.delete(k); }));
+        }).then(function () {
+          return Promise.all(files.map(function (file, i) {
+            return cache.put('./shared-' + Date.now() + '-' + i, new Response(file, {
+              headers: { 'x-file-name': encodeURIComponent(file.name || 'book.txt'),
+                'content-type': file.type || 'application/octet-stream' }
+            }));
+          }));
+        });
+      }).then(function () { return { count: files.length, rejected: rejected }; });
+    }).then(function (r) {
+      if (!r.count && !r.rejected) {
+        return Response.redirect('./index.html?shared=0', 303);
+      }
+      return Response.redirect('./index.html?shared=1' +
+        (r.rejected ? '&sharedRejected=' + r.rejected : ''), 303);
+    }).catch(function () {
+      /* Failed hand-off: remove any partial stash, then report. */
+      return caches.delete('anf-spanish-shared').catch(function () {})
+        .then(function () {
+          return Response.redirect('./index.html?shared=0', 303);
+        });
+    }));
+    return;
+  }
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // external APIs: network only
