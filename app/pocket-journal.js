@@ -81,6 +81,14 @@
           listId: e.listId, date: e.date, text: e.text.trim(),
           done: e.done === true };
       });
+      /* Duplicate ids (old storage, hand-edited backup) would make
+         tick/delete hit the wrong line; suffix later copies so
+         every entry stays individually addressable. */
+      var seenIds = {};
+      s.entries.forEach(function (e, i) {
+        if (seenIds[e.id]) e.id = e.id + '-dup' + i;
+        seenIds[e.id] = true;
+      });
     }
     ['confirmedPhrases', 'dismissedPhrases'].forEach(function (k) {
       if (Array.isArray(v[k])) {
@@ -228,7 +236,7 @@
   }
 
   /* Yesterday's unfinished to-dos, offered for carry-over. A to-do
-     already written today (same words, accents aside) is not
+     already written today (same words; accents count) is not
      offered again, so tapping twice never duplicates a line. */
   /* Identity for carry-over dedupe: case, spacing and trailing
      punctuation do not make a new to-do, but accents and digits do —
@@ -269,12 +277,19 @@
      today, in your own words. Deterministic — the oldest line in the
      seven-day window that is not a to-do and not from today — so the
      pick is stable all day and looking back turns into writing.
+     A line already rewritten today (same list, same words) is
+     skipped, so the loop moves on instead of nagging.
      Returns null on a blank week; nothing is seeded or suggested
      from outside the learner's own entries. */
   function reviewPick(state, today) {
     var from = shiftDateKey(today, -6);
+    var rewritten = {};
+    state.entries.forEach(function (e) {
+      if (e.date === today) rewritten[e.listId + '|' + todoKey(e.text)] = true;
+    });
     var rows = state.entries.filter(function (e) {
-      return e.listId !== 'hoy' && e.date >= from && e.date < today;
+      return e.listId !== 'hoy' && e.date >= from && e.date < today &&
+        !rewritten[e.listId + '|' + todoKey(e.text)];
     }).sort(function (a, b) {
       return a.date < b.date ? -1 : a.date > b.date ? 1
         : (a.id < b.id ? -1 : 1);
