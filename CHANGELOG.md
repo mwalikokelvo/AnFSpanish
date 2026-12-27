@@ -7,6 +7,20 @@ so keep one `## [x.y.z]` section per release.
 
 ## [Unreleased]
 
+### Added
+
+- **Diario de bolsillo — semana, pendientes y repaso** (Learn):
+  today's to-dos in «Para hoy» tick «Hecho» / «Todavía no»,
+  yesterday's unfinished to-dos carry into today with one tap and
+  never duplicate (accents and digits still distinguish a to-do:
+  «tú» is not «tu», chapter 3 is not chapter 4), a coverage line
+  names which of the five lists still have no line today, «Mi
+  semana» flips back over the last seven days, and «Para repasar»
+  offers one earlier line of your own to write again today.
+  Plain-text export marks to-dos `[x]` / `[ ]`. Still localStorage
+  only, fresh install empty, no network. Covered by
+  `verify-pocket-journal.js`. Device UNVERIFIED.
+
 ## [1.2.0] — 2026-12-25
 
 > **Android: install the APK over the existing app. Never uninstall
