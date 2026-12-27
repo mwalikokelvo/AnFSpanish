@@ -1598,9 +1598,10 @@
   function parseFb2(bytes, fileName) {
     var s = decodeText(bytes);
     if (s.length > LIMITS.markupChars) fail('That FB2 file is too large to import safely.');
-    if (/<!ENTITY|<!DOCTYPE[^>]*\[|SYSTEM\s+["']/i.test(s)) {
-      fail('That FB2 file declares external entities (XXE) and was not imported.');
-    }
+    /* Linear XXE scan (checkXmlSafe): the old
+       /<!DOCTYPE[^>]*\[/ regex rescanned to end of file per
+       unclosed <!DOCTYPE opener — same quadratic freeze. */
+    checkXmlSafe(s, 'FB2');
     if (!/<FictionBook[\s>]/i.test(s)) {
       fail('That file is not a readable FB2 book (no FictionBook root).');
     }
@@ -1742,7 +1743,7 @@
         if (/^\s*\|?[\s:|-]+\|[\s:|-]*$/.test(line) && line.indexOf('-') !== -1) return;
         if (line.indexOf('|') !== -1) line = line.replace(/\|/g, ' ');
       }
-      images += (line.match(/!\[[^\]]*\]\([^)]*\)/g) || []).length;
+      images += mdBracketPass(line, 'image', true);
       cur.body.push(cleanMdInline(line));
     });
     flush();
@@ -1752,14 +1753,65 @@
     return finishBook({ title: t, author: author, format: 'Markdown',
       imagesSkipped: images }, chaptersFromSections(sections, t));
   }
+  /* Linear equivalent of the Markdown bracket regexes
+     (image / link / reference-link, in that order, plus the
+     image count): one indexOf pass per kind. The regexes
+     rescanned to end of line per '[' opener on a crafted line
+     ('[x ' repeats, no ']' anywhere) — quadratic freeze, the
+     same class as the tag strip above. Semantics match the
+     regexes exactly, with no length bound: alt/text/ref run
+     to the first ']', the URL to the first ')', link/ref text
+     must be non-empty, unmatched constructs stay literal.
+     The next-']' position is cached (it only moves forward);
+     the closing ')'/']' search is cached per ']' and a miss
+     means no closer exists in the rest of the line, so no
+     later opener can match either. */
+  function mdBracketPass(s, kind, countOnly) {
+    var open = kind === 'image' ? '![' : '[';
+    var mid = kind === 'ref' ? '[' : '(';
+    var closeCh = kind === 'ref' ? ']' : ')';
+    var out = [], count = 0, i = 0, copied = 0;
+    var rb = -2, end = -2, endFor = -2;
+    while (i < s.length) {
+      var at = s.indexOf(open, i);
+      if (at === -1) break;
+      var textStart = at + open.length;
+      if (rb === -2 || (rb !== -1 && rb < textStart)) {
+        rb = s.indexOf(']', textStart);
+      }
+      if (rb === -1) break;
+      if ((kind !== 'image' && rb === textStart) ||
+          s.charAt(rb + 1) !== mid) {
+        i = at + 1;
+        continue;
+      }
+      if (endFor !== rb) {
+        end = s.indexOf(closeCh, rb + 2);
+        endFor = rb;
+      }
+      if (end === -1) break;
+      if (countOnly) {
+        count++;
+      } else {
+        out.push(s.slice(copied, at));
+        out.push(kind === 'image' ? ' ' : s.slice(textStart, rb));
+      }
+      i = end + 1;
+      copied = i;
+    }
+    if (countOnly) return count;
+    out.push(s.slice(copied));
+    return out.join('');
+  }
   function cleanMdInline(line) {
     /* Tag spans (incl. <https://...> autolinks) strip linearly
        first; the old /<[^>]+>/g rescanned per '<' on a crafted
        line. Both strips became a space, as before. */
-    return stripTagSpans(String(line), ' ')
-      .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
-      .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-      .replace(/\[([^\]]+)\]\[[^\]]*\]/g, '$1')
+    var s = stripTagSpans(String(line), ' ');
+    s = mdBracketPass(s, 'image');
+    s = mdBracketPass(s, 'link');
+    s = mdBracketPass(s, 'ref');
+    return s
       .replace(/(\*\*|__)(.+?)\1/g, '$2')
       .replace(/(\*|_)(.+?)\1/g, '$2')
       .replace(/~~(.+?)~~/g, '$1')

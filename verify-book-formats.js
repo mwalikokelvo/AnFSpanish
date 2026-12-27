@@ -390,6 +390,17 @@ Emoji \u55357?\u56832? en el puerto.\par}`;
     '<?xml version="1.0"?><FictionBook><!--' + 'x'.repeat(9000) +
     '--><!ENTITY x SYSTEM "file:///etc/passwd"></FictionBook>'), inflate),
     /XXE/, 'FB2 late XXE refused');
+  /* Unclosed <!DOCTYPE repeats: the FB2 XXE scan is the linear
+     checkXmlSafe, not the old quadratic regex (29 s at 40k). A
+     benign DOCTYPE with '[sic]' in body text still imports. */
+  const fbDoctype = await BI.parseBook('roto.fb2', enc(
+    '<!DOCTYPE x '.repeat(60000) + fb2), inflate);
+  assert.strictEqual(fbDoctype.title, 'La farola & el mar',
+    'FB2 DOCTYPE-repeat junk imports readable book');
+  const fbBenign = await BI.parseBook('sic.fb2', enc(
+    '<!DOCTYPE FictionBook>' +
+    fb2.replace('El faro brillaba.', 'El faro [sic] brillaba.')), inflate);
+  assert.strictEqual(fbBenign.format, 'FB2', 'benign DOCTYPE + [sic] imports');
   const fbSniff = await BI.parseBook('renombrado.bin', enc(fb2), inflate);
   assert.strictEqual(fbSniff.format, 'FB2', 'FB2 content sniffed');
   console.log('ok - FB2 metadata/sections/XXE/script/binary/notes');
@@ -561,6 +572,44 @@ Emoji \u55357?\u56832? en el puerto.\par}`;
     c.sentences.join(' ')).join(' ');
   assert.match(mdJunkText, /Lucía miró el mar/);
   assert.match(mdJunkText, /El faro brillaba/);
+  /* Same freeze class in the bracket regexes: unclosed '[',
+     '![' and '[x](y' repeats rescanned to end of line per
+     opener (seconds at 20k, minutes at the markup cap). The
+     linear scan imports the readable lines around them. */
+  for (const junk of ['[x ', '![x ', '[x](y ']) {
+    const mdBracket = await BI.parseBook('roto.md', enc(
+      '# Diario\n\nLucía miró el mar.\n\n' + junk.repeat(20000) +
+      '\n\nEl faro brillaba.\n'), inflate);
+    const mdBracketText = mdBracket.chapters.map(c =>
+      c.sentences.join(' ')).join(' ');
+    assert.match(mdBracketText, /Lucía miró el mar/, 'bracket junk ' + junk);
+    assert.match(mdBracketText, /El faro brillaba/, 'bracket junk ' + junk);
+    assert.strictEqual(mdBracket.imagesSkipped || 0, 0,
+      'unclosed image not counted ' + junk);
+  }
+  /* Normal link / image / reference-link cleaning + image count
+     still work, with no length bound on text/alt/URL. */
+  const mdLinks = await BI.parseBook('enlaces.md', enc(
+    '# Puerto\n\nLucía miró el [mar](https://example.invalid/mar) ' +
+    'y el [faro][f1].\n\n![foto del puerto](puerto.jpg) ' +
+    '![otra](otra.png)\n\nEl barco salió temprano.\n'), inflate);
+  assert.strictEqual(mdLinks.imagesSkipped, 2, 'Markdown images counted');
+  const mdLinksText = mdLinks.chapters.map(c =>
+    c.sentences.join(' ')).join(' ');
+  assert.match(mdLinksText, /miró el mar y el faro/);
+  assert.ok(!/example\.invalid|puerto\.jpg|otra\.png|\[f1\]/.test(mdLinksText),
+    'Markdown link/image/reflink markup cleaned');
+  const mdLong = await BI.parseBook('largo.md', enc(
+    '# Puerto\n\nLucía vio [' + 'el faro '.repeat(80) +
+    '](https://example.invalid/' + 'a'.repeat(2500) + '). ' +
+    '![' + 'foto '.repeat(120) + '](larga.jpg)\n\n' +
+    'El barco salió temprano.\n'), inflate);
+  assert.strictEqual(mdLong.imagesSkipped, 1, 'long-alt image counted');
+  const mdLongText = mdLong.chapters.map(c =>
+    c.sentences.join(' ')).join(' ');
+  assert.match(mdLongText, /Lucía vio el faro/);
+  assert.ok(!/example\.invalid|larga\.jpg/.test(mdLongText),
+    'long link/image markup cleaned');
   console.log('ok - HTML/Markdown metadata/chapters/cleaning');
 
   /* --- DOCX / ODT --- */

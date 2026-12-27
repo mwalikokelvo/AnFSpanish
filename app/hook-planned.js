@@ -372,7 +372,7 @@
     }
     var out = emptyProgress();
     ['done', 'gotIt', 'due', 'streak'].forEach(function (kind) {
-      if (value[kind] == null) return;
+      if (shape === 'done,gotIt' && (kind === 'due' || kind === 'streak')) return;
       if (!object(value[kind])) throw new Error('Invalid hook progress.');
       Object.keys(value[kind]).forEach(function (id) {
         var n = value[kind][id];
@@ -382,7 +382,7 @@
         out[kind][id] = n;
       });
     });
-    if (value.history != null) {
+    if (shape !== 'done,gotIt') {
       if (!Array.isArray(value.history) || value.history.length > 365) {
         throw new Error('Invalid hook progress.');
       }
@@ -400,6 +400,20 @@
       if (out.streak[id] > (out.gotIt[id] || 0)) throw new Error('Invalid hook progress.');
     });
     return out;
+  }
+  function validateLegacyProgress(value) {
+    if (!value || Object.keys(value).sort().join(',') !== 'done,gotIt' || !value.done || !value.gotIt) throw new Error('Invalid legacy hook counts.');
+    var checked = validateProgress(value);
+    ['done', 'gotIt'].forEach(function (kind) {
+      Object.keys(checked[kind]).forEach(function (id) {
+        if (['comida', 'ciudad', 'musica', 'clima', 'trabajo', 'familia'].indexOf(id) < 0) throw new Error('Invalid legacy hook counts.');
+      });
+    });
+    return { done: checked.done, gotIt: checked.gotIt };
+  }
+  function validateCurrentProgress(value) {
+    if (!value || Object.keys(value).sort().join(',') !== 'done,due,gotIt,history,streak') throw new Error('Invalid current hook progress.');
+    return validateProgress(value);
   }
   function mergeProgress(a, b) {
     a = validateProgress(a); b = validateProgress(b);
@@ -454,7 +468,8 @@
     nextStep: nextStep, emptyProgress: emptyProgress,
     recordResult: recordResult, doneCount: doneCount,
     dueList: dueList, progressSummary: progressSummary,
-    validateProgress: validateProgress, mergeProgress: mergeProgress,
+    validateProgress: validateProgress, validateLegacyProgress: validateLegacyProgress,
+    validateCurrentProgress: validateCurrentProgress, mergeProgress: mergeProgress,
     dayNumber: dayNumber
   };
   root.ANF_HOOK_PLANNED = api;
@@ -490,11 +505,11 @@
   }
   function loadProgress() {
     var raw = window.localStorage.getItem(STORAGE_KEY);
-    if (raw !== null) return validateProgress(JSON.parse(raw));
+    if (raw !== null) return validateCurrentProgress(JSON.parse(raw));
     var legacy = window.localStorage.getItem(LEGACY_KEY);
     if (legacy !== null) {
       var old = JSON.parse(legacy);
-      var migrated = validateProgress({ done: old.done || {}, gotIt: old.gotIt || {} });
+      var migrated = validateProgress(validateLegacyProgress(old));
       SCENARIOS.forEach(function (sc) {
         if (migrated.done[sc.id]) migrated.due[sc.id] = dayNumber(new Date());
       });
