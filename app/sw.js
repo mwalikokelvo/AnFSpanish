@@ -38,6 +38,7 @@ var PRECACHE = [
   'listening-loop.js',
   'third-student.js',
   'same-story.js',
+  'describe-it.js',
   'speaking-replay.js',
   'explain-mastery.js',
   'writing-feedback.js',
