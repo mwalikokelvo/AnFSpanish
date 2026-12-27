@@ -260,6 +260,30 @@
       ['moneda', 'coin'], ['rieron', 'they laughed (reír)'], ['despacio', 'slowly']
     ]
   };
+  // Each row keeps the real and hypothetical sentences in the same frame.
+  var HYPOTHETICALS = [
+    { person: 'yo', real: 'Si tengo tiempo, viajo.', en: 'If I had time, I would travel.',
+      lead: 'Si', middle: 'tiempo,', end: '.', condition: 'tuviera', alternate: 'tuviese', result: 'viajaría' },
+    { person: 'tú', real: 'Si comes antes de salir, tienes más energía.', en: 'If you ate before leaving, you would have more energy.',
+      lead: 'Si', middle: 'antes de salir,', end: 'más energía.', condition: 'comieras', alternate: 'comieses', result: 'tendrías' },
+    { person: 'ella', real: 'Si va a la feria, compra pan.', en: 'If she went to the fair, she would buy bread.',
+      lead: 'Si ella', middle: 'a la feria,', end: 'pan.', condition: 'fuera', alternate: 'fuese', result: 'compraría' },
+    { person: 'nosotros', real: 'Si hablamos más claro, evitamos malentendidos.', en: 'If we spoke more clearly, we would avoid misunderstandings.',
+      lead: 'Si', middle: 'más claro,', end: 'malentendidos.', condition: 'habláramos', alternate: 'hablásemos', result: 'evitaríamos' },
+    { person: 'vosotros (Spain)', real: 'Si queréis descansar, apagáis el móvil.', en: 'If you all wanted to rest, you would turn off the phone.',
+      lead: 'Si', middle: 'descansar,', end: 'el móvil.', condition: 'quisierais', alternate: 'quisieseis', result: 'apagaríais' },
+    { person: 'ellos', real: 'Si dicen dónde están, encuentran ayuda.', en: 'If they said where they were, they would find help.',
+      lead: 'Si', middle: 'dónde están,', end: 'ayuda.', condition: 'dijeran', alternate: 'dijesen', result: 'encontrarían' }
+  ];
+
+  function checkHypothetical(row, condition, result) {
+    function form(value) { return String(value || '').trim().normalize('NFC').toLowerCase(); }
+    condition = form(condition);
+    var alternate = !!condition && condition === row.alternate;
+    return { condition: condition === row.condition || alternate,
+             result: form(result) === row.result, alternate: alternate };
+  }
+
   var RATES = { normal: 0.92, slow: 0.62 };
   var SAVED_KEY = 'anf-pattern-drills-saved-v1';
 
@@ -331,6 +355,7 @@
               VERBS: VERBS, STORY: STORY, RATES: RATES, choicesFor: choicesFor,
               TIMELINE_STOPS: TIMELINE_STOPS, timelineFor: timelineFor,
               chantText: chantText, timelineChoices: timelineChoices,
+              HYPOTHETICALS: HYPOTHETICALS, checkHypothetical: checkHypothetical,
               voiceLang: voiceLang, playQueue: playQueue, stopAudio: stopAudio };
   root.ANF_PATTERN_DRILLS = api;
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
@@ -471,6 +496,74 @@
       });
       var first = body.querySelector('.drill-field button');
       if (first) first.click();
+      body.insertBefore(btn('Build a hypothetical if sentence (B2)', renderHypothetical), body.firstChild);
+    }
+
+    function renderHypothetical() {
+      var index = 0;
+      function show() {
+        stopAudio();
+        body.innerHTML = '';
+        body.appendChild(btn('Back to sentence builder', renderBuilder));
+        var heading = el('h4', null, 'Hypothetical if sentences');
+        heading.tabIndex = -1;
+        body.appendChild(heading);
+        var intro = 'English often uses a past word after “if”. In Spanish, use the imperfect subjunctive for this imagined condition, then the conditional for the result.';
+        body.appendChild(el('p', 'muted small', intro));
+        body.appendChild(el('p', 'gloss', 'Not for this hypothetical: Si caminé más, estaría cansado.'));
+        body.appendChild(el('p', 'gloss', 'Hypothetical: Si caminara más, estaría cansado.'));
+        body.appendChild(el('p', 'muted small', 'Try the -ra forms you saw in Imperfect Subjunctive. The -se forms are also valid.'));
+        var row = HYPOTHETICALS[index];
+        body.appendChild(el('p', 'kicker', (index + 1) + ' / ' + HYPOTHETICALS.length + ' · ' + row.person));
+        body.appendChild(el('p', null, 'Real condition: ' + row.real));
+        body.appendChild(el('p', 'gloss', 'Imagine it instead: ' + row.en));
+        var form = el('form'), phrase = el('p', 'drill-q');
+        function slot(label, tail) {
+          var input = el('input'); input.type = 'text'; input.lang = 'es'; input.autocomplete = 'off';
+          input.setAttribute('aria-label', label);
+          phrase.appendChild(input);
+          phrase.appendChild(document.createTextNode(tail));
+          return input;
+        }
+        phrase.appendChild(document.createTextNode(row.lead + ' '));
+        var condition = slot('Verb in the if clause', ' ' + row.middle + ' ');
+        var result = slot('Verb in the result clause', row.end === '.' ? '.' : ' ' + row.end);
+        form.appendChild(phrase);
+        var check = el('button', 'btn primary small', 'Check both verbs'); check.type = 'submit';
+        form.appendChild(check);
+        var verdict = el('p', 'drill-hint'); verdict.setAttribute('role', 'status');
+        var model = el('p', 'gloss'); model.hidden = true;
+        var answer = row.lead + ' ' + row.condition + ' ' + row.middle + ' ' + row.result +
+          (row.end === '.' ? '.' : ' ' + row.end);
+        model.appendChild(document.createTextNode(answer + ' '));
+        model.appendChild(btn('Listen to the model', function () { speak(answer, RATES.slow); }));
+        var reveal = btn('Show the -ra model', function () { model.hidden = false; });
+        form.appendChild(reveal);
+        form.appendChild(verdict);
+        form.appendChild(model);
+        form.addEventListener('submit', function (event) {
+          event.preventDefault();
+          var scored = checkHypothetical(row, condition.value, result.value);
+          condition.className = scored.condition ? 'correct' : 'wrong';
+          result.className = scored.result ? 'correct' : 'wrong';
+          condition.setAttribute('aria-invalid', String(!scored.condition));
+          result.setAttribute('aria-invalid', String(!scored.result));
+          if (scored.condition && scored.result) {
+            verdict.textContent = scored.alternate ? 'Both verbs are right. Your -se form is valid; compare the -ra model.' : 'Both verbs are right.';
+            model.hidden = false;
+          } else {
+            verdict.textContent = (scored.condition ? '' : 'If clause: use the imperfect subjunctive for ' + row.person + '. ') +
+              (scored.result ? '' : 'Result clause: use the conditional for ' + row.person + '.');
+          }
+        });
+        body.appendChild(form);
+        body.appendChild(btn(index + 1 < HYPOTHETICALS.length ? 'Next sentence' : 'Start again', function () {
+          index = (index + 1) % HYPOTHETICALS.length;
+          show();
+        }));
+        heading.focus();
+      }
+      show();
     }
 
     function renderVerb() {
