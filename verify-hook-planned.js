@@ -26,7 +26,7 @@ eq('connectors in order', HP.CONNECTORS.join(','), 'Primero,También,Y otra cosa
 eq('greet exact', HP.GREET.es, 'Hola, ¿cómo estás?');
 eq('why exact (two words, accent)', HP.WHY.es, '¿Por qué?');
 eq('source label is honest offline', HP.SOURCE_LABEL,
-  'Original drills · on this device · no AI, no network');
+  'Original drills · on this device · no AI');
 const EXPECTED = {
   comida: ['Para mí, el desayuno es la mejor comida del día.',
     'Primero, me da energía para empezar el día.',
@@ -112,7 +112,7 @@ p = HP.recordResult(p, 'clima', 'got-it');
 eq('two scenarios recalled', HP.doneCount(p), 2);
 p = HP.recordResult(p, 'pais', 'got-it');
 eq('unknown scenario not recorded', HP.doneCount(p), 2);
-eq('progress key is namespaced', HP.STORAGE_KEY, 'anf-hook-planned-v1');
+eq('progress key is namespaced', HP.STORAGE_KEY, 'anf-hook-planned-v2');
 eq('legacy progress without gotIt does not throw',
   HP.doneCount(HP.recordResult({ done: {} }, 'comida', 'got-it')), 1);
 
