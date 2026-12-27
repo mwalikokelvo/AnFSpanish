@@ -270,8 +270,10 @@
       // Preserve stable within-day order, but older imported marks must
       // not become the current recommendation merely by being appended.
       joined.marks = marks.sort(function (a, b) {
-  }
-  }
+        return String(a && a.date || '').localeCompare(String(b && b.date || ''));
+      });
+      return joined;
+    }
     if (key === 'anf-spanish-experiment-loop-v1' &&
         (Array.isArray(cur.trials) || Array.isArray(inc.trials))) {
       // Legacy trials lack stable IDs. Union by maximum exact occurrence
@@ -328,13 +330,9 @@
         if (mode === 'merge' && before[key] !== null && before[key] !== undefined && STORES[key] !== 'raw') {
           try { value = checkStore(key, mergeStore(key, checkStore(key, JSON.parse(before[key])), value)); }
           catch (e) {
-            if (key === 'anf-hook-planned-v2') throw e;
+            if (key === 'anf-hook-planned-v2' || key === 'anf-spanish-experiment-loop-v1') throw e;
             value = data.stores[key];
           } /* other damaged current stores: file wins */
-            // A failed experiment union must not silently replace its history.
-            if (key === 'anf-spanish-experiment-loop-v1') throw e;
-            value = data.stores[key]; /* damaged current store: file wins */
-          }
         }
         storage.setItem(key, STORES[key] === 'raw' ? value : JSON.stringify(value));
       });
