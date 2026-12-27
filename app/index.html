@@ -442,9 +442,52 @@
       </div>
       <p id="progress-backup-status" role="status" class="muted small" style="overflow-wrap:anywhere"></p>
     </div>
+    <div class="card" id="account-sync-card">
+      <h3>Account sync — same progress on every device</h3>
+      <p class="muted small">Optional. Without an account everything stays on this device, exactly as before. With one, your progress, journal, saved words and settings sync end-to-end encrypted: the server only ever holds ciphertext it cannot read, and your password and key never leave this device. Cloud API keys and imported book text never sync.</p>
+      <div id="account-sync-signed-out">
+        <p><label>Sync server address<br><input id="account-sync-server" type="url" placeholder="https://your-sync-server.example" autocomplete="off" style="width:100%"></label></p>
+        <p><label>Email<br><input id="account-sync-email" type="email" autocomplete="username" style="width:100%"></label></p>
+        <p><label>Password<br><input id="account-sync-password" type="password" autocomplete="current-password" style="width:100%"></label></p>
+        <p><label>This device's name<br><input id="account-sync-device" type="text" placeholder="Phone" style="width:100%"></label></p>
+        <button id="account-sync-login" class="btn primary" type="button">Sign in &amp; sync</button>
+        <button id="account-sync-register" class="btn" type="button">Create account</button>
+        <button id="account-sync-passkey-login" class="btn" type="button">Sign in with passkey</button>
+        <p class="muted small">A passkey signs you in, but it cannot decrypt your data by itself — you still enter your password to unlock, unless your platform provides PRF key material. Lost password <em>and</em> lost recovery key means synced data cannot be recovered, by design: nobody else holds a copy of your key.</p>
+        <details>
+          <summary>Forgot password? Reset with recovery key</summary>
+          <p><label>Recovery key<br><input id="account-sync-recovery-input" type="text" autocomplete="off" style="width:100%"></label></p>
+          <p><label>New password<br><input id="account-sync-new-password" type="password" autocomplete="new-password" style="width:100%"></label></p>
+          <button id="account-sync-reset" class="btn" type="button">Reset password &amp; re-encrypt Spanish data</button>
+          <p class="muted small">Resetting changes your key. This app re-encrypts its sections; open your other apps and reset there too, or their sections stay unreadable under the old key.</p>
+        </details>
+      </div>
+      <div id="account-sync-signed-in" hidden>
+        <p id="account-sync-who" class="small"></p>
+        <p id="account-sync-unlock-row"><label>Password to unlock<br><input id="account-sync-unlock-password" type="password" autocomplete="current-password" style="width:100%"></label>
+        <button id="account-sync-unlock" class="btn primary" type="button">Unlock</button></p>
+        <button id="account-sync-now" class="btn primary" type="button">Sync now</button>
+        <button id="account-sync-devices-btn" class="btn" type="button">Devices</button>
+        <button id="account-sync-passkey-register" class="btn" type="button">Add passkey</button>
+        <button id="account-sync-signout" class="btn" type="button">Sign out</button>
+        <p id="account-sync-receipt" class="muted small"></p>
+        <ul id="account-sync-devices"></ul>
+        <ul id="account-sync-conflicts"></ul>
+        <details>
+          <summary>Export or delete account</summary>
+          <p><button id="account-sync-export" class="btn" type="button">Export account (ciphertext)</button>
+          <button id="account-sync-signout-all" class="btn" type="button">Sign out everywhere</button></p>
+          <p><label>Password to delete the account<br><input id="account-sync-delete-password" type="password" autocomplete="current-password" style="width:100%"></label></p>
+          <button id="account-sync-delete" class="btn" type="button">Delete account on server</button>
+          <p class="muted small">Deleting wipes the server copy. Progress on this device stays.</p>
+        </details>
+      </div>
+      <p id="account-sync-recovery" class="small" style="overflow-wrap:anywhere" hidden></p>
+      <p id="account-sync-status" role="status" class="muted small" style="overflow-wrap:anywhere"></p>
+    </div>
     <div class="card">
       <h3>About AnF Spanish</h3>
-      <p>A small, ad-free Spanish–English dictionary and translator. It works offline for dictionary words, using data stored on this device. No account, no tracking, no ads, no premium tier. Search any Spanish word — including conjugated forms like <em>hablo</em> or <em>fuimos</em> — and it finds the base word.</p>
+      <p>A small, ad-free Spanish–English dictionary and translator. It works offline for dictionary words, using data stored on this device. No account needed, no tracking, no ads, no premium tier. Optional account sync above is end-to-end encrypted. Search any Spanish word — including conjugated forms like <em>hablo</em> or <em>fuimos</em> — and it finds the base word.</p>
     </div>
     <div class="card">
       <h3>Where the words come from</h3>
@@ -837,5 +880,6 @@
 <script src="say-next.js"></script>
 <script src="hook-planned.js"></script>
 <script src="progress-backup.js"></script>
+<script src="account-sync.js"></script>
 </body>
 </html>
