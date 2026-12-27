@@ -2260,3 +2260,26 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
 - Interview: none — mechanical distinction.
 - Real example/taste: clear examples matching the app's calm tone.
 
+
+## Proposed by Grok research Dec 26 2026 night (queue empty — waiting for claim)
+
+### Street pack: At the post office — Spain, Mexico, Argentina
+- Outcome: New original street pack with 10 phrases and a short quiz for sending mail and packages, with regional notes.
+- Pass/fail: Pack loads in the street section; quiz scores correctly; content is original and not recycled from stories. No network.
+- Research: High-frequency everyday speech. RAE/Fundéu for any usage notes. Original writing only.
+- Interview: none — content style matches existing packs; dialect tags all/es/mx/ar.
+- Real example/taste: calm original phrases like "un sello para esta carta, por favor".
+
+### Dictation set: At the doctor's office
+- Outcome: New original dictation set of 12 sentences about medical appointments and symptoms, with regional tags.
+- Pass/fail: Set appears in Listen; grading ignores accents as existing; content original.
+- Research: High-frequency medical phrases. Existing dictation framework.
+- Interview: none — matches existing sets.
+- Real example/taste: short original sentences for A2 level.
+
+### Usage-doubts lesson: «haber» vs «a ver»
+- Outcome: Short original lesson distinguishing the two forms with a 5-question quiz, based on Fundéu/RAE guidance.
+- Pass/fail: Lesson loads; quiz accepts correct answers; content original, not copied.
+- Research: FundéuRAE recommendation on haber/a ver. Write in own words.
+- Interview: none — mechanical distinction.
+- Real example/taste: clear examples matching the app's calm tone.
