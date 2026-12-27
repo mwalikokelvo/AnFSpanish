@@ -1585,70 +1585,149 @@
   }
 
   /* --- FB2 (FictionBook XML; XXE refused, binary skipped) --- */
+  /* One forward scan of FB2 markup. Attribute values can contain
+     '>'; do not stop inside a quote or restart at a tag-looking
+     string in a comment/CDATA. An invalid opener restarts at the
+     next '<'; a too-long or unclosed quoted tag is refused rather
+     than leaking its attributes into readable text. Hidden XML
+     blocks are skipped without searching backwards. */
+  function walkFb2(xml, onTag, onText) {
+    var hidden = '', hiddenDepth = 0, i = 0;
+    var hiddenTags = { script:1, style:1, head:1, svg:1, math:1, binary:1, image:1 };
+    function text(part, literal) { if (!hidden && onText) onText(part, literal); }
+    while (i < xml.length) {
+      var lt = xml.indexOf('<', i);
+      if (lt === -1) { text(xml.slice(i)); break; }
+      text(xml.slice(i, lt));
+      if (xml.startsWith('<!--', lt) || xml.startsWith('<![CDATA[', lt) ||
+          xml.startsWith('<?', lt)) {
+        var cdata = xml.startsWith('<![CDATA[', lt);
+        var pi = xml.startsWith('<?', lt);
+        var marker = cdata ? ']]>' : pi ? '?>' : '-->';
+        var content = lt + (cdata ? 9 : pi ? 2 : 4);
+        var close = xml.indexOf(marker, content);
+        if (close === -1) break;
+        text(cdata ? xml.slice(content, close) : ' ', cdata);
+        i = close + marker.length; continue;
+      }
+      var quote = '', gt = lt + 1, limit = Math.min(xml.length, lt + 4001);
+      for (; gt < limit; gt++) {
+        var ch = xml.charAt(gt);
+        /* Raw '<' is invalid even inside an XML attribute value. */
+        if (ch === '<') break;
+        if (quote) { if (ch === quote) quote = ''; }
+        else if (ch === '"' || ch === "'") quote = ch;
+        else if (ch === '>') break;
+      }
+      if (gt === limit) fail('That FB2 file contains an unclosed or overlong XML tag.');
+      if (xml.charAt(gt) === '<') { i = gt; continue; }
+      var tag = xml.slice(lt + 1, gt).trim();
+      i = gt + 1;
+      var m = /^(\/?)([A-Za-z_][\w:.-]*)(?=[\s/>]|$)/.exec(tag);
+      if (!m) { text(' '); continue; }
+      var name = m[2].toLowerCase(), closing = !!m[1], empty = /\/\s*$/.test(tag);
+      if (hidden) {
+        if (name === hidden && !empty) {
+          if (closing) { if (--hiddenDepth === 0) hidden = ''; }
+          else hiddenDepth++;
+        }
+        continue;
+      }
+      if (Object.prototype.hasOwnProperty.call(hiddenTags, name)) {
+        text(' ');
+        if (!closing && !empty) { hidden = name; hiddenDepth = 1; }
+        continue;
+      }
+      if (onTag && onTag(name, closing, empty, lt, i, tag) === false) return;
+    }
+  }
+  /* Top-level spans of one element, with actual tag boundaries.
+     Each nested opener/closer is visited once, even 40k sections. */
+  function fb2Elements(xml, wanted, visit) {
+    var depth = 0, start = 0, contentStart = 0, opener = '';
+    walkFb2(xml, function (name, closing, empty, lt, end, tag) {
+      if (name.split(':').pop() !== wanted) return;
+      if (!closing) {
+        if (empty) return;
+        if (depth++ === 0) { start = lt; contentStart = end; opener = tag; }
+      } else if (depth > 0 && --depth === 0) {
+        return visit(start, contentStart, lt, end, opener);
+      }
+    });
+  }
   function fb2SectionText(xml) {
-    var s = stripDangerousBlocks(xml)
-      .replace(/<binary[\s\S]*?(<\/binary>|$)/gi, ' ')
-      .replace(/<image[^>]*\/?>(<\/image>)?/gi, ' ');
-    s = s.replace(/<\/?(p|v|subtitle|text-author|date|empty-line|stanza|poem|cite|epigraph|annotation|title)[\s>]/gi,
-      function (m) { return m.charAt(1) === '/' ? '\n\n' : '\n'; });
-    s = stripTagsLinear(s);
-    return decodeEntities(s).replace(/[ \t]+/g, ' ')
+    var out = [];
+    var blocks = { p:1, v:1, subtitle:1, 'text-author':1, date:1,
+      'empty-line':1, stanza:1, poem:1, cite:1, epigraph:1, annotation:1, title:1 };
+    walkFb2(xml, function (name, closing) {
+      out.push(Object.prototype.hasOwnProperty.call(blocks, name)
+        ? (closing ? '\n\n' : '\n')
+        : Object.prototype.hasOwnProperty.call(BLOCK_TAGS, name) ? '\n\n' : ' ');
+    }, function (part, literal) { out.push(literal ? part : decodeEntities(part)); });
+    return out.join('').replace(/[ \t]+/g, ' ')
       .replace(/ ?\n ?/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  }
+  function fb2MetaText(xml, wanted) {
+    var value = '';
+    fb2Elements(xml, wanted, function (start, contentStart, close) {
+      value = fb2SectionText(xml.slice(contentStart, close))
+        .replace(/\s+/g, ' ').trim();
+      return false;
+    });
+    return value;
   }
   function parseFb2(bytes, fileName) {
     var s = decodeText(bytes);
     if (s.length > LIMITS.markupChars) fail('That FB2 file is too large to import safely.');
-    /* Linear XXE scan (checkXmlSafe): the old
-       /<!DOCTYPE[^>]*\[/ regex rescanned to end of file per
-       unclosed <!DOCTYPE opener — same quadratic freeze. */
+    /* Keep the bounded XXE scan: no declarations are resolved. */
     checkXmlSafe(s, 'FB2');
     if (!/<FictionBook[\s>]/i.test(s)) {
       fail('That file is not a readable FB2 book (no FictionBook root).');
     }
     var images = (s.match(/<image[\s>]/gi) || []).length;
-    var title = cleanMeta(xmlText(s, 'book-title')) ||
+    var title = fb2MetaText(s, 'book-title') ||
       String(fileName || 'Book').replace(/\.[^.]+$/, '');
     var author = '';
-    var ti = s.match(/<title-info>[\s\S]*?<\/title-info>/i);
-    if (ti) {
-      var first = xmlText(ti[0], 'first-name'), last = xmlText(ti[0], 'last-name'),
-        nick = xmlText(ti[0], 'nickname');
-      author = cleanMeta([first, last].filter(Boolean).join(' ') || nick);
-    }
-    var body = s, bodyRe = /<body([^>]*)>([\s\S]*?)<\/body>/gi, bm;
-    var bodies = [];
-    while ((bm = bodyRe.exec(s)) !== null) bodies.push(bm);
-    if (bodies.length) {
-      var mainBody = bodies.filter(function (b) {
-        return !/name\s*=\s*["'](notes|comments)["']/i.test(b[1]);
-      })[0] || bodies[0];
-      body = mainBody[2];
-    }
-    /* Top-level <section> split with nesting depth, linear scan. */
-    var lower = body.toLowerCase(), chapters = [], pos = 0, guard = 0;
-    while (pos < body.length && guard++ < LIMITS.chapters + 5) {
-      var open = lower.indexOf('<section', pos);
-      if (open === -1) break;
-      var depth = 0, j = open, end = -1;
-      while (j < body.length) {
-        var no = lower.indexOf('<section', j);
-        var nc = lower.indexOf('</section>', j);
-        if (nc === -1) break;
-        if (no !== -1 && no < nc) { depth++; j = no + 8; }
-        else { depth--; j = nc + 10; if (depth === 0) { end = j; break; } }
+    fb2Elements(s, 'title-info', function (start, contentStart, close, end) {
+      var ti = s.slice(contentStart, close);
+      var first = fb2MetaText(ti, 'first-name'), last = fb2MetaText(ti, 'last-name'),
+        nick = fb2MetaText(ti, 'nickname');
+      author = [first, last].filter(Boolean).join(' ') || nick;
+      return false;
+    });
+    var firstBody = null, mainBody = null;
+    fb2Elements(s, 'body', function (start, contentStart, close, end, tag) {
+      if (!firstBody) firstBody = [contentStart, close];
+      var attrs = /\s+([A-Za-z_][\w:.-]*)\s*=\s*(?:"([^"]*)"|'([^']*)')/g, attr;
+      var notes = false;
+      while ((attr = attrs.exec(tag)) !== null) {
+        if (attr[1].toLowerCase() === 'name') {
+          notes = /^(notes|comments)$/i.test(attr[2] === undefined ? attr[3] : attr[2]);
+          break;
+        }
       }
-      if (end === -1) break;
-      var sec = body.slice(open, end);
-      var secTitle = '';
-      var tm = sec.match(/<title>([\s\S]*?)<\/title>/i);
-      if (tm) secTitle = fb2SectionText(tm[1]).replace(/\n+/g, ' ').slice(0, 120);
-      var text = fb2SectionText(sec.replace(/<title>[\s\S]*?<\/title>/i, ' '));
-      var sents = splitSentences(text);
-      if (sents.length) {
-        chunkChapter(secTitle || title, sents, chapters);
+      if (!notes) {
+        mainBody = [contentStart, close];
+        return false;
       }
-      pos = end;
-    }
+    });
+    var selected = mainBody || firstBody;
+    var body = selected ? s.slice(selected[0], selected[1]) : s;
+    var chapters = [], sections = 0;
+    fb2Elements(body, 'section', function (start, contentStart, close, end) {
+      if (++sections > LIMITS.chapters + 5) {
+        fail('That FB2 file has too many sections to import safely.');
+      }
+      var sec = body.slice(contentStart, close), secTitle = '';
+      fb2Elements(sec, 'title', function (tStart, tContent, tClose, tEnd) {
+        secTitle = fb2SectionText(sec.slice(tContent, tClose))
+          .replace(/\n+/g, ' ').slice(0, 120);
+        sec = sec.slice(0, tStart) + ' ' + sec.slice(tEnd);
+        return false;
+      });
+      var sents = splitSentences(fb2SectionText(sec));
+      if (sents.length) chunkChapter(secTitle || title, sents, chapters);
+    });
     if (!chapters.length) {
       var allText = fb2SectionText(body);
       chapters = chaptersFromText(allText, title);

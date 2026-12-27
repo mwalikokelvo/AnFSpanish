@@ -403,6 +403,69 @@ Emoji \u55357?\u56832? en el puerto.\par}`;
   assert.strictEqual(fbBenign.format, 'FB2', 'benign DOCTYPE + [sic] imports');
   const fbSniff = await BI.parseBook('renombrado.bin', enc(fb2), inflate);
   assert.strictEqual(fbSniff.format, 'FB2', 'FB2 content sniffed');
+  /* Attributes must never become learner-visible text, even a
+     quoted '>' or a tag-name-like value. Keep true text and order. */
+  const plainAttrs = await BI.parseBook('atributos-simples.fb2', enc(
+    '<FictionBook><body><section><p id="p1" xml:lang="es">Lucía miró el mar.</p>' +
+    '</section></body></FictionBook>'), inflate);
+  assert.deepStrictEqual(plainAttrs.chapters[0].sentences, ['Lucía miró el mar.'],
+    'FB2 paragraph attributes do not become visible text');
+  const fbAttrs = '<FictionBook><description><title-info>' +
+    '<author><first-name data-note="x > y">Ana</first-name><last-name>Prueba</last-name></author>' +
+    '<book-title data-note="a > b">El jardín</book-title></title-info></description>' +
+    '<body name="notes"><section><p>Nota inicial.</p></section></body>' +
+    `<body data-note="name='notes' > a" name="main">` +
+    '<section id="one"><title lang="es"><p>Capítulo azul</p></title>' +
+    '<p id="p1" xml:lang="es" data-note="x > y">Lucía encendió la luz.</p>' +
+    '<!-- <section><p>Oculto.</p></section> -->' +
+    '<section id="nested"><p xml:lang="es">Tomás abrió la puerta.</p></section>' +
+    '<image l:href="#picture"/><binary id="picture">bnVsbA==</binary>' +
+    '<script><section><p>Oculto.</p></section></script></section>' +
+    '<section id="two"><title><p>Capítulo verde</p></title>' +
+    '<p>El patio estaba tranquilo.</p></section></body>' +
+    '<body name="notes"><section><p>Una nota excluida.</p></section></body></FictionBook>';
+  const fbVisible = await BI.parseBook('atributos.fb2', enc(fbAttrs), inflate);
+  assert.strictEqual(fbVisible.title, 'El jardín');
+  assert.strictEqual(fbVisible.author, 'Ana Prueba');
+  assert.deepStrictEqual(fbVisible.chapters.map(c => c.title),
+    ['Capítulo azul', 'Capítulo verde']);
+  assert.deepStrictEqual(fbVisible.chapters.map(c => c.sentences), [
+    ['Lucía encendió la luz.', 'Tomás abrió la puerta.'],
+    ['El patio estaba tranquilo.']
+  ], 'FB2 visible text only, complete quoted attributes stripped');
+  assert.strictEqual(fbVisible.imagesSkipped, 1);
+
+  /* CDATA is literal XML text, not markup or entity references.
+     Metadata already contains plain text; never scan its raw angle
+     brackets as tags again. */
+  const literalAngles = '<'.repeat(40000);
+  const cdataFb2 = '<FictionBook><description><title-info><book-title><![CDATA[' +
+    literalAngles + ']]></book-title><author><first-name><![CDATA[Ana &amp; <luz>]]></first-name>' +
+    '</author></title-info></description><body><section><p>La flor ' +
+    '<![CDATA[<section> &amp; >]]> cayó.</p><p>La luz &amp; el mar.</p></section></body></FictionBook>';
+  const cdataStart = Date.now();
+  const fbCdata = await BI.parseBook('literal.fb2', enc(cdataFb2), inflate);
+  assert.strictEqual(fbCdata.title, '<'.repeat(200), 'FB2 metadata literal angles kept and bounded');
+  assert.strictEqual(fbCdata.author, 'Ana &amp; <luz>');
+  assert.deepStrictEqual(fbCdata.chapters[0].sentences,
+    ['La flor <section> &amp; > cayó.', 'La luz & el mar.']);
+  assert.ok(Date.now() - cdataStart < 3000, 'FB2 literal metadata scan bounded');
+
+  /* The old nested-section loop scanned the whole remaining opening
+     sequence for a closing tag once per opener. A large valid book
+     must remain readable and bounded rather than freezing the UI. */
+  const nested = '<FictionBook><body>' + '<section>'.repeat(40000) +
+    '<p>La hoja cayó.</p>' + '</section>'.repeat(40000) + '</body></FictionBook>';
+  const startedFb2 = Date.now();
+  const fbDeep = await BI.parseBook('profundo.fb2', enc(nested), inflate);
+  assert.deepStrictEqual(fbDeep.chapters.map(c => c.sentences), [['La hoja cayó.']]);
+  assert.ok(Date.now() - startedFb2 < 5000, 'FB2 nested section scan bounded');
+  const malformedFb2 = '<FictionBook><body><section>' +
+    '<p id="unterminated '.repeat(20000) +
+    '<p>La flor abrió.</p></section></body></FictionBook>';
+  const fbMalformed = await BI.parseBook('roto.fb2', enc(malformedFb2), inflate);
+  assert.deepStrictEqual(fbMalformed.chapters.map(c => c.sentences), [['La flor abrió.']],
+    'FB2 malformed openers neither leak attributes nor rescan');
   console.log('ok - FB2 metadata/sections/XXE/script/binary/notes');
 
   /* MOBI PalmDOC + uncompressed, metadata, chapters, DRM/HUFF honest */
