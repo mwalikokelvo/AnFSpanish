@@ -4275,8 +4275,7 @@
     };
     var prog = storyProgress(st);
     if (bm) { bm.textContent = prog.bookmarked ? 'Bookmarked ✓' : 'Bookmark'; bm.setAttribute('aria-pressed', prog.bookmarked ? 'true' : 'false');
-      bm.onclick = function () { if (st.imported && !importedReaderCanSave(st)) { importedPrivacyNotice(); return; } var p = saveStoryProgress(st, { bookmarked: !storyProgress(st).bookmarked }); bm.textContent = p.bookmarked ? 'Bookmarked ✓' : 'Bookmark'; bm.setAttribute('aria-pressed', p.bookmarked ? 'true' : 'false'); }; }
-      bm.onclick = function () { if (!st.imported && !builtinStoryCanSave(st)) { updateBuiltinStoryNotice(); return; } var p = saveStoryProgress(st, { bookmarked: !storyProgress(st).bookmarked }); bm.textContent = p.bookmarked ? 'Bookmarked ✓' : 'Bookmark'; bm.setAttribute('aria-pressed', p.bookmarked ? 'true' : 'false'); }; }
+      bm.onclick = function () { if (st.imported && !importedReaderCanSave(st)) { importedPrivacyNotice(); return; } if (!st.imported && !builtinStoryCanSave(st)) { updateBuiltinStoryNotice(); return; } var p = saveStoryProgress(st, { bookmarked: !storyProgress(st).bookmarked }); bm.textContent = p.bookmarked ? 'Bookmarked ✓' : 'Bookmark'; bm.setAttribute('aria-pressed', p.bookmarked ? 'true' : 'false'); }; }
     updateStoryProgress(st, prog.sentence || 0);
   }
   function updateStoryProgress(st, sentenceIdx) {
