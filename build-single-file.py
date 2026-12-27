@@ -53,6 +53,7 @@ def main():
     companion = (APP / "companion.js").read_text(encoding="utf-8")
     screen_ask = (APP / "screen-ask.js").read_text(encoding="utf-8")
     say_next = (APP / "say-next.js").read_text(encoding="utf-8")
+    hook_planned = (APP / "hook-planned.js").read_text(encoding="utf-8")
     explain_mastery = (APP / "explain-mastery.js").read_text(encoding="utf-8")
     writing_feedback = (APP / "writing-feedback.js").read_text(encoding="utf-8")
     pocket_journal = (APP / "pocket-journal.js").read_text(encoding="utf-8")
@@ -129,6 +130,10 @@ def main():
     # conversation-rescue card, not silently lose its suggestions.
     assert '<script src="say-next.js"></script>' in html, "say-next tag not found in index.html"
     html = html.replace('<script src="say-next.js"></script>', "<script>\n" + say_next + "\n</script>")
+    # Asserted like say-next: the single file must keep the
+    # hook-and-planned-answer drill, not silently lose its script.
+    assert '<script src="hook-planned.js"></script>' in html, "hook-planned tag not found in index.html"
+    html = html.replace('<script src="hook-planned.js"></script>', "<script>\n" + hook_planned + "\n</script>")
     # Asserted like pattern-drills: the single file must keep the
     # explain-it-simply mastery gate, resources and saved list.
     assert '<script src="explain-mastery.js"></script>' in html, "explain-mastery tag not found in index.html"
