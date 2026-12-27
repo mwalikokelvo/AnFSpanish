@@ -9,7 +9,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const root = process.argv[2] || '.';
+const root = path.resolve(process.argv[2] || '.');
 const P = require(path.join(root, 'app/progress-backup.js'));
 let fails = 0, total = 0;
 function ok(cond, msg) { total++; if (!cond) { fails++; console.error('FAIL:', msg); } }

@@ -126,7 +126,7 @@ check(css.indexOf('.listen-diff .w-ok') !== -1, 'diff ok style missing');
 check(css.indexOf('.listen-diff .w-wrong') !== -1, 'diff wrong style missing');
 check(css.indexOf('.listen-diff .w-missed') !== -1, 'diff missed style missing');
 check(css.indexOf('.listen-diff .w-extra') !== -1, 'diff extra style missing');
-check(sw.indexOf("anf-spanish-v92") !== -1, 'service worker cache not bumped to v92');
+check(Number((sw.match(/anf-spanish-v(\d+)/)||[])[1])>=92, 'service worker cache bumped to v92 or later (monotonic)');
 
 // --- no regressions: the helpers the listen code reuses are untouched ---
 eq(norm('año'), 'año', 'norm() stopped keeping ñ');
