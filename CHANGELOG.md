@@ -7,6 +7,80 @@ so keep one `## [x.y.z]` section per release.
 
 ## [Unreleased]
 
+## [1.3.0] — 2026-12-26
+
+> **Android: install the APK over the existing app. Never uninstall
+> first** — uninstalling deletes on-device progress. The APK is signed
+> with the same release key as 1.0.0, 1.1.0 and 1.2.0, so it updates
+> in place.
+
+New family logo, plus everything merged since 1.2.0 (57 pull requests),
+bundled whole for Windows, Linux and Android as before: private
+sideload, no app stores, no ads, no spending.
+
+### Changed
+
+- **Logo matches the apps family**: the red tile is replaced by a deep
+  green glass tile (#0B3D2E family green) with cream "AnF", a gold arch
+  and rule, and gold "E S" — the same deep-green / cream / gold trend
+  as AnF, AnF Books and KevoRoom. Every size regenerated: Android
+  adaptive foreground/background/monochrome and round/legacy launchers,
+  Windows ICO and tile logos, Linux/macOS icon set, iOS icons, PWA
+  192/512/maskable, apple-touch, favicon and SVG, the in-app header
+  mark, theme colour and manifest. Device home-screen appearance
+  UNVERIFIED until installed.
+
+### Added
+
+- **Analytics growth** (#185, fixed #186): intensity calendar, This
+  Month, 30-day word growth, with truthful dates.
+- **Leave ×3** (#182, #176, fixed #184): salir / irse / dejar chooser,
+  plus intonation questions and cosa rescue.
+- **Gancho y respuesta planeada** (#187, fixed #188): hook &
+  planned-answer drills in Self-Talk, private practice unsaved.
+- **Two-minute practice** (#190), **Student picks** (#183: lee, toca,
+  juega chapter with tap gloss), **Usage doubts** (#196: twenty
+  lessons sliced from held staging), **core-32 verbs** (#161),
+  **micro-lessons** (#180), **cognate frames** (#125), **listening
+  ladder** (#117) and **Listening Loop restored** (#127).
+- **Grammar and drills**: tense map (#179), numbers and prices (#177),
+  cardinal numbers (#146), comparisons (#145), quantity words (#122),
+  quedar (#164), body regions (#147), Costa Rican contexts (#165),
+  ser/estar plural (#166) and Thinking correction (#170), hypothetical
+  if-clauses (#116), por/para quiz meanings (#189), pregunta en
+  abanico (#154), graded story typing (#163), local video dual
+  captions (#167), Learn starting point (#168).
+- **Privacy defaults audit** (#178) and a full private-practice sweep:
+  Private sessions no longer save progress, history, timers, scores or
+  drafts across cloze, journal, writing, dictation, frames, Self-Talk,
+  reader, shelf, podcast, experiment, word-sheet, exposure and more
+  (#120, #132, #133, #137–#140, #143, #144, #148, #150, #151, #153,
+  #155, #156, #157, #158, #159, #160, #162, #171), with honest save
+  receipts. Screen tutor points at a unique exact label (#130).
+- **Dark frost** on learning panels and floating chrome (#169), and
+  main-line verifier fixes after the privacy merges (#197, #199).
+
+### Update detection
+
+- 1.2.0 already carries the update checker (launch + every 6 hours,
+  GitHub Releases), so 1.2.0 installs can detect this release and offer
+  the download; install over the existing app, never uninstall first.
+  1.1.0 and earlier have no checker and must install manually once.
+  A manual "Check for updates" improvement is still in review (#201)
+  and is not in this release.
+
+### Not in this release
+
+- Open and not merged at cut time: exact-steps loop (#192, conflicting
+  with a P1 privacy review hold), Read Room (#191), Diario complete
+  (#193), Gancho usted variant (#195), account sync (#200), manual
+  update check (#201), offline standalone embedding (#198), private
+  student-picks (#194) and held staging (#71). They land in a later
+  release after green checks and independent review.
+
+Device, ears and Argentina (es-AR) voice judgement remain UNVERIFIED.
+
+
 ## [1.2.0] — 2026-12-25
 
 > **Android: install the APK over the existing app. Never uninstall
