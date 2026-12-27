@@ -54,6 +54,7 @@ function page() {
     + slice('  function storeGet(key, fallback)', '\n\n')
     + slice('  function lookupSpanish(q)', '\n')
     + slice('  function examplesFor(word)', '  function showEnglishResults(')
+    + slice('  function dictationRead(key, fallback)', '  function listenSaveScore(')
     + slice('  /* ---------- Struggled words', '  /* ---------- Usage-doubt');
   vm.runInContext(code + '\nthis.api = { recordStruggle, struggledGet, renderStruggled, addUserWord, userDictGet, lookupSpanish: function (q) { return lookupSpanish(q); }, showResult };', ctx);
   return { api: ctx.api, nodes };
