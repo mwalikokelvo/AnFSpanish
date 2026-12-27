@@ -30,8 +30,10 @@
   }
   function setPrivateSession(on) {
     memory = !!on;
+    if (on && typeof root.dispatchEvent === 'function' && typeof root.Event === 'function') { root.dispatchEvent(new root.Event('anf-spanish-private-entered')); }
     var s = storage();
     if (s) { if (on) s.setItem(KEY, '1'); else s.removeItem(KEY); }
+    if (!on && typeof root.dispatchEvent === 'function' && typeof root.Event === 'function') { root.dispatchEvent(new root.Event('anf-spanish-private-exited')); }
     return memory;
   }
   /* History/resume/progress keys must check this before writing. */

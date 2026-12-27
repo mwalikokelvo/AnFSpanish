@@ -70,3 +70,51 @@ assert.ok(backup.includes("'anf-spanish-student-picks-v1'"), 'backup store wired
 assert.ok(spSrc.includes('AnFSpanishSafe') && spSrc.includes('shouldPersist'),
   'private session: saves must not persist');
 console.log('verify-student-picks: PASS');
+
+// Actual card handlers with fake DOM/session storage; no learner data.
+function run(src,safeSrc,scenario){
+  let writes=0,reads=0,fail=false,failRead=false,data=JSON.stringify({saved:[{es:'old',en:'old',context:''}],game:{}}),session=new Map(),events={};
+  class El{constructor(tag){this.tag=tag;this.children=[];this.attrs={};this.handlers={};this.style={};this.hidden=false;this.textContent='';} appendChild(e){this.children.push(e);return e;} insertBefore(e){return this.appendChild(e);} setAttribute(k,v){this.attrs[k]=v;} addEventListener(k,f){this.handlers[k]=f;} set innerHTML(x){this.children=[];} click(){this.handlers.click?.();}}
+  let host=new El('section'),doc={readyState:'complete',getElementById(id){return id==='view-stories'?host:null},createElement(t){return new El(t)},createTextNode(t){let e=new El('text');e.textContent=t;return e;}};
+  let localStorage={getItem(){reads++;if(failRead)throw Error();return data;},setItem(k,v){if(fail)throw Error();writes++;data=v;}};
+  let win={sessionStorage:{getItem:k=>session.get(k)||null,setItem:(k,v)=>session.set(k,v),removeItem:k=>session.delete(k)},Event:class{constructor(type){this.type=type;}},dispatchEvent(e){for(const f of events[e.type]||[])f(e)},addEventListener(k,f){(events[k] ||= []).push(f)}};
+  new Function('window',safeSrc)(win);
+  if(scenario==='privateInitial')win.AnFSpanishSafe.setPrivateSession(true);
+  if(scenario==='missing')delete win.AnFSpanishSafe;
+  if(scenario==='throwing')win.AnFSpanishSafe.shouldPersist=()=>{throw Error()};
+  if(scenario==='readfail')failRead=true;
+  new Function('window','document','localStorage',src)(win,doc,localStorage);
+  function all(n){return [n,...n.children.flatMap(all)]}
+  function button(label){return all(host).find(n=>n.textContent===label)}
+  function word(es){return all(host).find(n=>n.attrs['aria-label']==='Meaning of '+es)}
+  function check(ok,why){if(!ok)throw Error(why);}
+  let initialReads=reads,snapshot=data;
+  if(scenario==='gamePrivate'){
+    win.AnFSpanishSafe.setPrivateSession(true);button(win.AnFStudentPicks.GAME[0].options[0]).click();
+    win.AnFSpanishSafe.setPrivateSession(false);word('ventana').click();button('Save this word').click();
+    check(writes===1 && Object.keys(JSON.parse(data).game).length===0,'private game contamination');return true;
+  }
+  if(scenario==='corrupt'){
+    data='{"saved":[],"game":42}';snapshot=data;word('andén').click();button('Save this word').click();
+    check(data===snapshot&&writes===0,'corrupt overwritten');return true;
+  }
+  if(scenario==='transition'){
+    word('andén').click();win.AnFSpanishSafe.setPrivateSession(true);
+    check(!all(host).some(x=>x.textContent.includes('old — old')),'normal words visible private');
+    word('andén').click();button('Save this word').click();win.AnFSpanishSafe.setPrivateSession(false);button('Save this word').click();
+    check(writes===0&&data===snapshot,'private old tap persisted');word('ventana').click();button('Save this word').click();
+    check(writes===1&&!JSON.parse(data).saved.some(x=>x.es==='andén')&&JSON.parse(data).saved.some(x=>x.es==='ventana'),'contaminated normal save');
+  } else {
+    if(scenario==='failwrite')fail=true;word('andén').click();button('Save this word').click();
+    if(scenario==='normal'){check(writes===1&&JSON.parse(data).saved.length===2,'normal save missing')}
+    else {check(data===snapshot&&writes===0,'unwanted write');check(!all(host).some(x=>x.textContent.startsWith('Saved:')),'false save');if(['privateInitial','missing','throwing'].includes(scenario))check(reads===0&&initialReads===0,'private read');}
+  }
+  return true;
+}
+const safeSrc=fs.readFileSync(path.join(root,'app','safe-links.js'),'utf8');
+const failures=[];
+for(const scenario of ['normal','transition','privateInitial','missing','throwing','readfail','failwrite','gamePrivate','corrupt']){
+  try { assert.ok(run(spSrc,safeSrc,scenario),scenario); console.log('PASS',scenario); }
+  catch(e) { failures.push(scenario); console.log('FAIL',scenario,e.message); }
+}
+assert.deepStrictEqual(failures,[],'privacy clicks');
