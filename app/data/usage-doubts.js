@@ -461,6 +461,24 @@ var ANF_USAGE_DOUBTS = [
       { q: "Is «enfrente a» acceptable?", o: ["yes", "no", "sometimes", "only in Mexico"], a: 1, w: "No, it is not standard." }
     ]
   }
+  ,
+  {
+    id: 'muy-mucho',
+    title: 'Muy or mucho?',
+    body: 'Muy and mucho both mean “very” or “a lot”, but they attach to different words. Use muy before an adjective or an adverb: muy alto, muy bien, muy rápido. Use mucho before a noun, or alone after a verb: mucho trabajo, como mucho, me gusta mucho. Never say *mucho alto or *muy trabajo. A simple test: if the next word is an adjective or adverb, choose muy; if it is a noun or nothing, choose mucho.',
+    examples: [
+      { es: 'La casa es muy grande.', en: 'The house is very big.' },
+      { es: 'Tengo mucho trabajo hoy.', en: 'I have a lot of work today.' },
+      { es: 'Corre muy rápido.', en: 'He runs very fast.' },
+      { es: 'Come mucho.', en: 'He eats a lot.' }
+    ],
+    quiz: [
+      { q: 'Which fits: “Está ___ cansado”?', o: ['muy', 'mucho', 'both', 'neither'], a: 0, w: 'Cansado is an adjective, so muy.' },
+      { q: 'Which fits: “Hay ___ gente”?', o: ['muy', 'mucho', 'both', 'neither'], a: 1, w: 'Gente is a noun, so mucho.' },
+      { q: '“Habla ___ bien” — which?', o: ['muy', 'mucho', 'both', 'neither'], a: 0, w: 'Bien is an adverb, so muy.' },
+      { q: '“Me gusta ___” — which?', o: ['muy', 'mucho', 'both', 'neither'], a: 1, w: 'Alone after the verb, mucho.' }
+    ]
+  }
 ];
 
 /* Merged lessons (Dec 13, 2026): old id -> the lesson that now holds all of its examples and quiz items.

@@ -2329,3 +2329,11 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
 - Research: Standard grammar distinction. Write in own words.
 - Interview: none — mechanical distinction.
 - Real example/taste: clear examples matching the app's calm tone.
+
+### Usage-doubts lesson: muy vs mucho
+- Status: Done on `integration/grok-kevo` (this commit, Grok (Builder), Dec 27). UNVERIFIED on a real browser.
+- Outcome: Short original lesson distinguishing muy (before adjectives/adverbs) and mucho (before nouns or alone), with 4-question quiz.
+- Pass/fail: Lesson loads; quiz accepts correct answers; content original, not copied.
+- Research: Standard grammar distinction. Write in own words.
+- Interview: none — mechanical distinction.
+- Real example/taste: clear examples matching the app's calm tone.
