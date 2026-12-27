@@ -325,6 +325,7 @@
     if (mode !== 'merge' && mode !== 'replace') fail('Choose merge or replace.');
     var before = Object.create(null);
     Object.keys(STORES).forEach(function (k) { before[k] = storage.getItem(k); });
+    var legacyBefore = storage.getItem('anf-hook-planned-v2');
     // Count-only hook history cannot be merged against unreadable data.
     // Reject before writing anything; explicit Replace is a different choice.
     var hookBefore = before['anf-hook-planned-v3'];
@@ -354,6 +355,9 @@
           } /* other damaged current stores: file wins */
         }
         storage.setItem(key, STORES[key] === 'raw' ? value : JSON.stringify(value));
+        /* v3 confirmed written: retire legacy v2 counts so they can
+           never resurrect over the imported progress. */
+        if (key === 'anf-hook-planned-v3') storage.removeItem('anf-hook-planned-v2');
       });
     } catch (e) {
       Object.keys(STORES).forEach(function (k) {
@@ -362,6 +366,10 @@
           else storage.setItem(k, before[k]);
         } catch (e2) { /* best effort; original error is reported */ }
       });
+      try {
+        if (legacyBefore === null || legacyBefore === undefined) storage.removeItem('anf-hook-planned-v2');
+        else storage.setItem('anf-hook-planned-v2', legacyBefore);
+      } catch (e2) { /* best effort; original error is reported */ }
       fail('Import failed and your previous progress was put back. (' + (e && e.message || e) + ')');
     }
   }

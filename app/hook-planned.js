@@ -364,8 +364,10 @@
   function validateProgress(value) {
     function object(v) { return v && typeof v === 'object' && !Array.isArray(v); }
     if (!object(value)) throw new Error('Invalid hook progress.');
-    var allowed = ['done', 'gotIt', 'due', 'streak', 'history'];
-    if (Object.keys(value).some(function (k) { return allowed.indexOf(k) < 0; })) {
+    /* Exactly the v2 shape or exactly the v3 shape — nothing partial,
+       nothing extra (main's strictness, kept). */
+    var shape = Object.keys(value).sort().join(',');
+    if (shape !== 'done,gotIt' && shape !== 'done,due,gotIt,history,streak') {
       throw new Error('Invalid hook progress.');
     }
     var out = emptyProgress();
@@ -394,6 +396,9 @@
     Object.keys(out.gotIt).forEach(function (id) {
       if (out.gotIt[id] > (out.done[id] || 0)) throw new Error('Invalid hook progress.');
     });
+    Object.keys(out.streak).forEach(function (id) {
+      if (out.streak[id] > (out.gotIt[id] || 0)) throw new Error('Invalid hook progress.');
+    });
     return out;
   }
   function mergeProgress(a, b) {
@@ -411,10 +416,21 @@
       });
       if (dues.length) out.due[s.id] = Math.min.apply(null, dues);
     });
-    var seen = {};
+    /* Multiset merge: same-day repeats are genuine sessions, so keep
+       the larger count per key across the two sides — merging with
+       empty progress or re-importing the same file changes nothing. */
+    var need = {};
+    [a.history, b.history].forEach(function (hist) {
+      var counts = {};
+      hist.forEach(function (h) {
+        var k = h.d + '|' + h.id + '|' + h.r;
+        counts[k] = (counts[k] || 0) + 1;
+        if (counts[k] > (need[k] || 0)) need[k] = counts[k];
+      });
+    });
     a.history.concat(b.history).forEach(function (h) {
       var k = h.d + '|' + h.id + '|' + h.r;
-      if (!seen[k]) { seen[k] = 1; out.history.push(h); }
+      if (need[k] > 0) { need[k]--; out.history.push(h); }
     });
     out.history.sort(function (x, y) { return x.d - y.d; });
     out.history = out.history.slice(-365);
@@ -507,6 +523,10 @@
       observePrivacy();
       if (!attemptCanSave) { progressNote = 'This practice was not saved.'; return; }
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      /* v3 is confirmed written; retire the legacy v2 counts so they
+         can never resurrect over newer progress. A failed removal
+         does not unsave the practice, so it is not reported as one. */
+      try { window.localStorage.removeItem(LEGACY_KEY); } catch (e) {}
       progress = next;
       progressNote = 'Saved. Next recall of this topic is spaced out — see Due below.';
     } catch (e) {
@@ -563,6 +583,7 @@
     if ((state.step === 'pick' && action === 'start') ||
         (state.step === 'done' && action === 'again')) {
       attemptCanSave = canSave();
+      progressNote = '';
     } else observePrivacy();
     var prev = state.result;
     state = nextStep(state.step, action, state.revealed, prev);
@@ -577,7 +598,10 @@
     var prog = $('hook-planned-progress');
     if (!stage || !chips) return;
     refreshProgress();
-    if (prog) {
+    if (prog && !canSave()) {
+      prog.textContent = 'Practice is not saved in this session.' +
+        (progressNote ? ' ' + progressNote : '');
+    } else if (prog) {
       var sum = progressSummary(progress);
       var due = dueList(progress);
       prog.textContent = sum.recalled + ' of ' + sum.total +

@@ -69,4 +69,38 @@ assert.equal(legacyFile.stores[key].done.comida,2);
 const dstV2 = storage({[v2]:JSON.stringify({done:{comida:7},gotIt:{comida:7}})});
 backup.applyProgress(dstV2,backup.parseProgress(JSON.stringify(legacyFile)),'merge');
 assert.equal(JSON.parse(dstV2.getItem(key)).done.comida,7,'merge keeps unmigrated v2 counts');
+assert.equal(dstV2.getItem(v2),null,'merge writing v3 retires legacy v2');
 assert.throws(()=>HP.validateProgress({done:{comida:1},gotIt:{},history:[{d:1,id:'comida',r:1,prose:'x'}]}));
+
+// Legacy v2 is retired after a confirmed v3 write — in saveResult and
+// in backup Replace — so stale counts cannot resurrect; a failed
+// import rolls the legacy key back too.
+const mig=fixture();
+mig.store.setItem(v2,JSON.stringify({done:{comida:2},gotIt:{comida:1}}));
+mig.finish();
+assert.equal(JSON.parse(mig.store.getItem(key)).done.comida,3,'migrated v2 counts kept in v3');
+assert.equal(mig.store.getItem(v2),null,'saveResult retires legacy v2 after v3 write');
+assert.equal(mig.store.getItem(old),'{"done":{"comida":6},"gotIt":{"comida":6}}','v1 still untouched');
+const dstReplace=storage({[v2]:JSON.stringify({done:{comida:50},gotIt:{comida:50}})});
+backup.applyProgress(dstReplace,backup.parseProgress(JSON.stringify(legacyFile)),'replace');
+assert.equal(JSON.parse(dstReplace.getItem(key)).done.comida,2,'replace writes file counts');
+assert.equal(dstReplace.getItem(v2),null,'replace writing v3 retires legacy v2');
+const dstRollback=storage({[v2]:JSON.stringify({done:{comida:50},gotIt:{comida:50}})});
+dstRollback.removeItem=k=>{if(k===v2)throw Error('refused');dstRollback.m.delete(k);};
+assert.throws(()=>backup.applyProgress(dstRollback,backup.parseProgress(JSON.stringify(legacyFile)),'replace'),/put back/);
+assert.equal(dstRollback.getItem(key),null,'failed import rolls v3 back');
+assert.equal(JSON.parse(dstRollback.getItem(v2)).done.comida,50,'failed import restores legacy v2');
+
+// Private mode says practice is not saved (no misleading 0-of-12), and
+// a stale Saved note is cleared when the next run starts.
+const priv=fixture();
+priv.w.AnFSpanishSafe.shouldPersist=()=>false;
+priv.click('Start: La comida · Food');
+assert.match(priv.nodes['hook-planned-progress'].textContent,/Practice is not saved in this session/);
+assert.doesNotMatch(priv.nodes['hook-planned-progress'].textContent,/0 of 12/);
+const stale=fixture();
+stale.finish();
+assert.match(stale.nodes['hook-planned-progress'].textContent,/Saved\. Next recall/);
+stale.click('Run it again');
+assert.doesNotMatch(stale.nodes['hook-planned-progress'].textContent,/Saved\. Next recall/,'stale Saved note cleared on again');
+console.log('reviewer fixes: strict shape, multiset merge, v2 retirement, private copy PASS');

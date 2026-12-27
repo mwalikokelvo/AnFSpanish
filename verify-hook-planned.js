@@ -143,6 +143,27 @@ check('validate accepts own progress', HP.validateProgress(sp).done.comida === 3
 let threw = false; try { HP.validateProgress({ done: { pais: 1 } }); } catch (e) { threw = true; }
 check('validate refuses unknown scenario', threw);
 eq('merge keeps history', HP.mergeProgress(sp, HP.emptyProgress()).history.length, 3);
+/* strict shapes: exactly v2 or exactly v3, streak never above gotIt */
+const throwsValidate = v => { try { HP.validateProgress(v); return false; } catch (e) { return true; } };
+check('validate refuses empty object', throwsValidate({}));
+check('validate refuses done-only partial shape', throwsValidate({ done: { comida: 1 } }));
+check('validate refuses partial v3 shape',
+  throwsValidate({ done: { comida: 1 }, gotIt: { comida: 1 }, streak: { comida: 1 } }));
+check('validate refuses streak above gotIt',
+  throwsValidate({ done: { comida: 1 }, gotIt: { comida: 1 }, due: {}, streak: { comida: 99 }, history: [] }));
+check('validate accepts exact v2 shape',
+  HP.validateProgress({ done: { comida: 2 }, gotIt: { comida: 1 } }).done.comida === 2);
+check('validate accepts exact v3 shape with streak = gotIt',
+  HP.validateProgress({ done: { comida: 2 }, gotIt: { comida: 2 }, due: { comida: 104 }, streak: { comida: 2 }, history: [] }).streak.comida === 2);
+/* multiset history merge: same-day repeats survive, re-merge is stable */
+let dup = HP.emptyProgress();
+dup = HP.recordResult(dup, 'comida', 'got-it', 100);
+dup = HP.recordResult(dup, 'comida', 'got-it', 100);
+eq('two same-day sessions recorded', dup.history.length, 2);
+eq('merge with empty keeps same-day repeats', HP.mergeProgress(dup, HP.emptyProgress()).history.length, 2);
+eq('merge with itself does not double repeats', HP.mergeProgress(dup, dup).history.length, 2);
+let once = HP.recordResult(HP.emptyProgress(), 'comida', 'got-it', 100);
+eq('merge keeps the larger repeat count', HP.mergeProgress(once, dup).history.length, 2);
 check('saving respects privacy switch', core.includes('AnFSpanishSafe') && core.includes('shouldPersist'));
 check('private-entered clears save attempt', core.includes('anf-spanish-private-entered'));
 eq('legacy progress without gotIt does not throw',
