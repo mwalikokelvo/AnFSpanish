@@ -642,6 +642,10 @@
           note.textContent = 'Tu línea de antes está en el cuadro. ' +
             'Cámbiala un poco y pulsa «Añadir a hoy».';
           render();
+          /* Fresh persistence check after render: if privacy flipped
+             fail-closed during render, never restore the pick into a
+             disabled private input. */
+          if (!canPersist()) { input.value = ''; return; }
           input.value = pick.text;
           input.focus();
         });
