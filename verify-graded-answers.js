@@ -290,6 +290,6 @@ for (const st of items) {
 check('reader resolves byLevel for the selected level',
   appJs.indexOf('entry.byLevel[level]') !== -1);
 check('level switch reopens with place kept (Q/A refresh, progress kept)',
-  appJs.indexOf('openGraded(st, lv, place)') !== -1);
+  appJs.indexOf('openGraded(st, lv, place, pseudo.triageOwned, pseudo)') !== -1);
 console.log(fails ? fails + ' FAILURES' : 'ALL PASS');
 process.exit(fails ? 1 : 0);
