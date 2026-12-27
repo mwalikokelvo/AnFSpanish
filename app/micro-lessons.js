@@ -538,7 +538,52 @@
         ['A friend has a bicycle, and you have one too. Say your bicycle is blue using the long form instead of repeating bicycle.', 'La mía es azul.']
       ],
       recap: ['Which form belongs before a noun, and which stands independently?', 'Mi/mis come before a noun; mío/mía/míos/mías can follow a noun or ser, or stand with an article. The long form agrees with what is owned.']
-    }
+    },
+    'ya-todavia': { steps: [
+        ['Say: I already ate. Use «ya».', 'Ya comí.'],
+        ['Say: I do not work there anymore. Use «ya no».', 'Ya no trabajo allí.'],
+        ['Ask: Are you still here? Use «todavía».', '¿Todavía estás aquí?'] ],
+      recap: ['Already, anymore, or still?', 'Ya marks completion, ya no ends it, todavía keeps it going, todavía no says not yet.'] },
+    'tambien-tampoco': { steps: [
+        ['Agree: Me too. (positive)', 'Yo también.'],
+        ['Agree: Me neither.', 'Yo tampoco.'],
+        ['Say: She does not speak French either.', 'Ella tampoco habla francés.'] ],
+      recap: ['Also or neither?', 'También joins a yes; tampoco joins a no.'] },
+    'quedar': { steps: [
+        ['Arrange: We meet at five. Use «quedamos».', 'Quedamos a las cinco.'],
+        ['Say: The shop is near here. Use «queda».', 'La tienda queda cerca de aquí.'],
+        ['Say: I stay at home today. Use «me quedo».', 'Hoy me quedo en casa.'] ],
+      recap: ['Meet, be located, remain, or stay?', 'Quedar arranges or locates; quedarse is staying put.'] },
+    'habia': { steps: [
+        ['Say: When I arrived, she had already left.', 'Cuando llegué, ella ya se había ido.'],
+        ['Say: I had never seen snow before.', 'Nunca había visto nieve antes.'],
+        ['Say: We had finished before noon.', 'Habíamos terminado antes del mediodía.'] ],
+      recap: ['What had already happened?', 'Había + participle puts one past event before another.'] },
+    'negatives': { steps: [
+        ['Say: I do not see anything.', 'No veo nada.'],
+        ['Say: Nobody came.', 'No vino nadie.'],
+        ['Say: I never eat meat.', 'Nunca como carne.'] ],
+      recap: ['Is the double negative wrong?', 'No — Spanish negatives agree; nada, nadie and nunca reinforce no.'] },
+    'you-five': { steps: [
+        ['Ask a friend: How are you? (tú)', '¿Cómo estás?'],
+        ['Ask a stranger politely: How are you? (usted)', '¿Cómo está usted?'],
+        ['Ask two friends in Spain: How are you? (vosotros)', '¿Cómo estáis?'] ],
+      recap: ['Which you fits this person?', 'Tú and vos are close, usted is respectful, vosotros is Spain plural, ustedes is plural elsewhere.'] },
+    'gender': { steps: [
+        ['Say: the hand. (a gender trap)', 'la mano'],
+        ['Say: the problem.', 'el problema'],
+        ['Say: the photo.', 'la foto'] ],
+      recap: ['Does the ending decide?', 'Usually, but mano, problema and foto keep their own gender — learn article with noun.'] },
+    'esperar': { steps: [
+        ['Say: I am waiting for the bus.', 'Espero el autobús.'],
+        ['Say: I hope you come.', 'Espero que vengas.'],
+        ['Say: I expect to arrive at six.', 'Espero llegar a las seis.'] ],
+      recap: ['Wait, hope, or expect?', 'Esperar + noun waits, esperar que + subjunctive hopes, esperar + infinitive expects.'] },
+    'ene': { steps: [
+        ['Say: tomorrow, with ñ.', 'mañana'],
+        ['Say: the child, with ñ.', 'el niño'],
+        ['Say: the year, and hear how año differs from ano.', 'el año'] ],
+      recap: ['Is ñ just n with decoration?', 'No — ñ is its own letter and changes meaning: año is year.'] }
   };
 
   root.ANF_MICRO = api;
