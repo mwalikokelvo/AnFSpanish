@@ -2306,3 +2306,26 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
 - Research: Existing usage-doubts pattern; common confusion. Original explanations.
 - Interview: none.
 - Real example/taste: short original examples.
+
+## Proposed by Grok research Dec 27 2026 evening (queue empty — waiting for claim)
+
+### Street pack: At the post office (Spain, Mexico, Argentina)
+- Outcome: Original 10-item street pack with quiz for everyday post office speech (stamps, packages, letters), tagged by region.
+- Pass/fail: Content is original, no recycled story sentences; quiz has correct answers; unique title not matching existing packs.
+- Research: High-frequency everyday speech. Original wording only from general knowledge of regional terms.
+- Interview: none — content fits existing street pack format.
+- Real example/taste: short original dialogues for asking for a stamp or sending a package.
+
+### Dictation set: At the hotel reception
+- Outcome: 12 original sentences for dictation practice on check-in, keys, room numbers, with all/es/la variants.
+- Pass/fail: Sentences are original, level-appropriate; verify script passes; unique id.
+- Research: Existing dictation sets; common travel phrases. Original only.
+- Interview: none.
+- Real example/taste: original "Tengo una reserva a nombre de García."
+
+### Usage-doubts lesson: muy vs mucho
+- Outcome: Short original lesson distinguishing muy (before adjectives/adverbs) and mucho (before nouns or alone), with 4-question quiz.
+- Pass/fail: Lesson loads; quiz accepts correct answers; content original, not copied.
+- Research: Standard grammar distinction. Write in own words.
+- Interview: none — mechanical distinction.
+- Real example/taste: clear examples matching the app's calm tone.
