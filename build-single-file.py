@@ -47,6 +47,7 @@ def main():
     micro_lessons = (APP / "micro-lessons.js").read_text(encoding="utf-8")
     body_diagram = (APP / "body-diagram.js").read_text(encoding="utf-8")
     graded_translation = (APP / "graded-translation.js").read_text(encoding="utf-8")
+    costa_rica = (APP / "costa-rica.js").read_text(encoding="utf-8")
     pattern_drills = (APP / "pattern-drills.js").read_text(encoding="utf-8")
     cloze_srs = (APP / "cloze-srs.js").read_text(encoding="utf-8")
     listening_loop = (APP / "listening-loop.js").read_text(encoding="utf-8")
@@ -83,6 +84,7 @@ def main():
     gl3 = (APP / "data" / "grammar-lessons-3.js").read_text(encoding="utf-8")
     v6 = (APP / "data" / "v6-content.js").read_text(encoding="utf-8")
     learn = (APP / "data" / "learn-levels.js").read_text(encoding="utf-8")
+    usage_doubts = (APP / "data" / "usage-doubts.js").read_text(encoding="utf-8")
     graded = (APP / "data" / "graded-stories.js").read_text(encoding="utf-8")
     vocab_report = (APP / "data" / "vocab-report.js").read_text(encoding="utf-8")
     series_valdeluz = (APP / "data" / "series-valdeluz.js").read_text(encoding="utf-8")
@@ -118,6 +120,7 @@ def main():
     html = html.replace('<script src="reading-path.js"></script>', "<script>\n" + reading_path + "\n</script>")
     html = html.replace('<script src="data/reading-practice.js"></script>', "<script>\n" + reading_practice + "\n</script>")
     html = html.replace('<script src="micro-lessons.js"></script>', "<script>\n" + micro_lessons + "\n</script>")
+    html = html.replace('<script src="costa-rica.js"></script>', "<script>\n" + costa_rica + "\n</script>")
     # Pattern drills are device-voice only, so they work whole offline.
     # Asserted: a renamed tag must fail the build, not silently ship a
     # single file whose Grammar drills point at a missing file.
@@ -127,6 +130,8 @@ def main():
     html = html.replace('<script src="body-diagram.js"></script>', "<script>\n" + body_diagram + "\n</script>")
     assert '<script src="graded-translation.js"></script>' in html, "graded-translation tag not found in index.html"
     html = html.replace('<script src="graded-translation.js"></script>', "<script>\n" + graded_translation + "\n</script>")
+    assert '<script src="safe-links.js"></script>' in html
+    html = html.replace('<script src="safe-links.js"></script>', "<script>\n" + safe_links + "\n</script>")
     # Asserted like pattern-drills: without this the standalone file
     # silently loses graded cloze + scheduling while promising both.
     assert '<script src="cloze-srs.js"></script>' in html, "cloze-srs tag not found in index.html"
@@ -150,6 +155,7 @@ def main():
     html = html.replace('<script src="exposure.js"></script>', "<script>\n" + exposure + "\n</script>")
     html = html.replace('<script src="companion.js"></script>', "<script>\n" + companion + "\n</script>")
     # The standalone journal requires the same private-session gate.
+    # The standalone inbox uses the same private-session gate.
     assert '<script src="safe-links.js"></script>' in html
     html = html.replace('<script src="safe-links.js"></script>', "<script>\n" + safe_links + "\n</script>")
     # Asserted like pattern-drills: the single file must keep the
@@ -206,6 +212,8 @@ def main():
     # Cloze requires the private-session gate in standalone files too.
     assert '<script src="safe-links.js"></script>' in html, "safe-links tag not found in index.html"
     html = html.replace('<script src="safe-links.js"></script>', "<script>\n" + safe_links + "\n</script>")
+    assert '<script src="data/usage-doubts.js"></script>' in html, "usage-doubts tag not found in index.html"
+    html = html.replace('<script src="data/usage-doubts.js"></script>', "<script>\n" + usage_doubts + "\n</script>")
     html = html.replace(
         '<script src="data/v3-content.js"></script>',
         "<script>\n" + v3 + "\n</script>",

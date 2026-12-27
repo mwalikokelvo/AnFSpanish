@@ -215,7 +215,7 @@
       S('Quisiera un café, por favor.', 'I would like a coffee, please.', 'everywhere · softer'),
       S('Me gustaría un café.', 'I would like a coffee.', 'everywhere · polite'),
       S('¿Me da un café, por favor?', 'Could you give me a coffee?', 'Mexico · counter formula, usted'),
-      S('¿Me pone un café?', 'Can I get a coffee?', 'Spain · tú, bars'),
+      S('¿Me pone un café?', 'Can I get a coffee?', 'Spain · usted, bars'),
       S('Tengo ganas de un café.', 'I feel like a coffee.', 'everywhere'),
       S('Se me antoja un café.', 'I have a craving for coffee.', 'Mexico · warm, everyday'),
       S('¡Quiero eso!', 'I want that!', 'casual · children and jokes')] },
@@ -379,11 +379,11 @@
             options: ['salí', 'me fui', 'dejé'], a: 2,
             why: 'The passport stayed behind — that is dejar, not you walking out.' },
     verbs: [
-      { verb: 'salir', job: 'You go out of a place (or a vehicle departs). The place takes de; de + el = del; de casa needs no article.',
+      { verb: 'salir', job: 'You go out of a place (or a vehicle departs). To name the place you leave, use de; de + el = del; de casa needs no article.',
         examples: [
           S('Salimos de la oficina a las cinco y media.', 'We leave the office at five thirty.', 'salgo is the irregular yo form'),
           S('El autobús sale de la terminal a las siete.', 'The bus leaves the terminal at seven.', 'trains, buses and flights salir too'),
-          S('¿A qué hora sales de clase?', 'What time do you leave class?', 'de + place, always')] },
+          S('¿A qué hora sales de clase?', 'What time do you leave class?', 'de names the place you leave')] },
       { verb: 'irse', job: 'You go away from here. The pronoun (me, te, se, nos) is part of the verb; no destination or origin is needed, though de can add one.',
         examples: [
           S('Ya me voy, es tarde.', "I'm off now, it's late.", 'compare voy a casa = I am going home (destination)'),
@@ -399,14 +399,14 @@
       S('Salí de la escuela a las tres.', 'I left school at three. (walked out that day)', 'salir: out of the place'),
       S('Me fui de la escuela temprano.', 'I took off from school early. (went away)', 'irse: away from here'),
       S('Dejé la escuela en junio.', 'I left school in June. (quit for good)', 'dejar: the school stayed behind me')],
-    rule: 'Leaving a place → salir de. Going away → irse. Leaving something or someone behind → dejar. Salir and irse overlap in real speech; the object test for dejar does not.',
+    rule: 'Out of a place → salir (de + origin if named). Away from here → irse (also with de + origin). Leaving something or someone behind → dejar. Salir and irse overlap; the object test for dejar distinguishes this meaning.',
     quiz: [
-      { q: 'El vuelo ___ a las nueve.', options: ['sale', 'se va', 'deja'], a: 0, why: 'A departing vehicle salir — the timetable verb.' },
+      { q: 'El vuelo ___ a las nueve. (Choose the usual timetable verb.)', options: ['sale', 'se va', 'deja'], a: 0, why: 'Sale is the usual timetable verb; se va can describe a departure in conversation.' },
       { q: '___ mi pasaporte en el hotel.', options: ['Salí', 'Me fui', 'Dejé'], a: 2, why: 'The passport stayed behind: dejar + object.' },
-      { q: 'Es tardísimo, ya ___ .', options: ['salimos', 'nos vamos', 'dejamos'], a: 1, why: 'No place named, just going away: irse.' },
+      { q: 'Es tardísimo, ya ___.', options: ['salimos', 'nos vamos', 'dejamos'], a: 1, also: [0], why: 'Nos vamos emphasizes going away; salimos also fits if we are leaving now. Dejar needs an object in this meaning.' },
       { q: 'Por fin ___ de llover.', options: ['salió', 'se fue', 'dejó'], a: 2, why: 'Dejar de + infinitive = stop doing.' },
-      { q: '___ del gimnasio a las seis.', options: ['Salgo', 'Me voy', 'Dejo'], a: 0, why: 'Out of a named place with de: salir del gimnasio.' },
-      { q: '___ a vivir a Canadá el año pasado.', options: ['Salió', 'Se fue', 'Dejó'], a: 1, why: 'Moving away from here: irse, even with a destination after it.' }
+      { q: '___ del gimnasio a las seis.', options: ['Salgo', 'Me voy', 'Dejo'], a: 0, also: [1], why: 'Both Salgo and Me voy fit with del gimnasio. Salir emphasizes going out; irse emphasizes going away.' },
+      { q: '___ a vivir a Canadá el año pasado. (Choose the pronominal verb.)', options: ['Salió', 'Se fue', 'Dejó'], a: 1, why: 'Se fue is the pronominal form of irse; it emphasizes moving away, even with a destination.' }
     ],
     prompt: 'Your turn, out loud: ¿Qué dejaste en casa hoy? Answer with Dejé… — then say when you saliste and when te vas.'
   };
@@ -758,14 +758,18 @@
         var scoreLine = el('p', 'muted small', 'Six sentences. A miss explains the job, so it still teaches.');
         L.quiz.forEach(function (item) {
           body.appendChild(el('p', 'gloss', item.q));
-          var verdict = el('p', 'muted small'), done = false;
+          var verdict = el('p', 'muted small'), previous = null;
           item.options.forEach(function (o, i) {
             var b = el('button', 'btn small', o); b.type = 'button';
             b.addEventListener('click', function () {
-              if (!done) { done = true; answered += 1; if (i === item.a) score += 1; }
-              verdict.textContent = (i === item.a ? '✓ ' : 'Not yet — ') + item.why;
+              var correct = i === item.a || (item.also || []).indexOf(i) !== -1;
+              if (previous === null) answered += 1;
+              else if (previous) score -= 1;
+              if (correct) score += 1;
+              previous = correct;
+              verdict.textContent = (correct ? '✓ ' : 'Not yet — ') + item.why;
               scoreLine.textContent = score + ' of ' + answered + ' right' +
-                (answered === L.quiz.length ? (score === L.quiz.length ? ' — automatic. Say the prompt below aloud.' : ' — reread the three jobs and retry the misses.') : '.');
+                (answered === L.quiz.length ? (score === L.quiz.length ? ' — all current answers correct. Say the prompt below aloud.' : ' — reread the three jobs and retry the misses.') : '.');
             });
             body.appendChild(b);
           });
