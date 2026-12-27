@@ -7,6 +7,8 @@ so keep one `## [x.y.z]` section per release.
 
 ## [Unreleased]
 
+- Restore earlier hook-drill progress backups using their original checksum; retire legacy counts during Replace without resurrecting progress, and report unconfirmed rollback honestly.
+
 ## [1.3.0] — 2026-12-26
 
 > **Android: install the APK over the existing app. Never uninstall
