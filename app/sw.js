@@ -49,6 +49,7 @@ var PRECACHE = [
   'experiment-loop.js',
   'triage-inbox.js',
   'offline-share.js',
+  'query-fanout.js',
   'realuse-core.js',
   'voice-pack-core.js',
   'analytics-growth.js',
