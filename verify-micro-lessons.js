@@ -65,6 +65,7 @@ ok(src.includes('AnFSpanishSafe') && src.includes('shouldPersist'), 'saved recap
 ok(JSON.stringify(m.toggleSaved(['a'],'b')) === '["a","b"]', 'toggleSaved adds');
 ok(JSON.stringify(m.toggleSaved(['a','b'],'a')) === '["b"]', 'toggleSaved removes');
 ok(JSON.stringify(m.toggleSaved(null,'x')) === '["x"]', 'toggleSaved tolerates junk');
+ok(m.SAY.flatMap(s => s.items).some(i => i.es === '¿Me pone un café?' && /usted/.test(i.tag)), 'coffee request identifies usted');
 // Render the actual lesson and drive its click listeners. Synthetic DOM only:
 // storage and speech are not available and the lesson's state is ephemeral.
 const vm = require('vm');

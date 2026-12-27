@@ -215,7 +215,7 @@
       S('Quisiera un café, por favor.', 'I would like a coffee, please.', 'everywhere · softer'),
       S('Me gustaría un café.', 'I would like a coffee.', 'everywhere · polite'),
       S('¿Me da un café, por favor?', 'Could you give me a coffee?', 'Mexico · counter formula, usted'),
-      S('¿Me pone un café?', 'Can I get a coffee?', 'Spain · tú, bars'),
+      S('¿Me pone un café?', 'Can I get a coffee?', 'Spain · usted, bars'),
       S('Tengo ganas de un café.', 'I feel like a coffee.', 'everywhere'),
       S('Se me antoja un café.', 'I have a craving for coffee.', 'Mexico · warm, everyday'),
       S('¡Quiero eso!', 'I want that!', 'casual · children and jokes')] },
