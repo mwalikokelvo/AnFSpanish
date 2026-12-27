@@ -44,5 +44,6 @@ check('volumes cover 1..55 without gaps',
 check('no bundled-course claim', !/bundled FSI|includes the FSI course/i.test(src));
 check('dated/public-domain caveat in UI copy', src.includes('public domain') && src.includes('dated'));
 check('no-upload promise for user audio', src.includes('nothing is uploaded'));
+require('./verify-diplomat-private.js');
 console.log(fails ? fails + ' FAILURES' : 'ALL PASS');
 process.exit(fails ? 1 : 0);
