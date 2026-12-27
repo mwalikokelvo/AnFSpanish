@@ -32,7 +32,7 @@
 (function (root) {
   'use strict';
 
-  var SOURCE_LABEL = 'Original drills · on this device · no AI, no network';
+  var SOURCE_LABEL = 'Original drills · on this device · no AI';
   var CONNECTORS = ['Primero', 'También', 'Y otra cosa'];
   var GREET = { es: 'Hola, ¿cómo estás?', en: 'Hello, how are you? (tú)' };
   var GREET_USTED = { es: 'Hola, ¿cómo está?', en: 'Hello, how are you? (usted)' };
@@ -46,7 +46,10 @@
     en: 'If they do not ask "why?", listen to their answer and say: "Tell me more." (usted)'
   };
   var STORAGE_KEY = 'anf-hook-planned-v3';
-  var LEGACY_KEY = 'anf-hook-planned-v1';
+  /* v2 counts were saved under the privacy gate, so they migrate;
+     earlier v1 counts have unknown privacy provenance and stay
+     untouched and excluded (main's rule). */
+  var LEGACY_KEY = 'anf-hook-planned-v2';
   var INTERVALS = [1, 3, 7, 14, 30];
 
   /* Six original scenarios. Each hook is a small opinion that invites
@@ -361,6 +364,10 @@
   function validateProgress(value) {
     function object(v) { return v && typeof v === 'object' && !Array.isArray(v); }
     if (!object(value)) throw new Error('Invalid hook progress.');
+    var allowed = ['done', 'gotIt', 'due', 'streak', 'history'];
+    if (Object.keys(value).some(function (k) { return allowed.indexOf(k) < 0; })) {
+      throw new Error('Invalid hook progress.');
+    }
     var out = emptyProgress();
     ['done', 'gotIt', 'due', 'streak'].forEach(function (kind) {
       if (value[kind] == null) return;
@@ -378,7 +385,8 @@
         throw new Error('Invalid hook progress.');
       }
       value.history.forEach(function (h) {
-        if (!object(h) || !Number.isSafeInteger(h.d) || !scenario(h.id) ||
+        if (!object(h) || Object.keys(h).length !== 3 ||
+            !Number.isSafeInteger(h.d) || h.d < 0 || !scenario(h.id) ||
             (h.r !== 0 && h.r !== 1)) throw new Error('Invalid hook progress.');
         out.history.push({ d: h.d, id: h.id, r: h.r });
       });
@@ -483,14 +491,21 @@
     try { progress = loadProgress(); }
     catch (e) { progress = emptyProgress(); progressNote = 'Saved progress could not be read; it was not reset.'; }
   }
+  function observePrivacy() {
+    if (!canSave()) attemptCanSave = false;
+  }
   function saveResult(id, result) {
-    if (!attemptCanSave || !canSave()) {
+    observePrivacy();
+    if (!attemptCanSave) {
       progressNote = 'Private or unavailable saving: this practice was not saved.';
       return;
     }
     try {
-      var next = validateProgress(recordResult(loadProgress(), id, result));
-      if (!canSave()) { progressNote = 'This practice was not saved.'; return; }
+      var current = loadProgress();
+      if ((current.done[id] || 0) >= Number.MAX_SAFE_INTEGER) throw new Error('Count limit');
+      var next = validateProgress(recordResult(current, id, result));
+      observePrivacy();
+      if (!attemptCanSave) { progressNote = 'This practice was not saved.'; return; }
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
       progress = next;
       progressNote = 'Saved. Next recall of this topic is spaced out — see Due below.';
@@ -499,18 +514,28 @@
     }
   }
 
-  /* The ONLY path to speech in this module: a Hear tap. Device
-     voice, labelled in the UI — never automatic. */
+  /* The ONLY path to speech in this module: a Hear tap, and only a
+     voice the device reports as local, in the selected locale. */
   function hear(text) {
+    observePrivacy();
     var note = $('hook-planned-note');
-    if (!('speechSynthesis' in window)) {
-      if (note) note.textContent = 'No text-to-speech in this browser — read the line aloud yourself.';
-      return;
+    try {
+      var choice = window.localStorage.getItem('anf-spanish-voice');
+      var lang = choice === 'es' ? 'es-ES' : choice === 'ar' ? 'es-AR' : 'es-MX';
+      var voice = speechSynthesis.getVoices().find(function (v) {
+        return v.localService === true && String(v.lang).replace(/_/g, '-').toLowerCase() === lang.toLowerCase();
+      });
+      if (!voice) throw new Error('No matching local voice');
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.voice = voice;
+      u.lang = lang;
+      u.onerror = function () { if (note) note.textContent = 'Local speech could not be confirmed. Read the line aloud yourself.'; };
+      speechSynthesis.speak(u);
+      if (note) note.textContent = 'Local voice requested.';
+    } catch (e) {
+      if (note) note.textContent = 'No matching local voice available — read the line aloud yourself.';
     }
-    speechSynthesis.cancel();
-    var u = new SpeechSynthesisUtterance(text);
-    u.lang = 'es-ES';
-    speechSynthesis.speak(u);
   }
 
   function lineRow(who, line, hearLabel) {
@@ -535,7 +560,10 @@
     return b;
   }
   function go(action) {
-    if (state.step === 'pick' && action === 'start') attemptCanSave = canSave();
+    if ((state.step === 'pick' && action === 'start') ||
+        (state.step === 'done' && action === 'again')) {
+      attemptCanSave = canSave();
+    } else observePrivacy();
     var prev = state.result;
     state = nextStep(state.step, action, state.revealed, prev);
     if (state.step === 'done' && state.result) saveResult(picked, state.result);
@@ -543,6 +571,7 @@
   }
 
   function render() {
+    if (state.step !== 'pick' && state.step !== 'done') observePrivacy();
     var stage = $('hook-planned-stage');
     var chips = $('hook-planned-chips');
     var prog = $('hook-planned-progress');
@@ -680,7 +709,9 @@
         function () {
           var input = $('selftalk-input');
           if (input) {
-            input.value = myLines(picked, register);
+            input.value += (input.value && !/\s$/.test(input.value) ? ' ' : '') +
+              myLines(picked, register);
+            input.dispatchEvent(new Event('input', { bubbles: true }));
             input.focus();
             input.scrollIntoView({ block: 'center' });
           }

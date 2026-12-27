@@ -215,7 +215,7 @@
       S('Quisiera un café, por favor.', 'I would like a coffee, please.', 'everywhere · softer'),
       S('Me gustaría un café.', 'I would like a coffee.', 'everywhere · polite'),
       S('¿Me da un café, por favor?', 'Could you give me a coffee?', 'Mexico · counter formula, usted'),
-      S('¿Me pone un café?', 'Can I get a coffee?', 'Spain · tú, bars'),
+      S('¿Me pone un café?', 'Can I get a coffee?', 'Spain · usted, bars'),
       S('Tengo ganas de un café.', 'I feel like a coffee.', 'everywhere'),
       S('Se me antoja un café.', 'I have a craving for coffee.', 'Mexico · warm, everyday'),
       S('¡Quiero eso!', 'I want that!', 'casual · children and jokes')] },
@@ -379,11 +379,11 @@
             options: ['salí', 'me fui', 'dejé'], a: 2,
             why: 'The passport stayed behind — that is dejar, not you walking out.' },
     verbs: [
-      { verb: 'salir', job: 'You go out of a place (or a vehicle departs). The place takes de; de + el = del; de casa needs no article.',
+      { verb: 'salir', job: 'You go out of a place (or a vehicle departs). To name the place you leave, use de; de + el = del; de casa needs no article.',
         examples: [
           S('Salimos de la oficina a las cinco y media.', 'We leave the office at five thirty.', 'salgo is the irregular yo form'),
           S('El autobús sale de la terminal a las siete.', 'The bus leaves the terminal at seven.', 'trains, buses and flights salir too'),
-          S('¿A qué hora sales de clase?', 'What time do you leave class?', 'de + place, always')] },
+          S('¿A qué hora sales de clase?', 'What time do you leave class?', 'de names the place you leave')] },
       { verb: 'irse', job: 'You go away from here. The pronoun (me, te, se, nos) is part of the verb; no destination or origin is needed, though de can add one.',
         examples: [
           S('Ya me voy, es tarde.', "I'm off now, it's late.", 'compare voy a casa = I am going home (destination)'),
@@ -399,14 +399,14 @@
       S('Salí de la escuela a las tres.', 'I left school at three. (walked out that day)', 'salir: out of the place'),
       S('Me fui de la escuela temprano.', 'I took off from school early. (went away)', 'irse: away from here'),
       S('Dejé la escuela en junio.', 'I left school in June. (quit for good)', 'dejar: the school stayed behind me')],
-    rule: 'Leaving a place → salir de. Going away → irse. Leaving something or someone behind → dejar. Salir and irse overlap in real speech; the object test for dejar does not.',
+    rule: 'Out of a place → salir (de + origin if named). Away from here → irse (also with de + origin). Leaving something or someone behind → dejar. Salir and irse overlap; the object test for dejar distinguishes this meaning.',
     quiz: [
-      { q: 'El vuelo ___ a las nueve.', options: ['sale', 'se va', 'deja'], a: 0, why: 'A departing vehicle salir — the timetable verb.' },
+      { q: 'El vuelo ___ a las nueve. (Choose the usual timetable verb.)', options: ['sale', 'se va', 'deja'], a: 0, why: 'Sale is the usual timetable verb; se va can describe a departure in conversation.' },
       { q: '___ mi pasaporte en el hotel.', options: ['Salí', 'Me fui', 'Dejé'], a: 2, why: 'The passport stayed behind: dejar + object.' },
-      { q: 'Es tardísimo, ya ___ .', options: ['salimos', 'nos vamos', 'dejamos'], a: 1, why: 'No place named, just going away: irse.' },
+      { q: 'Es tardísimo, ya ___.', options: ['salimos', 'nos vamos', 'dejamos'], a: 1, also: [0], why: 'Nos vamos emphasizes going away; salimos also fits if we are leaving now. Dejar needs an object in this meaning.' },
       { q: 'Por fin ___ de llover.', options: ['salió', 'se fue', 'dejó'], a: 2, why: 'Dejar de + infinitive = stop doing.' },
-      { q: '___ del gimnasio a las seis.', options: ['Salgo', 'Me voy', 'Dejo'], a: 0, why: 'Out of a named place with de: salir del gimnasio.' },
-      { q: '___ a vivir a Canadá el año pasado.', options: ['Salió', 'Se fue', 'Dejó'], a: 1, why: 'Moving away from here: irse, even with a destination after it.' }
+      { q: '___ del gimnasio a las seis.', options: ['Salgo', 'Me voy', 'Dejo'], a: 0, also: [1], why: 'Both Salgo and Me voy fit with del gimnasio. Salir emphasizes going out; irse emphasizes going away.' },
+      { q: '___ a vivir a Canadá el año pasado. (Choose the pronominal verb.)', options: ['Salió', 'Se fue', 'Dejó'], a: 1, why: 'Se fue is the pronominal form of irse; it emphasizes moving away, even with a destination.' }
     ],
     prompt: 'Your turn, out loud: ¿Qué dejaste en casa hoy? Answer with Dejé… — then say when you saliste and when te vas.'
   };
@@ -487,7 +487,106 @@
   }
 
   var api = { CHEATS: CHEATS, SAY: SAY, GRIDS: GRIDS, LADDERS: LADDERS, LEAVE: LEAVE,
-    SCENES: SCENES, SAVED_KEY: SAVED_KEY, toggleSaved: toggleSaved };
+    SCENES: SCENES, PRODUCTION: PRODUCTION, SAVED_KEY: SAVED_KEY, toggleSaved: toggleSaved };
+  // Original practice prompts: fade the help within one topic, not across CEFR levels.
+  // Models illustrate possible answers only; the learner's own brief answer is welcome.
+  var PRODUCTION = {
+    hace: {
+      steps: [
+        ['You began swimming three months ago and still swim. Use «desde hace…».', 'Nado desde hace tres meses.'],
+        ['Say you have worked here since March.', 'Trabajo aquí desde marzo.'],
+        ['Tell a friend that you arrived in the city four days ago.', 'Llegué hace cuatro días.']
+      ],
+      recap: ['How long, since when, or how long ago?', 'Use desde hace for a continuing length, desde for a starting point, and hace after a past action for time ago.']
+    },
+    'preposition-a': {
+      steps: [
+        ['You are going to the park. Start with «Voy…».', 'Voy al parque.'],
+        ['Say that you see your sister.', 'Veo a mi hermana.'],
+        ['Tell a friend you are starting to study at six.', 'Empiezo a estudiar a las seis.']
+      ],
+      recap: ['What does a do in these sentences?', 'It marks a destination, a specific person as a direct object, an infinitive after empezar, or a clock time. A + el becomes al.']
+    },
+    'date-line': {
+      steps: [
+        ['You have an appointment Tuesday, 8 September, at 9 a.m. Use «Tengo cita el…».', 'Tengo cita el martes 8 de septiembre, a las nueve de la mañana.'],
+        ['Without the model, move that appointment to Wednesday, 9 September, at 10 a.m.', 'Tengo cita el miércoles 9 de septiembre, a las diez de la mañana.'],
+        ['Tell a classmate that you meet every Friday at four in the afternoon.', 'Nos vemos los viernes a las cuatro de la tarde.']
+      ],
+      recap: ['How do I distinguish one date from a weekly event?', 'El + weekday names one day; los + weekday names recurring days. Use a las for these clock times, and keep days and months lowercase.']
+    },
+    donde: {
+      steps: [
+        ['Ask where the pharmacy is. Start with «¿Dónde…?».', '¿Dónde está la farmacia?'],
+        ['Ask someone where they are going, using the polite usted form.', '¿Adónde va? / ¿A dónde va? / ¿Dónde va?'],
+        ['At a gathering, ask someone where they are from, using usted.', '¿De dónde es?']
+      ],
+      recap: ['Am I asking about a place, destination, or origin?', 'Dónde asks for a place, adónde/a dónde for a destination (dónde also works with movement), and de dónde for origin.']
+    },
+    'pero-sino': {
+      steps: [
+        ['The train is slow, but comfortable. Use «pero».', 'El tren es lento, pero cómodo.'],
+        ['Correct the order: not tea, but water.', 'No quiero té, sino agua.'],
+        ['Correct what someone did: they did not go to the museum; they went to the beach.', 'No fue al museo, sino que fue a la playa.']
+      ],
+      recap: ['Do both facts stand, or am I replacing the first?', 'Pero connects two true facts; sino replaces a negated first element. Use sino que when the replacement has its own conjugated verb.']
+    },
+    'mi-mio': {
+      steps: [
+        ['Say this is your coat. Begin «Este es mi…».', 'Este es mi abrigo.'],
+        ['Say the keys are yours (speaking about yourself).', 'Las llaves son mías.'],
+        ['A friend has a bicycle, and you have one too. Say your bicycle is blue using the long form instead of repeating bicycle.', 'La mía es azul.']
+      ],
+      recap: ['Which form belongs before a noun, and which stands independently?', 'Mi/mis come before a noun; mío/mía/míos/mías can follow a noun or ser, or stand with an article. The long form agrees with what is owned.']
+    },
+    'ya-todavia': { steps: [
+        ['Say: I already ate. Use «ya».', 'Ya comí.'],
+        ['Say: I do not work there anymore. Use «ya no».', 'Ya no trabajo allí.'],
+        ['Ask: Are you still here? Use «todavía».', '¿Todavía estás aquí?'] ],
+      recap: ['Already, anymore, or still?', 'Ya marks completion, ya no ends it, todavía keeps it going, todavía no says not yet.'] },
+    'tambien-tampoco': { steps: [
+        ['Agree: Me too. (positive)', 'Yo también.'],
+        ['Agree: Me neither.', 'Yo tampoco.'],
+        ['Say: She does not speak French either.', 'Ella tampoco habla francés.'] ],
+      recap: ['Also or neither?', 'También joins a yes; tampoco joins a no.'] },
+    'quedar': { steps: [
+        ['Arrange: We meet at five. Use «quedamos».', 'Quedamos a las cinco.'],
+        ['Say: The shop is near here. Use «queda».', 'La tienda queda cerca de aquí.'],
+        ['Say: I stay at home today. Use «me quedo».', 'Hoy me quedo en casa.'] ],
+      recap: ['Meet, be located, remain, or stay?', 'Quedar arranges or locates; quedarse is staying put.'] },
+    'habia': { steps: [
+        ['Say: When I arrived, she had already left.', 'Cuando llegué, ella ya se había ido.'],
+        ['Say: I had never seen snow before.', 'Nunca había visto nieve antes.'],
+        ['Say: We had finished before noon.', 'Habíamos terminado antes del mediodía.'] ],
+      recap: ['What had already happened?', 'Había + participle puts one past event before another.'] },
+    'negatives': { steps: [
+        ['Say: I do not see anything.', 'No veo nada.'],
+        ['Say: Nobody came.', 'No vino nadie.'],
+        ['Say: I never eat meat.', 'Nunca como carne.'] ],
+      recap: ['Is the double negative wrong?', 'No — Spanish negatives agree; nada, nadie and nunca reinforce no.'] },
+    'you-five': { steps: [
+        ['Ask a friend: How are you? (tú)', '¿Cómo estás?'],
+        ['Ask a stranger politely: How are you? (usted)', '¿Cómo está usted?'],
+        ['Ask two friends in Spain: How are you? (vosotros)', '¿Cómo estáis?'] ],
+      recap: ['Which you fits this person?', 'Tú and vos are close, usted is respectful, vosotros is Spain plural, ustedes is plural elsewhere.'] },
+    'gender': { steps: [
+        ['Say: the hand. (a gender trap)', 'la mano'],
+        ['Say: the problem.', 'el problema'],
+        ['Say: the photo.', 'la foto'] ],
+      recap: ['Does the ending decide?', 'Usually, but mano, problema and foto keep their own gender — learn article with noun.'] },
+    'esperar': { steps: [
+        ['Say: I am waiting for the bus.', 'Espero el autobús.'],
+        ['Say: I hope you come.', 'Espero que vengas.'],
+        ['Say: I expect to arrive at six.', 'Espero llegar a las seis.'] ],
+      recap: ['Wait, hope, or expect?', 'Esperar + noun waits, esperar que + subjunctive hopes, esperar + infinitive expects.'] },
+    'ene': { steps: [
+        ['Say: tomorrow, with ñ.', 'mañana'],
+        ['Say: the child, with ñ.', 'el niño'],
+        ['Say: the year, and hear how año differs from ano.', 'el año'] ],
+      recap: ['Is ñ just n with decoration?', 'No — ñ is its own letter and changes meaning: año is year.'] }
+  };
+
+  api.PRODUCTION = PRODUCTION;
   root.ANF_MICRO = api;
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   if (typeof document === 'undefined') return;
@@ -573,6 +672,30 @@
       var out = el('div'); body.appendChild(out); return out;
     }
 
+    function productionLadder(c) {
+      var practice = PRODUCTION[c.id];
+      var section = el('details', 'micro-production');
+      section.appendChild(el('summary', null, 'Try saying it yourself (optional)'));
+      section.appendChild(el('p', 'muted small', 'Say or write your own answer away from the app. Close each sample before trying the next step. No recording or score; a short answer that fits is fine.'));
+      var labels = ['1. With a cue', '2. Without looking', '3. In a new situation'];
+      practice.steps.forEach(function (step, i) {
+        section.appendChild(el('p', 'kicker', labels[i]));
+        section.appendChild(el('p', null, step[0]));
+        var answer = el('details', 'micro-production-answer');
+        answer.appendChild(el('summary', null, 'Show one possible answer'));
+        var model = el('p', 'gloss', step[1]); model.lang = 'es';
+        answer.appendChild(model);
+        section.appendChild(answer);
+      });
+      section.appendChild(el('p', 'kicker', 'Questions answered'));
+      section.appendChild(el('p', null, practice.recap[0]));
+      var recap = el('details', 'micro-production-recap');
+      recap.appendChild(el('summary', null, 'Review the idea'));
+      recap.appendChild(el('p', 'muted small', practice.recap[1]));
+      section.appendChild(recap);
+      return section;
+    }
+
     function render(mode) {
       if (mode === 'cheats') {
         var out = picker(CHEATS, function (c) { return c.title; }, function (c) {
@@ -599,6 +722,7 @@
             out.appendChild(b);
           });
           out.appendChild(verdict);
+          out.appendChild(productionLadder(c));
         });
       } else if (mode === 'leave') {
         body.innerHTML = '';
@@ -634,14 +758,18 @@
         var scoreLine = el('p', 'muted small', 'Six sentences. A miss explains the job, so it still teaches.');
         L.quiz.forEach(function (item) {
           body.appendChild(el('p', 'gloss', item.q));
-          var verdict = el('p', 'muted small'), done = false;
+          var verdict = el('p', 'muted small'), previous = null;
           item.options.forEach(function (o, i) {
             var b = el('button', 'btn small', o); b.type = 'button';
             b.addEventListener('click', function () {
-              if (!done) { done = true; answered += 1; if (i === item.a) score += 1; }
-              verdict.textContent = (i === item.a ? '✓ ' : 'Not yet — ') + item.why;
+              var correct = i === item.a || (item.also || []).indexOf(i) !== -1;
+              if (previous === null) answered += 1;
+              else if (previous) score -= 1;
+              if (correct) score += 1;
+              previous = correct;
+              verdict.textContent = (correct ? '✓ ' : 'Not yet — ') + item.why;
               scoreLine.textContent = score + ' of ' + answered + ' right' +
-                (answered === L.quiz.length ? (score === L.quiz.length ? ' — automatic. Say the prompt below aloud.' : ' — reread the three jobs and retry the misses.') : '.');
+                (answered === L.quiz.length ? (score === L.quiz.length ? ' — all current answers correct. Say the prompt below aloud.' : ' — reread the three jobs and retry the misses.') : '.');
             });
             body.appendChild(b);
           });

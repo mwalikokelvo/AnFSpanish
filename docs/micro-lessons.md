@@ -51,3 +51,4 @@ against RAE DPD (tampoco) and Cervantes treatment systems
 (tú/usted/vos/vosotros/ustedes). Totals now: 15 cheats, 9×8 ways,
 12×9 grids, 4 ladders, 8×6 scenes, Leave ×3.
 UNVERIFIED: device/ears, retention, profile total.
+The six cheat sheets now offer an optional cue → unaided → transfer practice ladder and an explanatory question recap. Samples reveal only by request; speaking or writing happens outside the app. It is self-check, not a proficiency score. All examples are original; practice targets the information-exchange functions in the Instituto Cervantes A1–A2 curriculum and the CEFR Companion Volume.

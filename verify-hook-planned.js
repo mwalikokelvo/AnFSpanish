@@ -27,7 +27,7 @@ eq('greet exact', HP.GREET.es, 'Hola, ¿cómo estás?');
 eq('usted greet exact', HP.GREET_USTED.es, 'Hola, ¿cómo está?');
 eq('why exact (two words, accent)', HP.WHY.es, '¿Por qué?');
 eq('source label is honest offline', HP.SOURCE_LABEL,
-  'Original drills · on this device · no AI, no network');
+  'Original drills · on this device · no AI');
 const EXPECTED = {
   comida: ['Para mí, el desayuno es la mejor comida del día.',
     'Primero, me da energía para empezar el día.',

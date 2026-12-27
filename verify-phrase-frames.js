@@ -165,8 +165,8 @@ check('view + menu + script', html.includes('id="view-frames"') && html.includes
   html.includes('<script src="phrase-frames.js"></script>'));
 check('showView renders frames', app.includes("if (name === 'frames') renderFrames();"));
 check('reuses speak/shadow recorder/FSRS, no new engine',
-  app.includes('shadowRecord(rec, box)') && app.includes('fsrsAdd(result.es') &&
-  app.includes("speakSeq([result.es, result.es, result.es]"));
+  app.includes('shadowRecord(rec, box, scope)') && app.includes("framesWrite('anf-spanish-fsrs', all)") &&
+  app.includes('framesSpeak(box, result.es, 0.9, localOnly, shadow, true)'));
 check('own Review verbs validated against dictionary pos',
   app.includes("entry.pos.split(', ').indexOf('verb') === -1"));
 check('honest fallbacks (no deck verbs / hidden gerunds / impersonal)',
@@ -174,7 +174,7 @@ check('honest fallbacks (no deck verbs / hidden gerunds / impersonal)',
   app.includes('hay que says what needs doing, never who'));
 check('daily minute: seeded, timer cues, activity',
   app.includes("daySeed('frames-' + todayKey())") && app.includes('frames-cue') &&
-  app.includes("recordActivity('speaking', 1)"));
+  app.includes("framesWrite('anf-spanish-activity', a)"));
 check('precached + single-file inlined', sw.includes("'phrase-frames.js'") && single.includes('phrase_frames'));
 check('no paywall/PRO in frames code', !/\bPRO\b|paywall|premium/i.test(
   fs.readFileSync(__dirname + '/app/phrase-frames.js', 'utf8') +
