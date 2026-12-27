@@ -266,6 +266,9 @@ input[type="text"] { padding-left: 14px; background-image: none; }
   border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; color: var(--ink);
 }
 .tab.active { background: var(--card); box-shadow: var(--shadow); }
+#pattern-drills .tabs { flex-wrap: wrap; }
+#pattern-drills .tab { flex: 1 0 92px; }
+#pattern-drills .drill-q { display: flex; flex-wrap: wrap; gap: 8px; }
 
 .vocab-tools { display: flex; gap: 8px; margin-bottom: 10px; }
 
