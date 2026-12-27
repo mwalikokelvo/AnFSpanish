@@ -167,11 +167,18 @@
   if (root) root.AnFStudentPicks = api;
   if (typeof document === 'undefined') return;
 
+  function shouldPersist() {
+    return !(root && root.AnFSpanishSafe &&
+      typeof root.AnFSpanishSafe.shouldPersist === 'function' &&
+      !root.AnFSpanishSafe.shouldPersist());
+  }
   function load() {
+    if (!shouldPersist()) return emptyState();
     try { return normalizeState(JSON.parse(localStorage.getItem(KEY) || 'null')); }
     catch (e) { return emptyState(); }
   }
   function store(s) {
+    if (!shouldPersist()) return;
     try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
   }
   function el(tag, cls, text) {
@@ -259,7 +266,8 @@
       if (!tapped) return;
       saveWord(state, tapped.es, tapped.en, tapped.context);
       store(state); renderSaved();
-      status.textContent = 'Saved: ' + tapped.es + ' — ' + tapped.en;
+      status.textContent = shouldPersist() ? 'Saved: ' + tapped.es + ' — ' + tapped.en
+            : 'Private session — not saved on this device: ' + tapped.es + ' — ' + tapped.en;
     });
     renderSaved();
     card.appendChild(savedBox);

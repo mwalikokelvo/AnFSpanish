@@ -56,9 +56,9 @@ assert.ok(/21 episodes, latest Feb 2025/.test(P.PICKS[1].honest), 'podcast dorma
 assert.ok(/Freemium/.test(P.PICKS[2].honest), 'tap-reader paywall named');
 assert.ok(/had not tried it/.test(P.PICKS[2].honest), 'untried recommendation named');
 
-const src = fs.readFileSync(path.join(root, 'app', 'student-picks.js'), 'utf8');
-assert.ok(!/fetch\(|XMLHttpRequest/.test(src), 'no network calls');
-assert.ok(!/\.mp3/.test(src), 'no bundled audio');
+const spSrc = fs.readFileSync(path.join(root, 'app', 'student-picks.js'), 'utf8');
+assert.ok(!/fetch\(|XMLHttpRequest/.test(spSrc), 'no network calls');
+assert.ok(!/\.mp3/.test(spSrc), 'no bundled audio');
 const html = fs.readFileSync(path.join(root, 'app', 'index.html'), 'utf8');
 assert.ok(html.includes('<script src="student-picks.js"></script>'), 'index wiring');
 const sw = fs.readFileSync(path.join(root, 'app', 'sw.js'), 'utf8');
@@ -67,4 +67,6 @@ const build = fs.readFileSync(path.join(root, 'build-single-file.py'), 'utf8');
 assert.ok(build.includes('student-picks.js'), 'single-file wiring');
 const backup = fs.readFileSync(path.join(root, 'app', 'progress-backup.js'), 'utf8');
 assert.ok(backup.includes("'anf-spanish-student-picks-v1'"), 'backup store wired');
+assert.ok(spSrc.includes('AnFSpanishSafe') && spSrc.includes('shouldPersist'),
+  'private session: saves must not persist');
 console.log('verify-student-picks: PASS');
