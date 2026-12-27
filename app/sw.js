@@ -47,6 +47,7 @@ var PRECACHE = [
   'pocket-journal.js',
   'podcast-ladder.js',
   'student-picks.js',
+  'dual-captions.js',
   'experiment-loop.js',
   'triage-inbox.js',
   'offline-share.js',
