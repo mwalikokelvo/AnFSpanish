@@ -7,7 +7,7 @@
    the shell stays small. Audio is NEVER cached (110 MB) — it always
    goes to the network. No telemetry, no backend. Bump CACHE when
    the shell changes. */
-var CACHE = 'anf-spanish-v147';
+var CACHE = 'anf-spanish-v148';
 var PDF_CACHE = 'anf-spanish-pdf';
 
 var PRECACHE = [
@@ -144,12 +144,13 @@ self.addEventListener('fetch', function (event) {
   if (req.method === 'POST' &&
       new URL(req.url).pathname.slice(-12) === 'share-target') {
     event.respondWith(req.formData().then(function (form) {
-      /* Same 20 MB per-file limit as the import queue, enforced
-         BEFORE anything is stashed, plus a total stash cap — a
-         share must never fill Cache Storage with book text the
-         queue would only refuse. Oversized files are counted and
-         reported to the page, never silently dropped. */
-      var MAX_FILE = 20 * 1024 * 1024, MAX_TOTAL = 100 * 1024 * 1024;
+      /* Same per-file ceiling as the import queue's largest
+         format limit (100 MB audio/archive/CBZ), enforced BEFORE
+         anything is stashed, plus a total stash cap — a share
+         must never fill Cache Storage with files the queue would
+         only refuse. Oversized files are counted and reported
+         to the page, never silently dropped. */
+      var MAX_FILE = 100 * 1024 * 1024, MAX_TOTAL = 150 * 1024 * 1024;
       var rejected = 0, total = 0;
       var files = form.getAll('books').filter(function (f) {
         if (!f || typeof f !== 'object' || !(f.size > 0)) return false;

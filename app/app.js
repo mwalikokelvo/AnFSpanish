@@ -6369,14 +6369,30 @@
         return w.w + ' = ' + (w.en ? w.en.split(';')[0] : '?');
       }).join(' · ');
   }
-  /* ----- import queue + drag-and-drop (all six formats) -----
+  function formatDuration(sec) {
+    sec = Math.max(0, Math.round(sec || 0));
+    var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60),
+      r = sec % 60;
+    return h ? h + 'h ' + ('0' + m).slice(-2) + 'm'
+      : m + ':' + ('0' + r).slice(-2);
+  }
+  /* ----- import queue + drag-and-drop (books, audio, images) -----
      One queue for picker, drag-and-drop, PWA file-handler/share and
      retry: files import one at a time on this device, each with its
      own status; a failure never blocks the rest and can be retried.
      A missed drop must never navigate the browser away to the file. */
-  var IMPORT_ACCEPT = '.txt,.text,.md,.epub,.pdf,.mobi,.azw,.azw3,.prc,.rtf,.fb2,.fb2.zip,' +
-    'text/plain,application/epub+zip,application/pdf,application/x-mobipocket-ebook,' +
-    'application/rtf,text/rtf,application/x-fictionbook+xml';
+  var IMPORT_ACCEPT = '.txt,.text,.md,.markdown,.html,.htm,.epub,.pdf,.mobi,.azw,.azw3,.prc,' +
+    '.rtf,.fb2,.fb2.zip,.docx,.odt,.cbz,.djvu,.djv,.zip,' +
+    '.m4b,.mp3,.m4a,.ogg,.opus,.wav,.flac,.jpg,.jpeg,.png,.webp,' +
+    /* Parked formats stay pickable so the refusal is honest and
+       named, never a silent picker filter. */
+    '.cbr,.cb7,.chm,.xps,.oxps,.lit,.pdb,.doc,.kfx,' +
+    'text/plain,text/markdown,text/html,application/epub+zip,application/pdf,' +
+    'application/x-mobipocket-ebook,application/rtf,text/rtf,' +
+    'application/x-fictionbook+xml,' +
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document,' +
+    'application/vnd.oasis.opendocument.text,application/vnd.comicbook+zip,' +
+    'image/vnd.djvu,application/zip,audio/*,image/jpeg,image/png,image/webp';
   var importQueue = [];      /* {file, state, msg, batch} */
   var importBatch = 0;       /* summary is scoped to one batch */
   var importSummarisedBatch = -1;
@@ -6502,9 +6518,12 @@
       importCancel = { state: cancelState, resolve: resolve };
     });
     var importedBook = null;
-    var work = file.size > BI.LIMITS.fileBytes
-      ? Promise.reject(new Error('That file is larger than the 20 MB import limit. ' +
-          'Split it or import a smaller copy.'))
+    var fileLimit = BI.limitForFile ? BI.limitForFile(file.name)
+      : BI.LIMITS.fileBytes;
+    var work = file.size > fileLimit
+      ? Promise.reject(new Error('That file is larger than the ' +
+          Math.round(fileLimit / (1024 * 1024)) +
+          ' MB import limit for its format. Split it or import a smaller copy.'))
       : file.arrayBuffer().then(function (buf) {
           var bytes = new Uint8Array(buf);
           return BI.parseBook(file.name, bytes, null, {
@@ -6529,26 +6548,85 @@
               var err = new Error('Import cancelled — nothing was saved.');
               err.code = 'cancelled'; throw err;
             }
-            return BI.store().save(book);
-          }).then(function (meta) {
-            if (cancelState.cancelled && !meta.duplicate) {
-              /* Cancel landed during the save itself: remove the
-                 just-saved copy. A duplicate is the pre-existing
-                 shelf copy and is never deleted here. */
-              return BI.store().remove(meta.id).then(function () {
+          }).then(function () {
+            /* Save one book, or every book in a ZIP archive with a
+               receipt per item. Cancel between saves undoes the
+               copies saved by this queue item (pre-existing
+               duplicates are never deleted). */
+            var books = book.kind === 'archive'
+              ? book.items.filter(function (i) { return i.ok; })
+                  .map(function (i) { return i.book; })
+              : [book];
+            var saved = [];
+            var chain = Promise.resolve();
+            books.forEach(function (one) {
+              chain = chain.then(function () {
+                if (cancelState.cancelled) {
+                  var err = new Error('Import cancelled — nothing was saved.');
+                  err.code = 'cancelled'; throw err;
+                }
+                return BI.store().save(one).then(function (meta) {
+                  saved.push(meta);
+                });
+              });
+            });
+            return chain.then(function () {
+              if (cancelState.cancelled) {
                 var err = new Error('Import cancelled — nothing was saved.');
                 err.code = 'cancelled'; throw err;
-              });
-            }
-            return meta;
+              }
+              if (book.kind === 'archive') {
+                var okIdx = 0;
+                item.receipts = book.items.map(function (i) {
+                  if (!i.ok) return '✗ ' + i.name + ' — ' + i.error;
+                  var meta = saved[okIdx++];
+                  return (meta.duplicate ? '• ' : '✓ ') + i.name +
+                    (meta.duplicate
+                      ? ' — already on your shelf as "' + meta.title + '"'
+                      : ' — imported "' + meta.title + '" (' + meta.format + ')');
+                });
+                return { title: book.title, format: 'ZIP',
+                  duplicate: saved.length > 0 &&
+                    saved.every(function (m) { return m.duplicate; }) };
+              }
+              return saved[0];
+            }).catch(function (err) {
+              if (err && err.code === 'cancelled' && saved.length) {
+                return Promise.all(saved.filter(function (m) {
+                  return !m.duplicate;
+                }).map(function (m) {
+                  return BI.store().remove(m.id).catch(function () {});
+                })).then(function () { throw err; });
+              }
+              throw err;
+            });
           });
         });
     work.then(function (meta) {
       item.state = 'done';
       item.duplicate = !!meta.duplicate;
-      item.msg = meta.duplicate
-        ? 'Already on your shelf as "' + meta.title + '" — kept the existing copy and its progress.'
-        : 'Imported "' + meta.title + '" (' + meta.format + ').';
+      item.msg = item.receipts
+        ? item.receipts.join('\n')
+        : meta.duplicate
+          ? 'Already on your shelf as "' + meta.title + '" — kept the existing copy and its progress.'
+          : 'Imported "' + meta.title + '" (' + meta.format + ').';
+      if (importedBook && importedBook.kind === 'audio' &&
+          importedBook.durationSec) {
+        item.msg += ' Listening time ' + formatDuration(importedBook.durationSec) +
+          (importedBook.tracks && importedBook.tracks.length
+            ? ' · ' + importedBook.tracks.length + ' chapter(s).' : '.');
+      }
+      if (importedBook && importedBook.kind === 'pages') {
+        item.msg += ' ' + importedBook.pageCount + ' pages to read.';
+      }
+      if (importedBook && importedBook.kind === 'image') {
+        item.msg += ' ' + importedBook.width + '×' + importedBook.height +
+          ' preview (no OCR — the image itself is kept).';
+      }
+      if (importedBook && importedBook.skippedPages) {
+        item.msg += ' ' + importedBook.skippedPages +
+          ' page(s) had no readable text/image and were skipped.';
+      }
       if (importedBook && importedBook.pairedSentences) {
         item.msg += ' ' + importedBook.pairedSentences +
           ' sentences carry the book\'s own English ("From your book").';
@@ -6588,7 +6666,7 @@
     dropOverlay = el('div', 'imported-drop-overlay');
     dropOverlay.setAttribute('aria-hidden', 'true');
     dropOverlay.appendChild(el('p', 'imported-drop-text',
-      'Drop your book(s) to import — TXT, EPUB, PDF, MOBI, RTF or FB2. ' +
+      'Drop books, audio or images to import — EPUB, PDF, MOBI/AZW3, DOCX, CBZ, audiobooks and more. ' +
       'They stay on this device.'));
     dropOverlay.hidden = true;
     document.body.appendChild(dropOverlay);
@@ -6643,7 +6721,7 @@
     if (rejected > 0) {
       sharedRejectedNote = rejected + ' shared file' +
         (rejected === 1 ? ' was' : 's were') +
-        ' over the 20 MB import limit and not imported.';
+        ' over the import size limit and not imported.';
     }
     caches.has('anf-spanish-shared').then(function (exists) {
       if (!exists) {
@@ -6739,13 +6817,16 @@
         : 'The first PDF import downloads the PDF engine once (about 0.5 MB) ' +
           'and keeps it on this device; after that, PDF import works offline.');
     wrap.appendChild(el('p', 'muted small',
-      'Import a Spanish book you own as TXT, EPUB, PDF, MOBI, RTF or FB2 ' +
-      '(up to 20 MB each) — pick one or many, or drag and drop them onto ' +
-      'the app. Each is parsed and stored only on this device — never ' +
-      'uploaded — and reads ' +
-      'offline after import, sentence by sentence, with tap-word help. ' +
-      'Bilingual PDFs keep their own English, labelled "From your book". ' +
-      pdfNote));
+      'Import Spanish material you own — pick one or many, or drag and ' +
+      'drop them onto the app. Books/documents: TXT, Markdown, HTML, ' +
+      'EPUB, PDF, MOBI/AZW/AZW3/PRC, RTF, FB2, DOCX, ODT, DjVu text, ' +
+      'CBZ page comics, and ZIP archives of books. Listening: ' +
+      'M4B/MP3/M4A/OGG/OPUS/WAV/FLAC with chapters and resume. ' +
+      'Images: JPG/PNG/WebP preview (no OCR). Everything is parsed ' +
+      'and stored only on this device — never uploaded — and works ' +
+      'offline after import. Text reads sentence by sentence with ' +
+      'tap-word help; bilingual PDFs keep their own English, ' +
+      'labelled "From your book". ' + pdfNote));
     var card = el('div', 'card imported-import-card');
     var status = el('p', 'muted small imported-status');
     status.setAttribute('aria-live', 'polite');
@@ -6760,9 +6841,8 @@
     input.multiple = true;
     input.accept = IMPORT_ACCEPT;
     input.setAttribute('aria-label',
-      'Choose TXT, EPUB, PDF, MOBI, RTF or FB2 book files from this device');
-    var pick = el('button', 'btn primary',
-      'Import books (TXT, EPUB, PDF, MOBI, RTF, FB2)');
+      'Choose book, document, audio or image files from this device');
+    var pick = el('button', 'btn primary', 'Import books, audio or images');
     pick.type = 'button';
     pick.addEventListener('click', function () { input.click(); });
     input.addEventListener('change', function () {
@@ -6778,7 +6858,7 @@
     dropZone.tabIndex = 0;
     dropZone.setAttribute('role', 'button');
     dropZone.setAttribute('aria-label',
-      'Drop TXT, EPUB, PDF, MOBI, RTF or FB2 book files here to import, ' +
+      'Drop book, document, audio or image files here to import, ' +
       'or press Enter to choose files');
     dropZone.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); }
@@ -6838,20 +6918,33 @@
     cover.type = 'button';
     cover.style.background = 'linear-gradient(160deg, hsl(' + hue +
       ',45%,40%), hsl(' + ((hue + 40) % 360) + ',50%,25%))';
-    cover.appendChild(el('span', 'graded-cover-place', meta.format + ' · your book'));
+    cover.appendChild(el('span', 'graded-cover-place', meta.format + ' · your ' +
+      (meta.kind === 'audio' ? 'audio' : meta.kind === 'image' ? 'image' : 'book')));
     cover.appendChild(el('span', 'graded-cover-title', meta.title));
     cover.appendChild(el('span', 'graded-cover-brand', 'On this device · offline'));
-    cover.setAttribute('aria-label', 'Read ' + meta.title);
+    cover.setAttribute('aria-label',
+      (meta.kind === 'audio' ? 'Listen to ' : 'Open ') + meta.title);
     cover.addEventListener('click', function () { openImportedBook(meta); });
     card.appendChild(cover);
     var body = el('div', 'novel-body');
     if (meta.author) body.appendChild(el('p', 'muted small graded-about', meta.author));
     body.appendChild(el('p', 'muted small graded-about',
-      meta.chapterCount + ' chapters · ' + meta.totalSentences +
-      ' sentences · Spanish → English (offline help)'));
+      meta.kind === 'audio'
+        ? (meta.album ? meta.album + ' · ' : '') +
+          (meta.durationSec ? formatDuration(meta.durationSec) + ' · ' : '') +
+          (meta.tracks && meta.tracks.length
+            ? meta.tracks.length + ' chapters · ' : '') + 'listening, on this device'
+        : meta.kind === 'pages'
+          ? meta.pageCount + ' pages · page reader, on this device'
+          : meta.kind === 'image'
+            ? meta.width + '×' + meta.height + ' · image preview (no OCR)'
+            : meta.chapterCount + ' chapters · ' + meta.totalSentences +
+              ' sentences · Spanish → English (offline help)'));
     body.appendChild(el('p', 'muted small graded-continue',
       pct >= 100 ? 'Finished · 100%'
-        : (pct > 0 ? 'Continue · ' + pct + '% read' : 'Not started yet')));
+        : (pct > 0 ? 'Continue · ' + pct + '% ' +
+            (meta.kind === 'audio' ? 'listened' : 'read')
+          : 'Not started yet')));
     var bar = el('div', 'progress');
     var fill = el('div', 'progress-fill');
     fill.style.width = pct + '%';
@@ -6911,7 +7004,11 @@
       paintShelf();
     }
     var row = el('div', 'imported-actions');
-    var read = el('button', 'btn primary', pct > 0 && pct < 100 ? 'Continue reading' : 'Read');
+    var read = el('button', 'btn primary',
+      meta.kind === 'audio'
+        ? (pct > 0 && pct < 100 ? 'Continue listening' : 'Listen')
+        : pct > 0 && pct < 100 ? 'Continue reading'
+        : meta.kind === 'image' ? 'View' : 'Read');
     read.type = 'button';
     read.addEventListener('click', function () { openImportedBook(meta); });
     row.appendChild(read);
@@ -6949,6 +7046,10 @@
     var token = ++importedOpenToken, generation = importedGeneration();
     BI.store().get(meta.id).then(function (rec) {
       if (token !== importedOpenToken || !$('view-stories').classList.contains('active')) return;
+      if (rec.meta.kind && rec.meta.kind !== 'text') {
+        openImportedMedia(rec, generation, token);
+        return;
+      }
       if (!rec.chapters || !rec.chapters.length) {
         window.alert('That imported book has no readable chapters on this device. Delete it and import it again.');
         renderStories();
@@ -6974,6 +7075,223 @@
       window.alert((e && e.message) ? e.message : 'That book could not be opened.');
       renderStories();
     });
+  }
+
+  var importedMediaUrls = [];
+  function revokeImportedMediaUrls() {
+    importedMediaUrls.forEach(function (u) {
+      try { URL.revokeObjectURL(u); } catch (e) {}
+    });
+    importedMediaUrls = [];
+  }
+  function mediaObjectUrl(data, mime) {
+    var url = URL.createObjectURL(new Blob([data], { type: mime || '' }));
+    importedMediaUrls.push(url);
+    return url;
+  }
+  function saveImportedMediaProgress(rec, pseudo, progress) {
+    if (!importedReaderCanSave(pseudo)) { importedPrivacyNotice(); return; }
+    importedPendingProgress[rec.meta.id] = { id: rec.meta.id,
+      progress: progress, generation: pseudo.importedGeneration };
+    if (!importedFlushWired && typeof window !== 'undefined') {
+      importedFlushWired = true;
+      window.addEventListener('pagehide', flushImportedProgress);
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'hidden') flushImportedProgress();
+      });
+    }
+    if (importedProgressTimer) clearTimeout(importedProgressTimer);
+    importedProgressTimer = setTimeout(flushImportedProgress, 600);
+  }
+  function openImportedMedia(rec, generation, token) {
+    if (token !== importedOpenToken) return;
+    stopListenAll();
+    revokeImportedMediaUrls();
+    var meta = rec.meta, payload = rec.payload;
+    var pseudo = {
+      id: 'imported-' + meta.id, title: meta.title, level: meta.format,
+      place: meta.title, imported: true,
+      importedGeneration: generation, importedToken: token,
+      sentences: [], es: '', en: ''
+    };
+    currentStory = pseudo;
+    $('story-list').hidden = true;
+    var reader = $('story-reader');
+    reader.hidden = false;
+    $('graded-levels').hidden = true;
+    if ($('graded-vocab')) $('graded-vocab').hidden = true;
+    $('story-level').textContent = meta.title + ' · ' + meta.format +
+      ' · your imported ' +
+      (meta.kind === 'audio' ? 'audio' : meta.kind === 'image' ? 'image' : 'book') +
+      ' · on this device';
+    var offReader = $('graded-offline');
+    offReader.hidden = false;
+    offReader.innerHTML = '';
+    offReader.appendChild(el('span', 'graded-offline-ok',
+      'On this device ✓ · imported ' + meta.format + ', works offline'));
+    var positionNotice = el('p', 'muted small');
+    positionNotice.id = 'imported-position-notice';
+    positionNotice.setAttribute('role', 'status');
+    offReader.appendChild(positionNotice);
+    importedPrivacyNotice();
+    $('story-title').textContent = meta.title;
+    var enP = $('story-en');
+    enP.hidden = true;
+    if ($('story-translate')) $('story-translate').hidden = true;
+    if ($('story-listen')) $('story-listen').hidden = true;
+    var textP = $('story-text');
+    textP.innerHTML = '';
+    var sents = $('story-sentences');
+    sents.innerHTML = '';
+    var extra = $('graded-extra');
+    extra.hidden = false;
+    extra.innerHTML = '';
+    if (!payload) {
+      textP.appendChild(el('p', 'muted',
+        'That imported file has no playable/viewable copy on this ' +
+        'device. Delete it and import it again.'));
+      scrollToEl(reader, 'start');
+      return;
+    }
+    if (meta.kind === 'audio' && payload.data) {
+      var note = el('p', 'muted small',
+        (meta.author ? meta.author + ' · ' : '') +
+        (meta.album ? meta.album + ' · ' : '') +
+        (meta.durationSec ? formatDuration(meta.durationSec) + ' · ' : '') +
+        'Listening position is kept on this device; nothing is uploaded.');
+      textP.appendChild(note);
+      var audio = document.createElement('audio');
+      audio.className = 'imported-audio';
+      audio.controls = true;
+      audio.preload = 'metadata';
+      audio.src = mediaObjectUrl(payload.data, payload.mime || meta.mime);
+      audio.setAttribute('aria-label', 'Play ' + meta.title);
+      extra.appendChild(audio);
+      var speedRow = el('div', 'imported-media-row');
+      speedRow.appendChild(el('span', 'muted small', 'Speed:'));
+      [0.75, 1, 1.25, 1.5].forEach(function (rate) {
+        var b = el('button', 'btn small', rate + '×');
+        b.type = 'button';
+        b.addEventListener('click', function () { audio.playbackRate = rate; });
+        speedRow.appendChild(b);
+      });
+      extra.appendChild(speedRow);
+      var savedPos = (meta.progress && meta.progress.positionSec) || 0;
+      var lastSaved = 0;
+      function savePos() {
+        if (!isFinite(audio.currentTime)) return;
+        saveImportedMediaProgress(rec, pseudo, {
+          positionSec: Math.round(audio.currentTime * 10) / 10,
+          durationSec: isFinite(audio.duration) && audio.duration
+            ? Math.round(audio.duration * 10) / 10 : meta.durationSec || 0,
+          doneSentences: 0
+        });
+      }
+      audio.addEventListener('loadedmetadata', function () {
+        if (savedPos > 5 && (!audio.duration || savedPos < audio.duration - 5)) {
+          try { audio.currentTime = savedPos; } catch (e) {}
+          note.textContent += ' Resumed at ' + formatDuration(savedPos) + '.';
+        }
+      });
+      audio.addEventListener('timeupdate', function () {
+        if (Math.abs(audio.currentTime - lastSaved) >= 5) {
+          lastSaved = audio.currentTime;
+          savePos();
+        }
+      });
+      audio.addEventListener('pause', savePos);
+      audio.addEventListener('ended', savePos);
+      audio.addEventListener('error', function () {
+        note.textContent = 'This device/browser cannot play this ' +
+          meta.format + ' file (codec not supported here). The file ' +
+          'is kept on your shelf; try another device or convert it ' +
+          'to MP3/M4A.';
+      }, true);
+      if (meta.tracks && meta.tracks.length) {
+        extra.appendChild(el('h4', null, 'Chapters'));
+        var list = el('div', 'imported-track-list');
+        meta.tracks.forEach(function (track, i) {
+          var b = el('button', 'btn small imported-track',
+            (i + 1) + '. ' + track.title + ' · ' +
+            formatDuration(track.startSec));
+          b.type = 'button';
+          b.addEventListener('click', function () {
+            try { audio.currentTime = track.startSec; } catch (e) {}
+            audio.play().catch(function () {});
+          });
+          list.appendChild(b);
+        });
+        extra.appendChild(list);
+      }
+    } else if (meta.kind === 'image' && payload.data) {
+      textP.appendChild(el('p', 'muted small',
+        meta.width + '×' + meta.height + ' · Image preview only — ' +
+        'this app does not run OCR, so no text is extracted or ' +
+        'invented from the picture.'));
+      var img = document.createElement('img');
+      img.className = 'imported-image';
+      img.alt = meta.title;
+      img.src = mediaObjectUrl(payload.data, payload.mime || meta.mime);
+      extra.appendChild(img);
+      var zoom = el('button', 'btn small', 'Zoom to full width');
+      zoom.type = 'button';
+      zoom.addEventListener('click', function () {
+        var on = img.classList.toggle('imported-image-zoom');
+        zoom.textContent = on ? 'Fit to screen' : 'Zoom to full width';
+      });
+      extra.appendChild(zoom);
+      saveImportedMediaProgress(rec, pseudo,
+        { viewed: true, doneSentences: 0 });
+    } else if (meta.kind === 'pages' && payload.pages && payload.pages.length) {
+      var page = Math.min(Math.max(
+        (meta.progress && meta.progress.page) || 0, 0),
+        payload.pages.length - 1);
+      var pageNote = el('p', 'muted small', '');
+      textP.appendChild(pageNote);
+      var pageImg = document.createElement('img');
+      pageImg.className = 'imported-image imported-page';
+      extra.appendChild(pageImg);
+      var nav = el('div', 'imported-media-row');
+      var prev = el('button', 'btn small', '← Previous page');
+      prev.type = 'button';
+      var next = el('button', 'btn primary small', 'Next page →');
+      next.type = 'button';
+      var label = el('span', 'muted small imported-page-label', '');
+      nav.appendChild(prev);
+      nav.appendChild(label);
+      nav.appendChild(next);
+      extra.appendChild(nav);
+      var pageUrl = null;
+      function showPage(n) {
+        page = Math.min(Math.max(n, 0), payload.pages.length - 1);
+        var pg = payload.pages[page];
+        if (pageUrl) {
+          try { URL.revokeObjectURL(pageUrl); } catch (e) {}
+          importedMediaUrls = importedMediaUrls.filter(function (u) {
+            return u !== pageUrl;
+          });
+        }
+        pageUrl = mediaObjectUrl(pg.data, pg.mime);
+        pageImg.src = pageUrl;
+        pageImg.alt = meta.title + ', page ' + (page + 1) +
+          ' of ' + payload.pages.length;
+        label.textContent = 'Page ' + (page + 1) + ' of ' +
+          payload.pages.length;
+        pageNote.textContent = 'Page-image reading · ' + pg.width + '×' +
+          pg.height + ' · your place is kept on this device.';
+        prev.disabled = page === 0;
+        next.disabled = page === payload.pages.length - 1;
+        saveImportedMediaProgress(rec, pseudo,
+          { page: page, doneSentences: 0 });
+      }
+      prev.addEventListener('click', function () { showPage(page - 1); });
+      next.addEventListener('click', function () { showPage(page + 1); });
+      showPage(page);
+    } else {
+      textP.appendChild(el('p', 'muted',
+        'That imported file cannot be opened in this build.'));
+    }
+    scrollToEl(reader, 'start');
   }
   function importedDoneSentences(rec, chapterIdx, sentenceIdx) {
     var done = 0;
@@ -7030,6 +7348,8 @@
     $('story-list').hidden = true;
     var reader = $('story-reader');
     reader.hidden = false;
+    if ($('story-listen')) $('story-listen').hidden = false;
+    if ($('story-translate')) $('story-translate').hidden = false;
     if (importedReaderCanSave(pseudo)) {
       recordStoryOpen(pseudo.id);
       recordActivity('reading', 1);

@@ -62,6 +62,57 @@
         ],
         "text/rtf": [
           ".rtf"
+        ],
+        "text/markdown": [
+          ".md",
+          ".markdown"
+        ],
+        "text/html": [
+          ".html",
+          ".htm"
+        ],
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [
+          ".docx"
+        ],
+        "application/vnd.oasis.opendocument.text": [
+          ".odt"
+        ],
+        "application/vnd.comicbook+zip": [
+          ".cbz"
+        ],
+        "image/vnd.djvu": [
+          ".djvu",
+          ".djv"
+        ],
+        "application/zip": [
+          ".zip"
+        ],
+        "audio/mpeg": [
+          ".mp3"
+        ],
+        "audio/mp4": [
+          ".m4a",
+          ".m4b"
+        ],
+        "audio/ogg": [
+          ".ogg",
+          ".opus"
+        ],
+        "audio/wav": [
+          ".wav"
+        ],
+        "audio/flac": [
+          ".flac"
+        ],
+        "image/jpeg": [
+          ".jpg",
+          ".jpeg"
+        ],
+        "image/png": [
+          ".png"
+        ],
+        "image/webp": [
+          ".webp"
         ]
       }
     }
@@ -93,7 +144,41 @@
             ".rtf",
             ".fb2",
             "text/rtf",
-            ".fb2.zip"
+            ".fb2.zip",
+            "text/markdown",
+            "text/html",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "application/vnd.oasis.opendocument.text",
+            "application/vnd.comicbook+zip",
+            "image/vnd.djvu",
+            "application/zip",
+            "audio/mpeg",
+            "audio/mp4",
+            "audio/ogg",
+            "audio/wav",
+            "audio/flac",
+            "image/jpeg",
+            "image/png",
+            "image/webp",
+            ".markdown",
+            ".html",
+            ".htm",
+            ".docx",
+            ".odt",
+            ".cbz",
+            ".djvu",
+            ".zip",
+            ".m4b",
+            ".mp3",
+            ".m4a",
+            ".ogg",
+            ".opus",
+            ".wav",
+            ".flac",
+            ".jpg",
+            ".jpeg",
+            ".png",
+            ".webp"
           ]
         }
       ]

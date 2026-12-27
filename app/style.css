@@ -1369,3 +1369,14 @@ html[data-theme="dark"] :is(#view-explore, #view-learn, #view-grammar, #view-dri
 .privacy-receipt{white-space:pre-wrap;word-break:break-word;margin-top:10px;padding:10px;border:1px solid var(--border,#d9e0d1);border-radius:8px;font-size:.85rem}
 .privacy-defaults .btn{min-height:44px}
 @media (max-width:480px){.privacy-row{flex-direction:column;gap:4px}.privacy-kind{flex:none}}
+
+/* Imported media reader (audio/image/CBZ pages) + archive receipts */
+.imported-queue-state { white-space: pre-line; overflow-wrap: anywhere; }
+.imported-audio { width: 100%; max-width: 640px; display: block; margin: 12px 0; }
+.imported-media-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+.imported-track-list { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.imported-track { text-align: left; }
+.imported-image { max-width: 100%; height: auto; display: block; margin: 12px auto; border-radius: 8px; }
+.imported-image-zoom { max-width: none; width: 100%; }
+.imported-page { box-shadow: 0 2px 14px rgba(0,0,0,.25); }
+.imported-page-label { min-width: 110px; text-align: center; }
