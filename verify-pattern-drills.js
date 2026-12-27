@@ -104,6 +104,35 @@ d.STORY.glossary.forEach(w =>
   check(text.includes(lower(w[0])), 'glossary word in story exactly: ' + w[0]));
 check(d.RATES.slow < d.RATES.normal && d.RATES.slow >= 0.5, 'slow is slower but still speech');
 
+/* Production: check both slots and preserve Spanish accents. -se is valid;
+ * the exercise illustrates -ra without treating -se as an error. */
+const expectedHypotheticals = [
+  ['yo','tuviera','tuviese','viajaría'],
+  ['tú','comieras','comieses','tendrías'],
+  ['ella','fuera','fuese','compraría'],
+  ['nosotros','habláramos','hablásemos','evitaríamos'],
+  ['vosotros (Spain)','quisierais','quisieseis','apagaríais'],
+  ['ellos','dijeran','dijesen','encontrarían'],
+];
+const same = (a,b) => JSON.stringify(a) === JSON.stringify(b);
+check(same(d.HYPOTHETICALS.map(r=>[r.person,r.condition,r.alternate,r.result]), expectedHypotheticals),
+      'six persons: regular -er, accented nosotros and irregular preterite stems');
+d.HYPOTHETICALS.forEach((row, i)=>{
+  const [,condition,alternate,result] = expectedHypotheticals[i];
+  check(same(d.checkHypothetical(row,' '+condition.toUpperCase().normalize('NFD')+' ',result),
+      {condition:true,result:true,alternate:false}), row.person+' accepts written forms with canonical accents');
+  check(same(d.checkHypothetical(row,alternate,result), {condition:true,result:true,alternate:true}),
+      row.person+' recognizes valid -se without calling it wrong');
+  check(!d.checkHypothetical(row,condition,'').result, row.person+' requires the result');
+});
+const firstHypo = d.HYPOTHETICALS[0];
+check(!d.checkHypothetical(firstHypo,'tuve','viajaría').condition, 'rejects preterite in the imagined if clause');
+check(!d.checkHypothetical(firstHypo,'tuvieras','viajaría').condition, 'rejects subjunctive in the wrong person');
+check(!d.checkHypothetical(firstHypo,'tuviera','viajaria').result, 'result accent is not swallowed');
+check(!d.checkHypothetical(d.HYPOTHETICALS[3],'hablaramos','evitaríamos').condition, 'nosotros accent counts');
+check(same(d.checkHypothetical(firstHypo,undefined,undefined), {condition:false,result:false,alternate:false}),
+      'empty submission gets no credit');
+
 const index = fs.readFileSync(path.join(root, 'app', 'index.html'), 'utf8');
 const sw = fs.readFileSync(path.join(root, 'app', 'sw.js'), 'utf8');
 check(index.includes('<script src="pattern-drills.js"></script>'), 'index loads pattern-drills.js');
@@ -126,6 +155,58 @@ check(src.includes("'timeline', 'Verb timeline'") && src.includes('renderTimelin
 check(src.includes('Yo only') && src.includes('imperfect') && src.includes('era, iba'),
   'timeline names its limits inside: yo only, preterite only, imperfect named');
 check(src.includes('ser and ir share fui'), 'timeline teaches the fui collision out loud');
+
+/* Drive the actual mounted Builder > hypothetical activity with a minimal
+ * offline DOM. It has no fetch, speech, storage or framework dependency. */
+{
+  class Node {
+    constructor(tag, text = '') {
+      this.tag = tag; this.textContent = text; this.children = []; this.attrs = {};
+      this.listeners = {}; this.className = ''; this.value = '';
+      this.classList = {remove: c => { this.className = this.className.split(' ').filter(x=>x!==c).join(' '); },
+        add: c => { this.className += ' '+c; }};
+    }
+    set innerHTML(value) { this.children = []; this.textContent = value; }
+    get firstChild() { return this.children[0]; }
+    appendChild(n) { this.children.push(n); return n; }
+    insertBefore(n, ref) { this.children.splice(this.children.indexOf(ref),0,n); }
+    setAttribute(a,b) { this.attrs[a]=b; }
+    addEventListener(name,fn) { this.listeners[name]=fn; }
+    click() { this.listeners.click?.(); }
+    focus() {}
+    get all() { return this.children.flatMap(x=>[x,...x.all]); }
+    querySelectorAll(s) { return this.all.filter(x=>x.className.split(' ').includes(s.slice(1))); }
+    querySelector(s) { return this.querySelectorAll(s.split(' ')[0])[0]?.all.find(x=>x.tag==='button'); }
+  }
+  const host = new Node('main');
+  const document = {readyState:'complete',createElement:t=>new Node(t),
+    createTextNode:t=>new Node('#text',t),getElementById:id=>id==='view-grammar'?host:null};
+  require('vm').runInNewContext(src,{window:{},document});
+  const button = label=>host.all.find(x=>x.tag==='button' && x.textContent===label);
+  const status = ()=>host.all.find(x=>x.attrs.role==='status').textContent;
+  button('Sentence builder').click();
+  button('Build a hypothetical if sentence (B2)').click();
+  const [condition, result] = host.all.filter(x=>x.tag==='input');
+  const submit = ()=>host.all.find(x=>x.tag==='form').listeners.submit({preventDefault(){}});
+  check(!!condition.attrs['aria-label'] && !!result.attrs['aria-label'], 'both slots have labels');
+  check(host.all.some(x=>x.textContent==='Real condition: Si tengo tiempo, viajo.'), 'main contrast is visible');
+  check(!host.all.some(x=>x.tag==='p' && x.hidden===false && x.className==='gloss' &&
+      x.children.some(y=>y.textContent.includes('Si tuviera tiempo, viajaría.'))), 'model starts hidden');
+  condition.value='tuve'; result.value='viajaría'; submit();
+  check(/^If clause:/.test(status()) && condition.attrs['aria-invalid']==='true' &&
+      result.attrs['aria-invalid']==='false', 'wrong preterite flags only the if clause');
+  condition.value='tuviera'; result.value='viajó'; submit();
+  check(/^Result clause:/.test(status()), 'wrong result flags only the result clause');
+  condition.value='tuviese'; result.value='viajaría'; submit();
+  check(status().includes('Your -se form is valid'), 'accepted -se gets truthful feedback');
+  check(host.all.some(x=>x.tag==='p' && x.hidden===false && x.className==='gloss' &&
+      x.children.some(y=>y.textContent.includes('Si tuviera tiempo, viajaría.'))), 'show the -ra model after success');
+  button('Next sentence').click();
+  check(host.all.some(x=>x.textContent.includes('2 / 6')) && host.all.filter(x=>x.tag==='input').every(x=>!x.value),
+      'next exercise progresses and starts with empty input');
+  button('Back to sentence builder').click();
+  check(!!button('Build a hypothetical if sentence (B2)'), 'return to existing Builder');
+}
 
 /* ---- Tab isolation (the blocker): drill tabs wear .tab for the shared
    styling and load before app.js, so app.js must wire Vocabulary by

@@ -36,34 +36,44 @@ def main():
     js = (APP / "app.js").read_text(encoding="utf-8")
     book_import = (APP / "book-import.js").read_text(encoding="utf-8")
     phrase_frames = (APP / "phrase-frames.js").read_text(encoding="utf-8")
+    cognate_frames = (APP / "cognate-frames.js").read_text(encoding="utf-8")
     free_reading = (APP / "free-reading.js").read_text(encoding="utf-8")
     keep_talking = (APP / "keep-talking.js").read_text(encoding="utf-8")
+    verb_senses = (APP / "verb-senses.js").read_text(encoding="utf-8")
     story_circles = (APP / "story-circles.js").read_text(encoding="utf-8")
     retell = (APP / "retell.js").read_text(encoding="utf-8")
     reading_path = (APP / "reading-path.js").read_text(encoding="utf-8")
     reading_practice = (APP / "data" / "reading-practice.js").read_text(encoding="utf-8")
     micro_lessons = (APP / "micro-lessons.js").read_text(encoding="utf-8")
+    body_diagram = (APP / "body-diagram.js").read_text(encoding="utf-8")
     pattern_drills = (APP / "pattern-drills.js").read_text(encoding="utf-8")
     cloze_srs = (APP / "cloze-srs.js").read_text(encoding="utf-8")
+    listening_loop = (APP / "listening-loop.js").read_text(encoding="utf-8")
     third_student = (APP / "third-student.js").read_text(encoding="utf-8")
     auto_update = (APP / "auto-update.js").read_text(encoding="utf-8")
     realuse = (APP / "realuse-core.js").read_text(encoding="utf-8")
     voice_pack = (APP / "voice-pack-core.js").read_text(encoding="utf-8")
     exposure = (APP / "exposure.js").read_text(encoding="utf-8")
     companion = (APP / "companion.js").read_text(encoding="utf-8")
+    safe_links = (APP / "safe-links.js").read_text(encoding="utf-8")
+    speaking_replay = (APP / "speaking-replay.js").read_text(encoding="utf-8")
     screen_ask = (APP / "screen-ask.js").read_text(encoding="utf-8")
     say_next = (APP / "say-next.js").read_text(encoding="utf-8")
     hook_planned = (APP / "hook-planned.js").read_text(encoding="utf-8")
     explain_mastery = (APP / "explain-mastery.js").read_text(encoding="utf-8")
     writing_feedback = (APP / "writing-feedback.js").read_text(encoding="utf-8")
+    describe_it = (APP / "describe-it.js").read_text(encoding="utf-8")
     pocket_journal = (APP / "pocket-journal.js").read_text(encoding="utf-8")
+    dual_captions = (APP / "dual-captions.js").read_text(encoding="utf-8")
     podcast_ladder = (APP / "podcast-ladder.js").read_text(encoding="utf-8")
     student_picks = (APP / "student-picks.js").read_text(encoding="utf-8")
     experiment_loop = (APP / "experiment-loop.js").read_text(encoding="utf-8")
     triage_inbox = (APP / "triage-inbox.js").read_text(encoding="utf-8")
     offline_share = (APP / "offline-share.js").read_text(encoding="utf-8")
     safe_links = (APP / "safe-links.js").read_text(encoding="utf-8")
+    query_fanout = (APP / "query-fanout.js").read_text(encoding="utf-8")
     progress_backup = (APP / "progress-backup.js").read_text(encoding="utf-8")
+    safe_links = (APP / "safe-links.js").read_text(encoding="utf-8")
     v3 = (APP / "data" / "v3-content.js").read_text(encoding="utf-8")
     gl1 = (APP / "data" / "grammar-lessons-1.js").read_text(encoding="utf-8")
     gl2 = (APP / "data" / "grammar-lessons-2.js").read_text(encoding="utf-8")
@@ -95,8 +105,11 @@ def main():
     html = html.replace('<script src="book-import.js"></script>',
         "<script>window.__ANF_SINGLE_FILE__ = true;</script>\n<script>\n" + book_import + "\n</script>")
     html = html.replace('<script src="phrase-frames.js"></script>', "<script>\n" + phrase_frames + "\n</script>")
+    html = html.replace('<script src="cognate-frames.js"></script>', "<script>\n" + cognate_frames + "\n</script>")
     html = html.replace('<script src="free-reading.js"></script>', "<script>\n" + free_reading + "\n</script>")
     html = html.replace('<script src="keep-talking.js"></script>', "<script>\n" + keep_talking + "\n</script>")
+    assert '<script src="verb-senses.js"></script>' in html, "verb-senses tag missing"
+    html = html.replace('<script src="verb-senses.js"></script>', "<script>\n" + verb_senses + "\n</script>")
     html = html.replace('<script src="story-circles.js"></script>', "<script>\n" + story_circles + "\n</script>")
     html = html.replace('<script src="retell.js"></script>', "<script>\n" + retell + "\n</script>")
     html = html.replace('<script src="reading-path.js"></script>', "<script>\n" + reading_path + "\n</script>")
@@ -107,10 +120,14 @@ def main():
     # single file whose Grammar drills point at a missing file.
     assert '<script src="pattern-drills.js"></script>' in html, "pattern-drills tag not found in index.html"
     html = html.replace('<script src="pattern-drills.js"></script>', "<script>\n" + pattern_drills + "\n</script>")
+    assert '<script src="body-diagram.js"></script>' in html
+    html = html.replace('<script src="body-diagram.js"></script>', "<script>\n" + body_diagram + "\n</script>")
     # Asserted like pattern-drills: without this the standalone file
     # silently loses graded cloze + scheduling while promising both.
     assert '<script src="cloze-srs.js"></script>' in html, "cloze-srs tag not found in index.html"
     html = html.replace('<script src="cloze-srs.js"></script>', "<script>\n" + cloze_srs + "\n</script>")
+    assert '<script src="listening-loop.js"></script>' in html, "listening-loop tag not found in index.html"
+    html = html.replace('<script src="listening-loop.js"></script>', "<script>\n" + listening_loop + "\n</script>")
     assert '<script src="third-student.js"></script>' in html, "third-student tag not found in index.html"
     html = html.replace('<script src="third-student.js"></script>', "<script>\n" + third_student + "\n</script>")
     # Asserted like pattern-drills: a renamed tag must fail the build,
@@ -124,6 +141,10 @@ def main():
     html = html.replace('<script src="exposure.js"></script>', "<script>\n" + exposure + "\n</script>")
     html = html.replace('<script src="companion.js"></script>', "<script>\n" + companion + "\n</script>")
     # Asserted like pattern-drills: the single file must keep the
+    assert '<script src="safe-links.js"></script>' in html
+    html = html.replace('<script src="safe-links.js"></script>', "<script>\n" + safe_links + "\n</script>")
+    assert '<script src="speaking-replay.js"></script>' in html
+    html = html.replace('<script src="speaking-replay.js"></script>', "<script>\n" + speaking_replay + "\n</script>")
     # screen-ask tutor, not silently lose its point/guide panel.
     assert '<script src="screen-ask.js"></script>' in html, "screen-ask tag not found in index.html"
     html = html.replace('<script src="screen-ask.js"></script>', "<script>\n" + screen_ask + "\n</script>")
@@ -145,8 +166,12 @@ def main():
     html = html.replace('<script src="writing-feedback.js"></script>', "<script>\n" + writing_feedback + "\n</script>")
     # Asserted like pattern-drills: the single file must keep the
     # pocket journal; its entries are localStorage-only either way.
+    assert '<script src="describe-it.js"></script>' in html, "describe-it tag not found"
+    html = html.replace('<script src="describe-it.js"></script>', "<script>\n" + describe_it + "\n</script>")
     assert '<script src="pocket-journal.js"></script>' in html, "pocket-journal tag not found in index.html"
     html = html.replace('<script src="pocket-journal.js"></script>', "<script>\n" + pocket_journal + "\n</script>")
+    assert '<script src="dual-captions.js"></script>' in html, "dual-captions tag not found in index.html"
+    html = html.replace('<script src="dual-captions.js"></script>', "<script>\n" + dual_captions + "\n</script>")
     assert '<script src="podcast-ladder.js"></script>' in html, "podcast-ladder tag not found in index.html"
     html = html.replace('<script src="podcast-ladder.js"></script>', "<script>\n" + podcast_ladder + "\n</script>")
     assert '<script src="student-picks.js"></script>' in html, "student-picks tag not found in index.html"
@@ -163,7 +188,12 @@ def main():
     # fail closed, so embed safe-links rather than lose Private mode.
     assert '<script src="safe-links.js"></script>' in html, "safe-links tag not found in index.html"
     html = html.replace('<script src="safe-links.js"></script>', "<script>\n" + safe_links + "\n</script>")
+    assert '<script src="query-fanout.js"></script>' in html, "query-fanout tag not found in index.html"
+    html = html.replace('<script src="query-fanout.js"></script>', "<script>\n" + query_fanout + "\n</script>")
     html = html.replace('<script src="progress-backup.js"></script>', "<script>\n" + progress_backup + "\n</script>")
+    # Cloze requires the private-session gate in standalone files too.
+    assert '<script src="safe-links.js"></script>' in html, "safe-links tag not found in index.html"
+    html = html.replace('<script src="safe-links.js"></script>', "<script>\n" + safe_links + "\n</script>")
     html = html.replace(
         '<script src="data/v3-content.js"></script>',
         "<script>\n" + v3 + "\n</script>",
@@ -208,6 +238,7 @@ def main():
     # manifest globals stay undefined and speak() falls back to speech
     # synthesis with the voice switch's language hint (es-MX / es-ES).
     # The MX ext manifest (3,971 entries) is never inlined.
+    html = html.replace('<script src="data/dictation-sets.js"></script>', "<script>\n" + (APP / "data" / "dictation-sets.js").read_text(encoding="utf-8") + "\n</script>")
     html = html.replace('<script src="data/audio-manifest.js"></script>\n', '')
     html = html.replace('<script src="data/audio-manifest-mx.js"></script>\n', '')
     html = html.replace('<script src="data/audio-manifest-mx-ext.js"></script>\n', '')

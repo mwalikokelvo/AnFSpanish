@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict');
+const {groups,matches}=require('./app/body-diagram');
+const terms=groups.flatMap(g=>g.terms);
+assert.equal(terms.length,19);
+assert.equal(new Set(terms.map(t=>t[0])).size,19);
+assert.ok(terms.every(t=>/^(el|la|los|las) /.test(t[0])&&t[2]>22&&t[2]<258&&t[3]>22&&t[3]<258));
+assert.ok(matches(terms.find(t=>t[0]==='la mano'),' LA  MANO '));
+assert.ok(!matches(terms.find(t=>t[0]==='la mano'),'el mano'));
+assert.ok(matches(terms.find(t=>t[0]==='el pelo'),'el cabello'));
+assert.ok(matches(terms.find(t=>t[0]==='la barriga'),'el abdomen'));
+assert.ok(!matches(terms.find(t=>t[0]==='la oreja'),'el oído'));
+assert.ok(!matches(terms.find(t=>t[0]==='la muñeca'),'la muneca'));
+console.log('body diagram: 19 terms, articles, accepted variants and ear distinction passed');

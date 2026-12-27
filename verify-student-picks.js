@@ -89,6 +89,27 @@ function run(src,safeSrc,scenario){
   function word(es){return all(host).find(n=>n.attrs['aria-label']==='Meaning of '+es)}
   function check(ok,why){if(!ok)throw Error(why);}
   let initialReads=reads,snapshot=data;
+  if(scenario==='failedPrivateEntry'||scenario==='failedPrivateExit'){
+    const entering=scenario==='failedPrivateEntry', mode=entering?'setItem':'removeItem', original=win.sessionStorage[mode];
+    if(!entering){win.AnFSpanishSafe.setPrivateSession(true);word('andén').click();}
+    win.sessionStorage[mode]=()=>{throw Error('synthetic session mutation failure')};
+    try{win.AnFSpanishSafe.setPrivateSession(entering)}catch(e){}
+    check(!all(host).some(x=>x.textContent.includes('old — old')),'normal words visible after failed session transition');
+    if(entering)word('andén').click();button('Save this word').click();
+    check(writes===0&&data===snapshot,'failed transition enabled save');
+    win.sessionStorage[mode]=original;
+    win.AnFSpanishSafe.setPrivateSession(false);button('Save this word').click();
+    check(writes===0&&data===snapshot,'old tap survived recovery');
+    word('ventana').click();button('Save this word').click();
+    check(writes===1&&!JSON.parse(data).saved.some(x=>x.es==='andén'),'failed transition contaminated normal state');return true;
+  }
+  if(scenario==='generation'){
+    const before=win.AnFSpanishSafe.privateSessionGeneration();
+    win.AnFSpanishSafe.setPrivateSession(true);
+    check(win.AnFSpanishSafe.privateSessionGeneration()===before+1,'private generation not incremented');
+    win.AnFSpanishSafe.setPrivateSession(false);
+    check(win.AnFSpanishSafe.privateSessionGeneration()===before+1,'private generation changed on exit');return true;
+  }
   if(scenario==='gamePrivate'){
     win.AnFSpanishSafe.setPrivateSession(true);button(win.AnFStudentPicks.GAME[0].options[0]).click();
     win.AnFSpanishSafe.setPrivateSession(false);word('ventana').click();button('Save this word').click();
@@ -113,7 +134,7 @@ function run(src,safeSrc,scenario){
 }
 const safeSrc=fs.readFileSync(path.join(root,'app','safe-links.js'),'utf8');
 const failures=[];
-for(const scenario of ['normal','transition','privateInitial','missing','throwing','readfail','failwrite','gamePrivate','corrupt']){
+for(const scenario of ['normal','transition','privateInitial','missing','throwing','readfail','failwrite','gamePrivate','corrupt','failedPrivateEntry','failedPrivateExit','generation']){
   try { assert.ok(run(spSrc,safeSrc,scenario),scenario); console.log('PASS',scenario); }
   catch(e) { failures.push(scenario); console.log('FAIL',scenario,e.message); }
 }

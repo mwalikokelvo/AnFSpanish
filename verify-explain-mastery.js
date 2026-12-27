@@ -19,42 +19,18 @@ M.TOPICS.forEach(t => {
 });
 assert.strictEqual(new Set(M.RESOURCES.map(r => r.id)).size, M.RESOURCES.length, 'unique resource ids');
 
-/* Mastery check: both ideas + own example + enough words passes. */
-const good = 'Ser dice la identidad y el origen de una persona, y estar dice ' +
-  'cómo está ahora y dónde está. Por ejemplo, Ana es médica pero hoy está cansada en casa.';
-let out = M.checkExplanation('ser-estar', good);
-assert.strictEqual(out.pass, true, JSON.stringify(out));
+/* Advisory word-boundary hints cannot certify correctness or block progression. */
+let out = M.checkExplanation('ser-estar', 'Ser dice identidad. Estar dice ubicación.');
 assert.deepStrictEqual(out.missing, []);
-
-/* One idea only: fails and names the missing idea. */
-out = M.checkExplanation('ser-estar',
-  'Ser es la identidad de una persona y su profesión en la vida. Por ejemplo, yo soy estudiante y mi hermana es profesora de música.');
-assert.strictEqual(out.pass, false);
-assert.deepStrictEqual(out.missing, ['estar']);
-
-/* No example: fails even with both ideas. */
-out = M.checkExplanation('ser-estar',
-  'Ser marca la identidad, el origen y la profesión de alguien, mientras estar marca el estado y la ubicación de algo en este momento preciso de hoy.');
-assert.strictEqual(out.pass, false);
-assert.strictEqual(out.hasExample, false);
-
-/* Too short / empty / unknown topic never pass. */
-assert.strictEqual(M.checkExplanation('ser-estar', 'identidad, estado, por ejemplo').pass, false);
-assert.strictEqual(M.checkExplanation('ser-estar', '').pass, false);
-assert.strictEqual(M.checkExplanation('nope', good).pass, false);
-
-/* Accents and English explanations count (explain simply, any mix). */
-out = M.checkExplanation('por-para',
-  'Para points to the destination or the goal, and por gives the cause or reason behind something. For example, this gift is for you, thanks for coming today.');
-assert.strictEqual(out.pass, true, JSON.stringify(out));
-
-/* Gate: next topic locked until earlier topics are mastered. */
-assert.strictEqual(M.isUnlocked({}, 'ser-estar'), true);
-assert.strictEqual(M.isUnlocked({}, 'pasado'), false);
-assert.strictEqual(M.isUnlocked({ 'ser-estar': 1 }, 'pasado'), true);
-assert.strictEqual(M.isUnlocked({ 'ser-estar': 1 }, 'por-para'), false, 'no skipping');
+assert.strictEqual(out.pass, undefined);
+assert.strictEqual(M.checkExplanation('ser-estar', 'No identidad ni estado son ideas correctas. Por ejemplo, nada.').pass, undefined);
+assert.deepStrictEqual(M.checkExplanation('ser-estar', 'conceptidentity and statehood').found, []);
+assert.strictEqual(M.checkExplanation('ser-estar', '').words, 0);
+assert.deepStrictEqual(M.checkExplanation('ser-estar', 'identidad').missing, ['estar']);
+assert.strictEqual(M.checkExplanation('nope', 'anything').unknownTopic, true);
+assert.ok(M.TOPICS.every(t => M.isUnlocked({}, t.id)));
 assert.strictEqual(M.nextTopicId({}), 'ser-estar');
-assert.strictEqual(M.nextTopicId({ 'ser-estar': 1, 'pasado': 1 }), 'por-para');
+assert.strictEqual(M.nextTopicId({'ser-estar': 1, pasado: 1}), 'por-para');
 const all = {}; M.TOPICS.forEach(t => { all[t.id] = 1; });
 assert.strictEqual(M.nextTopicId(all), null);
 
@@ -93,8 +69,8 @@ assert.ok(sw.includes("'explain-mastery.js'"), 'sw precaches module');
 assert.ok(build.includes('explain-mastery tag not found'), 'single-file build asserts tag');
 assert.ok(backup.includes("'anf-spanish-explain-mastery-v1': 'object'"), 'backup allowlists store');
 assert.ok(src.includes("getElementById('view-learn')"), 'mounts into Learn');
-assert.ok(src.includes('does not grade grammar'), 'honest check limits in UI');
-assert.ok(src.includes('Device voice'), 'listen mode labelled device voice');
+assert.ok(src.includes('no automatic grade'), 'honest check limits in UI');
+assert.ok(src.includes('local device voice'), 'listen mode labelled device voice');
 assert.ok(!/fetch\(|XMLHttpRequest/.test(src), 'no network calls');
 
 console.log('verify-explain-mastery: all checks passed');
