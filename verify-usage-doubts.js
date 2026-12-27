@@ -11,6 +11,23 @@ ANF_USAGE_DOUBTS.forEach(d => {
   check(d.id && d.title && d.body && d.examples && d.quiz, 'well-formed: ' + d.id);
   check(d.quiz.every(q => q.o && q.o.length === 4 && q.a >= 0 && q.a < 4 && q.w), 'quiz ok: ' + d.id);
 });
+// Check the intended meaning, not just a syntactically valid answer index.
+const porPara = ANF_USAGE_DOUBTS.find(d => d.id === 'por-para');
+check(!!porPara && porPara.quiz.length === 3, 'existing por/para quiz kept');
+if (porPara && porPara.quiz.length === 3) {
+  const [exam, motiveOrRecipient, route] = porPara.quiz;
+  [exam, motiveOrRecipient, route].forEach((q, i) => {
+    check(q.o.join('|') === 'por|para|both|neither', 'four por/para choices ' + i);
+    const expected = ['para', 'both', 'por'][i];
+    q.o.forEach((choice, j) => check((j === q.a) === (choice === expected),
+      'por/para item ' + i + ': ' + choice + ' scored correctly'));
+  });
+  check(exam.q.includes('to prepare for the exam') && /purpose/.test(exam.w), 'exam goal explicit');
+  check(motiveOrRecipient.q.includes('different meanings') &&
+    /Lo hice por ti.*reason.*Lo hice para ti.*intended recipient/.test(motiveOrRecipient.w),
+    'both valid readings explained');
+  check(route.q.includes('through Barcelona') && /route/.test(route.w), 'route meaning explicit');
+}
 // Each mini-lesson appears once: a repeated id shows the same topic as two cards.
 const ids = ANF_USAGE_DOUBTS.map(d => d.id);
 check(new Set(ids).size === ids.length, 'usage-doubt ids are unique: ' + ids.join(', '));
