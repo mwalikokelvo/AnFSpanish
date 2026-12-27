@@ -377,8 +377,6 @@
     assess: assess, log: log, discard: discard, summarize: summarize,
     SHELF: SHELF, shelfStatus: shelfStatus, shelfLabel: shelfLabel,
     setShelf: setShelf, removeImportedShelf: removeImportedShelf, shelfDemoted: shelfDemoted, sortByShelf: sortByShelf,
-    clampMinutes: clampMinutes, dayKey: dayKey, load: load, save: save };
-    setShelf: setShelf, shelfDemoted: shelfDemoted, sortByShelf: sortByShelf,
     clampMinutes: clampMinutes, dayKey: dayKey, load: load, save: save,
     readDurable: readDurable, sameActive: sameActive, transact: transact };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
