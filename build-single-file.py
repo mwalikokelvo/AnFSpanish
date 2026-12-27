@@ -23,6 +23,7 @@ app); TXT/EPUB import still works. Output is a single
 self-contained file that runs offline except for the optional MyMemory
 online fallback.
 """
+import base64
 import json
 from pathlib import Path
 
@@ -103,6 +104,21 @@ def main():
         '<link rel="stylesheet" href="style.css">',
         "<style>\n" + css + "\n</style>",
     )
+    # A standalone file has no sibling asset directory. Embed the existing
+    # app-owned brand mark and icon links, not a second set of artwork.
+    for name, mime in (
+        ("icons/icon.svg", "image/svg+xml"),
+        ("favicon.ico", "image/x-icon"),
+        ("icons/icon-192.png", "image/png"),
+        ("icons/apple-touch-icon.png", "image/png"),
+    ):
+        href = 'href="' + name + '"'
+        src = 'src="' + name + '"'
+        assert href in html or src in html, "missing standalone icon " + name
+        uri = "data:" + mime + ";base64," + base64.b64encode((APP / name).read_bytes()).decode("ascii")
+        html = html.replace(href, 'href="' + uri + '"').replace(src, 'src="' + uri + '"')
+    # The downloadable standalone file is not an installable PWA.
+    html = html.replace('<link rel="manifest" href="manifest.webmanifest">', '')
     assert "vendor/pdfjs" not in book_import
     html = html.replace('<script src="book-import.js"></script>',
         "<script>window.__ANF_SINGLE_FILE__ = true;</script>\n<script>\n" + book_import + "\n</script>")

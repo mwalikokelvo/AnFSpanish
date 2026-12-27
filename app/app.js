@@ -1970,14 +1970,29 @@
     var lvl = (typeof ANF_LEARN_LEVELS !== 'undefined') ? ANF_LEARN_LEVELS[n] : null;
     return lvl ? lvl.lessons : null;
   }
+  function lessonProgress() {
+    var done = storeGet('anf-spanish-lessons', {});
+    return done && typeof done === 'object' && !Array.isArray(done) ? done : {};
+  }
+  function lessonDone(done, id) {
+    return Object.prototype.hasOwnProperty.call(done, id) && done[id] === true;
+  }
+  function lessonSaveGeneration() {
+    var safe = window.AnFSpanishSafe;
+    try {
+      return safe && typeof safe.privateSessionGeneration === 'function' &&
+        typeof safe.shouldPersist === 'function' && safe.shouldPersist()
+        ? safe.privateSessionGeneration() : null;
+    } catch (e) { return null; }
+  }
   function renderLevelLessons(n) {
     var lessons = levelLessons(n);
     if (!lessons) return;
     currentLevel = n;
-    var done = storeGet('anf-spanish-lessons', {});
+    var done = lessonProgress(), generation = lessonSaveGeneration();
     var wrap = $('lessons');
     wrap.innerHTML = '';
-    var count = lessons.filter(function (l) { return done[l.id]; }).length;
+    var count = lessons.filter(function (l) { return lessonDone(done, l.id); }).length;
     $('lesson-progress-label').textContent = count + '/' + lessons.length + ' lessons';
     $('lesson-progress-bar').style.width = (count / lessons.length * 100) + '%';
     $('level-card-kicker').textContent = 'Level ' + n;
@@ -1988,8 +2003,13 @@
     }
     lessons.forEach(function (lesson) {
       var box = el('div', 'lesson');
-      var h = el('h4', null, lesson.title + (done[lesson.id] ? ' ✓' : ''));
-      if (done[lesson.id]) h.classList.add('done');
+      var receipt = el('p', 'muted small', generation === null ? 'Private practice: answers and completion are not saved.' : '');
+      receipt.setAttribute('role', 'status');
+      function maySave() {
+        return wrap.contains(box) && generation !== null && generation === lessonSaveGeneration();
+      }
+      var h = el('h4', null, lesson.title + (lessonDone(done, lesson.id) ? ' ✓' : ''));
+      if (lessonDone(done, lesson.id)) h.classList.add('done');
       box.appendChild(h);
       box.appendChild(el('p', 'muted small', lesson.body));
       lesson.phrases.forEach(function (p) {
@@ -2006,7 +2026,11 @@
           b.type = 'button';
           b.addEventListener('click', function () {
             if (b.disabled) return;
-            if (opt === q[1]) { b.classList.add('correct'); awardPoints(10); } else b.classList.add('wrong');
+            if (opt === q[1]) {
+              b.classList.add('correct');
+              if (maySave()) awardPoints(10);
+              else receipt.textContent = 'Private or earlier practice: answer shown, points not saved.';
+            } else b.classList.add('wrong');
             Array.prototype.forEach.call(grid.children, function (c) {
               c.disabled = true;
               if (c.textContent === q[1]) c.classList.add('correct');
@@ -2018,15 +2042,24 @@
         quizBox.appendChild(qd);
       });
       box.appendChild(quizBox);
-      var mark = el('button', 'btn small', done[lesson.id] ? 'Completed ✓' : 'Mark lesson complete');
+      var mark = el('button', 'btn small', lessonDone(done, lesson.id) ? 'Completed ✓' : (generation === null ? 'Mark complete (not saved)' : 'Mark lesson complete'));
       mark.type = 'button';
-      mark.disabled = !!done[lesson.id];
+      mark.disabled = lessonDone(done, lesson.id);
       mark.addEventListener('click', function () {
-        done[lesson.id] = true;
-        storeSet('anf-spanish-lessons', done);
+        if (!maySave()) {
+          receipt.textContent = 'Private or earlier practice: completion not saved. Reopen the lesson for new ordinary practice.';
+          mark.textContent = 'Not saved';
+          mark.disabled = true;
+          return;
+        }
+        var latest = lessonProgress();
+        latest[lesson.id] = true;
+        storeSet('anf-spanish-lessons', latest);
         renderLessons();
+        renderStartingPoint();
       });
       box.appendChild(mark);
+      box.appendChild(receipt);
       wrap.appendChild(box);
     });
   }
@@ -2896,20 +2929,86 @@
     'Go to the Beach', 'Talk About Hobbies', 'Talk About the Past',
     'Celebrate a Holiday', 'Review Everything', 'Say Goodbye'
   ];
+  function openLearnLevel(n) {
+    if (!levelLessons(n)) return;
+    renderLevelLessons(n);
+    scrollToEl($('level1-card'), 'start');
+  }
+  function renderStartingPoint() {
+    var roadmap = $('levels');
+    if (!roadmap) return;
+    var card = $('learn-starting-point');
+    if (!card) {
+      card = el('details', 'card');
+      card.id = 'learn-starting-point';
+      var summary = el('summary', null, 'Find a starting point');
+      summary.style.minHeight = '44px'; summary.style.display = 'list-item';
+      card.appendChild(summary);
+      card.appendChild(el('p', 'muted small', 'Already know some Spanish? Choose where to practise. This is a suggestion, not a placement test or CEFR result. Nothing is marked complete.'));
+      var body = el('div');
+      body.id = 'learn-starting-resume';
+      card.appendChild(body);
+      var choices = [
+        [1, 'Start with introductions', 'Try saying your name and asking someone theirs.'],
+        [3, 'Describe a home', 'Try naming two things in a room and saying where one is.'],
+        [9, 'Ask for clarification', 'Try asking a station worker to explain an unfamiliar word.'],
+        [23, 'Make small talk', 'Try asking a neighbour about their weekend plans.'],
+        [34, 'Ask for directions', 'Try giving someone two turns to reach a nearby shop.'],
+        [45, 'Talk about the past', 'Try explaining what you did yesterday and why.']
+      ];
+      choices.forEach(function (choice) {
+        if (!levelLessons(choice[0])) return;
+        var row = el('div', 'lesson');
+        row.style.padding = '6px 0';
+        var cue = el('p', 'muted small', choice[2]);
+        cue.style.margin = '0 0 4px';
+        row.appendChild(cue);
+        var button = el('button', 'btn small', 'Level ' + choice[0] + ' · ' + choice[1]);
+        button.type = 'button'; button.style.minHeight = '44px';
+        button.addEventListener('click', function () { openLearnLevel(choice[0]); });
+        row.appendChild(button); card.appendChild(row);
+      });
+      roadmap.parentNode.insertBefore(card, roadmap);
+    }
+    var done = lessonProgress(), highest = 0, complete = false;
+    for (var n = 1; n <= LEVELS.length; n++) {
+      var lessons = levelLessons(n);
+      if (lessons && lessons.some(function (l) { return lessonDone(done, l.id); })) {
+        highest = n;
+        complete = lessons.every(function (l) { return lessonDone(done, l.id); });
+      }
+    }
+    var resume = $('learn-starting-resume');
+    resume.replaceChildren();
+    if (!highest) {
+      resume.appendChild(el('p', 'muted small', 'No saved completed lessons yet. Pick any topic below, or use the full roadmap.'));
+      return;
+    }
+    var target = highest;
+    if (complete && highest < LEVELS.length && levelLessons(highest + 1)) target++;
+    var label = complete && highest === LEVELS.length
+      ? 'The last level has saved completions. Revisit it; gaps elsewhere remain as they are.'
+      : 'Suggested from the highest level with saved completed lessons, not your last visit.';
+    resume.appendChild(el('p', 'muted small', label));
+    var button = el('button', 'btn', (complete && highest === LEVELS.length ? 'Revisit' : 'Continue at') + ' level ' + target + ' · ' + LEVELS[target - 1]);
+    button.type = 'button'; button.style.minHeight = '44px';
+    button.addEventListener('click', function () { openLearnLevel(target); });
+    resume.appendChild(button);
+  }
   function renderRoadmap() {
-    var done = storeGet('anf-spanish-lessons', {});
+    var done = lessonProgress();
     var wrap = $('levels');
     wrap.innerHTML = '';
     LEVELS.forEach(function (name, i) {
       var n = i + 1;
       var lessons = levelLessons(n);
       var open = !!lessons;
-      var allDone = open && lessons.every(function (l) { return done[l.id]; });
+      var allDone = open && lessons.every(function (l) { return lessonDone(done, l.id); });
       var row = el('div', 'level' + (open ? ' open' : ' locked') + (allDone ? ' done' : ''));
       row.appendChild(el('span', 'num', allDone ? '✓' : String(n)));
       row.appendChild(el('span', 'lname', name));
       var stat = open
-        ? (lessons.filter(function (l) { return done[l.id]; }).length + '/' + lessons.length + ' lessons')
+        ? (lessons.filter(function (l) { return lessonDone(done, l.id); }).length + '/' + lessons.length + ' lessons')
         : '🔒 Coming soon';
       row.appendChild(el('span', 'lstat', stat));
       if (open) {
@@ -5666,8 +5765,7 @@
         if (lv === level || !triageReadingAllowed(pseudo)) return;
         var place = Math.max(storyProgress(pseudo).sentence || 0, gradedReadPlace);
         if (place) saveStoryProgress(pseudo, { sentence: place });
-        openGraded(st, lv, place, pseudo.triageOwned);
-        openGraded(st, lv, place, false, pseudo);
+        openGraded(st, lv, place, pseudo.triageOwned, pseudo);
       });
       bar.appendChild(b);
     });
@@ -10701,12 +10799,15 @@
     });
     window.scrollTo(0, 0);
     closeSheet(); /* a word sheet never survives a view change */
+    $('sheet').hidden = true; /* a word sheet never survives a view change */
+    if (name === 'learn') { renderLessons(); renderStartingPoint(); }
     if (name === 'vocab') renderVocab();
     if (name === 'stories') renderStories();
     if (name === 'review') renderReview();
     if (name === 'selftalk') renderSelfTalk();
     if (name === 'explore') { renderToday(); renderHomeLoop(); }
     if (name === 'more') { renderAnalytics(); initStruggled(); }
+    if (name === 'more') { renderAnalytics(); initUserDict(); }
     if (name === 'speak') renderSpeak();
     if (name === 'shadow') renderShadow();
     if (name === 'frames') renderFrames();
@@ -10775,6 +10876,7 @@
     renderPuzzle();
     renderLessons();
     renderRoadmap();
+    renderStartingPoint();
     renderVocab();
     renderThemedLists();
     renderGrammar();
@@ -10971,10 +11073,23 @@
   }
 
   /* ---------- Custom user dictionary (feed the brain) ---------- */
-  function userDictGet() { return storeGet("anf-spanish-user-dict", []); }
-  function userDictSet(list) { storeSet("anf-spanish-user-dict", list); }
+  var USER_DICT_KEY = "anf-spanish-user-dict";
+  function readUserDict() {
+    var raw = localStorage.getItem(USER_DICT_KEY);
+    var list = raw === null ? [] : JSON.parse(raw);
+    if (!Array.isArray(list) || list.some(function (w) {
+      return !w || typeof w.es !== 'string' || !norm(w.es) || typeof w.en !== 'string' ||
+        (w.exEs !== undefined && typeof w.exEs !== 'string') ||
+        (w.exEn !== undefined && typeof w.exEn !== 'string');
+    })) throw new Error('Invalid custom dictionary');
+    return list;
+  }
+  function userDictGet() {
+    try { return readUserDict(); } catch (e) { return []; }
+  }
   function addUserWord(es, en, exEs, exEn) {
-    var list = userDictGet();
+    // Read strictly before updating; a failed read is not an empty dictionary.
+    var list = readUserDict();
     var key = norm(es);
     var existing = list.find(function (w) { return norm(w.es) === key; });
     if (existing) {
@@ -10984,15 +11099,18 @@
     } else {
       list.push({ es: es, en: en, exEs: exEs || "", exEn: exEn || "" });
     }
-    userDictSet(list);
-    return true;
+    // Let quota/security failures reach the form, rather than claiming success.
+    localStorage.setItem(USER_DICT_KEY, JSON.stringify(list));
   }
   function renderUserDict() {
     var listEl = $("user-dict-list");
-    var status = $("user-dict-status");
     if (!listEl) return;
-    var list = userDictGet();
     listEl.innerHTML = "";
+    var list;
+    try { list = readUserDict(); } catch (e) {
+      listEl.appendChild(el("p", "muted small", "Could not read your saved words."));
+      return;
+    }
     if (!list.length) {
       listEl.appendChild(el("p", "muted small", "No custom words yet."));
       return;
@@ -11005,21 +11123,71 @@
       listEl.appendChild(row);
     });
   }
+  var userDictBinding = false;
   function initUserDict() {
-    var form = $("add-word-form");
-    if (!form) return;
-    form.addEventListener("submit", function (ev) {
-      ev.preventDefault();
-      var es = $("user-es").value.trim();
-      var en = $("user-en").value.trim();
-      if (!es || !en) return;
-      addUserWord(es, en, $("user-ex-es").value.trim(), $("user-ex-en").value.trim());
-      $("user-dict-status").textContent = "Saved “" + es + "”.";
+    var previous = $("add-word-form");
+    if (!previous || userDictBinding) return;
+    // A view or privacy transition retires the entire editor, including drafts
+    // and submit listeners. Old detached controls cannot target a new form.
+    userDictBinding = true;
+    try {
+      var form = previous.cloneNode(true);
       form.reset();
+      previous.replaceWith(form);
+      var status = $("user-dict-status");
+      var safe = window.AnFSpanishSafe;
+      var generation = null;
+      var ordinary = false;
+      try {
+        ordinary = !!safe && safe.shouldPersist() === true &&
+          typeof safe.privateSessionGeneration === 'function';
+        if (ordinary) generation = safe.privateSessionGeneration();
+      } catch (e) { ordinary = false; }
+      status.textContent = ordinary ? "" : "Private or unavailable: words cannot be saved.";
+      function current() {
+        return form.isConnected && $("add-word-form") === form &&
+          !!form.closest("#view-more.active");
+      }
+      function allowed() {
+        try {
+          return current() && ordinary && safe === window.AnFSpanishSafe &&
+            safe.shouldPersist() === true && safe.privateSessionGeneration() === generation &&
+            current();
+        } catch (e) { return false; }
+      }
+      form.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        if (!current()) return;
+        if (!allowed()) {
+          // Even a silent Private on/off invalidates anything typed in its
+          // previous editor: never carry that text into a fresh normal save.
+          if (current()) {
+            initUserDict();
+            status.textContent = "Not saved: Private or unavailable. Enter words again in an ordinary session.";
+          }
+          return;
+        }
+        var es = form.querySelector("#user-es").value.trim();
+        var en = form.querySelector("#user-en").value.trim();
+        if (!norm(es) || !en) {
+          status.textContent = "Not saved: enter a Spanish word and English translation.";
+          return;
+        }
+        try {
+          addUserWord(es, en, form.querySelector("#user-ex-es").value.trim(),
+            form.querySelector("#user-ex-en").value.trim());
+        } catch (e) {
+          status.textContent = "Not saved: could not access device storage. Your fields are still here; retry Save word.";
+          return;
+        }
+        status.textContent = "Saved “" + es + "”.";
+        form.reset();
+        renderUserDict();
+      });
       renderUserDict();
-    });
-    renderUserDict();
+    } finally { userDictBinding = false; }
   }
+  if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('anf-private-session-change', initUserDict);
   // Hook into lookup: check user dict first
   var origLookupSpanish = lookupSpanish;
   lookupSpanish = function (q) {

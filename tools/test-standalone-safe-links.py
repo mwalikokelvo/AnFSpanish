@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Exercise the real standalone builder with inert in-memory module fixtures."""
+import base64
 import re
+from html.parser import HTMLParser
 from pathlib import Path
 from types import SimpleNamespace
 
 
 def check(builder_source, index_source):
-    shell = '<link rel="stylesheet" href="style.css">\n' + "\n".join(
-        re.findall(r'<script src="[^"]+"></script>', index_source)
-    ) + "\n"
+    shell = index_source
     tag = '<script src="safe-links.js"></script>'
     assert shell.count(tag) == 1, "expected one safe-links tag in real shell"
 
@@ -31,6 +31,9 @@ def check(builder_source, index_source):
                     return "{}"
                 return "/* fixture:" + self.name + " */"
 
+            def read_bytes(self):
+                return ("fixture:" + self.name).encode("ascii")
+
             def exists(self):
                 return True
 
@@ -49,6 +52,23 @@ def check(builder_source, index_source):
         return result[0]
 
     output = build(shell)
+    for name, mime in (("icon.svg", "image/svg+xml"), ("favicon.ico", "image/x-icon"), ("icon-192.png", "image/png"), ("apple-touch-icon.png", "image/png")):
+        uri = "data:" + mime + ";base64," + base64.b64encode(("fixture:" + name).encode("ascii")).decode("ascii")
+        assert 'href="' + uri + '"' in output, name + " favicon not embedded"
+        if name == "icon-192.png":
+            assert '<img class="brand-mark" src="' + uri + '"' in output, "visible brand not embedded"
+
+    class AssetRefs(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.refs = []
+
+        def handle_starttag(self, tag, attrs):
+            self.refs.extend(v for k, v in attrs if k in ("src", "href") and v is not None)
+
+    refs = AssetRefs()
+    refs.feed(output)
+    assert not any(v.startswith("icons/") or v in ("favicon.ico", "manifest.webmanifest") for v in refs.refs), "relative brand/manifest asset remains"
     assert not re.findall(r'<script src="[^"]+"></script>', output), 'standalone has external script tags'
     positions = []
     for src in re.findall(r'<script src="([^"]+)"></script>', shell):

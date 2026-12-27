@@ -143,8 +143,8 @@ check('unknown verbs refused', KT.buildTimeline('imprimir', 'm') === null &&
 /* --- honesty and wiring --- */
 check('no creator branding or course names', !/deano|skool/i.test(core));
 check('no fluency promise', !/fluent in|fluency in \d|in 3 months|in three months/i.test(core));
-check('UI reuses Frames actions', app.includes('function renderKeepTalking()') &&
-  app.includes('framesActions(box, result, meaning)'));
+check('UI reuses Frames actions', app.includes('function renderKeepTalking(draft)') &&
+  app.includes('framesActions(box, result, meaning, personal)'));
 check('route wired', app.includes("if (name === 'keeptalking') renderKeepTalking();"));
 check('my lines on-device key', app.includes('anf-spanish-my-lines-v1'));
 check('offline core includes keep-talking', /GRADED_OFFLINE_CORE[\s\S]{0,1200}keep-talking\.js/.test(app));
