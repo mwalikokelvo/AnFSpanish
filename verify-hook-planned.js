@@ -21,9 +21,10 @@ const check = (name, ok) => { console.log((ok ? 'PASS ' : 'FAIL ') + name); if (
 const eq = (name, got, want) => check(name + (got === want ? '' : '  got: ' + JSON.stringify(got)), got === want);
 
 /* --- inventory + exact Spanish --- */
-eq('6 scenarios', HP.SCENARIOS.length, 6);
+eq('12 scenarios', HP.SCENARIOS.length, 12);
 eq('connectors in order', HP.CONNECTORS.join(','), 'Primero,También,Y otra cosa');
 eq('greet exact', HP.GREET.es, 'Hola, ¿cómo estás?');
+eq('usted greet exact', HP.GREET_USTED.es, 'Hola, ¿cómo está?');
 eq('why exact (two words, accent)', HP.WHY.es, '¿Por qué?');
 eq('source label is honest offline', HP.SOURCE_LABEL,
   'Original drills · on this device · no AI, no network');
@@ -94,9 +95,12 @@ eq('reveal one at a time', step('answer', 'reveal', 0).revealed, 1);
 eq('reveal caps at three', step('answer', 'reveal', 3).revealed, 3);
 eq('cannot hide before all revealed', step('answer', 'hide', 2).step, 'answer');
 eq('hide after three recalls', step('answer', 'hide', 3).step, 'recall');
-eq('recall got-it finishes', step('recall', 'got-it', 3).step, 'done');
+eq('recall got-it goes to transfer', step('recall', 'got-it', 3).step, 'transfer');
 eq('recall got-it result kept', step('recall', 'got-it', 3).result, 'got-it');
-eq('recall not-yet finishes honestly', step('recall', 'not-yet', 3).result, 'not-yet');
+eq('recall not-yet goes to transfer honestly', step('recall', 'not-yet', 3).result, 'not-yet');
+eq('transfer answered finishes', HP.nextStep('transfer', 'answered', 3, 'got-it').step, 'done');
+eq('transfer keeps recall result', HP.nextStep('transfer', 'stuck', 3, 'got-it').result, 'got-it');
+eq('transfer outcome kept', HP.nextStep('transfer', 'stuck', 3, 'got-it').transfer, 'stuck');
 eq('recall peek returns to script', step('recall', 'peek', 3).step, 'answer');
 eq('done + again restarts at greet', step('done', 'again', 3).step, 'greet');
 eq('restart anywhere picks', step('recall', 'restart', 3).step, 'pick');
@@ -112,7 +116,35 @@ p = HP.recordResult(p, 'clima', 'got-it');
 eq('two scenarios recalled', HP.doneCount(p), 2);
 p = HP.recordResult(p, 'pais', 'got-it');
 eq('unknown scenario not recorded', HP.doneCount(p), 2);
-eq('progress key is namespaced', HP.STORAGE_KEY, 'anf-hook-planned-v1');
+eq('progress key is namespaced v3', HP.STORAGE_KEY, 'anf-hook-planned-v3');
+/* usted variant + follow-ups for every scenario */
+HP.SCENARIOS.forEach(s => {
+  const tu = HP.script(s.id, 'tu'), us = HP.script(s.id, 'usted');
+  check(s.id + ' usted greet/fallback', us.greet.es.includes('está') && us.ifNotWhy.es.includes('Cuénteme'));
+  check(s.id + ' followup both registers', !!(tu.followup && us.followup && tu.followup.en && us.followup.en));
+  eq(s.id + ' answer unchanged by register', us.answer[0].es, tu.answer[0].es);
+});
+eq('unknown register falls back to tú', HP.script('comida', 'vos').register, 'tu');
+/* spaced recall ladder + summary */
+let sp = HP.emptyProgress();
+sp = HP.recordResult(sp, 'comida', 'got-it', 100);
+eq('first recall due tomorrow', sp.due.comida, 101);
+eq('not due same day', HP.dueList(sp, 100).length, 0);
+eq('due next day', HP.dueList(sp, 101).join(','), 'comida');
+sp = HP.recordResult(sp, 'comida', 'got-it', 101);
+eq('second recall due in 3', sp.due.comida, 104);
+sp = HP.recordResult(sp, 'comida', 'not-yet', 104);
+eq('miss resets to tomorrow', sp.due.comida, 105);
+eq('miss resets streak', sp.streak.comida, 0);
+const sum = HP.progressSummary(sp, 105);
+eq('summary last7 sessions', sum.last7, 3);
+eq('summary last7 got-it', sum.last7GotIt, 2);
+check('validate accepts own progress', HP.validateProgress(sp).done.comida === 3);
+let threw = false; try { HP.validateProgress({ done: { pais: 1 } }); } catch (e) { threw = true; }
+check('validate refuses unknown scenario', threw);
+eq('merge keeps history', HP.mergeProgress(sp, HP.emptyProgress()).history.length, 3);
+check('saving respects privacy switch', core.includes('AnFSpanishSafe') && core.includes('shouldPersist'));
+check('private-entered clears save attempt', core.includes('anf-spanish-private-entered'));
 eq('legacy progress without gotIt does not throw',
   HP.doneCount(HP.recordResult({ done: {} }, 'comida', 'got-it')), 1);
 
@@ -134,7 +166,7 @@ check('card has chips, stage, progress, note',
   html.includes('id="hook-planned-progress"') && html.includes('id="hook-planned-note"'));
 check('honest copy: rehearsed minute, not fluency',
   html.includes('one rehearsed minute') && html.includes('not fluency'));
-check('tú-register labelled in markup', html.includes('tú'));
+check('tú/usted labelled in markup', html.includes('tú') && html.includes('usted'));
 check('script tag present', html.includes('<script src="hook-planned.js"></script>'));
 check('precached for offline', sw.includes("'hook-planned.js'"));
 check('single-file inlines hook-planned',
@@ -144,7 +176,7 @@ check('drill styled with 44px touch targets',
   /\.hook-planned-chip \{[^}]*min-height: 44px/.test(css) &&
   css.includes('.hook-planned-line'));
 check('script can go into the Self-Talk answer box',
-  core.includes("$('selftalk-input')") && core.includes('myLines(picked)'));
+  core.includes("$('selftalk-input')") && core.includes('myLines(picked, register)'));
 
 console.log(fails ? '\n' + fails + ' FAILURES' : '\nALL PASS');
 process.exit(fails ? 1 : 0);
