@@ -279,6 +279,16 @@
     state.shelf[id] = { status: status, updatedAt: isFinite(now) ? now : 0 };
     return true;
   }
+  /* After a successful imported-book removal, a matching unfinished
+     timer must not put the missing book back on the shelf. Keep logged
+     sittings and any unrelated timer. Return whether a timer was discarded. */
+  function removeImportedShelf(state, itemId) {
+    if (!setShelf(state, itemId, null)) return false;
+    if (!state.active || state.active.kind !== 'imported' ||
+        state.active.itemId !== itemId) return false;
+    discard(state);
+    return true;
+  }
   /* Finished and set-aside books rest below the ones still being
      read: demoted in a suggestion list, never removed from it —
      a re-read is always allowed. Stable: shelf order is kept
@@ -339,7 +349,7 @@
     empty: empty, normalize: normalize, merge: merge, manualItem: manualItem, start: start,
     assess: assess, log: log, discard: discard, summarize: summarize,
     SHELF: SHELF, shelfStatus: shelfStatus, shelfLabel: shelfLabel,
-    setShelf: setShelf, shelfDemoted: shelfDemoted, sortByShelf: sortByShelf,
+    setShelf: setShelf, removeImportedShelf: removeImportedShelf, shelfDemoted: shelfDemoted, sortByShelf: sortByShelf,
     clampMinutes: clampMinutes, dayKey: dayKey, load: load, save: save };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.AnFFreeReading = api;
