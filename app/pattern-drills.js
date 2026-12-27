@@ -645,14 +645,6 @@
     card.setAttribute('aria-label', 'Pattern drills');
     card.appendChild(el('p', 'kicker', 'Pattern drills'));
     card.appendChild(el('h3', null, 'Practice a pattern'));
-    card.appendChild(el('h3', null, 'Commands, sentences, verbs, stories and numbers'));
-    var tabs = el('div', 'tabs'); tabs.setAttribute('role', 'tablist'); if (tabs.style) if (tabs.style) if (tabs.style) if (tabs.style) tabs.style.flexWrap = 'wrap';
-    card.appendChild(el('h3', null, 'Commands, sentences, one verb, a timeline, a slow story, leave-ask-describe'));
-    var tabs = el('div', 'tabs'); tabs.setAttribute('role', 'tablist');
-    if (tabs.style) if (tabs.style) tabs.style.flexWrap = 'wrap'; /* six tabs must wrap, not overlap, on a phone */
-    var body = el('div'); body.id = 'pattern-drills-body';
-    var numberReset = null;
-    var modes = [['commands', 'Commands'], ['builder', 'Sentence builder'],
     card.appendChild(el('h3', null, 'Commands, sentences, verbs, comparisons and a slow story'));
     var tabs = el('div', 'tabs'); tabs.setAttribute('role', 'tablist'); if (tabs.style) tabs.style.flexWrap = 'wrap';
     var body = el('div'); body.id = 'pattern-drills-body';
@@ -661,7 +653,6 @@
     var modes = [['commands', 'Commands'], ['builder', 'Sentence builder'], ['triads', 'Comparative triads'],
                  ['verb', 'One verb, seven times'], ['timeline', 'Verb timeline'],
                  ['story', 'Slow story'], ['core32', '32 core verbs'], ['quantifiers', 'How much?'], ['numbers', 'Numbers 0–100'], ['plural', 'Ser/estar · plural'], ['leaveask', 'Leave, ask, describe']];
-    modes.push(['plural', 'Ser/estar · plural']);
     modes.forEach(function (m, i) {
       var t = el('button', 'tab' + (i ? '' : ' active'), m[1]); t.type = 'button'; if (t.style) if (t.style) if (t.style) if (t.style) t.style.flexBasis = 'auto';
       if (t.style) t.style.flex = '1 1 30%';
