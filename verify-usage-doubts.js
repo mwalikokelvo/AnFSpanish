@@ -19,5 +19,16 @@ check(/usage-doubts\.js/.test(html), 'script included');
 check(/usage-doubts-list/.test(html), 'list container in html');
 const js = rd('app/app.js');
 check(/renderUsageDoubts/.test(js), 'renderer present');
+// Held-staging slice (#71): twenty lessons landed, duplicate sino-or-si-no left out.
+for (const id of ['aun-aun','demas','conque','verter-not-vertir','modus-operandi','la-aguanieve','mas-mas','haber-a-ver','haya-halla','sendos','omoplato','suite-suit','en-vez-de','quepo-caber','alrededor-de','quiza-quizas','a-pesar-de','cerca-de','a-traves-de','enfrente-de'])
+  check(ids.includes(id), 'slice lesson present: ' + id);
+check(!ids.includes('sino-or-si-no'), 'duplicate sino lesson not re-added');
+const byId = Object.fromEntries(ANF_USAGE_DOUBTS.map(d => [d.id, d]));
+check(!byId['a-traves-de'].quiz.some(q => q.o.includes('por') && q.o[q.a] !== 'por'),
+  'a-traves quiz never marks valid por wrong');
+check(/also accepted/.test(byId['enfrente-de'].body) && /prefer/.test(byId['enfrente-de'].quiz[0].q),
+  'enfrente teaches preferred spelling, en frente de accepted');
+check(!byId['alrededor-de'].quiz.some(q => q.o.includes('al rededor de')),
+  'alrededor quiz does not mark permitted two-word form wrong');
 console.log(n + ' checks, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
