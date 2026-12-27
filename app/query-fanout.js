@@ -8,17 +8,17 @@
    can already say, then write your own combined answer.
    Your own question fans out with plain local templates — that is
    wordplay on your text, not an AI understanding it, and the card
-   says so. Nothing is sent anywhere, nothing is scraped, and nothing
-   is sent anywhere. Marks and writing are saved on this device only
-   (localStorage, one key, clearable from the card) so a reload does
-   not erase the practice; 'not yet' facets collect into a review
+   says so. No search or AI sends text. Only verified local voices
+   may read it. Ordinary practice is saved on this device; private
+   practice starts empty and stays in memory for the current session;
+   'not yet' facets collect into a review
    list on the card instead of going nowhere.
    Pure logic is exported for verify-query-fanout.js; the DOM card
    self-mounts into Learn and hides if that view is absent. */
 (function (root) {
   'use strict';
 
-  var MAX_PROMPT = 160;
+  var MAX_PROMPT = 160, MAX_DRAFTS = 20;
 
   /* Three broad prompts, each fanned into four facets. Every passage
      was written for this app. keywords feed the synthesis check,
@@ -203,7 +203,43 @@
       if (raw.ownAnswers && typeof raw.ownAnswers[f.id] === 'string')
         out.ownAnswers[f.id] = raw.ownAnswers[f.id].slice(0, 2000);
     });
+    if (Array.isArray(raw.ownDrafts)) {
+      var drafts = [];
+      raw.ownDrafts.slice(0, MAX_DRAFTS).forEach(function (draft) {
+        if (!draft || typeof draft.topic !== 'string') return;
+        var fan = fanOutOwn(draft.topic);
+        if (!fan || drafts.some(function (d) { return d.topic === fan.topic; })) return;
+        var answers = {};
+        OWN_FACETS.forEach(function (f) {
+          if (draft.answers && typeof draft.answers[f.id] === 'string')
+            answers[f.id] = draft.answers[f.id].slice(0, 2000);
+        });
+        drafts.push({ topic: fan.topic, answers: answers });
+      });
+      if (drafts.length) out.ownDrafts = drafts;
+    }
     return out;
+  }
+
+  /* A question owns its answers. Keep earlier drafts, never relabel
+     them under a new topic or silently drop one to make space. */
+  function selectOwnTopic(saved, topic) {
+    var old = fanOutOwn(saved.ownTopic);
+    if (old && old.topic === topic) return true;
+    var drafts = (saved.ownDrafts || []).slice();
+    var next = drafts.findIndex(function (d) { return d.topic === topic; });
+    var keep = Object.keys(saved.ownAnswers).some(function (k) { return saved.ownAnswers[k].trim(); });
+    if (keep && !old) return false;
+    if (keep && next < 0 && drafts.length >= MAX_DRAFTS) return false;
+    var answers = next < 0 ? {} : drafts.splice(next, 1)[0].answers;
+    if (keep) {
+      drafts = drafts.filter(function (d) { return d.topic !== old.topic; });
+      drafts.push({ topic: old.topic, answers: saved.ownAnswers });
+    }
+    saved.ownTopic = topic;
+    saved.ownAnswers = answers;
+    saved.ownDrafts = drafts;
+    return true;
   }
 
   function ownProgress(answers) {
@@ -228,30 +264,102 @@
     return n;
   }
 
+  var mounted = null, refreshing = false;
+  function privacy() {
+    var safe = root.AnFSpanishSafe;
+    try {
+      var ordinary = !!(safe && typeof safe.shouldPersist === 'function' && safe.shouldPersist());
+      return { safe: safe, ordinary: ordinary,
+        generation: safe && typeof safe.privateSessionGeneration === 'function'
+          ? safe.privateSessionGeneration() : null };
+    } catch (e) { return { safe: safe, ordinary: false, generation: null }; }
+  }
   function render() {
     var host = document.getElementById('view-learn');
     if (!host || document.getElementById('query-fanout-card')) return;
+    var scope = privacy(), visit = {};
     var KEY = 'anf-fanout-v1';
-    var saved = sanitizeSaved(null);
-    try { saved = sanitizeSaved(JSON.parse(localStorage.getItem(KEY) || 'null')); } catch (e) {}
-    var state = saved.marks;
-    var current = PROMPTS[0];
+    var saved = sanitizeSaved(null), writable = scope.ordinary;
+    if (writable) {
+      try {
+        var raw = JSON.parse(localStorage.getItem(KEY) || 'null');
+        if (raw && Array.isArray(raw.ownDrafts) && raw.ownDrafts.length > MAX_DRAFTS) {
+          throw new Error('Too many saved questions');
+        }
+        saved = sanitizeSaved(raw);
+      }
+      catch (e) { writable = false; }
+    }
+    var state = saved.marks, current = PROMPTS[0];
+    var ownDraw = 0, promptDraw = 0, activeSpeech = null;
+    mounted = visit;
+    function live() {
+      if (mounted !== visit) return false;
+      var now = privacy();
+      return mounted === visit && now.safe === scope.safe &&
+        now.ordinary === scope.ordinary && now.generation === scope.generation;
+    }
+    function savingLabel() {
+      return !scope.ordinary ? 'Private session — not saved.'
+        : writable ? 'Saved on this device only.' : 'Saved practice unavailable — not saving.';
+    }
     function persist() {
-      try { localStorage.setItem(KEY, JSON.stringify(
-        { marks: state, synth: saved.synth, ownTopic: saved.ownTopic,
-          ownAnswers: saved.ownAnswers })); } catch (e) {}
+      if (!live() || !scope.ordinary || !writable) return;
+      try {
+        saved.marks = state;
+        localStorage.setItem(KEY, JSON.stringify(saved));
+      } catch (e) {
+        writable = false;
+        notice.textContent = savingLabel();
+      }
+    }
+    function stopSpeech() {
+      if (!activeSpeech) return;
+      activeSpeech = null;
+      try { root.speechSynthesis.cancel(); } catch (e) {}
     }
     function speak(text) {
-      if (!('speechSynthesis' in window) || !text) return;
+      if (!live() || !text.trim()) return;
+      stopSpeech();
+      var synth = root.speechSynthesis, lang = 'es-MX';
       try {
-        speechSynthesis.cancel();
-        var u = new SpeechSynthesisUtterance(text);
-        u.lang = 'es-ES'; u.rate = 0.9;
-        speechSynthesis.speak(u);
-      } catch (e) {}
+        var preference = localStorage.getItem('anf-spanish-voice');
+        lang = preference === 'es' ? 'es-ES' : preference === 'ar' ? 'es-AR' : 'es-MX';
+        var voices = synth.getVoices().filter(function (v) {
+          return v && v.localService === true && String(v.lang).toLowerCase().replace('_', '-') === lang.toLowerCase();
+        });
+        var voice = root.ANF_REALUSE && root.ANF_REALUSE.pickVoice(voices, lang, true);
+        if (!voice || voices.indexOf(voice) < 0 || voice.localService !== true) throw new Error('No verified locale voice');
+        if (!live()) return;
+        var u = new root.SpeechSynthesisUtterance(text);
+        u.lang = lang; u.voice = voice; u.rate = 0.9;
+        function finish(message) {
+          if (activeSpeech !== u) return;
+          activeSpeech = null;
+          if (live()) voiceStatus.textContent = message;
+        }
+        u.onend = function () { finish('Local device voice stopped.'); };
+        u.onerror = function () { finish('Local device voice failed; no other voice used.'); };
+        synth.cancel();
+        if (!live()) return;
+        activeSpeech = u;
+        synth.speak(u);
+        if (activeSpeech === u && live()) voiceStatus.textContent = 'Playing verified local device voice (' + lang + ').';
+      } catch (e) {
+        stopSpeech();
+        if (live()) voiceStatus.textContent = 'No verified local ' + lang + ' voice available — nothing read.';
+      }
     }
 
     var card = el('section', 'card');
+    visit.dispose = function () {
+      stopSpeech();
+      saved = sanitizeSaved(null); state = saved.marks;
+      ownDraw++; promptDraw++;
+      card.querySelectorAll('input, textarea').forEach(function (n) { n.value = ''; });
+      card.textContent = '';
+      if (card.parentNode) card.parentNode.removeChild(card);
+    };
     card.id = 'query-fanout-card';
     card.setAttribute('aria-label', 'Pregunta en abanico');
     card.appendChild(el('p', 'kicker', 'Pregunta en abanico · Fan the question out'));
@@ -260,8 +368,20 @@
       'Good answers start by splitting one broad question into smaller ' +
       'sub-questions, answering each with a short passage, then combining ' +
       'them. Practise that move here. Everything stays on this device: ' +
-      'no AI, no search, nothing sent. Your marks and writing are saved ' +
-      'on this device only, so they survive a reload; clear them below.'));
+      'no AI, no search, nothing sent. Listening requires a verified local voice. ' +
+      'Ordinary marks and writing are saved on this device only when available; private practice never saves.'));
+    var notice = el('p', 'muted small', savingLabel());
+    notice.setAttribute('aria-live', 'polite');
+    card.appendChild(notice);
+    var voiceStatus = el('p', 'muted small', '');
+    voiceStatus.setAttribute('role', 'status');
+    var stop = el('button', 'btn small', 'Stop listening');
+    stop.type = 'button';
+    stop.addEventListener('click', function () {
+      if (!live()) return;
+      stopSpeech(); voiceStatus.textContent = 'Listening stopped.';
+    });
+    card.append(stop, voiceStatus);
 
     var picker = el('p');
     PROMPTS.forEach(function (p) {
@@ -269,7 +389,7 @@
       b.type = 'button';
       b.setAttribute('data-fanout-prompt', p.id);
       b.setAttribute('aria-pressed', String(p === current));
-      b.addEventListener('click', function () { current = p; draw(); });
+      b.addEventListener('click', function () { if (!live()) return; stopSpeech(); current = p; draw(); });
       picker.appendChild(b);
       picker.appendChild(document.createTextNode(' '));
     });
@@ -300,21 +420,26 @@
     var ownOut = el('div');
     ownOut.setAttribute('aria-live', 'polite');
     input.value = saved.ownTopic || '';
-    function drawOwn() {
+    function drawOwn(fromMount) {
+      if (!live()) return;
+      var token = ++ownDraw;
       ownOut.textContent = '';
       var fan = fanOutOwn(input.value);
       if (!fan) {
         ownOut.appendChild(el('p', 'muted small', 'Write a topic first, then fan it out.'));
-        return;
+        drawDrafts(token); return;
       }
-      saved.ownTopic = input.value.trim().slice(0, MAX_PROMPT);
-      persist();
+      if (!selectOwnTopic(saved, fan.topic)) {
+        ownOut.appendChild(el('p', 'muted small',
+          'Earlier answers are kept. Return to a saved topic or explicitly clear your practice before adding another.'));
+        drawDrafts(token); return;
+      }
+      if (fromMount !== true) persist();
       var prog = el('p', 'muted small');
       function drawProg() {
         var pr = ownProgress(saved.ownAnswers);
         prog.textContent = 'Your passage answers: ' + pr.done + ' of ' + pr.total +
-          ' written. They are saved on this device only; nobody grades them — ' +
-          'writing each one is the practice.';
+          ' written. ' + savingLabel() + ' Nobody grades them — writing each one is the practice.';
       }
       fan.facets.forEach(function (f) {
         var box = el('div');
@@ -327,6 +452,7 @@
         ans.placeholder = 'Write your passage answer here…';
         ans.value = saved.ownAnswers[f.id] || '';
         ans.addEventListener('input', function () {
+          if (!live() || token !== ownDraw) return;
           saved.ownAnswers[f.id] = ans.value.slice(0, 2000);
           persist(); drawProg();
         });
@@ -334,26 +460,47 @@
         ownOut.appendChild(box);
       });
       ownOut.appendChild(prog);
-      drawProg();
+      drawProg(); drawDrafts(token);
+    }
+    function drawDrafts(token) {
+      var topics = (saved.ownDrafts || []).map(function (d) { return d.topic; });
+      var currentTopic = fanOutOwn(saved.ownTopic);
+      if (currentTopic && topics.indexOf(currentTopic.topic) < 0) topics.unshift(currentTopic.topic);
+      if (!topics.length) return;
+      var list = el('p', 'small', 'Return to a question: ');
+      topics.forEach(function (topic) {
+        var b = el('button', 'btn small', topic);
+        b.type = 'button';
+        b.addEventListener('click', function () {
+          if (!live() || token !== ownDraw) return;
+          input.value = topic; drawOwn();
+        });
+        list.append(b, document.createTextNode(' '));
+      });
+      ownOut.appendChild(list);
     }
     go.addEventListener('click', drawOwn);
-    if (saved.ownTopic) drawOwn();
-    input.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') go.click(); });
+    if (saved.ownTopic) drawOwn(true);
+    input.addEventListener('keydown', function (ev) { if (live() && ev.key === 'Enter') go.click(); });
     own.append(input, el('p'), go, ownOut);
     card.appendChild(own);
-    var clear = el('button', 'btn small', 'Clear my saved marks and writing');
+    var clear = el('button', 'btn small', scope.ordinary && writable ? 'Clear my saved marks and writing' : 'Clear this session’s practice');
     clear.type = 'button';
     clear.addEventListener('click', function () {
-      state = {}; saved = sanitizeSaved(null);
-      try { localStorage.removeItem(KEY); } catch (e) {}
+      if (!live()) return;
+      stopSpeech(); state = {}; saved = sanitizeSaved(null); ownDraw++;
+      if (scope.ordinary && writable) {
+        try { localStorage.removeItem(KEY); } catch (e) { writable = false; notice.textContent = savingLabel(); }
+      }
       input.value = ''; ownOut.textContent = '';
-      draw();
+      draw(); drawReview();
     });
     card.appendChild(el('p'));
     card.appendChild(clear);
     host.appendChild(card);
 
     function draw() {
+      var token = ++promptDraw;
       picker.querySelectorAll('button').forEach(function (b) {
         var on = b.getAttribute('data-fanout-prompt') === current.id;
         b.setAttribute('aria-pressed', String(on));
@@ -378,7 +525,7 @@
         var listen = el('button', 'btn small', 'Listen (device voice)');
         listen.type = 'button';
         listen.hidden = true;
-        listen.addEventListener('click', function () { speak(f.passage); });
+        listen.addEventListener('click', function () { if (token === promptDraw) speak(f.passage); });
         var marks = el('p');
         marks.hidden = true;
         [['can', 'I can say this'], ['yet', 'Not yet']].forEach(function (pair) {
@@ -386,6 +533,7 @@
           mb.type = 'button';
           mb.setAttribute('data-fanout-mark', current.id + ':' + f.id + ':' + pair[0]);
           mb.addEventListener('click', function () {
+            if (!live() || token !== promptDraw) return;
             state = toggleMark(state, current.id, f.id, pair[0]);
             persist();
             drawSummary(); drawReview();
@@ -403,6 +551,7 @@
           marks.appendChild(document.createTextNode(' '));
         });
         head.addEventListener('click', function () {
+          if (!live() || token !== promptDraw) return;
           var open = passage.hidden;
           passage.hidden = !open;
           marks.hidden = !open;
@@ -429,6 +578,7 @@
       area.setAttribute('aria-label', 'Your combined answer');
       area.value = saved.synth[current.id] || '';
       area.addEventListener('input', function () {
+        if (!live() || token !== promptDraw) return;
         saved.synth[current.id] = area.value.slice(0, 2000);
         persist();
       });
@@ -442,6 +592,7 @@
       var result = el('p', null, '');
       result.setAttribute('aria-live', 'polite');
       check.addEventListener('click', function () {
+        if (!live() || token !== promptDraw) return;
         if (!area.value.trim()) {
           result.textContent = 'Write your combined answer first.';
           return;
@@ -458,7 +609,7 @@
       });
       var readMine = el('button', 'btn small', 'Listen to mine (device voice)');
       readMine.type = 'button';
-      readMine.addEventListener('click', function () { speak(area.value); });
+      readMine.addEventListener('click', function () { if (token === promptDraw) speak(area.value); });
       body.append(area, el('p'), check, document.createTextNode(' '), readMine, result);
       drawSummary();
 
@@ -466,7 +617,7 @@
         var s = markSummary(state, current.id);
         summary.textContent = 'Marks so far: ' + s.can + ' can say · ' +
           s.yet + ' not yet · ' + s.unmarked + ' unmarked, of ' + s.total +
-          '. Saved on this device only.';
+          '. ' + savingLabel();
       }
     }
     function drawReview() {
@@ -482,7 +633,8 @@
         b.type = 'button';
         b.style.cssText = 'display:block;width:100%;text-align:left;min-height:44px;margin:6px 0';
         b.addEventListener('click', function () {
-          current = promptById(q.promptId);
+          if (!live() || !reviewQueue(state).some(function (r) { return r.promptId === q.promptId && r.facetId === q.facetId; })) return;
+          stopSpeech(); current = promptById(q.promptId);
           draw();
           var heads = body.querySelectorAll('button[aria-expanded]');
           PROMPTS.forEach(function () {});
@@ -496,6 +648,19 @@
     draw();
     drawReview();
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render);
-  else render();
+  function reset() {
+    var old = mounted; mounted = null;
+    if (old && old.dispose) old.dispose();
+  }
+  function refresh() {
+    if (refreshing) return;
+    refreshing = true;
+    try { reset(); render(); } finally { refreshing = false; }
+  }
+  // The early event invalidates old handlers before sessionStorage
+  // changes. The later event mounts the new, correctly scoped card.
+  root.addEventListener('anf-spanish-private-entered', reset);
+  root.addEventListener('anf-private-session-change', refresh);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', refresh);
+  else refresh();
 })(typeof window !== 'undefined' ? window : this);
