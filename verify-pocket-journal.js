@@ -227,4 +227,27 @@ assert.ok(src.includes('function canPersist()') &&
   src.includes('function commit(') && src.includes('function allowed('),
   'every mutating path goes through the gated commit');
 
+
+/* Review loop moves on once the pick is rewritten today. */
+let rv2 = J.emptyState();
+J.addEntry(rv2, 'resumen', 'Ayer cociné en casa.', '2026-12-21', 'r2a');
+J.addEntry(rv2, 'gustos', 'Quiero visitar el río.', '2026-12-22', 'r2b');
+assert.strictEqual(J.reviewPick(rv2, '2026-12-25').id, 'r2a');
+J.addEntry(rv2, 'resumen', 'ayer cociné en casa', '2026-12-25', 'r2c');
+assert.strictEqual(J.reviewPick(rv2, '2026-12-25').id, 'r2b',
+  'rewritten pick is skipped, next oldest offered');
+J.addEntry(rv2, 'gustos', 'Quiero visitar el río.', '2026-12-25', 'r2d');
+assert.strictEqual(J.reviewPick(rv2, '2026-12-25'), null,
+  'all rewritten: no pick, no nagging');
+
+/* Duplicate stored ids are made individually addressable. */
+let dup = J.normalizeState({ entries: [
+  { id: 'x', listId: 'hoy', date: '2026-12-24', text: 'Uno.' },
+  { id: 'x', listId: 'hoy', date: '2026-12-24', text: 'Dos.' } ] });
+assert.notStrictEqual(dup.entries[0].id, dup.entries[1].id,
+  'duplicate ids suffixed on load');
+J.toggleDone(dup, dup.entries[1].id);
+assert.strictEqual(dup.entries[0].done, false, 'tick hits only its line');
+assert.strictEqual(dup.entries[1].done, true);
+
 console.log('verify-pocket-journal: all checks passed');
