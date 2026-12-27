@@ -129,6 +129,8 @@ def main():
     html = html.replace('<script src="body-diagram.js"></script>', "<script>\n" + body_diagram + "\n</script>")
     assert '<script src="graded-translation.js"></script>' in html, "graded-translation tag not found in index.html"
     html = html.replace('<script src="graded-translation.js"></script>', "<script>\n" + graded_translation + "\n</script>")
+    assert '<script src="safe-links.js"></script>' in html
+    html = html.replace('<script src="safe-links.js"></script>', "<script>\n" + safe_links + "\n</script>")
     # Asserted like pattern-drills: without this the standalone file
     # silently loses graded cloze + scheduling while promising both.
     assert '<script src="cloze-srs.js"></script>' in html, "cloze-srs tag not found in index.html"
