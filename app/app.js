@@ -4059,6 +4059,9 @@
     if (!view || !sheetVisible(source) ||
         (!view.contains(source) && !($('sheet-body').contains(source) && sheetOwner &&
           sheetCurrent(sheetOwner, source)))) return;
+  }
+  function openSheet(word, story) {
+    if (!triageReadingAllowed(story)) return;
     var w = (word || '').trim();
     if (!w) return;
     var key = norm(w);
@@ -4141,6 +4144,7 @@
     saveHook.disabled = !canSave;
     saveHook.addEventListener('click', function () {
       if (!sheetCanSave(owner, saveHook)) return;
+      if (!triageReadingAllowed(story)) { saveHook.textContent = 'Private session — not saved'; return; }
       var h = hooksGet();
       if (hookInput.value.trim()) h[key] = hookInput.value.trim(); else delete h[key];
       if (sheetWrite(owner, saveHook, 'anf-spanish-hooks', h)) {
@@ -4196,8 +4200,47 @@
     var saved = storeGet('anf-spanish-story-progress', {});
     return saved[st.id] || { sentence: 0, bookmarked: false };
   }
+  // A reader owns its generation from open until leaving. A Private round
+  // trip invalidates that owner even if the flag is off by the next tap.
+  var builtinStoryOwner = null;
+  function builtinStoryGeneration() {
+    var safe = window.AnFSpanishSafe;
+    try {
+      if (safe && typeof safe.privateSessionGeneration === 'function' &&
+          typeof safe.shouldPersist === 'function' && safe.shouldPersist()) {
+        return safe.privateSessionGeneration();
+      }
+    } catch (e) {}
+    return null;
+  }
+  function ownBuiltinStory(st, previous) {
+    builtinStoryOwner = st;
+    st.builtinGeneration = previous ? previous.builtinGeneration : builtinStoryGeneration();
+  }
+  function builtinStoryCurrent(st) {
+    return !!st && st === builtinStoryOwner && st === currentStory &&
+      !$('story-reader').hidden && $('view-stories').classList.contains('active');
+  }
+  function builtinStoryCanSave(st) {
+    return builtinStoryCurrent(st) && typeof st.builtinGeneration === 'number' &&
+      builtinStoryGeneration() === st.builtinGeneration;
+  }
+  var updatingBuiltinNotice = false;
+  function updateBuiltinStoryNotice() {
+    var notice = $('builtin-position-notice');
+    if (!notice || updatingBuiltinNotice) return;
+    updatingBuiltinNotice = true;
+    try {
+      notice.hidden = !builtinStoryCurrent(currentStory) || builtinStoryCanSave(currentStory);
+      notice.textContent = notice.hidden ? '' :
+        'Reading progress and bookmarks are not saved in this reader session. Reopen from Stories outside Private session to resume saving.';
+    } finally { updatingBuiltinNotice = false; }
+  }
+  window.addEventListener('anf-private-session-change', updateBuiltinStoryNotice);
   function saveStoryProgress(st, patch) {
     if (st.imported && !importedReaderCanSave(st)) return storyProgress(st);
+    if (!triageReadingAllowed(st)) return storyProgress(st);
+    if (!st.imported && !builtinStoryCanSave(st)) return storyProgress(st);
     var saved = storeGet('anf-spanish-story-progress', {});
     saved[st.id] = Object.assign({}, saved[st.id] || { sentence: 0, bookmarked: false }, patch);
     storeSet('anf-spanish-story-progress', saved);
@@ -4214,6 +4257,14 @@
   }
   function wireReaderTools(st) {
     applyReaderSettings();
+    var privacyNotice = $('builtin-position-notice');
+    if (!privacyNotice) {
+      privacyNotice = el('p', 'muted small');
+      privacyNotice.id = 'builtin-position-notice';
+      privacyNotice.setAttribute('role', 'status');
+      $('story-title').after(privacyNotice);
+    }
+    updateBuiltinStoryNotice();
     var down = $('reader-font-down'), up = $('reader-font-up'), themeBtn = $('reader-theme'), bm = $('story-bookmark');
     if (down) down.onclick = function () { storeSet('anf-spanish-reader-size', Math.max(16, storeGet('anf-spanish-reader-size', 20) - 2)); applyReaderSettings(); };
     if (up) up.onclick = function () { storeSet('anf-spanish-reader-size', Math.min(30, storeGet('anf-spanish-reader-size', 20) + 2)); applyReaderSettings(); };
@@ -4224,7 +4275,7 @@
     };
     var prog = storyProgress(st);
     if (bm) { bm.textContent = prog.bookmarked ? 'Bookmarked ✓' : 'Bookmark'; bm.setAttribute('aria-pressed', prog.bookmarked ? 'true' : 'false');
-      bm.onclick = function () { if (st.imported && !importedReaderCanSave(st)) { importedPrivacyNotice(); return; } var p = saveStoryProgress(st, { bookmarked: !storyProgress(st).bookmarked }); bm.textContent = p.bookmarked ? 'Bookmarked ✓' : 'Bookmark'; bm.setAttribute('aria-pressed', p.bookmarked ? 'true' : 'false'); }; }
+      bm.onclick = function () { if (st.imported && !importedReaderCanSave(st)) { importedPrivacyNotice(); return; } if (!st.imported && !builtinStoryCanSave(st)) { updateBuiltinStoryNotice(); return; } var p = saveStoryProgress(st, { bookmarked: !storyProgress(st).bookmarked }); bm.textContent = p.bookmarked ? 'Bookmarked ✓' : 'Bookmark'; bm.setAttribute('aria-pressed', p.bookmarked ? 'true' : 'false'); }; }
     updateStoryProgress(st, prog.sentence || 0);
   }
   function updateStoryProgress(st, sentenceIdx) {
@@ -4489,6 +4540,7 @@
   }
   function renderStories() {
     importedOpenToken++;
+    builtinStoryOwner = null;
     stopListenAll(); /* leaving the reader for the list ends listen-all */
     var wrap = $('story-list');
     wrap.hidden = false;
@@ -4536,12 +4588,13 @@
     var st = null;
     V3.STORIES.forEach(function (s) { if (s.id === id) st = s; });
     if (!st) return;
+    st = Object.assign({}, st); // a fresh owner, never the shared V3 data object
+    ownBuiltinStory(st);
     currentStory = st;
-    recordStoryOpen(id);
-    recordActivity('reading', 1);
     $('story-list').hidden = true;
     var reader = $('story-reader');
     reader.hidden = false;
+    if (builtinStoryCanSave(st)) { recordStoryOpen(id); recordActivity('reading', 1); }
     $('graded-levels').hidden = true;
     if ($('graded-vocab')) $('graded-vocab').hidden = true;
     $('graded-extra').hidden = true;
@@ -4560,10 +4613,11 @@
       var blocks = document.querySelectorAll('#story-sentences .sentence-block');
       var storyBtn = $('story-listen'); setPlaying(storyBtn, true);
       speakSeq(st.sentences.map(function (s) { return s.es; }), 'es-ES', null, function (i) {
+        if (!builtinStoryCurrent(st)) return;
         setPlaying(storyBtn, true);
         blocks.forEach(function (x) { x.classList.remove('playing'); });
         if (blocks[i]) { blocks[i].classList.add('playing'); preserveHighlight = blocks[i]; scrollToEl(blocks[i], 'nearest'); }
-        saveStoryProgress(st, { sentence: i + 1 }); updateStoryProgress(st, i + 1);
+        saveStoryProgress(st, { sentence: i + 1 }); updateStoryProgress(st, storyProgress(st).sentence || 0);
       }, function () { blocks.forEach(function (x) { x.classList.remove('playing'); }); if (playingBtn) setPlaying(playingBtn, false); });
     };
     var sents = $('story-sentences');
@@ -4582,9 +4636,10 @@
       var lb = el('button', 'btn small', 'Listen');
       lb.type = 'button';
       lb.addEventListener('click', function () {
+        if (!builtinStoryCurrent(st)) return;
         document.querySelectorAll('.sentence-block.playing').forEach(function (x) { x.classList.remove('playing'); });
         wrap.classList.add('playing'); preserveHighlight = wrap;
-        saveStoryProgress(st, { sentence: sIdx + 1 }); updateStoryProgress(st, sIdx + 1);
+        saveStoryProgress(st, { sentence: sIdx + 1 }); updateStoryProgress(st, storyProgress(st).sentence || 0);
         speak(s.es, 'es-ES', null, function () { wrap.classList.remove('playing'); });
       });
       row.appendChild(lb);
@@ -4778,7 +4833,14 @@
     var all = (typeof ANF_READING_PRACTICE !== 'undefined' && ANF_READING_PRACTICE.units) || {};
     if (!SC || !extra || !pseudo) return;
     var practice = all[pseudo.id] || null;
-    var deps = { el: el, storeGet: storeGet, storeSet: storeSet, todayKey: todayKey,
+    if (extra.triageGuard) extra.removeEventListener('click', extra.triageGuard, true);
+    extra.triageGuard = function (event) {
+      if (!triageReadingAllowed(pseudo)) { event.preventDefault(); event.stopImmediatePropagation(); }
+    };
+    if (pseudo.triageOwned) extra.addEventListener('click', extra.triageGuard, true);
+    var deps = { el: el, storeGet: storeGet, storeSet: function (key, value) {
+      if (triageReadingAllowed(pseudo)) storeSet(key, value);
+    }, todayKey: todayKey,
       speak: function (text) { speak(text, 'es-ES'); },
       speakingCheck: function (onHeard) {
         /* Quiet transcript only: a free retell is never graded
@@ -5125,16 +5187,19 @@
   }
   function openSeriesChapter(book, ch) {
     importedOpenToken++;
+  }
+  function openSeriesChapter(book, ch, previous) {
+    if (previous && !builtinStoryCurrent(previous)) return;
     stopListenAll();
     var pseudo = seriesPseudo(book, ch);
     if (!pseudo.sentences.length) return;
     gradedReadPlace = 0;
+    ownBuiltinStory(pseudo, previous);
     currentStory = pseudo;
-    recordStoryOpen(pseudo.id);
-    recordActivity('reading', 1);
     $('story-list').hidden = true;
     var reader = $('story-reader');
     reader.hidden = false;
+    if (builtinStoryCanSave(pseudo)) { recordStoryOpen(pseudo.id); recordActivity('reading', 1); }
     var idx = book.chapters.indexOf(ch);
     $('story-level').textContent = 'Level ' + book.level + ' · ' + SERIES.title +
       ' · chapter ' + (idx + 1) + ' of ' + book.chaptersPlanned +
@@ -5181,6 +5246,7 @@
       reveal.setAttribute('aria-label', 'Show English check for paragraph ' + (pi + 1));
       var upTo = sentenceNo;
       reveal.addEventListener('click', function () {
+        if (!builtinStoryCurrent(pseudo)) return;
         en.hidden = !en.hidden;
         reveal.textContent = en.hidden ? 'EN' : 'Hide';
         if (!en.hidden) {
@@ -5197,7 +5263,7 @@
     if (window.IntersectionObserver) {
       gradedPlaceObserver = new IntersectionObserver(function (entries) {
         entries.forEach(function (e) {
-          if (!e.isIntersecting) return;
+          if (!e.isIntersecting || !builtinStoryCurrent(pseudo)) return;
           var n = Number(e.target.getAttribute('data-sentence')) || 0;
           if (n > gradedReadPlace) {
             gradedReadPlace = n;
@@ -5249,7 +5315,7 @@
       nextBtn.type = 'button';
       nextBtn.addEventListener('click', function () {
         saveStoryProgress(pseudo, { sentence: pseudo.sentences.length });
-        openSeriesChapter(book, nextCh);
+        openSeriesChapter(book, nextCh, pseudo);
       });
       nav.appendChild(nextBtn);
       extra.appendChild(nav);
@@ -5285,6 +5351,7 @@
           var b = el('button', 'btn small graded-chip', label);
           b.type = 'button';
           b.addEventListener('click', function () {
+            if (!builtinStoryCanSave(pseudo)) { updateBuiltinStoryNotice(); return; }
             verdicts[book.id] = { verdict: label, at: Date.now() };
             storeSet('anf-spanish-series-verdict', verdicts);
             saveStoryProgress(pseudo, { sentence: pseudo.sentences.length });
@@ -5302,12 +5369,12 @@
       var blocks = document.querySelectorAll('#story-sentences .sentence-block');
       var storyBtn = $('story-listen'); setPlaying(storyBtn, true);
       speakSeq(pseudo.sentences.map(function (s) { return s.es; }), 'es-ES', null, function (i) {
-        if (currentStory !== pseudo) return;
+        if (!builtinStoryCurrent(pseudo)) return;
         setPlaying(storyBtn, true);
         blocks.forEach(function (x) { x.classList.remove('playing'); });
         if (blocks[i]) { blocks[i].classList.add('playing'); preserveHighlight = blocks[i]; scrollToEl(blocks[i], 'nearest'); }
         var done = Math.max(storyProgress(pseudo).sentence || 0, i + 1);
-        saveStoryProgress(pseudo, { sentence: done }); updateStoryProgress(pseudo, done);
+        saveStoryProgress(pseudo, { sentence: done }); updateStoryProgress(pseudo, storyProgress(pseudo).sentence || 0);
       }, function () { blocks.forEach(function (x) { x.classList.remove('playing'); }); if (playingBtn) setPlaying(playingBtn, false); });
     };
     var sents = $('story-sentences');
@@ -5319,10 +5386,11 @@
       var lb = el('button', 'btn small', 'Listen');
       lb.type = 'button';
       lb.addEventListener('click', function () {
+        if (!builtinStoryCurrent(pseudo)) return;
         document.querySelectorAll('.sentence-block.playing').forEach(function (x) { x.classList.remove('playing'); });
         wrapB.classList.add('playing'); preserveHighlight = wrapB;
         var doneS = Math.max(storyProgress(pseudo).sentence || 0, sIdx + 1);
-        saveStoryProgress(pseudo, { sentence: doneS }); updateStoryProgress(pseudo, doneS);
+        saveStoryProgress(pseudo, { sentence: doneS }); updateStoryProgress(pseudo, storyProgress(pseudo).sentence || 0);
         speak(s.es, 'es-ES', null, function () { wrapB.classList.remove('playing'); });
       });
       row.appendChild(lb);
@@ -5547,23 +5615,34 @@
   var gradedPlaceObserver = null;
   function openGraded(st, level, keepSentence) {
     importedOpenToken++;
+  }
+  function openGraded(st, level, keepSentence, fromTriage) {
+    if (fromTriage && !triageMayAct()) { triageReaderNotice(); return; }
+    var oldNotice = $('triage-reader-notice'); if (oldNotice) oldNotice.remove();
+  }
+  function openGraded(st, level, keepSentence, fromTriage, previous) {
+    if (previous && !builtinStoryCurrent(previous)) return;
     if (!st || !st.levels || !Array.isArray(st.levels[level])) level = 'A1';
     if (!st || !st.levels || !Array.isArray(st.levels.A1)) return;
     stopListenAll(); /* level switch (or a fresh open) ends listen-all */
     var pseudo = gradedPseudo(st, level);
+    if (fromTriage) { ownTriageSession(pseudo); currentStory = pseudo; }
+    ownBuiltinStory(pseudo, previous);
+    currentStory = pseudo;
+    $('story-list').hidden = true;
+    var reader = $('story-reader');
+    reader.hidden = false;
     gradedReadPlace = Math.min(keepSentence || 0, pseudo.sentences.length - 1);
     if (keepSentence) {
       saveStoryProgress(pseudo, { sentence: Math.max(
         storyProgress(pseudo).sentence || 0,
         Math.min(keepSentence, pseudo.sentences.length - 1)) });
     }
-    currentStory = pseudo;
-    recordStoryOpen(pseudo.id);
-    var saved = gradedSaved(); saved[st.id] = { level: level, at: Date.now() }; storeSet('anf-spanish-graded', saved);
-    recordActivity('reading', 1);
-    $('story-list').hidden = true;
-    var reader = $('story-reader');
-    reader.hidden = false;
+    if (builtinStoryCanSave(pseudo)) {
+      recordStoryOpen(pseudo.id);
+      var saved = gradedSaved(); saved[st.id] = { level: level, at: Date.now() }; storeSet('anf-spanish-graded', saved);
+      recordActivity('reading', 1);
+    }
     $('story-level').textContent = level + ' · ' + st.place + ' · ' +
       (typeof st.novelIndex === 'number' ? 'short story · chapter ' + (st.novelIndex + 1) + ' of ' + NOVEL_CHAPTERS.length : 'graded story') +
       ' · Spanish → English';
@@ -5584,10 +5663,11 @@
       b.type = 'button';
       b.setAttribute('aria-pressed', lv === level ? 'true' : 'false');
       b.addEventListener('click', function () {
-        if (lv === level) return;
+        if (lv === level || !triageReadingAllowed(pseudo)) return;
         var place = Math.max(storyProgress(pseudo).sentence || 0, gradedReadPlace);
         if (place) saveStoryProgress(pseudo, { sentence: place });
-        openGraded(st, lv, place);
+        openGraded(st, lv, place, pseudo.triageOwned);
+        openGraded(st, lv, place, false, pseudo);
       });
       bar.appendChild(b);
     });
@@ -5619,6 +5699,7 @@
       reveal.type = 'button';
       reveal.setAttribute('aria-label', 'Show English for sentence ' + (i + 1));
       reveal.addEventListener('click', function () {
+        if (!builtinStoryCurrent(pseudo)) return;
         en.hidden = !en.hidden;
         reveal.textContent = en.hidden ? 'EN' : 'Hide';
         if (!en.hidden) {
@@ -5634,8 +5715,9 @@
     if (gradedPlaceObserver) gradedPlaceObserver.disconnect();
     if (window.IntersectionObserver) {
       gradedPlaceObserver = new IntersectionObserver(function (entries) {
+        if (!triageReadingAllowed(pseudo)) return;
         entries.forEach(function (e) {
-          if (!e.isIntersecting) return;
+          if (!e.isIntersecting || !builtinStoryCurrent(pseudo)) return;
           var n = Number(e.target.getAttribute('data-sentence')) || 0;
           if (n > gradedReadPlace) {
             gradedReadPlace = n;
@@ -5696,9 +5778,11 @@
         var prevBtn = el('button', 'btn small', '← ' + prevCh.title);
         prevBtn.type = 'button';
         prevBtn.addEventListener('click', function () {
+          if (!triageReadingAllowed(pseudo)) return;
           var place = Math.max(storyProgress(pseudo).sentence || 0, gradedReadPlace);
           if (place) saveStoryProgress(pseudo, { sentence: place });
-          openGraded(prevCh, level);
+          openGraded(prevCh, level, 0, pseudo.triageOwned);
+          openGraded(prevCh, level, 0, false, pseudo);
         });
         nav.appendChild(prevBtn);
       }
@@ -5707,10 +5791,12 @@
         var nextBtn = el('button', 'btn primary small', 'Next chapter — ' + nextCh.title + ' →');
         nextBtn.type = 'button';
         nextBtn.addEventListener('click', function () {
+          if (!triageReadingAllowed(pseudo)) return;
           /* Advancing chapters counts this chapter as read, even
              Spanish-only with no EN reveal or listen. */
           saveStoryProgress(pseudo, { sentence: pseudo.sentences.length });
-          openGraded(nextCh, level);
+          openGraded(nextCh, level, 0, pseudo.triageOwned);
+          openGraded(nextCh, level, 0, false, pseudo);
         });
         nav.appendChild(nextBtn);
       } else {
@@ -5721,15 +5807,16 @@
     }
     resetStoryListenLabel();
     $('story-listen').onclick = function () {
+      if (!triageReadingAllowed(pseudo)) return;
       var blocks = document.querySelectorAll('#story-sentences .sentence-block');
       var storyBtn = $('story-listen'); setPlaying(storyBtn, true);
       speakSeq(pseudo.sentences.map(function (s) { return s.es; }), 'es-ES', null, function (i) {
-        if (currentStory !== pseudo) return; /* level switched mid-listen */
+        if (!builtinStoryCurrent(pseudo)) return; /* level switched mid-listen */
         setPlaying(storyBtn, true);
         blocks.forEach(function (x) { x.classList.remove('playing'); });
         if (blocks[i]) { blocks[i].classList.add('playing'); preserveHighlight = blocks[i]; scrollToEl(blocks[i], 'nearest'); }
         var done = Math.max(storyProgress(pseudo).sentence || 0, i + 1);
-        saveStoryProgress(pseudo, { sentence: done }); updateStoryProgress(pseudo, done);
+        saveStoryProgress(pseudo, { sentence: done }); updateStoryProgress(pseudo, storyProgress(pseudo).sentence || 0);
       }, function () { blocks.forEach(function (x) { x.classList.remove('playing'); }); if (playingBtn) setPlaying(playingBtn, false); });
     };
     var sents = $('story-sentences');
@@ -5748,10 +5835,12 @@
       var lb = el('button', 'btn small', 'Listen');
       lb.type = 'button';
       lb.addEventListener('click', function () {
+        if (!triageReadingAllowed(pseudo)) return;
+        if (!builtinStoryCurrent(pseudo)) return;
         document.querySelectorAll('.sentence-block.playing').forEach(function (x) { x.classList.remove('playing'); });
         wrapB.classList.add('playing'); preserveHighlight = wrapB;
         var doneS = Math.max(storyProgress(pseudo).sentence || 0, sIdx + 1);
-        saveStoryProgress(pseudo, { sentence: doneS }); updateStoryProgress(pseudo, doneS);
+        saveStoryProgress(pseudo, { sentence: doneS }); updateStoryProgress(pseudo, storyProgress(pseudo).sentence || 0);
         speak(s.es, 'es-ES', null, function () { wrapB.classList.remove('playing'); });
       });
       row.appendChild(lb);
@@ -7019,11 +7108,58 @@
      the real FSRS deck and graded-story progress. Confirm-first;
      opening Review or a story is the only action, nothing is
      deleted, archived or rescheduled. */
-  function renderTriageInbox() {
-    var host = $('triage-inbox');
-    var T = (typeof ANF_TRIAGE !== 'undefined') ? ANF_TRIAGE : null;
-    if (!host || !T) return;
-    var saved = gradedSaved(), openers = {}, reading = [];
+  function triageMayAct() {
+    try { return !!(window.AnFSpanishSafe && window.AnFSpanishSafe.shouldPersist()); }
+    catch (e) { return false; }
+  }
+  function triagePrivacyGeneration() {
+    return window.AnFSpanishSafe && window.AnFSpanishSafe.privateSessionGeneration
+      ? window.AnFSpanishSafe.privateSessionGeneration() : null;
+  }
+  function ownTriageSession(owner) {
+    owner.triageOwned = true;
+    owner.triageGeneration = triagePrivacyGeneration();
+    return owner;
+  }
+  function triageOwnerAllowed(owner) {
+    if (!owner || !owner.triageOwned) return true;
+    if (owner.triageBlocked || !triageMayAct() ||
+        (owner.triageGeneration !== null && owner.triageGeneration !== triagePrivacyGeneration())) {
+      owner.triageBlocked = true;
+      return false;
+    }
+    return true;
+  }
+  function triageReaderNotice() {
+    var reader = $('story-reader'), notice = $('triage-reader-notice');
+    if (!reader) return;
+    if (!notice) {
+      notice = el('p', 'muted small'); notice.id = 'triage-reader-notice';
+      notice.setAttribute('role', 'status'); reader.prepend(notice);
+    }
+    notice.textContent = 'Private session changed — this inbox reading is not saving progress. Reopen from the inbox in normal mode to resume saving.';
+  }
+  function triageReadingAllowed(st) {
+    if (st && st.triageOwned && (currentStory !== st || !$('view-stories').classList.contains('active'))) return false;
+    if (triageOwnerAllowed(st)) return true;
+    triageReaderNotice();
+    return false;
+  }
+  window.addEventListener('anf-private-session-change', function () {
+    if (currentStory && currentStory.triageOwned && !triageOwnerAllowed(currentStory) &&
+        $('view-stories').classList.contains('active')) triageReaderNotice();
+    if (reviewSession && reviewSession.triageOwned && !triageOwnerAllowed(reviewSession) &&
+        $('view-review').classList.contains('active')) {
+      var body = $('review-body');
+      if (body) body.appendChild(el('p', 'muted small', 'Private session changed — this inbox review cannot save.'));
+    }
+  });
+  function triageVisible() {
+    var home = $('view-explore');
+    return !!(home && home.classList.contains('active'));
+  }
+  function triageSnapshot() {
+    var saved = gradedSaved(), targets = Object.create(null), reading = [];
     GRADED.concat(NOVEL_CHAPTERS).forEach(function (st) {
       if (!st || !st.levels || !Array.isArray(st.levels.A1)) return;
       var last = saved[st.id];
@@ -7035,13 +7171,43 @@
       var id = st.id + ':' + lv;
       reading.push({ id: id, title: st.title + ' · ' + lv, at: (last && last.at) || 0,
         pct: total ? Math.round(done / total * 100) : 0 });
-      openers[id] = function () { showView('stories'); openGraded(st, lv); };
+      targets[id] = { story: st, level: lv };
     });
-    T.mount(host, { fsrs: fsrsGet(), reading: reading,
-      extra: { streaks: streaksGet(), today: todayKey(), yesterday: yesterdayKey() } }, { el: el,
+    return { fsrs: fsrsGet(), reading: reading, targets: targets,
+      extra: { streaks: streaksGet(), today: todayKey(), yesterday: yesterdayKey() } };
+  }
+  function renderTriageInbox() {
+    var host = $('triage-inbox');
+    var T = (typeof ANF_TRIAGE !== 'undefined') ? ANF_TRIAGE : null;
+    if (!host || !T) return;
+    var initial = triageSnapshot();
+    T.mount(host, initial, { el: el, visible: triageVisible, allowed: triageMayAct,
+      privacyGeneration: triagePrivacyGeneration,
       onAction: function (item) {
-        if (item.kind === 'read' && openers[item.storyId]) openers[item.storyId]();
-        else startCardQueue(item.kind === 'learn' ? 'learn' : 'practice');
+        if (!triageVisible() || !triageMayAct())
+          return { ok: false, message: 'Private session or inbox closed — nothing opened or saved.' };
+        var fresh = triageSnapshot(), piles = T.classify(fresh.fsrs, fresh.reading);
+        var exact = piles.needs.concat(piles.worth, piles.low).find(function (candidate) {
+          return candidate.id === item.id && candidate.kind === item.kind && candidate.title === item.title &&
+            candidate.wordKey === item.wordKey && candidate.storyId === item.storyId;
+        });
+        if (!exact) return { ok: false, message: 'That item changed. Reopen Home and choose it again.' };
+        if (exact.kind === 'read') {
+          var target = fresh.targets[exact.storyId];
+          if (!target) return { ok: false, message: 'That story is no longer available.' };
+          showView('stories'); openGraded(target.story, target.level, 0, true);
+          return { ok: true };
+        }
+        var node = Object.prototype.hasOwnProperty.call(fresh.fsrs, exact.wordKey) ? fresh.fsrs[exact.wordKey] : null;
+        if (!node || (exact.kind !== 'learn' && exact.kind !== 'practice'))
+          return { ok: false, message: 'That exact word is no longer available.' };
+        if (exact.kind === 'learn' ? node.reps !== 0 :
+            !(node.reps > 0 && typeof node.due === 'number' && isFinite(node.due) && node.due <= Date.now()))
+          return { ok: false, message: 'That word is not ready for its normal review queue. Nothing opened or rescheduled.' };
+        reviewMode = 'cards';
+        reviewSession = ownTriageSession({ queue: [exact.wordKey], i: 0, done: 0 });
+        showView('review');
+        return { ok: true };
       } });
   }
   /* Offline share packet (app/offline-share.js): ticked saved words
@@ -7164,6 +7330,41 @@
     var b = el('button', 'btn small' + (cls ? ' ' + cls : ''), label);
     b.type = 'button'; b.addEventListener('click', fn); return b;
   }
+  function frGeneration() {
+    var safe = window.AnFSpanishSafe;
+    try { return safe && typeof safe.privateSessionGeneration === 'function' &&
+      safe.shouldPersist() ? safe.privateSessionGeneration() : null; }
+    catch (e) { return null; }
+  }
+  function frCurrent(owner) {
+    return !!owner && owner.isConnected && $('view-stories').classList.contains('active') &&
+      (!owner.closest('.fr-card') || $('story-reader').hidden);
+  }
+  function frAllowed(owner, generation) {
+    return frCurrent(owner) && typeof generation === 'number' && frGeneration() === generation;
+  }
+  function frRead() {
+    var read;
+    try { read = fr().readDurable(localStorage); } catch (e) { read = { ok: false }; }
+    if (read.ok) frState = read.state;
+    return read;
+  }
+  function frError(reason) {
+    if (reason === 'private') return 'Private or earlier form — not saved. Open a fresh ordinary form to continue.';
+    if (reason === 'stale') return 'That timer changed. Reopen Free Reading to check the current timer.';
+    if (reason === 'read' || reason === 'write') return 'Storage unavailable — nothing saved. Your existing log is unchanged. Try again.';
+    return 'Give minutes between 1 and ' + fr().CAP_MIN + '.';
+  }
+  function frCommit(owner, generation, expected, mutate, status) {
+    var result;
+    if (!frAllowed(owner, generation)) result = { ok: false, reason: 'private' };
+    else try { result = fr().transact(localStorage, expected, function () {
+      return frAllowed(owner, generation);
+    }, mutate); } catch (e) { result = { ok: false, reason: 'read' }; }
+    if (!result.ok) { if (status.isConnected) status.textContent = frError(result.reason); return null; }
+    frState = result.state;
+    return result.value;
+  }
   function frAfterLog(session) {
     frLive = false;
     frNotice = 'Logged ' + session.minutes + ' minutes of “' + session.title + '”' +
@@ -7172,6 +7373,19 @@
     renderFreeReadingBar();
     if ($('story-reader').hidden) renderStories();
   }
+  var frRefreshingPrivacy = false;
+  window.addEventListener('anf-private-session-change', function () {
+    if (frRefreshingPrivacy || !fr() || !$('view-stories').classList.contains('active')) return;
+    frRefreshingPrivacy = true;
+    try {
+      var old = $('story-list').querySelector('.fr-card');
+      if (old && $('story-reader').hidden) {
+        var wrap = el('div');
+        renderFreeReading(wrap);
+        old.replaceWith(wrap.firstChild);
+      } else renderFreeReadingBar();
+    } finally { frRefreshingPrivacy = false; }
+  });
   function renderFreeReadingBar() {
     if (!fr()) return;
     var list = $('story-list');
@@ -7182,101 +7396,141 @@
     }
     if (frTick) { clearInterval(frTick); frTick = null; }
     bar.innerHTML = '';
-    var state = frLoad();
-    var found = fr().assess(state, Date.now());
-    if (found && found.status === 'backwards') {
-      frSave();
-      frNotice = 'A reading timer was discarded because the clock had moved backwards. Nothing was logged.';
-      found = null;
-    }
+    bar.classList.remove('fr-done');
+    var read = frRead();
+    var state = read.ok ? read.state : frState || fr().empty();
+    // assess may mutate its argument on clock rollback; only a disposable
+    // copy is inspected. A recovered timer is never silently discarded.
+    var found = fr().assess(fr().normalize(state), Date.now());
+    var generation = frGeneration();
+    var status = el('p', 'muted small'); status.setAttribute('aria-live', 'polite');
+    if (!read.ok) status.textContent = frError('read');
+    if (generation === null) status.textContent = 'Private session: timers and reading logs are not saved. Your previous timer is kept.';
     if (!found) {
-      bar.hidden = !frNotice;
+      bar.hidden = !frNotice && !status.textContent;
       if (frNotice) {
         var note = el('p', 'fr-note', frNotice);
         note.setAttribute('aria-live', 'polite');
         bar.appendChild(note);
-        bar.appendChild(frBtn('OK', '', function () { frNotice = ''; renderFreeReadingBar(); }));
+        bar.appendChild(frBtn('OK', '', function () { if (!frCurrent(this)) return; frNotice = ''; renderFreeReadingBar(); }));
       }
+      bar.appendChild(status);
       return;
     }
     bar.hidden = false;
-    var a = found.active;
+    var a = state.active;
+    var expected = fr().normalize(state).active;
     bar.appendChild(el('p', 'kicker', 'Free Reading'));
-    if (!frLive) { /* found after a reload or a killed tab: offer, never assume */
+    function discard() {
+      if (!frCommit(this, generation, expected, function (candidate) {
+        fr().discard(candidate); return true;
+      }, status)) return;
+      frLive = false; frNotice = ''; renderFreeReadingBar();
+      if ($('story-reader').hidden) renderStories();
+    }
+    function keep() {
+      if (!frAllowed(this, generation)) { status.textContent = frError('private'); return; }
+      frLive = true; renderFreeReadingBar();
+    }
+    function openForm(minutes, owner) {
+      if (!frAllowed(owner, generation)) { status.textContent = frError('private'); return; }
+      var current = frRead();
+      if (!current.ok) { status.textContent = frError('read'); return; }
+      if (!fr().sameActive(current.state.active, expected)) { status.textContent = frError('stale'); return; }
+      if (Date.now() < expected.startedAt) {
+        status.textContent = 'Clock moved backwards. Timer kept; nothing was logged. Discard explicitly or wait for the clock to recover.';
+        return;
+      }
+      if (frTick) { clearInterval(frTick); frTick = null; }
+      frStopForm(bar, minutes, expected, generation);
+    }
+    if (found.status === 'backwards') {
+      bar.appendChild(el('p', 'fr-note', 'Clock moved backwards. Timer kept; nothing was logged. Discard explicitly or wait for the clock to recover.'));
+      bar.appendChild(frBtn('Discard timer', '', discard));
+      bar.appendChild(status);
+      return;
+    }
+    if (!frLive) {
       bar.appendChild(el('p', 'fr-note',
         'You started “' + a.title + '” ' + found.elapsedMin + ' minute' +
         (found.elapsedMin === 1 ? '' : 's') + ' ago, for ' + a.plannedMin +
         '. Nothing was logged — the app does not know how much of that was reading.'));
       var row = el('div', 'fr-row');
       row.appendChild(frBtn('Log ' + a.plannedMin + ' min', 'primary',
-        function () { frStopForm(bar, a.plannedMin); }));
+        function () { openForm(a.plannedMin, this); }));
       if (found.cappedMin !== a.plannedMin) {
         row.appendChild(frBtn('Log ' + found.cappedMin + ' min' +
           (found.elapsedMin > fr().CAP_MIN ? ' (capped)' : ''), '',
-          function () { frStopForm(bar, found.cappedMin); }));
+          function () { openForm(found.cappedMin, this); }));
       }
-      row.appendChild(frBtn('Keep reading', '', function () { frLive = true; renderFreeReadingBar(); }));
-      row.appendChild(frBtn('Discard timer', '', function () {
-        fr().discard(state); frSave(); frNotice = ''; renderFreeReadingBar();
-        if ($('story-reader').hidden) renderStories();
-      }));
-      bar.appendChild(row);
+      row.appendChild(frBtn('Keep reading', '', keep));
+      row.appendChild(frBtn('Discard timer', '', discard));
+      bar.appendChild(row); bar.appendChild(status);
       return;
     }
-    var clock = el('p', 'fr-clock');
-    clock.setAttribute('aria-live', 'off');
+    var clock = el('p', 'fr-clock'); clock.setAttribute('aria-live', 'off');
     bar.appendChild(el('p', 'fr-note', 'Reading “' + a.title + '” — just read. No quiz at the end.'));
     bar.appendChild(clock);
     var row2 = el('div', 'fr-row');
     row2.appendChild(frBtn('Stop and log', 'primary', function () {
-      var now = fr().assess(state, Date.now());
-      if (frTick) { clearInterval(frTick); frTick = null; }
-      frStopForm(bar, now ? Math.max(1, Math.round((Date.now() - a.startedAt) / 60000)) : a.plannedMin);
+      openForm(Math.max(1, Math.round((Date.now() - a.startedAt) / 60000)), this);
     }));
-    row2.appendChild(frBtn('Discard timer', '', function () {
-      fr().discard(state); frSave(); frLive = false; renderFreeReadingBar();
-      if ($('story-reader').hidden) renderStories();
-    }));
-    bar.appendChild(row2);
+    row2.appendChild(frBtn('Discard timer', '', discard));
+    bar.appendChild(row2); bar.appendChild(status);
     function tick() {
+      if (Date.now() < a.startedAt) {
+        clock.textContent = 'Clock moved backwards. Timer kept; nothing was logged.';
+        if (frTick) { clearInterval(frTick); frTick = null; }
+        return;
+      }
       var left = a.startedAt + a.plannedMin * 60000 - Date.now();
       if (left > 0) {
         var s = Math.ceil(left / 1000);
         clock.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + ' left';
       } else {
-        clock.textContent = 'Time is up — keep reading if you like. ' +
-          'Nothing is logged until you choose.';
+        clock.textContent = 'Time is up — keep reading if you like. Nothing is logged until you choose.';
         bar.classList.add('fr-done');
-        if (frTick) { clearInterval(frTick); frTick = null; } /* nothing left to count */
+        if (frTick) { clearInterval(frTick); frTick = null; }
       }
     }
     tick();
     if (!bar.classList.contains('fr-done')) frTick = setInterval(tick, 1000);
   }
-  function frStopForm(bar, minutes) {
-    var state = frLoad(), a = state.active;
-    if (!a) { renderFreeReadingBar(); return; }
+  function frStopForm(bar, minutes, expected, generation) {
+    if (!expected) { renderFreeReadingBar(); return; }
     bar.innerHTML = '';
     bar.classList.remove('fr-done');
     bar.appendChild(el('p', 'kicker', 'Free Reading'));
-    var label = el('label', 'fr-field', 'Minutes you actually read — “' + a.title + '”');
+    var label = el('label', 'fr-field', 'Minutes you actually read — “' + expected.title + '”');
     var input = el('input', 'fr-minutes');
     input.type = 'number'; input.min = '1'; input.max = String(fr().CAP_MIN);
     input.value = String(fr().clampMinutes(minutes) || 1);
-    label.appendChild(input);
-    bar.appendChild(label);
+    label.appendChild(input); bar.appendChild(label);
     var status = el('p', 'muted small'); status.setAttribute('aria-live', 'polite');
     function choose(outcome) {
       if (!input.isConnected || state.active !== a) return;
       var session = fr().log(state, Number(input.value), outcome, Date.now());
       if (!session) { status.textContent = 'Give minutes between 1 and ' + fr().CAP_MIN + '.'; return; }
       frSave(); frAfterLog(session);
+  }
+    function choose(owner, outcome) {
+      if (Date.now() < expected.startedAt) {
+        if (status.isConnected) status.textContent = 'Clock moved backwards. Timer kept; nothing was logged.';
+        return;
+      }
+      var session = frCommit(owner, generation, expected, function (candidate) {
+        return fr().log(candidate, Number(input.value), outcome, Date.now());
+      }, status);
+      if (session) frAfterLog(session);
     }
     var row = el('div', 'fr-row');
-    row.appendChild(frBtn('Stopped for now', 'primary', function () { choose('stopped'); }));
-    row.appendChild(frBtn('Finished it', '', function () { choose('finished'); }));
-    row.appendChild(frBtn('Abandon it — that is fine', '', function () { choose('abandoned'); }));
-    row.appendChild(frBtn('Keep reading', '', function () { frLive = true; renderFreeReadingBar(); }));
+    row.appendChild(frBtn('Stopped for now', 'primary', function () { choose(this, 'stopped'); }));
+    row.appendChild(frBtn('Finished it', '', function () { choose(this, 'finished'); }));
+    row.appendChild(frBtn('Abandon it — that is fine', '', function () { choose(this, 'abandoned'); }));
+    row.appendChild(frBtn('Keep reading', '', function () {
+      if (!frAllowed(this, generation)) { status.textContent = frError('private'); return; }
+      frLive = true; renderFreeReadingBar();
+    }));
     bar.appendChild(row);
     bar.appendChild(el('p', 'muted small',
       'Abandoning loses nothing: your place and words stay, and there is nothing to keep up.'));
@@ -7285,7 +7539,9 @@
   function renderFreeReading(wrap) {
     if (!fr()) return;
     renderFreeReadingBar();
-    var state = frLoad();
+    var read = frRead();
+    var state = read.ok ? read.state : frState || fr().empty();
+    var generation = frGeneration();
     var card = el('div', 'card fr-card');
     card.appendChild(el('p', 'kicker', 'Read for pleasure'));
     card.appendChild(el('h3', null, 'Free Reading'));
@@ -7294,6 +7550,9 @@
       'yourself. No quiz, no book report, nothing to keep up — putting a book ' +
       'down for good is a normal choice. The log stays on this device and ' +
       'travels in your progress backup; imported book text never does.'));
+    if (generation === null) card.appendChild(el('p', 'muted small',
+      'Private session: no reading timer or log will be saved. You can still read stories.'));
+    if (!read.ok) card.appendChild(el('p', 'muted small', frError('read')));
     var sum = fr().summarize(state, Date.now());
     if (sum.totalSessions) {
       card.appendChild(el('p', 'muted small fr-summary',
@@ -7386,11 +7645,18 @@
     var status = el('p', 'muted small'); status.setAttribute('aria-live', 'polite');
     card.appendChild(frBtn('Start reading', 'primary', function () {
       if (!select.isConnected) return;
+      if (!frCurrent(this)) return;
       var entry = entries[select.value];
       if (!entry) { status.textContent = 'Pick something to read first.'; return; }
-      frNotice = '';
-      fr().start(state, entry.make(level.value), Number(planned.value), Date.now());
-      frSave(); frLive = true;
+      if (generation === null && frGeneration() === null) {
+        // This path opens the usual reader only; its own privacy gates
+        // are supplied separately by the built-in/imported reader PRs.
+        entry.open(level.value); return; /* no Free Reading write */
+      }
+      if (!frCommit(this, generation, null, function (candidate) {
+        return fr().start(candidate, entry.make(level.value), Number(planned.value), Date.now());
+      }, status)) return;
+      frNotice = ''; frLive = true;
       entry.open(level.value);
       renderFreeReadingBar();
     }));
@@ -7406,9 +7672,10 @@
     mrow.appendChild(frBtn('Start timer for it', '', function () {
       var item = fr().manualItem(title.value);
       if (!item) { status.textContent = 'Give it a title first.'; return; }
-      frNotice = '';
-      fr().start(state, item, Number(planned.value), Date.now());
-      frSave(); frLive = true; renderStories();
+      if (!frCommit(this, generation, null, function (candidate) {
+        return fr().start(candidate, item, Number(planned.value), Date.now());
+      }, status)) return;
+      frNotice = ''; frLive = true; renderStories();
     }));
     var did = el('input', 'fr-minutes');
     did.type = 'number'; did.min = '1'; did.max = String(fr().CAP_MIN); did.placeholder = 'Minutes';
@@ -7423,9 +7690,10 @@
     mrow.appendChild(frBtn('Log reading I already did', '', function () {
       var item = fr().manualItem(title.value);
       if (!item) { status.textContent = 'Give it a title first.'; return; }
-      var session = fr().log(state, Number(did.value), outcome.value, Date.now(), item, true);
-      if (!session) { status.textContent = 'Give minutes between 1 and ' + fr().CAP_MIN + '.'; return; }
-      frSave(); frAfterLog(session);
+      var session = frCommit(this, generation, null, function (candidate) {
+        return fr().log(candidate, Number(did.value), outcome.value, Date.now(), item, true);
+      }, status);
+      if (session) frAfterLog(session);
     }));
     card.appendChild(mrow);
     card.appendChild(status);
@@ -7763,6 +8031,11 @@
       }
       return;
     }
+    var owner = reviewSession;
+    if (!triageOwnerAllowed(owner)) {
+      body.appendChild(el('p', 'muted small', 'Private session changed — this inbox review is not saved. Reopen the inbox in normal mode.'));
+      return;
+    }
     var all = fsrsGet();
     if (reviewSession.i >= reviewSession.queue.length) {
       recordRetrieval();
@@ -7807,7 +8080,13 @@
         var b = el('button', null, g[1] + ' · ' + fsrsIntervalLabel(node, g[0]));
         b.type = 'button';
         b.addEventListener('click', function () {
+          if (owner.triageOwned && (reviewSession !== owner || owner.queue[owner.i] !== key ||
+              !$('view-review').classList.contains('active') || !body.contains(b) || !triageOwnerAllowed(owner))) {
+            body.appendChild(el('p', 'muted small', 'Private session changed or this inbox review closed — nothing saved.'));
+            return;
+          }
           var all2 = fsrsGet();
+          if (owner.triageOwned && !all2[key]) { body.appendChild(el('p', 'muted small', 'That exact word is no longer available. Nothing saved.')); return; }
           fsrsApply(all2[key], g[0], Date.now());
           storeSet('anf-spanish-fsrs', all2);
           recordActivity('cards', 1);
@@ -8018,7 +8297,73 @@
   }
 
   /* ----- self-talk studio ----- */
-  var selfTalkIdx = 0;
+  var selfTalkIdx = 0, selfTalkOwner = 0, selfTalkSpeech = null, selfTalkPrivacyRenderPending = false;
+  function selfTalkScope() {
+    var h = window.AnFSpanishSafe;
+    if (!h || typeof h.privateSessionGeneration !== 'function' || typeof h.shouldPersist !== 'function') return null;
+    var ordinary = h.shouldPersist();
+    return { owner: selfTalkOwner, helper: h, generation: h.privateSessionGeneration(), ordinary: ordinary, prompt: selfTalkPrompt().es, day: todayKey() };
+  }
+  function selfTalkCurrent(scope, persist) {
+    var now = selfTalkScope();
+    return !!(scope && now && scope.owner === now.owner && scope.helper === now.helper &&
+      scope.generation === now.generation && scope.ordinary === now.ordinary &&
+      scope.prompt === now.prompt && scope.day === now.day &&
+      $('view-selftalk').classList.contains('active') && (!persist || now.ordinary));
+  }
+  function selfTalkRead(key, fallback) {
+    var raw = localStorage.getItem(key);
+    return raw === null ? fallback : JSON.parse(raw);
+  }
+  function selfTalkWrite(key, value) {
+    localStorage.setItem(key, JSON.stringify(value));
+    if (typeof WIDGET_KEYS !== 'undefined' && WIDGET_KEYS && WIDGET_KEYS[key]) scheduleWidgetSnapshot();
+  }
+  function selfTalkInvalidate() {
+    selfTalkOwner++;
+    if (selfTalkSpeech) {
+      var speech = selfTalkSpeech; selfTalkSpeech = null;
+      try { speech.abort(); } catch (e) {}
+    }
+    selfTalkStopRecording();
+    $('selftalk-input').value = '';
+  }
+  function selfTalkBind(id, handler) {
+    var previous = $(id), next = previous.cloneNode(true);
+    previous.replaceWith(next);
+    next.addEventListener('click', handler);
+    return next;
+  }
+  function selfTalkRecognize(scope) {
+    if (!selfTalkCurrent(scope, true)) return;
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR || selfTalkSpeech) return;
+    if (!window.confirm('Your browser may send microphone audio to a speech recognition service. Continue, or cancel and type instead?')) return;
+    if (!selfTalkCurrent(scope, true)) return;
+    var rec;
+    try {
+      rec = new SR();
+      selfTalkSpeech = rec;
+      rec.lang = voiceLang();
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      $('selftalk-mic-note').textContent = 'Listening… your browser may send audio to a speech service.';
+      rec.onresult = function (ev) {
+        if (selfTalkSpeech !== rec || !selfTalkCurrent(scope, true)) return;
+        var text = ev.results[0][0].transcript;
+        $('selftalk-input').value += ($('selftalk-input').value ? ' ' : '') + text;
+        $('selftalk-mic-note').textContent = 'Heard: “' + text + '” — edit it if you like, then save.';
+      };
+      rec.onerror = function () {
+        if (selfTalkSpeech === rec && selfTalkCurrent(scope, true)) $('selftalk-mic-note').textContent = 'I could not hear that — try again, or type instead.';
+      };
+      rec.onend = function () { if (selfTalkSpeech === rec) selfTalkSpeech = null; };
+      rec.start();
+    } catch (e) {
+      if (selfTalkSpeech === rec) selfTalkSpeech = null;
+      $('selftalk-mic-note').textContent = 'Voice input could not start — type instead.';
+    }
+  }
   function selfTalkPrompt() {
     var rnd = mulberry32(daySeed('selftalk-' + todayKey()));
     var base = Math.floor(rnd() * V3.SELF_TALK_PROMPTS.length);
@@ -8044,25 +8389,45 @@
       });
     }
     var sr = window.SpeechRecognition || window.webkitSpeechRecognition;
-    var mic = $('selftalk-mic');
-    if (!sr) {
+    var scope = selfTalkScope();
+    var mic = selfTalkBind('selftalk-mic', function () { selfTalkRecognize(scope); });
+    mic.disabled = !sr || !scope || !scope.ordinary;
+    if (!scope || !scope.ordinary) {
+      $('selftalk-mic-note').textContent = 'Private or unavailable privacy guard — type instead. Practice is not saved.';
+    } else if (!sr) {
       mic.disabled = true;
       $('selftalk-mic-note').textContent = 'Voice input is not supported in this browser — type your answer instead.';
     } else {
-      $('selftalk-mic-note').textContent = 'Voice input uses your browser’s built-in speech recognition (Spanish).';
+      $('selftalk-mic-note').textContent = 'Your browser may send audio to a speech recognition service. You can type instead.';
     }
-    renderSelfTalkExtras();
+    selfTalkBind('selftalk-save', function () { selfTalkSave(scope); });
+    selfTalkBind('selftalk-next', function () {
+      if (!selfTalkCurrent(scope, false)) return;
+      selfTalkInvalidate(); selfTalkIdx++; renderSelfTalk();
+    });
+    renderSelfTalkExtras(scope);
   }
-  function selfTalkSave() {
+  function selfTalkSave(scope) {
+    if (!selfTalkCurrent(scope, true)) {
+      $('selftalk-mic-note').textContent = 'Not saved — Private or expired practice. Type a fresh entry in ordinary mode to save.';
+      return;
+    }
     var text = $('selftalk-input').value.trim();
     if (!text) { $('selftalk-mic-note').textContent = 'Write or speak a sentence first — even one word counts.'; return; }
     var pr = selfTalkPrompt();
-    var entries = storeGet('anf-spanish-selftalk', []);
-    entries.unshift({ date: todayKey(), prompt: pr.es, text: text });
-    storeSet('anf-spanish-selftalk', entries.slice(0, 50));
-    $('selftalk-input').value = '';
-    $('selftalk-saved-note').hidden = false;
+    try {
+      var entries = selfTalkRead('anf-spanish-selftalk', []);
+      entries.unshift({ date: todayKey(), prompt: pr.es, text: text });
+      selfTalkWrite('anf-spanish-selftalk', entries.slice(0, 50));
+    } catch (e) {
+      $('selftalk-mic-note').textContent = 'Not saved — storage unavailable. Your text is still here; try again.';
+      return;
+    }
+    var gaps = Array.from(document.querySelectorAll('#gap-log input')).map(function (input) { return input.value; });
+    selfTalkInvalidate();
     renderSelfTalk();
+    document.querySelectorAll('#gap-log input').forEach(function (input, i) { input.value = gaps[i] || ''; });
+    $('selftalk-saved-note').hidden = false;
   }
 
   /* ----- Today: i+1 queue + 10-minute loop ----- */
@@ -8755,41 +9120,49 @@
     box.appendChild(rec);
   }
   var shadowRec = { rec: null, chunks: [], stream: null, timer: null, left: 60 };
-  function shadowRecord(btn, box) {
+  function shadowRecord(btn, box, scope) {
     if (shadowRec.rec && shadowRec.rec.state === 'recording') { shadowRec.rec.stop(); return; }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
       btn.textContent = 'Recording is not available in this browser — listen and shadow along instead';
       btn.disabled = true;
       return;
     }
+    var owner = { scope: scope, box: box, url: null, rec: null, stream: null, timer: null };
+    if (scope) { framesStopRecording(); framesRecording = owner; }
+    function current() { return !scope || (framesRecording === owner && framesCurrent(scope, box, false)); }
     navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
-      shadowRec.stream = stream;
-      shadowRec.chunks = [];
-      var rec = new MediaRecorder(stream);
+      if (!current()) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+      owner.stream = stream;
+      var chunks = [], rec = new MediaRecorder(stream), left = 60;
+      owner.rec = rec;
       shadowRec.rec = rec;
-      shadowRec.left = 60;
       btn.textContent = 'Stop recording (0:60)';
-      rec.ondataavailable = function (e) { if (e.data && e.data.size) shadowRec.chunks.push(e.data); };
+      rec.ondataavailable = function (e) { if (current() && e.data && e.data.size) chunks.push(e.data); };
       rec.onstop = function () {
-        clearInterval(shadowRec.timer);
+        clearInterval(owner.timer);
         stream.getTracks().forEach(function (t) { t.stop(); });
+        if (!current()) return;
         btn.textContent = 'Record my take (60s max)';
-        var blob = new Blob(shadowRec.chunks, { type: rec.mimeType || 'audio/webm' });
+        var blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' });
         var old = box.querySelector('audio');
-        if (old) old.remove();
+        if (old) { URL.revokeObjectURL(old.src); old.remove(); }
         var audio = document.createElement('audio');
         audio.controls = true;
-        audio.src = URL.createObjectURL(blob);
+        owner.url = URL.createObjectURL(blob);
+        audio.src = owner.url;
         box.appendChild(el('p', 'muted small', 'Your take — listen once and note one thing to fix:'));
         box.appendChild(audio);
       };
       rec.start();
-      shadowRec.timer = setInterval(function () {
-        shadowRec.left--;
-        btn.textContent = 'Stop recording (0:' + String(shadowRec.left).padStart(2, '0') + ')';
-        if (shadowRec.left <= 0) rec.stop();
+      owner.timer = setInterval(function () {
+        if (!current()) { clearInterval(owner.timer); if (rec.state === 'recording') rec.stop(); return; }
+        left--;
+        btn.textContent = 'Stop recording (0:' + String(left).padStart(2, '0') + ')';
+        if (left <= 0) rec.stop();
       }, 1000);
     }).catch(function () {
+      if (owner.stream) owner.stream.getTracks().forEach(function (t) { t.stop(); });
+      if (!current()) return;
       btn.textContent = 'Microphone is not available here — listen and shadow along instead';
       btn.disabled = true;
     });
@@ -8852,29 +9225,98 @@
     wrap.appendChild(sel);
     return { wrap: wrap, sel: sel };
   }
-  function framesActions(box, result, meaning) {
+  function framesScope(view) {
+    var h = window.AnFSpanishSafe;
+    if (!h || typeof h.shouldPersist !== 'function' || typeof h.privateSessionGeneration !== 'function') return null;
+    var ordinary = h.shouldPersist();
+    return { helper: h, generation: h.privateSessionGeneration(), ordinary: ordinary, view: view };
+  }
+  function framesCurrent(scope, node, persist) {
+    var view = node && node.closest('.view');
+    var now = view && framesScope(view.id);
+    return !!(node && node.isConnected && view && view.classList.contains('active') && scope && now &&
+      now.helper === scope.helper && now.generation === scope.generation &&
+      now.ordinary === scope.ordinary && now.view === scope.view && (!persist || now.ordinary));
+  }
+  function framesRead(key, fallback) {
+    var raw = localStorage.getItem(key);
+    return raw === null ? fallback : JSON.parse(raw);
+  }
+  function framesWrite(key, value) {
+    localStorage.setItem(key, JSON.stringify(value));
+    if (typeof WIDGET_KEYS !== 'undefined' && WIDGET_KEYS && WIDGET_KEYS[key]) scheduleWidgetSnapshot();
+  }
+  var framesView = '', framesRecording = null, framesSpeech = null;
+  function framesStopRecording() {
+    var old = framesRecording;
+    if (!old) return;
+    framesRecording = null;
+    clearInterval(old.timer);
+    if (old.rec && old.rec.state === 'recording') old.rec.stop();
+    if (old.stream) old.stream.getTracks().forEach(function (t) { t.stop(); });
+    if (old.url) URL.revokeObjectURL(old.url);
+    var audio = old.box.querySelector('audio');
+    if (audio) audio.remove();
+  }
+  function framesSpeak(box, text, rate, localOnly, button, repeat) {
+    var owner = { box: box, sequence: null };
+    framesSpeech = owner;
+    function done(ok) {
+      if (framesSpeech === owner) framesSpeech = null;
+      if (ok === false && box.isConnected) button.textContent = 'No on-device voice';
+    }
+    if (repeat) speakSeq([text, text, text], 'es-ES', rate, null, done, localOnly);
+    else if (speak(text, 'es-ES', rate, done, localOnly) === false) done(false);
+    // A sequence advances with the same token; a different player increments it.
+    owner.sequence = speakSeqToken;
+  }
+  function framesDiscardPreview(preview) {
+    if (framesRecording && preview.contains(framesRecording.box)) framesStopRecording();
+    if (framesSpeech && preview.contains(framesSpeech.box)) {
+      var old = framesSpeech;
+      framesSpeech = null;
+      if (old.sequence === speakSeqToken) stopListenAll();
+    }
+    preview.remove();
+  }
+  function framesActions(box, result, meaning, personal) {
+    var scope = framesScope(framesView);
+    // User-owned vocabulary and prepared lines must never reach network voices.
+    var localOnly = personal || !result.en;
     var row = el('div', 'timer-row');
     var listen = el('button', 'btn small primary', 'Listen');
     listen.type = 'button';
-    listen.addEventListener('click', function () { speak(result.es, 'es-ES'); });
+    listen.addEventListener('click', function () {
+      if (framesCurrent(scope, box, false)) framesSpeak(box, result.es, null, localOnly, listen, false);
+    });
     var slow = el('button', 'btn small', 'Slow');
     slow.type = 'button';
-    slow.addEventListener('click', function () { speak(result.es, 'es-ES', 0.75); });
+    slow.addEventListener('click', function () {
+      if (framesCurrent(scope, box, false)) framesSpeak(box, result.es, 0.75, localOnly, slow, false);
+    });
     var shadow = el('button', 'btn small', 'Shadow ×3');
     shadow.type = 'button';
     shadow.title = 'Plays three times — speak along, half a second behind';
     shadow.addEventListener('click', function () {
-      speakSeq([result.es, result.es, result.es], 'es-ES', 0.9, null, null);
+      if (!framesCurrent(scope, box, false)) return;
+      framesSpeak(box, result.es, 0.9, localOnly, shadow, true);
     });
     var rec = el('button', 'btn small', 'Record my take');
     rec.type = 'button';
-    rec.addEventListener('click', function () { shadowRecord(rec, box); });
+    rec.addEventListener('click', function () { if (framesCurrent(scope, box, false)) shadowRecord(rec, box, scope); });
     var save = el('button', 'btn small', 'Save to Review');
     save.type = 'button';
     save.addEventListener('click', function () {
-      if (fsrsGet()[norm(result.es)]) { save.textContent = 'Already in Review ✓'; return; }
-      fsrsAdd(result.es, result.en || meaning || 'Phrase Frames');
-      save.textContent = 'Saved to Review ✓';
+      if (!framesCurrent(scope, box, true)) { save.textContent = 'Not saved — Private or expired practice'; return; }
+      try {
+        var all = framesRead('anf-spanish-fsrs', {}), key = norm(result.es);
+        if (!key || key === '__proto__' || key === 'constructor' || key === 'prototype') { save.textContent = 'Not saved — invalid review key'; return; }
+        if (Object.prototype.hasOwnProperty.call(all, key)) { save.textContent = 'Already in Review ✓'; return; }
+        var now = Date.now();
+        all[key] = { lemma: result.es, en: result.en || meaning || 'Phrase Frames', state: 'new', stability: 0, difficulty: 5, due: now, reps: 0, lapses: 0, added: now };
+        framesWrite('anf-spanish-fsrs', all);
+        save.textContent = 'Saved to Review ✓';
+      } catch (e) { save.textContent = 'Not saved — storage unavailable. Retry'; }
     });
     [listen, slow, shadow, rec, save].forEach(function (b) { row.appendChild(b); });
     box.appendChild(row);
@@ -8887,6 +9329,8 @@
     return box;
   }
   function renderFrames() {
+    framesView = 'view-frames';
+    framesStopRecording();
     var body = $('frames-body');
     if (!body) return;
     if (framesTimer) { clearInterval(framesTimer); framesTimer = null; }
@@ -8972,7 +9416,7 @@
     if (result) {
       var sbox = framesSentenceBox(result, ownNote);
       card.appendChild(sbox);
-      framesActions(sbox, result, f.meaning + ': ' + (item.es || ''));
+      framesActions(sbox, result, f.meaning + ': ' + (item.es || ''), !!item.own);
     }
     card.appendChild(el('p', 'muted small frames-note', f.note));
     body.appendChild(card);
@@ -9015,7 +9459,7 @@
     if (chainResult) {
       var cbox = framesSentenceBox(chainResult, 'Your own words are in this story, so no English is invented — the Spanish is exact.');
       chain.appendChild(cbox);
-      framesActions(cbox, chainResult, 'Four-anchor mini-story');
+      framesActions(cbox, chainResult, 'Four-anchor mini-story', S.chain.some(function (es) { return !!framesVerb(es, own).own; }));
     }
     body.appendChild(chain);
 
@@ -9067,13 +9511,26 @@
     var doneBtn = el('button', 'btn small', doneStore[todayKey()] ? 'Spoken today ✓' : 'Mark spoken');
     doneBtn.type = 'button';
     doneBtn.disabled = !!doneStore[todayKey()];
+    var dailyScope = framesScope(framesView), dailyDate = todayKey();
     doneBtn.addEventListener('click', function () {
-      var d = storeGet('anf-spanish-frames-daily', {});
-      if (d[todayKey()]) return;
-      d[todayKey()] = true;
-      storeSet('anf-spanish-frames-daily', d);
-      recordActivity('speaking', 1);
-      renderFrames();
+      if (!framesCurrent(dailyScope, doneBtn, true) || dailyDate !== todayKey()) { doneBtn.textContent = 'Not saved — Private or expired practice'; return; }
+      try {
+        var old = localStorage.getItem('anf-spanish-frames-daily');
+        var d = old === null ? {} : JSON.parse(old);
+        if (d[dailyDate]) { renderFrames(); return; }
+        var a = framesRead('anf-spanish-activity', {});
+        if (!a[dailyDate]) a[dailyDate] = {};
+        a[dailyDate].speaking = (a[dailyDate].speaking || 0) + 1;
+        d[dailyDate] = true;
+        framesWrite('anf-spanish-frames-daily', d);
+        try { framesWrite('anf-spanish-activity', a); }
+        catch (e) {
+          if (old === null) localStorage.removeItem('anf-spanish-frames-daily');
+          else localStorage.setItem('anf-spanish-frames-daily', old);
+          throw e;
+        }
+        renderFrames();
+      } catch (e) { doneBtn.textContent = 'Not saved — storage unavailable. Retry'; }
     });
     trow.appendChild(doneBtn);
     daily.appendChild(trow);
@@ -9090,7 +9547,7 @@
     var recRow = el('div', 'timer-row');
     var recBtn = el('button', 'btn small', 'Record my minute (60s max)');
     recBtn.type = 'button';
-    recBtn.addEventListener('click', function () { shadowRecord(recBtn, daily); });
+    recBtn.addEventListener('click', function () { if (framesCurrent(dailyScope, daily, false)) shadowRecord(recBtn, daily, dailyScope); });
     recRow.appendChild(recBtn);
     daily.appendChild(recRow);
     daily.appendChild(el('p', 'muted small', 'Recordings stay on this device and are never uploaded.'));
@@ -9150,21 +9607,23 @@
     body.appendChild(c);
     return c;
   }
-  function ktSay(card, result, meaning) {
+  function ktSay(card, result, meaning, personal) {
     if (!result) {
       card.appendChild(el('p', 'muted small', 'That verb cannot go in this frame safely — its form is not known, and guessing is banned here. Pick another verb.'));
       return;
     }
     var box = framesSentenceBox(result, null);
     card.appendChild(box);
-    framesActions(box, result, meaning);
+    framesActions(box, result, meaning, personal);
   }
   function ktSelect(card, label, items, value, key) {
     card.appendChild(framesSelect(label, items.map(function (i) {
       return { value: i.id || i.es, label: i.label || i.title || i.es };
     }), value, function (v) { ktState[key] = v; renderKeepTalking(); }).wrap);
   }
-  function renderKeepTalking() {
+  function renderKeepTalking(draft) {
+    framesView = 'view-keeptalking';
+    framesStopRecording();
     var body = $('keeptalking-body');
     if (!body) return;
     if (ktTimer) { clearInterval(ktTimer); ktTimer = null; }
@@ -9207,7 +9666,7 @@
         return { value: v.es, label: v.es + (v.comp ? ' ' + v.comp : '') + (v.own ? '  · your word' : '') };
       }), S.verb, function (v) { S.verb = v; renderKeepTalking(); }).wrap);
       if (f.verbs) fc.appendChild(el('p', 'muted small', 'Only verbs you would really leave the house for are offered here — fui a oír las noticias is grammatical and strange.'));
-      ktSay(fc, KT.buildFrame(f.id, S.person, S.gender, framesVerb(S.verb, own)), f.meaning + ': ' + S.verb);
+      ktSay(fc, KT.buildFrame(f.id, S.person, S.gender, framesVerb(S.verb, own)), f.meaning + ': ' + S.verb, !!framesVerb(S.verb, own).own);
     }
     fc.appendChild(el('p', 'muted small frames-note', f.note));
 
@@ -9230,7 +9689,7 @@
       }), S.declineVerb, function (v) { S.declineVerb = v; renderKeepTalking(); }).wrap);
     }
     ktSelect(dc, 'Honest reason', KT.DECLINE_REASONS, S.reason, 'reason');
-    ktSay(dc, KT.buildDecline(S.decline, S.person, S.gender, framesVerb(S.declineVerb, own), S.reason), 'Polite decline');
+    ktSay(dc, KT.buildDecline(S.decline, S.person, S.gender, framesVerb(S.declineVerb, own), S.reason), 'Polite decline', !!framesVerb(S.declineVerb, own).own);
 
     /* Buy time */
     var bc = ktCard(body, 'Buy time — silence is the only real mistake',
@@ -9267,34 +9726,55 @@
     var lines = storeGet('anf-spanish-my-lines-v1', {});
     var ta = document.createElement('textarea');
     ta.rows = 4;
-    ta.value = lines[op.id] || '';
+    ta.value = typeof draft === 'string' ? draft : (lines[op.id] || '');
     ta.placeholder = op.lines;
     ta.setAttribute('aria-label', 'My prepared lines for ' + op.topic);
-    ta.addEventListener('input', function () {
-      var d = storeGet('anf-spanish-my-lines-v1', {});
-      d[op.id] = ta.value;
-      storeSet('anf-spanish-my-lines-v1', d);
-    });
+    var lineScope = framesScope(framesView);
+    var status = el('p', 'muted small', 'Your ordinary edits are saved on this device; Private drafts are not saved.');
+    status.setAttribute('role', 'status');
+    function commitLine() {
+      if (!framesCurrent(lineScope, ta, true)) { status.textContent = 'Not saved — Private or expired practice'; return false; }
+      try {
+        var d = framesRead('anf-spanish-my-lines-v1', {});
+        d[op.id] = ta.value;
+        framesWrite('anf-spanish-my-lines-v1', d);
+        status.textContent = 'Saved on this device.';
+        return true;
+      } catch (e) { status.textContent = 'Not saved — storage unavailable. Edit again or retry saving.'; return false; }
+    }
+    function clearLinePreview() { var old = oc.querySelector('.prepared-line-preview'); if (old) framesDiscardPreview(old); }
+    ta.addEventListener('input', function () { clearLinePreview(); commitLine(); });
     oc.appendChild(ta);
+    oc.appendChild(status);
     var scRow = el('div', 'timer-row');
     var scBtn = el('button', 'btn small', 'Start from the scaffold');
     scBtn.type = 'button';
     scBtn.addEventListener('click', function () {
+      if (!framesCurrent(lineScope, ta, false)) return;
       if (ta.value.trim() && !window.confirm('Replace what you wrote here with the blank scaffold?')) return;
-      var d = storeGet('anf-spanish-my-lines-v1', {});
-      d[op.id] = op.lines;
-      storeSet('anf-spanish-my-lines-v1', d);
-      renderKeepTalking();
+      if (!framesCurrent(lineScope, ta, false)) return;
+      ta.value = op.lines;
+      clearLinePreview();
+      commitLine();
     });
     scRow.appendChild(scBtn);
+    var retry = el('button', 'btn small', 'Save my lines');
+    retry.type = 'button';
+    retry.addEventListener('click', commitLine);
+    scRow.appendChild(retry);
     var prBtn = el('button', 'btn small', 'Practise what I wrote');
     prBtn.type = 'button';
-    prBtn.addEventListener('click', function () { renderKeepTalking(); });
+    prBtn.addEventListener('click', function () {
+      if (!framesCurrent(lineScope, ta, false)) return;
+      renderKeepTalking(ta.value);
+    });
     scRow.appendChild(prBtn);
     oc.appendChild(scRow);
-    if ((lines[op.id] || '').trim()) {
-      oc.appendChild(el('p', 'kicker', 'My lines — say them until they are yours'));
-      ktSay(oc, { es: lines[op.id].trim(), en: 'Your own lines, on this device only. No English is invented for them.' }, 'My lines: ' + op.topic);
+    if (ta.value.trim()) {
+      var preview = el('div', 'prepared-line-preview');
+      preview.appendChild(el('p', 'kicker', 'My lines — say them until they are yours'));
+      oc.appendChild(preview);
+      ktSay(preview, { es: ta.value.trim(), en: 'Your own lines, on this device only. No English is invented for them.' }, 'My lines: ' + op.topic, true);
     }
 
     /* Greetings + -mente */
@@ -10074,7 +10554,7 @@
   /* ----- v6.9: self-talk recording (60 s) + gap log ----- */
   var stRec = { rec: null, chunks: [], stream: null, timer: null, left: 60 };
   function gapLogGet() { return storeGet('anf-spanish-gaplog', { date: todayKey(), items: [{ en: '', es: '' }, { en: '', es: '' }, { en: '', es: '' }] }); }
-  function renderSelfTalkExtras() {
+  function renderSelfTalkExtras(scope) {
     var log = gapLogGet();
     var box = $('gap-log');
     if (!box) return;
@@ -10096,73 +10576,118 @@
       var add = el('button', 'btn small', 'Add to Review');
       add.type = 'button';
       add.addEventListener('click', function () {
+        if (!selfTalkCurrent(scope, true) || !r.isConnected) {
+          $('gap-note').textContent = 'Not saved — Private or expired practice.';
+          return;
+        }
         var e = es.value.trim();
         var n = en.value.trim();
         if (!e) { $('gap-note').textContent = 'Write the Spanish first — look it up, ask, then add it.'; return; }
-        fsrsAdd(e, n);
-        $('gap-note').textContent = '“' + e + '” is in Review now.';
+        try {
+          var all = selfTalkRead('anf-spanish-fsrs', {}), key = norm(e);
+          if (!Object.prototype.hasOwnProperty.call(all, key)) {
+            if (!key || key === "__proto__" || key === "constructor" || key === "prototype") throw Error("Invalid word");
+            all[key] = { lemma: e, en: n, state: 'new', stability: 0, difficulty: 5, due: Date.now(), reps: 0, lapses: 0, added: Date.now() };
+            selfTalkWrite('anf-spanish-fsrs', all);
+          }
+          $('gap-note').textContent = '“' + e + '” is in Review now.';
+        } catch (err) { $('gap-note').textContent = 'Not saved — storage unavailable. Try again.'; }
       });
       r.appendChild(en);
       r.appendChild(es);
       r.appendChild(add);
       box.appendChild(r);
     });
+    selfTalkBind('gap-save', function () { gapLogSave(scope); });
+    selfTalkBind('selftalk-rec', function () { selfTalkRecordToggle(scope); });
+    $('gap-note').textContent = '';
   }
-  function gapLogSave() {
+  function gapLogSave(scope) {
+    if (!selfTalkCurrent(scope, true)) {
+      $('gap-note').textContent = 'Not saved — Private or expired practice.';
+      return;
+    }
     var rows = document.querySelectorAll('#gap-log .gap-row');
     var items = [];
     rows.forEach(function (r) {
       var ins = r.querySelectorAll('input');
       items.push({ en: ins[0].value.trim(), es: ins[1].value.trim() });
     });
-    storeSet('anf-spanish-gaplog', { date: todayKey(), items: items });
-    $('gap-note').textContent = 'Saved. Tomorrow these are your words to review.';
+    try {
+      selfTalkRead('anf-spanish-gaplog', null);
+      selfTalkWrite('anf-spanish-gaplog', { date: todayKey(), items: items });
+      $('gap-note').textContent = 'Saved. Tomorrow these are your words to review.';
+    } catch (e) { $('gap-note').textContent = 'Not saved — storage unavailable. Your words are still here; try again.'; }
   }
-  function selfTalkRecordToggle() {
-    var btn = $('selftalk-rec');
-    var clock = $('selftalk-rec-clock');
+  function selfTalkStopRecording() {
+    var prev = stRec;
+    stRec = { rec: null, chunks: [], stream: null, timer: null, left: 60 };
+    clearInterval(prev.timer);
+    if (prev.rec && prev.rec.state === 'recording') {
+      try { prev.rec.stop(); } catch (e) {}
+    }
+    if (prev.stream) prev.stream.getTracks().forEach(function (t) { t.stop(); });
     var audio = $('selftalk-rec-play');
-    var note = $('selftalk-rec-note');
+    if (audio && audio.getAttribute('src')) {
+      URL.revokeObjectURL(audio.src); audio.removeAttribute('src'); audio.load();
+    }
+    if (audio) audio.hidden = true;
+    $('selftalk-rec').textContent = 'Start recording';
+    $('selftalk-rec-clock').textContent = '1:00';
+    $('selftalk-rec-note').textContent = '';
+  }
+  function selfTalkRecordToggle(scope) {
+    if (!selfTalkCurrent(scope, false)) return;
+    var btn = $('selftalk-rec'), clock = $('selftalk-rec-clock'), audio = $('selftalk-rec-play'), note = $('selftalk-rec-note');
     if (stRec.rec && stRec.rec.state === 'recording') { stRec.rec.stop(); return; }
+    if (stRec.pending) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
-      note.textContent = 'Recording is not available in this browser — type your answer instead, or read it aloud anyway.';
-      btn.disabled = true;
+      note.textContent = 'Recording is not available here — type instead.';
       return;
     }
+    selfTalkStopRecording();
+    var current = stRec; current.pending = true;
     navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
-      stRec.stream = stream;
-      stRec.chunks = [];
-      var rec = new MediaRecorder(stream);
-      stRec.rec = rec;
-      stRec.left = 60;
+      if (stRec !== current || !selfTalkCurrent(scope, false)) {
+        stream.getTracks().forEach(function (t) { t.stop(); }); return;
+      }
+      current.pending = false; current.stream = stream;
+      var rec = new MediaRecorder(stream); current.rec = rec;
       btn.textContent = 'Stop recording';
-      note.textContent = 'Recording… talk for up to a minute, then listen back once for one thing to fix.';
-      rec.ondataavailable = function (e) { if (e.data && e.data.size) stRec.chunks.push(e.data); };
+      note.textContent = 'Recording locally for up to a minute.';
+      rec.ondataavailable = function (e) { if (stRec === current && e.data && e.data.size) current.chunks.push(e.data); };
       rec.onstop = function () {
-        clearInterval(stRec.timer);
+        clearInterval(current.timer);
         stream.getTracks().forEach(function (t) { t.stop(); });
-        btn.textContent = 'Start recording';
-        clock.textContent = '1:00';
-        var blob = new Blob(stRec.chunks, { type: rec.mimeType || 'audio/webm' });
-        audio.hidden = false;
-        audio.src = URL.createObjectURL(blob);
-        note.textContent = 'Saved on this device only — nothing is uploaded. Listen once and note one thing to fix.';
+        if (stRec !== current || !selfTalkCurrent(scope, false)) return;
+        btn.textContent = 'Start recording'; clock.textContent = '1:00';
+        var blob = new Blob(current.chunks, { type: rec.mimeType || 'audio/webm' });
+        audio.hidden = false; audio.src = URL.createObjectURL(blob);
+        note.textContent = 'Temporary playback in this view only — not saved or uploaded.';
       };
       rec.start();
-      stRec.timer = setInterval(function () {
-        stRec.left--;
-        clock.textContent = '0:' + String(stRec.left).padStart(2, '0');
-        if (stRec.left <= 0) rec.stop();
+      current.timer = setInterval(function () {
+        if (stRec !== current) return;
+        if (!selfTalkCurrent(scope, false)) { selfTalkStopRecording(); return; }
+        current.left--; clock.textContent = '0:' + String(current.left).padStart(2, '0');
+        if (current.left <= 0 && rec.state === 'recording') rec.stop();
       }, 1000);
     }).catch(function () {
-      note.textContent = 'The microphone is not available here — type your answer instead, or read it aloud anyway.';
-      btn.disabled = true;
+      if (stRec !== current || !selfTalkCurrent(scope, false)) return;
+      selfTalkStopRecording(); note.textContent = 'The microphone is not available here — type instead.';
     });
   }
 
+  window.addEventListener('anf-private-session-change', function () {
+    if ($('view-frames').classList.contains('active')) { stopListenAll(); renderFrames(); }
+    if ($('view-keeptalking').classList.contains('active')) { stopListenAll(); renderKeepTalking(); }
+  });
   /* ---------- navigation ---------- */
   function showView(name) {
     if (name !== 'stories') importedOpenToken++;
+    if (name !== 'stories') builtinStoryOwner = null;
+    if (document.querySelector('#view-selftalk.active')) selfTalkInvalidate();
+    if (document.querySelector('#view-frames.active, #view-keeptalking.active')) { framesStopRecording(); stopListenAll(); }
     if (name !== 'stories' && document.querySelector('#view-stories.active')) stopListenAll();
     document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
     var target = $('view-' + name);
@@ -10335,6 +10860,7 @@
           gradedReadPlace > (storyProgress(currentStory).sentence || 0)) {
         saveStoryProgress(currentStory, { sentence: gradedReadPlace });
       }
+      builtinStoryOwner = null;
       /* Flush imported-book progress first so the library % is fresh. */
       flushImportedProgress().then(function () { renderStories(); });
     });
@@ -10352,6 +10878,19 @@
     $('selftalk-next').addEventListener('click', function () { selfTalkIdx++; renderSelfTalk(); });
     $('selftalk-save').addEventListener('click', selfTalkSave);
     $('sheet-close').addEventListener('click', closeSheet);
+    window.addEventListener('anf-private-session-change', function () {
+      // Some helper failures announce while checking the guard; avoid a recursive render.
+      if (!document.querySelector('#view-selftalk.active')) return;
+      selfTalkInvalidate();
+      if (!selfTalkPrivacyRenderPending) {
+        selfTalkPrivacyRenderPending = true;
+        setTimeout(function () {
+          if (document.querySelector('#view-selftalk.active')) renderSelfTalk();
+          selfTalkPrivacyRenderPending = false;
+        }, 0);
+      }
+    });
+    $('sheet-close').addEventListener('click', function () { $('sheet').hidden = true; });
     $('sheet').addEventListener('click', function (e) {
       if (e.target === $('sheet')) closeSheet();
     });
@@ -10363,8 +10902,6 @@
         renderSpeak();
       });
     });
-    $('selftalk-rec').addEventListener('click', selfTalkRecordToggle);
-    $('gap-save').addEventListener('click', gapLogSave);
     bindReviewBackup();
     document.querySelectorAll('[data-review-mode]').forEach(function (t) {
       t.addEventListener('click', function () {
@@ -10375,23 +10912,6 @@
         renderReview();
       });
     });
-    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (SR) {
-      $('selftalk-mic').addEventListener('click', function () {
-        var rec = new SR();
-        rec.lang = voiceLang();
-        rec.interimResults = false;
-        rec.maxAlternatives = 1;
-        $('selftalk-mic-note').textContent = 'Listening… speak in Spanish.';
-        rec.onresult = function (ev) {
-          var text = ev.results[0][0].transcript;
-          $('selftalk-input').value = ($('selftalk-input').value ? $('selftalk-input').value + ' ' : '') + text;
-          $('selftalk-mic-note').textContent = 'Heard: “' + text + '” — edit it if you like, then save.';
-        };
-        rec.onerror = function () { $('selftalk-mic-note').textContent = 'I could not hear that — try again, or type instead.'; };
-        try { rec.start(); } catch (e) { $('selftalk-mic-note').textContent = 'Voice input could not start — type instead.'; }
-      });
-    }
     loadData();
   });
 

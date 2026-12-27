@@ -15,7 +15,6 @@ L.METHODS.forEach(m => assert.ok(m.name && m.tryIt && m.scoreIt, m.id));
 let s = L.emptyState();
 assert.deepStrictEqual(s, { trials: [] }, 'fresh install empty');
 let p = L.nextPlan(s);
-assert.strictEqual(p.phase, 'explore');
 assert.strictEqual(p.method.id, 'say-aloud');
 assert.strictEqual(p.items, 10);
 
@@ -30,48 +29,29 @@ assert.strictEqual(L.addTrial(s, 'say-aloud', 10.5, 5, 10, '2026-12-23'), null);
 assert.strictEqual(L.addTrial(s, 'say-aloud', 10, 5, 10, '2026-02-30'), null);
 assert.strictEqual(s.trials.length, 0, 'refused trials never land');
 
-/* Explore before judging: a perfect tiny sample must not win yet. */
+/* Counts are descriptive only: high, low, and zero scores do not
+   create a ranking or imply material difficulty. */
 L.addTrial(s, 'say-aloud', 4, 4, 5, '2026-12-23');
-assert.ok(/too few to judge/.test(L.sampleLabel(4)));
 p = L.nextPlan(s);
-assert.strictEqual(p.phase, 'explore');
-assert.strictEqual(p.method.id, 'write-memory', 'least sampled next');
-assert.ok(/n=0/.test(p.why) || /Sample before you judge/.test(p.why));
+assert.strictEqual(p.method.id, 'write-memory', 'least logged next');
+assert.match(p.why, /For variety/);
+assert.match(p.why, /any method instead/);
+assert.match(p.why, /check recall again later/);
+assert.strictEqual(L.sampleLabel(0), 'no trials yet');
+[4, 10, 29, 30, 100].forEach(n =>
+  assert.strictEqual(L.sampleLabel(n), 'n=' + n + ' self-reported items'));
 
-/* Sample-size labels at the honest thresholds. */
-assert.ok(/no sample yet/.test(L.sampleLabel(0)));
-assert.ok(/early signal/.test(L.sampleLabel(10)));
-assert.ok(/early signal/.test(L.sampleLabel(29)));
-assert.ok(/steadier signal, still your own data/.test(L.sampleLabel(30)));
-
-/* Once all methods reach n=10, the plan leans on the best rate. */
 let t = L.emptyState();
-L.addTrial(t, 'say-aloud', 10, 6, 10, '2026-12-20');
+L.addTrial(t, 'say-aloud', 10, 0, 10, '2026-12-20');
 L.addTrial(t, 'write-memory', 10, 7, 20, '2026-12-21');
-L.addTrial(t, 'listen-retell', 10, 5, 10, '2026-12-22');
+L.addTrial(t, 'listen-retell', 10, 10, 10, '2026-12-22');
 L.addTrial(t, 'read-recall', 10, 7, 10, '2026-12-23');
 p = L.nextPlan(t);
-assert.strictEqual(p.phase, 'lean');
-assert.strictEqual(p.method.id, 'read-recall',
-  'rate tie broken by fewer minutes per recalled item');
-assert.ok(/70% recall/.test(p.why) && /n=10/.test(p.why),
-  'plan carries rate and sample size');
-
-/* Evolution both ways: weak recall shrinks, strong recall raises. */
-let weak = L.emptyState();
-L.METHODS.forEach(m => L.addTrial(weak, m.id, 10, 4, 10, '2026-12-23'));
-p = L.nextPlan(weak);
-assert.strictEqual(p.phase, 'shrink');
-assert.strictEqual(p.items, 5);
-let strong = L.emptyState();
-L.METHODS.forEach(m => L.addTrial(strong, m.id, 10, 9, 10, '2026-12-23'));
-p = L.nextPlan(strong);
-assert.strictEqual(p.phase, 'raise');
-assert.strictEqual(p.items, 15);
-
-let zero = L.emptyState();
-L.METHODS.forEach(m => L.addTrial(zero, m.id, 10, 0, 10, '2026-12-23'));
-assert.strictEqual(L.nextPlan(zero).phase, 'shrink', 'zero recall everywhere still plans');
+assert.strictEqual(p.method.id, 'say-aloud', 'optional variety, not best rate');
+assert.strictEqual(p.items, 10);
+let flipped = L.normalizeState({trials: t.trials.map(x => ({...x, recalled: x.tried-x.recalled}))});
+assert.deepStrictEqual(L.nextPlan(flipped), p, 'scores do not rank methods');
+assert.doesNotMatch(p.why, /best|winner|failed method|steadier signal|harder/i);
 
 /* Stats aggregate sittings; undo removes exactly the last trial. */
 let u = L.emptyState();
@@ -92,6 +72,38 @@ assert.deepStrictEqual(L.normalizeState({ trials: [
   { methodId: 'say-aloud', tried: 10, recalled: 5, minutes: 5, date: '2026-12-23' }
 ] }).trials.length, 1);
 assert.deepStrictEqual(L.normalizeState(null), { trials: [] });
+
+/* Real export -> parse -> Merge: no lost distinct destination
+   history, exact legacy occurrence max, stable repeats and date order. */
+const backupCore = require(path.join(root, 'app', 'progress-backup.js'));
+const key = 'anf-spanish-experiment-loop-v1';
+const mk = (trials) => {
+  const record = {[key]: JSON.stringify({trials})};
+  return {getItem:k=>record[k]??null,setItem:(k,v)=>record[k]=String(v),
+    removeItem:k=>delete record[k]};
+};
+const a = {methodId:'say-aloud', tried:10, recalled:7, minutes:5, date:'2026-12-23'};
+const b = {...a, methodId:'write-memory', recalled:6};
+const old = {...a, date:'2026-12-21'};
+const next = {...a, date:'2026-12-24'};
+const dest = mk([a,a,next]), source = mk([old,a,b,b,b]);
+const file = backupCore.exportProgress(source, Date.UTC(2026,11,24)).file;
+const parsed = backupCore.parseProgress(JSON.stringify(file));
+backupCore.applyProgress(dest, parsed, 'merge');
+assert.deepStrictEqual(JSON.parse(dest.getItem(key)).trials, [old,a,a,b,b,b,next]);
+const once = dest.getItem(key);
+backupCore.applyProgress(dest, parsed, 'merge');
+assert.strictEqual(dest.getItem(key), once, 'repeat merge idempotent');
+assert.deepStrictEqual(JSON.parse(JSON.stringify(backupCore.exportProgress(dest,Date.UTC(2026,11,24)).file.stores[key])),
+  {trials:[old,a,a,b,b,b,next]});
+const malformedSource = mk('not an array');
+const malformedFile = backupCore.exportProgress(malformedSource, Date.UTC(2026,11,24)).file;
+backupCore.applyProgress(dest, backupCore.parseProgress(JSON.stringify(malformedFile)), 'merge');
+assert.strictEqual(dest.getItem(key), once, 'malformed incoming history cannot replace known trials');
+const unreadable = mk([]);
+unreadable.setItem(key, '{');
+assert.throws(() => backupCore.applyProgress(unreadable, parsed, 'merge'));
+assert.equal(unreadable.getItem(key), '{', 'failed merge leaves unreadable destination intact');
 
 const src = fs.readFileSync(path.join(root, 'app', 'experiment-loop.js'), 'utf8');
 assert.ok(!/fetch\(|XMLHttpRequest|WebSocket/.test(src), 'local only, no network');
