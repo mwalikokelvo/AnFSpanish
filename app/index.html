@@ -430,6 +430,19 @@
       <p class="muted small">Your real activity on this device only — nothing leaves it, and no number here is invented.</p>
       <div id="personal-stats"></div>
     </div>
+    <div class="card" id="learner-proof-card">
+      <h3>Learning proof — small local receipt</h3>
+      <p class="muted small">Try one story at your level. Begin a progress check before reading or listening, then return to give your own verdict. The optional check only compares the total saved sentence progress on this device; it cannot prove which story you read or what you heard. No words, story names, logs or identifiers are included. No upload.</p>
+      <button id="learner-proof-start" class="btn" type="button">Begin progress check</button>
+      <p><label for="learner-proof-reading">Reading</label><br>
+        <select id="learner-proof-reading"><option value="UNVERIFIED">Not answered</option><option value="finished">Finished</option><option value="partly-read">Partly read</option><option value="not-tried">Not tried</option></select></p>
+      <p><label for="learner-proof-audio">Audio</label><br>
+        <select id="learner-proof-audio"><option value="UNVERIFIED">Not answered</option><option value="heard">I heard it</option><option value="not-heard">I did not hear it</option><option value="not-tried">Not tried</option></select></p>
+      <p><label for="learner-proof-fit">Level fit</label><br>
+        <select id="learner-proof-fit"><option value="UNVERIFIED">Not answered</option><option value="too-easy">Too easy</option><option value="appropriate">About right</option><option value="too-hard">Too hard</option><option value="not-tried">Not tried</option></select></p>
+      <button id="learner-proof-export" class="btn primary" type="button">Download proof receipt</button>
+      <p id="learner-proof-status" role="status" class="muted small"></p>
+    </div>
     <div class="card" id="progress-backup-card">
       <h3>Your progress — backup &amp; move devices</h3>
       <p class="muted small">One file with all your learning on this device: cards and schedules, lessons, stories, streaks, points, self-talk, your own words and settings. Cloud API keys and imported book text are never included, and importing never touches them — re-import a book itself on the new device. The file stays yours; nothing is uploaded.</p>
@@ -840,5 +853,6 @@
 <script src="say-next.js"></script>
 <script src="hook-planned.js"></script>
 <script src="progress-backup.js"></script>
+<script src="learner-proof.js"></script>
 </body>
 </html>
