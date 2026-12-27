@@ -251,7 +251,9 @@ check(/:focus-visible/.test(css), 'visible focus style missing');
 /* ---------- dark frost (material, not a render claim) ---------- */
 {
   const marker = '/* Always&Forever dark frost:';
-  const frost = css.slice(css.indexOf(marker));
+  const frostStart = css.indexOf(marker);
+  const frostEnd = css.indexOf('\n/* Original body-region', frostStart);
+  const frost = css.slice(frostStart, frostEnd > 0 ? frostEnd : undefined);
   check(css.includes(marker), 'dark frost material missing');
   const take = name => new RegExp('--frost-' + name + ':\\s*([^;]+);', 'g');
   const panels = [...frost.matchAll(take('panel'))].map(m => m[1].trim());
