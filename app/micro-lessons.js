@@ -245,7 +245,7 @@
       S('Estoy preocupado.', "I'm worried. (preocupada if you are a woman)", 'everywhere'),
       S('No dormí nada.', "I didn't sleep at all.", 'everywhere'),
       S('Ando medio mal.', "I'm a bit under the weather.", 'Mexico · casual'),
-      S('Estoy hecho polvo.', "I'm wiped out.", 'Spain · casual')] },
+      S('Estoy hecho polvo.', "I'm wiped out. (hecha polvo if you are a woman)", 'Spain · casual')] },
     { id: 'wrong', title: "You're wrong — gently and not", items: [
       S('Creo que no es así.', "I don't think that's right.", 'everywhere · gentle'),
       S('Ahí se equivoca.', "You're mistaken there.", 'everywhere · usted'),
