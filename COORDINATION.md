@@ -2283,3 +2283,26 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
 - Research: FundéuRAE recommendation on haber/a ver. Write in own words.
 - Interview: none — mechanical distinction.
 - Real example/taste: clear examples matching the app's calm tone.
+
+## Proposed by Grok research Dec 27 2026 (queue empty — waiting for claim)
+
+### Street pack: At the pharmacy (Spain, Mexico, Argentina)
+- Outcome: Original 10-item street pack with quiz for everyday pharmacy speech, tagged by region.
+- Pass/fail: Content is original, no recycled story sentences; quiz has correct answers; unique title not matching existing packs.
+- Research: High-frequency everyday speech from Instituto Cervantes and regional notes. Original wording only.
+- Interview: none — content fits existing street pack format.
+- Real example/taste: short original dialogues for asking for medicine, prescription, etc.
+
+### Dictation set: Ordering at a restaurant
+- Outcome: 12 original sentences for dictation practice on ordering food, with all/es/la variants.
+- Pass/fail: Sentences are original, level-appropriate; verify script passes; unique id.
+- Research: Existing dictation sets; common restaurant phrases. Original only.
+- Interview: none.
+- Real example/taste: original "Quisiera una ensalada y agua, por favor."
+
+### Usage-doubts lesson: por vs para in time expressions
+- Outcome: Original lesson explaining time uses of por and para with 4 examples from labelled sources or original.
+- Pass/fail: verify passes; unique id; examples not recycled from stories.
+- Research: Existing usage-doubts pattern; common confusion. Original explanations.
+- Interview: none.
+- Real example/taste: short original examples.
