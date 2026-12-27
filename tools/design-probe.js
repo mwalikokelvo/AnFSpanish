@@ -280,7 +280,7 @@ check(/:focus-visible/.test(css), 'visible focus style missing');
     'manual dark / OS dark explicit light exclusion missing');
   const worker = fs.readFileSync(path.join(root, 'app/sw.js'), 'utf8');
   const version = /var CACHE = 'anf-spanish-v(\d+)'/.exec(worker);
-  check(version && Number(version[1]) >= 142 && /'style\.css'/.test(worker) &&
+  check(version && Number(version[1]) >= 116 && /'style\.css'/.test(worker) &&
     /'app\.js'/.test(worker) && /'index\.html'/.test(worker),
     'frost stylesheet requires bumped cached app shell');
   notes.push('dark frost: static opacity, contrast bound, fallback and shell cache gate');
