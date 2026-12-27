@@ -50,6 +50,11 @@
   function setPrivateSession(on) {
     memory = !!on;
     if (memory) privateGeneration++;
+    // A drill already underway must remember a private interval even if
+    // the setting is switched back before the next drill action.
+    if (on && typeof root.dispatchEvent === 'function' && typeof root.Event === 'function') {
+      root.dispatchEvent(new root.Event('anf-spanish-private-entered'));
+    }
     var s = storage();
     if (s) {
       try {
