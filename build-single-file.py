@@ -53,6 +53,8 @@ def main():
     voice_pack = (APP / "voice-pack-core.js").read_text(encoding="utf-8")
     exposure = (APP / "exposure.js").read_text(encoding="utf-8")
     companion = (APP / "companion.js").read_text(encoding="utf-8")
+    safe_links = (APP / "safe-links.js").read_text(encoding="utf-8")
+    speaking_replay = (APP / "speaking-replay.js").read_text(encoding="utf-8")
     screen_ask = (APP / "screen-ask.js").read_text(encoding="utf-8")
     say_next = (APP / "say-next.js").read_text(encoding="utf-8")
     hook_planned = (APP / "hook-planned.js").read_text(encoding="utf-8")
@@ -130,6 +132,10 @@ def main():
     html = html.replace('<script src="exposure.js"></script>', "<script>\n" + exposure + "\n</script>")
     html = html.replace('<script src="companion.js"></script>', "<script>\n" + companion + "\n</script>")
     # Asserted like pattern-drills: the single file must keep the
+    assert '<script src="safe-links.js"></script>' in html
+    html = html.replace('<script src="safe-links.js"></script>', "<script>\n" + safe_links + "\n</script>")
+    assert '<script src="speaking-replay.js"></script>' in html
+    html = html.replace('<script src="speaking-replay.js"></script>', "<script>\n" + speaking_replay + "\n</script>")
     # screen-ask tutor, not silently lose its point/guide panel.
     assert '<script src="screen-ask.js"></script>' in html, "screen-ask tag not found in index.html"
     html = html.replace('<script src="screen-ask.js"></script>', "<script>\n" + screen_ask + "\n</script>")

@@ -92,5 +92,8 @@ ok(index.indexOf('speaking-replay.js') < index.indexOf('<script src="app.js"></s
 const sw = fs.readFileSync(path.join(root, 'app', 'sw.js'), 'utf8');
 ok(sw.includes("'speaking-replay.js'"), 'service worker precaches speaking-replay.js');
 
+const swapped = R.buildTimeline({target:'Hola mundo', heard:'mundo adiós'});
+ok(swapped.targetSpans[1].status === 'match' && swapped.userSpans[0].linkId === swapped.targetSpans[1].linkId, 'preserves exact match across missing and extra words');
+ok(R.feedbackLayer(R.buildTimeline({target:'manzanas', heard:'manzana'})).every(n => !n.note.includes('stressed')), 'plural difference gets neutral feedback');
 if (fail) { console.error(fail + ' failure(s)'); process.exit(1); }
 console.log('verify-speaking-replay: all checks passed');
