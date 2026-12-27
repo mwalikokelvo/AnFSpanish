@@ -6400,10 +6400,18 @@
   var importRunning = false;
   var importCancel = null;   /* {cancelled, resolve} for current file */
   function importStatusEl() { return document.querySelector('.imported-status'); }
+  function resetImportReceipt(item) {
+    item.savedCount = item.duplicateCount = item.failedCount = 0;
+    item.notStartedCount = item.unconfirmedCount = 0;
+    item.receipts = null;
+  }
   function renderImportQueue() {
     var host = document.querySelector('.imported-queue');
     if (!host) return;
     host.innerHTML = '';
+    var active = importQueue.some(function (i) {
+      return i.state === 'waiting' || i.state === 'reading';
+    });
     importQueue.forEach(function (item) {
       var row = el('div', 'imported-queue-row');
       row.appendChild(el('span', 'imported-queue-name', item.file.name));
@@ -6412,8 +6420,13 @@
           item.file && item.file.arrayBuffer) {
         var retry = el('button', 'btn small', 'Retry');
         retry.type = 'button';
+        /* A retry is a new receipt, not a rewrite of a running batch. */
+        retry.disabled = active;
         retry.setAttribute('aria-label', 'Retry importing ' + item.file.name);
         retry.addEventListener('click', function () {
+          if (importRunning || importQueue.indexOf(item) === -1 ||
+              importQueue.some(function (i) { return i.state === 'waiting'; })) return;
+          resetImportReceipt(item);
           item.state = 'waiting'; item.msg = 'Waiting…';
           item.batch = ++importBatch;
           renderImportQueue(); processImportQueue();
@@ -6421,9 +6434,6 @@
         row.appendChild(retry);
       }
       host.appendChild(row);
-    });
-    var active = importQueue.some(function (i) {
-      return i.state === 'waiting' || i.state === 'reading';
     });
     var cancelBtn = document.querySelector('.imported-cancel');
     if (cancelBtn) {
@@ -6484,22 +6494,23 @@
         var batchItems = importQueue.filter(function (i) {
           return i.batch === importBatch;
         });
-        var done = batchItems.filter(function (i) {
-          return i.state === 'done' && !i.duplicate;
-        }).length;
-        var dupes = batchItems.filter(function (i) {
-          return i.state === 'done' && i.duplicate;
-        }).length;
-        var failed = batchItems.filter(function (i) {
-          return i.state === 'failed' || i.state === 'cancelled';
-        }).length;
+        function count(key) {
+          return batchItems.reduce(function (n, i) { return n + (i[key] || 0); }, 0);
+        }
+        var done = count('savedCount'), dupes = count('duplicateCount');
+        var failed = count('failedCount'), skipped = count('notStartedCount');
+        var unknown = count('unconfirmedCount');
         renderStories();
         var fresh = importStatusEl();
         if (fresh) {
-          fresh.textContent = done + ' book' + (done === 1 ? '' : 's') +
-            ' imported — stored only on this device.' +
+          fresh.textContent = (unknown && !done
+            ? 'No new imports confirmed.'
+            : done + ' book' + (done === 1 ? '' : 's') +
+              ' imported — stored only on this device.') +
             (dupes ? ' ' + dupes + ' already on your shelf (kept the existing copy).' : '') +
-            (failed ? ' ' + failed + ' could not be imported (see below, Retry is there).' : '') +
+            (failed ? ' ' + failed + ' could not be imported (see below).' : '') +
+            (skipped ? ' ' + skipped + ' not started (not saved).' : '') +
+            (unknown ? ' ' + unknown + ' save outcome(s) could not be confirmed — check your shelf before Retry.' : '') +
             (sharedRejectedNote ? ' ' + sharedRejectedNote : '');
         }
         sharedRejectedNote = '';
@@ -6509,6 +6520,7 @@
     }
     importRunning = true;
     var BI = bookImport(), file = item.file;
+    resetImportReceipt(item);
     item.state = 'reading'; item.msg = 'Reading on this device…';
     renderImportQueue();
     var status = importStatusEl();
@@ -6544,67 +6556,63 @@
           return new Promise(function (resolve) {
             setTimeout(resolve, 0);
           }).then(function () {
-            if (cancelState.cancelled) {
-              var err = new Error('Import cancelled — nothing was saved.');
-              err.code = 'cancelled'; throw err;
-            }
-          }).then(function () {
-            /* Save one book, or every book in a ZIP archive with a
-               receipt per item. Cancel between saves undoes the
-               copies saved by this queue item (pre-existing
-               duplicates are never deleted). */
-            var books = book.kind === 'archive'
-              ? book.items.filter(function (i) { return i.ok; })
-                  .map(function (i) { return i.book; })
-              : [book];
-            var saved = [];
+            /* A save receipt arrives after the storage transaction commits.
+               Cancel stops new saves, not already committed shelf books.
+               Keep per-entry receipts even when the ZIP is incomplete. */
+            var entries = book.kind === 'archive' ? book.items
+              : [{ name: file.name, ok: true, book: book }];
+            var receipts = [], meta = null, stopped = false;
             var chain = Promise.resolve();
-            books.forEach(function (one) {
+            entries.forEach(function (entry) {
               chain = chain.then(function () {
-                if (cancelState.cancelled) {
-                  var err = new Error('Import cancelled — nothing was saved.');
-                  err.code = 'cancelled'; throw err;
+                if (!entry.ok) {
+                  item.failedCount++;
+                  receipts.push('✗ ' + entry.name + ' — ' + entry.error);
+                  return;
                 }
-                return BI.store().save(one).then(function (meta) {
-                  saved.push(meta);
+                if (cancelState.cancelled || stopped) {
+                  item.notStartedCount++;
+                  receipts.push('— ' + entry.name + ' — save not started.');
+                  return;
+                }
+                return Promise.resolve().then(function () {
+                  return BI.store().save(entry.book);
+                }).then(function (saved) {
+                  meta = saved;
+                  if (saved.duplicate) item.duplicateCount++;
+                  else item.savedCount++;
+                  receipts.push((saved.duplicate ? '• ' : '✓ ') + entry.name +
+                    (saved.duplicate
+                      ? ' — already on your shelf as "' + saved.title + '"'
+                      : ' — imported "' + saved.title + '" (' + saved.format + '), kept on your shelf.'));
+                }).catch(function () {
+                  /* A rejected save is not a receipt that nothing committed.
+                     Stop this archive; never try to erase earlier books. */
+                  stopped = true;
+                  item.unconfirmedCount++;
+                  receipts.push('? ' + entry.name + ' — save could not be confirmed. Check your shelf before Retry.');
                 });
               });
             });
             return chain.then(function () {
-              if (cancelState.cancelled) {
-                var err = new Error('Import cancelled — nothing was saved.');
-                err.code = 'cancelled'; throw err;
-              }
-              if (book.kind === 'archive') {
-                var okIdx = 0;
-                item.receipts = book.items.map(function (i) {
-                  if (!i.ok) return '✗ ' + i.name + ' — ' + i.error;
-                  var meta = saved[okIdx++];
-                  return (meta.duplicate ? '• ' : '✓ ') + i.name +
-                    (meta.duplicate
-                      ? ' — already on your shelf as "' + meta.title + '"'
-                      : ' — imported "' + meta.title + '" (' + meta.format + ')');
-                });
-                return { title: book.title, format: 'ZIP',
-                  duplicate: saved.length > 0 &&
-                    saved.every(function (m) { return m.duplicate; }) };
-              }
-              return saved[0];
-            }).catch(function (err) {
-              if (err && err.code === 'cancelled' && saved.length) {
-                return Promise.all(saved.filter(function (m) {
-                  return !m.duplicate;
-                }).map(function (m) {
-                  return BI.store().remove(m.id).catch(function () {});
-                })).then(function () { throw err; });
-              }
-              throw err;
+              var incomplete = cancelState.cancelled || item.failedCount ||
+                item.notStartedCount || item.unconfirmedCount;
+              if (incomplete || book.kind === 'archive') item.receipts = receipts;
+              return meta;
             });
           });
         });
     work.then(function (meta) {
+      if (cancelState.cancelled || item.failedCount ||
+          item.notStartedCount || item.unconfirmedCount) {
+        item.state = cancelState.cancelled ? 'cancelled' : 'failed';
+        item.msg = (cancelState.cancelled ? 'Import cancelled.' : 'Import incomplete.') +
+          (item.savedCount ? ' Already saved books were kept on your shelf.' :
+            !item.unconfirmedCount ? ' No new books were saved.' : '') +
+          (item.receipts ? '\n' + item.receipts.join('\n') : '');
+        return;
+      }
       item.state = 'done';
-      item.duplicate = !!meta.duplicate;
       item.msg = item.receipts
         ? item.receipts.join('\n')
         : meta.duplicate
@@ -6640,8 +6648,16 @@
           ' image(s) skipped — this reader is text with tap-word help.';
       }
     }).catch(function (e) {
-      item.state = (e && e.code === 'cancelled') ? 'cancelled' : 'failed';
-      item.msg = (e && e.message) ? e.message : 'That book could not be imported.';
+      /* A parser failure/cancel precedes the save chain. */
+      var cancelled = cancelState.cancelled || (e && e.code === 'cancelled');
+      item.state = cancelled ? 'cancelled' : 'failed';
+      if (cancelled) {
+        item.notStartedCount++;
+        item.msg = 'Import cancelled before saving — no new books were saved.';
+      } else {
+        item.failedCount++;
+        item.msg = (e && e.message) ? e.message : 'That book could not be imported.';
+      }
     }).then(function () {
       importRunning = false; importCancel = null;
       renderImportQueue();
@@ -6650,9 +6666,13 @@
   }
   function cancelImportQueue() {
     importQueue.forEach(function (i) {
-      if (i.state === 'waiting') { i.state = 'cancelled'; i.msg = 'Cancelled — nothing was saved.'; }
+      if (i.state === 'waiting') {
+        resetImportReceipt(i);
+        i.notStartedCount = 1;
+        i.state = 'cancelled'; i.msg = 'Cancelled before saving — nothing was saved.';
+      }
       if (i.state === 'reading') {
-        i.msg = 'Cancelling — nothing will be saved.';
+        i.msg = 'Cancelling — waiting for any save already in progress.';
       }
     });
     if (importCancel) { importCancel.state.cancelled = true; importCancel.resolve(); }
