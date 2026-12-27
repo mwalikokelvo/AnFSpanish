@@ -36,6 +36,7 @@ var PRECACHE = [
   'micro-lessons.js',
   'costa-rica.js',
   'pattern-drills.js',
+  'diplomat-drill.js',
   'body-diagram.js',
   'graded-translation.js',
   'numbers-prices.js',

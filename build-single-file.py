@@ -58,6 +58,7 @@ def main():
     realuse = (APP / "realuse-core.js").read_text(encoding="utf-8")
     voice_pack = (APP / "voice-pack-core.js").read_text(encoding="utf-8")
     analytics_growth = (APP / "analytics-growth.js").read_text(encoding="utf-8")
+    diplomat_drill = (APP / "diplomat-drill.js").read_text(encoding="utf-8")
     exposure = (APP / "exposure.js").read_text(encoding="utf-8")
     companion = (APP / "companion.js").read_text(encoding="utf-8")
     speaking_replay = (APP / "speaking-replay.js").read_text(encoding="utf-8")
@@ -164,6 +165,8 @@ def main():
     html = html.replace('<script src="voice-pack-core.js"></script>', "<script>\n" + voice_pack + "\n</script>")
     assert html.count('<script src="analytics-growth.js"></script>') == 1, "expected one analytics-growth tag in index.html"
     html = html.replace('<script src="analytics-growth.js"></script>', "<script>\n" + analytics_growth + "\n</script>")
+    assert html.count('<script src="diplomat-drill.js"></script>') == 1, "expected one diplomat-drill tag in index.html"
+    html = html.replace('<script src="diplomat-drill.js"></script>', "<script>\n" + diplomat_drill + "\n</script>")
     html = html.replace('<script src="exposure.js"></script>', "<script>\n" + exposure + "\n</script>")
     html = html.replace('<script src="companion.js"></script>', "<script>\n" + companion + "\n</script>")
     assert '<script src="speaking-replay.js"></script>' in html

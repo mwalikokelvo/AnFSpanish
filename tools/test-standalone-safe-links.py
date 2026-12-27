@@ -84,7 +84,7 @@ def check(builder_source, index_source):
         assert '<script src="' + name + '"></script>' not in output
         assert output.index(marker) < output.index("window.__CLARO_DICT__ ="), name + " must precede app"
 
-    for name in ("safe-links.js", "listening-loop.js", "privacy-defaults.js", "tense-map.js"):
+    for name in ("safe-links.js", "listening-loop.js", "privacy-defaults.js", "tense-map.js", "diplomat-drill.js"):
         tag = '<script src="' + name + '"></script>'
         for invalid in (shell.replace(tag, ""), shell.replace(tag, tag + "\n" + tag)):
             try:
