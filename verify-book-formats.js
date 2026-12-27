@@ -29,34 +29,57 @@ function palmdocCompress(buf) {
   return Buffer.from(out);
 }
 function makeMobi({ html, title = 'La farola', author = 'Ana Prueba',
-  compression = 2, encryption = 0, encoding = 65001 }) {
+  compression = 2, encryption = 0, encoding = 65001, headerLen = 232,
+  exth = true, extraFlags = 0, trailing = Buffer.alloc(0),
+  fileVersion = 6, kf8Boundary = 0, exthTitle = true }) {
+  /* Built to the MobileRead MOBI layout, offsets from record 0:
+     PalmDOC 0-15, 'MOBI' 16, header length 20, encoding 28,
+     file version 36, full-name offset/length 84/88, EXTH flags
+     128, extra-record-data flags u32 at 240. Unknown/reserved
+     fields carry 0xFFFFFFFF, as real files do — a parser reading
+     the wrong offset must fail this fixture, not pass it. */
   const text = Buffer.from(html, 'utf8');
-  const recText = compression === 2 ? palmdocCompress(text) : text;
-  const headerLen = 232;
+  const recText = Buffer.concat([
+    compression === 2 ? palmdocCompress(text) : text, trailing]);
   const name = Buffer.from(title, 'utf8');
   const exthRec = (type, val) => {
-    const v = Buffer.from(val, 'utf8');
+    const v = Buffer.isBuffer(val) ? val : Buffer.from(val, 'utf8');
     const b = Buffer.alloc(8 + v.length);
     b.writeUInt32BE(type, 0); b.writeUInt32BE(8 + v.length, 4); v.copy(b, 8);
     return b;
   };
-  const exthBody = Buffer.concat([exthRec(100, author), exthRec(503, title)]);
-  const exth = Buffer.alloc(12 + exthBody.length);
-  exth.write('EXTH', 0); exth.writeUInt32BE(exth.length, 4);
-  exth.writeUInt32BE(2, 8); exthBody.copy(exth, 12);
-  const rec0 = Buffer.alloc(16 + headerLen + exth.length + name.length);
+  let exthBuf = Buffer.alloc(0);
+  if (exth) {
+    const recs = [exthRec(100, author)];
+    if (exthTitle) recs.push(exthRec(503, title));
+    if (kf8Boundary) {
+      const b = Buffer.alloc(4); b.writeUInt32BE(kf8Boundary, 0);
+      recs.push(exthRec(121, b));
+    }
+    const body = Buffer.concat(recs);
+    exthBuf = Buffer.alloc(12 + body.length);
+    exthBuf.write('EXTH', 0); exthBuf.writeUInt32BE(exthBuf.length, 4);
+    exthBuf.writeUInt32BE(recs.length, 8); body.copy(exthBuf, 12);
+  }
+  const rec0 = Buffer.alloc(16 + headerLen + exthBuf.length + name.length);
   rec0.writeUInt16BE(compression, 0);
   rec0.writeUInt32BE(text.length, 4);
   rec0.writeUInt16BE(1, 8); /* one text record */
   rec0.writeUInt16BE(encryption, 12);
   rec0.write('MOBI', 16);
   rec0.writeUInt32BE(headerLen, 20);
-  rec0.writeUInt32BE(encoding, 16 + 12);
-  const nameOff = 16 + headerLen + exth.length;
-  rec0.writeUInt32BE(nameOff, 16 + 84);
-  rec0.writeUInt32BE(name.length, 16 + 88);
-  rec0.writeUInt32BE(0x40, 16 + 112); /* EXTH present */
-  exth.copy(rec0, 16 + headerLen);
+  rec0.writeUInt32BE(2, 24); /* MOBI type: book */
+  rec0.writeUInt32BE(encoding, 28);
+  rec0.writeUInt32BE(fileVersion, 36);
+  for (const off of [40, 44, 48, 52, 92, 96, 100, 104, 132, 136, 140]) {
+    if (off + 4 <= 16 + headerLen) rec0.writeUInt32BE(0xffffffff, off);
+  }
+  const nameOff = 16 + headerLen + exthBuf.length;
+  rec0.writeUInt32BE(nameOff, 84);
+  rec0.writeUInt32BE(name.length, 88);
+  rec0.writeUInt32BE(exth ? 0x40 : 0, 128); /* EXTH present flag */
+  if (headerLen >= 228) rec0.writeUInt32BE(extraFlags, 240);
+  exthBuf.copy(rec0, 16 + headerLen);
   name.copy(rec0, nameOff);
   const records = [rec0, recText];
   const pdb = Buffer.alloc(78 + records.length * 8);
@@ -99,7 +122,22 @@ Luc\'eda mir\'f3 el mar \u8212? y sonri\'f3.\par
   assert.match(rtext, /Primera cosa clara/);
   assert.ok(!/EvilGen|Times|89504e47/.test(rtext), 'RTF destinations stripped');
   await rejects(BI.parseBook('x.rtf', enc('not rtf'), inflate), /damaged/, 'corrupt RTF');
-  console.log('ok - RTF metadata/escapes/destinations/image-count');
+  /* Hyperlink field: instruction skipped, visible result kept.
+     Embedded object: objdata skipped, result text kept. */
+  const fieldRtf = String.raw`{\rtf1\ansi Antes {\field{\*\fldinst HYPERLINK "https://example.invalid/x"}{\fldrslt el enlace visible}} después del faro.\par
+{\object\objemb{\*\objdata 01020304}{\result Texto del objeto incrustado.}}\par
+Emoji \u55357?\u56832? en el puerto.\par}`;
+  const frb = await BI.parseBook('campo.rtf', enc(fieldRtf), inflate);
+  const ftext2 = frb.chapters.map(c => c.sentences.join(' ')).join(' ');
+  assert.match(ftext2, /el enlace visible/, 'RTF field result text kept');
+  assert.ok(!/HYPERLINK|example\.invalid/.test(ftext2), 'RTF field instruction skipped');
+  assert.match(ftext2, /Texto del objeto incrustado/, 'RTF object result kept');
+  assert.ok(!/01020304/.test(ftext2), 'RTF objdata skipped');
+  assert.ok(ftext2.includes('\u{1F600}'), 'RTF \\u surrogate pair combines');
+  /* Misnamed RTF (renamed .txt) imports as RTF, never raw markup. */
+  const sniffed = await BI.parseBook('renombrado.txt', enc(fieldRtf), inflate);
+  assert.strictEqual(sniffed.format, 'RTF', 'RTF content sniffed');
+  console.log('ok - RTF metadata/escapes/destinations/image-count/field/object');
 
   /* FB2: metadata, sections, nested, binary/image skipped, XXE refused */
   const fb2 = `<?xml version="1.0" encoding="utf-8"?>
@@ -129,7 +167,20 @@ Luc\'eda mir\'f3 el mar \u8212? y sonri\'f3.\par
     inflate), /XXE/, 'FB2 XXE refused');
   await rejects(BI.parseBook('x.fb2', enc('<html>hola</html>'), inflate),
     /not a readable FB2/, 'corrupt FB2');
-  console.log('ok - FB2 metadata/sections/XXE/script/binary');
+  /* Notes body is not a chapter; XXE is refused wherever declared. */
+  const fb2Notes = fb2.replace('</body><binary',
+    '</body><body name="notes"><section><p>Nota al pie secreta.</p></section></body><binary');
+  const fnb = await BI.parseBook('notas.fb2', enc(fb2Notes), inflate);
+  assert.ok(!/Nota al pie secreta/.test(
+    fnb.chapters.map(c => c.title + c.sentences.join(' ')).join(' ')),
+    'FB2 notes body not a chapter');
+  await rejects(BI.parseBook('x.fb2', enc(
+    '<?xml version="1.0"?><FictionBook><!--' + 'x'.repeat(9000) +
+    '--><!ENTITY x SYSTEM "file:///etc/passwd"></FictionBook>'), inflate),
+    /XXE/, 'FB2 late XXE refused');
+  const fbSniff = await BI.parseBook('renombrado.bin', enc(fb2), inflate);
+  assert.strictEqual(fbSniff.format, 'FB2', 'FB2 content sniffed');
+  console.log('ok - FB2 metadata/sections/XXE/script/binary/notes');
 
   /* MOBI PalmDOC + uncompressed, metadata, chapters, DRM/HUFF honest */
   const html = '<html><body><h1>Capítulo 1</h1><p>Lucía miró el mar. ' +
@@ -152,7 +203,32 @@ Luc\'eda mir\'f3 el mar \u8212? y sonri\'f3.\par
   const trunc = makeMobi({ html }).slice(0, 90);
   await rejects(BI.parseBook('x.mobi', trunc, inflate), /damaged|no readable|No readable/,
     'truncated MOBI');
-  console.log('ok - MOBI PalmDOC/plain/metadata/chapters/DRM/HUFF');
+  /* Spec-offset proof: trailing-data entry stripped via the u32
+     flags at 240 (0xFFFFFFFF unknown fields must not be read as
+     flags), no-EXTH title from full-name 84/88, headerLen 228. */
+  const trailEntry = Buffer.from([0xaa, 0xbb, 0xcc, 0xdd, 0x85]); /* 5-byte entry */
+  const mt = await BI.parseBook('trail.mobi', makeMobi({
+    html, extraFlags: 0x2, trailing: trailEntry }), inflate);
+  assert.match(mt.chapters.map(c => c.sentences.join(' ')).join(' '),
+    /Tomás llegó al puerto/, 'MOBI trailing entry stripped, text intact');
+  const m228 = await BI.parseBook('sin-exth.mobi', makeMobi({
+    html, headerLen: 228, exth: false, title: 'Título sin EXTH',
+    extraFlags: 0x3,
+    trailing: Buffer.concat([Buffer.from([0xc3, 0x01]), trailEntry])
+  }), inflate);
+  assert.strictEqual(m228.title, 'Título sin EXTH',
+    'MOBI headerLen-228 no-EXTH full-name title');
+  assert.match(m228.chapters.map(c => c.sentences.join(' ')).join(' '),
+    /Lucía miró el mar/, 'MOBI 228 trailing+multibyte stripped');
+  /* KF8/AZW3 refused honestly; dual MOBI6+KF8 reads the MOBI6 half. */
+  await rejects(BI.parseBook('libro.azw3', makeMobi({
+    html, fileVersion: 8, kf8Boundary: 3 }), inflate),
+    /KF8\/AZW3/, 'pure KF8 honest refusal');
+  const dual = await BI.parseBook('dual.mobi', makeMobi({
+    html, fileVersion: 6, kf8Boundary: 3 }), inflate);
+  assert.match(dual.chapters.map(c => c.sentences.join(' ')).join(' '),
+    /Lucía miró/, 'dual MOBI6+KF8 reads MOBI6 half');
+  console.log('ok - MOBI PalmDOC/plain/metadata/chapters/DRM/HUFF/spec-offsets/KF8');
 
   /* PalmDOC back-reference decoding */
   const backrefHtml = '<p>abcabcabcabc. Lucía sonrió.</p>';
@@ -172,7 +248,46 @@ Luc\'eda mir\'f3 el mar \u8212? y sonri\'f3.\par
     'dedupe keeps progress');
   await store.remove(m1.id);
   assert.strictEqual((await store.list()).length, 0);
-  console.log('ok - dedupe keeps one copy + progress, delete works');
+  assert.match(rb.contentHash, /^v2-[0-9a-f]{16}-\d+-\d+$/,
+    'content hash is the widened v2 form');
+  /* Cross-format: same sentences, different metadata titles. */
+  const crossTxt = await BI.parseBook('otro-nombre.txt', enc(
+    'Un título distinto\n\nLucía miró el mar. El faro brillaba mucho.\n'), inflate);
+  const crossRtf = await BI.parseBook('otro.rtf', enc(String.raw`{\rtf1\ansi{\info{\title Título RTF distinto}}Luc\'eda mir\'f3 el mar. El faro brillaba mucho.\par}`), inflate);
+  assert.notStrictEqual(crossTxt.title, crossRtf.title);
+  assert.strictEqual(crossTxt.contentHash, crossRtf.contentHash,
+    'cross-format same content hashes equal');
+  const storeX = BI.makeStore(BI.memoryAdapter());
+  const x1 = await storeX.save(crossTxt);
+  const x2 = await storeX.save(crossRtf);
+  assert.strictEqual(x2.id, x1.id, 'cross-format duplicate deduped');
+  assert.strictEqual((await storeX.list()).length, 1);
+  /* Legacy shelf copies: no hash at all, and old 32-bit hash.
+     Both dedupe by recomputation and get backfilled to v2. */
+  for (const legacyHash of ['', 'deadbeef-2']) {
+    const adapter = BI.memoryAdapter();
+    await adapter.put('legacy-1', {
+      id: 'legacy-1', title: 'Copia antigua', author: '', format: 'TXT',
+      addedAt: 1, chapterCount: crossTxt.chapters.length,
+      totalSentences: crossTxt.totalSentences, contentHash: legacyHash,
+      progress: { chapter: 0, sentence: 1, doneSentences: 1 }
+    }, crossTxt.chapters);
+    const storeL = BI.makeStore(adapter);
+    const again = await storeL.save(crossRtf);
+    assert.strictEqual(again.id, 'legacy-1',
+      'legacy copy (' + (legacyHash || 'no hash') + ') deduped, not duplicated');
+    assert.strictEqual(again.duplicate, true);
+    const metas = await storeL.list();
+    assert.strictEqual(metas.length, 1);
+    assert.strictEqual(metas[0].contentHash, crossTxt.contentHash,
+      'legacy meta backfilled to v2 hash');
+    assert.strictEqual(metas[0].progress.doneSentences, 1,
+      'legacy dedupe keeps progress');
+  }
+  /* Cancel flag set before parsing: nothing is produced to save. */
+  await rejects(BI.parseBook('campo.rtf', enc(fieldRtf), inflate,
+    { isCancelled: () => true }), /cancelled/, 'pre-cancelled parse refused');
+  console.log('ok - dedupe one copy + progress, cross-format, legacy backfill, delete');
 
   /* Oversized + fuzz: never hang, always a clean Error */
   await rejects(BI.parseBook('big.rtf', new Uint8Array(BI.LIMITS.fileBytes + 1), inflate),
@@ -191,6 +306,17 @@ Luc\'eda mir\'f3 el mar \u8212? y sonri\'f3.\par
     }
   }
   console.log('ok - oversized + malformed fuzz bounded');
+
+  /* Picker path regression guard: the change handler must copy
+     the live FileList BEFORE clearing the input (clearing empties
+     the list). The DOM behaviour itself is harness-proven. */
+  const appSrc = require('fs').readFileSync(__dirname + '/app/app.js', 'utf8');
+  const handler = appSrc.slice(appSrc.indexOf("input.addEventListener('change'"));
+  const sliceAt = handler.indexOf('Array.prototype.slice.call(input.files');
+  const clearAt = handler.indexOf("input.value = ''");
+  assert.ok(sliceAt !== -1 && clearAt !== -1 && sliceAt < clearAt,
+    'picker slices FileList before clearing input');
+  console.log('ok - picker FileList slice-before-clear guard');
 
   console.log('\nAll book-format checks passed.');
 })().catch(e => { console.error(e); process.exit(1); });

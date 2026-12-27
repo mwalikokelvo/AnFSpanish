@@ -6377,7 +6377,10 @@
   var IMPORT_ACCEPT = '.txt,.text,.md,.epub,.pdf,.mobi,.azw,.azw3,.prc,.rtf,.fb2,.fb2.zip,' +
     'text/plain,application/epub+zip,application/pdf,application/x-mobipocket-ebook,' +
     'application/rtf,text/rtf,application/x-fictionbook+xml';
-  var importQueue = [];      /* {file, state, msg} */
+  var importQueue = [];      /* {file, state, msg, batch} */
+  var importBatch = 0;       /* summary is scoped to one batch */
+  var importSummarisedBatch = -1;
+  var sharedRejectedNote = '';
   var importRunning = false;
   var importCancel = null;   /* {cancelled, resolve} for current file */
   function importStatusEl() { return document.querySelector('.imported-status'); }
@@ -6389,32 +6392,66 @@
       var row = el('div', 'imported-queue-row');
       row.appendChild(el('span', 'imported-queue-name', item.file.name));
       row.appendChild(el('span', 'muted small imported-queue-state', item.msg || item.state));
-      if (item.state === 'failed' || item.state === 'cancelled') {
+      if ((item.state === 'failed' || item.state === 'cancelled') &&
+          item.file && item.file.arrayBuffer) {
         var retry = el('button', 'btn small', 'Retry');
         retry.type = 'button';
         retry.setAttribute('aria-label', 'Retry importing ' + item.file.name);
         retry.addEventListener('click', function () {
           item.state = 'waiting'; item.msg = 'Waiting…';
+          item.batch = ++importBatch;
           renderImportQueue(); processImportQueue();
         });
         row.appendChild(retry);
       }
       host.appendChild(row);
     });
+    var active = importQueue.some(function (i) {
+      return i.state === 'waiting' || i.state === 'reading';
+    });
     var cancelBtn = document.querySelector('.imported-cancel');
     if (cancelBtn) {
-      var active = importQueue.some(function (i) {
-        return i.state === 'waiting' || i.state === 'reading';
-      });
       cancelBtn.hidden = !active;
       cancelBtn.disabled = false;
     }
+    var clearBtn = document.querySelector('.imported-clear');
+    if (clearBtn) clearBtn.hidden = active || !importQueue.length;
+  }
+  function clearFinishedImports() {
+    /* Dismiss finished rows and release their File handles.
+       Failed/cancelled rows kept for Retry go too — this button
+       is the user's explicit dismiss. */
+    importQueue = importQueue.filter(function (i) {
+      return i.state === 'waiting' || i.state === 'reading';
+    });
+    var status = importStatusEl();
+    if (status) status.textContent = '';
+    renderImportQueue();
   }
   function queueImportedFiles(files) {
     var list = Array.prototype.slice.call(files || []);
-    if (!list.length || !bookImport()) return;
+    if (!list.length) return;
+    if (!bookImport()) {
+      var st = importStatusEl();
+      if (st) st.textContent = 'Book import is unavailable in this build — ' +
+        'the file was not imported.';
+      return;
+    }
+    var active = importQueue.some(function (i) {
+      return i.state === 'waiting' || i.state === 'reading';
+    });
+    if (!active) {
+      /* New batch: finished rows from the last batch clear (their
+         File handles are released); failed/cancelled rows stay
+         for Retry. Files added mid-run join the running batch. */
+      importQueue = importQueue.filter(function (i) {
+        return i.state === 'failed' || i.state === 'cancelled';
+      });
+      importBatch++;
+    }
     list.forEach(function (file) {
-      importQueue.push({ file: file, state: 'waiting', msg: 'Waiting…' });
+      importQueue.push({ file: file, state: 'waiting', msg: 'Waiting…',
+        batch: importBatch });
     });
     renderImportQueue();
     processImportQueue();
@@ -6423,10 +6460,21 @@
     if (importRunning) return;
     var item = importQueue.filter(function (i) { return i.state === 'waiting'; })[0];
     if (!item) {
-      /* Queue drained: refresh the shelf once, keep results visible. */
-      if (importQueue.length && document.querySelector('.imported-queue')) {
-        var done = importQueue.filter(function (i) { return i.state === 'done'; }).length;
-        var failed = importQueue.filter(function (i) {
+      /* Queue drained: refresh the shelf once and summarise THIS
+         batch only — never a cumulative recount of earlier ones. */
+      if (importQueue.length && document.querySelector('.imported-queue') &&
+          importSummarisedBatch !== importBatch) {
+        importSummarisedBatch = importBatch;
+        var batchItems = importQueue.filter(function (i) {
+          return i.batch === importBatch;
+        });
+        var done = batchItems.filter(function (i) {
+          return i.state === 'done' && !i.duplicate;
+        }).length;
+        var dupes = batchItems.filter(function (i) {
+          return i.state === 'done' && i.duplicate;
+        }).length;
+        var failed = batchItems.filter(function (i) {
           return i.state === 'failed' || i.state === 'cancelled';
         }).length;
         renderStories();
@@ -6434,8 +6482,11 @@
         if (fresh) {
           fresh.textContent = done + ' book' + (done === 1 ? '' : 's') +
             ' imported — stored only on this device.' +
-            (failed ? ' ' + failed + ' could not be imported (see below, Retry is there).' : '');
+            (dupes ? ' ' + dupes + ' already on your shelf (kept the existing copy).' : '') +
+            (failed ? ' ' + failed + ' could not be imported (see below, Retry is there).' : '') +
+            (sharedRejectedNote ? ' ' + sharedRejectedNote : '');
         }
+        sharedRejectedNote = '';
         renderImportQueue();
       }
       return;
@@ -6466,15 +6517,35 @@
             }
           });
         }).then(function (book) {
-          if (cancelState.cancelled) {
-            var err = new Error('Import cancelled — nothing was saved.');
-            err.code = 'cancelled'; throw err;
-          }
           importedBook = book;
-          return BI.store().save(book);
+          /* Synchronous parsers (TXT/EPUB/MOBI/RTF/FB2) cannot be
+             interrupted mid-parse, and a cancel tap during parsing
+             is queued behind it. Yield a macrotask so that tap is
+             delivered, then honour it before anything is saved. */
+          return new Promise(function (resolve) {
+            setTimeout(resolve, 0);
+          }).then(function () {
+            if (cancelState.cancelled) {
+              var err = new Error('Import cancelled — nothing was saved.');
+              err.code = 'cancelled'; throw err;
+            }
+            return BI.store().save(book);
+          }).then(function (meta) {
+            if (cancelState.cancelled && !meta.duplicate) {
+              /* Cancel landed during the save itself: remove the
+                 just-saved copy. A duplicate is the pre-existing
+                 shelf copy and is never deleted here. */
+              return BI.store().remove(meta.id).then(function () {
+                var err = new Error('Import cancelled — nothing was saved.');
+                err.code = 'cancelled'; throw err;
+              });
+            }
+            return meta;
+          });
         });
     work.then(function (meta) {
       item.state = 'done';
+      item.duplicate = !!meta.duplicate;
       item.msg = meta.duplicate
         ? 'Already on your shelf as "' + meta.title + '" — kept the existing copy and its progress.'
         : 'Imported "' + meta.title + '" (' + meta.format + ').';
@@ -6502,6 +6573,9 @@
   function cancelImportQueue() {
     importQueue.forEach(function (i) {
       if (i.state === 'waiting') { i.state = 'cancelled'; i.msg = 'Cancelled — nothing was saved.'; }
+      if (i.state === 'reading') {
+        i.msg = 'Cancelling — nothing will be saved.';
+      }
     });
     if (importCancel) { importCancel.state.cancelled = true; importCancel.resolve(); }
     renderImportQueue();
@@ -6562,25 +6636,94 @@
     });
   }
   function consumeSharedBooks() {
-    if (!window.caches || !/[?&]shared=1/.test(window.location.search)) return;
-    caches.open('anf-spanish-shared').then(function (cache) {
-      return cache.keys().then(function (keys) {
-        return Promise.all(keys.map(function (key) {
-          return cache.match(key).then(function (res) {
-            if (!res) return null;
-            var name = decodeURIComponent(res.headers.get('x-file-name') || 'book.txt');
-            return res.blob().then(function (blob) {
-              return cache.delete(key).then(function () {
-                return new File([blob], name, { type: blob.type });
-              });
+    if (!window.caches) return;
+    var params = new URLSearchParams(window.location.search);
+    var shared = params.get('shared');
+    var rejected = parseInt(params.get('sharedRejected') || '0', 10) || 0;
+    if (rejected > 0) {
+      sharedRejectedNote = rejected + ' shared file' +
+        (rejected === 1 ? ' was' : 's were') +
+        ' over the 20 MB import limit and not imported.';
+    }
+    caches.has('anf-spanish-shared').then(function (exists) {
+      if (!exists) {
+        if (sharedRejectedNote && shared !== '0') {
+          showView('stories'); renderStories();
+          var st0 = importStatusEl();
+          if (st0) st0.textContent = sharedRejectedNote;
+          sharedRejectedNote = '';
+        }
+        return [];
+      }
+      return caches.open('anf-spanish-shared').then(function (cache) {
+        return cache.keys().then(function (keys) {
+          function dropAll() {
+            return Promise.all(keys.map(function (k) { return cache.delete(k); }));
+          }
+          if (shared === '0') {
+            /* The share hand-off failed: clear any partial stash so
+               book text never lingers in Cache Storage, and say so. */
+            return dropAll().then(function () {
+              showView('stories'); renderStories();
+              var st = importStatusEl();
+              if (st) st.textContent = 'That shared book could not be ' +
+                'received. Pick it with Import books instead.';
+              return [];
             });
+          }
+          var now = Date.now();
+          var fresh = [], stale = [];
+          keys.forEach(function (key) {
+            var m = /shared-(\d+)-/.exec(key.url || '');
+            var age = m ? now - parseInt(m[1], 10) : 0;
+            /* A stash from a share whose page never loaded is
+               consumed on the next open within a day; older than
+               that it is expired and deleted, never imported by
+               surprise and never left sitting in the cache. */
+            if (shared !== '1' && age > 24 * 60 * 60 * 1000) stale.push(key);
+            else fresh.push(key);
           });
-        }));
+          return Promise.all(stale.map(function (k) { return cache.delete(k); }))
+            .then(function () {
+              return Promise.all(fresh.map(function (key) {
+                return cache.match(key).then(function (res) {
+                  if (!res) return cache.delete(key).then(function () { return null; });
+                  var name = 'book.txt';
+                  try {
+                    name = decodeURIComponent(
+                      res.headers.get('x-file-name') || 'book.txt');
+                  } catch (e) { /* malformed name: fall back, still consume */ }
+                  return res.blob().then(function (blob) {
+                    return cache.delete(key).then(function () {
+                      return new File([blob], name, { type: blob.type });
+                    });
+                  });
+                });
+              }));
+            })
+            .catch(function (err) {
+              return dropAll().then(function () { throw err; });
+            });
+        });
       });
     }).then(function (files) {
       files = (files || []).filter(Boolean);
-      if (files.length) { showView('stories'); renderStories(); queueImportedFiles(files); }
-    }).catch(function () {});
+      if (files.length) {
+        showView('stories'); renderStories(); queueImportedFiles(files);
+      } else if (sharedRejectedNote && shared !== '0') {
+        showView('stories'); renderStories();
+        var st = importStatusEl();
+        if (st) st.textContent = sharedRejectedNote;
+        sharedRejectedNote = '';
+      }
+    }).catch(function () {
+      if (shared === '1') {
+        showView('stories'); renderStories();
+        var st = importStatusEl();
+        if (st) st.textContent = 'That shared book could not be ' +
+          'received. Pick it with Import books instead.';
+      }
+    });
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', consumeSharedBooks);
@@ -6623,9 +6766,12 @@
     pick.type = 'button';
     pick.addEventListener('click', function () { input.click(); });
     input.addEventListener('change', function () {
-      var files = input.files;
+      /* input.files is a LIVE FileList: copy it first, because
+         clearing the input (so the same file can be picked again)
+         empties the list itself. */
+      var files = Array.prototype.slice.call(input.files || []);
       input.value = '';
-      if (files && files.length) queueImportedFiles(files);
+      if (files.length) queueImportedFiles(files);
     });
     var dropZone = el('div', 'imported-drop-zone',
       'Or drop book files here — one or many. Press Enter to pick files instead.');
@@ -6651,11 +6797,16 @@
     cancelBtn.type = 'button';
     cancelBtn.hidden = true;
     cancelBtn.addEventListener('click', cancelImportQueue);
+    var clearBtn = el('button', 'btn small imported-clear', 'Clear finished');
+    clearBtn.type = 'button';
+    clearBtn.hidden = true;
+    clearBtn.addEventListener('click', clearFinishedImports);
     var queueHost = el('div', 'imported-queue');
     queueHost.setAttribute('aria-live', 'polite');
     card.appendChild(pick);
     card.appendChild(dropZone);
     card.appendChild(cancelBtn);
+    card.appendChild(clearBtn);
     card.appendChild(input);
     card.appendChild(queueHost);
     card.appendChild(status);

@@ -167,6 +167,34 @@
     return chapters;
   }
 
+  function contentHashFor(chapters) {
+    var h1 = 0x811c9dc5, h2 = 5381, total = 0, chars = 0;
+    function mix(str) {
+      var norm = str.toLowerCase()
+        .replace(/[\u2018\u2019]/g, "'")
+        .replace(/[\u201C\u201D]/g, '"')
+        .replace(/[\u2013\u2014]/g, '-')
+        .replace(/\s+/g, ' ').trim();
+      chars += norm.length;
+      for (var i = 0; i < norm.length; i++) {
+        var c = norm.charCodeAt(i);
+        h1 ^= c; h1 = Math.imul(h1, 0x01000193) >>> 0;
+        h2 = (Math.imul(h2, 33) ^ c) >>> 0;
+      }
+      h1 ^= 0x0a; h1 = Math.imul(h1, 0x01000193) >>> 0;
+      h2 = (Math.imul(h2, 33) ^ 0x0a) >>> 0;
+    }
+    (chapters || []).forEach(function (ch) {
+      (ch.sentences || []).forEach(function (sent) {
+        total++;
+        mix(typeof sent === 'string' ? sent
+          : (sent.es || '') + ' ' + (sent.en || ''));
+      });
+    });
+    function hex(h) { return ('0000000' + h.toString(16)).slice(-8); }
+    return 'v2-' + hex(h1) + hex(h2) + '-' + total + '-' + chars;
+  }
+
   function finishBook(meta, chapters) {
     chapters = chapters.filter(function (c) { return c.sentences.length; });
     if (!chapters.length) fail('No readable text was found in that file.');
@@ -185,29 +213,19 @@
       fail('That book\'s text is larger than the ' + Math.round(LIMITS.textChars / 1e6) +
         ' million character import limit.');
     }
-    /* Content hash (FNV-1a over title + sentences) for dedupe:
-       re-importing the same book returns the existing copy instead
-       of a second shelf entry. Not a security hash. */
-    var hash = 0x811c9dc5;
-    function mix(str) {
-      for (var hi = 0; hi < str.length; hi++) {
-        hash ^= str.charCodeAt(hi);
-        hash = Math.imul(hash, 0x01000193) >>> 0;
-      }
-    }
-    mix((meta.title || '').toLowerCase());
-    chapters.forEach(function (c) {
-      c.sentences.forEach(function (s) {
-        mix(typeof s === 'string' ? s : (s.es || '') + (s.en || ''));
-      });
-    });
+    /* Content hash over the sentences only (never the title), so
+       the same book in two formats dedupes even when the metadata
+       titles differ. Two independent 32-bit mixes (FNV-1a + a
+       djb2-xor variant) over normalised text, plus sentence and
+       character counts: a collision must fool all four at once
+       before a different book is refused as a duplicate. */
     var book = {
       title: (meta.title || 'Untitled book').trim().slice(0, 200) || 'Untitled book',
       author: (meta.author || '').trim().slice(0, 200),
       format: meta.format,
       chapters: chapters,
       totalSentences: total,
-      contentHash: ('0000000' + hash.toString(16)).slice(-8) + '-' + total
+      contentHash: contentHashFor(chapters)
     };
     if (meta.imagesSkipped) book.imagesSkipped = meta.imagesSkipped;
     if (meta.textlessPages) book.textlessPages = meta.textlessPages;
@@ -286,11 +304,11 @@
   }
 
   function checkEntryName(name) {
-    if (!name || name.length > 512) fail('That EPUB contains an entry with an invalid name.');
+    if (!name || name.length > 512) fail('That book file contains an entry with an invalid name.');
     if (name.indexOf('\\') !== -1 || name.charAt(0) === '/' ||
         /^[a-zA-Z]:/.test(name) ||
         name.split('/').indexOf('..') !== -1) {
-      fail('That EPUB contains an unsafe file path ("' + name.slice(0, 60) + '") and was not imported.');
+      fail('That book file contains an unsafe file path ("' + name.slice(0, 60) + '") and was not imported.');
     }
   }
 
@@ -308,18 +326,18 @@
     var dirSize = view.getUint32(eocd + 12, true);
     var dirOffset = view.getUint32(eocd + 16, true);
     if (count === 0xFFFF || dirOffset === 0xFFFFFFFF) {
-      fail('That EPUB uses ZIP64, which this importer does not support yet.');
+      fail('That book file uses ZIP64, which this importer does not support yet.');
     }
     if (count > LIMITS.zipEntries) {
-      fail('That EPUB has ' + count + ' files inside — over the ' +
+      fail('That book file has ' + count + ' files inside — over the ' +
         LIMITS.zipEntries + ' entry safety limit.');
     }
-    if (dirOffset + dirSize > bytes.length) fail('That EPUB is damaged (directory past end of file).');
+    if (dirOffset + dirSize > bytes.length) fail('That book file is damaged (directory past end of file).');
     var entries = [], totalUncompressed = 0, pos = dirOffset;
     var decoder = new TextDecoder('utf-8');
     for (var n = 0; n < count; n++) {
       if (pos + 46 > bytes.length || view.getUint32(pos, true) !== 0x02014b50) {
-        fail('That EPUB is damaged (bad directory entry).');
+        fail('That book file is damaged (bad directory entry).');
       }
       var flags = view.getUint16(pos + 8, true);
       var method = view.getUint16(pos + 10, true);
@@ -334,23 +352,23 @@
       pos += 46 + nameLen + extraLen + commentLen;
       if (name.slice(-1) === '/') continue; /* directory */
       checkEntryName(name);
-      if (flags & 0x1) fail('That EPUB is encrypted/DRM-protected and cannot be imported.');
+      if (flags & 0x1) fail('That book file is encrypted/DRM-protected and cannot be imported.');
       if (method !== 0 && method !== 8) {
-        fail('That EPUB uses a compression method this importer does not support.');
+        fail('That book file uses a compression method this importer does not support.');
       }
       if (compSize === 0xFFFFFFFF || uncompSize === 0xFFFFFFFF) {
-        fail('That EPUB uses ZIP64, which this importer does not support yet.');
+        fail('That book file uses ZIP64, which this importer does not support yet.');
       }
       if (uncompSize > LIMITS.entryBytes) {
         fail('One file inside that EPUB expands past the ' + mb(LIMITS.entryBytes) + ' safety limit.');
       }
       if (uncompSize > LIMITS.ratioFloor &&
           uncompSize > Math.max(1, compSize) * LIMITS.ratio) {
-        fail('That EPUB expands at an unsafe ratio (possible zip bomb) and was not imported.');
+        fail('That book file expands at an unsafe ratio (possible zip bomb) and was not imported.');
       }
       totalUncompressed += uncompSize;
       if (totalUncompressed > LIMITS.totalUncompressed) {
-        fail('That EPUB expands past the ' + mb(LIMITS.totalUncompressed) + ' safety limit.');
+        fail('That book file expands past the ' + mb(LIMITS.totalUncompressed) + ' safety limit.');
       }
       entries.push({ name: name, method: method, crc: crc, compSize: compSize,
         uncompSize: uncompSize, localOffset: localOffset });
@@ -364,7 +382,7 @@
   function platformInflate(compBytes, cap) {
     if (typeof DecompressionStream === 'undefined') {
       return Promise.reject(new Error(
-        'This browser cannot unpack EPUB files (no DecompressionStream). TXT import still works.'));
+        'This browser cannot unpack zipped book files (no DecompressionStream). TXT import still works.'));
     }
     var stream = new DecompressionStream('deflate-raw');
     var writer = stream.writable.getWriter();
@@ -390,7 +408,7 @@
     }
     return pump().catch(function (e) {
       if (e && /expands past/.test(e.message)) throw e;
-      fail('That EPUB is damaged (a file inside could not be unpacked).');
+      fail('That book file is damaged (a file inside could not be unpacked).');
     });
   }
 
@@ -398,13 +416,13 @@
     var view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
     var pos = entry.localOffset;
     if (pos + 30 > bytes.length || view.getUint32(pos, true) !== 0x04034b50) {
-      fail('That EPUB is damaged (bad local header for "' + entry.name + '").');
+      fail('That book file is damaged (bad local header for "' + entry.name + '").');
     }
     var nameLen = view.getUint16(pos + 26, true);
     var extraLen = view.getUint16(pos + 28, true);
     var dataStart = pos + 30 + nameLen + extraLen;
     var dataEnd = dataStart + entry.compSize;
-    if (dataEnd > bytes.length) fail('That EPUB is damaged (truncated file inside).');
+    if (dataEnd > bytes.length) fail('That book file is damaged (truncated file inside).');
     var comp = bytes.subarray(dataStart, dataEnd);
     var done = entry.method === 0
       ? Promise.resolve(new Uint8Array(comp))
@@ -415,12 +433,12 @@
       if (e && /expands past|larger than|maxOutputLength/i.test(e.message || '')) {
         fail('A file inside that EPUB expands past its declared size and was not imported.');
       }
-      fail('That EPUB is damaged (a file inside could not be unpacked).');
+      fail('That book file is damaged (a file inside could not be unpacked).');
     }).then(function (out) {
       if (out.length !== entry.uncompSize) {
-        fail('That EPUB is damaged (size mismatch inside).');
+        fail('That book file is damaged (size mismatch inside).');
       }
-      if (crc32(out) !== entry.crc) fail('That EPUB is damaged (checksum mismatch inside).');
+      if (crc32(out) !== entry.crc) fail('That book file is damaged (checksum mismatch inside).');
       return out;
     });
   }
@@ -1442,9 +1460,9 @@
   var RTF_SKIP = { fonttbl:1, colortbl:1, stylesheet:1, listtable:1,
     listoverridetable:1, rsidtbl:1, generator:1, themedata:1,
     colorschememapping:1, latentstyles:1, datastbl:1, filetbl:1,
-    revtbl:1, object:1, objdata:1, pict:1, shpict:1, nonshppict:1,
+    revtbl:1, objdata:1, pict:1, shpict:1, nonshppict:1,
     header:1, footer:1, headerl:1, headerr:1, footerl:1, footerr:1,
-    footnote:1, annotation:1, field:1, fldinst:1, bkmkstart:1,
+    footnote:1, annotation:1, fldinst:1, bkmkstart:1,
     bkmkend:1, pntext:1, listtext:1, xmlnstbl:1, wgrffmtfilter:1 };
   function parseRtf(bytes, fileName) {
     var s = decodeText(bytes);
@@ -1492,7 +1510,7 @@
           else if (word === 'uc') ucSkip = Math.max(0, Math.min(8, arg || 0));
           else if (word === 'u' && arg !== null) {
             var code = arg < 0 ? arg + 65536 : arg;
-            if (code > 0 && code < 0x110000) emit(String.fromCodePoint(code));
+            if (code > 0 && code < 0x10000) emit(String.fromCharCode(code));
             pendingSkip = ucSkip;
           }
           else if (word === 'outlinelevel' && arg !== null && arg <= 1) emit('\n\n');
@@ -1544,7 +1562,7 @@
   function parseFb2(bytes, fileName) {
     var s = decodeText(bytes);
     if (s.length > LIMITS.markupChars) fail('That FB2 file is too large to import safely.');
-    if (/<!ENTITY|<!DOCTYPE[^>]*\[|SYSTEM\s+["']/i.test(s.slice(0, 8192))) {
+    if (/<!ENTITY|<!DOCTYPE[^>]*\[|SYSTEM\s+["']/i.test(s)) {
       fail('That FB2 file declares external entities (XXE) and was not imported.');
     }
     if (!/<FictionBook[\s>]/i.test(s)) {
@@ -1560,8 +1578,15 @@
         nick = xmlText(ti[0], 'nickname');
       author = cleanMeta([first, last].filter(Boolean).join(' ') || nick);
     }
-    var bodyM = s.match(/<body[^>]*>([\s\S]*)<\/body>/i);
-    var body = bodyM ? bodyM[1] : s;
+    var body = s, bodyRe = /<body([^>]*)>([\s\S]*?)<\/body>/gi, bm;
+    var bodies = [];
+    while ((bm = bodyRe.exec(s)) !== null) bodies.push(bm);
+    if (bodies.length) {
+      var mainBody = bodies.filter(function (b) {
+        return !/name\s*=\s*["'](notes|comments)["']/i.test(b[1]);
+      })[0] || bodies[0];
+      body = mainBody[2];
+    }
     /* Top-level <section> split with nesting depth, linear scan. */
     var lower = body.toLowerCase(), chapters = [], pos = 0, guard = 0;
     while (pos < body.length && guard++ < LIMITS.chapters + 5) {
@@ -1691,17 +1716,33 @@
       fail('That MOBI file is damaged (text records).');
     }
     var title = '', author = '', encoding = 65001, extraFlags = 0;
+    var fileVersion = 0, kf8Boundary = 0;
     if (rec0.length >= 20 && decodeText(rec0.slice(16, 20)) === 'MOBI') {
+      /* MOBI header field offsets are counted from the start of
+         record 0 (the PalmDOC header is 16 bytes, then 'MOBI'):
+         header length 20, text encoding 28, file version 36,
+         full-name offset/length 84/88, EXTH flags 128, and the
+         extra-record-data flags u32 at 240 — inside even the
+         shortest common header (headerLen 228 ends at 244).
+         Unknown/reserved fields are never read. */
       var headerLen = u32be(rec0, 20);
-      if (headerLen >= 232 && rec0.length >= 16 + 232) {
-        encoding = u32be(rec0, 16 + 12);
-        var nameOff = u32be(rec0, 16 + 84), nameLen = u32be(rec0, 16 + 88);
-        if (nameOff + nameLen <= rec0.length && nameLen <= 512) {
-          title = cleanMeta(decodeText(rec0.slice(nameOff, nameOff + nameLen)));
+      var headerEnd = 16 + headerLen;
+      if (headerLen >= 24 && headerEnd <= rec0.length + 512) {
+        encoding = u32be(rec0, 28);
+        fileVersion = u32be(rec0, 36);
+        if (headerLen >= 76 && rec0.length >= 92) {
+          var nameOff = u32be(rec0, 84), nameLen = u32be(rec0, 88);
+          if (nameOff >= headerEnd && nameLen > 0 && nameLen <= 512 &&
+              nameOff + nameLen <= rec0.length) {
+            title = cleanMeta(decodeText(rec0.slice(nameOff, nameOff + nameLen)));
+          }
         }
-        var exthFlags = u32be(rec0, 16 + 112);
-        extraFlags = rec0.length >= 16 + 242 ? u16be(rec0, 16 + 240) : 0;
-        var exthStart = 16 + headerLen;
+        var exthFlags = headerLen >= 116 && rec0.length >= 132
+          ? u32be(rec0, 128) : 0;
+        if (headerLen >= 228 && rec0.length >= 244) {
+          extraFlags = u32be(rec0, 240) & 0xffff;
+        }
+        var exthStart = headerEnd;
         if ((exthFlags & 0x40) && exthStart + 12 <= rec0.length &&
             decodeText(rec0.slice(exthStart, exthStart + 4)) === 'EXTH') {
           var exthLen = Math.min(u32be(rec0, exthStart + 4), rec0.length - exthStart);
@@ -1709,13 +1750,28 @@
           for (var e = 0; e < count && e < 200 && p + 8 <= exthStart + exthLen; e++) {
             var etype = u32be(rec0, p), elen = u32be(rec0, p + 4);
             if (elen < 8 || p + elen > exthStart + exthLen) break;
-            var val = cleanMeta(decodeText(rec0.slice(p + 8, p + elen)));
-            if (etype === 100 && val) author = val;
-            if (etype === 503 && val) title = val;
+            if (etype === 121 && elen >= 12) {
+              kf8Boundary = u32be(rec0, p + 8); /* KF8 boundary record */
+            } else {
+              var val = cleanMeta(decodeText(rec0.slice(p + 8, p + elen)));
+              if (etype === 100 && val) author = val;
+              if (etype === 503 && val) title = val;
+            }
             p += elen;
           }
         }
       }
+    }
+    /* KF8/AZW3 uses a skeleton/fragment layout this PalmDOC reader
+       cannot read faithfully — refuse honestly instead of saving
+       garbled text that dedupe would then lock in. A dual
+       MOBI6+KF8 file (file version < 8, EXTH 121 boundary present)
+       still reads its MOBI6 half: the PalmDOC text records are
+       exactly that half. */
+    if (fileVersion >= 8) {
+      fail('That book is in KF8/AZW3 format, which this importer ' +
+        'cannot read yet. Convert it to EPUB or MOBI (for example ' +
+        'with Calibre) and import that copy.');
     }
     var chunks = [], total = 0;
     for (var t = 1; t <= textRecords; t++) {
@@ -1764,8 +1820,24 @@
        opts.pdfExtractor (injected by the app) extracts {title, author,
        pages, outline} from PDF bytes; opts.onProgress / opts.isCancelled
        are passed through to it. */
+    opts = opts || {};
+    function throwIfCancelled() {
+      if (opts.isCancelled && opts.isCancelled()) {
+        var err = new Error('Import cancelled — nothing was saved.');
+        err.code = 'cancelled'; throw err;
+      }
+    }
     return Promise.resolve().then(function () {
-      return parseBookInner(fileName, bytes, inflate, opts || {});
+      throwIfCancelled();
+      return parseBookInner(fileName, bytes, inflate, opts);
+    }).then(function (book) {
+      /* A cancel that landed while an async stage (EPUB unzip,
+         PDF pages) was running still stops the save. A purely
+         synchronous parse cannot be interrupted mid-run; the app
+         yields a macrotask after parsing and re-checks before
+         saving, so a cancel tap during parsing is honoured. */
+      throwIfCancelled();
+      return book;
     });
   }
   function parseBookInner(fileName, bytes, inflate, opts) {
@@ -1806,10 +1878,14 @@
         (bytes.length > 68 && decodeText(bytes.slice(60, 68)) === 'BOOKMOBI')) {
       return Promise.resolve().then(function () { return parseMobi(bytes, fileName); });
     }
-    if (/\.rtf$/.test(name)) {
+    /* Content sniffing for RTF/FB2 too (MOBI/PDF already sniff):
+       a misnamed file still imports as what it is, and an RTF
+       renamed .txt never lands as raw markup. */
+    var head = decodeText(bytes.slice(0, 8192));
+    if (/\.rtf$/.test(name) || /^\s*\{\\rtf/.test(head)) {
       return Promise.resolve().then(function () { return parseRtf(bytes, fileName); });
     }
-    if (/\.fb2$/.test(name)) {
+    if (/\.fb2$/.test(name) || /<FictionBook[\s>]/i.test(head)) {
       return Promise.resolve().then(function () { return parseFb2(bytes, fileName); });
     }
     if (/\.txt$/.test(name) || /\.text$/.test(name) || /\.md$/.test(name)) {
@@ -1841,11 +1917,18 @@
           contentHash: book.contentHash || '',
           progress: { chapter: 0, sentence: 0, doneSentences: 0 } };
         /* Dedupe: same content already on the shelf returns the
-           existing copy (flagged duplicate), progress untouched. */
+           existing copy (flagged duplicate), progress untouched.
+           Shelf books from before content hashes (or with the old
+           32-bit title-mixed hash) are compared by recomputing
+           the hash from their stored chapters once, and the meta
+           is backfilled — so a legacy copy is never duplicated,
+           and a garbled old copy never locks out a good import
+           (its recomputed hash simply will not match). */
         var check = book.contentHash && adapter.listMeta
           ? adapter.listMeta() : Promise.resolve([]);
         return check.then(function (metas) {
-          var existing = (metas || []).filter(function (m) {
+          metas = metas || [];
+          var existing = metas.filter(function (m) {
             return m.contentHash && m.contentHash === book.contentHash;
           })[0];
           if (existing) {
@@ -1853,7 +1936,43 @@
             dup.duplicate = true;
             return dup;
           }
-          return adapter.put(id, meta, book.chapters).then(function () { return meta; });
+          var legacy = metas.filter(function (m) {
+            return !/^v2-/.test(m.contentHash || '');
+          });
+          var found = null;
+          var chain = Promise.resolve();
+          legacy.forEach(function (m) {
+            chain = chain.then(function () {
+              if (found || !adapter.get) return null;
+              return adapter.get(m.id).then(function (rec) {
+                if (!rec || !rec.chapters) return null;
+                var hash = contentHashFor(rec.chapters);
+                var backfill = adapter.updateMeta
+                  ? adapter.updateMeta(m.id, function (fresh) {
+                      if (!fresh) return null;
+                      fresh.contentHash = hash; return fresh;
+                    })
+                  : (adapter.putMeta
+                      ? adapter.putMeta(Object.assign({}, m,
+                          { contentHash: hash }))
+                      : Promise.resolve());
+                return Promise.resolve(backfill).catch(function () {})
+                  .then(function () {
+                    if (hash === book.contentHash) found = m;
+                  });
+              }).catch(function () { /* unreadable legacy copy: skip */ });
+            });
+          });
+          return chain.then(function () {
+            if (found) {
+              var dup2 = JSON.parse(JSON.stringify(found));
+              dup2.contentHash = book.contentHash;
+              dup2.duplicate = true;
+              return dup2;
+            }
+            return adapter.put(id, meta, book.chapters)
+              .then(function () { return meta; });
+          });
         });
       },
       list: function () {
@@ -2033,6 +2152,7 @@
     parseRtf: parseRtf,
     parseFb2: parseFb2,
     parseMobi: parseMobi,
+    contentHashFor: contentHashFor,
     sentenceText: sentenceText,
     classifySentence: classifySentence,
     pairSentences: pairSentences,

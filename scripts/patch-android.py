@@ -17,6 +17,12 @@ right after init, by both native.yml and release.yml:
    the generated manifest. No permission, no dependency. See
    docs/home-screen-widget.md.
 
+Book open-with/share intent filters (VIEW/SEND) are deliberately
+NOT registered: nothing in the native layer reads an intent URI or
+EXTRA_STREAM yet, so a filter would launch the app and silently
+drop the book. They land together with a real native handler and
+device proof; until then the in-app picker is the Android route.
+
 Idempotent: running it twice changes nothing the second time.
 Fails loudly if the generated template no longer matches the anchors,
 so a Tauri template change breaks CI visibly instead of silently
@@ -184,56 +190,6 @@ def patch_widget() -> None:
     print(f"widget: {copied} files copied, receiver added")
 
 
-BOOK_INTENTS = """        <!-- Book open-with / share (scripts/patch-android.py):
-             another app can hand a book file to AnF Spanish. The
-             in-app picker stays the guaranteed route; intent
-             delivery into the webview is device-verified. -->
-        <intent-filter>
-            <action android:name="android.intent.action.VIEW" />
-            <category android:name="android.intent.category.DEFAULT" />
-            <data android:scheme="content" />
-            <data android:scheme="file" />
-            <data android:mimeType="text/plain" />
-            <data android:mimeType="application/epub+zip" />
-            <data android:mimeType="application/pdf" />
-            <data android:mimeType="application/x-mobipocket-ebook" />
-            <data android:mimeType="application/rtf" />
-            <data android:mimeType="application/x-fictionbook+xml" />
-        </intent-filter>
-        <intent-filter>
-            <action android:name="android.intent.action.SEND" />
-            <action android:name="android.intent.action.SEND_MULTIPLE" />
-            <category android:name="android.intent.category.DEFAULT" />
-            <data android:mimeType="text/plain" />
-            <data android:mimeType="application/epub+zip" />
-            <data android:mimeType="application/pdf" />
-            <data android:mimeType="application/x-mobipocket-ebook" />
-            <data android:mimeType="application/rtf" />
-            <data android:mimeType="application/x-fictionbook+xml" />
-        </intent-filter>
-"""
-
-
-def patch_book_intents() -> None:
-    text = MANIFEST.read_text()
-    if "x-mobipocket-ebook" in text:
-        print("book intents: already present")
-        return
-    # Insert inside the main <activity ...> ... </activity>: after its
-    # first </intent-filter> (the launcher filter).
-    act = re.search(r"<activity[^>]*android:name=\"\.MainActivity\"[^>]*>", text)
-    if not act:
-        act = re.search(r"<activity[^>]*>", text)
-    if not act:
-        sys.exit("patch-android: no <activity> in AndroidManifest.xml")
-    close = text.find("</intent-filter>", act.end())
-    if close < 0:
-        sys.exit("patch-android: no launcher intent-filter in main activity")
-    at = close + len("</intent-filter>") + 1
-    MANIFEST.write_text(text[:at] + BOOK_INTENTS + text[at:])
-    print("book intents: VIEW/SEND filters added to main activity")
-
-
 def main() -> None:
     if not GRADLE.exists() or not MANIFEST.exists():
         sys.exit(
@@ -243,7 +199,6 @@ def main() -> None:
     patch_gradle()
     patch_manifest()
     patch_widget()
-    patch_book_intents()
 
 
 if __name__ == "__main__":
