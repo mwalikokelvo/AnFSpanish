@@ -274,6 +274,24 @@
       });
       return joined;
     }
+    if (key === 'anf-spanish-experiment-loop-v1' &&
+        (Array.isArray(cur.trials) || Array.isArray(inc.trials))) {
+      // Legacy trials lack stable IDs. Union by maximum exact occurrence
+      // count, preserving distinct same-day trials and repeat imports.
+      var counts = Object.create(null), incoming = Object.create(null);
+      var trials = Array.isArray(cur.trials) ? cur.trials.slice() : [];
+      trials.forEach(function (t) { var c = canonical(t); counts[c] = (counts[c] || 0) + 1; });
+      (Array.isArray(inc.trials) ? inc.trials : []).forEach(function (t) {
+        var c = canonical(t);
+        incoming[c] = (incoming[c] || 0) + 1;
+        if (incoming[c] > (counts[c] || 0)) trials.push(t);
+      });
+      var joined = deepMerge(cur, inc);
+      joined.trials = trials.sort(function (a, b) {
+        return String(a && a.date || '').localeCompare(String(b && b.date || ''));
+      });
+      return joined;
+    }
     if (Array.isArray(cur) && Array.isArray(inc)) {
       var seen = Object.create(null), out = [];
       cur.concat(inc).forEach(function (x) {
@@ -312,7 +330,7 @@
         if (mode === 'merge' && before[key] !== null && before[key] !== undefined && STORES[key] !== 'raw') {
           try { value = checkStore(key, mergeStore(key, checkStore(key, JSON.parse(before[key])), value)); }
           catch (e) {
-            if (key === 'anf-hook-planned-v2') throw e;
+            if (key === 'anf-hook-planned-v2' || key === 'anf-spanish-experiment-loop-v1') throw e;
             value = data.stores[key];
           } /* other damaged current stores: file wins */
         }
