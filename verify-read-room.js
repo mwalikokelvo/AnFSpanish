@@ -140,4 +140,7 @@ assert.ok(build.includes('read-room.js'), 'single-file wiring');
 const backup = fs.readFileSync(path.join(root, 'app', 'progress-backup.js'), 'utf8');
 assert.ok(backup.includes("'anf-spanish-read-room-v1'"), 'backup store wired');
 
+const sp = fs.readFileSync(path.join(root, 'app', 'student-picks.js'), 'utf8');
+assert.ok(sp.includes('AnFSpanishHook') && sp.includes('addToReview'),
+  'student-picks saves enter Review deck');
 console.log('verify-read-room: PASS');
