@@ -487,7 +487,7 @@
   }
 
   var api = { CHEATS: CHEATS, SAY: SAY, GRIDS: GRIDS, LADDERS: LADDERS, LEAVE: LEAVE,
-    SCENES: SCENES, SAVED_KEY: SAVED_KEY, toggleSaved: toggleSaved };
+    SCENES: SCENES, PRODUCTION: PRODUCTION, SAVED_KEY: SAVED_KEY, toggleSaved: toggleSaved };
   // Original practice prompts: fade the help within one topic, not across CEFR levels.
   // Models illustrate possible answers only; the learner's own brief answer is welcome.
   var PRODUCTION = {
@@ -541,7 +541,6 @@
     }
   };
 
-  var api = { CHEATS: CHEATS, SAY: SAY, GRIDS: GRIDS, LADDERS: LADDERS, PRODUCTION: PRODUCTION };
   root.ANF_MICRO = api;
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   if (typeof document === 'undefined') return;
