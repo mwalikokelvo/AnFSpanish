@@ -550,6 +550,17 @@ Emoji \u55357?\u56832? en el puerto.\par}`;
     c.sentences.join(' ')).join(' ');
   assert.match(mdText, /Lucía miró el mar/);
   assert.ok(!/example\.invalid|\*\*/.test(mdText), 'Markdown markup cleaned');
+  /* Quadratic-freeze regression: one Markdown line of '<x '
+     repeats (no '>' anywhere) rescanned to end of line per '<'
+     in the old tag-strip regex (~1.7 s at 20k). The linear strip
+     keeps the unmatched rest and imports the readable lines. */
+  const mdJunk = await BI.parseBook('roto.md', enc(
+    '# Diario\n\nLucía miró el mar.\n\n' + '<x '.repeat(20000) +
+    '\n\nEl faro brillaba.\n'), inflate);
+  const mdJunkText = mdJunk.chapters.map(c =>
+    c.sentences.join(' ')).join(' ');
+  assert.match(mdJunkText, /Lucía miró el mar/);
+  assert.match(mdJunkText, /El faro brillaba/);
   console.log('ok - HTML/Markdown metadata/chapters/cleaning');
 
   /* --- DOCX / ODT --- */
@@ -625,6 +636,35 @@ Emoji \u55357?\u56832? en el puerto.\par}`;
   assert.match(unclosedText, /Nota buena/);
   assert.ok(!/abc abc/.test(unclosedText),
     'unclosed DOCX runs dropped, not imported as text');
+  /* Same freeze, one level in: a CLOSED <w:t> full of '<x ' with
+     no '>' rescanned per '<' in the run-text tag strip (10.7 s
+     at 40k). Stored entry, readable paragraphs around it. */
+  const closedJunkDocx = makeZip([
+    { name: 'word/document.xml', data: enc(
+      '<w:document xmlns:w="urn:x"><w:body>' +
+      '<w:p><w:r><w:t>Lucía miró el mar.</w:t></w:r></w:p>' +
+      '<w:p><w:r><w:t>' + '<x '.repeat(40000) + '</w:t></w:r></w:p>' +
+      '<w:p><w:r><w:t>El faro brillaba.</w:t></w:r></w:p>' +
+      '</w:body></w:document>') },
+  ]);
+  const closedJunkBook = await BI.parseBook('roto2.docx',
+    closedJunkDocx, inflate);
+  const closedJunkText = closedJunkBook.chapters.map(c =>
+    c.sentences.join(' ')).join(' ');
+  assert.match(closedJunkText, /Lucía miró el mar/);
+  assert.match(closedJunkText, /El faro brillaba/);
+  /* DOCTYPE repeats with no '[' anywhere: the XXE scan must
+     cache "no bracket in the rest", not rescan to end of input
+     per opener (8.6 s at 240k). No subset declared, so the
+     document still imports. */
+  const doctypeDocx = makeZip([
+    { name: 'word/document.xml', data: enc(
+      '<!DOCTYPE '.repeat(60000) + goodDoc) },
+  ]);
+  const doctypeBook = await BI.parseBook('roto3.docx',
+    doctypeDocx, inflate);
+  assert.match(doctypeBook.chapters.map(c =>
+    c.sentences.join(' ')).join(' '), /Lucía miró el mar/);
   const odt = makeZip([
     { name: 'mimetype', data: enc('application/vnd.oasis.opendocument.text') },
     { name: 'content.xml', deflate: true, data: enc(
@@ -873,6 +913,19 @@ Emoji \u55357?\u56832? en el puerto.\par}`;
       audioTrak(drmsEntry)]))]));
   await rejects(BI.parseBook('drm.m4b', drmM4b, inflate),
     /DRM-protected/, 'M4B nested-sinf DRM refused');
+  /* A drms entry with a bogus oversized declared size is still
+     DRM: the entry-type check runs before size validation, so
+     it cannot break out of the stsd walk as plain audio. */
+  const oversizedDrms = Buffer.alloc(36);
+  oversizedDrms.writeUInt32BE(0x7fffffff, 0);
+  oversizedDrms.write('drms', 4, 'latin1');
+  const oversizedDrmM4b = new Uint8Array(Buffer.concat([
+    atom('ftyp', Buffer.from('M4B \0\0\0\0M4B ', 'latin1')),
+    atom('mdat', Buffer.alloc(4096)),
+    atom('moov', Buffer.concat([atom('mvhd', mvhd),
+      audioTrak(oversizedDrms)]))]));
+  await rejects(BI.parseBook('drm2.m4b', oversizedDrmM4b, inflate),
+    /DRM-protected/, 'M4B oversized-drms entry refused');
   /* Empty containers are not playable audio. */
   await rejects(BI.parseBook('vacio.m4b', new Uint8Array(
     atom('ftyp', Buffer.from('M4B \0\0\0\0M4B ', 'latin1'))),

@@ -503,6 +503,26 @@
     }
     return -1;
   }
+  /* Linear equivalent of s.replace(/<[^>]+>/g, replacement): one
+     indexOf pass, '<' to the next '>'. The regex rescanned to end
+     of input per '<' with no '>' after it (quadratic freeze on a
+     closed DOCX run or Markdown line full of '<x ' repeats). No
+     '>' left keeps the rest once, exactly as the regex left it;
+     '<>' is not a tag ([^>]+ needs a character) and stays. */
+  function stripTagSpans(s, replacement) {
+    var out = [], i = 0;
+    while (i < s.length) {
+      var lt = s.indexOf('<', i);
+      if (lt === -1) { out.push(s.slice(i)); break; }
+      var gt = s.indexOf('>', lt + 1);
+      if (gt === -1) { out.push(s.slice(i)); break; }
+      if (gt === lt + 1) { out.push(s.slice(i, lt + 1)); i = lt + 1; continue; }
+      out.push(s.slice(i, lt));
+      if (replacement) out.push(replacement);
+      i = gt + 1;
+    }
+    return out.join('');
+  }
   function stripDangerousBlocks(s) {
     var lower = s.toLowerCase();
     var out = [], i = 0;
@@ -1733,16 +1753,17 @@
       imagesSkipped: images }, chaptersFromSections(sections, t));
   }
   function cleanMdInline(line) {
-    return String(line)
+    /* Tag spans (incl. <https://...> autolinks) strip linearly
+       first; the old /<[^>]+>/g rescanned per '<' on a crafted
+       line. Both strips became a space, as before. */
+    return stripTagSpans(String(line), ' ')
       .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
       .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
       .replace(/\[([^\]]+)\]\[[^\]]*\]/g, '$1')
-      .replace(/<https?:\/\/[^>]+>/g, ' ')
       .replace(/(\*\*|__)(.+?)\1/g, '$2')
       .replace(/(\*|_)(.+?)\1/g, '$2')
       .replace(/~~(.+?)~~/g, '$1')
-      .replace(/`([^`]+)`/g, '$1')
-      .replace(/<[^>]+>/g, ' ');
+      .replace(/`([^`]+)`/g, '$1');
   }
   function checkXmlSafe(xml, label) {
     if (xml.length > LIMITS.markupChars) {
@@ -1753,12 +1774,15 @@
        input per unclosed <!DOCTYPE opener (quadratic freeze). */
     var lower = xml.toLowerCase();
     var bad = lower.indexOf('<!entity') !== -1;
+    /* gt/bracket cache the next '>'/'['; -1 (none in the rest of
+       the file) is cached too — refetching it per <!DOCTYPE
+       opener rescanned to end of input every time (quadratic). */
     var i = 0, gt = -2, bracket = -2;
     while (!bad) {
       var dt = lower.indexOf('<!doctype', i);
       if (dt === -1) break;
-      if (gt < dt) gt = lower.indexOf('>', dt);
-      if (bracket < dt) bracket = lower.indexOf('[', dt);
+      if (gt !== -1 && gt < dt) gt = lower.indexOf('>', dt);
+      if (bracket !== -1 && bracket < dt) bracket = lower.indexOf('[', dt);
       if (bracket !== -1 && (gt === -1 || bracket < gt)) bad = true;
       i = dt + 9;
     }
@@ -1785,7 +1809,7 @@
         var close = s.indexOf('</w:t>', gt + 1);
         if (close === -1) break; /* no close left: drop the rest */
         out.push(decodeEntities(
-          s.slice(gt + 1, close).replace(/<[^>]+>/g, '')));
+          stripTagSpans(s.slice(gt + 1, close), '')));
         i = close + 6;
       } else if (withBreaks &&
           (s.startsWith('<w:tab', lt) || s.startsWith('<w:br', lt))) {
@@ -2236,6 +2260,12 @@
           while (ep + 8 <= bodyEnd) {
             var esize = u32be(bytes, ep);
             var etype = decodeText(bytes.slice(ep + 4, ep + 8));
+            /* DRM entry type first: a drms/enca/encv entry with a
+               bogus declared size must still refuse, not break
+               out of the walk as if it were plain audio. */
+            if (etype === 'drms' || etype === 'enca' || etype === 'encv') {
+              drm = true;
+            }
             var eheader = 8;
             if (esize === 1) {
               if (ep + 16 > bodyEnd) break;
@@ -2244,9 +2274,6 @@
             } else if (esize === 0) esize = bodyEnd - ep;
             if (esize < eheader || ep + esize > bodyEnd + 8) break;
             var eEnd = Math.min(bodyEnd, ep + esize);
-            if (etype === 'drms' || etype === 'enca' || etype === 'encv') {
-              drm = true;
-            }
             var scanTo = Math.min(eEnd, ep + eheader + 262144);
             for (var sp = ep + eheader; sp + 8 <= scanTo; sp++) {
               var isSinf = bytes[sp + 4] === 0x73 && bytes[sp + 5] === 0x69 &&
