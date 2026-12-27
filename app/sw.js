@@ -22,6 +22,7 @@ var PRECACHE = [
   'hook-planned.js',
   'progress-backup.js',
   'safe-links.js',
+  'listening-ladder.js',
   'auto-update.js',
   'widget-snapshot.js',
   'book-import.js',
