@@ -353,11 +353,22 @@
   /* ---- DOM card (browser only) ---- */
   if (typeof document === 'undefined') return;
   var KEY = 'anf-spanish-pocket-journal-v1';
+  /* Private session gate (safe-links.js, loaded before this file and
+     embedded in the standalone build): in a private session the diary
+     is neither read nor written nor exported. If the gate is missing
+     we fail closed — a diary must never persist on a guess. */
+  function privateNow() {
+    var gate = root.AnFSpanishSafe;
+    if (!gate || typeof gate.shouldPersist !== 'function') return true;
+    try { return !gate.shouldPersist(); } catch (e) { return true; }
+  }
   function load() {
+    if (privateNow()) return emptyState();
     try { return normalizeState(JSON.parse(root.localStorage.getItem(KEY) || 'null')); }
     catch (e) { return emptyState(); }
   }
   function store(state) {
+    if (privateNow()) return false;
     try { root.localStorage.setItem(KEY, JSON.stringify(state)); return true; }
     catch (e) { return false; }
   }
@@ -424,12 +435,42 @@
       .forEach(function (n) { card.appendChild(n); });
     view.appendChild(card);
 
+    function blockedPrivate() {
+      if (!privateNow()) return false;
+      input.value = '';
+      note.textContent = 'Private session — the journal is not saved or exported.';
+      return true;
+    }
+    root.addEventListener('anf-private-session-change', function () {
+      /* Both transitions clear the draft; entering private also drops
+         the in-memory diary so nothing private is promoted later, and
+         leaving private reloads only what was durably saved. */
+      input.value = '';
+      state = privateNow() ? emptyState() : load();
+      showWeek = false;
+      weekBtn.setAttribute('aria-expanded', 'false');
+      render();
+    });
     function save() {
+      if (privateNow()) { blockedPrivate(); return; }
       if (!store(state)) {
         note.textContent = 'Could not save on this device (storage full or private mode) — export your journal to keep it.';
       }
     }
     function render() {
+      if (privateNow()) {
+        streak.textContent = 'Private session — the journal is not saved or exported.';
+        coverage.textContent = '';
+        week.textContent = ''; chips.textContent = '';
+        yesterday.textContent = ''; prompt.textContent = '';
+        repeats.textContent = ''; todayList.textContent = '';
+        historyList.textContent = '';
+        input.disabled = true; addBtn.disabled = true;
+        exportBtn.disabled = true; weekBtn.disabled = true;
+        return;
+      }
+      input.disabled = false; addBtn.disabled = false;
+      exportBtn.disabled = false; weekBtn.disabled = false;
       var today = dateKey();
       var n = streakDays(state, today);
       streak.textContent = n
@@ -476,6 +517,7 @@
             pending.length + ')');
           carry.id = 'journal-carry';
           carry.addEventListener('click', function () {
+            if (blockedPrivate()) { render(); return; }
             var moved = carryOver(state, dateKey(),
               'carry-' + Date.now());
             save();
@@ -509,6 +551,7 @@
             (e.done ? 'Mark not done: ' : 'Mark done: ') + e.text);
           doneBtn.setAttribute('aria-pressed', e.done ? 'true' : 'false');
           doneBtn.addEventListener('click', function () {
+            if (blockedPrivate()) { render(); return; }
             toggleDone(state, e.id); save(); render();
           });
           line.appendChild(doneBtn);
@@ -516,6 +559,7 @@
         var del = btn('Borrar');
         del.setAttribute('aria-label', 'Delete entry: ' + e.text);
         del.addEventListener('click', function () {
+          if (blockedPrivate()) { render(); return; }
           removeEntry(state, e.id); save(); render();
         });
         line.appendChild(del);
@@ -559,6 +603,13 @@
         var again = btn('Escribirla otra vez hoy');
         again.id = 'journal-review-again';
         again.addEventListener('click', function () {
+          if (blockedPrivate()) { render(); return; }
+          if (input.value.trim() && input.value.trim() !== pick.text) {
+            note.textContent = 'Tienes una línea sin guardar en el cuadro. ' +
+              'Guárdala o bórrala primero — no la pierdo por ti.';
+            input.focus();
+            return;
+          }
           currentId = pick.listId;
           input.value = pick.text;
           note.textContent = 'Tu l\u00ednea de antes est\u00e1 en el cuadro. ' +
@@ -598,6 +649,7 @@
           'La escribiste en ' + c.count + ' entradas tuyas. ¿La dices mucho?'));
         var yes = btn('Sí, la digo mucho');
         yes.addEventListener('click', function () {
+          if (blockedPrivate()) { render(); return; }
           confirmPhrase(state, c.phrase, today,
             'frase-' + Date.now() + '-' + Math.floor(Math.random() * 1e6));
           save();
@@ -606,6 +658,7 @@
         });
         var no = btn('No');
         no.addEventListener('click', function () {
+          if (blockedPrivate()) { render(); return; }
           dismissPhrase(state, c.phrase); save(); render();
         });
         var r = el('div', 'drill-field');
@@ -615,6 +668,7 @@
       });
     }
     addBtn.addEventListener('click', function () {
+      if (blockedPrivate()) { render(); return; }
       var entry = addEntry(state, currentId, input.value, dateKey(),
         'e-' + Date.now() + '-' + Math.floor(Math.random() * 1e6));
       if (!entry) { note.textContent = 'Escribe una línea primero — una basta.'; return; }
@@ -624,6 +678,7 @@
       render();
     });
     exportBtn.addEventListener('click', function () {
+      if (blockedPrivate()) { render(); return; }
       var blob = new root.Blob([exportText(state)], { type: 'text/plain;charset=utf-8' });
       var url = root.URL.createObjectURL(blob);
       var a = document.createElement('a');

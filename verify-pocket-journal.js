@@ -218,4 +218,12 @@ assert.strictEqual(pick.id, 'rv2', 'oldest in-window line is the pick');
 assert.strictEqual(J.reviewPick(rv, '2026-12-25').id, 'rv2',
   'pick is deterministic within the day');
 
+/* Private-session gate: diary neither read nor written nor exported
+   while private, and fail-closed when the gate is missing. */
+assert.ok(src.includes('AnFSpanishSafe'), 'journal consults the private gate');
+assert.ok(src.includes('anf-private-session-change'),
+  'journal reacts to privacy transitions');
+assert.ok((src.match(/blockedPrivate\(\)/g) || []).length >= 8,
+  'every mutating path is gated');
+
 console.log('verify-pocket-journal: all checks passed');
