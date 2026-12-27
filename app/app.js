@@ -4176,10 +4176,6 @@
         save.textContent = 'Saved — it will show up in Review ✓';
         save.disabled = true;
       } else status.textContent = 'Word was not saved to Review. Try again.';
-      if (!triageReadingAllowed(story)) { save.textContent = 'Private session — not saved'; return; }
-      fsrsAdd(saveLemma, saveEn);
-      save.textContent = 'Saved — it will show up in Review ✓';
-      save.disabled = true;
     });
     body.appendChild(save);
   }
