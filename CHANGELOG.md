@@ -7,6 +7,8 @@ so keep one `## [x.y.z]` section per release.
 
 ## [Unreleased]
 
+- A2 Stories: choose dejar beside quedar and practice leaving an object, allowing an action, and stopping an activity through an original scene and three new examples. No saved responses or grading. Device UNVERIFIED.
+
 ## [1.3.0] — 2026-12-26
 
 > **Android: install the APK over the existing app. Never uninstall
