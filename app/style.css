@@ -269,6 +269,8 @@ input[type="text"] { padding-left: 14px; background-image: none; }
 #pattern-drills .tabs { flex-wrap: wrap; }
 #pattern-drills .tab { flex: 1 0 92px; }
 #pattern-drills .drill-q { display: flex; flex-wrap: wrap; gap: 8px; }
+#pattern-drills > .tabs { flex-wrap: wrap; gap: 2px; }
+#pattern-drills > .tabs > .tab { flex: 1 1 auto; min-width: 44px; white-space: normal; overflow-wrap: anywhere; }
 
 .vocab-tools { display: flex; gap: 8px; margin-bottom: 10px; }
 
