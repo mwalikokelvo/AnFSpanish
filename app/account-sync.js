@@ -45,6 +45,7 @@
 (function (root) {
   'use strict';
   var NS = 'spanish';
+  var ALL_NS = ['anf', 'books', 'spanish', 'kevoroom'];
   var PBKDF2_ITERATIONS = 600000;
   var SESSION_KEY = 'anf-account-sync-v1';
   var QUEUE_KEY = 'anf-account-sync-queue-v1';
@@ -207,6 +208,25 @@
         additionalData: enc.encode(ns + '/' + record.id) },
       key, unb64u(record.ciphertext)).then(function (pt) {
       return JSON.parse(dec.decode(pt));
+    });
+  }
+
+  /* Raw-byte variants for reset re-encryption: plaintext bytes are
+     preserved exactly, whatever JSON shape another app wrote. */
+  function decryptRaw(key, ns, record) {
+    return subtle().subtle.decrypt(
+      { name: 'AES-GCM', iv: unb64u(record.iv),
+        additionalData: enc.encode(ns + '/' + record.id) },
+      key, unb64u(record.ciphertext)).then(function (pt) {
+      return new Uint8Array(pt);
+    });
+  }
+  function encryptRaw(key, ns, id, plaintextBytes) {
+    var iv = randomBytes(12);
+    return subtle().subtle.encrypt(
+      { name: 'AES-GCM', iv: iv, additionalData: enc.encode(ns + '/' + id) },
+      key, plaintextBytes).then(function (ct) {
+      return { iv: b64u(iv), ciphertext: b64u(new Uint8Array(ct)) };
     });
   }
 
@@ -650,71 +670,81 @@
         });
       },
 
-      /* Password reset with the recovery key. The master key changes
-         with the password, so this app's records are re-encrypted.
-         Records from other apps stay under the old key until those
-         apps re-encrypt them — the UI warns about this. */
+      /* Password reset with the recovery key, atomic. The master
+         key changes with the password, so EVERY namespace (all four
+         apps) is re-encrypted locally under the new key and sent in
+         the same reset commit as the new credentials. The server
+         swaps both in one transaction: a crash or failure anywhere
+         leaves the old credentials and old-key records intact
+         together, never a mix. If records changed mid-reset the
+         server refuses (409, nothing changed) and this retries from
+         a fresh prepare. */
       resetWithRecovery: function (email, recoveryShown, newPassword, deviceName) {
         var recoveryBytes = base32Decode(recoveryShown);
         if (recoveryBytes.length !== 32) fail('That recovery key is not complete.');
-        var oldKey, oldAuthProof, salt;
-        /* Begin: the wrapped blob is useless without the 32-byte
-           recovery key, so the server may hand it out by email. */
-        return request('POST', '/api/account/reset', { email: email })
-          .then(function (begin) {
-            salt = begin.salt;
-            return unwrapMaster(begin.wrappedKey, recoveryBytes, salt, iterations);
-          })
-          .then(function (raw) {
-            return Promise.all([importMaster(raw), authProofOf(raw)]);
-          })
-          .then(function (r) {
-            oldKey = r[0]; oldAuthProof = r[1];
-            var newSalt = b64u(randomBytes(16));
-            return deriveMaster(newPassword, newSalt, iterations)
-              .then(function (m) {
-                return Promise.all([
-                  wrapMaster(m.raw, recoveryBytes, newSalt, iterations),
-                  recoveryProofOf(recoveryBytes)])
-                  .then(function (r) {
-                    return request('POST', '/api/account/reset', {
-                      email: email, oldAuthProof: oldAuthProof,
-                      recoveryProof: r[1],
-                      salt: newSalt, authProof: m.authProof,
-                      wrappedKey: r[0],
-                      deviceName: deviceName || 'This device'
-                    }).then(function (data) {
-                      master = m;
-                      adoptSession(email, data);
-                      /* Re-encrypt this namespace under the new key. */
-                      return request('GET', '/api/sync/' + NS, undefined, true)
-                        .then(function (resp) {
-                          var jobs = (resp.records || []).map(function (rec) {
-                            return decryptJSON(oldKey, NS, rec)
+        var writer = 'dev-' + hex(randomBytes(8));
+        return recoveryProofOf(recoveryBytes).then(function (recoveryProof) {
+          function attempt(left) {
+            return request('POST', '/api/account/reset/prepare', {
+              email: email, recoveryProof: recoveryProof
+            }).then(function (prep) {
+              return unwrapMaster(prep.wrappedKey, recoveryBytes,
+                prep.salt, iterations).then(function (raw) {
+                return Promise.all([importMaster(raw), authProofOf(raw)]);
+              }).then(function (r) {
+                var oldKey = r[0], oldAuthProof = r[1];
+                var newSalt = b64u(randomBytes(16));
+                return deriveMaster(newPassword, newSalt, iterations)
+                  .then(function (m) {
+                    return wrapMaster(m.raw, recoveryBytes, newSalt, iterations)
+                      .then(function (wrappedKey) {
+                        var records = {}, count = 0;
+                        var jobs = ALL_NS.map(function (ns) {
+                          records[ns] = [];
+                          return Promise.all((prep.records[ns] || []).map(function (rec) {
+                            return decryptRaw(oldKey, ns, rec)
                               .then(function (plain) {
-                                return encryptJSON(master.key, NS, rec.id, plain);
+                                return encryptRaw(m.key, ns, rec.id, plain);
                               }).then(function (sealed) {
                                 var vv = Object.assign({}, rec.vv);
-                                vv[session.deviceId] = (vv[session.deviceId] || 0) + 1;
-                                return { id: rec.id, vv: vv, updatedAt: now(),
+                                vv[writer] = (vv[writer] || 0) + 1;
+                                count++;
+                                records[ns].push({
+                                  id: rec.id, vv: vv, updatedAt: now(),
                                   tombstone: rec.tombstone,
-                                  deviceId: session.deviceId,
-                                  iv: sealed.iv, ciphertext: sealed.ciphertext };
+                                  deviceId: writer,
+                                  iv: sealed.iv,
+                                  ciphertext: sealed.ciphertext });
                               });
-                          });
-                          return Promise.all(jobs);
-                        }).then(function (records) {
-                          if (!records.length) return { session: session, reencrypted: 0 };
-                          return request('PUT', '/api/sync/' + NS,
-                            { records: records }, true)
-                            .then(function () {
-                              return { session: session, reencrypted: records.length };
-                            });
+                          }));
                         });
-                    });
+                        return Promise.all(jobs).then(function () {
+                          return request('POST', '/api/account/reset', {
+                            email: email, oldAuthProof: oldAuthProof,
+                            recoveryProof: recoveryProof,
+                            salt: newSalt, authProof: m.authProof,
+                            wrappedKey: wrappedKey, records: records,
+                            deviceName: deviceName || 'This device'
+                          });
+                        }).then(function (data) {
+                          master = m;
+                          adoptSession(email, data);
+                          /* Local queue/state hold old-key ciphertext;
+                             never flush them under new credentials. */
+                          storage.removeItem(QUEUE_KEY);
+                          storage.removeItem(STATE_KEY);
+                          return { session: session, reencrypted: count };
+                        });
+                      });
                   });
               });
-          });
+            }).catch(function (e) {
+              if (e && e.status === 409 && left > 1) return attempt(left - 1);
+              throw e;
+            });
+          }
+          return attempt(3);
+        });
       }
     };
 
@@ -902,10 +932,10 @@
         $('account-sync-recovery-input').value.trim(),
         $('account-sync-new-password').value,
         $('account-sync-device').value.trim() || 'This device'), function (r) {
-        say('Password reset. ' + r.reencrypted + ' Spanish section(s) ' +
-          're-encrypted under the new password. Open your other apps and ' +
-          'reset there too — their sections stay under the old key until ' +
-          'each app re-encrypts them.');
+        say('Password reset. ' + r.reencrypted + ' synced record(s) ' +
+          'across all your apps were re-encrypted under the new ' +
+          'password in the same step. Sign in on other devices with ' +
+          'the new password.');
         render();
       });
     };

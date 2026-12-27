@@ -131,6 +131,7 @@ async function main() {
 
   /* Full client against an in-memory spec-shaped server. */
   const accounts = new Map(), sessions = new Map();
+  let failNextResetCommit = false;
   let seq = 0;
   const fakeFetch = async (url, opts) => {
     const pathName = new URL(url).pathname;
@@ -146,7 +147,8 @@ async function main() {
     }
     if (pathName === '/api/account/register') {
       if (accounts.has(body.email)) return reply(409, { error: 'exists' });
-      accounts.set(body.email, { ...body, records: new Map(), devices: new Map() });
+      accounts.set(body.email, { ...body, records: new Map(), devices: new Map(),
+        otherRecords: { anf: [], books: [], kevoroom: [] } });
       const deviceId = 'dev-' + (++seq), token = 'tok-' + seq;
       accounts.get(body.email).devices.set(deviceId, { id: deviceId, name: body.deviceName });
       sessions.set(token, { email: body.email, deviceId });
@@ -159,6 +161,50 @@ async function main() {
       a.devices.set(deviceId, { id: deviceId, name: body.deviceName });
       sessions.set(token, { email: body.email, deviceId });
       return reply(200, { token, deviceId, wrappedKey: a.wrappedKey });
+    }
+    if (pathName === '/api/account/reset/prepare') {
+      const a = accounts.get(body.email);
+      if (!a || a.recoveryProof !== body.recoveryProof) {
+        return reply(401, { error: 'email or recovery key not recognised' });
+      }
+      return reply(200, { salt: a.salt, wrappedKey: a.wrappedKey, records: {
+        anf: a.otherRecords.anf, books: a.otherRecords.books,
+        spanish: [...a.records.values()], kevoroom: a.otherRecords.kevoroom } });
+    }
+    if (pathName === '/api/account/reset') {
+      const a = accounts.get(body.email);
+      if (!a || body.oldAuthProof !== a.authProof) {
+        return reply(401, { error: 'email or recovery key not recognised' });
+      }
+      // Atomic commit: records for every namespace, exact id match,
+      // or nothing changes (mirrors the real server).
+      if (failNextResetCommit) {
+        failNextResetCommit = false;
+        return reply(500, { error: 'simulated crash mid-commit' });
+      }
+      const held = { anf: a.otherRecords.anf, books: a.otherRecords.books,
+        spanish: [...a.records.values()], kevoroom: a.otherRecords.kevoroom };
+      const heldCount = Object.values(held).reduce((n, r) => n + r.length, 0);
+      if (!body.records) {
+        if (heldCount) return reply(409, { error: 'records required; nothing changed' });
+      } else {
+        for (const ns of Object.keys(held)) {
+          const ids = (body.records[ns] || []).map(r => r.id).sort().join();
+          if (ids !== held[ns].map(r => r.id).sort().join()) {
+            return reply(409, { error: 'records changed; nothing changed' });
+          }
+        }
+        a.records = new Map(body.records.spanish.map(r => [r.id, r]));
+        a.otherRecords = { anf: body.records.anf, books: body.records.books,
+          kevoroom: body.records.kevoroom };
+      }
+      a.salt = body.salt; a.authProof = body.authProof;
+      a.wrappedKey = body.wrappedKey;
+      if (body.recoveryProof) a.recoveryProof = body.recoveryProof;
+      const deviceId = 'dev-' + (++seq), token = 'tok-' + seq;
+      a.devices.set(deviceId, { id: deviceId, name: body.deviceName });
+      sessions.set(token, { email: body.email, deviceId });
+      return reply(200, { token, deviceId, recordsReencrypted: heldCount });
     }
     if (!sess) return reply(401, { error: 'session' });
     const acct = accounts.get(sess.email);
@@ -228,7 +274,54 @@ async function main() {
   ok(revoked, 'revoked device rejected');
   const exported = await A.exportAccount();
   ok(exported.namespaces.spanish.length === 1, 'export returns records');
-  await A.deleteAccount('pw-one');
+
+  /* Atomic recovery reset: another app's namespace rides the same
+     commit; a crash mid-commit leaves old credentials + records. */
+  const acct = accounts.get('a@example.invalid');
+  const oldMaster = await S.deriveMaster('pw-one', acct.salt, ITER);
+  const bookSealed = await S.encryptJSON(oldMaster.key, 'books',
+    'book:1', { title: 'kept' });
+  acct.otherRecords.books.push({ id: 'book:1', vv: { 'dev-x': 1 },
+    updatedAt: 1000, tombstone: false, deviceId: 'dev-x', ...bookSealed });
+  const bookCipherBefore = acct.otherRecords.books[0].ciphertext;
+  const C = mk(storage());
+  failNextResetCommit = true;
+  let crashRejected = false;
+  try {
+    await C.resetWithRecovery('a@example.invalid', reg.recoveryKey,
+      'pw-two', 'C');
+  } catch (e) { crashRejected = e.status === 500; }
+  ok(crashRejected, 'simulated crash mid-commit surfaces as failure');
+  ok(acct.otherRecords.books[0].ciphertext === bookCipherBefore,
+    'failed commit leaves records untouched');
+  const stillOld = mk(storage());
+  await stillOld.login('a@example.invalid', 'pw-one', 'still-old');
+  ok(true, 'old password still works after failed commit');
+  const resetOut = await C.resetWithRecovery('a@example.invalid',
+    reg.recoveryKey, 'pw-two', 'C');
+  ok(resetOut.reencrypted === 2,
+    'reset re-encrypts every namespace in one commit');
+  const newMaster = await S.deriveMaster('pw-two', acct.salt, ITER);
+  const bookAfter = acct.otherRecords.books[0];
+  ok(bookAfter.ciphertext !== bookCipherBefore,
+    'other-namespace ciphertext swapped in the commit');
+  ok((await S.decryptJSON(newMaster.key, 'books', bookAfter)).title === 'kept',
+    'other-namespace record decrypts under new password');
+  let oldKeyFailed = false;
+  try { await S.decryptJSON(oldMaster.key, 'books', bookAfter); }
+  catch (e) { oldKeyFailed = true; }
+  ok(oldKeyFailed, 'old key cannot decrypt after reset');
+  const storeD = storage();
+  const D = mk(storeD);
+  await D.login('a@example.invalid', 'pw-two', 'D');
+  await D.syncNow();
+  ok(JSON.parse(storeD.m['anf-spanish-points']).total === 42,
+    'spanish progress survives atomic reset');
+  let oldLoginFailed = false;
+  try { await mk(storage()).login('a@example.invalid', 'pw-one', 'old'); }
+  catch (e) { oldLoginFailed = e.status === 401; }
+  ok(oldLoginFailed, 'old password dead after reset');
+  await C.deleteAccount('pw-two');
   ok(accounts.size === 0, 'delete wipes account');
   ok(storeA.m['anf-spanish-points'] === J({ total: 42 }),
     'local progress stays after delete');
