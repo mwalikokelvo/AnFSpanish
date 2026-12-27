@@ -34,6 +34,7 @@ var PRECACHE = [
   'reading-path.js',
   'micro-lessons.js',
   'pattern-drills.js',
+  'body-diagram.js',
   'cloze-srs.js',
   'listening-loop.js',
   'third-student.js',
