@@ -384,6 +384,19 @@
       if (!restored) fail('Import failed and previous progress could not be fully confirmed restored. Keep your backup.');
       fail('Import failed and your previous progress was put back. (' + (e && e.message || e) + ')');
     }
+    /* Replace removed these stores on purpose: record explicit
+       delete intents so account sync propagates the deletion
+       instead of resurrecting them. Absence alone never does. */
+    if (mode === 'replace' && root.AnFAccountSync &&
+        typeof root.AnFAccountSync.noteDeleteIntent === 'function') {
+      Object.keys(STORES).forEach(function (key) {
+        if (!(key in data.stores) && before[key] !== null &&
+            before[key] !== undefined) {
+          try { root.AnFAccountSync.noteDeleteIntent(storage, key); }
+          catch (e) { /* not a syncable store: nothing to record */ }
+        }
+      });
+    }
   }
 
   var api = { STORES: STORES, LIMIT: LIMIT, exportProgress: exportProgress,
