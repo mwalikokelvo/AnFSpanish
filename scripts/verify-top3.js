@@ -41,5 +41,5 @@ for (const seed of [0, 1, 17, 47, 999]) {
 }
 assert.strictEqual(m.repeatScore('El año','el an\u0303o').pct,100,'decomposed ñ');
 const posSeq=m.buildExam(3).map(q=>q.answer).join('');
-assert.ok(!/^(0123)+$/.test(posSeq),'exam positions not rotating pattern: '+posSeq);
+for(const sd of [0,1,3,17,47]){const sq=m.buildExam(sd).map(q=>q.answer);let rot=true;for(let i=1;i<sq.length;i++)if(sq[i]!==(sq[i-1]+1)%4)rot=false;assert.ok(!rot,'exam +1 rotation seed '+sd);}
 console.log('top3 verify: all assertions passed (6 scenes/48 words, 12-step path, repeat, exam x5 seeds)');
