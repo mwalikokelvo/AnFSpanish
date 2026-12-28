@@ -73,4 +73,21 @@ var ANF_STREET_FILLERS = [
       { q: 'A polite pause while you think is…', o: ['este…', 'nunca', 'siempre', 'aquí'], a: 0, w: 'Este… is a common hesitation filler.' }
     ]
   }
+,
+  {
+    id: "doctor-fillers",
+    title: "At the doctor fillers",
+    body: "At the doctor you may pause or soften. Pues… gives you a second. Bueno… softens a complaint. O sea… explains a symptom. These work in Spain, Mexico and Argentina. Use them lightly.",
+    examples: [
+      { es: "Pues… me duele aquí desde ayer.", en: "Well… it has hurt here since yesterday." },
+      { es: "Bueno, no es muy fuerte.", en: "Well, it is not very strong." },
+      { es: "O sea, solo cuando respiro.", en: "I mean, only when I breathe." }
+    ],
+    quiz: [
+      { q: "Which filler softens a complaint?", o: ["pues", "bueno", "o sea", "este"], a: 1, w: "Bueno softens what comes next." },
+      { q: "What does o sea introduce?", o: ["a command", "an explanation", "a price", "a greeting"], a: 1, w: "O sea means I mean or that is to say." },
+      { q: "Are these fillers regional?", o: ["only Spain", "only Mexico", "both everywhere", "neither"], a: 2, w: "Pues, bueno and o sea are used in Spain, Mexico and Argentina." }
+    ]
+  }
+
 ];

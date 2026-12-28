@@ -1,4 +1,5 @@
 # Changelog
+- Street pack "At the doctor fillers" (id doctor-fillers, 3 examples + 3-question quiz). Original content. Covered by verify-round79c.js. UNVERIFIED on a real browser.
 - Usage-doubts lesson «Quizá» or «quizás»? (id usage-doubts-28, 3-question quiz). Original content in our own words from RAE DPD / DLE. Covered by verify-round79b.js. UNVERIFIED on a real browser.
 - Dictation set "At the doctor" (id doctor-visit, 12 sentences, all/es/la tags). Original content. Covered by verify-round79a.js. UNVERIFIED on a real browser.
 - Usage-doubts lesson «Quizá» or «quizás»? (id quiza-quizas, 3-question quiz). Original content in our own words from RAE DPD / DLE.

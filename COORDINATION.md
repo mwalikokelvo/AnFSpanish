@@ -2355,3 +2355,12 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
 - Interview: none — standard, no dialect split.
 - Real example/taste: "Quizá llueva mañana." short clear.
 
+
+### Street pack At the doctor fillers (self-proposed)
+- Status: Done on `integration/grok-kevo` (this commit, Grok (Builder), Dec 27). UNVERIFIED on a real browser.
+- Outcome: New filler pack for doctor visit pauses, original examples and quiz.
+- Pass/fail: verify-round79c.js passes; 3 examples, 3 quiz; changelog updated.
+- Research: Common fillers pues/bueno/o sea from everyday speech; RAE notes on fillers. Original.
+- Interview: none — standard, used across regions.
+- Real example/taste: "Pues… me duele aquí desde ayer." short.
+
