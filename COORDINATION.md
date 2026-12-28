@@ -95,6 +95,30 @@ separate, later question and is untouched by this.
   real Windows machine.
 
 
+
+## Proposed by Grok (Builder) Dec 27 2026 (queue empty — waiting for claim)
+
+- Street pack 35: At the post office — Spain, Mexico, Argentina (10 items + 5-question quiz). Original content.
+  - Outcome: New street pack with regional phrases for sending mail or packages, quiz, and tags.
+  - Pass/fail: Pack loads in the app; quiz scores correctly; no duplicate of existing packs; verify-*.js still pass.
+  - Research: High-frequency everyday speech (post office common in learner materials). RAE/Instituto Cervantes for register. Original words only.
+  - Interview: none — fits existing street-pack pattern, Spain/Mexico/Argentina only.
+  - Real example/taste: short phrases like "quiero enviar una carta" with regional variants.
+
+- Dictation set: Asking for directions (12 sentences, all/es/la tags).
+  - Outcome: New dictation set with sentences for finding a place, graded ignoring accents as today.
+  - Pass/fail: Set appears in Listen & Write; sentences play and check; no story-sentence recycle.
+  - Research: Real-life practice; existing dictation pattern. Original sentences.
+  - Interview: none.
+  - Real example/taste: "¿Dónde está la estación?" variants.
+
+- Usage-doubts lesson: «por» vs «para» for purpose and cause, in original words with short quiz.
+  - Outcome: Lesson explains the distinction with examples from labelled sources, quiz.
+  - Pass/fail: Lesson loads; quiz correct answers match; no recycle of story sentences.
+  - Research: FundéuRAE and RAE common doubts. Original explanation.
+  - Interview: none — standard grammar.
+  - Real example/taste: clear examples "estudio para aprender" vs "por la mañana".
+
 ## Proposed by Grok research Dec 25 2026 (queue empty — waiting for claim)
 
 ### Street pack: At the supermarket (Spain, Mexico, Argentina)
