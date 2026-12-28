@@ -2383,3 +2383,11 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
 - Interview: none — common scenario, regional tags.
 - Real example/taste: short original phrases for everyday use.
 
+
+### Dictation set: Ordering food at a restaurant
+- Outcome: New 12-sentence dictation set with original sentences.
+- Pass/fail: unique id; sentences have r/es/en; verify script passes.
+- Research: Existing dictation pattern; real-life practice. Original sentences.
+- Interview: none.
+- Real example/taste: original everyday sentences.
+
