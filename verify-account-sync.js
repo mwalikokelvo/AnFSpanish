@@ -32,7 +32,11 @@ async function main() {
   ok(S.NS === 'spanish', 'namespace is spanish');
   S.NEVER_SYNC.forEach(k =>
     ok(!(k in S.STORES), 'never syncs: ' + k));
-  ok('anf-spanish-pocket-journal-v1' in S.STORES, 'journal syncs');
+  ok(!('anf-spanish-pocket-journal-v1' in S.STORES), 'pocket journal never syncs (local-only promise)');
+  ok(!('anf-spanish-my-lines-v1' in S.STORES), 'my-lines never sync (local-only promise)');
+  const arDst = storage();
+  S.applyPlain(arDst, { store: 'anf-spanish-voice', value: 'ar' });
+  ok(arDst.m['anf-spanish-voice'] === 'ar', 'Argentina voice setting syncs');
   ok('anf-spanish-user-dict' in S.STORES, 'saved words sync');
   ok('anf-spanish-voice' in S.STORES && 'anf-spanish-theme' in S.STORES,
     'settings sync');
@@ -325,6 +329,189 @@ async function main() {
   ok(accounts.size === 0, 'delete wipes account');
   ok(storeA.m['anf-spanish-points'] === J({ total: 42 }),
     'local progress stays after delete');
+
+  /* ---- P1 regressions (Dec 27 holds) ---- */
+  const storeE = storage({
+    'anf-spanish-points': J({ total: 7 }),
+    'anf-spanish-pocket-journal-v1': J({ entries: ['synthetic journal'] }),
+    'anf-spanish-my-lines-v1': J({ lines: ['synthetic line'] }),
+    'anf-spanish-voice': 'ar'
+  });
+  const E = mk(storeE);
+  const regE = await E.register('e@example.invalid', 'pw-e', 'E');
+  await E.syncNow();
+  const acctE = accounts.get('e@example.invalid');
+  const eIds = [...acctE.records.keys()];
+  ok(!eIds.some(id => id.includes('pocket-journal') || id.includes('my-lines')),
+    'journal/my-lines never uploaded');
+  ok(eIds.includes('store:anf-spanish-voice'), 'ar voice uploaded');
+
+  /* Unlock is server-verified: wrong password cannot unlock. */
+  const E2 = mk(storeE);
+  ok(!!E2.session && !E2.unlocked, 'session survives reload, key does not');
+  let wrongUnlock = false;
+  try { await E2.unlock('pw-wrong'); } catch (e) { wrongUnlock = e.status === 401; }
+  ok(wrongUnlock && !E2.unlocked, 'wrong password unlock refused by server');
+  storeE.m['anf-spanish-points'] = J({ total: 8 });
+  await E2.unlock('pw-e');
+  ok(E2.unlocked, 'correct password unlocks after server proof');
+  await E2.syncNow();
+  const storeF = storage();
+  const F = mk(storeF);
+  await F.login('e@example.invalid', 'pw-e', 'F');
+  await F.syncNow();
+  ok(JSON.parse(storeF.m['anf-spanish-points']).total === 8,
+    'post-unlock upload readable by another device');
+  ok(storeF.m['anf-spanish-voice'] === 'ar', 'ar voice applies on other device');
+  ok(!('anf-spanish-pocket-journal-v1' in storeF.m),
+    'journal absent on other device');
+
+  /* Forged unauthenticated tombstone is excluded, never applied. */
+  acctE.records.set('store:anf-spanish-points', {
+    id: 'store:anf-spanish-points', vv: { forged: 99 },
+    updatedAt: Date.now() + 100000, tombstone: true,
+    deviceId: 'forged', iv: 'aXY', ciphertext: 'Zm9yZ2Vk' });
+  const forgedOut = await F.syncNow();
+  ok(storeF.m['anf-spanish-points'] !== undefined &&
+    JSON.parse(storeF.m['anf-spanish-points']).total === 8,
+    'forged tombstone does not delete local progress');
+  ok(forgedOut.undecryptable.includes('store:anf-spanish-points'),
+    'forged tombstone reported undecryptable');
+  /* Restore the genuine record from E's next sync. */
+  acctE.records.delete('store:anf-spanish-points');
+  storeE.m['anf-spanish-points'] = J({ total: 9 });
+  await E2.syncNow();
+  await F.syncNow();
+  ok(JSON.parse(storeF.m['anf-spanish-points']).total === 9,
+    'genuine record flows again after forged one removed');
+
+  /* Absence without delete intent never tombstones; intent does, once. */
+  delete storeF.m['anf-spanish-points'];
+  await F.syncNow();
+  ok(JSON.parse(storeF.m['anf-spanish-points']).total === 9,
+    'mere absence restores from account, no tombstone generated');
+  ok([...acctE.records.values()].every(r => !r.tombstone),
+    'no tombstone on server without explicit intent');
+  F.noteDeleteIntent('anf-spanish-points');
+  delete storeF.m['anf-spanish-points'];
+  await F.syncNow();
+  const tomb = acctE.records.get('store:anf-spanish-points');
+  ok(tomb && tomb.tombstone === true, 'explicit intent propagates tombstone');
+  const tombVv = J(tomb.vv);
+  await F.syncNow();
+  await F.syncNow();
+  ok(J(acctE.records.get('store:anf-spanish-points').vv) === tombVv,
+    'acknowledged tombstone never regenerates on idle syncs');
+  ok(!('anf-spanish-points' in storeF.m), 'deleted store stays deleted locally');
+
+  /* Account isolation: second account inherits no queue/state. */
+  const G = mk(storeF);
+  await G.register('g@example.invalid', 'pw-g', 'G');
+  ok(G.pendingCount() === 0, 'new account starts with empty queue');
+  ok(G.conflicts().length === 0, 'new account starts with no conflicts');
+  await G.syncNow();
+  const acctG = accounts.get('g@example.invalid');
+  ok(![...acctG.records.values()].some(r => r.tombstone),
+    'previous account tombstone never sent to new account');
+
+  /* Private gate: sync/register/unlock refuse, nothing sent. */
+  const privStore = storage({ 'anf-spanish-points': J({ total: 1 }) });
+  const P = S.createClient({ baseUrl: 'https://sync.test',
+    storage: privStore, fetchImpl: fakeFetch,
+    pbkdf2Iterations: ITER, canSync: () => false });
+  let privRefused = false;
+  try { await P.register('p@example.invalid', 'pw-p', 'P'); }
+  catch (e) { privRefused = /Private session/.test(e.message); }
+  ok(privRefused && !accounts.has('p@example.invalid'),
+    'private session: register refused, nothing sent');
+
+  /* Queue revert: offline-queued edit reverted before retry is dropped. */
+  const storeH = storage({ 'anf-spanish-points': J({ total: 1 }) });
+  const H = mk(storeH);
+  await H.register('h@example.invalid', 'pw-h', 'H');
+  await H.syncNow();
+  const acctH = accounts.get('h@example.invalid');
+  storeH.m['anf-spanish-points'] = J({ total: 2 });
+  /* Simulate a failed sync leaving total=2 queued: plant queue via a
+     sync against a fetch that fails only the PUT. */
+  let failPutOnce = true;
+  const failingFetch = async (url, opts) => {
+    if (failPutOnce && new URL(url).pathname === '/api/sync/spanish') {
+      failPutOnce = false;
+      return { ok: false, status: 503,
+        text: async () => J({ error: 'down' }) };
+    }
+    return fakeFetch(url, opts);
+  };
+  const Hfail = S.createClient({ baseUrl: 'https://sync.test',
+    storage: storeH, fetchImpl: failingFetch, pbkdf2Iterations: ITER });
+  await Hfail.unlock('pw-h');
+  let queueFailed = false;
+  try { await Hfail.syncNow(); } catch (e) { queueFailed = true; }
+  ok(queueFailed && Hfail.pendingCount() === 1,
+    'failed sync queues the encrypted edit');
+  storeH.m['anf-spanish-points'] = J({ total: 1 }); /* revert */
+  await Hfail.syncNow();
+  ok(JSON.parse(storeH.m['anf-spanish-points']).total === 1,
+    'reverted edit is not resurrected by queue retry');
+  const storeI = storage();
+  const I = mk(storeI);
+  await I.login('h@example.invalid', 'pw-h', 'I');
+  await I.syncNow();
+  ok(JSON.parse(storeI.m['anf-spanish-points']).total === 1,
+    'server never received the reverted edit');
+
+  /* Edit during in-flight sync is preserved, then uploads. */
+  storeH.m['anf-spanish-points'] = J({ total: 5 });
+  let releasePut, slowOnce = true;
+  const slowFetch = async (url, opts) => {
+    if (slowOnce && new URL(url).pathname === '/api/sync/spanish' &&
+        opts.method === 'PUT') {
+      slowOnce = false;
+      const resp = await fakeFetch(url, opts);
+      await new Promise(r => { releasePut = r; });
+      return resp;
+    }
+    return fakeFetch(url, opts);
+  };
+  const Hslow = S.createClient({ baseUrl: 'https://sync.test',
+    storage: storeH, fetchImpl: slowFetch, pbkdf2Iterations: ITER });
+  await Hslow.unlock('pw-h');
+  releasePut = null;
+  const inFlight = Hslow.syncNow();
+  while (!releasePut) await new Promise(r => setTimeout(r, 5));
+  storeH.m['anf-spanish-points'] = J({ total: 99 });
+  releasePut();
+  const slowOut = await inFlight;
+  ok(JSON.parse(storeH.m['anf-spanish-points']).total === 99,
+    'edit made during sync is preserved, not overwritten');
+  ok(slowOut.preservedEdits.includes('store:anf-spanish-points'),
+    'preserved edit reported');
+  await Hslow.syncNow();
+  const storeJ = storage();
+  const Jc = mk(storeJ);
+  await Jc.login('h@example.invalid', 'pw-h', 'J');
+  await Jc.syncNow();
+  ok(JSON.parse(storeJ.m['anf-spanish-points']).total === 99,
+    'preserved edit uploads on next sync');
+
+  /* Logout fences a late sync response. */
+  storeH.m['anf-spanish-points'] = J({ total: 100 });
+  slowOnce = true;
+  const Hlate = S.createClient({ baseUrl: 'https://sync.test',
+    storage: storeH, fetchImpl: slowFetch, pbkdf2Iterations: ITER });
+  await Hlate.unlock('pw-h');
+  releasePut = null;
+  const lateFlight = Hlate.syncNow();
+  while (!releasePut) await new Promise(r => setTimeout(r, 5));
+  Hlate.signOut();
+  storeH.m['anf-spanish-points'] = J({ total: 101 });
+  releasePut();
+  let lateRefused = false;
+  try { await lateFlight; } catch (e) { lateRefused = /interrupted/.test(e.message); }
+  ok(lateRefused, 'late response after sign-out is fenced');
+  ok(JSON.parse(storeH.m['anf-spanish-points']).total === 101,
+    'late response applied nothing after sign-out');
 
   /* Static wiring pins. */
   const index = fs.readFileSync(path.join(root, 'app/index.html'), 'utf8');

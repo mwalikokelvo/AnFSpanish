@@ -1,7 +1,8 @@
 /* Account sync — same account, many devices (opt-in, end-to-end encrypted).
    Original small client core, no dependencies, WebCrypto only. The same
    core shape is duplicated per app; this slice syncs the "spanish"
-   namespace: progress, journal, saved words and settings.
+   namespace: progress, saved words and settings. The pocket
+   journal and my-lines are promised local-only and never sync.
 
    Crypto (shared spec, Dec 26):
    - salt: 16 random bytes per account, stored server-side.
@@ -29,7 +30,9 @@
 
    Spanish data mapping: one record per learner store, id
    "store:<localStorage key>", from the same allowlist the progress
-   backup uses, plus the pocket journal and saved-word stores. Cloud
+   backup uses, plus saved-word stores. Pocket journal and
+   my-lines stay local-only by their own promise and are excluded
+   even though they hold learner writing. Cloud
    API keys ('anf-spanish-explain') and imported book text (IndexedDB)
    never sync. First sync uploads existing local stores as initial
    version vectors with updatedAt 0, so data already on the account is
@@ -99,12 +102,12 @@
     'anf-spanish-user-dict': 'array',
     'anf-pattern-drills-saved-v1': 'array',
     'anf-hook-planned-v2': 'object',
-    'anf-spanish-pocket-journal-v1': 'object',
-    'anf-micro-saved-v1': 'array',
-    'anf-spanish-my-lines-v1': 'object'
+    'anf-micro-saved-v1': 'array'
   };
   var NEVER_SYNC = ['anf-spanish-explain', 'anf-spanish-books',
-    'anf-spanish-retell-texts-v1', 'anf-spanish-private-session'];
+    'anf-spanish-retell-texts-v1', 'anf-spanish-private-session',
+    'anf-spanish-pocket-journal-v1', 'anf-spanish-my-lines-v1',
+    'anf-spanish-read-room-v1', 'anf-exact-steps-v1'];
 
   function subtle() {
     var c = root.crypto || (typeof crypto !== 'undefined' ? crypto : null);
@@ -346,7 +349,7 @@
     var want = STORES[key];
     if (!want) fail('Not a syncable store: ' + key);
     if (want === 'raw') {
-      if (value !== 'es' && value !== 'mx') fail('Bad voice setting.');
+      if (['es', 'mx', 'ar'].indexOf(value) < 0) fail('Bad voice setting.');
       return value;
     }
     if (want === 'string') {
@@ -400,6 +403,67 @@
     var master = null; /* {raw,key,authProof,salt} memory only */
     var session = null;
     try { session = JSON.parse(storage.getItem(SESSION_KEY) || 'null'); } catch (e) {}
+    /* Generation fences every async operation: sign-out, a new
+       sign-in, locking, or entering a private session invalidates
+       work started before it, so a late response can never apply
+       under the wrong session or after logout. */
+    var generation = 0;
+    var syncInFlight = null;
+    function canSync() {
+      if (typeof opts.canSync === 'function') return !!opts.canSync();
+      var safe = root.AnFSpanishSafe;
+      if (safe && typeof safe.shouldPersist === 'function') {
+        return !!safe.shouldPersist();
+      }
+      /* In the browser a missing guard fails closed; under node
+         (verifier) there is no private session to honour. */
+      return typeof document === 'undefined';
+    }
+    function assertCanSync() {
+      if (!canSync()) {
+        fail('Private session — account sync is paused. Nothing was ' +
+          'read, sent, or changed. Leave the private session to sync.');
+      }
+    }
+    /* State and queue are partitioned by server + account: a second
+       account on this installation never inherits the first one's
+       version vectors, hashes, conflicts, or queued ciphertext. */
+    function scopeId(forSession) {
+      var s = forSession || session;
+      if (!s || !s.email) return null;
+      return encodeURIComponent(String(s.baseUrl || opts.baseUrl || '') +
+        '|' + String(s.email).trim().toLowerCase());
+    }
+    function stateKey(forSession) {
+      var id = scopeId(forSession);
+      return id ? STATE_KEY + ':' + id : STATE_KEY + ':signed-out';
+    }
+    function queueKey(forSession) {
+      var id = scopeId(forSession);
+      return id ? QUEUE_KEY + ':' + id : QUEUE_KEY + ':signed-out';
+    }
+    function intentsKey(forSession) {
+      var id = scopeId(forSession);
+      return 'anf-account-sync-delete-intents-v1' + (id ? ':' + id : '');
+    }
+    /* Legacy unscoped state/queue cannot be attributed safely to a
+       new sign-in; migrate only when the previous saved session is
+       the same server + account, otherwise discard it so one
+       account's ciphertext can never ride into another. */
+    function migrateLegacy(previous, next) {
+      var same = previous && next &&
+        String(previous.email || '').toLowerCase() ===
+          String(next.email || '').toLowerCase() &&
+        String(previous.baseUrl || '') === String(next.baseUrl || '');
+      [[STATE_KEY, stateKey(next)], [QUEUE_KEY, queueKey(next)]]
+        .forEach(function (pair) {
+          var legacy = storage.getItem(pair[0]);
+          if (legacy !== null && same && storage.getItem(pair[1]) === null) {
+            storage.setItem(pair[1], legacy);
+          }
+          if (legacy !== null) storage.removeItem(pair[0]);
+        });
+    }
 
     function baseUrl() {
       var b = (opts.baseUrl || (session && session.baseUrl) || '').replace(/\/+$/, '');
@@ -425,7 +489,8 @@
         if (!session || !session.token) fail('Sign in first.');
         headers.Authorization = 'Bearer ' + session.token;
       }
-      return fetchImpl(baseUrl() + path, {
+      var requestBase = baseUrl();
+      return fetchImpl(requestBase + path, {
         method: method, headers: headers,
         body: body === undefined ? undefined : JSON.stringify(body)
       }).then(function (res) {
@@ -441,9 +506,14 @@
         });
       });
     }
-    function adoptSession(email, data) {
+    function adoptSession(email, data, deviceName) {
+      var previous = session;
       session = { email: email, token: data.token, deviceId: data.deviceId,
+        deviceName: deviceName || (previous && previous.deviceName) ||
+          'This device',
         baseUrl: baseUrl() };
+      generation++;
+      migrateLegacy(previous, session);
       saveSession();
       return session;
     }
@@ -454,6 +524,8 @@
       stores: STORES,
 
       register: function (email, password, deviceName) {
+        assertCanSync();
+        var gen = generation;
         var salt = b64u(randomBytes(16));
         var recovery = newRecoveryKey();
         return deriveMaster(password, salt, iterations).then(function (m) {
@@ -468,11 +540,14 @@
             wrappedKey: r[0], deviceName: deviceName || 'This device'
           });
         }).then(function (data) {
-          adoptSession(email, data);
+          if (gen !== generation) fail('Sign-in was interrupted; nothing was changed here.');
+          adoptSession(email, data, deviceName);
           return { session: session, recoveryKey: recovery.shown };
-        });
+        }).catch(function (e) { master = null; throw e; });
       },
       login: function (email, password, deviceName) {
+        assertCanSync();
+        var gen = generation;
         return request('POST', '/api/account/salt', { email: email })
           .then(function (r) { return deriveMaster(password, r.salt, iterations); })
           .then(function (m) {
@@ -482,7 +557,8 @@
               deviceName: deviceName || 'This device'
             });
           }).then(function (data) {
-            adoptSession(email, data);
+            if (gen !== generation) fail('Sign-in was interrupted; nothing was changed here.');
+            adoptSession(email, data, deviceName);
             return { session: session, wrappedKey: data.wrappedKey };
           }).catch(function (e) { master = null; throw e; });
       },
@@ -490,12 +566,33 @@
          the key did not (by design). */
       unlock: function (password) {
         if (!session) fail('Sign in first.');
-        return request('POST', '/api/account/salt', { email: session.email })
+        assertCanSync();
+        var gen = generation, email = session.email;
+        var deviceName = session.deviceName || 'This device';
+        /* Server-bound proof before any write: the derived proof is
+           verified by the server (login) and the key is adopted
+           only on success. A wrong password can therefore never
+           unlock, upload under a wrong key, or strand records.
+           This mints a fresh device session per unlock, as in the
+           sibling clients; the old token is superseded locally. */
+        return request('POST', '/api/account/salt', { email: email })
           .then(function (r) { return deriveMaster(password, r.salt, iterations); })
-          .then(function (m) { master = m; return true; });
+          .then(function (m) {
+            return request('POST', '/api/account/login', {
+              email: email, authProof: m.authProof, deviceName: deviceName
+            }).then(function (data) {
+              if (gen !== generation || !session || session.email !== email) {
+                fail('Unlock was interrupted; nothing was changed here.');
+              }
+              master = m;
+              adoptSession(email, data, deviceName);
+              return true;
+            });
+          }).catch(function (e) { master = null; throw e; });
       },
+      lock: function () { master = null; generation++; },
       signOut: function () {
-        master = null; session = null; saveSession();
+        master = null; session = null; generation++; saveSession();
       },
       devices: function () {
         return request('GET', '/api/account/devices', undefined, true)
@@ -520,7 +617,10 @@
             return request('DELETE', '/api/account',
               { email: session.email, authProof: m.authProof }, true);
           }).then(function (r) {
+            var qk = queueKey(), sk = stateKey(), ik = intentsKey();
             client.signOut();
+            storage.removeItem(qk); storage.removeItem(sk);
+            storage.removeItem(ik);
             storage.removeItem(QUEUE_KEY); storage.removeItem(STATE_KEY);
             return r;
           });
@@ -531,129 +631,337 @@
       passkeyLogin: function (email) { return passkeyFlow('login', email); },
 
       pendingCount: function () {
-        return loadJSON(QUEUE_KEY, { records: [] }).records.length;
+        return loadJSON(queueKey(), { records: [] }).records.length;
       },
       conflicts: function () {
-        return loadJSON(STATE_KEY, { conflicts: [] }).conflicts || [];
+        return loadJSON(stateKey(), { conflicts: [] }).conflicts || [];
       },
       lastReceipt: function () {
-        return loadJSON(STATE_KEY, {}).lastReceipt || null;
+        return loadJSON(stateKey(), {}).lastReceipt || null;
       },
+
+      /* Explicit delete intent: the only way a local absence ever
+         becomes a tombstone. A store that merely disappears
+         (storage eviction, corruption, rollback) never deletes the
+         account copy; it is restored on the next sync instead. */
+      noteDeleteIntent: function (storeKey) {
+        if (!STORES[storeKey]) fail('Not a syncable store: ' + storeKey);
+        var intents = loadJSON(intentsKey(), []);
+        if (intents.indexOf(storeKey) < 0) intents.push(storeKey);
+        storage.setItem(intentsKey(), JSON.stringify(intents));
+        return intents.slice();
+      },
+      deleteIntents: function () { return loadJSON(intentsKey(), []); },
 
       syncNow: function () {
         if (!session) fail('Sign in first.');
         if (!master) fail('Unlock with your password first — the key is never stored.');
-        var state = loadJSON(STATE_KEY, { vvById: {}, hashById: {}, conflicts: [] });
-        var queue = loadJSON(QUEUE_KEY, { records: [] });
-        var collected = collectLocal(storage);
-        var present = {};
-        var jobs = collected.records.map(function (plain) {
-          present[plain.id] = true;
-          var text = JSON.stringify(plain);
-          return hashPlain(text).then(function (hash) {
-            if (state.hashById[plain.id] === hash) return null;
-            var known = state.vvById[plain.id];
-            var vv = Object.assign({}, known || {});
-            vv[session.deviceId] = (vv[session.deviceId] || 0) + 1;
-            if (text.length > MAX_RECORD_BYTES) {
-              fail('Store ' + plain.store + ' is too large to sync (over 2 MiB).');
+        assertCanSync();
+        if (syncInFlight) return syncInFlight;
+        var gen = generation;
+        var mySession = session, myMaster = master;
+        var myStateKey = stateKey(), myQueueKey = queueKey();
+        var myIntentsKey = intentsKey();
+        function fenced() {
+          return gen !== generation || session !== mySession ||
+            master !== myMaster || !canSync();
+        }
+        function abortIfFenced() {
+          if (fenced()) {
+            fail('Sync was interrupted (signed out, locked, or private ' +
+              'session). Nothing from that response was applied.');
+          }
+        }
+        /* A record may mutate local state only after it decrypts
+           under the account key and its plaintext schema matches
+           its id exactly. A forged tombstone (no valid ciphertext)
+           is excluded before merge, never applied. */
+        function validateRecord(rec) {
+          if (!rec || typeof rec.id !== 'string' ||
+              rec.id.indexOf('store:') !== 0 ||
+              !STORES[rec.id.slice(6)] ||
+              typeof rec.iv !== 'string' || !rec.iv ||
+              typeof rec.ciphertext !== 'string' || !rec.ciphertext ||
+              typeof rec.tombstone !== 'boolean' ||
+              !Number.isFinite(rec.updatedAt) ||
+              !rec.vv || typeof rec.vv !== 'object' || Array.isArray(rec.vv) ||
+              !Object.keys(rec.vv).every(function (k) {
+                return Number.isFinite(rec.vv[k]) && rec.vv[k] >= 0;
+              })) {
+            return Promise.resolve(null);
+          }
+          return decryptJSON(myMaster.key, NS, rec).then(function (plain) {
+            if (!plain || plain.store !== rec.id.slice(6)) return null;
+            if (rec.tombstone) {
+              return plain.deleted === true ? { rec: rec, plain: plain } : null;
             }
-            return encryptJSON(master.key, NS, plain.id, plain)
-              .then(function (sealed) {
-                return { id: plain.id, vv: vv,
-                  /* First sight of this store on this device: initial
-                     vv at updatedAt 0 so account data is never
-                     silently overwritten; clashes become conflicts. */
-                  updatedAt: known ? now() : 0,
-                  tombstone: false, deviceId: session.deviceId,
-                  iv: sealed.iv, ciphertext: sealed.ciphertext,
-                  _hash: hash };
+            checkValue(plain.store, plain.value);
+            return { rec: rec, plain: plain };
+          }).catch(function () { return null; });
+        }
+
+        var run = (function () {
+          var state = loadJSON(myStateKey,
+            { vvById: {}, hashById: {}, conflicts: [], tombstonedById: {} });
+          state.vvById = state.vvById || {};
+          state.hashById = state.hashById || {};
+          state.tombstonedById = state.tombstonedById || {};
+          var queue = loadJSON(myQueueKey, { records: [] });
+          queue.records = (queue.records || []).filter(function (rec) {
+            /* Drop queued records that are not allowlisted stores
+               (including local-only journal/my-lines queued by an
+               older build): they are never sent. */
+            return rec && typeof rec.id === 'string' &&
+              rec.id.indexOf('store:') === 0 && STORES[rec.id.slice(6)];
+          });
+          var intents = loadJSON(myIntentsKey, []);
+          var collected = collectLocal(storage);
+          /* Snapshot raw local values so edits made while the
+             request is in flight are detected and preserved. */
+          var snapshot = {};
+          Object.keys(STORES).forEach(function (key) {
+            snapshot[key] = storage.getItem(key);
+          });
+          var present = {}, hashByPlainId = {};
+          var jobs = collected.records.map(function (plain) {
+            present[plain.id] = true;
+            var text = JSON.stringify(plain);
+            return hashPlain(text).then(function (hash) {
+              hashByPlainId[plain.id] = hash;
+              if (state.hashById[plain.id] === hash) return null;
+              var known = state.vvById[plain.id];
+              var vv = Object.assign({}, known || {});
+              vv[mySession.deviceId] = (vv[mySession.deviceId] || 0) + 1;
+              if (text.length > MAX_RECORD_BYTES) {
+                fail('Store ' + plain.store + ' is too large to sync (over 2 MiB).');
+              }
+              return encryptJSON(myMaster.key, NS, plain.id, plain)
+                .then(function (sealed) {
+                  return { id: plain.id, vv: vv,
+                    updatedAt: known ? now() : 0,
+                    tombstone: false, deviceId: mySession.deviceId,
+                    iv: sealed.iv, ciphertext: sealed.ciphertext,
+                    _hash: hash };
+                });
+            });
+          });
+          return Promise.all(jobs).then(function (fresh) {
+            abortIfFenced();
+            var freshById = {};
+            fresh.filter(Boolean).forEach(function (rec) {
+              freshById[rec.id] = rec;
+            });
+            /* Reconcile the offline queue against current local
+               truth before sending: a reverted edit, a store that
+               came back, or a store now absent must not resurrect
+               the queued record. */
+            queue.records = queue.records.filter(function (rec) {
+              if (freshById[rec.id]) return false; /* superseded below */
+              var key = rec.id.slice(6);
+              if (rec.tombstone) {
+                return storage.getItem(key) === null &&
+                  intents.indexOf(key) >= 0;
+              }
+              if (!present[rec.id]) return false; /* absent now */
+              if (state.hashById[rec.id] &&
+                  hashByPlainId[rec.id] === state.hashById[rec.id]) {
+                return false; /* reverted to last synced value */
+              }
+              return true;
+            });
+            Object.keys(freshById).forEach(function (id) {
+              queue.records.push(freshById[id]);
+            });
+            /* Tombstones only from explicit delete intents, once:
+               an already-acknowledged tombstone never regenerates. */
+            var tombJobs = [];
+            intents.forEach(function (key) {
+              var id = 'store:' + key;
+              if (!STORES[key] || present[id] ||
+                  storage.getItem(key) !== null) return;
+              if (state.tombstonedById[id] &&
+                  vvEqual(state.tombstonedById[id], state.vvById[id])) return;
+              if (queue.records.some(function (r) {
+                return r.id === id && r.tombstone;
+              })) return;
+              var vv = Object.assign({}, state.vvById[id] || {});
+              vv[mySession.deviceId] = (vv[mySession.deviceId] || 0) + 1;
+              tombJobs.push(
+                encryptJSON(myMaster.key, NS, id,
+                  { store: key, deleted: true }).then(function (sealed) {
+                  return { id: id, vv: vv, updatedAt: now(),
+                    tombstone: true, deviceId: mySession.deviceId,
+                    iv: sealed.iv, ciphertext: sealed.ciphertext,
+                    _hash: '' };
+                }));
+            });
+            return Promise.all(tombJobs).then(function (tombs) {
+              abortIfFenced();
+              tombs.forEach(function (rec) { queue.records.push(rec); });
+              storage.setItem(myQueueKey, JSON.stringify(queue));
+              var sending = queue.records.map(function (rec) {
+                var copy = Object.assign({}, rec);
+                delete copy._hash;
+                return copy;
               });
-          });
-        });
-        /* Stores known before but gone now -> tombstones. */
-        Object.keys(state.vvById).forEach(function (id) {
-          if (present[id] || id.indexOf('store:') !== 0) return;
-          if (storage.getItem(id.slice(6)) !== null) return;
-          var vv = Object.assign({}, state.vvById[id]);
-          vv[session.deviceId] = (vv[session.deviceId] || 0) + 1;
-          jobs.push(encryptJSON(master.key, NS, id, { store: id.slice(6), deleted: true })
-            .then(function (sealed) {
-              return { id: id, vv: vv, updatedAt: now(), tombstone: true,
-                deviceId: session.deviceId,
-                iv: sealed.iv, ciphertext: sealed.ciphertext, _hash: '' };
-            }));
-        });
-        return Promise.all(jobs).then(function (fresh) {
-          fresh.filter(Boolean).forEach(function (rec) {
-            queue.records = queue.records.filter(function (q) { return q.id !== rec.id; });
-            queue.records.push(rec);
-          });
-          storage.setItem(QUEUE_KEY, JSON.stringify(queue));
-          var sending = queue.records.map(function (rec) {
-            var copy = Object.assign({}, rec); delete copy._hash; return copy;
-          });
-          return request('PUT', '/api/sync/' + NS, { records: sending }, true)
-            .then(function (resp) {
-              var merged = mergeLists(sending, resp.records || []);
-              var receipts = (resp.receipts || []).concat(merged.receipts);
-              var seen = {};
-              receipts = receipts.filter(function (r) {
-                var k = r.id + '|' + JSON.stringify(r.loserVv) + '|' + r.reason;
-                if (seen[k]) return false; seen[k] = 1; return true;
-              });
-              /* Apply winners locally, snapshot-then-write per store. */
-              var applyErrors = [];
-              var applyJobs = merged.records.map(function (rec) {
-                if (rec.tombstone) {
-                  if (rec.id.indexOf('store:') === 0 && STORES[rec.id.slice(6)]) {
-                    storage.removeItem(rec.id.slice(6));
-                  }
-                  state.vvById[rec.id] = rec.vv;
-                  delete state.hashById[rec.id];
-                  return Promise.resolve();
-                }
-                return decryptJSON(master.key, NS, rec).then(function (plain) {
-                  applyPlain(storage, plain);
-                  state.vvById[rec.id] = rec.vv;
-                  return hashPlain(JSON.stringify(plain)).then(function (h) {
-                    state.hashById[rec.id] = h;
+              return request('PUT', '/api/sync/' + NS,
+                { records: sending }, true).then(function (resp) {
+                abortIfFenced();
+                var remote = (resp && resp.records) || [];
+                /* Authenticate every remote record before merge or
+                   mutation. Invalid/undecryptable records are
+                   excluded and reported, never applied. */
+                return Promise.all(remote.map(validateRecord))
+                  .then(function (validated) {
+                    abortIfFenced();
+                    var validRemote = [], plainById = {}, invalid = [];
+                    validated.forEach(function (v, i) {
+                      if (v) {
+                        validRemote.push(v.rec);
+                        plainById[v.rec.id] = v.plain;
+                      } else {
+                        invalid.push(remote[i] && remote[i].id);
+                      }
+                    });
+                    var merged = mergeLists(sending, validRemote);
+                    var receipts = ((resp && resp.receipts) || [])
+                      .concat(merged.receipts);
+                    var seen = {};
+                    receipts = receipts.filter(function (r) {
+                      var k = r.id + '|' + JSON.stringify(r.loserVv) +
+                        '|' + r.reason;
+                      if (seen[k]) return false;
+                      seen[k] = 1;
+                      return true;
+                    });
+                    var preservedEdits = [];
+                    var applyJobs = merged.records.map(function (rec) {
+                      var key = rec.id.slice(6);
+                      /* Local edit made while sync was in flight:
+                         preserve it, do not overwrite/remove, and
+                         force its upload next sync with a vv that
+                         dominates the winner. */
+                      if (storage.getItem(key) !== snapshot[key]) {
+                        preservedEdits.push(rec.id);
+                        state.vvById[rec.id] = rec.vv;
+                        delete state.hashById[rec.id];
+                        if (rec.tombstone) {
+                          delete state.tombstonedById[rec.id];
+                        }
+                        return Promise.resolve();
+                      }
+                      if (rec.tombstone) {
+                        storage.removeItem(key);
+                        state.vvById[rec.id] = rec.vv;
+                        state.tombstonedById[rec.id] = rec.vv;
+                        delete state.hashById[rec.id];
+                        return Promise.resolve();
+                      }
+                      var plain = plainById[rec.id];
+                      var apply = function (p) {
+                        applyPlain(storage, p);
+                        state.vvById[rec.id] = rec.vv;
+                        delete state.tombstonedById[rec.id];
+                        return hashPlain(JSON.stringify(p))
+                          .then(function (h) { state.hashById[rec.id] = h; });
+                      };
+                      if (plain) return apply(plain);
+                      /* Our own just-sent record: decrypt to apply
+                         the canonical value (or skip if unchanged). */
+                      return decryptJSON(myMaster.key, NS, rec)
+                        .then(apply).catch(function () {
+                          invalid.push(rec.id);
+                        });
+                    });
+                    return Promise.all(applyJobs).then(function () {
+                      abortIfFenced();
+                      if (invalid.length && !merged.records.length &&
+                          remote.length) {
+                        fail('Signed in, but nothing from the account ' +
+                          'could be authenticated. Nothing was changed.');
+                      }
+                      /* Queue drains only for records the server
+                         accepted in this response cycle; preserved
+                         edits re-upload next sync via hash removal. */
+                      queue.records = [];
+                      storage.setItem(myQueueKey, JSON.stringify(queue));
+                      /* Consume intents that are now tombstoned or
+                         whose store is present again. */
+                      var remainingIntents = intents.filter(function (key) {
+                        var id = 'store:' + key;
+                        return !present[id] &&
+                          storage.getItem(key) === null &&
+                          !state.tombstonedById[id];
+                      });
+                      storage.setItem(myIntentsKey,
+                        JSON.stringify(remainingIntents));
+                      var mine = receipts.filter(function (r) {
+                        return r.loser;
+                      });
+                      state.conflicts = (state.conflicts || [])
+                        .concat(mine).slice(-50);
+                      state.lastReceipt = { at: now(),
+                        sent: sending.length,
+                        received: merged.records.length,
+                        receipts: receipts.length,
+                        skipped: collected.skipped,
+                        undecryptable: invalid,
+                        preservedEdits: preservedEdits };
+                      storage.setItem(myStateKey, JSON.stringify(state));
+                      if (root && typeof root.dispatchEvent === 'function' &&
+                          typeof root.Event === 'function') {
+                        root.dispatchEvent(
+                          new root.Event('anf-account-sync-applied'));
+                      }
+                      return { sent: sending.length,
+                        records: merged.records, receipts: receipts,
+                        skipped: collected.skipped,
+                        undecryptable: invalid,
+                        preservedEdits: preservedEdits };
+                    });
                   });
-                }).catch(function () { applyErrors.push(rec.id); });
-              });
-              return Promise.all(applyJobs).then(function () {
-                if (applyErrors.length && applyErrors.length ===
-                    merged.records.filter(function (r) { return !r.tombstone; }).length) {
-                  fail('Signed in, but nothing could be decrypted. The ' +
-                    'password on this device does not match this account ' +
-                    '(or the account was reset elsewhere). Nothing was changed.');
-                }
-                queue.records = [];
-                storage.setItem(QUEUE_KEY, JSON.stringify(queue));
-                var mine = receipts.filter(function (r) { return r.loser; });
-                state.conflicts = (state.conflicts || []).concat(mine).slice(-50);
-                state.lastReceipt = { at: now(), sent: sending.length,
-                  received: merged.records.length, receipts: receipts.length,
-                  skipped: collected.skipped, undecryptable: applyErrors };
-                storage.setItem(STATE_KEY, JSON.stringify(state));
-                return { sent: sending.length, records: merged.records,
-                  receipts: receipts, skipped: collected.skipped, undecryptable: applyErrors };
               });
             });
+          });
+        })();
+        syncInFlight = run.then(function (r) {
+          syncInFlight = null;
+          return r;
+        }, function (e) {
+          syncInFlight = null;
+          throw e;
         });
+        return syncInFlight;
       },
-
       /* Restore a conflict loser as a new dominating version. */
       restoreConflict: function (index) {
         if (!master) fail('Unlock with your password first.');
-        var state = loadJSON(STATE_KEY, { vvById: {}, hashById: {}, conflicts: [] });
+        assertCanSync();
+        var gen = generation;
+        var state = loadJSON(stateKey(),
+          { vvById: {}, hashById: {}, conflicts: [], tombstonedById: {} });
+        state.tombstonedById = state.tombstonedById || {};
         var entry = (state.conflicts || [])[index];
         if (!entry || !entry.loser) fail('That conflict is no longer listed.');
         return decryptJSON(master.key, NS, entry.loser).then(function (plain) {
+          if (gen !== generation || !canSync()) {
+            fail('Restore was interrupted; nothing was changed.');
+          }
+          /* Authenticated schema must match the record id exactly
+             before any local mutation. */
+          if (!plain || entry.id !== 'store:' + plain.store ||
+              !STORES[plain.store]) {
+            fail('That preserved copy does not authenticate; nothing was changed.');
+          }
           if (entry.loser.tombstone) {
+            if (plain.deleted !== true) {
+              fail('That preserved deletion does not authenticate; nothing was changed.');
+            }
             storage.removeItem(plain.store);
+            client.noteDeleteIntent(plain.store);
           } else {
             applyPlain(storage, plain);
+            delete state.tombstonedById[entry.id];
           }
           /* Force re-upload as a dominating vv on next sync. */
           var vv = Object.assign({}, state.vvById[entry.id] || {},
@@ -665,7 +973,7 @@
           state.vvById[entry.id] = vv;
           delete state.hashById[entry.id];
           state.conflicts.splice(index, 1);
-          storage.setItem(STATE_KEY, JSON.stringify(state));
+          storage.setItem(stateKey(), JSON.stringify(state));
           return client.syncNow();
         });
       },
@@ -680,6 +988,8 @@
          server refuses (409, nothing changed) and this retries from
          a fresh prepare. */
       resetWithRecovery: function (email, recoveryShown, newPassword, deviceName) {
+        assertCanSync();
+        var gen = generation;
         var recoveryBytes = base32Decode(recoveryShown);
         if (recoveryBytes.length !== 32) fail('That recovery key is not complete.');
         var writer = 'dev-' + hex(randomBytes(8));
@@ -727,10 +1037,17 @@
                             deviceName: deviceName || 'This device'
                           });
                         }).then(function (data) {
+                          if (gen !== generation || !canSync()) {
+                            fail('Reset finished on the server but was ' +
+                              'interrupted here; sign in with the new password.');
+                          }
                           master = m;
-                          adoptSession(email, data);
+                          adoptSession(email, data, deviceName);
                           /* Local queue/state hold old-key ciphertext;
                              never flush them under new credentials. */
+                          storage.removeItem(queueKey());
+                          storage.removeItem(stateKey());
+                          storage.removeItem(intentsKey());
                           storage.removeItem(QUEUE_KEY);
                           storage.removeItem(STATE_KEY);
                           return { session: session, reencrypted: count };
@@ -821,9 +1138,36 @@
       return client;
     }
     function say(msg) { status.textContent = msg; }
+    var busyCount = 0;
     function busy(promise, done) {
       say('Working…');
-      promise.then(done).catch(function (e) { say(e.message); render(); });
+      busyCount++;
+      var buttons = card.querySelectorAll('button');
+      buttons.forEach(function (b) { b.disabled = true; });
+      function settle() {
+        busyCount--;
+        if (!busyCount) {
+          card.querySelectorAll('button').forEach(function (b) {
+            b.disabled = false;
+          });
+        }
+      }
+      promise.then(function (r) { settle(); done(r); })
+        .catch(function (e) { settle(); say(e.message); render(); });
+    }
+    /* Entering a private session locks the key and pauses sync;
+       in-flight work is fenced by generation in the client. */
+    if (typeof root.addEventListener === 'function') {
+      root.addEventListener('anf-private-session-change', function () {
+        var safe = root.AnFSpanishSafe;
+        if (client && safe && typeof safe.shouldPersist === 'function' &&
+            !safe.shouldPersist()) {
+          client.lock();
+          say('Private session — account sync is paused and locked. ' +
+            'Nothing is read or sent while private.');
+          render();
+        }
+      });
     }
     function render() {
       var c = client || makeClient();

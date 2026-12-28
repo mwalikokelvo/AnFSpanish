@@ -7,6 +7,8 @@ so keep one `## [x.y.z]` section per release.
 
 ## [Unreleased]
 
+- Optional account sync (opt-in, end-to-end encrypted; server holds ciphertext only) hardened: unlock is verified by the server before any write, pocket journal and your own lines never sync (local-only promise kept), sync pauses and locks in a private session, remote records must decrypt and match their schema before anything changes (forged tombstones are refused), deletions propagate only from explicit delete intents and never regenerate, state/queues are partitioned per account, edits made during a sync are preserved, and sign-out fences late responses. Argentina voice setting syncs. Covered by `verify-account-sync.js` (87 checks, in-memory spec server). Real server/device/passkey UNVERIFIED.
+
 - Pregunta en abanico now finishes the practice loop: marks and writing (combined answers and your-own-question passage answers) are saved on this device only and restored after a reload, with a clear button; “Not yet” facets collect into a review queue that jumps back to the facet; your own fanned-out question gets a passage-answer box per facet with a written count; passages and your own answer can be heard with the device voice (labelled as such); the facet check matches whole words, so “practico” no longer counts as “rico”. Still no AI, no search, nothing sent; the check still does not grade Spanish. Covered by `verify-query-fanout.js`. Device UNVERIFIED.
 
 - Restore earlier hook-drill progress backups using their original checksum; retire legacy counts during Replace without resurrecting progress, and report unconfirmed rollback honestly.
