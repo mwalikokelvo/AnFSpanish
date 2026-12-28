@@ -461,6 +461,30 @@ separate, later question and is untouched by this.
 - Usage-doubts lesson: every esdrújula takes a written accent, even when the stressed syllable has a diphthong (murciélago, huérfano, cuídate), and the accent goes on the strong vowel, in our own words from FundéuRAE's current recommendations (Dec 2026). (Competitor Watch, Dec 13 PM)
 - Expressions card: «montar un pollo» (Spain, colloquial: to make a scene), spelled «pollo» and not «poyo», with one example and a note that it is informal, in our own words from FundéuRAE's Radio 5 slot of Dec 9, 2026. (Competitor Watch, Dec 13 PM)
 
+## Proposed by Grok (Builder) Dec 28 2026 (queue empty — waiting for claim)
+
+- Street pack At the post office: 10 original items + 5-question quiz for Spain, Mexico, Argentina everyday phrases.
+  - Outcome: New street pack added to the content, wired into the street tab.
+  - Pass/fail: Unique id; items have es/en/note; quiz present; verify script passes; no copy from external.
+  - Research: Existing street pack pattern in app/data. High-frequency real-life scenario. Original content only.
+  - Interview: none — follows established regional focus (Spain/Mexico/Argentina).
+  - Real example/taste: short original phrases like "Quiero enviar este paquete."
+
+- Dictation set At the bank: 12 original sentences for banking phrases, all/es/en.
+  - Outcome: New dictation set added, available in the dictation mode.
+  - Pass/fail: Unique id; sentences have r/es/en; verify script passes; original.
+  - Research: Existing dictation pattern. Common practical scenario.
+  - Interview: none.
+  - Real example/taste: original sentences for everyday banking.
+
+- Usage-doubts lesson por vs para: short original lesson with examples and quiz on the distinction.
+  - Outcome: New grammar lesson added, with quiz.
+  - Pass/fail: Unique id; original text; quiz present; verify passes.
+  - Research: Common learner difficulty; existing lesson pattern. Original wording from knowledge of RAE guidance, not copied.
+  - Interview: none — standard topic, regional tags as usual.
+  - Real example/taste: clear examples matching the app's style.
+
+
 ## Queued
 
 ### Dictation set At the flea market (self-proposed)
