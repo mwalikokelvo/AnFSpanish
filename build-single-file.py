@@ -73,6 +73,7 @@ def main():
     exact_steps = (APP / "exact-steps.js").read_text(encoding="utf-8")
     dual_captions = (APP / "dual-captions.js").read_text(encoding="utf-8")
     free_learning = (APP / "free-learning.js").read_text(encoding="utf-8")
+    paved_paths = (APP / "paved-paths.js").read_text(encoding="utf-8")
     podcast_ladder = (APP / "podcast-ladder.js").read_text(encoding="utf-8")
     student_picks = (APP / "student-picks.js").read_text(encoding="utf-8")
     read_room = (APP / "read-room.js").read_text(encoding="utf-8")
@@ -203,6 +204,8 @@ def main():
     html = html.replace('<script src="dual-captions.js"></script>', "<script>\n" + dual_captions + "\n</script>")
     assert '<script src="free-learning.js"></script>' in html, "free-learning tag not found in index.html"
     html = html.replace('<script src="free-learning.js"></script>', "<script>\n" + free_learning + "\n</script>")
+    assert '<script src="paved-paths.js"></script>' in html, "paved-paths tag not found in index.html"
+    html = html.replace('<script src="paved-paths.js"></script>', "<script>\n" + paved_paths + "\n</script>")
     assert '<script src="podcast-ladder.js"></script>' in html, "podcast-ladder tag not found in index.html"
     html = html.replace('<script src="podcast-ladder.js"></script>', "<script>\n" + podcast_ladder + "\n</script>")
     assert '<script src="student-picks.js"></script>' in html, "student-picks tag not found in index.html"
