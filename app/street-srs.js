@@ -84,11 +84,22 @@
     try { var u = new SpeechSynthesisUtterance(text); u.lang = 'es-ES'; u.rate = 0.85;
       root.speechSynthesis.cancel(); root.speechSynthesis.speak(u); } catch (e) { /* silent is fine */ }
   }
+  /* Fail-closed: private session neither reads nor writes SRS state. */
+  function canPersist() {
+    try {
+      var g = root.AnFSpanishSafe;
+      return !!(g && typeof g.shouldPersist === 'function' && g.shouldPersist());
+    } catch (e) { return false; }
+  }
   function store(key, fallback) {
+    if (!canPersist()) return fallback;
     try { var v = JSON.parse(localStorage.getItem(key) || 'null'); return v == null ? fallback : v; }
     catch (e) { return fallback; }
   }
-  function save(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {} }
+  function save(key, value) {
+    if (!canPersist()) return;
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+  }
 
   function mount() {
     var host = document.getElementById('view-street');
