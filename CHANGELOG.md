@@ -7,6 +7,8 @@ so keep one `## [x.y.z]` section per release.
 
 ## [Unreleased]
 
+- Read Room (paste-text reader with tap-word/phrase gloss, placement, six deck games, sentences practice, free room) with fail-closed private-session isolation: the card rebuilds on any privacy transition, private paste/free-writing is transient and discarded, the saved deck is not read while private, and pasted text is spoken by a verified on-device voice only (refusal shown honestly). Saved free writing can be reopened/deleted, phrase glosses follow the tapped occurrence, TSV export preserves full card text, and reverse match never offers an equally correct translation. Covered by `verify-read-room.js`. Device UNVERIFIED.
+
 - Exact steps daily loop (100 words, thinking grammar, graded input stories, 30-day journal, local pen pal) with fail-closed private-session isolation (journal/pen-pal work is transient while private and discarded on transition), verified on-device Spanish voice only, practice time credited from actual time on a story (capped, once per story/day; not measured listening), and the 30-day certificate counting distinct days. Covered by `verify-exact-steps.js`. Device UNVERIFIED.
 
 - Manual update check now distinguishes a failing/unreadable update service (HTTP errors, invalid answers, timeouts) from being offline; only a network-level failure is reported as offline. Covered by `tools/test-auto-update.js`. Device UNVERIFIED.

@@ -44,6 +44,7 @@
     'anf-spanish-explain-mastery-v1': 'object',
     'anf-spanish-podcast-ladder-v1': 'object',
     'anf-spanish-student-picks-v1': 'object',
+    'anf-spanish-read-room-v1': 'object',
     'anf-spanish-experiment-loop-v1': 'object',
     'anf-spanish-sm2': 'object',
     'anf-spanish-hooks': 'object',
