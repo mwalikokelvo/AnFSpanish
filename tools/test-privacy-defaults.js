@@ -37,4 +37,29 @@ const src = fs.readFileSync(path.join(__dirname, '..', 'app', 'privacy-defaults.
 assert(!/fetch\(|XMLHttpRequest|sendBeacon|WebSocket/.test(src), 'audit makes no network call');
 assert(!/getUserMedia|geolocation\.getCurrentPosition/.test(src), 'audit never prompts for mic or location');
 
+/* Honesty: the update check runs at launch and every 6 hours
+   (app/auto-update.js), so it must be labelled Automatic, never tap-only. */
+const update = rows.find(r => r.id === 'update');
+assert.strictEqual(update.kind, 'auto', 'update check labelled automatic');
+assert(/Automatic: at launch and every 6 hours/.test(update.detail), 'update detail names the automatic cadence');
+assert.strictEqual(api.KIND_LABEL.auto, 'Automatic');
+assert(/Automatic: the GitHub update check/.test(a.receipt), 'receipt names the automatic check');
+assert(!/Leaves only on your tap:[^\n]*update check/.test(a.receipt), 'receipt never calls the update check tap-only');
+
+/* Hostile no-tracker gate: shipped entry surfaces carry no tracker,
+   analytics, remote script/font or pre-loaded third-party iframe. */
+for (const rel of ['app/index.html', 'app/style.css', 'app/manifest.webmanifest', 'package.json']) {
+  const text = fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
+  for (const tracker of ['googletagmanager.com', 'google-analytics.com',
+    'connect.facebook.net', 'static.hotjar.com', 'edge.fullstory.com',
+    'clarity.ms', 'cdn.mxpnl.com', 'cdn.segment.com', 'cdn.amplitude.com',
+    'sentry.io', 'app.posthog.com', 'analytics.tiktok.com', 'snap.licdn.com',
+    'fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net',
+    'unpkg.com', 'cdnjs.cloudflare.com', 'sendBeacon', 'fingerprintjs'])
+    assert(!text.includes(tracker), rel + ' must not reference ' + tracker);
+  assert(!/<script[^>]+src=["']https?:\/\//.test(text), rel + ': no remote script');
+  assert(!/<link[^>]+href=["']https?:\/\//.test(text), rel + ': no remote stylesheet/font');
+  assert(!/<iframe[^>]+src=["']https?:\/\//.test(text), rel + ': no pre-loaded third-party iframe');
+}
+
 console.log('test-privacy-defaults: OK (' + rows.length + ' rows)');

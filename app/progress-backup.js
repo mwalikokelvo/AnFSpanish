@@ -34,6 +34,7 @@
     'anf-spanish-stories': 'object',
     'anf-spanish-story-progress': 'object',
     'anf-spanish-graded': 'object',
+    'anf-graded-library-v1': 'object',
     'anf-spanish-series-verdict': 'object',
     'anf-spanish-lessons': 'object',
     'anf-spanish-grammar': 'object',
@@ -44,6 +45,7 @@
     'anf-spanish-explain-mastery-v1': 'object',
     'anf-spanish-podcast-ladder-v1': 'object',
     'anf-spanish-student-picks-v1': 'object',
+    'anf-spanish-read-room-v1': 'object',
     'anf-spanish-experiment-loop-v1': 'object',
     'anf-spanish-sm2': 'object',
     'anf-spanish-hooks': 'object',
@@ -66,6 +68,8 @@
     'anf-spanish-struggled': 'array',
     'anf-spanish-user-dict': 'array',
     'anf-pattern-drills-saved-v1': 'array',
+    'anf-spanish-imported-deck-v1': 'array',
+    'anf-spanish-saved-lines-v1': 'array',
     'anf-hook-planned-v3': 'object'
   };
   var EXCLUDES = ['cloud API keys', 'imported book text', 'your retell texts', 'caches and audio', 'earlier hook drill counts (privacy provenance unknown)'];
@@ -382,6 +386,19 @@
       } catch (e2) { /* storage unavailable: rollback cannot be confirmed */ }
       if (!restored) fail('Import failed and previous progress could not be fully confirmed restored. Keep your backup.');
       fail('Import failed and your previous progress was put back. (' + (e && e.message || e) + ')');
+    }
+    /* Replace removed these stores on purpose: record explicit
+       delete intents so account sync propagates the deletion
+       instead of resurrecting them. Absence alone never does. */
+    if (mode === 'replace' && root.AnFAccountSync &&
+        typeof root.AnFAccountSync.noteDeleteIntent === 'function') {
+      Object.keys(STORES).forEach(function (key) {
+        if (!(key in data.stores) && before[key] !== null &&
+            before[key] !== undefined) {
+          try { root.AnFAccountSync.noteDeleteIntent(storage, key); }
+          catch (e) { /* not a syncable store: nothing to record */ }
+        }
+      });
     }
   }
 

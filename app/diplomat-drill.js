@@ -89,12 +89,12 @@
   var VOLUMES = [ [1, 15], [16, 30], [31, 45], [46, 55] ];
 
   var KEY = 'anf-spanish-diplomat-v1';
-  function load() {
-    try { return JSON.parse(root.localStorage.getItem(KEY) || '{}') || {}; }
-    catch (e) { return {}; }
-  }
-  function save(s) {
-    try { root.localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* private mode */ }
+  function privacy() {
+    var safe = root.AnFSpanishSafe;
+    try {
+      return { persist: !!(safe && safe.shouldPersist()),
+        generation: safe ? safe.privateSessionGeneration() : -1 };
+    } catch (e) { return { persist: false, generation: -1 }; }
   }
 
   function voiceLang() {
@@ -102,26 +102,30 @@
     try { v = root.localStorage && root.localStorage.getItem('anf-spanish-voice'); } catch (e) { v = null; }
     return v === 'es' ? 'es-ES' : v === 'ar' ? 'es-AR' : 'es-MX';
   }
-  function speak(text, rate, onDone) {
-    if (!root.speechSynthesis || !root.SpeechSynthesisUtterance) { if (onDone) onDone(false); return false; }
+  function speak(text, rate, localOnly, onDone) {
+    if (!root.speechSynthesis || !root.SpeechSynthesisUtterance) return false;
     try {
       root.speechSynthesis.cancel();
       var u = new root.SpeechSynthesisUtterance(text);
-      u.lang = voiceLang(); u.rate = rate || 0.92;
+      u.lang = localOnly ? 'es-MX' : voiceLang(); u.rate = rate || 0.92;
       var vs = root.speechSynthesis.getVoices ? root.speechSynthesis.getVoices() : [];
+      if (localOnly) vs = vs.filter(function (v) { return v.localService === true; });
       for (var i = 0; i < vs.length; i++) {
         if (vs[i].lang && vs[i].lang.replace('_', '-').toLowerCase() === u.lang.toLowerCase()) { u.voice = vs[i]; break; }
       }
       if (!u.voice) for (var j = 0; j < vs.length; j++) {
         if (vs[j].lang && vs[j].lang.toLowerCase().indexOf('es') === 0) { u.voice = vs[j]; break; }
       }
+      if (localOnly && !u.voice) return false;
       var fired = false;
-      u.onend = u.onerror = function () { if (!fired) { fired = true; if (onDone) onDone(true); } };
+      function finish(ok) { if (!fired) { fired = true; if (onDone) onDone(ok); } }
+      u.onend = function () { finish(true); };
+      u.onerror = function () { finish(false); };
       root.speechSynthesis.speak(u);
       /* Some engines never fire onend; never strand the learner. */
-      setTimeout(function () { if (!fired) { fired = true; if (onDone) onDone(true); } }, Math.max(2500, text.length * 160));
+      setTimeout(function () { finish(false); }, Math.max(2500, text.length * 160));
       return true;
-    } catch (e) { if (onDone) onDone(false); return false; }
+    } catch (e) { return false; }
   }
   function stopAudio() {
     try { if (root.speechSynthesis) root.speechSynthesis.cancel(); } catch (e) { /* bonus only */ }
@@ -141,16 +145,41 @@
   function section(card, title) {
     var d = el('details'); d.style.margin = '14px 0';
     var sum = el('summary', null, title);
-    sum.style.cursor = 'pointer'; sum.style.fontWeight = '600'; sum.style.minHeight = '40px';
+    sum.style.cursor = 'pointer'; sum.style.fontWeight = '600'; sum.style.minHeight = '48px';
     d.appendChild(sum); card.appendChild(d); return d;
   }
-  function mount() {
+  function mount(forcePrivate) {
     if (document.getElementById('diplomat-drill')) return;
     var host = document.getElementById('view-explore') || document.body;
-    var state = load();
+    var mode = privacy();
+    var persist = mode.persist && forcePrivate !== true;
+    var disposed = false;
+    var state = {};
+    if (persist) {
+      try { state = JSON.parse(root.localStorage.getItem(KEY) || '{}') || {}; }
+      catch (e) { persist = false; state = {}; }
+    }
+    if (typeof state !== 'object' || Array.isArray(state)) state = {};
+    function current() {
+      if (disposed) return false;
+      var now = privacy();
+      if (disposed) return false;
+      if (now.generation !== mode.generation || (persist && !now.persist)) {
+        reset(true); return false;
+      }
+      return true;
+    }
+    function save() {
+      if (!current() || !persist) return;
+      try { root.localStorage.setItem(KEY, JSON.stringify(state)); }
+      catch (e) { reset(true); }
+    }
     state.said = state.said || {}; state.units = state.units || {};
     state.days = state.days || [];
 
+    function guarded(fn) { return function () { if (current()) return fn.apply(this, arguments); }; }
+    function button(label, fn) { return btn(label, guarded(fn)); }
+    function change(node, event, fn) { node.addEventListener(event, guarded(fn)); }
     var card = el('section', 'card diplomat-drill'); card.id = 'diplomat-drill';
     card.setAttribute('aria-label', 'Diplomat drill: one lesson tonight');
     card.appendChild(el('p', 'kicker', 'Diplomat drill · free, like the old FSI courses'));
@@ -186,12 +215,12 @@
       var meta = el('p', 'muted small', line.en + ' · say: ' + line.say);
       var gap = el('span', 'muted small', '');
       var controls = el('div');
-      controls.appendChild(btn('Play', function () { playLine(i, 0.92); }));
-      controls.appendChild(btn('Slow', function () { playLine(i, 0.65); }));
-      var saidBtn = btn(state.said[i] ? 'Said it ✓' : 'I said it out loud', function () {
+      controls.appendChild(button('Play', function () { playLine(i, 0.92); }));
+      controls.appendChild(button('Slow', function () { playLine(i, 0.65); }));
+      var saidBtn = button(state.said[i] ? 'Said it ✓' : 'I said it out loud', function () {
         state.said[i] = !state.said[i];
         saidBtn.textContent = state.said[i] ? 'Said it ✓' : 'I said it out loud';
-        maybeFinish(); save(state); refreshReceipt();
+        maybeFinish(); save(); if (current()) refreshReceipt();
       });
       controls.appendChild(saidBtn); controls.appendChild(gap);
       li.appendChild(es); li.appendChild(meta); li.appendChild(controls);
@@ -199,16 +228,17 @@
       lineEls.push({ es: es, gap: gap });
     });
     card.appendChild(list);
-    hide.addEventListener('change', function () {
+    change(hide, 'change', function () {
       lineEls.forEach(function (x) { x.es.style.visibility = hide.checked ? 'hidden' : ''; });
     });
 
     var gapTimer = null, runToken = 0;
-    function repeatGap(i, seconds, next) {
+    function repeatGap(i, seconds, next, token) {
       var left = seconds;
       lineEls[i].gap.textContent = ' Your turn — repeat out loud… ' + left;
       clearInterval(gapTimer);
       gapTimer = setInterval(function () {
+        if (!current() || token !== runToken) return;
         left--;
         if (left <= 0) {
           clearInterval(gapTimer);
@@ -217,26 +247,33 @@
         } else lineEls[i].gap.textContent = ' Your turn — repeat out loud… ' + left;
       }, 1000);
     }
-    function playLine(i, rate, next) {
+    function playLine(i, rate, next, token) {
+      if (token == null) { halt(); token = runToken; }
+      if (!current() || token !== runToken) return;
       status.textContent = '';
-      var spoke = speak(LESSON.lines[i].es, rate, function () { repeatGap(i, 4, next); });
-      if (!spoke) {
-        status.textContent = 'No device voice here — read the line aloud yourself, then use the gap.';
-        repeatGap(i, 5, next);
+      function done(ok) {
+        if (!current() || token !== runToken) return;
+        if (!ok) status.textContent = 'No confirmed device voice — read the line aloud yourself, then use the gap.';
+        repeatGap(i, ok ? 4 : 5, next, token);
       }
+      if (!speak(LESSON.lines[i].es, rate, !persist, done)) done(false);
     }
-    var runBtn = btn('Play whole lesson (hands-free)', function () {
-      var i = 0, token = ++runToken;
+    function halt() {
+      runToken++; stopAudio(); clearInterval(gapTimer); clearInterval(resumeTimer);
+      if (player) player.pause();
+      lineEls.forEach(function (x) { x.gap.textContent = ''; });
+    }
+    var runBtn = button('Play whole lesson (hands-free)', function () {
+      halt();
+      var i = 0, token = runToken;
       (function step() {
-        if (token !== runToken) return;
-        if (i >= LESSON.lines.length) { status.textContent = 'Lesson played. Now mark the lines you actually said.'; return; }
-        playLine(i, 0.92, function () { i++; step(); });
+        if (!current() || token !== runToken) return;
+        if (i >= LESSON.lines.length) { status.textContent = 'Lesson practice finished. Now mark the lines you actually said.'; return; }
+        playLine(i, 0.92, function () { i++; step(); }, token);
       })();
     });
-    var stopBtn = btn('Stop', function () {
-      runToken++; stopAudio(); clearInterval(gapTimer);
-      lineEls.forEach(function (x) { x.gap.textContent = ''; });
-      status.textContent = 'Stopped.';
+    var stopBtn = button('Stop', function () {
+      halt(); status.textContent = 'Stopped.';
     });
     var runRow = el('div'); runRow.appendChild(runBtn); runRow.appendChild(stopBtn);
     card.appendChild(runRow);
@@ -262,7 +299,7 @@
       input.autocomplete = 'off';
       var verdict = el('span', 'muted small', '');
       row.appendChild(input);
-      row.appendChild(btn('Check', function () {
+      row.appendChild(button('Check', function () {
         var got = input.value.trim().toLowerCase();
         var bare = function (x) { return x.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
         verdict.textContent = got === b.a ? ' ✓ ' + b.why
@@ -276,7 +313,9 @@
     /* --- your own downloaded FSI audio, played locally --- */
     var own = section(card, 'Your downloaded course audio');
     own.appendChild(el('p', 'muted small',
-      'Download a free FSI tape from the links below, then open it here. The file stays on ' +
+      'Manual step: these tapes are not downloaded inside the app yet, because ' +
+      'per-file licence checks are still owed. Download a free FSI tape from the ' +
+      'external links below, then open it here. The file stays on ' +
       'this device — nothing is uploaded. Pause, repeat in the gap, resume.'));
     var file = document.createElement('input');
     file.type = 'file'; file.accept = 'audio/*';
@@ -284,8 +323,8 @@
     var player = document.createElement('audio'); player.controls = true;
     player.style.width = '100%';
     var objUrl = null, resumeTimer = null;
-    player.addEventListener('error', function () { status.textContent = 'That file would not play here — try an MP3 from the course download.'; });
-    file.addEventListener('change', function () {
+    change(player, 'error', function () { status.textContent = 'That file would not play here — try an MP3 from the course download.'; });
+    change(file, 'change', function () {
       if (!file.files || !file.files[0]) return;
       if (objUrl) URL.revokeObjectURL(objUrl);
       objUrl = URL.createObjectURL(file.files[0]);
@@ -293,24 +332,25 @@
       status.textContent = 'Loaded “' + file.files[0].name + '” locally. Press play, repeat out loud.';
     });
     var audioRow = el('div');
-    audioRow.appendChild(btn('Pause & repeat (5s)', function () {
+    audioRow.appendChild(button('Pause & repeat (5s)', function () {
       if (!player.src) { status.textContent = 'Open a downloaded audio file first.'; return; }
-      player.pause();
-      var left = 5;
+      halt();
+      var token = runToken, left = 5;
       status.textContent = 'Your turn — repeat out loud… ' + left;
       clearInterval(resumeTimer);
       resumeTimer = setInterval(function () {
+        if (!current() || token !== runToken) return;
         left--;
         if (left <= 0) { clearInterval(resumeTimer); status.textContent = ''; player.play(); }
         else status.textContent = 'Your turn — repeat out loud… ' + left;
       }, 1000);
     }));
     [0.75, 1].forEach(function (r) {
-      audioRow.appendChild(btn(r + '×', function () { player.playbackRate = r; }));
+      audioRow.appendChild(button(r + '×', function () { player.playbackRate = r; }));
     });
     var loopBox = el('label', 'muted small');
     var loop = document.createElement('input'); loop.type = 'checkbox';
-    loop.addEventListener('change', function () { player.loop = loop.checked; });
+    change(loop, 'change', function () { player.loop = loop.checked; });
     loopBox.appendChild(loop);
     loopBox.appendChild(document.createTextNode(' Loop this tape'));
     audioRow.appendChild(loopBox);
@@ -327,7 +367,7 @@
       'and examples are dated. Free and deep, not modern and effortless.'));
     var linkList = el('ul');
     LINKS.forEach(function (l) {
-      var li = el('li'); var a = el('a', null, l.label);
+      var li = el('li'); var a = el('a', null, l.label + ' — manual, opens external site ↗');
       a.href = l.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
       li.appendChild(a); linkList.appendChild(li);
     });
@@ -339,14 +379,14 @@
       var row = el('div');
       row.appendChild(el('span', 'muted small', 'Vol ' + (vi + 1) + ' (' + vol[0] + '–' + vol[1] + '): '));
       for (var u = vol[0]; u <= vol[1]; u++) (function (unit) {
-        var b = btn(String(unit), function () {
+        var b = button(String(unit), function () {
           state.units[unit] = !state.units[unit];
           b.setAttribute('aria-pressed', state.units[unit] ? 'true' : 'false');
           b.style.fontWeight = state.units[unit] ? 'bold' : '';
           b.style.textDecoration = state.units[unit] ? 'line-through' : '';
-          save(state); refreshReceipt();
+          save(); if (current()) refreshReceipt();
         });
-        b.style.minWidth = '42px'; b.style.minHeight = '42px'; b.style.margin = '3px';
+        b.style.minWidth = '48px'; b.style.minHeight = '48px'; b.style.margin = '3px';
         b.setAttribute('aria-label', 'Unit ' + unit + ' done');
         b.setAttribute('aria-pressed', state.units[unit] ? 'true' : 'false');
         if (state.units[unit]) { b.style.fontWeight = 'bold'; b.style.textDecoration = 'line-through'; }
@@ -374,11 +414,11 @@
     var planOut = el('p', 'gloss');
     function refreshPlan() {
       var p = planHours(mins.value, SPANISH_HOURS);
-      state.mins = p.minutesPerDay; save(state);
+      state.mins = p.minutesPerDay;
       planOut.textContent = p.minutesPerDay + ' min/day → 690 hours in about ' + p.days +
         ' days (' + p.weeks + ' weeks, ' + p.years + ' years). Daily beats heroic.';
     }
-    mins.addEventListener('change', refreshPlan);
+    change(mins, 'change', function () { refreshPlan(); save(); });
     minsRow.appendChild(mins);
     hoursSec.appendChild(minsRow); hoursSec.appendChild(planOut);
     refreshPlan();
@@ -390,7 +430,7 @@
     pick.type = 'text'; pick.value = state.pick || '';
     pick.setAttribute('aria-label', 'Language you would pick next');
     pick.placeholder = 'e.g. Portuguese';
-    pick.addEventListener('change', function () { state.pick = pick.value.trim(); save(state); });
+    change(pick, 'change', function () { state.pick = pick.value.trim(); save(); });
     pickRow.appendChild(pick);
     card.appendChild(pickRow);
 
@@ -400,6 +440,22 @@
     var anchor = document.getElementById('home-loop');
     if (anchor && anchor.parentNode === host) host.insertBefore(card, anchor.nextSibling);
     else host.appendChild(card);
+    function reset(force) {
+      if (disposed) return;
+      disposed = true;
+      root.removeEventListener('anf-spanish-private-entered', entered);
+      root.removeEventListener('anf-private-session-change', changed);
+      halt();
+      if (objUrl) URL.revokeObjectURL(objUrl);
+      card.remove();
+      mount(force);
+    }
+    function entered() { reset(true); }
+    function changed() { reset(false); }
+    if (typeof root.addEventListener === 'function') {
+      root.addEventListener('anf-spanish-private-entered', entered);
+      root.addEventListener('anf-private-session-change', changed);
+    }
   }
 
   root.DiplomatDrill = {

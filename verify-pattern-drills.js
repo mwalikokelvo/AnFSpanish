@@ -487,6 +487,113 @@ async function audioChecks() {
     'app.js stopAudio ends the drill queue');
 }
 
+/* Communication: exact mounted Pattern drills picker, the existing word
+ * store and actual Safe Links, in a synthetic DOM with no real learner data. */
+{
+  const assert = require('node:assert/strict'), vm = require('node:vm');
+  try {
+    assert.deepEqual(d.COMMUNICATION.map(x=>x.level),['A2','B1','B2']);
+    assert.deepEqual(d.COMMUNICATION.map(x=>x.id),['clear-request','kind-boundary','read-advert']);
+    d.COMMUNICATION.forEach(lesson=>{
+      const spanish=lesson.lines.map(l=>l[1]).join(' ').toLowerCase();
+      assert.ok(lesson.lines.every(l=>l.length===3&&l.every(Boolean)));
+      assert.ok(lesson.glossary.every(p=>p[1]&&spanish.includes(p[0].replace(/^(la|el|las|los) /,'').toLowerCase())));
+      assert.equal(new Set(lesson.options).size,3);
+      assert.ok(lesson.options[lesson.answer]&&lesson.hint&&lesson.why&&lesson.transfer);
+    });
+    assert.equal(d.COMMUNICATION[1].lines.slice(0,3).map(x=>x[1]).join(' '),
+      'Cuando cambias la hora sin avisar, me cuesta organizarme. ¿Podrías avisarme con tiempo?');
+    assert.match(d.COMMUNICATION[2].why,/real limit.*artificial pressure/);
+    assert.ok(Number(sw.match(/anf-spanish-v(\d+)/)?.[1])>=167);
+    class Node {
+      constructor(tag,text=''){this.tag=tag;this.textContent=text;this.children=[];this.parent=null;this.attrs={};this.listeners={};this.style={};this.className='';this.value='';
+        this.classList={remove:c=>{this.className=this.className.split(' ').filter(x=>x!==c).join(' ');},add:c=>{this.className+=' '+c;},contains:c=>this.className.split(' ').includes(c)};}
+      set innerHTML(value){this.replaceChildren();this.textContent=value;}
+      get firstChild(){return this.children[0];}
+      get isConnected(){return this.root===true||!!this.parent?.isConnected;}
+      appendChild(n){n.parent=this;this.children.push(n);return n;}
+      append(...nodes){nodes.forEach(n=>this.appendChild(n));}
+      replaceChildren(...nodes){this.children.forEach(n=>{n.parent=null;});this.children=[];this.append(...nodes);}
+      insertBefore(n,ref){n.parent=this;this.children.splice(this.children.indexOf(ref),0,n);}
+      setAttribute(a,b){this.attrs[a]=b;}
+      addEventListener(name,fn){this.listeners[name]=fn;}
+      click(){this.listeners.click?.call(this);}
+      focus(){}
+      get all(){return this.children.flatMap(x=>[x,...x.all]);}
+      contains(n){return n===this||this.all.includes(n);}
+      closest(){return this.hidden||this.attrs.inert!==undefined||this.attrs['aria-hidden']==='true'?this:this.parent?.closest?.()||null;}
+      getClientRects(){return this.isConnected&&!this.closest()?[{}]:[];}
+      querySelectorAll(s){return this.all.filter(x=>x.className.split(' ').includes(s.slice(1)));}
+      querySelector(s){return this.querySelectorAll(s.split(' ')[0])[0]?.all.find(x=>x.tag==='button');}
+    }
+    const host=new Node('main');host.root=true;host.className='view active';
+    const document={readyState:'complete',hidden:false,createElement:t=>new Node(t),createTextNode:t=>new Node('#text',t),
+      getElementById:id=>id==='view-grammar'?host:[...host.all].find(n=>n.id===id),addEventListener(){}};
+    const KEY='anf-pattern-drills-saved-v1', store={[KEY]:JSON.stringify([['prueba','test']])}, session={};
+    let reads=0,writes=0,readFail=false,writeFail=false,noWrite=false,sessionFail=false,speech=0,network=0;
+    const events={};
+    const window={
+      addEventListener:(name,fn)=>(events[name] ||= []).push(fn),
+      dispatchEvent:e=>{(events[e.type]||[]).forEach(f=>f(e));},Event:class{constructor(type){this.type=type;}},
+      getComputedStyle:n=>({visibility:n.style.visibility||'visible'}),
+      localStorage:{
+        getItem(k){reads++;if(readFail)throw Error('read');return store[k]??null;},
+        setItem(k,v){writes++;if(writeFail)throw Error('write');if(!noWrite)store[k]=v;}
+      },
+      sessionStorage:{
+        getItem(k){if(sessionFail)throw Error('session');return session[k]??null;},
+        setItem(k,v){session[k]=v;},removeItem(k){delete session[k];}
+      }
+    };
+    const ctx={window,document,SpeechSynthesisUtterance:function(){speech++;},fetch(){network++;}};
+    vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(root,'app/safe-links.js'),'utf8'),ctx);vm.runInContext(src,ctx);
+    const btn=label=>host.all.find(x=>x.tag==='button'&&x.textContent===label);
+    const save=pair=>host.all.find(x=>x.attrs['aria-label']==='Save '+pair);
+    const status=()=>host.all.find(x=>x.attrs.role==='status')?.textContent;
+    function open(label){btn('Communication').click();if(label)btn(label).click();}
+    assert.ok(btn('Communication'),'communication mode mounted in shipped pattern card');
+    reads=0;writes=0;open();
+    assert.equal(reads,0);assert.equal(writes,0);
+    const line=btn('La música está muy alta.');const translation=host.all.find(x=>x.textContent==='The music is very loud.');
+    assert.ok(translation.hidden);line.click();assert.equal(translation.hidden,false);
+    const gloss=host.all.find(x=>x.textContent==='it is hard for me');assert.ok(gloss.hidden);
+    btn('me cuesta').click();assert.equal(gloss.hidden,false);assert.equal(reads,0);
+    btn('Todo está mal.').click();
+    assert.ok(host.all.some(x=>x.textContent===d.COMMUNICATION[0].hint));
+    host.all.filter(x=>x.tag==='button'&&x.textContent===d.COMMUNICATION[0].options[1]).slice(-1)[0].click();assert.ok(host.all.some(x=>x.textContent===d.COMMUNICATION[0].why));
+    save('me cuesta').click();assert.match(status(),/is in your pattern-drills list/);
+    assert.deepEqual(JSON.parse(store[KEY]),[['prueba','test'],['me cuesta','it is hard for me']]);
+    const w=writes;save('me cuesta').click();assert.equal(writes,w);
+    const old=save('oírte');btn('B1 · A kind boundary').click();
+    const counts=[reads,writes];old.click();assert.deepEqual([reads,writes],counts);
+    assert.ok(host.all.some(x=>x.textContent==='¿Podrías avisarme con tiempo?'));
+    const safe=window.AnFSpanishSafe;safe.setPrivateSession(true);safe.setPrivateSession(false);
+    save('con tiempo').click();assert.deepEqual([reads,writes],counts,'enter/exit invalidates retained save callback');
+    assert.match(status(),/unavailable/);
+    safe.setPrivateSession(true);open('B2 · Spot persuasion in an advert');save('la escasez').click();
+    assert.deepEqual([reads,writes],counts,'private session reads and writes zero deck data');
+    safe.setPrivateSession(false);open('B2 · Spot persuasion in an advert');
+    const stale=save('la escasez'), hw=[reads,writes];host.classList.remove('active');stale.click();assert.deepEqual([reads,writes],hw);
+    host.classList.add('active');document.hidden=true;stale.click();assert.deepEqual([reads,writes],hw);document.hidden=false;
+    host.hidden=true;stale.click();assert.deepEqual([reads,writes],hw);host.hidden=false;
+    host.setAttribute('aria-hidden','true');stale.click();assert.deepEqual([reads,writes],hw);host.setAttribute('aria-hidden','false');
+    stale.hidden=true;stale.click();assert.deepEqual([reads,writes],hw);stale.hidden=false;
+    stale.disabled=true;stale.click();assert.deepEqual([reads,writes],hw);stale.disabled=false;
+    stale.setAttribute('aria-hidden','true');stale.click();assert.deepEqual([reads,writes],hw);stale.setAttribute('aria-hidden','false');
+    stale.style.visibility='hidden';stale.click();assert.deepEqual([reads,writes],hw);stale.style.visibility='visible';
+    readFail=true;stale.click();assert.match(status(),/not confirmed/);assert.equal(writes,hw[1]);readFail=false;
+    const original=store[KEY];store[KEY]='{broken';stale.click();assert.match(status(),/not confirmed/);assert.equal(writes,hw[1]);assert.equal(store[KEY],'{broken');store[KEY]=original;
+    store[KEY]='';stale.click();assert.match(status(),/not confirmed/);assert.equal(writes,hw[1]);assert.equal(store[KEY],'');store[KEY]=original;
+    writeFail=true;stale.click();assert.match(status(),/not confirmed/);writeFail=false;
+    noWrite=true;stale.click();assert.match(status(),/not confirmed/);noWrite=false;
+    stale.click();assert.match(status(),/is in your pattern-drills list/);
+    assert.ok(JSON.parse(store[KEY]).some(p=>p[0]==='la escasez'));
+    const before=[reads,writes];sessionFail=true;save('urgencia artificial').click();
+    assert.deepEqual([reads,writes],before,'privacy lookup failure closes before deck access');
+    assert.deepEqual([speech,network],[0,0]);
+  } catch(err) { check(false,'communication chunks: '+err.message); }
+}
+
 audioChecks().then(() => {
   if (fails) { console.error(fails + ' pattern-drill failures'); process.exit(1); }
   console.log('pattern drills ok: ' + d.COMMANDS.length + ' commands, ' + d.BUILDERS.length +
