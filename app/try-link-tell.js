@@ -166,12 +166,22 @@
   }
 
   var KEY = 'anf-spanish-try-link-tell-v1';
+  /* Fail-closed: a private session (or missing guard) neither reads
+     nor writes durable progress. */
+  function canPersist() {
+    try {
+      var g = root.AnFSpanishSafe;
+      return !!(g && typeof g.shouldPersist === 'function' && g.shouldPersist());
+    } catch (e) { return false; }
+  }
   function load() {
+    if (!canPersist()) return {};
     try { return JSON.parse(root.localStorage.getItem(KEY) || '{}') || {}; }
     catch (e) { return {}; }
   }
   function save(s) {
-    try { root.localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* private mode */ }
+    if (!canPersist()) return;
+    try { root.localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* storage unavailable */ }
   }
   function voiceLang() {
     var v = null;

@@ -59,6 +59,22 @@ for(const width of [1280,390]){
  await tap(button('Be left'));assert.match(await text(),/Fits this sentence/);
  await tap(button('Finish'));assert.match(await text(),/Nothing was saved or graded/);
  assert.equal(await snap(),before);
+ await tap(button('Close'));
+ await tap(button('Explore dejar'));
+ assert.match(await text(),/At the workshop/);
+ await tap(button('Meaning: deja su mochila')); assert.equal(await card.locator('#verb-meaning-place').isVisible(),true);
+ await tap(button('Meaning: deja entrar')); assert.equal(await card.locator('#verb-meaning-permit').isVisible(),true);
+ await tap(button('Meaning: deja de mirar')); assert.equal(await card.locator('#verb-meaning-stop').isVisible(),true);
+ for(const theme of ['light','dark']){await p.emulateMedia({colorScheme:theme});await card.evaluate(node=>node.scrollIntoView({block:'center'}));await p.waitForTimeout(250);await card.screenshot({path:path.join(root,proof+'-dejar-'+width+'-'+theme+'.png')});}
+ await tap(button('Try three new sentences'));await tap(button('Stop doing something'));assert.match(await text(),/Here it means: Leave an object/);
+ await tap(button('Leave an object'));assert.match(await text(),/Fits this sentence/);
+ await tap(button('Next sentence'));await tap(button('Allow someone to do something'));assert.match(await text(),/Fits this sentence/);
+ await tap(button('Next sentence'));await tap(button('Stop doing something'));assert.match(await text(),/Fits this sentence/);
+ await tap(button('Finish'));assert.match(await text(),/Nothing was saved or graded/);
+ assert.equal(await snap(),before);
+ await tap(button('Close'));await tap(button('Explore quedar'));await tap(button('Try three new sentences'));
+ await tap(button('Next sentence'));await tap(button('Next sentence'));await tap(button('Finish'));
+
  await tap(button('Read again'));await tap(button('Try three new sentences'));
  await p.evaluate(()=>window.staleChoice=document.querySelector('#verb-senses button[aria-pressed]'));
  await nav('explore');await nav('stories');await button('Explore quedar').waitFor();await p.evaluate(()=>staleChoice.click());assert.doesNotMatch(await text(),/Fits this sentence/);

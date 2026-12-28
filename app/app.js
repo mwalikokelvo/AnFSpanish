@@ -6713,95 +6713,238 @@
         }).catch(function () {});
     });
   }
+  var shareViewVisit = 0; // incremented by every actual navigation
   function consumeSharedBooks() {
-    if (!window.caches) return;
-    var params = new URLSearchParams(window.location.search);
+    var search = window.location.search, visit = shareViewVisit;
+    var params = new URLSearchParams(search);
     var shared = params.get('shared');
-    var rejected = parseInt(params.get('sharedRejected') || '0', 10) || 0;
-    if (rejected > 0) {
-      sharedRejectedNote = rejected + ' shared file' +
-        (rejected === 1 ? ' was' : 's were') +
-        ' over the import size limit and not imported.';
+    /* Ordinary launch must not even inspect temporary share storage. */
+    if (shared === null && !params.has('shareBatch')) return;
+    function current() { return shareViewVisit === visit && window.location.search === search; }
+    var CACHE = 'anf-spanish-share-batches', LEGACY = 'anf-spanish-shared';
+    var MAX_AGE = 24 * 60 * 60 * 1000;
+    var id = params.get('shareBatch') || '';
+    var match = /^(\d{1,16})-([a-f0-9]{32})$/.exec(id);
+    function age() {
+      if (!match) return -1;
+      var created = Number(match[1]);
+      return Number.isSafeInteger(created) && created > 0 ? Date.now() - created : -1;
     }
-    caches.has('anf-spanish-shared').then(function (exists) {
-      if (!exists) {
-        if (sharedRejectedNote && shared !== '0') {
-          showView('stories'); renderStories();
-          var st0 = importStatusEl();
-          if (st0) st0.textContent = sharedRejectedNote;
-          sharedRejectedNote = '';
-        }
-        return [];
-      }
-      return caches.open('anf-spanish-shared').then(function (cache) {
+    function fresh() { var elapsed = age(); return elapsed >= 0 && elapsed < MAX_AGE; }
+    function expired() { return age() >= MAX_AGE; }
+    function showShareStories() {
+      showView('stories');
+      visit = shareViewVisit; // our own deliberate move, not a user navigation
+      renderStories();
+    }
+    function note(message) {
+      if (!current()) return;
+      try {
+        showShareStories();
+        var status = importStatusEl();
+        if (status) status.textContent = message;
+      } catch (e) { /* rendering failed: leave the temporary receipt intact */ }
+    }
+    function failed() {
+      note('That shared batch could not be received or was already handed off. ' +
+        'Share the original again or pick it with Import books.');
+    }
+    function keyName(key) {
+      return new URL(key.url).pathname.split('/').pop();
+    }
+    function removeBatch(cache, prefix, agedOrphan) {
+      /* A new-batch marker is the one-winner claim for discard too.
+         A false delete means a concurrent handoff may restore it.
+         Touch markerless parts only for explicitly confirmed aged
+         orphans (an expired claim can never restore its receipt). */
+      var retire = prefix.indexOf('share-batch-') === 0
+        ? cache.delete('./' + prefix + 'receipt') : Promise.resolve(true);
+      return retire.then(function (claimed) {
+        if (!claimed && !agedOrphan) return false;
         return cache.keys().then(function (keys) {
-          function dropAll() {
-            return Promise.all(keys.map(function (k) { return cache.delete(k); }));
-          }
-          if (shared === '0') {
-            /* The share hand-off failed: clear any partial stash so
-               book text never lingers in Cache Storage, and say so. */
-            return dropAll().then(function () {
-              showView('stories'); renderStories();
-              var st = importStatusEl();
-              if (st) st.textContent = 'That shared book could not be ' +
-                'received. Pick it with Import books instead.';
-              return [];
+          return Promise.all(keys.filter(function (key) {
+            return keyName(key).indexOf(prefix) === 0;
+          }).map(function (key) { return cache.delete(key); }));
+        }).then(function () { return true; });
+      });
+    }
+    function discardOldest() {
+      /* Capacity recovery is only offered after an explicit failed
+         share. Show the oldest group, not raw file contents. */
+      function groups(name, legacy) {
+        return caches.has(name).then(function (exists) {
+          if (!exists) return null;
+          return caches.open(name).then(function (cache) {
+            return cache.keys().then(function (keys) {
+              var found = {};
+              keys.forEach(function (key) {
+                var m = (legacy ? /^(shared-(\d+)-)\d+$/ :
+                  /^(share-batch-(\d+)-[a-f0-9]{32}-)(\d+|receipt)$/).exec(keyName(key));
+                if (!m) return;
+                var group = found[m[1]] || (found[m[1]] = { time: Number(m[2]), committed: false });
+                if (legacy || m[3] === 'receipt') group.committed = true;
+              });
+              /* Do not discard a new, still-writing attempt. Old
+                 orphaned temporary copies can be explicitly retired. */
+              var prefixes = Object.keys(found).filter(function (prefix) {
+                var group = found[prefix];
+                return group.committed || Date.now() - group.time >= MAX_AGE;
+              }).sort(function (a, b) { return found[a].time - found[b].time; });
+              return prefixes.length ? { cache: cache, prefix: prefixes[0],
+                time: found[prefixes[0]].time, orphan: !found[prefixes[0]].committed } : null;
             });
-          }
-          var now = Date.now();
-          var fresh = [], stale = [];
-          keys.forEach(function (key) {
-            var m = /shared-(\d+)-/.exec(key.url || '');
-            var age = m ? now - parseInt(m[1], 10) : 0;
-            /* A stash from a share whose page never loaded is
-               consumed on the next open within a day; older than
-               that it is expired and deleted, never imported by
-               surprise and never left sitting in the cache. */
-            if (shared !== '1' && age > 24 * 60 * 60 * 1000) stale.push(key);
-            else fresh.push(key);
           });
-          return Promise.all(stale.map(function (k) { return cache.delete(k); }))
-            .then(function () {
-              return Promise.all(fresh.map(function (key) {
-                return cache.match(key).then(function (res) {
-                  if (!res) return cache.delete(key).then(function () { return null; });
-                  var name = 'book.txt';
-                  try {
-                    name = decodeURIComponent(
-                      res.headers.get('x-file-name') || 'book.txt');
-                  } catch (e) { /* malformed name: fall back, still consume */ }
-                  return res.blob().then(function (blob) {
-                    return cache.delete(key).then(function () {
-                      return new File([blob], name, { type: blob.type });
-                    });
-                  });
-                });
-              }));
-            })
-            .catch(function (err) {
-              return dropAll().then(function () { throw err; });
-            });
+        });
+      }
+      return groups(LEGACY, true).then(function (old) {
+        return old || groups(CACHE, false);
+      }).then(function (group) {
+        if (!current() || !group || !window.confirm('Temporary share storage is full. Discard just the oldest ' +
+            'pending temporary share (from ' + new Date(group.time).toLocaleString() +
+            ')? The original files and your imported shelf are not affected.')) return;
+        return removeBatch(group.cache, group.prefix, group.orphan && Date.now() - group.time >= MAX_AGE).then(function (removed) {
+          note(removed ? 'Oldest temporary share discarded. Share the original file again or pick it with Import books.'
+            : 'Another handoff is handling that share. Its temporary files were not discarded.');
         });
       });
-    }).then(function (files) {
-      files = (files || []).filter(Boolean);
-      if (files.length) {
-        showView('stories'); renderStories(); queueImportedFiles(files);
-      } else if (sharedRejectedNote && shared !== '0') {
-        showView('stories'); renderStories();
-        var st = importStatusEl();
-        if (st) st.textContent = sharedRejectedNote;
-        sharedRejectedNote = '';
-      }
-    }).catch(function () {
-      if (shared === '1') {
-        showView('stories'); renderStories();
-        var st = importStatusEl();
-        if (st) st.textContent = 'That shared book could not be ' +
-          'received. Pick it with Import books instead.';
-      }
+    }
+    /* Reject duplicate, conflicting and unknown flags before any
+       cache lookup or recovery confirmation. The worker emits only these
+       two result shapes; the URL is not authority for a global cleanup. */
+    var validFlags = params.getAll('shared').length === 1;
+    params.forEach(function (value, key) {
+      if (params.getAll(key).length !== 1 ||
+          ['shared', 'shareBatch', 'shareFull', 'sharedRejected'].indexOf(key) < 0) validFlags = false;
     });
+    if (!validFlags ||
+        (shared === '0' && (params.has('shareBatch') ||
+          (params.has('shareFull') && (params.get('shareFull') !== '1' || params.has('sharedRejected'))) ||
+          (params.has('sharedRejected') && !/^\d{1,10}$/.test(params.get('sharedRejected'))))) ||
+        (shared === '1' && (params.has('shareFull') || params.has('sharedRejected'))) ||
+        (shared !== '0' && shared !== '1')) { failed(); return; }
+    if (!window.caches || !window.confirm) { failed(); return; }
+    if (shared === '0') {
+      var count = Number(params.get('sharedRejected'));
+      note(params.get('shareFull') === '1'
+        ? 'Temporary share storage is full. No new file was received. Pick the original with Import books.'
+        : Number.isSafeInteger(count) && count > 0
+          ? 'No shared files met the import limits. Pick a smaller original with Import books.'
+          : 'That shared batch could not be received. Share again or pick it with Import books.');
+      if (params.get('shareFull') === '1') discardOldest().catch(failed);
+      return;
+    }
+    if (shared !== '1' || params.getAll('shared').length !== 1 ||
+        params.getAll('shareBatch').length !== 1 || !match) { failed(); return; }
+    var prefix = 'share-batch-' + id + '-', receipt = './' + prefix + 'receipt';
+    function discard(cache, message) {
+      note(message);
+      if (!current() || !window.confirm('Discard only this temporary shared batch? ' +
+          'Your originals and imported shelf are not affected.')) return;
+      return removeBatch(cache, prefix, expired()).then(function (removed) {
+        note(removed ? 'Temporary share discarded. Pick or share the original file again.'
+          : 'Another handoff is handling that share. Its temporary files were not discarded.');
+      });
+    }
+    return caches.has(CACHE).then(function (exists) {
+      if (!current()) return;
+      if (!exists) { failed(); return; }
+      return caches.open(CACHE).then(function (cache) {
+        if (!current()) return;
+        /* Even an explicit old share URL cannot bypass expiry. */
+        if (!fresh()) return discard(cache, 'This share has expired. Share the original again.');
+        return cache.match(receipt).then(function (marker) {
+          if (!current()) return;
+          if (!marker) { failed(); return; }
+          return marker.json().then(function (info) {
+            if (!current()) return;
+            if (!info || info.id !== id || !Number.isSafeInteger(info.count) ||
+                info.count < 1 || info.count > 20 || !Number.isSafeInteger(info.total) ||
+                info.total <= 0 || info.total > 150 * 1024 * 1024 ||
+                !Number.isSafeInteger(info.rejected) || info.rejected < 0 || !fresh()) {
+              return discard(cache, 'This temporary share is incomplete or expired. Share the original again.');
+            }
+            if (!window.confirm('Import ' + info.count + ' shared file' +
+                (info.count === 1 ? '' : 's') + ' into Your books on this device?' +
+                (info.rejected ? ' ' + info.rejected + ' files were over the limits and were not received.' : ''))) {
+              return discard(cache, 'Shared batch not imported. It remains temporary until you discard or reopen this share.');
+            }
+            if (!current()) return;
+            if (!fresh() || !bookImport()) { failed(); return; }
+            var keys = [], total = 0;
+            for (var i = 0; i < info.count; i++) keys.push('./' + prefix + i);
+            /* No book bytes read before the user's explicit choice. */
+            return Promise.all(keys.map(function (key) {
+              return cache.match(key).then(function (res) {
+                if (!current()) throw new Error('Share visit changed');
+                if (!res) throw new Error('Missing share file');
+                var size = Number(res.headers.get('x-share-size'));
+                var name = decodeURIComponent(res.headers.get('x-file-name') || '');
+                if (!name || !Number.isSafeInteger(size) || size <= 0 || size > 100 * 1024 * 1024)
+                  throw new Error('Invalid share file');
+                return res.blob().then(function (blob) {
+                  if (size !== blob.size) throw new Error('Incomplete share file');
+                  total += size;
+                  return new File([blob], name, { type: blob.type });
+                });
+              });
+            })).then(function (files) {
+              if (!current()) return; // retain this receipt for a deliberate reopen
+              if (total !== info.total || !fresh()) { failed(); return; }
+              /* Prepare the destination before claiming. A failed render
+                 must never consume the only receipt for a pending batch. */
+              showShareStories();
+              if (!current() || !fresh()) return;
+              function restoreReceipt() {
+                if (!fresh()) return Promise.resolve(false);
+                return cache.put(receipt, new Response(JSON.stringify(info), {
+                  headers: { 'content-type': 'application/json' }
+                })).then(function () {
+                  if (fresh()) return true;
+                  /* Expiry may have elapsed while the write awaited.
+                     Never leave an expired claim resurrected. */
+                  return cache.delete(receipt).then(function () { return false; }, function () { return false; });
+                }, function () {
+                  return false; // bytes retained; original can be selected again
+                });
+              }
+              /* Cache.delete's boolean is a one-winner receipt claim.
+                 Reopened URLs and another tab can't enqueue twice. */
+              return cache.delete(receipt).then(function (claimed) {
+                if (!claimed) { failed(); return; }
+                if (!current() || !fresh()) return restoreReceipt();
+                if (info.rejected) sharedRejectedNote = info.rejected + ' shared file' +
+                  (info.rejected === 1 ? ' was' : 's were') + ' over the import limits and not imported.';
+                var threw = false;
+                try { queueImportedFiles(files); } catch (e) { threw = true; }
+                /* The production queue takes synchronous ownership of
+                   File handles before rendering/starting import. If none
+                   were accepted, restore the marker; if acceptance was
+                   partial/uncertain keep bytes but don't replay the batch. */
+                var accepted = files.filter(function (file) {
+                  return importQueue.some(function (item) { return item.file === file; });
+                }).length;
+                if (!accepted) {
+                  sharedRejectedNote = '';
+                  return restoreReceipt().then(function (restored) {
+                    note(restored ? 'Nothing was queued. Reopen this share to retry, or pick the original.'
+                      : 'Nothing was queued, but the temporary receipt could not be restored. Pick the original again.');
+                  });
+                }
+                if (accepted !== files.length || threw) {
+                  note('Some shared files may be in the queue. Check Your books before retrying missing originals. Temporary copies were kept.');
+                  return;
+                }
+                /* The queue now owns every File handle. Remove only
+                   these temporary copies, not the user's shelf. */
+                return Promise.all(keys.map(function (key) {
+                  return cache.delete(key).catch(function () {});
+                }));
+              });
+            });
+          });
+        });
+      });
+    }).catch(failed);
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', consumeSharedBooks);
@@ -7585,6 +7728,32 @@
     if (write) { if (!write('anf-spanish-fsrs', all)) return null; }
     else storeSet('anf-spanish-fsrs', all);
     return all[key];
+  }
+  /* Read Room hook: the reading card (app/read-room.js) reuses the
+     same offline dictionary, FSRS deck and voice as the story
+     reader, instead of forking them. Lookup returns plain data;
+     addToReview is the same save the word sheet performs. */
+  if (typeof window !== 'undefined') {
+    window.AnFSpanishHook = {
+      lookup: function (word) {
+        var found = lookupWithForm(word);
+        if (!found || !found.entry) return null;
+        return { es: found.entry.es, en: found.entry.en, formOf: found.formOf || null };
+      },
+      /* Fail-closed: a private session (or a missing guard) never
+         writes the durable deck through this hook. */
+      addToReview: function (es, en) {
+        var safe = window.AnFSpanishSafe;
+        if (!safe || typeof safe.shouldPersist !== 'function' ||
+            !safe.shouldPersist()) return null;
+        return fsrsAdd(es, en);
+      },
+      /* Pasted/reading text is never uploaded: on-device voice
+         only, refusal (false) propagated to the caller. */
+      speak: function (text, onEnd) {
+        return speak(text, 'es-ES', null, onEnd || null, true);
+      }
+    };
   }
   function fsrsRetrievability(elapsedDays, stability) {
     if (stability <= 0) return 1;
@@ -11433,6 +11602,7 @@
   });
   /* ---------- navigation ---------- */
   function showView(name) {
+    shareViewVisit++;
     if (name !== 'stories') importedOpenToken++;
     if (name !== 'stories') builtinStoryOwner = null;
     if (document.querySelector('#view-selftalk.active')) selfTalkInvalidate();
