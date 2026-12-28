@@ -74,6 +74,8 @@ SIGNING_CONFIG = """
 PERMISSIONS = [
     "android.permission.RECORD_AUDIO",
     "android.permission.MODIFY_AUDIO_SETTINGS",
+    # In-app update install: hand the verified APK to the system installer.
+    "android.permission.REQUEST_INSTALL_PACKAGES",
 ]
 
 

@@ -59,6 +59,7 @@ def main():
     voice_pack = (APP / "voice-pack-core.js").read_text(encoding="utf-8")
     analytics_growth = (APP / "analytics-growth.js").read_text(encoding="utf-8")
     diplomat_drill = (APP / "diplomat-drill.js").read_text(encoding="utf-8")
+    graded_library = (APP / "graded-library.js").read_text(encoding="utf-8")
     exposure = (APP / "exposure.js").read_text(encoding="utf-8")
     companion = (APP / "companion.js").read_text(encoding="utf-8")
     speaking_replay = (APP / "speaking-replay.js").read_text(encoding="utf-8")
@@ -69,14 +70,21 @@ def main():
     writing_feedback = (APP / "writing-feedback.js").read_text(encoding="utf-8")
     describe_it = (APP / "describe-it.js").read_text(encoding="utf-8")
     pocket_journal = (APP / "pocket-journal.js").read_text(encoding="utf-8")
+    form_ux = (APP / "form-ux.js").read_text(encoding="utf-8")
+    exact_steps = (APP / "exact-steps.js").read_text(encoding="utf-8")
     dual_captions = (APP / "dual-captions.js").read_text(encoding="utf-8")
+    free_learning = (APP / "free-learning.js").read_text(encoding="utf-8")
+    paved_paths = (APP / "paved-paths.js").read_text(encoding="utf-8")
+    fresh_probe = (APP / "fresh-probe.js").read_text(encoding="utf-8")
     podcast_ladder = (APP / "podcast-ladder.js").read_text(encoding="utf-8")
     student_picks = (APP / "student-picks.js").read_text(encoding="utf-8")
+    read_room = (APP / "read-room.js").read_text(encoding="utf-8")
     experiment_loop = (APP / "experiment-loop.js").read_text(encoding="utf-8")
     triage_inbox = (APP / "triage-inbox.js").read_text(encoding="utf-8")
     offline_share = (APP / "offline-share.js").read_text(encoding="utf-8")
     query_fanout = (APP / "query-fanout.js").read_text(encoding="utf-8")
     progress_backup = (APP / "progress-backup.js").read_text(encoding="utf-8")
+    learner_proof = (APP / "learner-proof.js").read_text(encoding="utf-8")
     v3 = (APP / "data" / "v3-content.js").read_text(encoding="utf-8")
     gl1 = (APP / "data" / "grammar-lessons-1.js").read_text(encoding="utf-8")
     gl2 = (APP / "data" / "grammar-lessons-2.js").read_text(encoding="utf-8")
@@ -167,6 +175,8 @@ def main():
     html = html.replace('<script src="analytics-growth.js"></script>', "<script>\n" + analytics_growth + "\n</script>")
     assert html.count('<script src="diplomat-drill.js"></script>') == 1, "expected one diplomat-drill tag in index.html"
     html = html.replace('<script src="diplomat-drill.js"></script>', "<script>\n" + diplomat_drill + "\n</script>")
+    assert '<script src="graded-library.js"></script>' in html, "graded-library tag missing"
+    html = html.replace('<script src="graded-library.js"></script>', "<script>\n" + graded_library + "\n</script>")
     html = html.replace('<script src="exposure.js"></script>', "<script>\n" + exposure + "\n</script>")
     html = html.replace('<script src="companion.js"></script>', "<script>\n" + companion + "\n</script>")
     assert '<script src="speaking-replay.js"></script>' in html
@@ -196,12 +206,24 @@ def main():
     html = html.replace('<script src="describe-it.js"></script>', "<script>\n" + describe_it + "\n</script>")
     assert '<script src="pocket-journal.js"></script>' in html, "pocket-journal tag not found in index.html"
     html = html.replace('<script src="pocket-journal.js"></script>', "<script>\n" + pocket_journal + "\n</script>")
+    assert '<script src="form-ux.js"></script>' in html, "form-ux tag not found in index.html"
+    html = html.replace('<script src="form-ux.js"></script>', "<script>\n" + form_ux + "\n</script>")
+    assert '<script src="exact-steps.js"></script>' in html, "exact-steps tag not found in index.html"
+    html = html.replace('<script src="exact-steps.js"></script>', "<script>\n" + exact_steps + "\n</script>")
     assert '<script src="dual-captions.js"></script>' in html, "dual-captions tag not found in index.html"
     html = html.replace('<script src="dual-captions.js"></script>', "<script>\n" + dual_captions + "\n</script>")
+    assert '<script src="free-learning.js"></script>' in html, "free-learning tag not found in index.html"
+    html = html.replace('<script src="free-learning.js"></script>', "<script>\n" + free_learning + "\n</script>")
+    assert '<script src="paved-paths.js"></script>' in html, "paved-paths tag not found in index.html"
+    html = html.replace('<script src="paved-paths.js"></script>', "<script>\n" + paved_paths + "\n</script>")
+    assert '<script src="fresh-probe.js"></script>' in html, "fresh-probe tag not found in index.html"
+    html = html.replace('<script src="fresh-probe.js"></script>', "<script>\n" + fresh_probe + "\n</script>")
     assert '<script src="podcast-ladder.js"></script>' in html, "podcast-ladder tag not found in index.html"
     html = html.replace('<script src="podcast-ladder.js"></script>', "<script>\n" + podcast_ladder + "\n</script>")
     assert '<script src="student-picks.js"></script>' in html, "student-picks tag not found in index.html"
     html = html.replace('<script src="student-picks.js"></script>', "<script>\n" + student_picks + "\n</script>")
+    assert '<script src="read-room.js"></script>' in html, "read-room tag not found in index.html"
+    html = html.replace('<script src="read-room.js"></script>', "<script>\n" + read_room + "\n</script>")
     assert '<script src="experiment-loop.js"></script>' in html, "experiment-loop tag not found in index.html"
     html = html.replace('<script src="experiment-loop.js"></script>', "<script>\n" + experiment_loop + "\n</script>")
     assert '<script src="triage-inbox.js"></script>' in html, "triage-inbox tag not found in index.html"
@@ -213,6 +235,8 @@ def main():
     assert '<script src="query-fanout.js"></script>' in html, "query-fanout tag not found in index.html"
     html = html.replace('<script src="query-fanout.js"></script>', "<script>\n" + query_fanout + "\n</script>")
     html = html.replace('<script src="progress-backup.js"></script>', "<script>\n" + progress_backup + "\n</script>")
+    assert html.count('<script src="learner-proof.js"></script>') == 1
+    html = html.replace('<script src="learner-proof.js"></script>', "<script>\n" + learner_proof + "\n</script>")
     assert '<script src="data/usage-doubts.js"></script>' in html, "usage-doubts tag not found in index.html"
     html = html.replace('<script src="data/usage-doubts.js"></script>', "<script>\n" + usage_doubts + "\n</script>")
     html = html.replace(
@@ -267,6 +291,15 @@ def main():
         "tense-map.js",
         "same-story.js",
         "privacy-defaults.js",
+        "inapp-download.js",
+        "street-families.js",
+        "wrong-answer-review.js",
+        "street-srs.js",
+        "top3-sites.js",
+        "try-link-tell.js",
+        "learner-wiki.js",
+        "account-sync.js",
+        "bottom-sheet.js",
     ):
         tag = '<script src="' + name + '"></script>'
         assert html.count(tag) == 1, "expected one " + name + " tag in index.html"

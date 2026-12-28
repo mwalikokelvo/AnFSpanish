@@ -12,6 +12,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Top3 scenes/path/repeat/exam
+        run: node --check app/top3-sites.js && node scripts/verify-top3.js
+      - name: Privacy defaults, honest labels, no trackers
+        run: node tools/test-privacy-defaults.js
       - name: Syntax check app.js
         run: node --check app/app.js && node --check app/safe-links.js && node tools/test-safe-links.js
       - name: Dictionary examples must never be story sentences
@@ -26,3 +30,7 @@ jobs:
         run: node --check app/book-import.js && node verify-book-import.js
       - name: Book formats (MOBI/RTF/FB2/UTF-16, dedupe, picker guard)
         run: node verify-book-formats.js
+      - name: Dual subtitles (SRT/VTT) + Anki/Quizlet import + people honesty
+        run: node --check app/dual-captions.js && node --check app/free-learning.js && node verify-dual-captions.cjs && node verify-free-learning.cjs
+      - name: Paved Paths (dirt paths, unsafe fence, tracker-free)
+        run: node --check app/paved-paths.js && node verify-paved-paths.cjs

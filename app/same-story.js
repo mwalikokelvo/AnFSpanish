@@ -135,11 +135,11 @@
     var clock = el('p', 'timer'); clock.setAttribute('aria-live', 'off');
     var row = el('div', 'drill-field');
     var mainBtn = el('button', 'btn primary', 'Start: 20 seconds to think');
-    mainBtn.type = 'button'; mainBtn.style.minHeight = '44px';
+    mainBtn.type = 'button'; mainBtn.style.minHeight = '48px';
     var stuckBtn = el('button', 'btn', 'I got stuck on a word');
-    stuckBtn.type = 'button'; stuckBtn.style.minHeight = '44px'; stuckBtn.hidden = true;
+    stuckBtn.type = 'button'; stuckBtn.style.minHeight = '48px'; stuckBtn.hidden = true;
     var nextBtn = el('button', 'btn', 'Another topic');
-    nextBtn.type = 'button'; nextBtn.style.minHeight = '44px';
+    nextBtn.type = 'button'; nextBtn.style.minHeight = '48px';
     row.appendChild(mainBtn); row.appendChild(stuckBtn); row.appendChild(nextBtn);
     [topicEl, startersEl, rescueEl, status, clock, row].forEach(function (n) { card.appendChild(n); });
     view.appendChild(card);

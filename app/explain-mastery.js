@@ -211,7 +211,7 @@
   }
   function btn(label) {
     var b = el('button', 'btn small', label);
-    b.type = 'button'; b.style.minHeight = '44px';
+    b.type = 'button'; b.style.minHeight = '48px';
     return b;
   }
 
