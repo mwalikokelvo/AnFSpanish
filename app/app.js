@@ -2942,7 +2942,7 @@
       card = el('details', 'card');
       card.id = 'learn-starting-point';
       var summary = el('summary', null, 'Find a starting point');
-      summary.style.minHeight = '44px'; summary.style.display = 'list-item';
+      summary.style.minHeight = '48px'; summary.style.display = 'list-item';
       card.appendChild(summary);
       card.appendChild(el('p', 'muted small', 'Already know some Spanish? Choose where to practise. This is a suggestion, not a placement test or CEFR result. Nothing is marked complete.'));
       var body = el('div');
@@ -2964,7 +2964,7 @@
         cue.style.margin = '0 0 4px';
         row.appendChild(cue);
         var button = el('button', 'btn small', 'Level ' + choice[0] + ' · ' + choice[1]);
-        button.type = 'button'; button.style.minHeight = '44px';
+        button.type = 'button'; button.style.minHeight = '48px';
         button.addEventListener('click', function () { openLearnLevel(choice[0]); });
         row.appendChild(button); card.appendChild(row);
       });
@@ -2991,7 +2991,7 @@
       : 'Suggested from the highest level with saved completed lessons, not your last visit.';
     resume.appendChild(el('p', 'muted small', label));
     var button = el('button', 'btn', (complete && highest === LEVELS.length ? 'Revisit' : 'Continue at') + ' level ' + target + ' · ' + LEVELS[target - 1]);
-    button.type = 'button'; button.style.minHeight = '44px';
+    button.type = 'button'; button.style.minHeight = '48px';
     button.addEventListener('click', function () { openLearnLevel(target); });
     resume.appendChild(button);
   }
