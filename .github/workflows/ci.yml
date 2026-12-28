@@ -12,6 +12,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Top3 scenes/path/repeat/exam
+        run: node --check app/top3-sites.js && node scripts/verify-top3.js
+      - name: Privacy defaults, honest labels, no trackers
+        run: node tools/test-privacy-defaults.js
       - name: Syntax check app.js
         run: node --check app/app.js && node --check app/safe-links.js && node tools/test-safe-links.js
       - name: Dictionary examples must never be story sentences

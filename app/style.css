@@ -1182,6 +1182,7 @@ select { min-height: 44px; min-width: 44px; }
 @media (max-width: 480px) {
   .hook-planned-who { flex-basis: 72px; }
   .hook-planned-actions .btn { flex: 1 1 100%; }
+}
 /* Always&Forever dark frost: the two material levels chosen by the user.
    In-flow learning cards use .58; chrome, menus and sheets use .70.
    Readability comes first: cap the brightest possible backdrop (even
@@ -1365,6 +1366,7 @@ html[data-theme="dark"] :is(#view-explore, #view-learn, #view-grammar, #view-dri
 .privacy-kind{flex:0 0 118px;font-size:.78rem;font-weight:700;padding:3px 8px;border-radius:999px;border:1px solid var(--border,#d9e0d1);text-align:center}
 .privacy-stays .privacy-kind{background:rgba(46,125,50,.16)}
 .privacy-tap .privacy-kind{background:rgba(230,160,0,.18)}
+.privacy-auto .privacy-kind{background:rgba(30,110,200,.18)}
 .privacy-never .privacy-kind{background:rgba(90,90,90,.18)}
 .privacy-receipt{white-space:pre-wrap;word-break:break-word;margin-top:10px;padding:10px;border:1px solid var(--border,#d9e0d1);border-radius:8px;font-size:.85rem}
 .privacy-defaults .btn{min-height:44px}
@@ -1380,3 +1382,63 @@ html[data-theme="dark"] :is(#view-explore, #view-learn, #view-grammar, #view-dri
 .imported-image-zoom { max-width: none; width: 100%; }
 .imported-page { box-shadow: 0 2px 14px rgba(0,0,0,.25); }
 .imported-page-label { min-width: 110px; text-align: center; }
+
+/* ---------- mobile form UX (shared; form-ux.js adds the labels) ----------
+   Rules: persistent labels never removed (no placeholder-only field),
+   input text at least 16px so phones never auto-zoom, segmented
+   toggles instead of tiny radio dots, Save pinned thumb-bottom on
+   mobile, plain errors directly under the box. */
+.form-label {
+  display: block; flex: 1 1 100%; margin: 8px 0 4px;
+  font-size: 14px; font-weight: 600; color: var(--ink-2);
+}
+.search-wrap, .vocab-tools, .conj-row { flex-wrap: wrap; }
+.form-error { margin: 4px 0 8px; font-size: 15px; font-weight: 600; color: var(--bad-ink); }
+.form-error[hidden] { display: none; }
+input[aria-invalid="true"], textarea[aria-invalid="true"] { outline: 2px solid var(--bad); outline-offset: 1px; }
+
+/* Every text-entry control, whatever its type: email, password, url
+   and number used to fall outside the text/search rule and render at
+   the browser's small default. Crossword cells keep their grid size. */
+body input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]),
+body textarea, body select {
+  font-size: 16px; font-family: inherit; min-height: 44px;
+}
+body .xw-table input { min-height: 0; }
+body input[type="email"], body input[type="password"], body input[type="url"],
+body input[type="number"], body input[type="tel"] {
+  padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-btn);
+  background: var(--fill); color: var(--ink);
+}
+
+/* Segmented toggle: a radio group reads as tappable pills, the whole
+   pill is the target, the checked pill is filled. Gated on :has so a
+   browser without it keeps the native radio instead of hiding it. */
+.check:has(> input[type="radio"]) {
+  position: relative; padding: 8px 14px; margin: 0 8px 8px 0;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--fill);
+}
+.check:has(> input[type="radio"]:checked) {
+  background: var(--accent-fill); border-color: var(--accent-fill); color: #fff; font-weight: 700;
+}
+.check:has(> input[type="radio"]) > input[type="radio"] {
+  position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer;
+}
+.check:has(> input[type="radio"]:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Checkboxes stay checkboxes (multi-select), but never tiny. */
+body input[type="checkbox"], body input[type="radio"] {
+  width: 24px; height: 24px; accent-color: var(--accent); flex-shrink: 0;
+}
+label:has(> input[type="checkbox"]) { min-height: 44px; }
+
+/* Save pinned in thumb reach on mobile, above the bottom nav. */
+@media (max-width: 640px) {
+  .form-save {
+    position: sticky; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 5;
+    min-height: 48px; box-shadow: 0 4px 16px rgba(0, 0, 0, .25);
+  }
+}
+/* font:inherit traps: these selects inherit a 14px label size unless
+   the 16px floor is restated at their own specificity. */
+.fr-field select, .fr-row select, .frames-field select,
+.exposure-card select, .imported-chapter-select { font-size: 16px; }

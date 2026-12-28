@@ -266,6 +266,12 @@
       if (!tapped) return;
       saveWord(state, tapped.es, tapped.en, tapped.context);
       store(state); renderSaved();
+      /* Saved reading words enter the same FSRS Review deck as
+         story words, via the shared hook when app.js has loaded. */
+      if (shouldPersist() && root && root.AnFSpanishHook &&
+          typeof root.AnFSpanishHook.addToReview === 'function') {
+        root.AnFSpanishHook.addToReview(tapped.es, tapped.en);
+      }
       status.textContent = shouldPersist() ? 'Saved: ' + tapped.es + ' — ' + tapped.en
             : 'Private session — not saved on this device: ' + tapped.es + ' — ' + tapped.en;
     });
