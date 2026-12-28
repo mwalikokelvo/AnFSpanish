@@ -187,7 +187,7 @@
     var input = el('input'); input.type = 'file';
     input.accept = '.txt,.csv,.tsv,text/plain,text/csv';
     input.setAttribute('aria-label', 'Choose an Anki or Quizlet export file');
-    input.style.cssText = 'display:block;max-width:100%;min-height:44px;margin:0.4em 0';
+    input.style.cssText = 'display:block;max-width:100%;min-height:48px;margin:0.4em 0';
     card.appendChild(input);
     var status = el('p', 'muted small'); status.setAttribute('role', 'status'); card.appendChild(status);
     var stage = el('div'); card.appendChild(stage);
@@ -207,7 +207,7 @@
           stage.appendChild(el('p', 'small', '“' + l.es + '”' + (l.en ? ' — ' + l.en : '')));
         });
         var asCards = el('button', 'btn', 'Review saved lines as cards');
-        asCards.type = 'button'; asCards.style.minHeight = '44px';
+        asCards.type = 'button'; asCards.style.minHeight = '48px';
         asCards.addEventListener('click', function () {
           var usable = lines.filter(function (l) { return l && l.es && l.en; });
           if (!usable.length) { status.textContent = 'Saved lines need an English line too before they can become cards.'; return; }
@@ -225,14 +225,14 @@
       var front = el('p', 'gloss', showing.es); front.lang = 'es'; stage.appendChild(front);
       if (!revealed) {
         var show = el('button', 'btn primary', 'Show meaning'); show.type = 'button';
-        show.style.minHeight = '44px';
+        show.style.minHeight = '48px';
         show.addEventListener('click', function () { revealed = true; renderStage(); });
         stage.appendChild(show);
         return;
       }
       stage.appendChild(el('p', null, showing.en + (showing.note ? ' · ' + showing.note : '')));
       [['Not yet', false], ['I knew it', true]].forEach(function (pair) {
-        var b = el('button', 'btn', pair[0]); b.type = 'button'; b.style.minHeight = '44px'; b.style.marginRight = '0.5em';
+        var b = el('button', 'btn', pair[0]); b.type = 'button'; b.style.minHeight = '48px'; b.style.marginRight = '0.5em';
         b.addEventListener('click', function () {
           var idx = deck.indexOf(showing);
           if (idx >= 0) deck[idx] = grade(showing, pair[1], Date.now());

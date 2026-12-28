@@ -1057,10 +1057,7 @@ summary { min-height: 44px; padding: 10px 0; cursor: pointer; }
 }
 .au-progress-bar {
   height: 100%; width: 0; border-radius: 6px;
-  background: #E8C56D; transition: width .25s ease;
-}
-@media (prefers-reduced-motion: reduce) {
-  .au-progress-bar { transition: none; }
+  background: #E8C56D; /* instant: never animate a layout property */
 }
 .au-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .au-btn {
@@ -1539,3 +1536,77 @@ body.bs-open { overflow: hidden; }
   text-transform: uppercase; color: var(--ink-2);
 }
 .grouped-list-heading:first-child { padding-top: 12px; }
+
+/* ---------- thumb test 48 (user video, Dec 28 2026) ----------
+   A thumb pad is ~7mm; a 24px icon alone fails. WCAG 2.2 floor is
+   24 CSS px, Apple asks 44pt, Material 48dp (~9mm). House rule:
+   every tappable presents >=48x48px of hit area — the icon/glyph
+   stays small, padding/min-size grows the target, neighbours never
+   overlap. This layer sits last so it overrides every earlier 44px
+   rule at once; tools/check-thumb-test.js fails if a later rule or
+   an inline/injected style shrinks a target back under 48 (44 is a
+   labelled floor only where 48 breaks the layout, allowlisted
+   there with the reason). Labelled exceptions, by design:
+   .story-word reading words and inline .linklike inside a sentence
+   (48px would tear the paragraph; WCAG inline exception),
+   .xw-table crossword cells (30px density floor, clues >=48px),
+   .replay-span timeline width (width encodes duration; height 48),
+   .navbtn width at 320px (8 tabs x 48px = 384px > viewport;
+   height stays >=48px), checkbox/radio glyphs (24px box, the
+   wrapping label/pill below is the >=48px target), and the
+   visually-hidden .imported-file input behind its Import button. */
+body button:not(.story-word):not(.linklike):not(.replay-span),
+body [role="button"], body summary, body select,
+body input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not(.imported-file),
+body textarea { min-height: 48px !important; }
+body button:not(.story-word):not(.linklike):not(.replay-span):not(.navbtn),
+body [role="button"], body select { min-width: 48px !important; }
+/* Standalone links are actions, not inline text: full thumb height.
+   Inline links inside a paragraph keep the WCAG inline exception. */
+body a.btn, body li > a[href] {
+  display: inline-flex; align-items: center; min-height: 48px !important;
+}
+/* Segmented pills/tabs: wrap instead of squeezing under 48px. */
+.tabs { flex-wrap: wrap; }
+.tab { flex: 1 1 48px; }
+#micro-lessons .tab { flex: 1 1 30%; }
+.voice-btn { min-height: 48px; min-width: 48px; }
+/* Rows that are the target even though they are not <button>. */
+body .menu-item, body .level, body .word-list li, body .clue-list li,
+body .lesson-row, body .topic, body .story-card, body .pronun-card,
+body .loop-tile, body .suggestions button { min-height: 48px; }
+body .word-list li > span:first-child { min-height: 48px; }
+/* Checkbox/radio/segmented: the label or pill is the target. */
+body label.check, body label:has(> input[type="checkbox"]),
+body label:has(> input[type="radio"]) {
+  min-height: 48px !important; display: inline-flex; align-items: center;
+}
+body .check:has(> input[type="radio"]) { min-width: 48px; justify-content: center; }
+/* Sliders: 48px-tall hit area, track/thumb glyph unchanged. */
+body input[type="range"] { min-height: 48px; padding: 12px 0; box-sizing: border-box; }
+/* File inputs: the native button is a thumb target too. */
+body input[type="file"]::file-selector-button {
+  min-height: 48px; padding: 10px 16px; cursor: pointer;
+}
+/* Icon buttons keep their small glyph; only the hit area grows. */
+body .word-list .mark { width: 48px; height: 48px; }
+#body-diagram .body-marker { min-width: 48px; min-height: 48px; }
+body .say-next-dismiss { min-width: 48px; min-height: 48px; }
+body .replay-span { height: 48px; top: 2px; }
+/* Letter grid: 6 columns squeeze under 48px wide on a 320px phone;
+   5 columns keep every letter a full thumb target there. */
+@media (max-width: 400px) {
+  .letter-grid { grid-template-columns: repeat(5, 1fr); }
+}
+/* Named-target census (tools/design-probe.js reads these exact
+   selectors): each one is a 48px thumb target, not just covered
+   by the element rules above. */
+.btn, .chip, .tab, .novel-chapter-head, .word-list .listen,
+.voice-btn, .navbtn, .clue-list li, .level, summary,
+.explain-provider, .explain-key, .linklike.standalone,
+.suggestions button, .letter-grid button, .check,
+.imported-chapter-select, .word-list li { min-height: 48px; }
+body .linklike.standalone { min-width: 48px; }
+/* Bottom-sheet enhanced select: the native select leaves the visual
+   order (its 48px button is the target); keep it truly 1px. */
+body select.bs-select-hidden { min-height: 0 !important; min-width: 0 !important; }

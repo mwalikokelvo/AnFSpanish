@@ -89,9 +89,9 @@
     var card = el('details', 'card');
     card.id = 'dual-captions-card';
     var styles = el('style');
-    styles.textContent = '#dual-captions-card input[type=file]{min-height:44px;width:100%}' +
-      '#dual-captions-card input[type=file]::file-selector-button{min-height:44px;margin-right:0.5em}' +
-      '#dual-captions-card button{min-height:44px}' +
+    styles.textContent = '#dual-captions-card input[type=file]{min-height:48px;width:100%}' +
+      '#dual-captions-card input[type=file]::file-selector-button{min-height:48px;margin-right:0.5em}' +
+      '#dual-captions-card button{min-height:48px}' +
       '@media(max-width:600px){#dual-captions-card[open]{padding-bottom:5rem}}';
     document.head.appendChild(styles);
     card.appendChild(el('summary', null, 'Subtítulos dobles — your video/audio, two subtitle lines'));
@@ -130,7 +130,7 @@
     ['0.5', '0.75', '1', '1.25', '1.5'].forEach(function (v) {
       var o = el('option', null, v + '×'); o.value = v; if (v === '1') o.selected = true; speed.appendChild(o);
     });
-    speed.style.minHeight = '44px'; speedLab.appendChild(speed); card.appendChild(speedLab);
+    speed.style.minHeight = '48px'; speedLab.appendChild(speed); card.appendChild(speedLab);
     var saveBtn = el('button', 'btn', 'Save line to Review');
     saveBtn.type = 'button'; saveBtn.disabled = true; saveBtn.style.marginLeft = '0.5em';
     card.appendChild(saveBtn);
@@ -159,7 +159,7 @@
       gloss.appendChild(document.createTextNode('“' + word + '”' + mine +
         (enText ? ' Line in English: ' + enText : ' No English line at this moment.') + ' '));
       var open = el('button', 'btn small', 'Open in dictionary');
-      open.type = 'button'; open.style.minHeight = '44px';
+      open.type = 'button'; open.style.minHeight = '48px';
       open.addEventListener('click', function () {
         var input = document.getElementById('search-input');
         var nav = document.querySelector('[data-view="explore"]');
@@ -183,10 +183,10 @@
         wordsOf(esText).forEach(function (w, i) {
           if (i) lines[0].appendChild(document.createTextNode(' '));
           if (!w.word) { lines[0].appendChild(document.createTextNode(w.raw)); return; }
-          var b = el('button', null, w.raw);
+          var b = el('button', 'story-word', w.raw);
           b.type = 'button'; b.lang = 'es';
           b.setAttribute('aria-label', 'Look up ' + w.word);
-          b.style.cssText = 'background:none;border:none;padding:0.35em 0.1em;font:inherit;color:inherit;text-decoration:underline dotted;cursor:pointer;min-height:44px';
+          b.style.cssText = 'background:none;border:none;padding:0.35em 0.1em;font:inherit;color:inherit;text-decoration:underline dotted;cursor:pointer;min-height:48px';
           b.addEventListener('click', function () { tapWord(w.word, currentEn); });
           lines[0].appendChild(b);
         });
