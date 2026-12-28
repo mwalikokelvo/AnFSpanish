@@ -314,7 +314,8 @@
         '<p class="muted small">Same five moves every day. Small and daily beats big and rare. ' +
         'External resources are labelled links; everything else works offline here.</p>' +
         (store.isPrivate() ? '<p class="muted small"><strong>Private session:</strong> journal, pen-pal messages and progress here are not saved on this device and are discarded when the session changes.</p>' : '') +
-        (voiceNote ? '<p class="muted small" role="status">' + esc(voiceNote) + '</p>' : '') +
+        '<p class="muted small" role="status" id="es-voice-note"' +
+        (voiceNote ? '' : ' hidden') + '>' + esc(voiceNote) + '</p>' +
         '<div class="es-steps" role="tablist">' + steps.map(function (s) {
           return '<button type="button" class="btn small' + (open === s[0] ? ' primary' : '') + '" data-es-open="' + s[0] + '">' +
             (t[s[0]] ? '✓ ' : '') + esc(s[1]) + '</button>';
@@ -435,10 +436,14 @@
         document.querySelectorAll('.view').forEach(function(x){ x.classList.remove('active'); });
         v.classList.add('active'); window.scrollTo(0, 0); }; });
       host.querySelectorAll('[data-es-open]').forEach(function(b){ b.onclick = function(){ open = b.dataset.esOpen; render(); }; });
+      function showVoiceNote(msg) {
+        voiceNote = msg;
+        var n = host.querySelector('#es-voice-note');
+        if (n) { n.textContent = msg; n.hidden = !msg; }
+      }
       host.querySelectorAll('[data-es-say]').forEach(function(b){ b.onclick = function(){
         if (!speak(b.dataset.esSay, 0.85)) {
-          voiceNote = 'No on-device Spanish voice found, so nothing was spoken — text is never sent to a network voice.';
-          render();
+          showVoiceNote('No on-device Spanish voice found, so nothing was spoken — text is never sent to a network voice.');
         } }; });
       host.querySelectorAll('[data-es-know]').forEach(function(b){ b.onclick = function(){ state.known[b.dataset.esKnow] = true; save(); render(); }; });
       host.querySelectorAll('[data-es-done]').forEach(function(b){ b.onclick = function(){ mark(b.dataset.esDone); render(); }; });
@@ -469,8 +474,7 @@
         state.journal.push({ date:dateKey(), day:Math.min(30,distinctJournalDays(state.journal)+1), text:v }); save(); mark('journal'); render(); };
       var jr = host.querySelector('[data-es-journal-read]'); if (jr) jr.onclick = function(){
         if (!speak(jt.value || journalDay(1).prompt, 0.85)) {
-          voiceNote = 'No on-device Spanish voice found, so your journal was not read aloud — it is never sent to a network voice.';
-          render();
+          showVoiceNote('No on-device Spanish voice found, so your journal was not read aloud — it is never sent to a network voice.');
         } };
       var je = host.querySelector('[data-es-journal-export]');
       if (je) je.onclick = function(){ var txt = state.journal.map(function(e){return 'Day '+e.day+' ('+e.date+')\n'+e.text;}).join('\n\n') || 'No entries yet.';
