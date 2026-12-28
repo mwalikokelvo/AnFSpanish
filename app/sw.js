@@ -57,6 +57,8 @@ var PRECACHE = [
   'wrong-answer-review.js',
   'street-srs.js',
   'tense-map.js',
+  'privacy-defaults.js',
+  'learner-wiki.js',
   'cloze-srs.js',
   'listening-loop.js',
   'third-student.js',
