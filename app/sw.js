@@ -50,6 +50,7 @@ var PRECACHE = [
   'explain-mastery.js',
   'writing-feedback.js',
   'pocket-journal.js',
+  'exact-steps.js',
   'podcast-ladder.js',
   'student-picks.js',
   'dual-captions.js',
