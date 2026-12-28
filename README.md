@@ -15,7 +15,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 No build step, no dependencies. Static files only.
 
-## Native app (Windows / Linux / Android)
+## Native app (Windows / Linux / Android / macOS)
 
 The same app is packaged as a native app with Tauri v2 (`src-tauri/`) and
 released on GitHub Releases, like AnF and AnFBooks — private sideload
@@ -28,6 +28,16 @@ distribution, no app stores. Download from the
 - **Linux:** `AnF-Spanish-<version>-linux-x86_64.AppImage` — `chmod +x`,
   then run it.
 - **Android:** the APK (64-bit ARM, Android 7.0+), sideloaded.
+- **macOS:** built by the `macOS` GitHub Actions workflow
+  (`.github/workflows/macos.yml`) as a `.dmg` plus `.app.zip` artifact —
+  `arm64` for Apple Silicon (M1 or later), `x86_64` for Intel — with
+  `SHA256SUMS` and `INSTALL-macOS.txt` in the same artifact. It is not
+  attached to GitHub Releases yet. Free route only: ad-hoc signed, not
+  Developer ID signed and not notarized (no Apple Developer account), so
+  Gatekeeper blocks the first launch of a downloaded copy. Verify the
+  checksum, drag the app to Applications, try to open it, then allow it
+  in System Settings → Privacy & Security → "Open Anyway" (older macOS:
+  right-click → Open). Full steps are in `INSTALL-macOS.txt`.
 - **iPhone/iPad:** web-first for now — use anf-spanish.vercel.app and add
   it to the Home Screen. An AltStore build is a later phase; no Apple
   Developer account, no spending.

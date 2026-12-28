@@ -7749,6 +7749,32 @@
     else storeSet('anf-spanish-fsrs', all);
     return all[key];
   }
+  /* Read Room hook: the reading card (app/read-room.js) reuses the
+     same offline dictionary, FSRS deck and voice as the story
+     reader, instead of forking them. Lookup returns plain data;
+     addToReview is the same save the word sheet performs. */
+  if (typeof window !== 'undefined') {
+    window.AnFSpanishHook = {
+      lookup: function (word) {
+        var found = lookupWithForm(word);
+        if (!found || !found.entry) return null;
+        return { es: found.entry.es, en: found.entry.en, formOf: found.formOf || null };
+      },
+      /* Fail-closed: a private session (or a missing guard) never
+         writes the durable deck through this hook. */
+      addToReview: function (es, en) {
+        var safe = window.AnFSpanishSafe;
+        if (!safe || typeof safe.shouldPersist !== 'function' ||
+            !safe.shouldPersist()) return null;
+        return fsrsAdd(es, en);
+      },
+      /* Pasted/reading text is never uploaded: on-device voice
+         only, refusal (false) propagated to the caller. */
+      speak: function (text, onEnd) {
+        return speak(text, 'es-ES', null, onEnd || null, true);
+      }
+    };
+  }
   function fsrsRetrievability(elapsedDays, stability) {
     if (stability <= 0) return 1;
     return 1 / (1 + elapsedDays / (9 * stability));
