@@ -104,7 +104,7 @@ h3, h4 { font-family: "Always Forever Sans", -apple-system, BlinkMacSystemFont, 
 }
 .brand { display: flex; gap: 10px; align-items: center; margin: 0; flex: 1; min-width: 0; }
 .brand-mark {
-  width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+  width: 36px; height: 36px; border-radius: var(--radius-btn); flex-shrink: 0;
   display: block; object-fit: cover;
   box-shadow: 0 1px 4px rgba(11, 61, 46, .35);
 }
@@ -120,7 +120,7 @@ h3, h4 { font-family: "Always Forever Sans", -apple-system, BlinkMacSystemFont, 
 /* Voice switch — iOS segmented control */
 .voice-switch {
   display: flex; align-items: center; gap: 6px;
-  background: var(--fill); border-radius: 10px; padding: 2px;
+  background: var(--fill); border-radius: var(--radius-btn); padding: 2px;
 }
 .voice-label { font-size: 13px; color: var(--ink-2); white-space: nowrap; padding-left: 8px; }
 .voice-btn {
@@ -269,7 +269,7 @@ input[type="text"] { padding-left: 14px; background-image: none; }
 .quiz-opts button:disabled, .challenge-opts button:disabled { cursor: default; }
 
 /* ---------- segmented tabs ---------- */
-.tabs { display: flex; gap: 0; margin-bottom: 12px; background: var(--fill); border-radius: 10px; padding: 2px; }
+.tabs { display: flex; gap: 0; margin-bottom: 12px; background: var(--fill); border-radius: var(--radius-btn); padding: 2px; }
 .tab {
   flex: 1; padding: 8px 4px; min-height: 44px; border: none; background: transparent;
   border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; color: var(--ink);
@@ -754,12 +754,12 @@ html[data-theme="light"] body { --blue:#007AFF; --blue-tint:rgba(0,122,255,.16);
 .legend-known { color: var(--ink-3); } .legend-learning { background: rgba(255,149,0,.25); padding: 0 4px; border-radius: 4px; }
 .legend-unknown { background: rgba(0,122,255,.18); padding: 0 4px; border-radius: 4px; }
 .reader-tools { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 4px; }
-.sentence-block { padding:10px 12px; border-radius:10px; }
+.sentence-block { padding:10px 12px; border-radius:var(--radius-btn); }
 .sentence-block.playing { background: var(--blue-tint); outline: 2px solid var(--blue); }
 button[aria-pressed="true"] { outline: 2px solid var(--accent); }
 .btn.playing { opacity:.75; }
 .navbtn { font-size: 12px; } .navbtn span { font-size: 12px; }
-.navbtn.active { background: var(--accent-tint); border-radius: 10px; }
+.navbtn.active { background: var(--accent-tint); border-radius: var(--radius-btn); }
 
 .sentence-block .w { font-size: calc(var(--reader-size, 20px) - 2px); line-height: 1.7; }
 .bottomnav { padding-left: calc(2px + env(safe-area-inset-left)); padding-right: calc(2px + env(safe-area-inset-right)); }
@@ -830,7 +830,7 @@ button[aria-pressed="true"] { outline: 2px solid var(--accent); }
 .imported-lang-label { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; font-style: normal; color: var(--ink-3); }
 .imported-cancel { align-self: flex-start; }
 .imported-cancel[hidden] { display: none; }
-.imported-drop-zone { border: 2px dashed var(--ink-3, #888); border-radius: 12px; padding: 18px; text-align: center; width: 100%; box-sizing: border-box; cursor: pointer; }
+.imported-drop-zone { border: 2px dashed var(--ink-3, #888); border-radius: var(--radius); padding: 18px; text-align: center; width: 100%; box-sizing: border-box; cursor: pointer; }
 .imported-drop-zone.drag-over { border-color: var(--accent, #1a7f4b); background: rgba(26,127,75,.12); }
 .imported-drop-zone:focus-visible { outline: 3px solid var(--accent, #1a7f4b); outline-offset: 2px; }
 .imported-queue { display: flex; flex-direction: column; gap: 6px; width: 100%; }
@@ -1065,7 +1065,7 @@ summary { min-height: 44px; padding: 10px 0; cursor: pointer; }
 .au-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .au-btn {
   min-height: 48px; padding: 10px 18px;
-  border-radius: 12px; border: 1px solid rgba(255, 255, 255, .45);
+  border-radius: var(--radius); border: 1px solid rgba(255, 255, 255, .45);
   background: rgba(255, 255, 255, .10); color: #FFFFFF;
   font-size: 16px; font-weight: 600; cursor: pointer;
 }
@@ -1463,3 +1463,79 @@ label:has(> input[type="checkbox"]) { min-height: 44px; }
    the 16px floor is restated at their own specificity. */
 .fr-field select, .fr-row select, .frames-field select,
 .exposure-card select, .imported-chapter-select { font-size: 16px; }
+
+/* ---------- Bottom sheet + bottom menu + grouped list ----------
+   One consistent shape everywhere: same tokens, same radii, same
+   button style as the rest of the app (no new colours or radii —
+   tools/consistency-check.js enforces that). 48px targets. */
+body.bs-open { overflow: hidden; }
+.bs-scrim {
+  position: fixed; inset: 0; z-index: 90;
+  background: rgba(0, 0, 0, .4);
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.bs-sheet {
+  background: var(--card); color: var(--ink);
+  width: 100%; max-width: 560px; max-height: 82vh; overflow-y: auto;
+  border-radius: 18px 18px 0 0;
+  padding: 8px 16px calc(20px + env(safe-area-inset-bottom));
+  box-shadow: 0 -8px 32px rgba(0, 0, 0, .25);
+  animation: bs-rise .22s ease-out;
+}
+@keyframes bs-rise { from { transform: translateY(24px); opacity: .6; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .bs-sheet { animation: none; } }
+.bs-head {
+  display: flex; align-items: center; gap: 12px;
+  min-height: 48px; touch-action: none; cursor: grab; position: relative;
+}
+.bs-grabber {
+  position: absolute; top: 2px; left: 50%; transform: translateX(-50%);
+  width: 40px; height: 5px; border-radius: 999px; background: var(--line);
+}
+.bs-title { flex: 1; margin: 10px 0 4px; font-size: 19px; font-weight: 700; }
+.bs-close {
+  width: 48px; height: 48px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: none; border-radius: 999px; background: var(--fill);
+  color: var(--ink); cursor: pointer; padding: 0;
+}
+.bs-close svg { width: 20px; height: 20px; }
+.bs-menu {
+  border: 1px solid var(--line); border-radius: var(--radius);
+  overflow: hidden; margin-top: 8px;
+}
+.bs-option {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  min-height: 52px; padding: 10px 16px; text-align: left;
+  background: var(--card); color: var(--ink);
+  border: none; border-bottom: 1px solid var(--line);
+  font: inherit; font-size: 16px; cursor: pointer;
+}
+.bs-option:last-child { border-bottom: none; }
+.bs-option:active { background: var(--fill); }
+.bs-option-selected { font-weight: 700; }
+.bs-option-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.bs-option-hint { font-size: 13px; color: var(--ink-2); font-weight: 400; }
+.bs-option-check { color: var(--accent); display: inline-flex; }
+.bs-option-check svg { width: 22px; height: 22px; }
+/* Select enhanced into a bottom-menu button; the select itself stays
+   as the source of truth but leaves the visual / tab order. */
+.bs-select-hidden { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.bs-select-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 48px; min-width: 48px; padding: 10px 14px;
+  border: 1px solid var(--line); border-radius: var(--radius-btn);
+  background: var(--fill); color: var(--ink);
+  font: inherit; font-size: 16px; font-weight: 600; cursor: pointer;
+}
+.bs-select-chev { display: inline-flex; color: var(--ink-2); }
+.bs-select-chev svg { width: 18px; height: 18px; }
+/* Grouped list: related rows merged into one card under a heading,
+   instead of a stack of separate cards or one long undifferentiated
+   run of choices. */
+.grouped-list-heading {
+  margin: 0; padding: 16px 16px 6px;
+  font-size: 13px; font-weight: 700; letter-spacing: .04em;
+  text-transform: uppercase; color: var(--ink-2);
+}
+.grouped-list-heading:first-child { padding-top: 12px; }
