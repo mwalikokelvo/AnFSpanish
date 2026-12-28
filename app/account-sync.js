@@ -393,6 +393,29 @@
       .then(function (h) { return hex(new Uint8Array(h)); });
   }
 
+  /* Record an explicit delete intent for a store, scoped to the
+     signed-in account in this storage (unscoped when signed out;
+     adopted intents are the caller's explicit choice). Used by
+     progress-backup Replace, the one in-app flow that removes
+     synced stores on purpose. */
+  function noteDeleteIntent(storage, storeKey) {
+    if (!STORES[storeKey]) fail('Not a syncable store: ' + storeKey);
+    var session = null;
+    try { session = JSON.parse(storage.getItem(SESSION_KEY) || 'null'); }
+    catch (e) {}
+    var scope = session && session.email
+      ? ':' + encodeURIComponent(String(session.baseUrl || '') + '|' +
+          String(session.email).trim().toLowerCase())
+      : '';
+    var key = 'anf-account-sync-delete-intents-v1' + scope;
+    var intents = [];
+    try { intents = JSON.parse(storage.getItem(key) || '[]') || []; }
+    catch (e) { intents = []; }
+    if (intents.indexOf(storeKey) < 0) intents.push(storeKey);
+    storage.setItem(key, JSON.stringify(intents));
+    return intents.slice();
+  }
+
   /* ---- client ---- */
   function createClient(opts) {
     opts = opts || {};
@@ -645,11 +668,7 @@
          (storage eviction, corruption, rollback) never deletes the
          account copy; it is restored on the next sync instead. */
       noteDeleteIntent: function (storeKey) {
-        if (!STORES[storeKey]) fail('Not a syncable store: ' + storeKey);
-        var intents = loadJSON(intentsKey(), []);
-        if (intents.indexOf(storeKey) < 0) intents.push(storeKey);
-        storage.setItem(intentsKey(), JSON.stringify(intents));
-        return intents.slice();
+        return noteDeleteIntent(storage, storeKey);
       },
       deleteIntents: function () { return loadJSON(intentsKey(), []); },
 
@@ -1121,6 +1140,7 @@
     newRecoveryKey: newRecoveryKey, vvDominates: vvDominates,
     vvEqual: vvEqual, mergePair: mergePair, mergeLists: mergeLists,
     collectLocal: collectLocal, applyPlain: applyPlain,
+    noteDeleteIntent: noteDeleteIntent,
     createClient: createClient
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
