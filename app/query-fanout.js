@@ -372,7 +372,7 @@
           (i + 1) + '. ' + f.label + ' — ' + f.subQuery);
         head.type = 'button';
         head.setAttribute('aria-expanded', 'false');
-        head.style.cssText = 'display:block;width:100%;text-align:left;min-height:44px;margin:6px 0';
+        head.style.cssText = 'display:block;width:100%;text-align:left;min-height:48px;margin:6px 0';
         var passage = el('p', null, f.passage);
         passage.hidden = true;
         var listen = el('button', 'btn small', 'Listen (device voice)');
@@ -480,7 +480,7 @@
       queue.forEach(function (q) {
         var b = el('button', 'btn small', q.promptTitle + ' · ' + q.label);
         b.type = 'button';
-        b.style.cssText = 'display:block;width:100%;text-align:left;min-height:44px;margin:6px 0';
+        b.style.cssText = 'display:block;width:100%;text-align:left;min-height:48px;margin:6px 0';
         b.addEventListener('click', function () {
           current = promptById(q.promptId);
           draw();

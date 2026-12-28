@@ -23,4 +23,11 @@ require('./test-widget-snapshot.js');
    human-only). Manual: node tools/test-auto-update.js */
 require('./test-auto-update.js');
 
+/* In-app downloader rules ride this CI entry the same way.
+   Manual: node tools/test-inapp-download.js */
+require('./test-inapp-download.js');
+
+/* Word-sheet owner regression: this is the existing CI test entry. */
+require('./test-word-sheet-owner.js');
+
 require('../verify-learner-proof.js');
