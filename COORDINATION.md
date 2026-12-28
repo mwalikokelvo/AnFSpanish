@@ -2401,3 +2401,11 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
 - Interview: none — content fits existing street pack format.
 - Real example/taste: short original dialogues for asking for account, card, etc.
 
+
+### Dictation set: At the bank
+- Outcome: 12 original sentences for dictation practice on bank phrases, with all/es/la variants.
+- Pass/fail: Sentences are original, level-appropriate, no copy from sources; unique set title.
+- Research: Common travel/everyday speech. Original from public domain patterns adapted. Sources: FundéuRAE and Cervantes.
+- Interview: none.
+- Real example/taste: clear short sentences.
+
