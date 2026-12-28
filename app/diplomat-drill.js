@@ -145,7 +145,7 @@
   function section(card, title) {
     var d = el('details'); d.style.margin = '14px 0';
     var sum = el('summary', null, title);
-    sum.style.cursor = 'pointer'; sum.style.fontWeight = '600'; sum.style.minHeight = '40px';
+    sum.style.cursor = 'pointer'; sum.style.fontWeight = '600'; sum.style.minHeight = '48px';
     d.appendChild(sum); card.appendChild(d); return d;
   }
   function mount(forcePrivate) {
@@ -313,7 +313,9 @@
     /* --- your own downloaded FSI audio, played locally --- */
     var own = section(card, 'Your downloaded course audio');
     own.appendChild(el('p', 'muted small',
-      'Download a free FSI tape from the links below, then open it here. The file stays on ' +
+      'Manual step: these tapes are not downloaded inside the app yet, because ' +
+      'per-file licence checks are still owed. Download a free FSI tape from the ' +
+      'external links below, then open it here. The file stays on ' +
       'this device — nothing is uploaded. Pause, repeat in the gap, resume.'));
     var file = document.createElement('input');
     file.type = 'file'; file.accept = 'audio/*';
@@ -365,7 +367,7 @@
       'and examples are dated. Free and deep, not modern and effortless.'));
     var linkList = el('ul');
     LINKS.forEach(function (l) {
-      var li = el('li'); var a = el('a', null, l.label);
+      var li = el('li'); var a = el('a', null, l.label + ' — manual, opens external site ↗');
       a.href = l.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
       li.appendChild(a); linkList.appendChild(li);
     });
@@ -384,7 +386,7 @@
           b.style.textDecoration = state.units[unit] ? 'line-through' : '';
           save(); if (current()) refreshReceipt();
         });
-        b.style.minWidth = '42px'; b.style.minHeight = '42px'; b.style.margin = '3px';
+        b.style.minWidth = '48px'; b.style.minHeight = '48px'; b.style.margin = '3px';
         b.setAttribute('aria-label', 'Unit ' + unit + ' done');
         b.setAttribute('aria-pressed', state.units[unit] ? 'true' : 'false');
         if (state.units[unit]) { b.style.fontWeight = 'bold'; b.style.textDecoration = 'line-through'; }

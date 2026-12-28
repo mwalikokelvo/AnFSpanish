@@ -5,7 +5,7 @@
  * render the app, so it cannot see layout, real rects, overflow at 320px,
  * 200% text, or taste. Those still need screenshots and a device verdict.
  * What it does catch, every PR, is the class of regression we actually had:
- * a target shrunk under 44px, a colour pairing that fails WCAG AA in one
+ * a target shrunk under 48px, a colour pairing that fails WCAG AA in one
  * theme, a smooth scroll that ignores reduced motion, a clickable card the
  * keyboard cannot reach, essential type under 12px.
  *
@@ -47,26 +47,26 @@ function decl(selector, prop) {
 }
 const px = v => { const m = /^(-?[\d.]+)px$/.exec((v || '').trim()); return m ? parseFloat(m[1]) : null; };
 
-/* ---------- touch targets: >=44px, named exceptions only ---------- */
-const TARGETS_44 = [
+/* ---------- touch targets: >=48px thumb test, named exceptions only ---------- */
+const TARGETS_48 = [
   '.btn', '.chip', '.tab', '.novel-chapter-head', '.word-list .listen',
   '.voice-btn', '.navbtn', '.clue-list li', '.level', 'summary',
   '.explain-provider', '.explain-key', '.linklike.standalone',
   '.suggestions button', '.letter-grid button', '.check',
   '.imported-chapter-select', '.word-list li'
 ];
-for (const sel of TARGETS_44) {
+for (const sel of TARGETS_48) {
   const h = px(decl(sel, 'min-height'));
-  check(h !== null && h >= 44, `target ${sel}: min-height ${h === null ? 'missing' : h + 'px'} < 44px`);
+  check(h !== null && h >= 48, `target ${sel}: min-height ${h === null ? 'missing' : h + 'px'} < 48px thumb target`);
 }
 /* Exception 1 — crossword cells. 44px cells push most grids off a phone;
- * floor 30px, clues stay 44px, typing advances cell to cell. */
+ * floor 30px, clues stay 48px, typing advances cell to cell. */
 {
   const w = px(decl('.xw-table td', 'width'));
   check(w !== null && w >= 30, `crossword cell ${w}px < 30px exception floor`);
-  notes.push('exception: crossword cells >=30px (density), not 44px');
+  notes.push('exception: crossword cells >=30px (density), not 48px; clues 48px');
 }
-/* Exception 2 — tappable reading words. 44px words destroy the page;
+/* Exception 2 — tappable reading words. 48px words destroy the page;
  * they must keep vertical padding inside the line-height, stay real
  * <button>s, and keep a visible focus outline. */
 {
@@ -75,11 +75,11 @@ for (const sel of TARGETS_44) {
   check(v >= 6, `.story-word vertical padding "${p}" < 6px hit-area floor`);
   check(!/\.story-word[^{}]*\{[^}]*outline:\s*none/.test(bare),
     '.story-word must never remove its focus outline');
-  notes.push('exception: reading words padded hit area, not 44px');
+  notes.push('exception: reading words padded hit area, not 48px');
 }
 /* Exception 3 — .linklike inside a sentence (WCAG inline exception).
- * Standalone uses must carry .standalone (checked at 44px above). */
-notes.push('exception: inline .linklike in a sentence; standalone = 44px');
+ * Standalone uses must carry .standalone (checked at 48px above). */
+notes.push('exception: inline .linklike in a sentence; standalone = 48px');
 
 /* ---------- type: nothing under 12px except the crossword number ---------- */
 for (const r of rules) {
@@ -295,7 +295,7 @@ if (fails.length) {
   fails.forEach(f => console.error('  FAIL ' + f));
   process.exit(1);
 }
-console.log(`design probe: pass (${TARGETS_44.length} targets >=44px, ` +
+console.log(`design probe: pass (${TARGETS_48.length} targets >=48px, ` +
   `${PAIRS.length} contrast pairings x ${Object.keys(scopes).length} themes, ` +
   'type >=12px, reduced-motion scroll gate, keyboard cards). ' +
   'Static only — screenshots and device verdict still owed.');
