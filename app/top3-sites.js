@@ -105,8 +105,12 @@
         var cand = flat[(idx + k * 11) % n];
         if (opts.indexOf(cand.en) < 0) opts.push(cand.en);
       }
-      var pos = ((seed || 0) * 31 + i * 17 + 5) % 4; pos = (pos + 4) % 4; var tmp = opts[0]; opts[0] = opts[pos]; opts[pos] = tmp;
-      qs.push({ q: item.es, options: opts, answer: pos });
+      var rngState = (((seed || 0) + 1) * 2654435761 + i * 2246822519) >>> 0;
+      for (var s2 = opts.length - 1; s2 > 0; s2--) {
+        rngState ^= rngState << 13; rngState ^= rngState >>> 17; rngState ^= rngState << 5; rngState >>>= 0;
+        var j2 = rngState % (s2 + 1), tmp2 = opts[s2]; opts[s2] = opts[j2]; opts[j2] = tmp2;
+      }
+      qs.push({ q: item.es, options: opts, answer: opts.indexOf(item.en) });
     }
     return qs;
   }
@@ -117,7 +121,7 @@
   }
 
   var KEY = 'anf-spanish-top3-v1';
-  function load() { try { var s = JSON.parse(root.localStorage.getItem(KEY) || '{}'); if (!s || typeof s !== 'object' || Array.isArray(s)) return {}; if (!s.done || typeof s.done !== 'object') s.done = {}; if (!s.exam || typeof s.exam.right !== 'number' || typeof s.exam.total !== 'number') s.exam = null; return s; } catch (e) { return {}; } }
+  function load() { try { var s = JSON.parse(root.localStorage.getItem(KEY) || '{}'); if (!s || typeof s !== 'object' || Array.isArray(s)) return {}; if (!s.done || typeof s.done !== 'object') s.done = {}; if (!s.exam || typeof s.exam.right !== 'number' || typeof s.exam.total !== 'number' || s.exam.total <= 0 || s.exam.right < 0 || s.exam.right > s.exam.total) s.exam = null; return s; } catch (e) { return {}; } }
   function save(s) { if (root.AnFSpanishSafe && root.AnFSpanishSafe.shouldPersist && !root.AnFSpanishSafe.shouldPersist()) return false; try { root.localStorage.setItem(KEY, JSON.stringify(s)); return true; } catch (e) { return false; } }
   function localSpanishVoice() {
     if (!root.speechSynthesis || !root.speechSynthesis.getVoices) return null;
@@ -128,13 +132,15 @@
     for (var i = 0; i < vs.length; i++) {
       if (!vs[i].lang || !vs[i].localService) continue;
       var lang = vs[i].lang.replace('_', '-').toLowerCase();
-      if (lang === want) return vs[i];
+      if (lang === want) return { voice: vs[i], exact: true, want: want };
       if (lang.indexOf('es') === 0 && !fallback) fallback = vs[i];
     }
-    return fallback;
+    return fallback ? { voice: fallback, exact: false, want: want } : null;
   }
+  function chosenLang() { try { var v = root.localStorage.getItem('anf-spanish-voice'); return v === 'es' ? 'es-ES' : v === 'ar' ? 'es-AR' : 'es-MX'; } catch (e) { return 'es-MX'; } }
   function hear(text, statusEl) {
-    var v = localSpanishVoice();
+    var found = localSpanishVoice();
+    var v = found && found.voice;
     if (!v || !root.SpeechSynthesisUtterance) {
       if (statusEl) statusEl.textContent = 'No local Spanish voice reported on this device — read it aloud yourself: ' + text;
       return false;
@@ -143,7 +149,7 @@
     var u = new root.SpeechSynthesisUtterance(text);
     u.voice = v; u.lang = v.lang; u.rate = 0.92;
     root.speechSynthesis.speak(u);
-    if (statusEl) statusEl.textContent = 'Playing with this device’s local Spanish voice (' + v.name + '). Ears verdict is yours.';
+    if (statusEl) statusEl.textContent = found.exact ? 'Playing with this device’s local ' + v.lang + ' voice (' + v.name + '). Ears verdict is yours.' : 'No local ' + found.want + ' voice; substitute local ' + v.lang + ' voice (' + v.name + ') playing instead — variant differs. Ears verdict is yours.';
     return true;
   }
 
@@ -292,7 +298,7 @@
           rep.textContent = 'No speech recogniser in this browser — say it aloud, then mark done yourself. Nothing was checked.';
           return;
         }
-        var rec = new Rec(); rec.lang = (localSpanishVoice() || {}).lang || 'es-ES'; rec.interimResults = false;
+        var rec = new Rec(); rec.lang = chosenLang(); rec.interimResults = false;
         rep.textContent = 'Listening… say the sentence.';
         rec.onresult = function (ev) {
           var heard = ev.results[0][0].transcript;
