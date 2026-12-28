@@ -2409,3 +2409,11 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
 - Interview: none.
 - Real example/taste: clear short sentences.
 
+
+### Usage-doubts lesson: a ver vs haber
+- Outcome: Short original lesson and quiz on the distinction between "a ver" and "haber".
+- Pass/fail: Lesson in own words, quiz tests the distinction, no copied text.
+- Research: FundéuRAE recommendation on the two spellings. Original explanation. Sources: fundeu.es.
+- Interview: none.
+- Real example/taste: short quiz with three questions.
+
