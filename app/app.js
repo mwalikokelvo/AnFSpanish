@@ -5966,7 +5966,7 @@
     scrollToEl(reader, 'start');
   }
 
-  /* ----- personal book import (TXT / EPUB / PDF, on-device only) -----
+  /* ----- personal book import (TXT/EPUB/PDF/MOBI/RTF/FB2, on-device only) -----
      The user's own book file is parsed by app/book-import.js into
      chapters of sentences and stored in IndexedDB on this device.
      Imported text is rendered only via textContent/DOM APIs (never
@@ -6369,6 +6369,587 @@
         return w.w + ' = ' + (w.en ? w.en.split(';')[0] : '?');
       }).join(' · ');
   }
+  function formatDuration(sec) {
+    sec = Math.max(0, Math.round(sec || 0));
+    var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60),
+      r = sec % 60;
+    return h ? h + 'h ' + ('0' + m).slice(-2) + 'm'
+      : m + ':' + ('0' + r).slice(-2);
+  }
+  /* ----- import queue + drag-and-drop (books, audio, images) -----
+     One queue for picker, drag-and-drop, PWA file-handler/share and
+     retry: files import one at a time on this device, each with its
+     own status; a failure never blocks the rest and can be retried.
+     A missed drop must never navigate the browser away to the file. */
+  var IMPORT_ACCEPT = '.txt,.text,.md,.markdown,.html,.htm,.epub,.pdf,.mobi,.azw,.azw3,.prc,' +
+    '.rtf,.fb2,.fb2.zip,.docx,.odt,.cbz,.djvu,.djv,.zip,' +
+    '.m4b,.mp3,.m4a,.ogg,.opus,.wav,.flac,.jpg,.jpeg,.png,.webp,' +
+    /* Parked formats stay pickable so the refusal is honest and
+       named, never a silent picker filter. */
+    '.cbr,.cb7,.chm,.xps,.oxps,.lit,.pdb,.doc,.kfx,' +
+    'text/plain,text/markdown,text/html,application/epub+zip,application/pdf,' +
+    'application/x-mobipocket-ebook,application/rtf,text/rtf,' +
+    'application/x-fictionbook+xml,' +
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document,' +
+    'application/vnd.oasis.opendocument.text,application/vnd.comicbook+zip,' +
+    'image/vnd.djvu,application/zip,audio/*,image/jpeg,image/png,image/webp';
+  var importQueue = [];      /* {file, state, msg, batch} */
+  var importBatch = 0;       /* summary is scoped to one batch */
+  var importSummarisedBatch = -1;
+  var sharedRejectedNote = '';
+  var importRunning = false;
+  var importCancel = null;   /* {cancelled, resolve} for current file */
+  function importStatusEl() { return document.querySelector('.imported-status'); }
+  function renderImportQueue() {
+    var host = document.querySelector('.imported-queue');
+    if (!host) return;
+    host.innerHTML = '';
+    importQueue.forEach(function (item) {
+      var row = el('div', 'imported-queue-row');
+      row.appendChild(el('span', 'imported-queue-name', item.file.name));
+      row.appendChild(el('span', 'muted small imported-queue-state', item.msg || item.state));
+      if ((item.state === 'failed' || item.state === 'cancelled') &&
+          item.file && item.file.arrayBuffer) {
+        var retry = el('button', 'btn small', 'Retry');
+        retry.type = 'button';
+        retry.setAttribute('aria-label', 'Retry importing ' + item.file.name);
+        retry.addEventListener('click', function () {
+          item.state = 'waiting'; item.msg = 'Waiting…';
+          item.batch = ++importBatch;
+          renderImportQueue(); processImportQueue();
+        });
+        row.appendChild(retry);
+      }
+      host.appendChild(row);
+    });
+    var active = importQueue.some(function (i) {
+      return i.state === 'waiting' || i.state === 'reading';
+    });
+    var cancelBtn = document.querySelector('.imported-cancel');
+    if (cancelBtn) {
+      cancelBtn.hidden = !active;
+      cancelBtn.disabled = false;
+    }
+    var clearBtn = document.querySelector('.imported-clear');
+    if (clearBtn) clearBtn.hidden = active || !importQueue.length;
+  }
+  function clearFinishedImports() {
+    /* Dismiss finished rows and release their File handles.
+       Failed/cancelled rows kept for Retry go too — this button
+       is the user's explicit dismiss. */
+    importQueue = importQueue.filter(function (i) {
+      return i.state === 'waiting' || i.state === 'reading';
+    });
+    var status = importStatusEl();
+    if (status) status.textContent = '';
+    renderImportQueue();
+  }
+  function queueImportedFiles(files) {
+    var list = Array.prototype.slice.call(files || []);
+    if (!list.length) return;
+    if (!bookImport()) {
+      var st = importStatusEl();
+      if (st) st.textContent = 'Book import is unavailable in this build — ' +
+        'the file was not imported.';
+      return;
+    }
+    var active = importQueue.some(function (i) {
+      return i.state === 'waiting' || i.state === 'reading';
+    });
+    if (!active) {
+      /* New batch: finished rows from the last batch clear (their
+         File handles are released); failed/cancelled rows stay
+         for Retry. Files added mid-run join the running batch. */
+      importQueue = importQueue.filter(function (i) {
+        return i.state === 'failed' || i.state === 'cancelled';
+      });
+      importBatch++;
+    }
+    list.forEach(function (file) {
+      importQueue.push({ file: file, state: 'waiting', msg: 'Waiting…',
+        batch: importBatch });
+    });
+    renderImportQueue();
+    processImportQueue();
+  }
+  function processImportQueue() {
+    if (importRunning) return;
+    var item = importQueue.filter(function (i) { return i.state === 'waiting'; })[0];
+    if (!item) {
+      /* Queue drained: refresh the shelf once and summarise THIS
+         batch only — never a cumulative recount of earlier ones. */
+      if (importQueue.length && document.querySelector('.imported-queue') &&
+          importSummarisedBatch !== importBatch) {
+        importSummarisedBatch = importBatch;
+        var batchItems = importQueue.filter(function (i) {
+          return i.batch === importBatch;
+        });
+        var done = batchItems.filter(function (i) {
+          return i.state === 'done' && !i.duplicate;
+        }).length;
+        var dupes = batchItems.filter(function (i) {
+          return i.state === 'done' && i.duplicate;
+        }).length;
+        var failed = batchItems.filter(function (i) {
+          return i.state === 'failed' || i.state === 'cancelled';
+        }).length;
+        renderStories();
+        var fresh = importStatusEl();
+        if (fresh) {
+          fresh.textContent = done + ' book' + (done === 1 ? '' : 's') +
+            ' imported — stored only on this device.' +
+            (dupes ? ' ' + dupes + ' already on your shelf (kept the existing copy).' : '') +
+            (failed ? ' ' + failed + ' could not be imported (see below, Retry is there).' : '') +
+            (sharedRejectedNote ? ' ' + sharedRejectedNote : '');
+        }
+        sharedRejectedNote = '';
+        renderImportQueue();
+      }
+      return;
+    }
+    importRunning = true;
+    var BI = bookImport(), file = item.file;
+    item.state = 'reading'; item.msg = 'Reading on this device…';
+    renderImportQueue();
+    var status = importStatusEl();
+    if (status) status.textContent = 'Importing "' + file.name + '" on this device…';
+    var cancelState = { cancelled: false };
+    var cancelPromise = new Promise(function (resolve) {
+      importCancel = { state: cancelState, resolve: resolve };
+    });
+    var importedBook = null;
+    var fileLimit = BI.limitForFile ? BI.limitForFile(file.name)
+      : BI.LIMITS.fileBytes;
+    var work = file.size > fileLimit
+      ? Promise.reject(new Error('That file is larger than the ' +
+          Math.round(fileLimit / (1024 * 1024)) +
+          ' MB import limit for its format. Split it or import a smaller copy.'))
+      : file.arrayBuffer().then(function (buf) {
+          var bytes = new Uint8Array(buf);
+          return BI.parseBook(file.name, bytes, null, {
+            pdfExtractor: pdfUnavailableHere() ? null : extractPdf,
+            cancelPromise: cancelPromise,
+            isCancelled: function () { return cancelState.cancelled; },
+            onProgress: function (page, total) {
+              item.msg = 'Reading PDF — page ' + page + ' of ' + total + '…';
+              renderImportQueue();
+            }
+          });
+        }).then(function (book) {
+          importedBook = book;
+          /* Synchronous parsers (TXT/EPUB/MOBI/RTF/FB2) cannot be
+             interrupted mid-parse, and a cancel tap during parsing
+             is queued behind it. Yield a macrotask so that tap is
+             delivered, then honour it before anything is saved. */
+          return new Promise(function (resolve) {
+            setTimeout(resolve, 0);
+          }).then(function () {
+            if (cancelState.cancelled) {
+              var err = new Error('Import cancelled — nothing was saved.');
+              err.code = 'cancelled'; throw err;
+            }
+          }).then(function () {
+            /* Save one book, or every book in a ZIP archive with a
+               receipt per item. Cancel between saves undoes the
+               copies saved by this queue item (pre-existing
+               duplicates are never deleted). */
+            var books = book.kind === 'archive'
+              ? book.items.filter(function (i) { return i.ok; })
+                  .map(function (i) { return i.book; })
+              : [book];
+            var saved = [];
+            var chain = Promise.resolve();
+            books.forEach(function (one) {
+              chain = chain.then(function () {
+                if (cancelState.cancelled) {
+                  var err = new Error('Import cancelled — nothing was saved.');
+                  err.code = 'cancelled'; throw err;
+                }
+                return BI.store().save(one).then(function (meta) {
+                  saved.push(meta);
+                });
+              });
+            });
+            return chain.then(function () {
+              if (cancelState.cancelled) {
+                var err = new Error('Import cancelled — nothing was saved.');
+                err.code = 'cancelled'; throw err;
+              }
+              if (book.kind === 'archive') {
+                var okIdx = 0;
+                item.receipts = book.items.map(function (i) {
+                  if (!i.ok) return '✗ ' + i.name + ' — ' + i.error;
+                  var meta = saved[okIdx++];
+                  return (meta.duplicate ? '• ' : '✓ ') + i.name +
+                    (meta.duplicate
+                      ? ' — already on your shelf as "' + meta.title + '"'
+                      : ' — imported "' + meta.title + '" (' + meta.format + ')');
+                });
+                return { title: book.title, format: 'ZIP',
+                  duplicate: saved.length > 0 &&
+                    saved.every(function (m) { return m.duplicate; }) };
+              }
+              return saved[0];
+            }).catch(function (err) {
+              if (err && err.code === 'cancelled' && saved.length) {
+                return Promise.all(saved.filter(function (m) {
+                  return !m.duplicate;
+                }).map(function (m) {
+                  return BI.store().remove(m.id).catch(function () {});
+                })).then(function () { throw err; });
+              }
+              throw err;
+            });
+          });
+        });
+    work.then(function (meta) {
+      item.state = 'done';
+      item.duplicate = !!meta.duplicate;
+      item.msg = item.receipts
+        ? item.receipts.join('\n')
+        : meta.duplicate
+          ? 'Already on your shelf as "' + meta.title + '" — kept the existing copy and its progress.'
+          : 'Imported "' + meta.title + '" (' + meta.format + ').';
+      if (importedBook && importedBook.kind === 'audio' &&
+          importedBook.durationSec) {
+        item.msg += ' Listening time ' + formatDuration(importedBook.durationSec) +
+          (importedBook.tracks && importedBook.tracks.length
+            ? ' · ' + importedBook.tracks.length + ' chapter(s).' : '.');
+      }
+      if (importedBook && importedBook.kind === 'pages') {
+        item.msg += ' ' + importedBook.pageCount + ' pages to read.';
+      }
+      if (importedBook && importedBook.kind === 'image') {
+        item.msg += ' ' + importedBook.width + '×' + importedBook.height +
+          ' preview (no OCR — the image itself is kept).';
+      }
+      if (importedBook && importedBook.skippedPages) {
+        item.msg += ' ' + importedBook.skippedPages +
+          ' page(s) had no readable text/image and were skipped.';
+      }
+      if (importedBook && importedBook.pairedSentences) {
+        item.msg += ' ' + importedBook.pairedSentences +
+          ' sentences carry the book\'s own English ("From your book").';
+      }
+      if (importedBook && importedBook.textlessPages) {
+        item.msg += ' ' + importedBook.textlessPages + ' of ' +
+          importedBook.totalPages + ' pages had no text and were skipped.';
+      }
+      if (importedBook && importedBook.imagesSkipped) {
+        item.msg += ' ' + importedBook.imagesSkipped +
+          ' image(s) skipped — this reader is text with tap-word help.';
+      }
+    }).catch(function (e) {
+      item.state = (e && e.code === 'cancelled') ? 'cancelled' : 'failed';
+      item.msg = (e && e.message) ? e.message : 'That book could not be imported.';
+    }).then(function () {
+      importRunning = false; importCancel = null;
+      renderImportQueue();
+      processImportQueue();
+    });
+  }
+  function cancelImportQueue() {
+    importQueue.forEach(function (i) {
+      if (i.state === 'waiting') { i.state = 'cancelled'; i.msg = 'Cancelled — nothing was saved.'; }
+      if (i.state === 'reading') {
+        i.msg = 'Cancelling — nothing will be saved.';
+      }
+    });
+    if (importCancel) { importCancel.state.cancelled = true; importCancel.resolve(); }
+    renderImportQueue();
+  }
+  /* Global drag-and-drop: overlay affordance anywhere in the app,
+     missed drops prevented from navigating to the file. */
+  var dropOverlay = null, dragDepth = 0;
+  function ensureDropOverlay() {
+    if (dropOverlay) return dropOverlay;
+    dropOverlay = el('div', 'imported-drop-overlay');
+    dropOverlay.setAttribute('aria-hidden', 'true');
+    dropOverlay.appendChild(el('p', 'imported-drop-text',
+      'Drop books, audio or images to import — EPUB, PDF, MOBI/AZW3, DOCX, CBZ, audiobooks and more. ' +
+      'They stay on this device.'));
+    dropOverlay.hidden = true;
+    document.body.appendChild(dropOverlay);
+    return dropOverlay;
+  }
+  function dragHasFiles(e) {
+    return e.dataTransfer && Array.prototype.indexOf.call(
+      e.dataTransfer.types || [], 'Files') !== -1;
+  }
+  window.addEventListener('dragenter', function (e) {
+    if (!dragHasFiles(e)) return;
+    e.preventDefault(); dragDepth++;
+    ensureDropOverlay().hidden = false;
+  });
+  window.addEventListener('dragover', function (e) {
+    if (!dragHasFiles(e)) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'copy';
+  });
+  window.addEventListener('dragleave', function (e) {
+    if (!dragHasFiles(e)) return;
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (!dragDepth && dropOverlay) dropOverlay.hidden = true;
+  });
+  window.addEventListener('drop', function (e) {
+    if (!dragHasFiles(e)) return;
+    e.preventDefault(); dragDepth = 0;
+    if (dropOverlay) dropOverlay.hidden = true;
+    var files = e.dataTransfer.files;
+    if (!files || !files.length) return;
+    if (!document.querySelector('.imported-queue')) {
+      showView('stories'); renderStories();
+    }
+    queueImportedFiles(files);
+  });
+  /* PWA open-with (file_handlers) + share-target hand-off via the
+     service worker cache. Both feed the same on-device queue. */
+  if (window.launchQueue && window.launchQueue.setConsumer) {
+    window.launchQueue.setConsumer(function (params) {
+      if (!params || !params.files || !params.files.length) return;
+      Promise.all(params.files.map(function (h) { return h.getFile(); }))
+        .then(function (files) {
+          showView('stories'); renderStories(); queueImportedFiles(files);
+        }).catch(function () {});
+    });
+  }
+  var shareViewVisit = 0; // incremented by every actual navigation
+  function consumeSharedBooks() {
+    var search = window.location.search, visit = shareViewVisit;
+    var params = new URLSearchParams(search);
+    var shared = params.get('shared');
+    /* Ordinary launch must not even inspect temporary share storage. */
+    if (shared === null && !params.has('shareBatch')) return;
+    function current() { return shareViewVisit === visit && window.location.search === search; }
+    var CACHE = 'anf-spanish-share-batches', LEGACY = 'anf-spanish-shared';
+    var MAX_AGE = 24 * 60 * 60 * 1000;
+    var id = params.get('shareBatch') || '';
+    var match = /^(\d{1,16})-([a-f0-9]{32})$/.exec(id);
+    function age() {
+      if (!match) return -1;
+      var created = Number(match[1]);
+      return Number.isSafeInteger(created) && created > 0 ? Date.now() - created : -1;
+    }
+    function fresh() { var elapsed = age(); return elapsed >= 0 && elapsed < MAX_AGE; }
+    function expired() { return age() >= MAX_AGE; }
+    function showShareStories() {
+      showView('stories');
+      visit = shareViewVisit; // our own deliberate move, not a user navigation
+      renderStories();
+    }
+    function note(message) {
+      if (!current()) return;
+      try {
+        showShareStories();
+        var status = importStatusEl();
+        if (status) status.textContent = message;
+      } catch (e) { /* rendering failed: leave the temporary receipt intact */ }
+    }
+    function failed() {
+      note('That shared batch could not be received or was already handed off. ' +
+        'Share the original again or pick it with Import books.');
+    }
+    function keyName(key) {
+      return new URL(key.url).pathname.split('/').pop();
+    }
+    function removeBatch(cache, prefix, agedOrphan) {
+      /* A new-batch marker is the one-winner claim for discard too.
+         A false delete means a concurrent handoff may restore it.
+         Touch markerless parts only for explicitly confirmed aged
+         orphans (an expired claim can never restore its receipt). */
+      var retire = prefix.indexOf('share-batch-') === 0
+        ? cache.delete('./' + prefix + 'receipt') : Promise.resolve(true);
+      return retire.then(function (claimed) {
+        if (!claimed && !agedOrphan) return false;
+        return cache.keys().then(function (keys) {
+          return Promise.all(keys.filter(function (key) {
+            return keyName(key).indexOf(prefix) === 0;
+          }).map(function (key) { return cache.delete(key); }));
+        }).then(function () { return true; });
+      });
+    }
+    function discardOldest() {
+      /* Capacity recovery is only offered after an explicit failed
+         share. Show the oldest group, not raw file contents. */
+      function groups(name, legacy) {
+        return caches.has(name).then(function (exists) {
+          if (!exists) return null;
+          return caches.open(name).then(function (cache) {
+            return cache.keys().then(function (keys) {
+              var found = {};
+              keys.forEach(function (key) {
+                var m = (legacy ? /^(shared-(\d+)-)\d+$/ :
+                  /^(share-batch-(\d+)-[a-f0-9]{32}-)(\d+|receipt)$/).exec(keyName(key));
+                if (!m) return;
+                var group = found[m[1]] || (found[m[1]] = { time: Number(m[2]), committed: false });
+                if (legacy || m[3] === 'receipt') group.committed = true;
+              });
+              /* Do not discard a new, still-writing attempt. Old
+                 orphaned temporary copies can be explicitly retired. */
+              var prefixes = Object.keys(found).filter(function (prefix) {
+                var group = found[prefix];
+                return group.committed || Date.now() - group.time >= MAX_AGE;
+              }).sort(function (a, b) { return found[a].time - found[b].time; });
+              return prefixes.length ? { cache: cache, prefix: prefixes[0],
+                time: found[prefixes[0]].time, orphan: !found[prefixes[0]].committed } : null;
+            });
+          });
+        });
+      }
+      return groups(LEGACY, true).then(function (old) {
+        return old || groups(CACHE, false);
+      }).then(function (group) {
+        if (!current() || !group || !window.confirm('Temporary share storage is full. Discard just the oldest ' +
+            'pending temporary share (from ' + new Date(group.time).toLocaleString() +
+            ')? The original files and your imported shelf are not affected.')) return;
+        return removeBatch(group.cache, group.prefix, group.orphan && Date.now() - group.time >= MAX_AGE).then(function (removed) {
+          note(removed ? 'Oldest temporary share discarded. Share the original file again or pick it with Import books.'
+            : 'Another handoff is handling that share. Its temporary files were not discarded.');
+        });
+      });
+    }
+    /* Reject duplicate, conflicting and unknown flags before any
+       cache lookup or recovery confirmation. The worker emits only these
+       two result shapes; the URL is not authority for a global cleanup. */
+    var validFlags = params.getAll('shared').length === 1;
+    params.forEach(function (value, key) {
+      if (params.getAll(key).length !== 1 ||
+          ['shared', 'shareBatch', 'shareFull', 'sharedRejected'].indexOf(key) < 0) validFlags = false;
+    });
+    if (!validFlags ||
+        (shared === '0' && (params.has('shareBatch') ||
+          (params.has('shareFull') && (params.get('shareFull') !== '1' || params.has('sharedRejected'))) ||
+          (params.has('sharedRejected') && !/^\d{1,10}$/.test(params.get('sharedRejected'))))) ||
+        (shared === '1' && (params.has('shareFull') || params.has('sharedRejected'))) ||
+        (shared !== '0' && shared !== '1')) { failed(); return; }
+    if (!window.caches || !window.confirm) { failed(); return; }
+    if (shared === '0') {
+      var count = Number(params.get('sharedRejected'));
+      note(params.get('shareFull') === '1'
+        ? 'Temporary share storage is full. No new file was received. Pick the original with Import books.'
+        : Number.isSafeInteger(count) && count > 0
+          ? 'No shared files met the import limits. Pick a smaller original with Import books.'
+          : 'That shared batch could not be received. Share again or pick it with Import books.');
+      if (params.get('shareFull') === '1') discardOldest().catch(failed);
+      return;
+    }
+    if (shared !== '1' || params.getAll('shared').length !== 1 ||
+        params.getAll('shareBatch').length !== 1 || !match) { failed(); return; }
+    var prefix = 'share-batch-' + id + '-', receipt = './' + prefix + 'receipt';
+    function discard(cache, message) {
+      note(message);
+      if (!current() || !window.confirm('Discard only this temporary shared batch? ' +
+          'Your originals and imported shelf are not affected.')) return;
+      return removeBatch(cache, prefix, expired()).then(function (removed) {
+        note(removed ? 'Temporary share discarded. Pick or share the original file again.'
+          : 'Another handoff is handling that share. Its temporary files were not discarded.');
+      });
+    }
+    return caches.has(CACHE).then(function (exists) {
+      if (!current()) return;
+      if (!exists) { failed(); return; }
+      return caches.open(CACHE).then(function (cache) {
+        if (!current()) return;
+        /* Even an explicit old share URL cannot bypass expiry. */
+        if (!fresh()) return discard(cache, 'This share has expired. Share the original again.');
+        return cache.match(receipt).then(function (marker) {
+          if (!current()) return;
+          if (!marker) { failed(); return; }
+          return marker.json().then(function (info) {
+            if (!current()) return;
+            if (!info || info.id !== id || !Number.isSafeInteger(info.count) ||
+                info.count < 1 || info.count > 20 || !Number.isSafeInteger(info.total) ||
+                info.total <= 0 || info.total > 150 * 1024 * 1024 ||
+                !Number.isSafeInteger(info.rejected) || info.rejected < 0 || !fresh()) {
+              return discard(cache, 'This temporary share is incomplete or expired. Share the original again.');
+            }
+            if (!window.confirm('Import ' + info.count + ' shared file' +
+                (info.count === 1 ? '' : 's') + ' into Your books on this device?' +
+                (info.rejected ? ' ' + info.rejected + ' files were over the limits and were not received.' : ''))) {
+              return discard(cache, 'Shared batch not imported. It remains temporary until you discard or reopen this share.');
+            }
+            if (!current()) return;
+            if (!fresh() || !bookImport()) { failed(); return; }
+            var keys = [], total = 0;
+            for (var i = 0; i < info.count; i++) keys.push('./' + prefix + i);
+            /* No book bytes read before the user's explicit choice. */
+            return Promise.all(keys.map(function (key) {
+              return cache.match(key).then(function (res) {
+                if (!current()) throw new Error('Share visit changed');
+                if (!res) throw new Error('Missing share file');
+                var size = Number(res.headers.get('x-share-size'));
+                var name = decodeURIComponent(res.headers.get('x-file-name') || '');
+                if (!name || !Number.isSafeInteger(size) || size <= 0 || size > 100 * 1024 * 1024)
+                  throw new Error('Invalid share file');
+                return res.blob().then(function (blob) {
+                  if (size !== blob.size) throw new Error('Incomplete share file');
+                  total += size;
+                  return new File([blob], name, { type: blob.type });
+                });
+              });
+            })).then(function (files) {
+              if (!current()) return; // retain this receipt for a deliberate reopen
+              if (total !== info.total || !fresh()) { failed(); return; }
+              /* Prepare the destination before claiming. A failed render
+                 must never consume the only receipt for a pending batch. */
+              showShareStories();
+              if (!current() || !fresh()) return;
+              function restoreReceipt() {
+                if (!fresh()) return Promise.resolve(false);
+                return cache.put(receipt, new Response(JSON.stringify(info), {
+                  headers: { 'content-type': 'application/json' }
+                })).then(function () {
+                  if (fresh()) return true;
+                  /* Expiry may have elapsed while the write awaited.
+                     Never leave an expired claim resurrected. */
+                  return cache.delete(receipt).then(function () { return false; }, function () { return false; });
+                }, function () {
+                  return false; // bytes retained; original can be selected again
+                });
+              }
+              /* Cache.delete's boolean is a one-winner receipt claim.
+                 Reopened URLs and another tab can't enqueue twice. */
+              return cache.delete(receipt).then(function (claimed) {
+                if (!claimed) { failed(); return; }
+                if (!current() || !fresh()) return restoreReceipt();
+                if (info.rejected) sharedRejectedNote = info.rejected + ' shared file' +
+                  (info.rejected === 1 ? ' was' : 's were') + ' over the import limits and not imported.';
+                var threw = false;
+                try { queueImportedFiles(files); } catch (e) { threw = true; }
+                /* The production queue takes synchronous ownership of
+                   File handles before rendering/starting import. If none
+                   were accepted, restore the marker; if acceptance was
+                   partial/uncertain keep bytes but don't replay the batch. */
+                var accepted = files.filter(function (file) {
+                  return importQueue.some(function (item) { return item.file === file; });
+                }).length;
+                if (!accepted) {
+                  sharedRejectedNote = '';
+                  return restoreReceipt().then(function (restored) {
+                    note(restored ? 'Nothing was queued. Reopen this share to retry, or pick the original.'
+                      : 'Nothing was queued, but the temporary receipt could not be restored. Pick the original again.');
+                  });
+                }
+                if (accepted !== files.length || threw) {
+                  note('Some shared files may be in the queue. Check Your books before retrying missing originals. Temporary copies were kept.');
+                  return;
+                }
+                /* The queue now owns every File handle. Remove only
+                   these temporary copies, not the user's shelf. */
+                return Promise.all(keys.map(function (key) {
+                  return cache.delete(key).catch(function () {});
+                }));
+              });
+            });
+          });
+        });
+      });
+    }).catch(failed);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', consumeSharedBooks);
+  } else consumeSharedBooks();
+
   function renderImportedBooks(wrap) {
     var BI = bookImport();
     wrap.appendChild(el('h3', 'graded-head', 'Your books · import your own'));
@@ -6379,11 +6960,16 @@
         : 'The first PDF import downloads the PDF engine once (about 0.5 MB) ' +
           'and keeps it on this device; after that, PDF import works offline.');
     wrap.appendChild(el('p', 'muted small',
-      'Import a Spanish book you own as TXT, EPUB or PDF (up to 20 MB). It is ' +
-      'parsed and stored only on this device — never uploaded — and reads ' +
-      'offline after import, sentence by sentence, with tap-word help. ' +
-      'Bilingual PDFs keep their own English, labelled "From your book". ' +
-      pdfNote));
+      'Import Spanish material you own — pick one or many, or drag and ' +
+      'drop them onto the app. Books/documents: TXT, Markdown, HTML, ' +
+      'EPUB, PDF, MOBI/AZW/AZW3/PRC, RTF, FB2, DOCX, ODT, DjVu text, ' +
+      'CBZ page comics, and ZIP archives of books. Listening: ' +
+      'M4B/MP3/M4A/OGG/OPUS/WAV/FLAC with chapters and resume. ' +
+      'Images: JPG/PNG/WebP preview (no OCR). Everything is parsed ' +
+      'and stored only on this device — never uploaded — and works ' +
+      'offline after import. Text reads sentence by sentence with ' +
+      'tap-word help; bilingual PDFs keep their own English, ' +
+      'labelled "From your book". ' + pdfNote));
     var card = el('div', 'card imported-import-card');
     var status = el('p', 'muted small imported-status');
     status.setAttribute('aria-live', 'polite');
@@ -6395,92 +6981,60 @@
     }
     var input = el('input', 'imported-file');
     input.type = 'file';
-    input.accept = '.txt,.text,.md,.epub,.pdf,text/plain,application/epub+zip,application/pdf';
-    input.setAttribute('aria-label', 'Choose a TXT, EPUB or PDF book file from this device');
-    var pick = el('button', 'btn primary', 'Import a book (TXT, EPUB or PDF)');
-    var cancelBtn = el('button', 'btn small imported-cancel', 'Cancel import');
-    cancelBtn.type = 'button';
-    cancelBtn.hidden = true;
+    input.multiple = true;
+    input.accept = IMPORT_ACCEPT;
+    input.setAttribute('aria-label',
+      'Choose book, document, audio or image files from this device');
+    var pick = el('button', 'btn primary', 'Import books, audio or images');
     pick.type = 'button';
     pick.addEventListener('click', function () { input.click(); });
     input.addEventListener('change', function () {
-      var file = input.files && input.files[0];
+      /* input.files is a LIVE FileList: copy it first, because
+         clearing the input (so the same file can be picked again)
+         empties the list itself. */
+      var files = Array.prototype.slice.call(input.files || []);
       input.value = '';
-      if (!file) return;
-      if (file.size > BI.LIMITS.fileBytes) {
-        status.textContent = 'That file is larger than the 20 MB import limit. ' +
-          'Split it or import a smaller copy.';
-        return;
-      }
-      pick.disabled = true;
-      var cancelState = { cancelled: false };
-      var cancelResolve = null;
-      var cancelPromise = new Promise(function (resolve) {
-        cancelResolve = resolve;
-      });
-      /* Cancel is PDF-only: TXT/EPUB parse fast and cannot be
-         interrupted mid-parse, so no cancel button is shown. */
-      cancelBtn.hidden = true;
-      cancelBtn.onclick = function () {
-        cancelState.cancelled = true;
-        cancelBtn.disabled = true;
-        status.textContent = 'Cancelling…';
-        cancelResolve();
-      };
-      status.textContent = 'Reading "' + file.name + '" on this device…';
-      var importedBook = null;
-      file.arrayBuffer().then(function (buf) {
-        var bytes = new Uint8Array(buf);
-        var isPdf = bytes.length > 4 && bytes[0] === 0x25 &&
-          bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46;
-        if (isPdf && !pdfUnavailableHere()) {
-          cancelBtn.disabled = false;
-          cancelBtn.hidden = false;
-        }
-        return BI.parseBook(file.name, bytes, null, {
-          pdfExtractor: pdfUnavailableHere() ? null : extractPdf,
-          cancelPromise: cancelPromise,
-          isCancelled: function () { return cancelState.cancelled; },
-          onProgress: function (page, total) {
-            status.textContent = 'Reading PDF on this device — page ' +
-              page + ' of ' + total + '…';
-          }
-        });
-      }).then(function (book) {
-        /* A cancel that landed after extraction must not save. */
-        if (cancelState.cancelled) {
-          var err = new Error('Import cancelled — nothing was saved.');
-          err.code = 'cancelled';
-          throw err;
-        }
-        importedBook = book;
-        return BI.store().save(book);
-      }).then(function (meta) {
-        var note = 'Imported "' + meta.title + '" — stored only on this device.';
-        if (importedBook && importedBook.pairedSentences) {
-          note += ' ' + importedBook.pairedSentences +
-            ' sentences carry the book\'s own English ("From your book").';
-        }
-        if (importedBook && importedBook.textlessPages) {
-          note += ' ' + importedBook.textlessPages + ' of ' +
-            importedBook.totalPages + ' pages had no text and were skipped.';
-        }
-        renderStories();
-        /* renderStories rebuilds the import card, so write the
-           result into the fresh status element or it vanishes. */
-        var fresh = document.querySelector('.imported-status');
-        if (fresh) fresh.textContent = note;
-      }).catch(function (e) {
-        status.textContent = (e && e.message) ? e.message
-          : 'That book could not be imported.';
-        pick.disabled = false;
-      }).then(function () { cancelBtn.hidden = true; });
+      if (files.length) queueImportedFiles(files);
     });
+    var dropZone = el('div', 'imported-drop-zone',
+      'Or drop book files here — one or many. Press Enter to pick files instead.');
+    dropZone.tabIndex = 0;
+    dropZone.setAttribute('role', 'button');
+    dropZone.setAttribute('aria-label',
+      'Drop book, document, audio or image files here to import, ' +
+      'or press Enter to choose files');
+    dropZone.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); }
+    });
+    ['dragenter', 'dragover'].forEach(function (ev) {
+      dropZone.addEventListener(ev, function (e) {
+        e.preventDefault(); dropZone.classList.add('drag-over');
+      });
+    });
+    ['dragleave', 'drop'].forEach(function (ev) {
+      dropZone.addEventListener(ev, function () {
+        dropZone.classList.remove('drag-over');
+      });
+    });
+    var cancelBtn = el('button', 'btn small imported-cancel', 'Cancel import');
+    cancelBtn.type = 'button';
+    cancelBtn.hidden = true;
+    cancelBtn.addEventListener('click', cancelImportQueue);
+    var clearBtn = el('button', 'btn small imported-clear', 'Clear finished');
+    clearBtn.type = 'button';
+    clearBtn.hidden = true;
+    clearBtn.addEventListener('click', clearFinishedImports);
+    var queueHost = el('div', 'imported-queue');
+    queueHost.setAttribute('aria-live', 'polite');
     card.appendChild(pick);
+    card.appendChild(dropZone);
     card.appendChild(cancelBtn);
+    card.appendChild(clearBtn);
     card.appendChild(input);
+    card.appendChild(queueHost);
     card.appendChild(status);
     wrap.appendChild(card);
+    renderImportQueue();
     var list = el('div', 'imported-list');
     wrap.appendChild(list);
     var token = ++importedRenderToken;
@@ -6507,20 +7061,33 @@
     cover.type = 'button';
     cover.style.background = 'linear-gradient(160deg, hsl(' + hue +
       ',45%,40%), hsl(' + ((hue + 40) % 360) + ',50%,25%))';
-    cover.appendChild(el('span', 'graded-cover-place', meta.format + ' · your book'));
+    cover.appendChild(el('span', 'graded-cover-place', meta.format + ' · your ' +
+      (meta.kind === 'audio' ? 'audio' : meta.kind === 'image' ? 'image' : 'book')));
     cover.appendChild(el('span', 'graded-cover-title', meta.title));
     cover.appendChild(el('span', 'graded-cover-brand', 'On this device · offline'));
-    cover.setAttribute('aria-label', 'Read ' + meta.title);
+    cover.setAttribute('aria-label',
+      (meta.kind === 'audio' ? 'Listen to ' : 'Open ') + meta.title);
     cover.addEventListener('click', function () { openImportedBook(meta); });
     card.appendChild(cover);
     var body = el('div', 'novel-body');
     if (meta.author) body.appendChild(el('p', 'muted small graded-about', meta.author));
     body.appendChild(el('p', 'muted small graded-about',
-      meta.chapterCount + ' chapters · ' + meta.totalSentences +
-      ' sentences · Spanish → English (offline help)'));
+      meta.kind === 'audio'
+        ? (meta.album ? meta.album + ' · ' : '') +
+          (meta.durationSec ? formatDuration(meta.durationSec) + ' · ' : '') +
+          (meta.tracks && meta.tracks.length
+            ? meta.tracks.length + ' chapters · ' : '') + 'listening, on this device'
+        : meta.kind === 'pages'
+          ? meta.pageCount + ' pages · page reader, on this device'
+          : meta.kind === 'image'
+            ? meta.width + '×' + meta.height + ' · image preview (no OCR)'
+            : meta.chapterCount + ' chapters · ' + meta.totalSentences +
+              ' sentences · Spanish → English (offline help)'));
     body.appendChild(el('p', 'muted small graded-continue',
       pct >= 100 ? 'Finished · 100%'
-        : (pct > 0 ? 'Continue · ' + pct + '% read' : 'Not started yet')));
+        : (pct > 0 ? 'Continue · ' + pct + '% ' +
+            (meta.kind === 'audio' ? 'listened' : 'read')
+          : 'Not started yet')));
     var bar = el('div', 'progress');
     var fill = el('div', 'progress-fill');
     fill.style.width = pct + '%';
@@ -6580,7 +7147,11 @@
       paintShelf();
     }
     var row = el('div', 'imported-actions');
-    var read = el('button', 'btn primary', pct > 0 && pct < 100 ? 'Continue reading' : 'Read');
+    var read = el('button', 'btn primary',
+      meta.kind === 'audio'
+        ? (pct > 0 && pct < 100 ? 'Continue listening' : 'Listen')
+        : pct > 0 && pct < 100 ? 'Continue reading'
+        : meta.kind === 'image' ? 'View' : 'Read');
     read.type = 'button';
     read.addEventListener('click', function () { openImportedBook(meta); });
     row.appendChild(read);
@@ -6618,6 +7189,10 @@
     var token = ++importedOpenToken, generation = importedGeneration();
     BI.store().get(meta.id).then(function (rec) {
       if (token !== importedOpenToken || !$('view-stories').classList.contains('active')) return;
+      if (rec.meta.kind && rec.meta.kind !== 'text') {
+        openImportedMedia(rec, generation, token);
+        return;
+      }
       if (!rec.chapters || !rec.chapters.length) {
         window.alert('That imported book has no readable chapters on this device. Delete it and import it again.');
         renderStories();
@@ -6643,6 +7218,223 @@
       window.alert((e && e.message) ? e.message : 'That book could not be opened.');
       renderStories();
     });
+  }
+
+  var importedMediaUrls = [];
+  function revokeImportedMediaUrls() {
+    importedMediaUrls.forEach(function (u) {
+      try { URL.revokeObjectURL(u); } catch (e) {}
+    });
+    importedMediaUrls = [];
+  }
+  function mediaObjectUrl(data, mime) {
+    var url = URL.createObjectURL(new Blob([data], { type: mime || '' }));
+    importedMediaUrls.push(url);
+    return url;
+  }
+  function saveImportedMediaProgress(rec, pseudo, progress) {
+    if (!importedReaderCanSave(pseudo)) { importedPrivacyNotice(); return; }
+    importedPendingProgress[rec.meta.id] = { id: rec.meta.id,
+      progress: progress, generation: pseudo.importedGeneration };
+    if (!importedFlushWired && typeof window !== 'undefined') {
+      importedFlushWired = true;
+      window.addEventListener('pagehide', flushImportedProgress);
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'hidden') flushImportedProgress();
+      });
+    }
+    if (importedProgressTimer) clearTimeout(importedProgressTimer);
+    importedProgressTimer = setTimeout(flushImportedProgress, 600);
+  }
+  function openImportedMedia(rec, generation, token) {
+    if (token !== importedOpenToken) return;
+    stopListenAll();
+    revokeImportedMediaUrls();
+    var meta = rec.meta, payload = rec.payload;
+    var pseudo = {
+      id: 'imported-' + meta.id, title: meta.title, level: meta.format,
+      place: meta.title, imported: true,
+      importedGeneration: generation, importedToken: token,
+      sentences: [], es: '', en: ''
+    };
+    currentStory = pseudo;
+    $('story-list').hidden = true;
+    var reader = $('story-reader');
+    reader.hidden = false;
+    $('graded-levels').hidden = true;
+    if ($('graded-vocab')) $('graded-vocab').hidden = true;
+    $('story-level').textContent = meta.title + ' · ' + meta.format +
+      ' · your imported ' +
+      (meta.kind === 'audio' ? 'audio' : meta.kind === 'image' ? 'image' : 'book') +
+      ' · on this device';
+    var offReader = $('graded-offline');
+    offReader.hidden = false;
+    offReader.innerHTML = '';
+    offReader.appendChild(el('span', 'graded-offline-ok',
+      'On this device ✓ · imported ' + meta.format + ', works offline'));
+    var positionNotice = el('p', 'muted small');
+    positionNotice.id = 'imported-position-notice';
+    positionNotice.setAttribute('role', 'status');
+    offReader.appendChild(positionNotice);
+    importedPrivacyNotice();
+    $('story-title').textContent = meta.title;
+    var enP = $('story-en');
+    enP.hidden = true;
+    if ($('story-translate')) $('story-translate').hidden = true;
+    if ($('story-listen')) $('story-listen').hidden = true;
+    var textP = $('story-text');
+    textP.innerHTML = '';
+    var sents = $('story-sentences');
+    sents.innerHTML = '';
+    var extra = $('graded-extra');
+    extra.hidden = false;
+    extra.innerHTML = '';
+    if (!payload) {
+      textP.appendChild(el('p', 'muted',
+        'That imported file has no playable/viewable copy on this ' +
+        'device. Delete it and import it again.'));
+      scrollToEl(reader, 'start');
+      return;
+    }
+    if (meta.kind === 'audio' && payload.data) {
+      var note = el('p', 'muted small',
+        (meta.author ? meta.author + ' · ' : '') +
+        (meta.album ? meta.album + ' · ' : '') +
+        (meta.durationSec ? formatDuration(meta.durationSec) + ' · ' : '') +
+        'Listening position is kept on this device; nothing is uploaded.');
+      textP.appendChild(note);
+      var audio = document.createElement('audio');
+      audio.className = 'imported-audio';
+      audio.controls = true;
+      audio.preload = 'metadata';
+      audio.src = mediaObjectUrl(payload.data, payload.mime || meta.mime);
+      audio.setAttribute('aria-label', 'Play ' + meta.title);
+      extra.appendChild(audio);
+      var speedRow = el('div', 'imported-media-row');
+      speedRow.appendChild(el('span', 'muted small', 'Speed:'));
+      [0.75, 1, 1.25, 1.5].forEach(function (rate) {
+        var b = el('button', 'btn small', rate + '×');
+        b.type = 'button';
+        b.addEventListener('click', function () { audio.playbackRate = rate; });
+        speedRow.appendChild(b);
+      });
+      extra.appendChild(speedRow);
+      var savedPos = (meta.progress && meta.progress.positionSec) || 0;
+      var lastSaved = 0;
+      function savePos() {
+        if (!isFinite(audio.currentTime)) return;
+        saveImportedMediaProgress(rec, pseudo, {
+          positionSec: Math.round(audio.currentTime * 10) / 10,
+          durationSec: isFinite(audio.duration) && audio.duration
+            ? Math.round(audio.duration * 10) / 10 : meta.durationSec || 0,
+          doneSentences: 0
+        });
+      }
+      audio.addEventListener('loadedmetadata', function () {
+        if (savedPos > 5 && (!audio.duration || savedPos < audio.duration - 5)) {
+          try { audio.currentTime = savedPos; } catch (e) {}
+          note.textContent += ' Resumed at ' + formatDuration(savedPos) + '.';
+        }
+      });
+      audio.addEventListener('timeupdate', function () {
+        if (Math.abs(audio.currentTime - lastSaved) >= 5) {
+          lastSaved = audio.currentTime;
+          savePos();
+        }
+      });
+      audio.addEventListener('pause', savePos);
+      audio.addEventListener('ended', savePos);
+      audio.addEventListener('error', function () {
+        note.textContent = 'This device/browser cannot play this ' +
+          meta.format + ' file (codec not supported here). The file ' +
+          'is kept on your shelf; try another device or convert it ' +
+          'to MP3/M4A.';
+      }, true);
+      if (meta.tracks && meta.tracks.length) {
+        extra.appendChild(el('h4', null, 'Chapters'));
+        var list = el('div', 'imported-track-list');
+        meta.tracks.forEach(function (track, i) {
+          var b = el('button', 'btn small imported-track',
+            (i + 1) + '. ' + track.title + ' · ' +
+            formatDuration(track.startSec));
+          b.type = 'button';
+          b.addEventListener('click', function () {
+            try { audio.currentTime = track.startSec; } catch (e) {}
+            audio.play().catch(function () {});
+          });
+          list.appendChild(b);
+        });
+        extra.appendChild(list);
+      }
+    } else if (meta.kind === 'image' && payload.data) {
+      textP.appendChild(el('p', 'muted small',
+        meta.width + '×' + meta.height + ' · Image preview only — ' +
+        'this app does not run OCR, so no text is extracted or ' +
+        'invented from the picture.'));
+      var img = document.createElement('img');
+      img.className = 'imported-image';
+      img.alt = meta.title;
+      img.src = mediaObjectUrl(payload.data, payload.mime || meta.mime);
+      extra.appendChild(img);
+      var zoom = el('button', 'btn small', 'Zoom to full width');
+      zoom.type = 'button';
+      zoom.addEventListener('click', function () {
+        var on = img.classList.toggle('imported-image-zoom');
+        zoom.textContent = on ? 'Fit to screen' : 'Zoom to full width';
+      });
+      extra.appendChild(zoom);
+      saveImportedMediaProgress(rec, pseudo,
+        { viewed: true, doneSentences: 0 });
+    } else if (meta.kind === 'pages' && payload.pages && payload.pages.length) {
+      var page = Math.min(Math.max(
+        (meta.progress && meta.progress.page) || 0, 0),
+        payload.pages.length - 1);
+      var pageNote = el('p', 'muted small', '');
+      textP.appendChild(pageNote);
+      var pageImg = document.createElement('img');
+      pageImg.className = 'imported-image imported-page';
+      extra.appendChild(pageImg);
+      var nav = el('div', 'imported-media-row');
+      var prev = el('button', 'btn small', '← Previous page');
+      prev.type = 'button';
+      var next = el('button', 'btn primary small', 'Next page →');
+      next.type = 'button';
+      var label = el('span', 'muted small imported-page-label', '');
+      nav.appendChild(prev);
+      nav.appendChild(label);
+      nav.appendChild(next);
+      extra.appendChild(nav);
+      var pageUrl = null;
+      function showPage(n) {
+        page = Math.min(Math.max(n, 0), payload.pages.length - 1);
+        var pg = payload.pages[page];
+        if (pageUrl) {
+          try { URL.revokeObjectURL(pageUrl); } catch (e) {}
+          importedMediaUrls = importedMediaUrls.filter(function (u) {
+            return u !== pageUrl;
+          });
+        }
+        pageUrl = mediaObjectUrl(pg.data, pg.mime);
+        pageImg.src = pageUrl;
+        pageImg.alt = meta.title + ', page ' + (page + 1) +
+          ' of ' + payload.pages.length;
+        label.textContent = 'Page ' + (page + 1) + ' of ' +
+          payload.pages.length;
+        pageNote.textContent = 'Page-image reading · ' + pg.width + '×' +
+          pg.height + ' · your place is kept on this device.';
+        prev.disabled = page === 0;
+        next.disabled = page === payload.pages.length - 1;
+        saveImportedMediaProgress(rec, pseudo,
+          { page: page, doneSentences: 0 });
+      }
+      prev.addEventListener('click', function () { showPage(page - 1); });
+      next.addEventListener('click', function () { showPage(page + 1); });
+      showPage(page);
+    } else {
+      textP.appendChild(el('p', 'muted',
+        'That imported file cannot be opened in this build.'));
+    }
+    scrollToEl(reader, 'start');
   }
   function importedDoneSentences(rec, chapterIdx, sentenceIdx) {
     var done = 0;
@@ -6699,6 +7491,8 @@
     $('story-list').hidden = true;
     var reader = $('story-reader');
     reader.hidden = false;
+    if ($('story-listen')) $('story-listen').hidden = false;
+    if ($('story-translate')) $('story-translate').hidden = false;
     if (importedReaderCanSave(pseudo)) {
       recordStoryOpen(pseudo.id);
       recordActivity('reading', 1);
@@ -10782,6 +11576,7 @@
   });
   /* ---------- navigation ---------- */
   function showView(name) {
+    shareViewVisit++;
     if (name !== 'stories') importedOpenToken++;
     if (name !== 'stories') builtinStoryOwner = null;
     if (document.querySelector('#view-selftalk.active')) selfTalkInvalidate();
