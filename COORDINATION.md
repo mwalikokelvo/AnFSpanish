@@ -2441,3 +2441,27 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
 - Interview: none.
 - Real example/taste: short quiz with three questions.
 
+
+## Proposed by Grok research Dec 28 2026 (queue empty — waiting for claim)
+
+### Street pack: At the post office (Spain, Mexico, Argentina)
+- Outcome: New 10-item street pack with original phrases and quiz for everyday post office speech, regional tags.
+- Pass/fail: unique id; items have es/en/note; verify script passes; original content.
+- Research: High-frequency everyday speech; existing street pack pattern. Original words only. Sources: public Spanish materials adapted.
+- Interview: none — common scenario.
+- Real example/taste: short original phrases for sending a package, asking for stamps.
+
+### Dictation set: At the post office
+- Outcome: New 12-sentence dictation set with original sentences for post office phrases.
+- Pass/fail: unique id; sentences have r/es/en; verify script passes; original.
+- Research: Existing dictation pattern; real-life practice. Original sentences.
+- Interview: none.
+- Real example/taste: clear short sentences like "Quiero enviar este paquete."
+
+### Usage-doubts lesson: «alrededor de» not «al rededor de»
+- Outcome: New lesson with original explanation and quiz on the correct spelling of the fixed phrase.
+- Pass/fail: unique id; original content; quiz works; verify script passes.
+- Research: RAE DLE accepts alrededor de as the fixed form. Original wording.
+- Interview: none — standard usage.
+- Real example/taste: short example "Hay un parque alrededor de la plaza."
+
