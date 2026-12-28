@@ -4158,8 +4158,6 @@
     if (!view || !sheetVisible(source) ||
         (!view.contains(source) && !($('sheet-body').contains(source) && sheetOwner &&
           sheetCurrent(sheetOwner, source)))) return;
-  }
-  function openSheet(word, story) {
     if (!triageReadingAllowed(story)) return;
     var w = (word || '').trim();
     if (!w) return;
@@ -4215,7 +4213,7 @@
     var listen = el('button', 'btn small', 'Listen');
     listen.type = 'button';
     listen.addEventListener('click', function () {
-      if (!sheetCurrent(owner, listen)) return;
+      if (!sheetCurrent(owner, listen) || sheetGeneration() !== owner.generation || !triageReadingAllowed(story)) return;
       if (speak(w, 'es-ES', null, null, !!(story && story.imported)) === false && story && story.imported) {
         listen.textContent = 'No on-device voice on this device';
       }
@@ -4268,7 +4266,7 @@
       save.disabled = true;
     }
     save.addEventListener('click', function () {
-      if (!sheetCanSave(owner, save)) return;
+      if (!sheetCanSave(owner, save) || !triageReadingAllowed(story)) return;
       var saved = fsrsAdd(saveLemma, saveEn, function (k, v) { return sheetWrite(owner, save, k, v); });
       if (!sheetCurrent(owner, save)) return;
       if (saved) {
