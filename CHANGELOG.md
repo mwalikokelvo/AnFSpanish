@@ -6,6 +6,7 @@ generated from the matching section below by `scripts/release-notes.py`,
 so keep one `## [x.y.z]` section per release.
 
 ## [Unreleased]
+- Fresh-Context Probe (Dec 28): Spanish statement plain vs told-test vs persona vs reverse-coded, each prompt fresh with no history; manual answers labelled, shift/effect-size on-device, one-click JSON/CSV. Device UNVERIFIED.
 
 - Learner wiki folder (Dec 28): one click in the progress card downloads `learner-wiki.zip` — your Spanish learning as a plain-Markdown folder any AI can be pointed at (AGENTS.md schema with rules/why/judgment/checks/stop, index.md catalog, log.md, pages for learned/struggled/gaps/saved lines/my dictionary/levels/streaks from an allowlist of on-device stores, good/bad examples, checks). Cloud API keys, imported book text, journal and retell texts are never included. The folder does not run itself — an AI or person reads it. Covered by `tools/test-learner-wiki.js`. Device UNVERIFIED; no release triggered.
 

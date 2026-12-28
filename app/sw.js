@@ -71,6 +71,7 @@ var PRECACHE = [
   'dual-captions.js',
   'free-learning.js',
   'paved-paths.js',
+  'fresh-probe.js',
   'read-room.js',
   'experiment-loop.js',
   'triage-inbox.js',
