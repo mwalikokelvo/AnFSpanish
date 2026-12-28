@@ -45,7 +45,7 @@
   }
   function btn(text,cls){
     var n=el('button',cls||'btn',text);
-    n.type='button';n.style.minHeight='44px';
+    n.type='button';n.style.minHeight='48px';
     return n;
   }
   function mount(){
@@ -54,7 +54,7 @@
     var index=0,timer=null,deadline=0;
     var card=el('details','card');card.id='describe-it-card';
     var heading=el('summary','', 'Describe it · Describe sin decirlo');
-    heading.style.minHeight='44px';heading.style.cursor='pointer';
+    heading.style.minHeight='48px';heading.style.cursor='pointer';
     heading.style.display='list-item';heading.style.padding='10px 0';
     card.appendChild(heading);
     card.appendChild(el('p','muted small','A1–A2 practice · Describe an everyday object in Spanish without using its name. One simple sentence is enough. No grade, recording or saved answer.'));

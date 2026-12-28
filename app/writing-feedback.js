@@ -110,10 +110,10 @@
     input.style.width = '100%';
     var checkBtn = el('button', 'btn primary', 'Check my writing');
     checkBtn.type = 'button'; checkBtn.id = 'writing-feedback-check';
-    checkBtn.style.minHeight = '44px';
+    checkBtn.style.minHeight = '48px';
     var clearBtn = el('button', 'btn', 'Clear');
     clearBtn.type = 'button'; clearBtn.id = 'writing-feedback-clear';
-    clearBtn.style.minHeight = '44px';
+    clearBtn.style.minHeight = '48px';
     var out = el('div'); out.id = 'writing-feedback-out';
     out.setAttribute('role', 'status');
     card.appendChild(input); card.appendChild(checkBtn); card.appendChild(clearBtn); card.appendChild(out);

@@ -221,7 +221,7 @@
     CHAPTER.sentences.forEach(function (s) {
       var p = el('p', 'story-text');
       s.es.split(' ').forEach(function (tok, i, arr) {
-        var b = el('button', '', tok);
+        var b = el('button', 'story-word', tok);
         b.type = 'button';
         b.style.cssText = 'background:none;border:none;padding:.15em 0;text-align:left;' +
           'font:inherit;color:inherit;cursor:pointer;min-height:48px;min-width:44px;' +
@@ -327,7 +327,7 @@
     card.appendChild(el('h4', '', 'The three picks, honestly'));
     PICKS.forEach(function (pick) {
       var p = el('p', 'muted small');
-      var a = el('a', '', pick.name);
+      var a = el('a', '', pick.name + ' (external ↗)');
       a.href = pick.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
       p.appendChild(a);
       p.appendChild(document.createTextNode(' — ' + pick.honest));

@@ -2942,7 +2942,7 @@
       card = el('details', 'card');
       card.id = 'learn-starting-point';
       var summary = el('summary', null, 'Find a starting point');
-      summary.style.minHeight = '44px'; summary.style.display = 'list-item';
+      summary.style.minHeight = '48px'; summary.style.display = 'list-item';
       card.appendChild(summary);
       card.appendChild(el('p', 'muted small', 'Already know some Spanish? Choose where to practise. This is a suggestion, not a placement test or CEFR result. Nothing is marked complete.'));
       var body = el('div');
@@ -2964,7 +2964,7 @@
         cue.style.margin = '0 0 4px';
         row.appendChild(cue);
         var button = el('button', 'btn small', 'Level ' + choice[0] + ' · ' + choice[1]);
-        button.type = 'button'; button.style.minHeight = '44px';
+        button.type = 'button'; button.style.minHeight = '48px';
         button.addEventListener('click', function () { openLearnLevel(choice[0]); });
         row.appendChild(button); card.appendChild(row);
       });
@@ -2991,7 +2991,7 @@
       : 'Suggested from the highest level with saved completed lessons, not your last visit.';
     resume.appendChild(el('p', 'muted small', label));
     var button = el('button', 'btn', (complete && highest === LEVELS.length ? 'Revisit' : 'Continue at') + ' level ' + target + ' · ' + LEVELS[target - 1]);
-    button.type = 'button'; button.style.minHeight = '44px';
+    button.type = 'button'; button.style.minHeight = '48px';
     button.addEventListener('click', function () { openLearnLevel(target); });
     resume.appendChild(button);
   }
@@ -4800,7 +4800,7 @@
     'data/street-fillers.js', 'data/daily-words.js', 'data/learn-levels.js',
     'data/graded-stories.js', 'data/series-valdeluz.js', 'data/vocab-report.js',
     'data/reading-practice.js', 'phrase-frames.js', 'cognate-frames.js', 'keep-talking.js', 'micro-lessons.js', 'realuse-core.js',
-    'widget-snapshot.js', 'pattern-drills.js', 'cloze-srs.js', 'voice-pack-core.js'
+    'widget-snapshot.js', 'pattern-drills.js', 'cloze-srs.js', 'voice-pack-core.js', 'graded-library.js'
   ];
   function gradedOfflineKind() {
     if (window.__TAURI__) return 'native';
@@ -4817,6 +4817,7 @@
     }).catch(function () { return false; });
   }
   var gradedReadyInFlight = null;
+  var gradedDownloadInFlight = null;
   function gradedOfflineReady() {
     var kind = gradedOfflineKind();
     if (kind === 'native' || kind === 'single-file') return Promise.resolve(true);
@@ -4841,10 +4842,63 @@
     });
     return gradedReadyInFlight;
   }
-  function gradedMakeOffline() {
+  /* Per-file download into the offline cache (Dec 28, 2026 rule:
+     one tap starts it in-app; progress, pause, cancel, and resume
+     that skips files already stored — the old cache.addAll was
+     all-or-nothing, so one failure re-downloaded the whole core).
+     control = {paused, cancelled, controller} shared with the UI. */
+  function gradedMakeOffline(onProgress, control) {
+    if (gradedDownloadInFlight) return gradedDownloadInFlight;
+    control = control || {};
+    gradedDownloadInFlight = gradedMakeOfflineInner(onProgress, control)
+      .then(function (r) { gradedDownloadInFlight = null; return r; },
+            function (e) { gradedDownloadInFlight = null; throw e; });
+    return gradedDownloadInFlight;
+  }
+  function gradedMakeOfflineInner(onProgress, control) {
     return caches.open(GRADED_OFFLINE_CACHE).then(function (cache) {
-      return cache.addAll(GRADED_OFFLINE_CORE);
-    }).then(gradedOfflineReady);
+      var doneFiles = 0, doneBytes = 0, total = GRADED_OFFLINE_CORE.length;
+      function report(label) {
+        if (onProgress) onProgress({ doneFiles: doneFiles, totalFiles: total,
+          doneBytes: doneBytes, label: label });
+      }
+      function next(i) {
+        if (control.cancelled) {
+          var err = new Error('cancelled'); err.code = 'cancelled'; throw err;
+        }
+        if (control.paused) {
+          var perr = new Error('paused'); perr.code = 'paused'; throw perr;
+        }
+        if (i >= total) { report('done'); return gradedOfflineReady(); }
+        var url = GRADED_OFFLINE_CORE[i];
+        return cache.match(url, { ignoreSearch: true }).then(function (hit) {
+          if (hit && hit.ok) {
+            doneFiles++;
+            return hit.clone().blob().then(function (b) {
+              doneBytes += b.size; report('already stored');
+              return next(i + 1);
+            });
+          }
+          control.controller = typeof AbortController !== 'undefined'
+            ? new AbortController() : null;
+          return fetch(url, { signal: control.controller
+            ? control.controller.signal : undefined }).then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status + ' for ' + url);
+            var len = Number(res.headers.get('content-length')) || 0;
+            return cache.put(url, res.clone()).then(function () {
+              doneFiles++; doneBytes += len; report(url);
+              return next(i + 1);
+            });
+          });
+        });
+      }
+      report('starting');
+      return next(0).catch(function (err) {
+        if (control.cancelled) { err.code = 'cancelled'; }
+        else if (control.paused) { err.code = 'paused'; }
+        throw err;
+      });
+    });
   }
   /* Fill one indicator slot with the checked state. onChange re-renders
      the surrounding surface after a successful download so every story
@@ -4886,28 +4940,63 @@
         slot.appendChild(el('span', 'graded-offline-ok', 'Offline ready ✓'));
         return;
       }
-      var btn = el('button', 'btn small graded-offline-btn', 'Make available offline');
+      var btn = el('button', 'btn small graded-offline-btn',
+        'Make available offline (' + GRADED_OFFLINE_CORE.length + ' files, in-app)');
       btn.type = 'button';
       btn.setAttribute('aria-label', 'Make ' + storyTitle + ' available offline');
+      var pauseBtn = el('button', 'btn small', 'Pause');
+      pauseBtn.type = 'button'; pauseBtn.hidden = true;
+      var cancelBtn = el('button', 'btn small', 'Cancel');
+      cancelBtn.type = 'button'; cancelBtn.hidden = true;
+      var note = el('span', 'muted small', '');
+      var control = { paused: false, cancelled: false, controller: null };
+      function setRunning(on) {
+        btn.disabled = on; pauseBtn.hidden = !on; cancelBtn.hidden = !on;
+      }
+      pauseBtn.addEventListener('click', function () {
+        control.paused = true;
+        if (control.controller) control.controller.abort();
+      });
+      cancelBtn.addEventListener('click', function () {
+        control.cancelled = true;
+        if (control.controller) control.controller.abort();
+      });
       btn.addEventListener('click', function () {
-        btn.disabled = true;
-        btn.textContent = 'Downloading…';
-        var fail = function (err) {
-          btn.disabled = false;
-          btn.textContent = 'Make available offline';
-          var old = slot.querySelector('.graded-offline-err');
-          if (old) old.remove();
-          slot.appendChild(el('span', 'graded-offline-err',
-            err && err.name === 'QuotaExceededError'
-              ? ' Not enough storage on this device for the download.'
-              : ' Download didn’t finish — check the connection and try again.'));
-        };
-        gradedMakeOffline().then(function (ok) {
+        control.paused = false; control.cancelled = false;
+        setRunning(true);
+        btn.textContent = 'Downloading in-app…';
+        note.textContent = '';
+        gradedMakeOffline(function (p) {
+          note.textContent = ' ' + p.doneFiles + '/' + p.totalFiles +
+            ' files' + (p.doneBytes
+              ? ' · ' + (p.doneBytes / 1048576).toFixed(1) + ' MB' : '') + '…';
+        }, control).then(function (ok) {
+          setRunning(false);
           if (ok) { if (onChange) onChange(); else fillGradedOffline(slot, storyTitle, onChange); return; }
-          fail(null);
-        }).catch(fail);
+          btn.textContent = 'Retry offline download (resumes)';
+          note.textContent = ' Download didn’t finish — retry resumes, ' +
+            'files already stored are skipped.';
+        }).catch(function (err) {
+          setRunning(false);
+          if (err && err.code === 'paused') {
+            btn.textContent = 'Resume offline download';
+            note.textContent = ' Paused — stored files are kept.';
+          } else if (err && err.code === 'cancelled') {
+            btn.textContent = 'Make available offline';
+            note.textContent = ' Cancelled — files already stored are kept.';
+          } else {
+            btn.textContent = 'Retry offline download (resumes)';
+            note.textContent = err && err.name === 'QuotaExceededError'
+              ? ' Not enough storage on this device for the download.'
+              : ' Download didn’t finish — check the connection and retry; ' +
+                'stored files are skipped.';
+          }
+        });
       });
       slot.appendChild(btn);
+      slot.appendChild(pauseBtn);
+      slot.appendChild(cancelBtn);
+      slot.appendChild(note);
       });
     }).catch(function () {
       slot.innerHTML = '';
@@ -6057,6 +6146,91 @@
     return !!window.__ANF_SINGLE_FILE__ ||
       !document.querySelector('script[src="app.js"]');
   }
+  /* Explicit in-app PDF-engine download (Dec 28, 2026 rule): one
+     tap on Import starts it here — size and Apache-2.0 licence are
+     named in the status line before bytes move, progress is shown,
+     each file is SHA-256-verified against the vendor README pins
+     before it enters the preserved cache, and a mismatch caches
+     nothing. Native builds bundle the engine, so when Cache Storage
+     is absent this is a no-op and the bundled copy loads. */
+  var PDF_ENGINE_FILES = [
+    { file: 'pdf.min.mjs', bytes: 474284,
+      sha256: '3a88402882cfa3e7e72c2c9b5149f52f0f88baf1c5b62aa11a41abdbc2072440' },
+    { file: 'pdf.worker.min.mjs', bytes: 1271915,
+      sha256: '1e64c8240e54735ec5913b37acd5134747799cb8c6bb3777c70adbc01232d2aa' }
+  ];
+  function ensurePdfEngineDownloaded() {
+    /* Native builds bundle the engine; fetching it into a webview
+       cache import() never reads is waste and a failure point. */
+    if (window.__TAURI__) return Promise.resolve();
+    if (!window.caches || !window.AnFInAppDownload) return Promise.resolve();
+    return caches.open('anf-spanish-pdf').then(function (cache) {
+      var chain = Promise.resolve();
+      PDF_ENGINE_FILES.forEach(function (spec) {
+        chain = chain.then(function () {
+          var url = pdfEngineUrl(spec.file);
+          return cache.match(url, { ignoreSearch: true }).then(function (hit) {
+            if (hit && hit.ok) {
+              /* Existence is not verification: hash the cached copy
+                 every time; a poisoned entry is evicted, not run. */
+              return hit.clone().arrayBuffer().then(function (buf) {
+                var h = new window.AnFInAppDownload.Sha256();
+                h.update(new Uint8Array(buf));
+                if (h.hex() === spec.sha256) return null;
+                return cache.delete(url, { ignoreSearch: true })
+                  .then(function () { return downloadPdfFile(); });
+              });
+            }
+            return downloadPdfFile();
+            function downloadPdfFile() {
+            var status = importStatusEl();
+            if (status) status.textContent =
+              'Downloading PDF engine in-app (~1.7 MB, Apache-2.0)…';
+            var verifyUrl = url + (url.indexOf('?') === -1 ? '?' : '&') + 'verify=1';
+            return fetch(verifyUrl).then(function (res) {
+              if (!res.ok) throw new Error('PDF engine download failed (HTTP ' + res.status + ').');
+              var hasher = new window.AnFInAppDownload.Sha256();
+              var chunks = [], received = 0;
+              var reader = res.body && res.body.getReader
+                ? res.body.getReader() : null;
+              function pump() {
+                if (!reader) {
+                  return res.arrayBuffer().then(function (buf) {
+                    chunks.push(new Uint8Array(buf));
+                    received = buf.byteLength;
+                  });
+                }
+                return reader.read().then(function (r) {
+                  if (r.done) return null;
+                  hasher.update(r.value);
+                  chunks.push(r.value); received += r.value.length;
+                  if (status) status.textContent =
+                    'Downloading PDF engine in-app: ' +
+                    Math.round(received / 1024) + ' KB of ' +
+                    Math.round(spec.bytes / 1024) + ' KB (' + spec.file + ')…';
+                  return pump();
+                });
+              }
+              return pump().then(function () {
+                if (!reader) hasher.update(chunks[0]);
+                if (hasher.hex() !== spec.sha256) {
+                  throw new Error('PDF engine checksum mismatch — ' +
+                    'nothing was cached or run.');
+                }
+                var blob = new Blob(chunks,
+                  { type: 'text/javascript' });
+                return cache.put(url, new Response(blob, {
+                  headers: { 'Content-Type': 'text/javascript' }
+                }));
+              });
+            });
+            }
+          });
+        });
+      });
+      return chain;
+    });
+  }
   function loadPdfEngine() {
     if (!pdfEnginePromise) {
       pdfEnginePromise = import(pdfEngineUrl('pdf.min.mjs'))
@@ -6141,7 +6315,7 @@
     function checkCancelled() {
       if (hooks.isCancelled && hooks.isCancelled()) throw cancelled();
     }
-    return guard(loadPdfEngine()).then(function (pdfjs) {
+    return guard(ensurePdfEngineDownloaded().then(loadPdfEngine)).then(function (pdfjs) {
       pdfjsRef = pdfjs;
       checkCancelled();
       var workerUrl = pdfEngineUrl('pdf.worker.min.mjs');
@@ -11672,9 +11846,10 @@
     if (url.protocol === 'mailto:') return url.pathname === 'alwaysnforeverapps@gmail.com';
     if (url.protocol !== 'https:') return false;
     if (url.hostname === 'ko-fi.com') return true;
+    /* Feedback only: release downloads happen in-app (Dec 28, 2026
+       rule) and must never be opened in a browser. */
     return url.hostname === 'github.com' &&
-      (url.pathname === '/mwalikokelvo/AnFSpanish' ||
-       url.pathname.indexOf('/mwalikokelvo/AnFSpanish/') === 0);
+      url.pathname === '/mwalikokelvo/AnFSpanish/issues/new';
   }
   function wireNativeExternalLinks() {
     var opener = window.__TAURI__ && window.__TAURI__.opener;
