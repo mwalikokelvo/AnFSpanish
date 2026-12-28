@@ -51,6 +51,8 @@
       <div id="home-loop-body"><p class="muted small">Loading your loop…</p></div>
     </section>
 
+    <section class="card exact-steps" id="exact-steps" aria-label="Exact steps daily loop"></section>
+
     <section class="card triage-inbox" id="triage-inbox" aria-label="Review and reading inbox"></section>
 
     <section class="card offline-share" id="offline-share" aria-label="Offline share packet and queue"></section>
@@ -490,6 +492,9 @@
     <div class="card">
       <h3>About AnF Spanish</h3>
       <p>A small, ad-free Spanish–English dictionary and translator. It works offline for dictionary words, using data stored on this device. No account needed, no tracking, no ads, no premium tier. Optional account sync above is end-to-end encrypted. Search any Spanish word — including conjugated forms like <em>hablo</em> or <em>fuimos</em> — and it finds the base word.</p>
+      <p class="muted small" id="update-check-version">Checking your version…</p>
+      <button id="update-check-btn" class="btn" type="button">Check for updates</button>
+      <p id="update-check-status" role="status" class="muted small"></p>
     </div>
     <div class="card">
       <h3>Where the words come from</h3>
@@ -864,9 +869,11 @@
 <script src="explain-mastery.js"></script>
 <script src="writing-feedback.js"></script>
 <script src="pocket-journal.js"></script>
+<script src="exact-steps.js"></script>
 <script src="podcast-ladder.js"></script>
 <script src="student-picks.js"></script>
 <script src="dual-captions.js"></script>
+<script src="read-room.js"></script>
 <script src="experiment-loop.js"></script>
 <script src="triage-inbox.js"></script>
 <script src="offline-share.js"></script>
