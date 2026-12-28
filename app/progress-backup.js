@@ -34,6 +34,7 @@
     'anf-spanish-stories': 'object',
     'anf-spanish-story-progress': 'object',
     'anf-spanish-graded': 'object',
+    'anf-graded-library-v1': 'object',
     'anf-spanish-series-verdict': 'object',
     'anf-spanish-lessons': 'object',
     'anf-spanish-grammar': 'object',
