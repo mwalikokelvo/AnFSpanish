@@ -68,6 +68,7 @@ def main():
     writing_feedback = (APP / "writing-feedback.js").read_text(encoding="utf-8")
     describe_it = (APP / "describe-it.js").read_text(encoding="utf-8")
     pocket_journal = (APP / "pocket-journal.js").read_text(encoding="utf-8")
+    form_ux = (APP / "form-ux.js").read_text(encoding="utf-8")
     exact_steps = (APP / "exact-steps.js").read_text(encoding="utf-8")
     dual_captions = (APP / "dual-captions.js").read_text(encoding="utf-8")
     podcast_ladder = (APP / "podcast-ladder.js").read_text(encoding="utf-8")
@@ -190,6 +191,8 @@ def main():
     html = html.replace('<script src="describe-it.js"></script>', "<script>\n" + describe_it + "\n</script>")
     assert '<script src="pocket-journal.js"></script>' in html, "pocket-journal tag not found in index.html"
     html = html.replace('<script src="pocket-journal.js"></script>', "<script>\n" + pocket_journal + "\n</script>")
+    assert '<script src="form-ux.js"></script>' in html, "form-ux tag not found in index.html"
+    html = html.replace('<script src="form-ux.js"></script>', "<script>\n" + form_ux + "\n</script>")
     assert '<script src="exact-steps.js"></script>' in html, "exact-steps tag not found in index.html"
     html = html.replace('<script src="exact-steps.js"></script>', "<script>\n" + exact_steps + "\n</script>")
     assert '<script src="dual-captions.js"></script>' in html, "dual-captions tag not found in index.html"
