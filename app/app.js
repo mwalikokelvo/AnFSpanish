@@ -11988,11 +11988,25 @@
           }
           return;
         }
-        var es = form.querySelector("#user-es").value.trim();
-        var en = form.querySelector("#user-en").value.trim();
+        var esInput = form.querySelector("#user-es");
+        var enInput = form.querySelector("#user-en");
+        var es = esInput.value.trim();
+        var en = enInput.value.trim();
         if (!norm(es) || !en) {
+          /* Plain error under the empty box itself, never a browser
+             bubble or a message far from the field (form-ux.js). */
+          var ux = window.AnFFormUx;
+          if (ux) {
+            ux.inlineError(esInput, norm(es) ? "" : "Write the Spanish word.");
+            ux.inlineError(enInput, en ? "" : "Write the English meaning.");
+          }
           status.textContent = "Not saved: enter a Spanish word and English translation.";
+          (norm(es) ? enInput : esInput).focus();
           return;
+        }
+        if (window.AnFFormUx) {
+          window.AnFFormUx.clearError(esInput);
+          window.AnFFormUx.clearError(enInput);
         }
         try {
           addUserWord(es, en, form.querySelector("#user-ex-es").value.trim(),
