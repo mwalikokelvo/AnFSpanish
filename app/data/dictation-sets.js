@@ -1974,7 +1974,7 @@ var ANF_DICTATION = [
     { r: "la", es: "La llave de la cocina gotea mucho.", en: "The kitchen tap drips a lot." },
     { r: "all", es: "Gracias, eso es todo por hoy.", en: "Thank you, that is all for today." }
   ] },
-  { id: 'doctor-visit', title: 'At the doctor', sentences: [
+  { id: 'doctor-consult', title: 'At the doctor consult', sentences: [
     { r: 'all', es: 'Tengo cita a las cuatro de la tarde.', en: 'I have an appointment at four in the afternoon.' },
     { r: 'all', es: 'Me duele la garganta desde ayer.', en: 'My throat has been hurting since yesterday.' },
     { r: 'all', es: '¿Cuánto tiempo debo esperar?', en: 'How long do I have to wait?' },
