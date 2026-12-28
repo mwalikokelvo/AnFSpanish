@@ -67,6 +67,8 @@
     'anf-spanish-struggled': 'array',
     'anf-spanish-user-dict': 'array',
     'anf-pattern-drills-saved-v1': 'array',
+    'anf-spanish-imported-deck-v1': 'array',
+    'anf-spanish-saved-lines-v1': 'array',
     'anf-hook-planned-v3': 'object'
   };
   var EXCLUDES = ['cloud API keys', 'imported book text', 'your retell texts', 'caches and audio', 'earlier hook drill counts (privacy provenance unknown)'];
