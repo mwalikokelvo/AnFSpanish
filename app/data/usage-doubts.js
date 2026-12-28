@@ -1278,5 +1278,53 @@ var ANF_USAGE_DOUBTS = [
       "w": "No, it is not standard."
     }
   ]
-}
+},
+  {
+    id: 'solo-sin-tilde',
+    title: '«Solo» without an accent',
+    body: 'Solo never takes a written accent now, whether it means alone (adjective: vivo solo, I live alone) or only (adverb: solo quiero agua, I only want water). The old spelling sólo for the adverb was retired because the two senses are almost never truly ambiguous in a real sentence, and the accent rules only allow a diacritic accent where confusion is real. If a sentence could be read both ways, rewrite it instead of accenting: solamente quiero agua, or quiero agua nada más.' + ' Written in our own words from the Diccionario panhispánico de dudas guidance; native-speaker re-read UNVERIFIED.',
+    examples: [
+      { es: 'Solo quiero un café.', en: 'I only want a coffee.' },
+      { es: 'Vivo solo desde marzo.', en: 'I have lived alone since March.' },
+      { es: 'Solamente llamó una vez.', en: 'He only called once.' }
+    ],
+    quiz: [
+      { q: 'Which is the current spelling for only?', o: ['sólo', 'solo', 'sóllo', 'both always'], a: 1, w: 'Solo takes no accent in either sense.' },
+      { q: 'A truly ambiguous solo sentence should be…', o: ['accented', 'rewritten', 'deleted', 'capitalised'], a: 1, w: 'Rewrite with solamente or nada más.' },
+      { q: '«Vivo ___» meaning alone:', o: ['sólo', 'solo', 'soló', 'sola siempre'], a: 1, w: 'Adjective solo, no accent; sola if the speaker is female.' },
+      { q: 'The old adverb spelling was…', o: ['sólo', 'soló', 'soloo', 'sollo'], a: 0, w: 'Sólo was the retired form.' }
+    ]
+  },
+  {
+    id: 'demostrativos-sin-tilde',
+    title: '«Este, ese, aquel» without accents',
+    body: 'Demonstratives never take a written accent now, as adjectives or as pronouns: este libro (this book), quiero este (I want this one), esa casa, prefiero esa. The old pronoun spellings éste and ésa were retired for the same reason as sólo: real ambiguity is rare, and the accent is reserved for true diacritic pairs like sí/si or tú/tu. Neuter esto, eso and aquello never had an accent and still do not.' + ' Written in our own words from the Diccionario panhispánico de dudas guidance; native-speaker re-read UNVERIFIED.',
+    examples: [
+      { es: 'Quiero este, no ese.', en: 'I want this one, not that one.' },
+      { es: 'Esa casa es de mi tía.', en: 'That house is my aunt\'s.' },
+      { es: 'Esto es para ti.', en: 'This is for you.' }
+    ],
+    quiz: [
+      { q: 'Current spelling of the pronoun this one:', o: ['éste', 'este', 'estè', 'ehte'], a: 1, w: 'No accent on demonstratives.' },
+      { q: 'Which pair keeps a diacritic accent?', o: ['este/éste', 'tú/tu', 'ese/ése', 'solo/sólo'], a: 1, w: 'Tú (you) vs tu (your) is a true diacritic pair.' },
+      { q: '«Prefiero ___» (that one, feminine):', o: ['ésa', 'esa', 'esá', 'essa'], a: 1, w: 'Esa, no accent.' },
+      { q: 'Neuter this is…', o: ['ésto', 'esto', 'estó', 'este'], a: 1, w: 'Esto never takes an accent.' }
+    ]
+  },
+  {
+    id: 'guion-sin-tilde',
+    title: '«Guion» and other monosyllables without accents',
+    body: 'Guion (script, hyphen) is written without an accent: el guion de la película. It counts as one syllable for spelling purposes, like fue, fui, vio, dio and rio, and monosyllables take no accent unless they are a diacritic pair (sí/si, más/mas, té/te). The same family covers truhan and fie; if you see guión in an older book, it is the retired spelling, not a different word.' + ' Written in our own words from the Diccionario panhispánico de dudas guidance; native-speaker re-read UNVERIFIED.',
+    examples: [
+      { es: 'El guion es muy bueno.', en: 'The script is very good.' },
+      { es: 'Ayer vio la película.', en: 'Yesterday he saw the film.' },
+      { es: 'Quiero más té.', en: 'I want more tea.' }
+    ],
+    quiz: [
+      { q: 'Current spelling of script:', o: ['guión', 'guion', 'guíon', 'gion'], a: 1, w: 'Guion, no accent.' },
+      { q: 'Which keeps its accent as a diacritic?', o: ['fue', 'vio', 'más', 'dio'], a: 2, w: 'Más (more) vs mas (but).' },
+      { q: '«Ayer ___ la película» (he saw):', o: ['vió', 'vio', 'vyo', 'veo'], a: 1, w: 'Vio, monosyllable, no accent.' },
+      { q: 'Guión in an old book is…', o: ['a different word', 'the retired spelling', 'a typo always', 'Portuguese'], a: 1, w: 'Same word, older spelling.' }
+    ]
+  }
 ];

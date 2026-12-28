@@ -7,6 +7,9 @@ so keep one `## [x.y.z]` section per release.
 
 ## [Unreleased]
 
+- Remaining street families (Andes, Chile, Caribbean, Central America, Venezuela), four new dictation sets (emergency/help, home repairs, classroom, work/meetings), a wrong-answer typed review loop that clears items only on a right typed answer (accent-aware, ñ never forgiven), and three DPD usage lessons (solo, demonstratives, guion) labelled native-speaker re-read UNVERIFIED. Removed a dead dictation radio that had no sentences. Covered by `verify-street-dictation-review.js`. Device/ears UNVERIFIED.
+
+- A2 Stories: choose dejar beside quedar and practice leaving an object, allowing an action, and stopping an activity through an original scene and three new examples. No saved responses or grading. Device UNVERIFIED.
 - Market and bakery street pack, filler cards on a spaced schedule, and a daily written-accent reminder; native-speaker read labelled UNVERIFIED, progress saved only in an ordinary session. Covered by `verify-street-srs.js`. Device/ears UNVERIFIED.
 
 - Try, link, tell: seven stations (intentar/tratar de/probar, sinalefa, me gustó past contrasts, asking a price, resulta que, intelligibility triage, solo story-asking), original sentences, device voice labelled, progress saved only in an ordinary session. Covered by `verify-try-link-tell.js`. Device/ears UNVERIFIED.

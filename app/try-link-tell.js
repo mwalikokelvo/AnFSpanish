@@ -23,8 +23,8 @@
         { es: 'Me probé la chaqueta y me quedó grande.', en: 'I tried on the jacket and it was too big for me.', note: 'probarse: try on clothes.' }
       ],
       quiz: [
-        { q: 'You want to say: "I tried to open the door."', opts: ['Probé abrir la puerta.', 'Intenté abrir la puerta.', 'Me probé abrir la puerta.'], a: 1, why: 'An attempt at an action takes intentar (or tratar de) + infinitive.' },
-        { q: 'At a market stall, usted: "Would you like to taste this?"', opts: ['¿Quiere tratar de esto?', '¿Quiere intentar esto?', '¿Quiere probar esto?'], a: 2, why: 'Tasting a thing is probar. Intentar needs an infinitive after it.' },
+        { q: 'You want to say: "I tried to open the door."', opts: ['Probé la cerradura.', 'Intenté abrir la puerta.', 'Me probé los guantes.'], a: 1, why: 'Here, intentar + infinitive expresses an attempt. The other choices mean testing the lock and trying on gloves.' },
+        { q: 'At a market stall, usted: "Would you like to taste this?"', opts: ['¿Quiere tratar de esto?', '¿Quiere intentar esto?', '¿Quiere probar esto?'], a: 2, why: 'For tasting food, choose probar. Intentar esto means attempting this, not tasting it.' },
         { q: 'Which one means "try on the shoes"?', opts: ['Pruébese los zapatos.', 'Intente los zapatos.', 'Trate los zapatos.'], a: 0, why: 'Probarse is for clothes and shoes. Pruébese is the usted command.' },
         { q: 'What is wrong with «Trato llegar a las ocho»?', opts: ['Nothing.', 'It needs de: trato de llegar.', 'It needs probar.'], a: 1, why: 'Tratar de + infinitive. Without de, tratar means treat or deal with.' }
       ]
