@@ -327,7 +327,7 @@
     card.appendChild(el('h4', '', 'The three picks, honestly'));
     PICKS.forEach(function (pick) {
       var p = el('p', 'muted small');
-      var a = el('a', '', pick.name);
+      var a = el('a', '', pick.name + ' (external ↗)');
       a.href = pick.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
       p.appendChild(a);
       p.appendChild(document.createTextNode(' — ' + pick.honest));
