@@ -7,6 +7,8 @@ so keep one `## [x.y.z]` section per release.
 
 ## [Unreleased]
 
+- Remaining street families (Andes, Chile, Caribbean, Central America, Venezuela), four new dictation sets (emergency/help, home repairs, classroom, work/meetings), a wrong-answer typed review loop that clears items only on a right typed answer (accent-aware, ñ never forgiven), and three DPD usage lessons (solo, demonstratives, guion) labelled native-speaker re-read UNVERIFIED. Removed a dead dictation radio that had no sentences. Covered by `verify-street-dictation-review.js`. Device/ears UNVERIFIED.
+
 - A2 Stories: choose dejar beside quedar and practice leaving an object, allowing an action, and stopping an activity through an original scene and three new examples. No saved responses or grading. Device UNVERIFIED.
 
 - Pregunta en abanico now finishes the practice loop: marks and writing (combined answers and your-own-question passage answers) are saved on this device only and restored after a reload, with a clear button; “Not yet” facets collect into a review queue that jumps back to the facet; your own fanned-out question gets a passage-answer box per facet with a written count; passages and your own answer can be heard with the device voice (labelled as such); the facet check matches whole words, so “practico” no longer counts as “rico”. Still no AI, no search, nothing sent; the check still does not grade Spanish. Covered by `verify-query-fanout.js`. Device UNVERIFIED.
