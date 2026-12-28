@@ -2364,3 +2364,14 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
 - Interview: none — standard, used across regions.
 - Real example/taste: "Pues… me duele aquí desde ayer." short.
 
+
+
+## Proposed by Grok research Dec 27 2026 (queue empty — waiting for claim)
+
+### Usage-doubts lesson: «cerca de», not «cerca a»
+- Outcome: New lesson with original explanation and 5-question quiz on the correct preposition, in our own words from FundéuRAE's recommendation of Dec 11 2026.
+- Pass/fail: verify script passes; unique id; original content; quiz works.
+- Research: FundéuRAE recommendation Dec 11 2026; existing usage-doubts pattern. Original words only.
+- Interview: none — standard usage, regions Spain/Mexico/Argentina.
+- Real example/taste: short original example "Estoy cerca de la estación."
+
