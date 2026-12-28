@@ -202,11 +202,11 @@
           rung.cadence + '. Transcript: ' + rung.transcript +
           '. Accent: ' + rung.accent + '.'));
         box.appendChild(el('p', 'muted small', rung.job));
-        var a = el('a', null, 'Open show page (external ↗)');
+        var a = el('a', 'btn small', 'Open show page (external ↗)');
         a.href = rung.page; a.target = '_blank'; a.rel = 'noopener noreferrer';
         box.appendChild(a);
         box.appendChild(el('span', 'muted small', ' · '));
-        var f = el('a', null, 'RSS feed (external ↗)');
+        var f = el('a', 'btn small', 'RSS feed (external ↗)');
         f.href = rung.feed; f.target = '_blank'; f.rel = 'noopener noreferrer';
         box.appendChild(f);
         var ms = marksFor(state, rung.id);

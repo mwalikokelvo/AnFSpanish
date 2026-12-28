@@ -360,9 +360,9 @@
 
     var row = el('div', 'drill-field');
     var replayBtn = el('button', 'btn primary', 'Replay timeline');
-    replayBtn.type = 'button'; replayBtn.style.minHeight = '44px';
+    replayBtn.type = 'button'; replayBtn.style.minHeight = '48px';
     var cueBtn = el('button', 'btn', 'Hear target (device voice)');
-    cueBtn.type = 'button'; cueBtn.style.minHeight = '44px';
+    cueBtn.type = 'button'; cueBtn.style.minHeight = '48px';
     var fbLabel = el('label', 'replay-filter replay-filter-row', 'Feedback layer');
     var fbToggle = document.createElement('input');
     fbToggle.type = 'checkbox'; fbToggle.checked = true;
@@ -386,12 +386,12 @@
     card.appendChild(targetInput); card.appendChild(heardInput);
     var addRow = el('div', 'drill-field');
     var micBtn = el('button', 'btn', 'Say it (mic)');
-    micBtn.type = 'button'; micBtn.style.minHeight = '44px';
+    micBtn.type = 'button'; micBtn.style.minHeight = '48px';
     var SR = root.SpeechRecognition || root.webkitSpeechRecognition;
     if (!SR) { micBtn.disabled = true; micBtn.textContent = 'Mic not available here — type it'; }
     card.appendChild(el('p', 'muted small', 'Typing stays on this device. Browser speech recognition may send audio to its provider. Private practice is not saved; it is not network anonymity.'));
     var saveBtn = el('button', 'btn primary', 'Save attempt');
-    saveBtn.type = 'button'; saveBtn.style.minHeight = '44px';
+    saveBtn.type = 'button'; saveBtn.style.minHeight = '48px';
     addRow.appendChild(micBtn); addRow.appendChild(saveBtn);
     card.appendChild(addRow);
     view.appendChild(card);

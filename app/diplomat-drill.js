@@ -141,7 +141,7 @@
   function section(card, title) {
     var d = el('details'); d.style.margin = '14px 0';
     var sum = el('summary', null, title);
-    sum.style.cursor = 'pointer'; sum.style.fontWeight = '600'; sum.style.minHeight = '40px';
+    sum.style.cursor = 'pointer'; sum.style.fontWeight = '600'; sum.style.minHeight = '48px';
     d.appendChild(sum); card.appendChild(d); return d;
   }
   function mount() {
@@ -348,7 +348,7 @@
           b.style.textDecoration = state.units[unit] ? 'line-through' : '';
           save(state); refreshReceipt();
         });
-        b.style.minWidth = '42px'; b.style.minHeight = '42px'; b.style.margin = '3px';
+        b.style.minWidth = '48px'; b.style.minHeight = '48px'; b.style.margin = '3px';
         b.setAttribute('aria-label', 'Unit ' + unit + ' done');
         b.setAttribute('aria-pressed', state.units[unit] ? 'true' : 'false');
         if (state.units[unit]) { b.style.fontWeight = 'bold'; b.style.textDecoration = 'line-through'; }

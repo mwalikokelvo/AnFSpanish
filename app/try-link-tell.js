@@ -214,7 +214,7 @@
   }
   function btn(label, fn) {
     var b = el('button', 'btn small', label); b.type = 'button';
-    b.style.minHeight = '44px';
+    b.style.minHeight = '48px';
     b.addEventListener('click', fn); return b;
   }
 
@@ -247,7 +247,7 @@
     STATIONS.forEach(function (st) {
       var d = el('details'); d.style.margin = '14px 0';
       var sum = el('summary', null, st.title);
-      sum.style.cursor = 'pointer'; sum.style.fontWeight = '600'; sum.style.minHeight = '44px';
+      sum.style.cursor = 'pointer'; sum.style.fontWeight = '600'; sum.style.minHeight = '48px';
       d.appendChild(sum);
       d.appendChild(el('p', 'muted small', st.goal));
       st.cards.forEach(function (c) {

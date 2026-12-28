@@ -271,7 +271,7 @@
     style.textContent = '#top3-sites .top3-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}' +
       '#top3-sites .top3-item{min-height:104px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px}' +
       '#top3-sites .top3-item svg{width:44px;height:44px}' +
-      '#top3-sites .top3-scenes button{margin:0 6px 8px 0;min-height:44px}' +
+      '#top3-sites .top3-scenes button{margin:0 6px 8px 0;min-height:48px}' +
       '#top3-sites .top3-path li{margin:6px 0}#top3-sites button{min-height:48px;min-width:48px}' +
       '#top3-sites .top3-scenes button[aria-pressed="true"]{outline:3px solid currentColor;outline-offset:2px;font-weight:700}' +
       '#top3-sites .top3-exam button{display:block;width:100%;text-align:left;margin:8px 0;padding:12px}' +
