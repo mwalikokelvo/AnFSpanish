@@ -43,3 +43,20 @@ assert.strictEqual(m.repeatScore('El aÃ±o','el an\u0303o').pct,100,'decomposed Ã
 const posSeq=m.buildExam(3).map(q=>q.answer).join('');
 for(const sd of [0,1,3,17,47]){const sq=m.buildExam(sd).map(q=>q.answer);let rot=true;for(let i=1;i<sq.length;i++)if(sq[i]!==(sq[i-1]+1)%4)rot=false;assert.ok(!rot,'exam +1 rotation seed '+sd);}
 console.log('top3 verify: all assertions passed (6 scenes/48 words, 12-step path, repeat, exam x5 seeds)');
+// pelican loop Dec 27: persistence cannot skip, shuffle is real
+assert.deepStrictEqual(m.sanitizeState({done:{5:true}}).done, {}, 'corrupt done cannot unlock step 7');
+assert.deepStrictEqual(m.sanitizeState({done:{0:true,1:true,3:true}}).done, {0:true,1:true}, 'only contiguous prefix counts');
+assert.deepStrictEqual(m.sanitizeState({done:{0:'yes'}}).done, {}, 'non-boolean done rejected');
+assert.deepStrictEqual(m.sanitizeState({done:[true,true]}).done, {}, 'array done rejected');
+assert.strictEqual(m.sanitizeState({exam:{right:2.5,total:20}}).exam, null, 'fractional exam rejected');
+assert.strictEqual(m.sanitizeState({exam:{right:21,total:20}}).exam, null, 'over-range exam rejected');
+assert.strictEqual(m.sanitizeState(null).exam, null);
+const examSeqs = new Set();
+for (let seed = 1; seed <= 200; seed++) {
+  const qs = m.buildExam(seed * 2654435761 >>> 0);
+  assert.strictEqual(new Set(qs.map(q => q.q)).size, 20, 'no repeated question seed ' + seed);
+  examSeqs.add(qs.map(q => q.q).join('|'));
+}
+assert.ok(examSeqs.size > 190, 'exams vary beyond old 48 rotation: ' + examSeqs.size);
+assert.deepStrictEqual(m.buildExam(42), m.buildExam(42), 'same seed deterministic');
+console.log('top3 pelican verify: sanitize + shuffle assertions passed (' + examSeqs.size + '/200 distinct exams)');
