@@ -7,6 +7,8 @@ so keep one `## [x.y.z]` section per release.
 
 ## [Unreleased]
 
+- Escenas, camino y examen: original visual category scenes (6 scenes, 48 words, tap-to-hear with verified local Spanish voice in the chosen variant or honest read-aloud), a 12-step guided path unlocking in order (self-marked, no recall claimed), repeat-out-loud word-match check (transcript only, not a pronunciation score; browser recognition may send voice to the vendor in Chrome, said in the panel; no recogniser = nothing checked), and a 20-question practice exam with shuffled answers and on-device best score. Private-session progress is not persisted. Patterns studied from LanguageGuide/LingoHut/Learn101 Dec 2026; no content, images, or audio copied. Covered by `scripts/verify-top3.js` in CI. Device/ears UNVERIFIED.
+
 - Remaining street families (Andes, Chile, Caribbean, Central America, Venezuela), four new dictation sets (emergency/help, home repairs, classroom, work/meetings), a wrong-answer typed review loop that clears items only on a right typed answer (accent-aware, ñ never forgiven), and three DPD usage lessons (solo, demonstratives, guion) labelled native-speaker re-read UNVERIFIED. Removed a dead dictation radio that had no sentences. Covered by `verify-street-dictation-review.js`. Device/ears UNVERIFIED.
 
 - A2 Stories: choose dejar beside quedar and practice leaving an object, allowing an action, and stopping an activity through an original scene and three new examples. No saved responses or grading. Device UNVERIFIED.
