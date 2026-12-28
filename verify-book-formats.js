@@ -1218,6 +1218,7 @@ Emoji \u55357?\u56832? en el puerto.\par}`;
   assert.ok(manifest.share_target.params.files[0].accept.includes('.djv'),
     'manifest share_target includes .djv');
   console.log('ok - SW share cap counted + manifest fb2.zip/djv');
+  require('child_process').execFileSync(process.execPath, [__dirname + '/verify-share-batch-receipt.js'], { stdio: 'inherit' });
 
   console.log('\nAll book-format checks passed.');
 })().catch(e => { console.error(e); process.exit(1); });

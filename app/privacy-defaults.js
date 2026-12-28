@@ -19,7 +19,7 @@
      location is never requested; there are no ads or telemetry. */
   var ROWS = [
     { id: 'account', kind: 'never', title: 'Account', detail: 'None. The app works with no sign-in and no profile.' },
-    { id: 'progress', kind: 'stays', title: 'Progress, cards, journal', detail: 'Stored on this device only. Export or delete them yourself; nothing syncs behind your back.' },
+    { id: 'progress', kind: 'stays', title: 'Progress, cards, journal', detail: 'Stored on this device only by default; nothing syncs behind your back. Optional account sync (only if you sign in) sends progress, saved words and settings end-to-end encrypted; your pocket journal and your own lines never sync.' },
     { id: 'dictionary', kind: 'stays', title: 'Dictionary and stories', detail: 'Lookups and reading run offline from data already on the device.' },
     { id: 'translate', kind: 'tap', title: 'Online translation', detail: 'Only if a word is missing offline and you tap “Try online translation” — then just that word or phrase is sent to the MyMemory service.' },
     { id: 'ai', kind: 'tap', title: 'AI help (your own key)', detail: 'Off until you add a key and tap for help. Then only the text you submit goes to the provider you chose. Free tiers may review or train on prompts — public text only.' },
