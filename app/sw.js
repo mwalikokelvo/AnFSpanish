@@ -7,7 +7,7 @@
    the shell stays small. Audio is NEVER cached (110 MB) — it always
    goes to the network. No telemetry, no backend. Bump CACHE when
    the shell changes. */
-var CACHE = 'anf-spanish-v192';
+var CACHE = 'anf-spanish-v193';
 var PDF_CACHE = 'anf-spanish-pdf';
 
 var PRECACHE = [
@@ -31,6 +31,7 @@ var PRECACHE = [
   'form-ux.js',
   'safe-links.js',
   'listening-ladder.js',
+  'inapp-download.js',
   'auto-update.js',
   'widget-snapshot.js',
   'book-import.js',
@@ -262,6 +263,13 @@ self.addEventListener('fetch', function (event) {
   }
   if (isAudio(url)) return; // never cache audio
 
+  if (isPdfEngine(url) && url.searchParams.get('verify') === '1') {
+    /* Verification fetch from ensurePdfEngineDownloaded: network
+       only, never cached — the app caches it itself only after the
+       SHA-256 pin matches. Caching here would poison the cache with
+       unverified bytes and skip verification forever. */
+    return;
+  }
   if (isPdfEngine(url)) {
     // PDF engine: cache-first in its preserved cache, populated on
     // the first PDF import (first import needs network on the web

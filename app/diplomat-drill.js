@@ -276,7 +276,9 @@
     /* --- your own downloaded FSI audio, played locally --- */
     var own = section(card, 'Your downloaded course audio');
     own.appendChild(el('p', 'muted small',
-      'Download a free FSI tape from the links below, then open it here. The file stays on ' +
+      'Manual step: these tapes are not downloaded inside the app yet, because ' +
+      'per-file licence checks are still owed. Download a free FSI tape from the ' +
+      'external links below, then open it here. The file stays on ' +
       'this device — nothing is uploaded. Pause, repeat in the gap, resume.'));
     var file = document.createElement('input');
     file.type = 'file'; file.accept = 'audio/*';
@@ -327,7 +329,7 @@
       'and examples are dated. Free and deep, not modern and effortless.'));
     var linkList = el('ul');
     LINKS.forEach(function (l) {
-      var li = el('li'); var a = el('a', null, l.label);
+      var li = el('li'); var a = el('a', null, l.label + ' — manual, opens external site ↗');
       a.href = l.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
       li.appendChild(a); linkList.appendChild(li);
     });

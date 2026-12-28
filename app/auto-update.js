@@ -6,10 +6,22 @@
    shows one glass popup (Update now / Later / Skip this version); the
    choice persists in localStorage. More > About also has a manual
    "Check for updates" that always answers honestly (up to date /
-   newer / offline / rate-limited) and ignores skip/snooze. Updating
-   only ever opens the official
-   release download for the user to install over the existing app —
-   never uninstall first, never auto-install. Original code. */
+   newer / offline / rate-limited) and ignores skip/snooze.
+
+   Download rule (user, Dec 28, 2026): one click and the download
+   starts INSIDE the app — never rerouted to GitHub, HuggingFace, or
+   a browser page. Native shell: the Rust download_update command
+   streams to disk with Range resume + incremental SHA-256 (no size
+   cap; the old 64 MiB in-webview verify cap sent every real
+   364-443 MB asset to the browser). Web: app/inapp-download.js
+   streams to OPFS with the same resume/verify. Progress, pause,
+   resume, cancel and retry all live in the popup; size and licence
+   are shown before the tap; a checksum mismatch deletes the file
+   and installs nothing; no published checksum is labelled and the
+   user chooses in-app. Activation hands the verified file to the
+   OS installer, labelled as an OS step. Web/PWA updates reload
+   in-app through the service worker. Never uninstall first, never
+   auto-install. Original code. */
 (function (root) {
   'use strict';
 
@@ -23,11 +35,6 @@
   var CHECK_EVERY_MS = 6 * 60 * 60 * 1000;
   var SNOOZE_MS = 24 * 60 * 60 * 1000;
   var STATE_KEY = 'anf-spanish-auto-update';
-  /* In-webview download + SHA-256 needs the whole file in memory
-     (crypto.subtle has no streaming). Above this size that risks the
-     webview being killed, so the official download opens instead and
-     the popup says the checksum could not be verified in-app. */
-  var MAX_VERIFY_BYTES = 64 * 1024 * 1024;
 
   /* ---------- pure logic (node-tested in tools/test-auto-update.js) ---------- */
 
@@ -82,7 +89,7 @@
   }
 
   /* The one asset this platform installs, or null (web, or the release
-     has no matching asset — the release page is the fallback). Only
+     has no matching asset — there is no browser fallback). Only
      this repo's own release-download URLs are ever picked. */
   function pickAsset(assets, platform) {
     if (!Array.isArray(assets)) return null;
@@ -98,6 +105,7 @@
       return first(/windows-setup\.exe$/i) || first(/-setup\.exe$/i);
     }
     if (platform === 'linux') return first(/\.AppImage$/);
+    if (platform === 'macos') return first(/\.dmg$/i);
     return null;
   }
 
@@ -106,6 +114,7 @@
     var ua = String(userAgent || '');
     if (/Android/i.test(ua)) return 'android';
     if (/Windows/i.test(ua)) return 'windows';
+    if (/Macintosh|Mac OS X/i.test(ua)) return 'macos';
     if (/Linux|X11/i.test(ua)) return 'linux';
     return 'web';
   }
@@ -202,7 +211,6 @@
     RELEASES_URL: RELEASES_URL,
     CHECK_EVERY_MS: CHECK_EVERY_MS,
     SNOOZE_MS: SNOOZE_MS,
-    MAX_VERIFY_BYTES: MAX_VERIFY_BYTES,
     parseVersion: parseVersion,
     compareVersions: compareVersions,
     pickAsset: pickAsset,
@@ -275,10 +283,6 @@
     });
   }
 
-  /* Automatic checks stay silent on any failure. A manual check
-     resolves an honest verdict for the About card to display:
-     {status:'newer'|'current'|'offline'|'rate-limited'|'error',
-      version, current}. */
   function check(manual) {
     if (popupOpen) return Promise.resolve({ status: 'busy' });
     return currentVersion().then(function (current) {
@@ -311,52 +315,6 @@
     return node;
   }
 
-  function openExternal(url) {
-    var opener = root.__TAURI__ && root.__TAURI__.opener;
-    if (opener && opener.openUrl) return opener.openUrl(url);
-    root.open(url, '_blank', 'noopener');
-    return Promise.resolve();
-  }
-
-  function hexOf(buffer) {
-    return Array.prototype.map.call(new Uint8Array(buffer), function (b) {
-      return ('0' + b.toString(16)).slice(-2);
-    }).join('');
-  }
-
-  /* Download the asset in-webview with truthful progress, hash it, and
-     resolve the verdict. Only called at or under MAX_VERIFY_BYTES. */
-  function downloadAndHash(asset, onProgress) {
-    return fetch(asset.browser_download_url).then(function (res) {
-      if (!res.ok) throw new Error('http ' + res.status);
-      var total = Number(res.headers.get('content-length')) || asset.size || 0;
-      if (!res.body || !res.body.getReader) {
-        return res.arrayBuffer().then(function (buf) {
-          onProgress(buf.byteLength, total || buf.byteLength);
-          return buf;
-        });
-      }
-      var reader = res.body.getReader();
-      var chunks = [], received = 0;
-      function pump() {
-        return reader.read().then(function (step) {
-          if (step.done) {
-            var buf = new Uint8Array(received), offset = 0;
-            chunks.forEach(function (c) { buf.set(c, offset); offset += c.length; });
-            return buf.buffer;
-          }
-          chunks.push(step.value);
-          received += step.value.length;
-          onProgress(received, total);
-          return pump();
-        });
-      }
-      return pump();
-    }).then(function (buffer) {
-      return root.crypto.subtle.digest('SHA-256', buffer).then(hexOf);
-    });
-  }
-
   function showPopup(release, version, current) {
     if (popupOpen || !document.body) return;
     popupOpen = true;
@@ -374,10 +332,6 @@
           return isAsset(a) && a.name === 'SHA256SUMS';
         })[0] || null
       : null;
-    var releasePage = typeof release.html_url === 'string' &&
-      /^https:\/\/github\.com\/mwalikokelvo\/AnFSpanish\//.test(release.html_url)
-      ? release.html_url
-      : 'https://github.com/mwalikokelvo/AnFSpanish/releases';
 
     var overlay = el('div', 'au-overlay');
     var card = el('section', 'au-card');
@@ -391,16 +345,23 @@
     card.appendChild(title);
 
     var meta = 'You have ' + current + '.';
-    var when = release.published_at
-      ? new Date(release.published_at) : null;
+    var when = release.published_at ? new Date(release.published_at) : null;
     if (when && !isNaN(when.getTime())) {
       meta += ' Released ' + when.toLocaleDateString(undefined, {
         year: 'numeric', month: 'long', day: 'numeric'
       }) + '.';
     }
+    /* Size, licence and the large-download warning are shown BEFORE
+       the tap, in this same card — shown, not a second gate. */
     if (asset && formatSize(asset.size)) {
-      meta += ' Download: ' + formatSize(asset.size) + '.';
+      meta += ' Download: ' + formatSize(asset.size) +
+        ', inside this app — no browser, no other site.';
+      if (asset.size > 50 * 1024 * 1024) {
+        meta += ' Large download — Wi-Fi recommended.';
+      }
     }
+    meta += ' Free and ad-free, nothing locked; bundled data ' +
+      'licences are listed in More > About.';
     card.appendChild(el('p', 'au-meta', meta));
 
     var notes = truncateNotes(release.body, 600);
@@ -410,15 +371,25 @@
       'Install it over the app you have — never uninstall first, ' +
       'or your progress on this device is deleted.'));
 
+    var barWrap = el('div', 'au-progress');
+    barWrap.hidden = true;
+    var bar = el('div', 'au-progress-bar');
+    barWrap.appendChild(bar);
+    card.appendChild(barWrap);
+
     var status = el('p', 'au-status');
     status.setAttribute('role', 'status');
     card.appendChild(status);
 
     var actions = el('div', 'au-actions');
-    var updateBtn = el('button', 'au-btn au-btn-primary', 'Update now');
+    var updateBtn = el('button', 'au-btn au-btn-primary',
+      platform === 'web' ? 'Reload app now' : 'Download update in app');
+    var pauseBtn = el('button', 'au-btn', 'Pause');
+    var cancelBtn = el('button', 'au-btn', 'Cancel download');
     var laterBtn = el('button', 'au-btn', 'Later');
     var skipBtn = el('button', 'au-btn au-btn-quiet', 'Skip this version');
-    [updateBtn, laterBtn, skipBtn].forEach(function (b) {
+    pauseBtn.hidden = true; cancelBtn.hidden = true;
+    [updateBtn, pauseBtn, cancelBtn, laterBtn, skipBtn].forEach(function (b) {
       b.type = 'button';
       actions.appendChild(b);
     });
@@ -427,13 +398,30 @@
     document.body.appendChild(overlay);
     updateBtn.focus();
 
+    var downloading = false;
+    var webDownload = null;      /* AnFInAppDownload handle (web path) */
+    var nativeUnlisten = null;   /* Tauri event unlisten */
+    var downloadedPath = null;   /* native verified file path */
+    var downloadedFile = null;   /* web verified File (OPFS/memory) */
+    var unverifiedChoice = false;
+    var nativeStarted = false;
+    var pendingControl = null;
+
     function close() {
       popupOpen = false;
       document.removeEventListener('keydown', onKey);
+      if (nativeUnlisten) { nativeUnlisten(); nativeUnlisten = null; }
       if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
     }
     function later() {
-      if (updateBtn.disabled) return; /* download/verify in flight */
+      if (downloading) {
+        /* Never trap the user in the modal: pause, keep the partial
+           for resume, and close. */
+        pauseBtn.click();
+        status.textContent = 'Pausing — reopen the update to resume.';
+        setTimeout(close, 350);
+        return;
+      }
       var s = loadState();
       s.snoozeVersion = version;
       s.snoozeUntil = Date.now() + SNOOZE_MS;
@@ -447,114 +435,312 @@
     });
     laterBtn.addEventListener('click', later);
     skipBtn.addEventListener('click', function () {
+      if (downloading) return;
       var s = loadState();
       s.skippedVersion = version;
       saveState(s);
       close();
     });
 
-    function setBusy(busy) {
-      updateBtn.disabled = busy;
-      laterBtn.disabled = busy;
-      skipBtn.disabled = busy;
+    function setDownloading(on) {
+      downloading = on;
+      pauseBtn.hidden = !on;
+      cancelBtn.hidden = !on;
+      laterBtn.disabled = on;
+      skipBtn.disabled = on;
+      updateBtn.disabled = on;
+      barWrap.hidden = !on && !downloadedPath && !downloadedFile;
     }
-    function openDownload(note) {
-      status.textContent = note;
-      return openExternal(asset.browser_download_url).then(function () {
-        status.textContent = note +
-          ' When the download finishes, open it and install over ' +
-          'the existing app.';
-        setBusy(false);
-      }).catch(function () {
-        status.textContent = 'Could not open the download. ' +
-          'The release page has it: ' + releasePage;
-        setBusy(false);
-      });
+    function showProgress(received, total, label) {
+      barWrap.hidden = false;
+      var pct = total ? Math.min(100, Math.floor(received * 100 / total)) : 0;
+      bar.style.width = pct + '%';
+      status.textContent = label + ': ' + formatSize(received) +
+        (total ? ' of ' + formatSize(total) + ' (' + pct + '%)' : '') + '…';
     }
 
-    updateBtn.addEventListener('click', function () {
-      /* Web/PWA: there is no installer asset — the new build arrives by
-         reloading, and the release page carries the notes. */
-      if (platform === 'web' || !asset) {
-        status.textContent = platform === 'web'
-          ? 'Opening the release page. On the web, reload the app to ' +
-            'pick up the new version.'
-          : 'No download for this device in this release — opening ' +
-            'the release page.';
-        openExternal(releasePage).catch(function () {
-          status.textContent = 'Could not open the release page: ' +
-            releasePage;
-        });
-        if (platform === 'web' && !document.getElementById('au-reload')) {
-          var reloadBtn = el('button', 'au-btn', 'Reload app now');
-          reloadBtn.id = 'au-reload';
-          reloadBtn.type = 'button';
-          reloadBtn.addEventListener('click', function () {
-            root.location.reload();
+    function offerInstall(verified) {
+      setDownloading(false);
+      bar.style.width = '100%';
+      status.textContent = (verified
+        ? 'Downloaded in-app and checksum verified against SHA256SUMS. '
+        : 'Downloaded in-app. This release published no checksum for ' +
+          'it, so it cannot be checksum-verified. ') +
+        'Tap Install — your device installer opens (that step belongs ' +
+        'to the operating system). Install over the existing app.';
+      updateBtn.disabled = false;
+      updateBtn.textContent = verified ? 'Install update' : 'Install anyway';
+      updateBtn.onclick = install;
+    }
+    function install() {
+      var core = root.__TAURI__ && root.__TAURI__.core;
+      if (downloadedPath && core && core.invoke) {
+        status.textContent = 'Opening the device installer…';
+        core.invoke('install_downloaded_update', { path: downloadedPath })
+          .then(function () {
+            status.textContent = 'Installer opened. Install over the ' +
+              'existing app — never uninstall first.';
+          })
+          .catch(function (err) {
+            status.textContent = 'The installer could not be opened (' +
+              String(err) + '). The verified download is kept in the ' +
+              'app; tap Install to try again.';
           });
-          actions.appendChild(reloadBtn);
-        }
         return;
       }
+      if (downloadedFile) {
+        /* Web: hand the verified file to the browser's own save —
+           still no external site; the bytes are already here. */
+        var url = URL.createObjectURL(downloadedFile);
+        var a = document.createElement('a');
+        a.href = url; a.download = asset.name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+        status.textContent = 'Saved from inside the app. Open the ' +
+          'saved file and install over the existing app.';
+      }
+    }
 
-      setBusy(true);
-      if (!sumsAsset) {
-        openDownload('No SHA256SUMS was published with this release, ' +
-          'so the download cannot be checksum-verified here. Opening ' +
-          'the official download.');
-        return;
-      }
-      if (typeof asset.size === 'number' && asset.size > MAX_VERIFY_BYTES) {
-        openDownload('This download (' + formatSize(asset.size) + ') is ' +
-          'too large to checksum-verify inside the app without risking ' +
-          'it being closed for memory. Opening the official download; ' +
-          'SHA256SUMS is on the release page.');
-        return;
-      }
-      if (!root.crypto || !root.crypto.subtle) {
-        openDownload('This webview cannot compute SHA-256, so the ' +
-          'download cannot be verified here. Opening the official ' +
-          'download.');
-        return;
-      }
+    function downloadFailed(err) {
+      setDownloading(false);
+      updateBtn.disabled = false;
+      updateBtn.textContent = err && err.code === 'mismatch'
+        ? 'Download again' : 'Retry download (resumes)';
+      updateBtn.onclick = startDownload;
+      status.textContent = String((err && err.message) || err) +
+        ' Nothing was installed and you were not sent to any website.';
+    }
 
-      status.textContent = 'Checking the published checksum…';
-      fetch(sumsAsset.browser_download_url).then(function (res) {
-        if (!res.ok) throw new Error('http ' + res.status);
-        return res.text();
-      }).then(function (sumsText) {
-        var sums = parseChecksums(sumsText);
-        if (!sums[asset.name]) {
-          return openDownload('SHA256SUMS has no entry for ' + asset.name +
-            ', so it cannot be verified here. Opening the official ' +
-            'download.');
-        }
-        status.textContent = 'Downloading to verify its checksum…';
-        return downloadAndHash(asset, function (received, total) {
-          status.textContent = total
-            ? 'Downloading to verify: ' + formatSize(received) + ' of ' +
-              formatSize(total) + ' (' +
-              Math.min(100, Math.floor(received * 100 / total)) + '%)…'
-            : 'Downloading to verify: ' + formatSize(received) + '…';
-        }).then(function (actualHex) {
-          if (checksumVerdict(sums, asset.name, actualHex) === 'mismatch') {
-            /* Blocked: nothing opens, nothing installs. */
-            status.textContent = 'Checksum mismatch — this download does ' +
-              'not match the published SHA256SUMS, so it was not opened. ' +
-              'Try again later, or use the release page.';
-            setBusy(false);
-            return null;
-          }
-          return openDownload('Checksum verified against SHA256SUMS. ' +
-            'Opening the official download (it downloads again in your ' +
-            'browser — the app cannot hand the verified copy to the ' +
-            'installer).');
+    function nativeDownload(expectedSha) {
+      var core = root.__TAURI__.core;
+      var eventApi = root.__TAURI__.event;
+      var listen = eventApi && eventApi.listen
+        ? eventApi.listen('update-download', function (e) {
+            var p = e.payload || {};
+            if (p.state === 'downloading') {
+              showProgress(p.received || 0, p.total || asset.size || 0,
+                'Downloading in-app');
+            } else if (p.state === 'verifying') {
+              status.textContent = 'Verifying checksum…';
+            }
+          })
+        : Promise.resolve(null);
+      return listen.then(function (unlisten) {
+        nativeUnlisten = unlisten;
+        nativeStarted = true;
+        var invokePromise = core.invoke('download_update', {
+          url: asset.browser_download_url, name: asset.name,
+          expectedSha256: expectedSha || null,
+          expectedSize: asset.size || 0
         });
-      }).catch(function () {
-        openDownload('Could not verify the checksum inside the app ' +
-          '(network or browser limit). Opening the official download; ' +
-          'SHA256SUMS is on the release page.');
+        if (pendingControl) {
+          var action = pendingControl; pendingControl = null;
+          core.invoke('download_update_control', { action: action })
+            .catch(function () {});
+        }
+        return invokePromise;
+      }).then(function (r) {
+        nativeStarted = false;
+        if (nativeUnlisten) { nativeUnlisten(); nativeUnlisten = null; }
+        if (r.state === 'paused') {
+          setDownloading(false);
+          cancelBtn.hidden = false;
+          updateBtn.disabled = false;
+          updateBtn.textContent = 'Resume download';
+          updateBtn.onclick = startDownload;
+          status.textContent = 'Paused at ' + (formatSize(r.received) || '0 KB') +
+            '. Resume continues from there, even after closing the app.';
+          return;
+        }
+        if (r.state === 'cancelled') {
+          setDownloading(false);
+          updateBtn.disabled = false;
+          updateBtn.textContent = 'Download update in app';
+          updateBtn.onclick = startDownload;
+          barWrap.hidden = true;
+          status.textContent = 'Download cancelled; the partial file ' +
+            'was deleted. Nothing was installed.';
+          return;
+        }
+        downloadedPath = r.path;
+        offerInstall(!!r.verified);
       });
+    }
+
+    function webDownloadStart(expectedSha) {
+      var D = root.AnFInAppDownload;
+      if (!D) throw new Error('In-app downloader unavailable in this build.');
+      var storage = D.opfsAvailable()
+        ? D.opfsStorage(asset.name) : D.memoryStorage();
+      if (!D.opfsAvailable()) {
+        status.textContent = 'This browser has no private file ' +
+          'storage, so the download is held in memory while it ' +
+          'verifies; a very large file may fail here.';
+      }
+      webDownload = D.createDownload({
+        url: asset.browser_download_url, name: asset.name,
+        size: asset.size || 0, expectedSha256: expectedSha,
+        storage: storage,
+        onProgress: function (p) {
+          if (p.state === 'downloading') {
+            showProgress(p.received, p.total, 'Downloading in-app');
+          } else if (p.state === 'verifying') {
+            status.textContent = 'Verifying checksum…';
+          }
+        }
+      });
+      return webDownload.start().then(function (r) {
+        if (r.state === 'paused') {
+          setDownloading(false);
+          cancelBtn.hidden = false;
+          updateBtn.disabled = false;
+          updateBtn.textContent = 'Resume download';
+          updateBtn.onclick = startDownload;
+          status.textContent = 'Paused at ' + (formatSize(r.received) || '0 KB') +
+            '. Resume continues from there.';
+          return;
+        }
+        return storage.file().then(function (f) {
+          downloadedFile = f;
+          offerInstall(!!r.verified);
+        });
+      }).catch(function (err) {
+        if (webDownload && webDownload.state === 'cancelled') {
+          setDownloading(false);
+          updateBtn.disabled = false;
+          updateBtn.textContent = 'Download update in app';
+          updateBtn.onclick = startDownload;
+          barWrap.hidden = true;
+          status.textContent = 'Download cancelled; the partial file ' +
+            'was deleted. Nothing was installed.';
+          return;
+        }
+        throw err;
+      });
+    }
+
+    function startDownload() {
+      if (platform === 'web') {
+        /* Web/PWA: the new build arrives through the service worker;
+           reload inside the app — never a release page. */
+        status.textContent = 'Checking for the new build, then reloading…';
+        var reload = function () { root.location.reload(); };
+        if (root.navigator && navigator.serviceWorker &&
+            navigator.serviceWorker.getRegistration) {
+          navigator.serviceWorker.getRegistration().then(function (reg) {
+            return reg ? reg.update() : null;
+          }).then(reload, reload);
+        } else reload();
+        return;
+      }
+      if (!asset) {
+        status.textContent = 'This release has no download for this ' +
+          'device, so there is nothing to install here. You have not ' +
+          'been sent to any website.';
+        return;
+      }
+      setDownloading(true);
+      status.textContent = 'Starting the download inside the app…';
+      /* SHA256SUMS via the api.github.com asset endpoint: the
+         browser_download_url redirects to a host with no CORS
+         headers, so a webview fetch of it always fails and would
+         falsely label every update "no checksum published". The API
+         endpoint is CORS-enabled. Timeout so the modal never hangs. */
+      var sumsPromise = sumsAsset && sumsAsset.id
+        ? (function () {
+            var c = typeof AbortController !== 'undefined'
+              ? new AbortController() : null;
+            var t = c ? setTimeout(function () { c.abort(); }, 15000) : null;
+            return fetch('https://api.github.com/repos/mwalikokelvo/' +
+              'AnFSpanish/releases/assets/' + sumsAsset.id, {
+                headers: { 'Accept': 'application/octet-stream' },
+                signal: c ? c.signal : undefined
+              }).then(function (res) {
+                if (t) clearTimeout(t);
+                if (!res.ok) throw new Error('http ' + res.status);
+                return res.text();
+              }).then(function (text) {
+                return parseChecksums(text)[asset.name] || null;
+              }).catch(function () { return null; });
+          })()
+        : Promise.resolve(null);
+      sumsPromise.then(function (expectedSha) {
+        if (!expectedSha && !unverifiedChoice) {
+          /* No published checksum: say so in-app and let the user
+             choose here — never a browser reroute. */
+          setDownloading(false);
+          barWrap.hidden = true;
+          status.textContent = 'This release published no SHA-256 ' +
+            'checksum for ' + asset.name + ', so the download cannot ' +
+            'be checksum-verified. It still downloads inside the app.';
+          updateBtn.disabled = false;
+          updateBtn.textContent = 'Download anyway (unverified)';
+          updateBtn.onclick = function () {
+            unverifiedChoice = true;
+            startDownload();
+          };
+          return null;
+        }
+        return isNative && root.__TAURI__.core
+          ? nativeDownload(expectedSha)
+          : webDownloadStart(expectedSha);
+      }).catch(downloadFailed);
+    }
+    updateBtn.onclick = startDownload;
+
+    pauseBtn.addEventListener('click', function () {
+      var core = root.__TAURI__ && root.__TAURI__.core;
+      if (isNative && core && !nativeStarted) {
+        pendingControl = 'pause';
+      } else if (isNative && core) {
+        core.invoke('download_update_control', { action: 'pause' })
+          .catch(function () {});
+      } else if (webDownload) {
+        webDownload.pause();
+      }
+      status.textContent = 'Pausing…';
+    });
+    cancelBtn.addEventListener('click', function () {
+      var core = root.__TAURI__ && root.__TAURI__.core;
+      if (!downloading) {
+        /* Paused: no run is active to observe the flag. Web deletes
+           the partial here; native partial is deleted on next start
+           only if the user cancels during a run, so say so honestly
+           and offer resume-then-cancel. */
+        if (webDownload) {
+          webDownload.cancel().then(function () {
+            cancelBtn.hidden = true;
+            barWrap.hidden = true;
+            updateBtn.textContent = 'Download update in app';
+            updateBtn.onclick = startDownload;
+            status.textContent = 'Download cancelled; the partial ' +
+              'file was deleted. Nothing was installed.';
+          });
+        } else if (core && asset) {
+          core.invoke('download_update_delete', { name: asset.name })
+            .then(function () {
+              cancelBtn.hidden = true;
+              barWrap.hidden = true;
+              updateBtn.textContent = 'Download update in app';
+              updateBtn.onclick = startDownload;
+              status.textContent = 'Download cancelled; the partial ' +
+                'file was deleted. Nothing was installed.';
+            }).catch(function (err) {
+              status.textContent = 'Could not delete the partial: ' +
+                String(err);
+            });
+        }
+        return;
+      }
+      if (isNative && core && !nativeStarted) {
+        pendingControl = 'cancel';
+      } else if (isNative && core) {
+        core.invoke('download_update_control', { action: 'cancel' })
+          .catch(function () {});
+      } else if (webDownload) {
+        webDownload.cancel();
+      }
+      status.textContent = 'Cancelling…';
     });
   }
 
@@ -600,7 +786,6 @@
 
   function start() {
     wireManualCheck();
-    /* Launch check, off the critical path; then every 6 hours. */
     setTimeout(function () { check(false); }, 2500);
     setInterval(function () { check(false); }, CHECK_EVERY_MS);
   }
