@@ -19,7 +19,7 @@
    The mic check compares the recogniser's transcript to the
    target words only — it is NOT a pronunciation score, and the
    panel says that. No audio leaves the device from this module;
-   recognition itself is the browser's, named in the UI. */
+   recognition is the browser's and in Chrome may send audio to the browser vendor's servers; named in the UI before use. */
 (function (root) {
   'use strict';
 
@@ -58,7 +58,7 @@
       ['la palabra', 'the word', 'letters'], ['la lección', 'the lesson', 'board'] ] }
   ];
 
-  /* Guided path: 12 original steps, each = hear, repeat, recall.
+  /* Guided path: 12 original steps, each = hear, repeat, self-mark (no recall check claimed).
      Steps unlock in order; finishing is recorded on this device. */
   var PATH = [
     ['Saludos', 'Buenos días, ¿cómo estás?', 'Good morning, how are you?'],
@@ -76,7 +76,7 @@
   ];
 
   function norm(s) {
-    return String(s || '').toLowerCase().replace(/ñ/g, '\uE000')
+    return String(s || '').normalize('NFC').toLowerCase().replace(/ñ/g, '\uE000')
       .normalize('NFD').replace(/[̀-ͯ]/g, '')
       .replace(/\uE000/g, 'ñ').replace(/[^a-zñ ]/g, ' ')
       .replace(/\s+/g, ' ').trim();
@@ -93,19 +93,19 @@
   }
   function unlocked(done, i) { return i === 0 || !!done[i - 1]; }
   /* Deterministic exam from scene words: 20 questions, 4 options,
-     correct position rotates; distractors from same scene first. */
+     correct position rotates; distractors stepped across the word list. */
   function buildExam(seed) {
     var flat = [];
     SCENES.forEach(function (s) { s.items.forEach(function (it) { flat.push({ es: it[0], en: it[1], scene: s.id }); }); });
     var qs = [], n = flat.length;
     for (var i = 0; i < 20; i++) {
-      var idx = ((seed || 0) + i * 7) % n;
+      var idx = (((seed || 0) % n) + n + i * 7) % n;
       var item = flat[idx], opts = [item.en];
       for (var k = 1; opts.length < 4; k++) {
         var cand = flat[(idx + k * 11) % n];
         if (opts.indexOf(cand.en) < 0) opts.push(cand.en);
       }
-      var pos = i % 4, tmp = opts[0]; opts[0] = opts[pos]; opts[pos] = tmp;
+      var pos = ((seed || 0) * 31 + i * 17 + 5) % 4; pos = (pos + 4) % 4; var tmp = opts[0]; opts[0] = opts[pos]; opts[pos] = tmp;
       qs.push({ q: item.es, options: opts, answer: pos });
     }
     return qs;
@@ -117,15 +117,21 @@
   }
 
   var KEY = 'anf-spanish-top3-v1';
-  function load() { try { return JSON.parse(root.localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
-  function save(s) { try { root.localStorage.setItem(KEY, JSON.stringify(s)); return true; } catch (e) { return false; } }
+  function load() { try { var s = JSON.parse(root.localStorage.getItem(KEY) || '{}'); if (!s || typeof s !== 'object' || Array.isArray(s)) return {}; if (!s.done || typeof s.done !== 'object') s.done = {}; if (!s.exam || typeof s.exam.right !== 'number' || typeof s.exam.total !== 'number') s.exam = null; return s; } catch (e) { return {}; } }
+  function save(s) { if (root.AnFSpanishSafe && root.AnFSpanishSafe.shouldPersist && !root.AnFSpanishSafe.shouldPersist()) return false; try { root.localStorage.setItem(KEY, JSON.stringify(s)); return true; } catch (e) { return false; } }
   function localSpanishVoice() {
     if (!root.speechSynthesis || !root.speechSynthesis.getVoices) return null;
     var vs = root.speechSynthesis.getVoices() || [];
+    var want = 'es-mx';
+    try { var v = root.localStorage.getItem('anf-spanish-voice'); want = v === 'es' ? 'es-es' : v === 'ar' ? 'es-ar' : 'es-mx'; } catch (e) {}
+    var fallback = null;
     for (var i = 0; i < vs.length; i++) {
-      if (vs[i].lang && vs[i].lang.toLowerCase().indexOf('es') === 0 && vs[i].localService) return vs[i];
+      if (!vs[i].lang || !vs[i].localService) continue;
+      var lang = vs[i].lang.replace('_', '-').toLowerCase();
+      if (lang === want) return vs[i];
+      if (lang.indexOf('es') === 0 && !fallback) fallback = vs[i];
     }
-    return null;
+    return fallback;
   }
   function hear(text, statusEl) {
     var v = localSpanishVoice();
@@ -208,8 +214,8 @@
       'inspired by three free sites studied Dec 2026 — nothing copied from them. ' +
       'Tap a picture to hear the word with this device’s local Spanish voice if it has one; ' +
       'otherwise read aloud yourself. Repeat check compares words the recogniser heard — ' +
-      'it is not a pronunciation score. Recognition is your browser’s; this panel sends nothing.</p>' +
-      '<div class="top3-scenes" role="tablist"></div><div class="top3-grid"></div>' +
+      'it is not a pronunciation score. Recognition is your browser’s — in Chrome it may send your voice to Google’s servers to transcribe; this panel itself sends and stores no audio.</p>' +
+      '<div class="top3-scenes"></div><div class="top3-grid"></div>' +
       '<p class="top3-status muted small" aria-live="polite"></p>' +
       '<h3>Camino guiado — 12 pasos</h3><ol class="top3-path"></ol>' +
       '<div class="top3-lesson"></div>' +
@@ -276,8 +282,8 @@
       lessonEl.querySelector('.top3-hear').onclick = function () { hear(step[1], rep); };
       lessonEl.querySelector('.top3-finish').onclick = function () {
         state.done[i] = true;
-        rep.textContent = save(state) ? 'Saved on this device. Next step unlocked.'
-          : 'Could not save on this device — progress not stored.';
+        if (save(state)) { rep.textContent = 'Saved on this device. Next step unlocked.'; }
+        else { delete state.done[i]; rep.textContent = 'Not saved (private session or storage unavailable) — step stays locked.'; }
         renderPath();
       };
       lessonEl.querySelector('.top3-mic').onclick = function () {
@@ -286,7 +292,7 @@
           rep.textContent = 'No speech recogniser in this browser — say it aloud, then mark done yourself. Nothing was checked.';
           return;
         }
-        var rec = new Rec(); rec.lang = 'es-ES'; rec.interimResults = false;
+        var rec = new Rec(); rec.lang = (localSpanishVoice() || {}).lang || 'es-ES'; rec.interimResults = false;
         rep.textContent = 'Listening… say the sentence.';
         rec.onresult = function (ev) {
           var heard = ev.results[0][0].transcript;
@@ -323,9 +329,9 @@
               p.textContent = 'Exam done: ' + g.right + '/' + g.total + ' (' + g.pct + '%). Practice only — not a certificate or level.';
               box.appendChild(p);
               if (!state.exam || g.right > state.exam.right) {
-                state.exam = g;
-                best.textContent = save(state) ? 'Best so far: ' + g.right + '/' + g.total + ' on this device.'
-                  : 'Score not saved — storage unavailable.';
+                var prev = state.exam; state.exam = g;
+                if (save(state)) best.textContent = 'Best so far: ' + g.right + '/' + g.total + ' on this device.';
+                else { state.exam = prev; best.textContent = 'Score not saved — private session or storage unavailable.'; }
               }
             }
           };
