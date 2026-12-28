@@ -32,3 +32,5 @@ jobs:
         run: node verify-book-formats.js
       - name: Dual subtitles (SRT/VTT) + Anki/Quizlet import + people honesty
         run: node --check app/dual-captions.js && node --check app/free-learning.js && node verify-dual-captions.cjs && node verify-free-learning.cjs
+      - name: Paved Paths (dirt paths, unsafe fence, tracker-free)
+        run: node --check app/paved-paths.js && node verify-paved-paths.cjs
