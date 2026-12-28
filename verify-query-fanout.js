@@ -1,5 +1,5 @@
 /* verify-query-fanout.js — Pregunta en abanico: preset fan-outs,
-   own-question templates, synthesis coverage, session-only marks,
+   own-question templates, synthesis coverage, saved-on-device marks, review queue, own answers,
    and wiring (index tag, SW precache, single-file build).
    Run: node verify-query-fanout.js [repoRoot] */
 'use strict';
@@ -69,14 +69,30 @@ assert.deepStrictEqual(M.toggleMark(s, 'restaurante', 'pedir', 'maybe'), s);
 assert.deepStrictEqual(M.markSummary({}, 'nope'),
   { can: 0, yet: 0, unmarked: 0, total: 0 });
 
-/* Local only, honestly labelled: no network, no storage, no AI claim. */
+/* Review queue, saved-shape validation, own-answer progress. */
+assert.deepStrictEqual(M.reviewQueue({'tarde:razon':'yet','restaurante:pedir':'can'}),
+  [{promptId:'tarde',facetId:'razon',promptTitle:'Llego tarde',label:'Dar la razón breve',
+    subQuery:'¿Cómo doy la razón sin contar toda la historia?'}]);
+assert.deepStrictEqual(M.reviewQueue({}), []);
+assert.deepStrictEqual(M.sanitizeSaved({marks:{'tarde:razon':'yet','x:y':'can','tarde:avisar':'maybe'},
+  synth:{tarde:'hola',bogus:'x'},ownTopic:'por',ownAnswers:{ejemplos:'frase',bogus:'x'}}),
+  {marks:{'tarde:razon':'yet'},synth:{tarde:'hola'},ownTopic:'por',ownAnswers:{ejemplos:'frase'}});
+assert.deepStrictEqual(M.sanitizeSaved('junk'),{marks:{},synth:{},ownTopic:'',ownAnswers:{}});
+assert.deepStrictEqual(M.ownProgress({ejemplos:'una frase',patron:'  '}),{done:1,total:5});
+/* Word-boundary coverage: substrings inside other words do not count. */
+assert.deepStrictEqual(M.coverage('restaurante','practico mucho').covered,[]);
+
+/* Local only, honestly labelled: no network, device-only saving, no AI claim. */
 const src = fs.readFileSync(path.join(root, 'app', 'query-fanout.js'), 'utf8');
 assert.ok(!/fetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket/.test(src),
   'no network calls');
-assert.ok(!/localStorage|sessionStorage|indexedDB/.test(src),
-  'nothing saved');
-assert.ok(src.includes('no AI, no search, nothing sent and nothing saved'),
+assert.ok(src.includes("localStorage.setItem(KEY"), 'marks/writing persist on device');
+assert.ok(src.includes('localStorage.removeItem(KEY)'), 'saved practice is clearable');
+assert.ok(src.includes('no AI, no search, nothing sent'),
   'card states its limits');
+assert.ok(src.includes('saved on this device only'), 'saving labelled honestly');
+assert.ok(src.includes('Review queue'), 'not-yet facets collect somewhere');
+assert.ok(src.includes('Listen (device voice)'), 'listen labelled as device voice');
 assert.ok(src.includes('does not grade'), 'synthesis check limits stated');
 assert.ok(!/innerHTML/.test(src), 'user text never injected as HTML');
 
@@ -90,4 +106,4 @@ const build = fs.readFileSync(path.join(root, 'build-single-file.py'), 'utf8');
 assert.ok(build.includes('query-fanout.js'), 'single-file build keeps the card');
 
 console.log('verify-query-fanout: PASS (3 prompts x 4 facets, own-question ' +
-  'templates, coverage, marks, local-only, wiring)');
+  'templates+answers, coverage, marks, review queue, saved-on-device, wiring)');

@@ -1,1 +1,189 @@
-{"background_color":"#0B3D2E","categories":["education","reference"],"description":"Spanish–English dictionary and translator. No ads, no paywall. Works offline.","display":"standalone","icons":[{"purpose":"any","sizes":"192x192","src":"icons/icon-192.png","type":"image/png"},{"purpose":"any","sizes":"512x512","src":"icons/icon-512.png","type":"image/png"},{"purpose":"maskable","sizes":"512x512","src":"icons/icon-maskable-512.png","type":"image/png"}],"lang":"en","name":"AnF Spanish","orientation":"portrait-primary","scope":"./","short_name":"AnF Spanish","start_url":"./index.html","theme_color":"#0B3D2E"}
+{
+  "background_color": "#0B3D2E",
+  "categories": [
+    "education",
+    "reference"
+  ],
+  "description": "Spanish\u2013English dictionary and translator. No ads, no paywall. Works offline.",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "icons/icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "icons/icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "icons/icon-maskable-512.png",
+      "type": "image/png"
+    }
+  ],
+  "lang": "en",
+  "name": "AnF Spanish",
+  "orientation": "portrait-primary",
+  "scope": "./",
+  "short_name": "AnF Spanish",
+  "start_url": "./index.html",
+  "theme_color": "#0B3D2E",
+  "file_handlers": [
+    {
+      "action": "./index.html",
+      "accept": {
+        "text/plain": [
+          ".txt",
+          ".text",
+          ".md"
+        ],
+        "application/epub+zip": [
+          ".epub"
+        ],
+        "application/pdf": [
+          ".pdf"
+        ],
+        "application/x-mobipocket-ebook": [
+          ".mobi",
+          ".azw",
+          ".azw3",
+          ".prc"
+        ],
+        "application/rtf": [
+          ".rtf"
+        ],
+        "application/x-fictionbook+xml": [
+          ".fb2",
+          ".fb2.zip"
+        ],
+        "text/rtf": [
+          ".rtf"
+        ],
+        "text/markdown": [
+          ".md",
+          ".markdown"
+        ],
+        "text/html": [
+          ".html",
+          ".htm"
+        ],
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [
+          ".docx"
+        ],
+        "application/vnd.oasis.opendocument.text": [
+          ".odt"
+        ],
+        "application/vnd.comicbook+zip": [
+          ".cbz"
+        ],
+        "image/vnd.djvu": [
+          ".djvu",
+          ".djv"
+        ],
+        "application/zip": [
+          ".zip"
+        ],
+        "audio/mpeg": [
+          ".mp3"
+        ],
+        "audio/mp4": [
+          ".m4a",
+          ".m4b"
+        ],
+        "audio/ogg": [
+          ".ogg",
+          ".opus"
+        ],
+        "audio/wav": [
+          ".wav"
+        ],
+        "audio/flac": [
+          ".flac"
+        ],
+        "image/jpeg": [
+          ".jpg",
+          ".jpeg"
+        ],
+        "image/png": [
+          ".png"
+        ],
+        "image/webp": [
+          ".webp"
+        ]
+      }
+    }
+  ],
+  "share_target": {
+    "action": "./share-target",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "files": [
+        {
+          "name": "books",
+          "accept": [
+            "text/plain",
+            "application/epub+zip",
+            "application/pdf",
+            "application/x-mobipocket-ebook",
+            "application/rtf",
+            "application/x-fictionbook+xml",
+            ".txt",
+            ".text",
+            ".md",
+            ".epub",
+            ".pdf",
+            ".mobi",
+            ".azw",
+            ".azw3",
+            ".prc",
+            ".rtf",
+            ".fb2",
+            "text/rtf",
+            ".fb2.zip",
+            "text/markdown",
+            "text/html",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "application/vnd.oasis.opendocument.text",
+            "application/vnd.comicbook+zip",
+            "image/vnd.djvu",
+            "application/zip",
+            "audio/mpeg",
+            "audio/mp4",
+            "audio/ogg",
+            "audio/wav",
+            "audio/flac",
+            "image/jpeg",
+            "image/png",
+            "image/webp",
+            ".markdown",
+            ".html",
+            ".htm",
+            ".docx",
+            ".odt",
+            ".cbz",
+            ".djvu",
+            ".djv",
+            ".zip",
+            ".m4b",
+            ".mp3",
+            ".m4a",
+            ".ogg",
+            ".opus",
+            ".wav",
+            ".flac",
+            ".jpg",
+            ".jpeg",
+            ".png",
+            ".webp"
+          ]
+        }
+      ]
+    }
+  }
+}

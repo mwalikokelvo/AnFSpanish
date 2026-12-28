@@ -9,7 +9,10 @@
    Your own question fans out with plain local templates — that is
    wordplay on your text, not an AI understanding it, and the card
    says so. Nothing is sent anywhere, nothing is scraped, and nothing
-   is saved: marks and writing live only until you leave the card.
+   is sent anywhere. Marks and writing are saved on this device only
+   (localStorage, one key, clearable from the card) so a reload does
+   not erase the practice; 'not yet' facets collect into a review
+   list on the card instead of going nowhere.
    Pure logic is exported for verify-query-fanout.js; the DOM card
    self-mounts into Learn and hides if that view is absent. */
 (function (root) {
@@ -132,10 +135,13 @@
   function coverage(promptId, text) {
     var prompt = promptById(promptId);
     if (!prompt) return { covered: [], missing: [], total: 0 };
-    var body = ' ' + norm(text) + ' ';
+    var clean = function (t) {
+      return ' ' + norm(t).replace(/[^a-z0-9ñ ]/g, ' ').replace(/\s+/g, ' ') + ' ';
+    };
+    var body = clean(text);
     var covered = [], missing = [];
     prompt.facets.forEach(function (f) {
-      var hit = f.keywords.some(function (k) { return body.indexOf(norm(k)) !== -1; });
+      var hit = f.keywords.some(function (k) { return body.indexOf(clean(k)) !== -1; });
       (hit ? covered : missing).push(f.id);
     });
     return { covered: covered, missing: missing, total: prompt.facets.length };
@@ -166,9 +172,51 @@
     return out;
   }
 
+  /* 'Not yet' facets across every prompt: the review queue. */
+  function reviewQueue(state) {
+    var out = [];
+    PROMPTS.forEach(function (p) {
+      p.facets.forEach(function (f) {
+        if ((state || {})[p.id + ':' + f.id] === 'yet')
+          out.push({ promptId: p.id, facetId: f.id,
+            promptTitle: p.title, label: f.label, subQuery: f.subQuery });
+      });
+    });
+    return out;
+  }
+
+  /* Saved shape is validated field by field: anything unexpected
+     (hand-edited storage, older shape) is dropped, never trusted. */
+  function sanitizeSaved(raw) {
+    var out = { marks: {}, synth: {}, ownTopic: '', ownAnswers: {} };
+    if (!raw || typeof raw !== 'object') return out;
+    PROMPTS.forEach(function (p) {
+      p.facets.forEach(function (f) {
+        var m = raw.marks && raw.marks[p.id + ':' + f.id];
+        if (m === 'can' || m === 'yet') out.marks[p.id + ':' + f.id] = m;
+      });
+      if (raw.synth && typeof raw.synth[p.id] === 'string')
+        out.synth[p.id] = raw.synth[p.id].slice(0, 2000);
+    });
+    if (typeof raw.ownTopic === 'string') out.ownTopic = raw.ownTopic.slice(0, MAX_PROMPT);
+    OWN_FACETS.forEach(function (f) {
+      if (raw.ownAnswers && typeof raw.ownAnswers[f.id] === 'string')
+        out.ownAnswers[f.id] = raw.ownAnswers[f.id].slice(0, 2000);
+    });
+    return out;
+  }
+
+  function ownProgress(answers) {
+    var done = OWN_FACETS.filter(function (f) {
+      return answers && typeof answers[f.id] === 'string' && answers[f.id].trim().length >= 3;
+    }).length;
+    return { done: done, total: OWN_FACETS.length };
+  }
+
   var api = { PROMPTS: PROMPTS, OWN_FACETS: OWN_FACETS, MAX_PROMPT: MAX_PROMPT,
     norm: norm, promptById: promptById, fanOutOwn: fanOutOwn,
-    coverage: coverage, toggleMark: toggleMark, markSummary: markSummary };
+    coverage: coverage, toggleMark: toggleMark, markSummary: markSummary,
+    reviewQueue: reviewQueue, sanitizeSaved: sanitizeSaved, ownProgress: ownProgress };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   if (typeof document === 'undefined') return;
 
@@ -183,8 +231,25 @@
   function render() {
     var host = document.getElementById('view-learn');
     if (!host || document.getElementById('query-fanout-card')) return;
-    var state = {};
+    var KEY = 'anf-fanout-v1';
+    var saved = sanitizeSaved(null);
+    try { saved = sanitizeSaved(JSON.parse(localStorage.getItem(KEY) || 'null')); } catch (e) {}
+    var state = saved.marks;
     var current = PROMPTS[0];
+    function persist() {
+      try { localStorage.setItem(KEY, JSON.stringify(
+        { marks: state, synth: saved.synth, ownTopic: saved.ownTopic,
+          ownAnswers: saved.ownAnswers })); } catch (e) {}
+    }
+    function speak(text) {
+      if (!('speechSynthesis' in window) || !text) return;
+      try {
+        speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = 'es-ES'; u.rate = 0.9;
+        speechSynthesis.speak(u);
+      } catch (e) {}
+    }
 
     var card = el('section', 'card');
     card.id = 'query-fanout-card';
@@ -195,7 +260,8 @@
       'Good answers start by splitting one broad question into smaller ' +
       'sub-questions, answering each with a short passage, then combining ' +
       'them. Practise that move here. Everything stays on this device: ' +
-      'no AI, no search, nothing sent and nothing saved.'));
+      'no AI, no search, nothing sent. Your marks and writing are saved ' +
+      'on this device only, so they survive a reload; clear them below.'));
 
     var picker = el('p');
     PROMPTS.forEach(function (p) {
@@ -208,6 +274,10 @@
       picker.appendChild(document.createTextNode(' '));
     });
     card.appendChild(picker);
+    var review = el('div');
+    review.id = 'query-fanout-review';
+    review.setAttribute('aria-live', 'polite');
+    card.appendChild(review);
 
     var body = el('div');
     body.id = 'query-fanout-body';
@@ -229,25 +299,58 @@
     go.type = 'button';
     var ownOut = el('div');
     ownOut.setAttribute('aria-live', 'polite');
-    go.addEventListener('click', function () {
+    input.value = saved.ownTopic || '';
+    function drawOwn() {
       ownOut.textContent = '';
       var fan = fanOutOwn(input.value);
       if (!fan) {
         ownOut.appendChild(el('p', 'muted small', 'Write a topic first, then fan it out.'));
         return;
       }
-      var list = el('ol');
+      saved.ownTopic = input.value.trim().slice(0, MAX_PROMPT);
+      persist();
+      var prog = el('p', 'muted small');
+      function drawProg() {
+        var pr = ownProgress(saved.ownAnswers);
+        prog.textContent = 'Your passage answers: ' + pr.done + ' of ' + pr.total +
+          ' written. They are saved on this device only; nobody grades them — ' +
+          'writing each one is the practice.';
+      }
       fan.facets.forEach(function (f) {
-        var li = el('li');
+        var box = el('div');
+        var li = el('p');
         li.appendChild(el('strong', null, f.label + ': '));
         li.appendChild(document.createTextNode(f.subQuery));
-        list.appendChild(li);
+        var ans = el('textarea');
+        ans.rows = 2; ans.style.width = '100%';
+        ans.setAttribute('aria-label', 'Your answer: ' + f.label);
+        ans.placeholder = 'Write your passage answer here…';
+        ans.value = saved.ownAnswers[f.id] || '';
+        ans.addEventListener('input', function () {
+          saved.ownAnswers[f.id] = ans.value.slice(0, 2000);
+          persist(); drawProg();
+        });
+        box.append(li, ans);
+        ownOut.appendChild(box);
       });
-      ownOut.appendChild(list);
-    });
+      ownOut.appendChild(prog);
+      drawProg();
+    }
+    go.addEventListener('click', drawOwn);
+    if (saved.ownTopic) drawOwn();
     input.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') go.click(); });
     own.append(input, el('p'), go, ownOut);
     card.appendChild(own);
+    var clear = el('button', 'btn small', 'Clear my saved marks and writing');
+    clear.type = 'button';
+    clear.addEventListener('click', function () {
+      state = {}; saved = sanitizeSaved(null);
+      try { localStorage.removeItem(KEY); } catch (e) {}
+      input.value = ''; ownOut.textContent = '';
+      draw();
+    });
+    card.appendChild(el('p'));
+    card.appendChild(clear);
     host.appendChild(card);
 
     function draw() {
@@ -272,6 +375,10 @@
         head.style.cssText = 'display:block;width:100%;text-align:left;min-height:44px;margin:6px 0';
         var passage = el('p', null, f.passage);
         passage.hidden = true;
+        var listen = el('button', 'btn small', 'Listen (device voice)');
+        listen.type = 'button';
+        listen.hidden = true;
+        listen.addEventListener('click', function () { speak(f.passage); });
         var marks = el('p');
         marks.hidden = true;
         [['can', 'I can say this'], ['yet', 'Not yet']].forEach(function (pair) {
@@ -280,7 +387,8 @@
           mb.setAttribute('data-fanout-mark', current.id + ':' + f.id + ':' + pair[0]);
           mb.addEventListener('click', function () {
             state = toggleMark(state, current.id, f.id, pair[0]);
-            drawSummary();
+            persist();
+            drawSummary(); drawReview();
             marks.querySelectorAll('button').forEach(function (x) {
               var on = state[current.id + ':' + f.id] ===
                 x.getAttribute('data-fanout-mark').split(':')[2];
@@ -298,9 +406,10 @@
           var open = passage.hidden;
           passage.hidden = !open;
           marks.hidden = !open;
+          listen.hidden = !open;
           head.setAttribute('aria-expanded', String(open));
         });
-        box.append(head, passage, marks);
+        box.append(head, passage, listen, marks);
         body.appendChild(box);
       });
 
@@ -318,6 +427,11 @@
       var area = el('textarea');
       area.rows = 3; area.style.width = '100%';
       area.setAttribute('aria-label', 'Your combined answer');
+      area.value = saved.synth[current.id] || '';
+      area.addEventListener('input', function () {
+        saved.synth[current.id] = area.value.slice(0, 2000);
+        persist();
+      });
       area.placeholder = current.id === 'restaurante'
         ? 'Buenas tardes. ¿Tienen una mesa para dos, por favor? …'
         : current.id === 'tarde'
@@ -342,17 +456,45 @@
               ' — add a sentence for each, or say it your own way.'
             : ' Every facet is in there. Read it aloud once, slowly.');
       });
-      body.append(area, el('p'), check, result);
+      var readMine = el('button', 'btn small', 'Listen to mine (device voice)');
+      readMine.type = 'button';
+      readMine.addEventListener('click', function () { speak(area.value); });
+      body.append(area, el('p'), check, document.createTextNode(' '), readMine, result);
       drawSummary();
 
       function drawSummary() {
         var s = markSummary(state, current.id);
         summary.textContent = 'Marks so far: ' + s.can + ' can say · ' +
           s.yet + ' not yet · ' + s.unmarked + ' unmarked, of ' + s.total +
-          '. Marks live only on this card, only for now.';
+          '. Saved on this device only.';
       }
     }
+    function drawReview() {
+      review.textContent = '';
+      var queue = reviewQueue(state);
+      if (!queue.length) return;
+      review.appendChild(el('h4', null, 'Review queue — not yet (' + queue.length + ')'));
+      review.appendChild(el('p', 'muted small',
+        'Facets you marked “Not yet” wait here until you can say them. ' +
+        'Tap one to jump back to it.'));
+      queue.forEach(function (q) {
+        var b = el('button', 'btn small', q.promptTitle + ' · ' + q.label);
+        b.type = 'button';
+        b.style.cssText = 'display:block;width:100%;text-align:left;min-height:44px;margin:6px 0';
+        b.addEventListener('click', function () {
+          current = promptById(q.promptId);
+          draw();
+          var heads = body.querySelectorAll('button[aria-expanded]');
+          PROMPTS.forEach(function () {});
+          current.facets.forEach(function (f, i) {
+            if (f.id === q.facetId && heads[i]) heads[i].click();
+          });
+        });
+        review.appendChild(b);
+      });
+    }
     draw();
+    drawReview();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render);
   else render();
