@@ -17,6 +17,12 @@ right after init, by both native.yml and release.yml:
    the generated manifest. No permission, no dependency. See
    docs/home-screen-widget.md.
 
+Book open-with/share intent filters (VIEW/SEND) are deliberately
+NOT registered: nothing in the native layer reads an intent URI or
+EXTRA_STREAM yet, so a filter would launch the app and silently
+drop the book. They land together with a real native handler and
+device proof; until then the in-app picker is the Android route.
+
 Idempotent: running it twice changes nothing the second time.
 Fails loudly if the generated template no longer matches the anchors,
 so a Tauri template change breaks CI visibly instead of silently
