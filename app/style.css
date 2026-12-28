@@ -1,7 +1,15 @@
 /* AnF Spanish — Apple HIG redesign.
-   System-first: semantic tokens, one accent (Spanish red), the Spanish word
-   as the signature. System font stack only — no webfonts (offline-first).
-   Light + dark via prefers-color-scheme only; no in-app toggle. */
+   House type first: Always Forever Sans (self-hosted WOFF2 in fonts/,
+   OFL 1.1 — see fonts/OFL.txt), system stack as fallback only.
+   No external font requests, ever (offline-first).
+   Semantic tokens, one accent (Spanish red), the Spanish word as the
+   signature. Light + dark via prefers-color-scheme only; no toggle. */
+@font-face { font-family: "Always Forever Sans"; src: url("fonts/AlwaysForeverSans-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Always Forever Sans"; src: url("fonts/AlwaysForeverSans-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Always Forever Sans"; src: url("fonts/AlwaysForeverSans-Italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Always Forever Sans"; src: url("fonts/AlwaysForeverSans-BoldItalic.woff2") format("woff2"); font-weight: 700; font-style: italic; font-display: swap; }
+@font-face { font-family: "Always Forever Sans Display"; src: url("fonts/AlwaysForeverSans-Display.woff2") format("woff2"); font-weight: 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "Always Forever Serif"; src: url("fonts/AlwaysForeverSerif-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
 
 /* hidden must always win: component display rules (e.g.
    .series-para-en { display: block }) otherwise override the UA
@@ -72,7 +80,7 @@
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, system-ui, sans-serif;
+  font-family: "Always Forever Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, system-ui, sans-serif;
   background: var(--bg);
   color: var(--ink);
   font-size: 17px;
@@ -81,6 +89,8 @@ body {
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 button { font-family: inherit; }
 h1, h2, h3, h4 { line-height: 1.25; }
+h1, h2 { font-family: "Always Forever Sans Display", "Always Forever Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif; font-weight: 800; }
+h3, h4 { font-family: "Always Forever Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif; }
 
 /* ---------- top bar ---------- */
 .topbar {
@@ -98,7 +108,7 @@ h1, h2, h3, h4 { line-height: 1.25; }
   display: block; object-fit: cover;
   box-shadow: 0 1px 4px rgba(11, 61, 46, .35);
 }
-.brand h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+.brand h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -.01em; font-family: "Always Forever Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif; }
 .tagline { margin: 0; font-size: 12px; color: var(--ink-3); }
 .topbar-chips { display: flex; gap: 6px; align-items: center; }
 .topchip {
@@ -764,7 +774,7 @@ button[aria-pressed="true"] { outline: 2px solid var(--accent); }
   aspect-ratio: 3 / 4; padding: 14px; display: flex; flex-direction: column; gap: 8px;
   cursor: pointer; box-shadow: var(--shadow); font: inherit; }
 .graded-cover-place { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; opacity: .85; }
-.graded-cover-title { font-family: Georgia, 'Times New Roman', serif; font-size: 24px; line-height: 1.2; font-weight: 700; }
+.graded-cover-title { font-family: "Always Forever Serif", Georgia, 'Times New Roman', serif; font-size: 24px; line-height: 1.2; font-weight: 700; }
 .graded-cover-brand { margin-top: auto; font-size: 12px; letter-spacing: .08em; opacity: .8; }
 .graded-about { margin: 0; }
 .graded-chips { display: flex; gap: 6px; }
@@ -1366,6 +1376,7 @@ html[data-theme="dark"] :is(#view-explore, #view-learn, #view-grammar, #view-dri
 .privacy-kind{flex:0 0 118px;font-size:.78rem;font-weight:700;padding:3px 8px;border-radius:999px;border:1px solid var(--border,#d9e0d1);text-align:center}
 .privacy-stays .privacy-kind{background:rgba(46,125,50,.16)}
 .privacy-tap .privacy-kind{background:rgba(230,160,0,.18)}
+.privacy-auto .privacy-kind{background:rgba(30,110,200,.18)}
 .privacy-never .privacy-kind{background:rgba(90,90,90,.18)}
 .privacy-receipt{white-space:pre-wrap;word-break:break-word;margin-top:10px;padding:10px;border:1px solid var(--border,#d9e0d1);border-radius:8px;font-size:.85rem}
 .privacy-defaults .btn{min-height:44px}
