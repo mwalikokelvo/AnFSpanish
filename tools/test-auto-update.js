@@ -138,4 +138,20 @@ assert.equal(decide(rel('v1.2.0'),
 assert.equal(decide(rel('v1.2.0'), { shownVersion: '1.2.0' }).show, true,
   'legacy shown state without shownUntil re-pops once');
 
+/* Failure verdicts: server/parse/timeout failures are never 'offline'. */
+assert.equal(A.failureStatus({ status: 500, kind: 'http' }), 'error',
+  'HTTP 500 is a service failure, not offline');
+assert.equal(A.failureStatus({ status: 404, kind: 'http' }), 'error');
+assert.equal(A.failureStatus({ kind: 'parse' }), 'error',
+  'invalid JSON is a service failure, not offline');
+assert.equal(A.failureStatus(Object.assign(new Error('x'), { name: 'SyntaxError' })), 'error');
+assert.equal(A.failureStatus(Object.assign(new Error('x'), { name: 'AbortError' })), 'error',
+  'timeout is not proof of being offline');
+assert.equal(A.failureStatus({ status: 403, kind: 'http' }), 'rate-limited');
+assert.equal(A.failureStatus({ status: 429, kind: 'http' }), 'rate-limited');
+assert.equal(A.failureStatus(new TypeError('Failed to fetch')), 'offline',
+  'network-level rejection is offline');
+assert.equal(A.failureStatus(null), 'error');
+assert.equal(A.failureStatus(undefined), 'error');
+
 console.log('auto-update ok');

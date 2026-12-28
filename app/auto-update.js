@@ -183,6 +183,20 @@
     return text.slice(0, max).replace(/\s+\S*$/, '') + '…';
   }
 
+  /* Honest failure verdict for a manual check. Only a network-level
+     failure (fetch itself rejecting, e.g. TypeError) may be called
+     'offline'. An HTTP answer (500 etc.) or an unreadable body is the
+     update service failing, not the user being offline; a timeout is
+     likewise not proof of being offline. 403/429 is rate-limiting. */
+  function failureStatus(err) {
+    if (!err || typeof err !== 'object') return 'error';
+    if (err.status === 403 || err.status === 429) return 'rate-limited';
+    if (err.kind === 'http' || err.kind === 'parse') return 'error';
+    if (typeof err.status === 'number') return 'error';
+    if (err.name === 'AbortError' || err.name === 'SyntaxError') return 'error';
+    return 'offline';
+  }
+
   var api = {
     CURRENT_VERSION: CURRENT_VERSION,
     RELEASES_URL: RELEASES_URL,
@@ -196,6 +210,7 @@
     parseChecksums: parseChecksums,
     checksumVerdict: checksumVerdict,
     decide: decide,
+    failureStatus: failureStatus,
     formatSize: formatSize,
     truncateNotes: truncateNotes
   };
@@ -245,9 +260,15 @@
       if (!res.ok) {
         var err = new Error('http ' + res.status);
         err.status = res.status;
+        err.kind = 'http';
         throw err;
       }
-      return res.json();
+      return res.json().catch(function (parseErr) {
+        var err = new Error('unreadable answer');
+        err.kind = 'parse';
+        err.cause = parseErr;
+        throw err;
+      });
     }).catch(function (err) {
       if (timer) clearTimeout(timer);
       throw err;
@@ -278,10 +299,7 @@
         }
         return { status: 'quiet', reason: verdict.reason, current: current };
       }).catch(function (err) {
-        if (err && (err.status === 403 || err.status === 429)) {
-          return { status: 'rate-limited', current: current };
-        }
-        return { status: 'offline', current: current };
+        return { status: failureStatus(err), current: current };
       });
     }).catch(function () { return { status: 'error' }; });
   }
@@ -568,8 +586,9 @@
         } else if (r.status === 'busy') {
           out.textContent = 'An update popup is already open.';
         } else if (r.status === 'error') {
-          out.textContent = 'Could not check — GitHub sent an ' +
-            'answer the app could not read. Try again later.';
+          out.textContent = 'Could not check — the update service ' +
+            'failed or sent an answer the app could not read. ' +
+            'You may still be online; try again later.';
         } else {
           out.textContent = 'Could not check — you appear to be ' +
             'offline. The app keeps working; try again when you ' +
