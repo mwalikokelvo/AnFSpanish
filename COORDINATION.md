@@ -2375,3 +2375,11 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
 - Interview: none — standard usage, regions Spain/Mexico/Argentina.
 - Real example/taste: short original example "Estoy cerca de la estación."
 
+
+### Street pack At the pharmacy — Spain, Mexico, Argentina
+- Outcome: New street pack with 10 original phrases and quiz.
+- Pass/fail: unique id; items have es/en/note; verify script passes.
+- Research: Existing street pack pattern; high-frequency everyday speech. Original phrases.
+- Interview: none — common scenario, regional tags.
+- Real example/taste: short original phrases for everyday use.
+
