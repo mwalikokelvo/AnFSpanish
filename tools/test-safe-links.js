@@ -13,6 +13,10 @@ S.setPrivateSession(false);
 assert.equal(S.shouldPersist(), true);
 console.log('safe-links ok');
 
+// Exercise the standalone transformation without loading lesson content.
+require('node:child_process').execFileSync(process.platform === 'win32' ? 'python' : 'python3',
+  [require('node:path').join(__dirname, 'test-standalone-safe-links.py')], { stdio: 'inherit' });
+
 /* Widget snapshot rules run here because this is the tools test entry CI
    already executes and .github/workflows/ is human-only (AGENTS.md) — no
    workflow edit. If a human later gives the widget its own CI line, drop
