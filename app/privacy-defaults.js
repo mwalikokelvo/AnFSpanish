@@ -11,7 +11,8 @@
   'use strict';
 
   /* kind: 'stays' (on device by default) | 'tap' (leaves only on an
-     explicit tap) | 'never' (not asked for at all). Wording must
+     explicit tap) | 'auto' (automatic, named as such) | 'never'
+     (not asked for at all). Wording must
      match the code: dictionary/stories/progress are local; online
      translation (MyMemory) and bring-your-own-key AI help send only
      the text the user submits, only after a tap; the update check
@@ -24,12 +25,12 @@
     { id: 'translate', kind: 'tap', title: 'Online translation', detail: 'Only if a word is missing offline and you tap “Try online translation” — then just that word or phrase is sent to the MyMemory service.' },
     { id: 'ai', kind: 'tap', title: 'AI help (your own key)', detail: 'Off until you add a key and tap for help. Then only the text you submit goes to the provider you chose. Free tiers may review or train on prompts — public text only.' },
     { id: 'mic', kind: 'tap', title: 'Microphone', detail: 'Only while you tap to record or dictate. Speech recognition may be provided by your browser or device, under its rules.' },
-    { id: 'update', kind: 'tap', title: 'Update check', detail: 'Asks GitHub whether a newer release exists. No progress, words, or identity are sent with it.' },
+    { id: 'update', kind: 'auto', title: 'Update check', detail: 'Automatic: at launch and every 6 hours the app asks GitHub whether a newer release exists. No progress, words, or identity are sent with it. Downloading or installing still needs your tap.' },
     { id: 'location', kind: 'never', title: 'Location', detail: 'Never requested. Spanish does not need to know where you are.' },
     { id: 'ads', kind: 'never', title: 'Ads and telemetry', detail: 'None. No adverts, no analytics pings, no usage statistics leave the device.' }
   ];
 
-  var KIND_LABEL = { stays: 'Stays here', tap: 'Only on your tap', never: 'Never' };
+  var KIND_LABEL = { stays: 'Stays here', tap: 'Only on your tap', auto: 'Automatic', never: 'Never' };
 
   function rows() { return ROWS.slice(); }
 
@@ -49,7 +50,8 @@
       'Microphone permission: ' + (facts.mic || 'unknown') + ' (asked only when you tap to record).',
       'Location permission: ' + (facts.location || 'unknown') + ' (this app never asks for it).',
       'By default nothing leaves this device: no account, no ads, no telemetry.',
-      'Leaves only on your tap: online translation text, AI-help text, microphone audio to your browser/device recogniser, and the GitHub update check.'
+      'Automatic: the GitHub update check at launch and every 6 hours (no progress, words, or identity sent; installing still needs your tap).',
+      'Leaves only on your tap: online translation text, AI-help text, and microphone audio to your browser/device recogniser.'
     ];
     return { appKeyCount: appKeys.length, aiKeyPresent: aiKeyPresent, receipt: lines.join('\n') };
   }
