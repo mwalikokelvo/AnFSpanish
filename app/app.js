@@ -7740,8 +7740,19 @@
         if (!found || !found.entry) return null;
         return { es: found.entry.es, en: found.entry.en, formOf: found.formOf || null };
       },
-      addToReview: function (es, en) { return fsrsAdd(es, en); },
-      speak: function (text, onEnd) { return speak(text, 'es-ES', null, onEnd || null); }
+      /* Fail-closed: a private session (or a missing guard) never
+         writes the durable deck through this hook. */
+      addToReview: function (es, en) {
+        var safe = window.AnFSpanishSafe;
+        if (!safe || typeof safe.shouldPersist !== 'function' ||
+            !safe.shouldPersist()) return null;
+        return fsrsAdd(es, en);
+      },
+      /* Pasted/reading text is never uploaded: on-device voice
+         only, refusal (false) propagated to the caller. */
+      speak: function (text, onEnd) {
+        return speak(text, 'es-ES', null, onEnd || null, true);
+      }
     };
   }
   function fsrsRetrievability(elapsedDays, stability) {

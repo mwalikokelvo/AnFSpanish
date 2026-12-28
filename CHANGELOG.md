@@ -7,6 +7,8 @@ so keep one `## [x.y.z]` section per release.
 
 ## [Unreleased]
 
+- Read Room (paste-text reader with tap-word/phrase gloss, placement, six deck games, sentences practice, free room) with fail-closed private-session isolation: the card rebuilds on any privacy transition, private paste/free-writing is transient and discarded, the saved deck is not read while private, and pasted text is spoken by a verified on-device voice only (refusal shown honestly). Saved free writing can be reopened/deleted, phrase glosses follow the tapped occurrence, TSV export preserves full card text, and reverse match never offers an equally correct translation. Covered by `verify-read-room.js`. Device UNVERIFIED.
+
 - Pregunta en abanico now finishes the practice loop: marks and writing (combined answers and your-own-question passage answers) are saved on this device only and restored after a reload, with a clear button; “Not yet” facets collect into a review queue that jumps back to the facet; your own fanned-out question gets a passage-answer box per facet with a written count; passages and your own answer can be heard with the device voice (labelled as such); the facet check matches whole words, so “practico” no longer counts as “rico”. Still no AI, no search, nothing sent; the check still does not grade Spanish. Covered by `verify-query-fanout.js`. Device UNVERIFIED.
 
 - Restore earlier hook-drill progress backups using their original checksum; retire legacy counts during Replace without resurrecting progress, and report unconfirmed rollback honestly.

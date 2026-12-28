@@ -88,11 +88,18 @@
     });
     return kept.sort(function (a, b) { return a.start - b.start; });
   }
-  function phraseForWord(sentence, word) {
+  /* charIndex (offset of the tapped token in the sentence) selects
+     only a phrase whose span contains that occurrence — a repeated
+     word outside the expression must not inherit its gloss. */
+  function phraseForWord(sentence, word, charIndex) {
     var w = normText(normWord(word));
     var hits = findPhrases(sentence);
     for (var i = 0; i < hits.length; i++) {
-      if ((' ' + normText(hits[i].form) + ' ').indexOf(' ' + w + ' ') !== -1) return hits[i];
+      if (typeof charIndex === 'number') {
+        if (charIndex >= hits[i].start && charIndex < hits[i].end) return hits[i];
+      } else if ((' ' + normText(hits[i].form) + ' ').indexOf(' ' + w + ' ') !== -1) {
+        return hits[i];
+      }
     }
     return null;
   }
@@ -230,10 +237,14 @@
     var pool = shuffle(clean, rnd);
     return pool.slice(0, Math.min(count || 5, pool.length));
   }
-  function distractors(deck, item, field, seed, n) {
+  function distractors(deck, item, field, seed, n, alsoField) {
     var rnd = mulberry32(seed || 1);
     var others = cleanDeck(deck).filter(function (d) {
-      return normText(d[field]) !== normText(item[field]);
+      if (normText(d[field]) === normText(item[field])) return false;
+      /* Reverse match: an equally correct translation (cabello/pelo,
+         both 'hair') must never appear as a wrong option. */
+      if (alsoField && normText(d[alsoField]) === normText(item[alsoField])) return false;
+      return true;
     });
     return shuffle(others, rnd).slice(0, n || 3);
   }
@@ -241,10 +252,12 @@
     var round = gameRound(deck, seed, 5);
     if (!round) return null;
     return round.map(function (item, i) {
-      var opts = shuffle([item].concat(distractors(deck, item, 'es', seed + i + 11)), mulberry32(seed + i + 31));
+      var wrong = distractors(deck, item, 'es', seed + i + 11, 3, 'en');
+      if (!wrong.length) return null;
+      var opts = shuffle([item].concat(wrong), mulberry32(seed + i + 31));
       return { prompt: item.en, options: opts.map(function (o) { return o.es; }),
         answer: opts.indexOf(item), es: item.es, en: item.en };
-    });
+    }).filter(Boolean);
   }
   function makeTypeIt(deck, seed) { /* English prompt, type Spanish */
     var round = gameRound(deck, seed, 5);
@@ -383,10 +396,23 @@
   function tsvField(s) {
     return String(s || '').replace(/[\t\r\n]+/g, ' ').trim();
   }
+  /* Export preserves complete card text; the 80/160-char cleaner is
+     a games-display limit only and must not truncate exports. */
+  function fullDeck(deck) {
+    var seen = {}, out = [];
+    (deck || []).forEach(function (d) {
+      if (!d || typeof d.es !== 'string' || typeof d.en !== 'string') return;
+      var es = d.es.trim(), en = d.en.trim();
+      if (!es || !en || seen[normText(es)]) return;
+      seen[normText(es)] = true;
+      out.push({ es: es, en: en });
+    });
+    return out;
+  }
   function tsvExport(deck, saved) {
     var rows = ['#separator:tab', '#html:false', '#columns:Spanish\tEnglish\tContext'];
     var seen = {};
-    cleanDeck(deck).forEach(function (d) {
+    fullDeck(deck).forEach(function (d) {
       seen[normText(d.es)] = true;
       rows.push([tsvField(d.es), tsvField(d.en), ''].join('\t'));
     });
@@ -458,7 +484,42 @@
     return String(text || '').split(/\s+/).filter(Boolean).length;
   }
 
-  var api = { KEY: KEY, PHRASES: PHRASES, PLACEMENT: PLACEMENT, LEVELS: LEVELS,
+  /* Fail-closed store: missing guard or private session means
+     durable state is neither read nor written; transient private
+     state is fenced by identity + loadPrivate + generation so it
+     can never ride into a later normal save. */
+  function createStore(storage, safeFn) {
+    var state = normalizeState(null), generation = null, loadPrivate = true;
+    function safe() { try { return safeFn(); } catch (e) { return null; } }
+    function canPersist() {
+      var s = safe();
+      return !!(s && typeof s.shouldPersist === 'function' && s.shouldPersist());
+    }
+    function gen() {
+      var s = safe();
+      return s && typeof s.privateSessionGeneration === 'function'
+        ? s.privateSessionGeneration() : null;
+    }
+    function load() {
+      generation = gen();
+      loadPrivate = !canPersist();
+      if (loadPrivate || !storage) { state = normalizeState(null); return state; }
+      try { state = normalizeState(JSON.parse(storage.getItem(KEY) || 'null')); }
+      catch (e) { state = normalizeState(null); }
+      return state;
+    }
+    function save(s) {
+      if (s !== state || loadPrivate || !canPersist() || !storage) return false;
+      if (gen() !== generation) return false;
+      try { storage.setItem(KEY, JSON.stringify(state)); return true; }
+      catch (e) { return false; }
+    }
+    return { load: load, save: save, refresh: load, canPersist: canPersist,
+      isPrivate: function () { return loadPrivate; },
+      get state() { return state; } };
+  }
+
+  var api = { KEY: KEY, createStore: createStore, fullDeck: fullDeck, PHRASES: PHRASES, PLACEMENT: PLACEMENT, LEVELS: LEVELS,
     SENTENCES: SENTENCES, GAMES: GAMES, TWO_TRUTHS: TWO_TRUTHS,
     GUESS_CITY: GUESS_CITY, TONGUE_TWISTERS: TONGUE_TWISTERS,
     FALSE_FRIENDS: FALSE_FRIENDS, CHAPTER2: CHAPTER2, FREE_PROMPTS: FREE_PROMPTS,
@@ -475,20 +536,16 @@
   if (root) root.AnFReadRoom = api;
   if (typeof document === 'undefined') return;
 
-  function shouldPersist() {
-    return !(root && root.AnFSpanishSafe &&
-      typeof root.AnFSpanishSafe.shouldPersist === 'function' &&
-      !root.AnFSpanishSafe.shouldPersist());
-  }
-  function load() {
-    if (!shouldPersist()) return normalizeState(null);
-    try { return normalizeState(JSON.parse(localStorage.getItem(KEY) || 'null')); }
-    catch (e) { return normalizeState(null); }
-  }
-  function store(s) {
-    if (!shouldPersist()) return;
-    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
-  }
+  var ls = null;
+  try { ls = root.localStorage || null; } catch (e) { ls = null; }
+  var roomStore = createStore(ls, function () {
+    return (root && root.AnFSpanishSafe) || null;
+  });
+  function shouldPersist() { return roomStore.canPersist(); }
+  function store(s) { return roomStore.save(s); }
+  /* Build epoch: callbacks from a card built before a privacy
+     transition (late listen chain, stale save button) are fenced. */
+  var buildEpoch = 0;
   function hook() {
     return (root && root.AnFSpanishHook) ? root.AnFSpanishHook : null;
   }
@@ -506,6 +563,7 @@
     return b;
   }
   function deckEntries() {
+    if (!shouldPersist()) return []; /* no durable deck read while private */
     var out = [];
     try {
       var deck = JSON.parse(localStorage.getItem('anf-spanish-fsrs') || '{}');
@@ -522,14 +580,26 @@
         sp.saved.forEach(function (s) { if (s && s.es && s.en) out.push({ es: s.es, en: s.en }); });
       }
     } catch (e) {}
-    return cleanDeck(out);
+    return fullDeck(out);
   }
+  /* Pasted text is never uploaded: speech is on-device voice only
+     (the app.js hook enforces localOnly; the direct fallback picks
+     a verified localService Spanish voice or refuses). Returns
+     false on refusal so callers can say so honestly. */
   function speakEs(text, onEnd) {
     var h = hook();
-    if (h && typeof h.speak === 'function') { h.speak(text, onEnd); return true; }
-    if (root && root.speechSynthesis) {
+    if (h && typeof h.speak === 'function') return h.speak(text, onEnd) !== false;
+    if (root && root.speechSynthesis &&
+        typeof SpeechSynthesisUtterance !== 'undefined') {
+      var voices = [];
+      try { voices = root.speechSynthesis.getVoices() || []; } catch (e) {}
+      var local = voices.filter(function (v) {
+        return v && v.localService === true && /^es([-_]|$)/i.test(v.lang || '');
+      })[0];
+      if (!local) return false;
       var u = new SpeechSynthesisUtterance(text);
-      u.lang = 'es-ES';
+      u.voice = local;
+      u.lang = local.lang;
       if (onEnd) u.onend = onEnd;
       root.speechSynthesis.speak(u);
       return true;
@@ -537,10 +607,10 @@
     return false;
   }
 
-  function mount() {
-    var host = document.getElementById('view-stories');
-    if (!host || document.getElementById('read-room-card')) return;
-    var state = load();
+  function build() {
+    var epoch = buildEpoch;
+    function isCurrent() { return epoch === buildEpoch; }
+    var state = roomStore.load();
     var card = el('section', 'card');
     card.id = 'read-room-card';
     card.setAttribute('aria-label', 'Read Room: learn by reading, nothing locked');
@@ -631,7 +701,10 @@
       var rows = [];
       sentences.forEach(function (sentence, sIdx) {
         var row = el('p', 'story-text');
+        var tokOffset = 0;
         sentence.split(/(\s+)/).forEach(function (tok) {
+          var at = tokOffset;
+          tokOffset += tok.length;
           if (!tok || /^\s+$/.test(tok)) { row.appendChild(document.createTextNode(tok)); return; }
           var w = normWord(tok);
           if (!w) { row.appendChild(document.createTextNode(tok)); return; }
@@ -642,7 +715,8 @@
             'text-decoration:underline dotted';
           b.setAttribute('aria-label', 'Meaning of ' + w);
           b.addEventListener('click', function () {
-            var phrase = phraseForWord(sentence, w);
+            var lead = tok.length - tok.replace(/^[¿¡"«(]+/, '').length;
+            var phrase = phraseForWord(sentence, w, at + lead);
             var h = hook();
             var found = h && typeof h.lookup === 'function' ? h.lookup(w) : null;
             if (phrase) {
@@ -665,7 +739,12 @@
         });
         var listen = btn('Listen');
         listen.setAttribute('aria-label', 'Listen to sentence ' + (sIdx + 1));
-        listen.addEventListener('click', function () { speakEs(sentence); });
+        listen.addEventListener('click', function () {
+          if (!speakEs(sentence)) {
+            gloss.textContent = 'No on-device Spanish voice found, so this ' +
+              'was not read aloud — pasted text is never sent to a network voice.';
+          }
+        });
         row.appendChild(listen);
         var phraseHits = findPhrases(sentence);
         if (phraseHits.length) {
@@ -683,6 +762,7 @@
       listenAll.addEventListener('click', function () {
         var i = 0;
         function next() {
+          if (!isCurrent()) return; /* privacy transition fences late callbacks */
           rows.forEach(function (r) { r.style.outline = ''; });
           if (i >= sentences.length) return;
           rows[i].style.outline = '2px solid currentColor';
@@ -691,18 +771,27 @@
           var current = sentences[i];
           i++;
           if (!speakEs(current, next)) {
-            gloss.textContent = 'No Spanish voice on this device for listen-along.';
+            gloss.textContent = 'No on-device Spanish voice found, so ' +
+              'listen-along stopped — pasted text is never sent to a network voice.';
           }
         }
         next();
       });
       saveBtn.addEventListener('click', function () {
-        if (!tapped) return;
+        if (!tapped || !isCurrent()) return;
+        if (!shouldPersist()) {
+          gloss.textContent = 'Private session — not saved to Review: ' +
+            tapped.es + ' — ' + tapped.en;
+          saveBtn.hidden = true;
+          return;
+        }
         var h = hook();
-        if (h && typeof h.addToReview === 'function') {
-          h.addToReview(tapped.es, tapped.en);
+        if (h && typeof h.addToReview === 'function' && h.addToReview(tapped.es, tapped.en)) {
           gloss.textContent = 'Saved to Review: ' + tapped.es + ' — ' + tapped.en +
             '. It will come back when your memory needs it; missed words return sooner.';
+        } else if (h && typeof h.addToReview === 'function') {
+          gloss.textContent = 'Could not save to Review on this device — try again.';
+          return;
         } else {
           gloss.textContent = 'Review is still loading — try again in a moment.';
         }
@@ -744,7 +833,12 @@
         pasteStatus.textContent = 'Paste some Spanish text first.';
         return;
       }
-      store(state);
+      if (shouldPersist() && !store(state)) {
+        state.texts = state.texts.filter(function (t) { return t !== entry; });
+        pasteStatus.textContent = 'Could not save this text on this device ' +
+          '(storage may be full) — your pasted text is still in the box above.';
+        return;
+      }
       pasteArea.value = '';
       titleInput.value = '';
       pasteStatus.textContent = shouldPersist()
@@ -855,7 +949,16 @@
         addStatus.textContent = w + ' is not in the offline dictionary — nothing saved.';
         return;
       }
-      if (h && typeof h.addToReview === 'function') h.addToReview(found.es, found.en);
+      if (!isCurrent()) return;
+      if (!shouldPersist()) {
+        addStatus.textContent = 'Private session — not saved: ' + found.es + ' — ' + found.en;
+        return;
+      }
+      if (!h || typeof h.addToReview !== 'function' ||
+          !h.addToReview(found.es, found.en)) {
+        addStatus.textContent = 'Could not save to Review on this device — try again.';
+        return;
+      }
       addStatus.textContent = 'Saved: ' + found.es + ' — ' + found.en;
       addInput.value = '';
     });
@@ -864,7 +967,9 @@
     exportBtn.addEventListener('click', function () {
       var deck = deckEntries();
       if (!deck.length) {
-        addStatus.textContent = 'No saved words yet — tap words while reading first.';
+        addStatus.textContent = shouldPersist()
+          ? 'No saved words yet — tap words while reading first.'
+          : 'Private session — your saved deck is not read or exported while private.';
         return;
       }
       var blob = new Blob([tsvExport(deck, [])], { type: 'text/tab-separated-values' });
@@ -886,8 +991,10 @@
     function needDeck() {
       var deck = deckEntries();
       if (deck.length < 4) {
-        gameStatus.textContent = 'Save at least 4 words with translations while reading, ' +
-          'then every game builds itself from your deck. You have ' + deck.length + ' so far.';
+        gameStatus.textContent = shouldPersist()
+          ? 'Save at least 4 words with translations while reading, ' +
+            'then every game builds itself from your deck. You have ' + deck.length + ' so far.'
+          : 'Private session — word games pause so your saved deck is not read while private.';
         return null;
       }
       return deck;
@@ -1243,17 +1350,59 @@
     freeArea.setAttribute('aria-label', 'Free writing in Spanish');
     var freeStatus = el('p', 'small', '');
     freeStatus.setAttribute('aria-live', 'polite');
+    var freeList = el('div', '');
+    function renderFreeWrites() {
+      freeList.innerHTML = '';
+      if (!state.freeWrites.length) {
+        freeList.appendChild(el('p', 'muted small', 'No saved free writing yet.'));
+        return;
+      }
+      freeList.appendChild(el('p', 'muted small',
+        (shouldPersist() ? 'Saved writing on this device' :
+          'Writing from this private session (not saved)') +
+        ' (' + state.freeWrites.length + '):'));
+      state.freeWrites.forEach(function (w) {
+        var row = el('p', 'small',
+          (w.prompt ? w.prompt + ' · ' : '') + wordCount(w.text) + ' words · ' +
+          w.text.slice(0, 80) + (w.text.length > 80 ? '…' : '') + '  ');
+        var reopen = btn('Reopen');
+        reopen.addEventListener('click', function () {
+          freeArea.value = w.text;
+          if (w.prompt) promptLine.textContent = w.prompt;
+          freeStatus.textContent = 'Reopened below — edit and save again if you like.';
+          freeArea.focus();
+        });
+        var del = btn('Delete');
+        del.setAttribute('aria-label', 'Delete this saved writing');
+        del.addEventListener('click', function () {
+          state.freeWrites = state.freeWrites.filter(function (x) { return x !== w; });
+          store(state);
+          renderFreeWrites();
+        });
+        row.appendChild(reopen);
+        row.appendChild(del);
+        freeList.appendChild(row);
+      });
+    }
     var freeSave = btn('Save this writing');
     freeSave.addEventListener('click', function () {
       var text = freeArea.value.trim();
       if (!text) { freeStatus.textContent = 'Write something first.'; return; }
-      state.freeWrites.unshift({ prompt: promptLine.textContent,
-        text: text.slice(0, 4000), at: Date.now() });
+      var entry = { prompt: promptLine.textContent,
+        text: text.slice(0, 4000), at: Date.now() };
+      state.freeWrites.unshift(entry);
       state.freeWrites = state.freeWrites.slice(0, 30);
-      store(state);
+      if (shouldPersist() && !store(state)) {
+        state.freeWrites = state.freeWrites.filter(function (x) { return x !== entry; });
+        freeStatus.textContent = 'Could not save on this device (storage may ' +
+          'be full) — your writing is still in the box above.';
+        return;
+      }
       freeStatus.textContent = (shouldPersist() ? 'Saved on this device. ' :
-        'Private session — not saved. ') + wordCount(text) + ' words.';
+        'Private session — kept only until the session changes. ') +
+        wordCount(text) + ' words.';
       freeArea.value = '';
+      renderFreeWrites();
     });
     var talkBtn = btn('Open Talk');
     talkBtn.addEventListener('click', function () {
@@ -1266,6 +1415,8 @@
     card.appendChild(freeSave);
     card.appendChild(talkBtn);
     card.appendChild(freeStatus);
+    card.appendChild(freeList);
+    renderFreeWrites();
 
     /* Offline library manager: imported books on this device. */
     card.appendChild(el('h4', '', 'On this device'));
@@ -1276,7 +1427,9 @@
       var bi = root && root.AnFBookImport;
       var lines = [];
       lines.push('Pasted texts: ' + state.texts.length + ' (above, deletable anytime).');
-      lines.push('Saved words: ' + deckEntries().length + ' (exportable above).');
+      lines.push(shouldPersist()
+        ? 'Saved words: ' + deckEntries().length + ' (exportable above).'
+        : 'Saved words: not read while private.');
       if (navigator.storage && navigator.storage.estimate) {
         navigator.storage.estimate().then(function (est) {
           if (est && est.usage) {
@@ -1287,7 +1440,7 @@
         }).catch(function () {});
       }
       if (bi && typeof bi.store === 'function') {
-        bi.store().listMeta().then(function (metas) {
+        bi.store().list().then(function (metas) {
           if (!metas || !metas.length) {
             offlineBox.appendChild(el('p', 'muted small',
               'No imported books yet — import one below in Your books; it reads offline after import.'));
@@ -1318,8 +1471,39 @@
     card.appendChild(offlineBtn);
     card.appendChild(offlineBox);
 
+    if (roomStore.isPrivate()) {
+      var privNote = el('p', 'muted small',
+        'Private session: pasted texts, free writing, level and game ' +
+        'scores here are not saved on this device and are discarded ' +
+        'when the session changes. Saved-word games and export are ' +
+        'paused so your deck is not read while private.');
+      card.insertBefore(privNote, card.children[1] || null);
+    }
+    return { card: card, isCurrent: isCurrent };
+  }
+  function mount() {
+    var host = document.getElementById('view-stories');
+    if (!host || document.getElementById('read-room-card')) return;
+    var current = build();
     var list = document.getElementById('story-list');
-    if (list) host.insertBefore(card, list); else host.appendChild(card);
+    if (list) host.insertBefore(current.card, list); else host.appendChild(current.card);
+    /* Any privacy transition discards the whole card and rebuilds
+       from the store: private paste/free-writing cannot survive
+       into a normal save, and durable texts/deck are not shown
+       while private. */
+    if (root && typeof root.addEventListener === 'function') {
+      root.addEventListener('anf-private-session-change', function () {
+        buildEpoch++;
+        if (root.speechSynthesis) {
+          try { root.speechSynthesis.cancel(); } catch (e) {}
+        }
+        var fresh = build();
+        if (current.card.parentNode) {
+          current.card.parentNode.replaceChild(fresh.card, current.card);
+        }
+        current = fresh;
+      });
+    }
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', mount);

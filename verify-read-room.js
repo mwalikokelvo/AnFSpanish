@@ -143,4 +143,103 @@ assert.ok(backup.includes("'anf-spanish-read-room-v1'"), 'backup store wired');
 const sp = fs.readFileSync(path.join(root, 'app', 'student-picks.js'), 'utf8');
 assert.ok(sp.includes('AnFSpanishHook') && sp.includes('addToReview'),
   'student-picks saves enter Review deck');
+
+/* Phrase gloss follows the tapped occurrence, not any occurrence. */
+{
+  const sentence = 'Tengo que leer el libro que compraste.';
+  const firstQue = sentence.indexOf('que');
+  const secondQue = sentence.indexOf('que', firstQue + 1);
+  assert.ok(R.phraseForWord(sentence, 'que', firstQue), 'que inside tener que');
+  assert.strictEqual(R.phraseForWord(sentence, 'que', secondQue), null,
+    'relative que outside the phrase gets no phrase gloss');
+}
+
+/* Reverse match never offers an equally correct translation. */
+{
+  const hairDeck = [
+    { es: 'cabello', en: 'hair' }, { es: 'pelo', en: 'hair' },
+    { es: 'casa', en: 'house' }, { es: 'libro', en: 'book' },
+    { es: 'agua', en: 'water' }, { es: 'sol', en: 'sun' }];
+  for (let seed = 1; seed <= 60; seed++) {
+    R.makeReverse(hairDeck, seed).forEach(item => {
+      if (item.prompt === 'hair') {
+        const both = item.options.includes('cabello') && item.options.includes('pelo');
+        assert.ok(!both, 'cabello/pelo never both options for hair (seed ' + seed + ')');
+      }
+    });
+  }
+}
+
+/* TSV export preserves complete card text (no 80/160 truncation). */
+{
+  const longEn = 'x'.repeat(220), longEs = 'y'.repeat(120);
+  const out = R.tsvExport([{ es: longEs, en: longEn }], []);
+  assert.ok(out.includes(longEs) && out.includes(longEn), 'full fields exported');
+  assert.strictEqual(R.cleanDeck([{ es: longEs, en: longEn }])[0].en.length, 160,
+    'games cleaner still bounded for display');
+}
+
+/* Private-session store: fail-closed, transient, fenced. */
+function fakeStorage(failSet) {
+  const data = {};
+  return { data, getItem: k => (k in data ? data[k] : null),
+    setItem: (k, v) => { if (failSet) throw new Error('quota'); data[k] = String(v); } };
+}
+function fakeSafe() {
+  let priv = false, gen = 0;
+  return { shouldPersist: () => !priv, privateSessionGeneration: () => gen,
+    enter() { priv = true; gen++; }, exit() { priv = false; } };
+}
+{
+  const storage = fakeStorage(), safe = fakeSafe();
+  const store = R.createStore(storage, () => safe);
+  let st = store.load();
+  R.addText(st, 'Normal', 'Texto sintético normal.', 1);
+  assert.strictEqual(store.save(st), true, 'normal save persists');
+
+  safe.enter();
+  st = store.refresh();
+  assert.strictEqual(st.texts.length, 0, 'durable texts not read while private');
+  R.addText(st, 'Privado', 'Texto sintético privado.', 2);
+  st.freeWrites.unshift({ prompt: 'p', text: 'escritura privada sintética', at: 2 });
+  assert.strictEqual(store.save(st), false, 'private save refused');
+  assert.ok(!storage.data[R.KEY].includes('privad'), 'private text never persisted');
+
+  safe.exit();
+  assert.strictEqual(store.save(st), false,
+    'private transient state cannot save after leaving private');
+  const stale = st;
+  st = store.refresh();
+  assert.strictEqual(st.texts.length, 1, 'durable text back after private');
+  assert.strictEqual(st.freeWrites.length, 0, 'private free writing discarded');
+  assert.strictEqual(store.save(stale), false, 'stale pre-transition state fenced by identity');
+
+  safe.enter(); safe.exit();
+  assert.strictEqual(store.save(st), false, 'generation fence after private interval');
+
+  const noGuard = R.createStore(storage, () => null);
+  const ng = noGuard.load();
+  assert.strictEqual(ng.texts.length, 0, 'missing guard: durable state not read');
+  R.addText(ng, 'X', 'Texto sintético sin guardián.', 3);
+  assert.strictEqual(noGuard.save(ng), false, 'missing guard: save refused');
+  assert.ok(!storage.data[R.KEY].includes('guardián'));
+
+  const quota = R.createStore(fakeStorage(true), () => fakeSafe());
+  const qs = quota.load();
+  R.addText(qs, 'Q', 'Texto sintético.', 4);
+  assert.strictEqual(quota.save(qs), false, 'failed save reported, not claimed');
+}
+
+/* Wiring: local-only hook, public list API, free-writing retrieval. */
+assert.ok(appJs.includes("speak(text, 'es-ES', null, onEnd || null, true)"),
+  'hook speak is localOnly');
+assert.ok(src.includes('bi.store().list()') && !src.includes('listMeta'),
+  'public book-store listing method');
+assert.ok(src.includes('renderFreeWrites') && src.includes("'Reopen'"),
+  'saved free writing can be reopened');
+assert.ok(src.includes('anf-private-session-change'),
+  'privacy transition rebuilds the card');
+assert.ok(src.includes('deckEntries') && src.includes('no durable deck read while private'),
+  'deck not read while private');
+
 console.log('verify-read-room: PASS');
