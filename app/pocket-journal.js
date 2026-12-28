@@ -395,7 +395,7 @@
   }
   function btn(label) {
     var b = el('button', 'btn small', label);
-    b.type = 'button'; b.style.minHeight = '44px';
+    b.type = 'button'; b.style.minHeight = '48px';
     return b;
   }
 
@@ -434,7 +434,7 @@
     input.placeholder = 'Escribe una línea en español…';
     input.style.width = '100%'; input.maxLength = 2000;
     var addBtn = btn('Añadir a hoy'); addBtn.className = 'btn primary';
-    addBtn.id = 'journal-add'; addBtn.style.minHeight = '44px';
+    addBtn.id = 'journal-add'; addBtn.style.minHeight = '48px';
     var exportBtn = btn('Exportar (.txt)'); exportBtn.id = 'journal-export';
     var note = el('p', 'muted small'); note.id = 'journal-note';
     note.setAttribute('role', 'status');

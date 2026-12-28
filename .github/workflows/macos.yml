@@ -1,0 +1,180 @@
+# macOS build (Tauri v2): .app + .dmg for Apple Silicon and Intel.
+#
+# Free route only: no Apple Developer account, no Developer ID certificate,
+# no notarization, no secrets. The app is ad-hoc signed
+# (bundle.macOS.signingIdentity "-" in src-tauri/tauri.conf.json), which
+# seals the whole bundle so Apple Silicon will run it, but Gatekeeper will
+# still block the first launch of a downloaded copy because it is not
+# notarized. INSTALL-macOS.txt inside each artifact says exactly how to
+# allow it, and the artifact names say adhoc-not-notarized so nobody
+# mistakes this for a signed release.
+#
+# Separate arm64 / x86_64 builds, not a universal binary: the ~372 MB
+# frontend is embedded per architecture, so universal would roughly double
+# the download (~730 MB) for no benefit to the person installing it.
+#
+# Runs on pull requests that touch the native shell and by hand
+# (Actions > macOS > Run workflow). Not on every push: macOS runner time
+# is the scarcest CI resource here. This workflow only uploads build
+# artifacts; it never publishes a release. release.yml is untouched.
+name: macOS
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/macos.yml'
+      - 'src-tauri/**'
+      - 'package.json'
+      - 'package-lock.json'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos-build:
+    name: macOS ${{ matrix.label }} .app + .dmg (ad-hoc, not notarized)
+    runs-on: macos-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: aarch64-apple-darwin
+            label: arm64
+            arch: arm64
+            mac: Apple Silicon (M1 or later)
+          - target: x86_64-apple-darwin
+            label: x86_64
+            arch: x86_64
+            mac: Intel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install the pinned Tauri CLI
+        run: npm ci --no-audit --no-fund
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: cargo-macos-${{ matrix.label }}-${{ hashFiles('src-tauri/Cargo.lock') }}
+      - name: Read and validate the app version
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          case "$version" in
+            *[!0-9A-Za-z.+-]*|'')
+              echo "::error title=Version::Unsafe version string: $version"
+              exit 1
+              ;;
+          esac
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "Building AnF Spanish $version for ${{ matrix.mac }}"
+      - name: Build the .app and .dmg (full frontend embedded, ad-hoc signed)
+        run: npx tauri build --target ${{ matrix.target }} --bundles app,dmg
+      - name: Verify the bundle, then collect artifacts with checksums
+        env:
+          LABEL: ${{ matrix.label }}
+          ARCH: ${{ matrix.arch }}
+          MAC: ${{ matrix.mac }}
+          TARGET: ${{ matrix.target }}
+        run: |
+          set -euo pipefail
+          bundle="src-tauri/target/$TARGET/release/bundle"
+          app="$bundle/macos/AnF Spanish.app"
+          test -d "$app"
+          test -f "$app/Contents/Info.plist"
+          test -n "$(find "$app/Contents/Resources" -name '*.icns' -print -quit)"
+          binary="$app/Contents/MacOS/anf-spanish"
+          test -x "$binary"
+          file "$binary"
+          archs=$(lipo -archs "$binary")
+          echo "Binary architectures: $archs"
+          case " $archs " in
+            *" $ARCH "*) ;;
+            *)
+              echo "::error title=Architecture::Expected $ARCH, got: $archs"
+              exit 1
+              ;;
+          esac
+          # Ad-hoc signature must seal the whole bundle (Info.plist, icon,
+          # resources), not just the linker-signed binary.
+          codesign --verify --deep --strict --verbose=2 "$app"
+          codesign -dv --verbose=4 "$app" 2>&1 | tee codesign.txt
+          grep -q 'Signature=adhoc' codesign.txt
+          # Expected to be rejected: ad-hoc is not Developer ID and the app
+          # is not notarized. Report it, never gate on it, never hide it.
+          if spctl --assess --type execute --verbose "$app"; then
+            echo "spctl accepted the app (unexpected for ad-hoc; noted, not claimed)"
+          else
+            echo "spctl rejected the app as expected: not notarized, Gatekeeper will ask on first launch"
+          fi
+          dmg=$(find "$bundle/dmg" -name '*.dmg' -print -quit)
+          test -n "$dmg"
+          hdiutil verify "$dmg"
+          mkdir -p dist
+          cp "$dmg" "dist/AnF-Spanish-$VERSION-macos-$LABEL-adhoc-not-notarized.dmg"
+          ditto -c -k --keepParent "$app" \
+            "dist/AnF-Spanish-$VERSION-macos-$LABEL-adhoc-not-notarized.app.zip"
+          cat > dist/INSTALL-macOS.txt <<EOF
+          AnF Spanish $VERSION for macOS ($MAC, $LABEL)
+
+          This build is ad-hoc signed and NOT notarized. There is no Apple
+          Developer account behind it, so macOS Gatekeeper will block the
+          first launch of a downloaded copy. That warning is expected; it
+          does not mean the download is corrupt. Only continue if you got
+          this file from the official AnFSpanish repository and the
+          SHA256 checksum below matches.
+
+          1. Verify the download (in Terminal, in the folder with the files):
+               shasum -a 256 -c SHA256SUMS
+             Every line must say OK.
+          2. Open the .dmg and drag "AnF Spanish" into Applications.
+             (Or unzip the .app.zip and move "AnF Spanish.app" there.)
+          3. Try to open AnF Spanish from Applications. macOS will refuse
+             because the developer cannot be verified.
+          4. Open System Settings > Privacy & Security, scroll down, and
+             click "Open Anyway" next to the AnF Spanish message, then
+             confirm "Open". On older macOS, right-click (Control-click)
+             the app and choose Open instead. You only do this once.
+          5. If macOS instead says the app "is damaged", first re-check the
+             SHA256 in step 1. If it matches, remove the download
+             quarantine flag from this one app in Terminal:
+               xattr -dr com.apple.quarantine "/Applications/AnF Spanish.app"
+             then open it again.
+
+          Pick the right download: arm64 for Apple Silicon (M1 or later),
+          x86_64 for Intel Macs. Everything is bundled, so the app works
+          fully offline. Updates are manual: download the newer build and
+          replace the app. To uninstall, drag it to the Trash.
+          EOF
+          (cd dist && shasum -a 256 *.dmg *.app.zip INSTALL-macOS.txt > SHA256SUMS)
+          cat dist/SHA256SUMS
+          ls -lh dist
+          {
+            echo "## macOS $LABEL ($MAC)"
+            echo ""
+            echo "Ad-hoc signed, **not notarized** (no Apple Developer account)."
+            echo "Gatekeeper will block first launch; see INSTALL-macOS.txt in the artifact."
+            echo ""
+            echo '```'
+            cat dist/SHA256SUMS
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anf-spanish-macos-${{ matrix.label }}
+          path: dist/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14

@@ -175,7 +175,7 @@ const INSPECT = `(() => {
      A visible label or icon must stay inside its own button, every tab
      keeps an accessible name (aria-label or label text, even when the
      label is visually hidden icons-only), and height never drops under
-     44px. Width is not asserted at 44: eight tabs need 352px, so at
+     48px. Width is not asserted at 44: eight tabs need 352px, so at
      320px a 44px-wide row is physically impossible without hiding a
      section — all eight stay visible, 39.5px wide x 48px tall there. */
   const navIssues = [];
@@ -185,7 +185,7 @@ const INSPECT = `(() => {
     const name = (b.getAttribute('aria-label') || (span && span.textContent) || '').trim();
     const what = name || b.getAttribute('data-view') || 'nav tab';
     if (!name) navIssues.push(what + ': no accessible name');
-    if (r.height < 44) navIssues.push(what + ': target ' + Math.round(r.height) + 'px tall (<44)');
+    if (r.height < 48) navIssues.push(what + ': target ' + Math.round(r.height) + 'px tall (<48)');
     if (r.left < -1 || r.right > vw + 1) navIssues.push(what + ': tab outside viewport');
     for (const el of [span, b.querySelector('svg')]) {
       if (!el) continue;
@@ -198,16 +198,18 @@ const INSPECT = `(() => {
   }
 
   /* Thumb audit, rendered: every visible interactive element in the
-     active view must present a >=44x44 hit area (house thumb test;
-     Material 48 is the aim for primary touch surfaces, 44 the floor).
-     Named exceptions, same as design-probe: tappable reading words
-     (.story-word, padded inside line-height), crossword cells
-     (.xw-table, >=30px density floor), inline .linklike inside a
-     sentence (incl. inline links in a paragraph), the visually-hidden
-     file input behind its real Import button, and checkbox/radio
-     inputs whose wrapping label is the
-     >=44px target. Width is asserted too: a 44px-tall, 20px-wide
-     icon button is still a missed thumb. */
+     active view must present a >=48x48 hit area (house thumb test,
+     user video Dec 28 2026: thumb pad ~7mm, 24px icon fails, Apple
+     44pt, Material 48dp; 44 is a labelled floor only where 48 breaks
+     the layout). Named exceptions, same as tools/check-thumb-test.js:
+     tappable reading words (.story-word, padded inside line-height),
+     crossword cells (.xw-table, >=30px density floor), inline
+     .linklike inside a sentence (incl. inline links in a paragraph),
+     the visually-hidden file input behind its real Import button,
+     checkbox/radio inputs whose wrapping label is the >=48px target,
+     and .replay-span timeline width (width encodes duration; its
+     height must still be 48). Width is asserted too: a 48px-tall,
+     20px-wide icon button is still a missed thumb. */
   const thumbIssues = [];
   {
     const scope = active || document.body;
@@ -215,21 +217,22 @@ const INSPECT = `(() => {
     for (const el of scope.querySelectorAll(sel)) {
       if (el.closest('.bottomnav')) continue; /* nav: own checks + 320px width exception above */
       if (!vis(el)) continue;
-      if (el.matches('.story-word, .xw-table td, .xw-table input, .linklike:not(.standalone), .imported-file')) continue;
+      if (el.matches('.story-word, .xw-table td, .xw-table input, .linklike:not(.standalone), .imported-file, .bs-select-hidden')) continue;
       /* Inline link inside a sentence: WCAG inline exception, same as .linklike. */
       if (el.tagName === 'A' && el.closest('p') && getComputedStyle(el).display === 'inline') continue;
       if (el.type === 'hidden') continue;
       const r = el.getBoundingClientRect();
       if ((el.type === 'checkbox' || el.type === 'radio')) {
         const lab = el.closest('label');
-        if (lab && lab.getBoundingClientRect().height >= 44) continue;
+        if (lab && lab.getBoundingClientRect().height >= 48) continue;
       }
-      if (r.width < 44 || r.height < 44) {
+      const minW = el.matches('.replay-span') ? 0 : 48;
+      if (r.width < minW || r.height < 48) {
         const label = (el.getAttribute('aria-label') || el.textContent || el.tagName).trim().replace(/\\s+/g, ' ').slice(0, 36);
         const cls = typeof el.className === 'string' && el.className.trim()
           ? '.' + el.className.trim().split(/\\s+/).join('.') : '';
         thumbIssues.push(el.tagName.toLowerCase() + cls + ' "' + label + '" ' +
-          Math.round(r.width) + 'x' + Math.round(r.height) + 'px (<44)');
+          Math.round(r.width) + 'x' + Math.round(r.height) + 'px (<48 thumb target)');
       }
     }
   }
@@ -402,6 +405,7 @@ async function main() {
     /* ---- real app ---- */
     const VIEWS = [
       ['explore', '#search-input'], ['stories', '#story-list'], ['review', '#review-body'],
+      ['selftalk', '#selftalk-prompt'],
       ['learn', '#levels'], ['vocab', '#vocab-list'], ['grammar', '#conj-input'], ['more', '#progress-backup-card']
     ];
     const openView = async view => {

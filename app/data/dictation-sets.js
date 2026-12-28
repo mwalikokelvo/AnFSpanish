@@ -706,5 +706,61 @@ var ANF_DICTATION = [
         "en": "Thank you very much, I'll be back next month."
       }
     ]
-  }
+  },
+  { id: 'emergency-help', title: 'Emergency and asking for help', sentences: [
+    { r: 'all', es: '¡Ayuda, por favor!', en: 'Help, please!' },
+    { r: 'all', es: 'Llame a una ambulancia, rápido.', en: 'Call an ambulance, quickly.' },
+    { r: 'es', es: 'He perdido la cartera en el metro.', en: 'I have lost my wallet on the metro.' },
+    { r: 'la', es: 'Perdí mi billetera en el metro.', en: 'I lost my wallet on the metro.' },
+    { r: 'all', es: 'No me siento bien, necesito sentarme.', en: 'I do not feel well, I need to sit down.' },
+    { r: 'all', es: '¿Dónde está la comisaría más cercana?', en: 'Where is the nearest police station?' },
+    { r: 'all', es: 'Mi teléfono no tiene batería.', en: 'My phone has no battery.' },
+    { r: 'es', es: '¿Puede llamar a un taxi para mí?', en: 'Can you call a taxi for me?' },
+    { r: 'la', es: '¿Me puede pedir un taxi, por favor?', en: 'Can you order me a taxi, please?' },
+    { r: 'all', es: 'Estoy perdido, ¿me puede ayudar?', en: 'I am lost, can you help me?' },
+    { r: 'all', es: 'Tengo alergia a los cacahuetes.', en: 'I am allergic to peanuts.' },
+    { r: 'all', es: 'Gracias por su ayuda, de verdad.', en: 'Thank you for your help, truly.' }
+  ] },
+  { id: 'home-repairs', title: 'At home: repairs and problems', sentences: [
+    { r: 'all', es: 'La llave del baño gotea toda la noche.', en: 'The bathroom tap drips all night.' },
+    { r: 'es', es: 'Se ha roto la calefacción otra vez.', en: 'The heating has broken again.' },
+    { r: 'la', es: 'Se dañó la calefacción otra vez.', en: 'The heating broke again.' },
+    { r: 'all', es: 'No hay agua caliente esta mañana.', en: 'There is no hot water this morning.' },
+    { r: 'all', es: '¿Cuándo puede venir el fontanero?', en: 'When can the plumber come?' },
+    { r: 'es', es: 'La nevera hace un ruido muy raro.', en: 'The fridge makes a very strange noise.' },
+    { r: 'la', es: 'El refrigerador hace un ruido muy raro.', en: 'The fridge makes a very strange noise.' },
+    { r: 'all', es: 'Se fue la luz en todo el edificio.', en: 'The power went out in the whole building.' },
+    { r: 'all', es: 'Necesito cambiar la bombilla de la cocina.', en: 'I need to change the kitchen light bulb.' },
+    { r: 'all', es: 'La puerta no cierra bien desde ayer.', en: 'The door has not closed properly since yesterday.' },
+    { r: 'all', es: '¿Cuánto cuesta arreglar la ventana?', en: 'How much does it cost to fix the window?' },
+    { r: 'all', es: 'Mañana viene el técnico a las diez.', en: 'The technician comes tomorrow at ten.' }
+  ] },
+  { id: 'classroom', title: 'In class and studying', sentences: [
+    { r: 'all', es: '¿Puede repetir la pregunta, por favor?', en: 'Can you repeat the question, please?' },
+    { r: 'all', es: 'No entiendo esta palabra, ¿qué significa?', en: 'I do not understand this word, what does it mean?' },
+    { r: 'es', es: '¿Cómo se escribe vuestro apellido?', en: 'How do you write your surname?' },
+    { r: 'la', es: '¿Cómo se escribe su apellido?', en: 'How do you write your surname?' },
+    { r: 'all', es: 'Ayer estudié dos horas en la biblioteca.', en: 'Yesterday I studied two hours in the library.' },
+    { r: 'all', es: 'El examen es el viernes que viene.', en: 'The exam is next Friday.' },
+    { r: 'all', es: '¿Puedo entregar la tarea mañana?', en: 'Can I hand in the homework tomorrow?' },
+    { r: 'all', es: 'Habla más despacio, por favor.', en: 'Speak more slowly, please.' },
+    { r: 'all', es: 'Quiero practicar la conversación cada día.', en: 'I want to practise conversation every day.' },
+    { r: 'all', es: 'La profesora explica muy bien la gramática.', en: 'The teacher explains grammar very well.' },
+    { r: 'all', es: '¿A qué hora empieza la clase de español?', en: 'At what time does the Spanish class start?' },
+    { r: 'all', es: 'Hoy aprendí diez palabras nuevas.', en: 'Today I learned ten new words.' }
+  ] },
+  { id: 'work-meeting', title: 'Work and meetings', sentences: [
+    { r: 'all', es: 'La reunión empieza a las nueve en punto.', en: 'The meeting starts at nine sharp.' },
+    { r: 'es', es: '¿Podemos quedar el jueves por la mañana?', en: 'Can we meet on Thursday morning?' },
+    { r: 'la', es: '¿Podemos reunirnos el jueves en la mañana?', en: 'Can we meet on Thursday morning?' },
+    { r: 'all', es: 'Le envío el informe esta tarde.', en: 'I will send you the report this afternoon.' },
+    { r: 'all', es: 'Necesito más tiempo para terminar el proyecto.', en: 'I need more time to finish the project.' },
+    { r: 'all', es: '¿Quién se encarga de llamar al cliente?', en: 'Who is in charge of calling the client?' },
+    { r: 'es', es: 'Estoy de vacaciones la semana que viene.', en: 'I am on holiday next week.' },
+    { r: 'la', es: 'Estoy de vacaciones la próxima semana.', en: 'I am on vacation next week.' },
+    { r: 'all', es: 'El jefe quiere hablar con todo el equipo.', en: 'The boss wants to talk with the whole team.' },
+    { r: 'all', es: 'Trabajo desde casa los lunes y los viernes.', en: 'I work from home on Mondays and Fridays.' },
+    { r: 'all', es: '¿A qué hora sales hoy del trabajo?', en: 'At what time do you leave work today?' },
+    { r: 'all', es: 'Gracias por tu ayuda con la presentación.', en: 'Thanks for your help with the presentation.' }
+  ] }
 ];
