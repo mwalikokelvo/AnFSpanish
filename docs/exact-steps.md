@@ -5,7 +5,11 @@ One card on Explore (`app/exact-steps.js`, self-mounting into
 Every step is doable inline; external resources are labelled links
 only, nothing third-party is bundled or copied. All content is
 original. State is localStorage-only (`anf-exact-steps-v1`); a fresh
-install starts empty; no message leaves the device.
+install starts empty; no message leaves the device. Private session
+is fail-closed: durable state is neither read nor written, journal/
+pen-pal work is transient and discarded on any privacy transition,
+and speech uses a verified on-device Spanish voice only (no network
+voice fallback, including for typed journal text).
 
 1. **100 most common words** — ten at a time, each in a sentence,
    listen + mark known; links into the existing Frequency deck.
@@ -13,12 +17,14 @@ install starts empty; no message leaves the device.
    why; links to in-app Thinking lessons and the free external
    Language Transfer Complete Spanish course.
 3. **Comprehensible input** — original graded scenes
-   (Superbeginner→Advanced), slow listen, gist check, minutes logged
-   to an hours roadmap; external Dreaming Spanish / Spanish After
+   (Superbeginner→Advanced), slow listen, gist check, practice time credited from actual time on the story
+   (capped at its estimate, once per story per day; not measured
+   listening) toward an hours roadmap; external Dreaming Spanish / Spanish After
    Hours links for bingeing.
 4. **30-day journal** — day themes about your own life, sentence
    starters, vocab, tip, read-aloud challenge, confidence mark,
-   weekly reflection, export/print, completion certificate line,
+   weekly reflection, export/print, completion certificate line
+   (30 distinct days, not 30 rows),
    pronunciation cheat sheet. Days 1–7 are the starter week.
 5. **Communicate** — local pen pal with dialect choice
    (México/España/Colombia/Puerto Rico/Argentina), instant pattern

@@ -3,7 +3,9 @@
    one place on Explore, each step doable inline (not a link farm):
    1) the 100 most common words, ten at a time, in sentences;
    2) thinking-method grammar — prompt, pause, say it aloud, reveal;
-   3) comprehensible input at your level, minutes logged to a roadmap;
+   3) comprehensible input at your level, practice time credited from
+      actual time on the story (capped, once per story/day — not
+      measured listening) toward a roadmap;
    4) a 30-day journal (7-day starter inside it) about your own life;
    5) communicate — a local pen pal who corrects every message, plus
       a human-exchange kit (correction request, Moments draft, split
@@ -169,13 +171,78 @@
   ];
 
   function dateKey(d) { d = d || new Date(); function p(n){return (n<10?'0':'')+n;} return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
-  function emptyState() { return { days:{}, known:{}, thinkDone:{}, inputMinutes:0, inputLevel:'Superbeginner', journal:[], confidence:{}, chat:[], dialect:'mexico', saved:[], corrections:[], swaps:{}, errors:{} }; }
+  function emptyState() { return { days:{}, known:{}, thinkDone:{}, inputMinutes:0, inputSeconds:0, inputCredited:{}, inputLevel:'Superbeginner', journal:[], confidence:{}, chat:[], dialect:'mexico', saved:[], corrections:[], swaps:{}, errors:{} }; }
   function normalizeState(v) { var s = emptyState(); if (!v || typeof v !== 'object') return s; Object.keys(s).forEach(function(k){ if (v[k] !== undefined) s[k] = v[k]; }); return s; }
   function dayProgress(state, key) { var d = (state.days || {})[key] || {}; return ['words','think','input','journal','talk'].filter(function(s){return d[s];}).length; }
   function roadmapStage(minutes) { var h = minutes / 60, cur = ROADMAP[0]; ROADMAP.forEach(function(r){ if (h >= r.h) cur = r; }); return cur; }
+  /* Distinct calendar days with a journal entry — rows on one day
+     never inflate the 30-day certificate. */
+  function distinctJournalDays(journal) {
+    var seen = {};
+    (journal || []).forEach(function (e) { if (e && e.date) seen[e.date] = true; });
+    return Object.keys(seen).length;
+  }
+  /* Practice credit is actual time on the story, capped at the
+     story's estimated length — a correct gist click alone earns
+     nothing, and this is practice time, not measured listening. */
+  function creditedSeconds(storyMinutes, elapsedMs) {
+    var cap = Math.max(0, Math.floor((storyMinutes || 0) * 60));
+    var spent = Math.floor(Math.max(0, elapsedMs || 0) / 1000);
+    return Math.min(cap, spent);
+  }
+  function totalInputMinutes(state) {
+    return (state.inputMinutes || 0) + Math.floor((state.inputSeconds || 0) / 60);
+  }
+  /* Only a verified on-device Spanish voice may speak here; typed
+     journal/pen-pal text must never reach a network voice. */
+  function pickLocalVoice(voices) {
+    var list = Array.isArray(voices) ? voices : [];
+    var local = list.filter(function (v) {
+      return v && v.localService === true && /^es([-_]|$)/i.test(v.lang || '');
+    });
+    return local.filter(function (v) { return /^es[-_]ES/i.test(v.lang); })[0] ||
+      local[0] || null;
+  }
+  var KEY = 'anf-exact-steps-v1';
+  /* Fail-closed store. Without the private-session guard, or while
+     private, durable state is neither read nor written: the session
+     works on transient state that is discarded on any privacy
+     transition and can never be saved later (loadPrivate fence),
+     and a normal load fenced by generation cannot save after a
+     private interval. */
+  function createStore(storage, safeFn) {
+    var state = emptyState(), generation = null, loadPrivate = true;
+    function safe() { try { return safeFn(); } catch (e) { return null; } }
+    function canPersist() {
+      var s = safe();
+      return !!(s && typeof s.shouldPersist === 'function' && s.shouldPersist());
+    }
+    function gen() {
+      var s = safe();
+      return s && typeof s.privateSessionGeneration === 'function'
+        ? s.privateSessionGeneration() : null;
+    }
+    function load() {
+      generation = gen();
+      loadPrivate = !canPersist();
+      if (loadPrivate || !storage) { state = emptyState(); return state; }
+      try { state = normalizeState(JSON.parse(storage.getItem(KEY))); }
+      catch (e) { state = emptyState(); }
+      return state;
+    }
+    function save() {
+      if (loadPrivate || !canPersist() || !storage) return false;
+      if (gen() !== generation) return false;
+      try { storage.setItem(KEY, JSON.stringify(state)); return true; }
+      catch (e) { return false; }
+    }
+    return { load: load, save: save, refresh: load, canPersist: canPersist,
+      isPrivate: function () { return loadPrivate; },
+      get state() { return state; } };
+  }
   function weeklyReport(state) {
     var errs = Object.keys(state.errors || {}).sort(function(a,b){return state.errors[b]-state.errors[a];});
-    return { journalDays:(state.journal||[]).length, inputMinutes:state.inputMinutes||0,
+    return { journalDays:distinctJournalDays(state.journal), inputMinutes:totalInputMinutes(state),
       knownWords:Object.keys(state.known||{}).length, messages:(state.chat||[]).filter(function(m){return m.from==='me';}).length,
       topError:errs[0] || null, saved:(state.saved||[]).length };
   }
@@ -184,29 +251,55 @@
     journalDay:journalDay, PRONUN:PRONUN, DIALECTS:DIALECTS, correctMessage:correctMessage,
     penpalReply:penpalReply, COGNATES:COGNATES, SWAPS:SWAPS, CHUNKS:CHUNKS,
     dateKey:dateKey, emptyState:emptyState, normalizeState:normalizeState,
-    dayProgress:dayProgress, roadmapStage:roadmapStage, weeklyReport:weeklyReport };
+    dayProgress:dayProgress, roadmapStage:roadmapStage, weeklyReport:weeklyReport,
+    distinctJournalDays:distinctJournalDays, creditedSeconds:creditedSeconds,
+    totalInputMinutes:totalInputMinutes, pickLocalVoice:pickLocalVoice,
+    createStore:createStore, KEY:KEY };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.ExactSteps = api;
 
   /* ================= DOM (browser only) ================= */
   if (typeof document === 'undefined') return;
-  var KEY = 'anf-exact-steps-v1';
-  function load() { try { return normalizeState(JSON.parse(localStorage.getItem(KEY))); } catch (e) { return emptyState(); } }
-  function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  /* Local voice only, verified: no on-device Spanish voice means no
+     speech at all — never a network/default fallback. Returns false
+     so the UI can say so honestly. */
   function speak(text, rate) {
-    try { var u = new SpeechSynthesisUtterance(text); u.lang = 'es-ES'; u.rate = rate || 0.9;
-      var v = speechSynthesis.getVoices().filter(function(x){return /^es/i.test(x.lang);})[0]; if (v) u.voice = v;
-      speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
+    try {
+      if (!root.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') return false;
+      var v = pickLocalVoice(root.speechSynthesis.getVoices());
+      if (!v) return false;
+      var u = new SpeechSynthesisUtterance(text);
+      u.voice = v; u.lang = v.lang; u.rate = rate || 0.9;
+      root.speechSynthesis.cancel(); root.speechSynthesis.speak(u);
+      return true;
+    } catch (e) { return false; }
   }
 
   function mount() {
     var host = document.getElementById('exact-steps');
     if (!host || host.dataset.mounted) return;
     host.dataset.mounted = '1';
-    var state = load(), open = 'words', thinkIdx = 0, revealed = false, inputIdx = 0, timer = null;
+    var ls = null; try { ls = root.localStorage || null; } catch (e) { ls = null; }
+    var store = createStore(ls,
+      function () { return root.AnFSpanishSafe || null; });
+    var state = store.load(), open = 'words', thinkIdx = 0, revealed = false, inputIdx = 0, timer = null;
+    var voiceNote = '', storyKey = '', storyStartedAt = 0;
+    function save() { return store.save(); }
+    /* Any privacy transition discards transient state wholesale:
+       private journal/chat can never ride into a later normal save,
+       and durable entries are not shown while private. */
+    if (typeof root.addEventListener === 'function') {
+      root.addEventListener('anf-private-session-change', function () {
+        clearInterval(timer);
+        if (root.speechSynthesis) { try { root.speechSynthesis.cancel(); } catch (e) {} }
+        state = store.refresh();
+        storyKey = ''; voiceNote = '';
+        render();
+      });
+    }
 
-    function mark(step) { var k = dateKey(); state.days[k] = state.days[k] || {}; state.days[k][step] = true; save(state); }
+    function mark(step) { var k = dateKey(); state.days[k] = state.days[k] || {}; state.days[k][step] = true; save(); }
     function today() { return state.days[dateKey()] || {}; }
 
     function render() {
@@ -220,6 +313,8 @@
         '<h3>Today: ' + done + '/5 steps</h3>' +
         '<p class="muted small">Same five moves every day. Small and daily beats big and rare. ' +
         'External resources are labelled links; everything else works offline here.</p>' +
+        (store.isPrivate() ? '<p class="muted small"><strong>Private session:</strong> journal, pen-pal messages and progress here are not saved on this device and are discarded when the session changes.</p>' : '') +
+        (voiceNote ? '<p class="muted small" role="status">' + esc(voiceNote) + '</p>' : '') +
         '<div class="es-steps" role="tablist">' + steps.map(function (s) {
           return '<button type="button" class="btn small' + (open === s[0] ? ' primary' : '') + '" data-es-open="' + s[0] + '">' +
             (t[s[0]] ? '✓ ' : '') + esc(s[1]) + '</button>';
@@ -252,7 +347,9 @@
       }
       if (step === 'input') {
         var items = INPUT.filter(function(x){return x.level === state.inputLevel;});
-        var it = items[inputIdx % items.length], stage = roadmapStage(state.inputMinutes);
+        var it = items[inputIdx % items.length], stage = roadmapStage(totalInputMinutes(state));
+        var key = state.inputLevel + ':' + it.title;
+        if (storyKey !== key) { storyKey = key; storyStartedAt = Date.now(); }
         return '<h4>Step 3 · Listen &amp; watch (comprehensible input)</h4>' +
           '<p class="muted small">Level: ' + ['Superbeginner','Beginner','Intermediate','Advanced'].map(function(l){
             return '<button type="button" class="btn small' + (state.inputLevel===l?' primary':'') + '" data-es-level="' + l + '">' + l + '</button>'; }).join(' ') + '</p>' +
@@ -262,12 +359,12 @@
           '<p><strong>Gist check:</strong> ' + esc(it.gist) + '</p>' + it.opts.map(function(o,i){
             return '<button type="button" class="btn small" data-es-gist="' + i + '">' + esc(o) + '</button>'; }).join(' ') +
           '<p class="muted small" id="es-gist-out"></p>' +
-          '<p class="muted small">Input logged: ' + state.inputMinutes + ' min · roadmap stage: <strong>' + esc(stage.label) + '</strong>. ' +
+          '<p class="muted small">Practice time credited: ' + totalInputMinutes(state) + ' min (actual time on stories, capped at each story\u2019s estimate; not measured listening) · roadmap stage: <strong>' + esc(stage.label) + '</strong>. ' +
           'Binge more (external): <a href="https://www.youtube.com/@DreamingSpanish" target="_blank" rel="noopener">Dreaming Spanish ↗</a> · ' +
           '<a href="https://www.youtube.com/@SpanishAfterHours" target="_blank" rel="noopener">Spanish After Hours ↗</a></p>';
       }
       if (step === 'journal') {
-        var n = Math.min(30, state.journal.length + 1), d = journalDay(n);
+        var n = Math.min(30, distinctJournalDays(state.journal) + 1), d = journalDay(n);
         var last = state.journal[state.journal.length - 1];
         return '<h4>Step 4 · Journal — day ' + n + ' of 30' + (n <= 7 ? ' (7-day starter)' : '') + '</h4>' +
           '<p><strong>' + esc(d.theme) + '</strong> · ' + esc(d.prompt) + '</p>' +
@@ -280,7 +377,7 @@
           '<button type="button" class="btn small" data-es-journal-read="1">Read aloud</button> ' +
           '<button type="button" class="btn small" data-es-journal-export="1">Export / print</button>' +
           (n % 7 === 0 ? '<p class="muted small">Weekly reflection: what got easier this week? Write one line about it above too.</p>' : '') +
-          (state.journal.length >= 30 ? '<p><strong>🏅 30 days complete.</strong> Certificate earned — keep the streak, start again deeper.</p>' : '') +
+          (distinctJournalDays(state.journal) >= 30 ? '<p><strong>🏅 30 days complete.</strong> Certificate earned — keep the streak, start again deeper.</p>' : '') +
           (last ? '<p class="muted small">Last entry (' + esc(last.date) + '): ' + esc(last.text.slice(0, 120)) + '…</p>' : '') +
           '<details><summary>Pronunciation cheat sheet</summary><ul>' + PRONUN.map(function(p){return '<li><strong>'+esc(p[0])+'</strong> — '+esc(p[1])+'</li>';}).join('') + '</ul></details>';
       }
@@ -299,7 +396,7 @@
         '<button type="button" class="btn small" data-es-recall="1">Recall &amp; rewrite last</button> ' +
         '<button type="button" class="btn small" data-es-save-phrase="1">Save last phrase</button></p>' +
         (rep.topError ? '<p class="muted small">Mini-lesson from your errors: <strong>' + esc(rep.topError) + '</strong></p>' : '') +
-        '<p class="muted small">Weekly report: ' + rep.journalDays + ' journal days · ' + rep.inputMinutes + ' input min · ' +
+        '<p class="muted small">Weekly report: ' + rep.journalDays + ' journal days · ' + rep.inputMinutes + ' practice min · ' +
         rep.knownWords + ' words known · ' + rep.messages + ' messages · ' + rep.saved + ' saved phrases.</p>' +
         '<details><summary>Ready for real people? Human-exchange kit</summary>' +
         '<p class="muted small">External: <a href="https://www.hellotalk.com" target="_blank" rel="noopener">HelloTalk ↗</a> — native speakers, corrections, Moments, voice rooms. ' +
@@ -338,29 +435,47 @@
         document.querySelectorAll('.view').forEach(function(x){ x.classList.remove('active'); });
         v.classList.add('active'); window.scrollTo(0, 0); }; });
       host.querySelectorAll('[data-es-open]').forEach(function(b){ b.onclick = function(){ open = b.dataset.esOpen; render(); }; });
-      host.querySelectorAll('[data-es-say]').forEach(function(b){ b.onclick = function(){ speak(b.dataset.esSay, 0.85); }; });
-      host.querySelectorAll('[data-es-know]').forEach(function(b){ b.onclick = function(){ state.known[b.dataset.esKnow] = true; save(state); render(); }; });
+      host.querySelectorAll('[data-es-say]').forEach(function(b){ b.onclick = function(){
+        if (!speak(b.dataset.esSay, 0.85)) {
+          voiceNote = 'No on-device Spanish voice found, so nothing was spoken — text is never sent to a network voice.';
+          render();
+        } }; });
+      host.querySelectorAll('[data-es-know]').forEach(function(b){ b.onclick = function(){ state.known[b.dataset.esKnow] = true; save(); render(); }; });
       host.querySelectorAll('[data-es-done]').forEach(function(b){ b.onclick = function(){ mark(b.dataset.esDone); render(); }; });
       var rv = host.querySelector('[data-es-reveal]'); if (rv) rv.onclick = function(){ revealed = true; mark('think'); render(); };
       var tn = host.querySelector('[data-es-think-next]'); if (tn) tn.onclick = function(){ thinkIdx++; revealed = false; render(); };
-      host.querySelectorAll('[data-es-level]').forEach(function(b){ b.onclick = function(){ state.inputLevel = b.dataset.esLevel; inputIdx = 0; save(state); render(); }; });
+      host.querySelectorAll('[data-es-level]').forEach(function(b){ b.onclick = function(){ state.inputLevel = b.dataset.esLevel; inputIdx = 0; save(); render(); }; });
       var nx = host.querySelector('[data-es-input-next]'); if (nx) nx.onclick = function(){ inputIdx++; render(); };
       host.querySelectorAll('[data-es-gist]').forEach(function(b){ b.onclick = function(){
         var items = INPUT.filter(function(x){return x.level===state.inputLevel;}); var it = items[inputIdx % items.length];
         var ok = +b.dataset.esGist === it.answer;
-        document.getElementById('es-gist-out').textContent = ok ? '✓ Exacto. Minutes logged.' : 'Not yet — listen again, gist first.';
-        if (ok) { state.inputMinutes += it.minutes; save(state); mark('input'); setTimeout(render, 900); } }; });
+        var out = document.getElementById('es-gist-out');
+        if (!ok) { out.textContent = 'Not yet — listen again, gist first.'; return; }
+        var creditKey = dateKey() + ':' + state.inputLevel + ':' + it.title;
+        if (state.inputCredited[creditKey]) {
+          out.textContent = '✓ Exacto. Already credited today — no double-counting.';
+        } else {
+          var secs = creditedSeconds(it.minutes, Date.now() - storyStartedAt);
+          state.inputCredited[creditKey] = secs;
+          state.inputSeconds += secs;
+          out.textContent = '✓ Exacto. Credited ' + secs + 's of practice time (actual time on this story, capped at ~' + it.minutes + ' min).';
+        }
+        save(); mark('input'); setTimeout(render, 1400); }; });
       var jt = host.querySelector('#es-journal');
       if (jt) jt.oninput = function(){ document.getElementById('es-jwords').textContent = jt.value.trim() ? jt.value.trim().split(/\s+/).length : 0; };
-      host.querySelectorAll('[data-es-conf]').forEach(function(b){ b.onclick = function(){ state.confidence[dateKey()] = +b.dataset.esConf; save(state); }; });
+      host.querySelectorAll('[data-es-conf]').forEach(function(b){ b.onclick = function(){ state.confidence[dateKey()] = +b.dataset.esConf; save(); }; });
       var js = host.querySelector('[data-es-journal-save]');
       if (js) js.onclick = function(){ var v = jt.value.trim(); if (!v) return;
-        state.journal.push({ date:dateKey(), day:Math.min(30,state.journal.length+1), text:v }); save(state); mark('journal'); render(); };
-      var jr = host.querySelector('[data-es-journal-read]'); if (jr) jr.onclick = function(){ speak(jt.value || journalDay(1).prompt, 0.85); };
+        state.journal.push({ date:dateKey(), day:Math.min(30,distinctJournalDays(state.journal)+1), text:v }); save(); mark('journal'); render(); };
+      var jr = host.querySelector('[data-es-journal-read]'); if (jr) jr.onclick = function(){
+        if (!speak(jt.value || journalDay(1).prompt, 0.85)) {
+          voiceNote = 'No on-device Spanish voice found, so your journal was not read aloud — it is never sent to a network voice.';
+          render();
+        } };
       var je = host.querySelector('[data-es-journal-export]');
       if (je) je.onclick = function(){ var txt = state.journal.map(function(e){return 'Day '+e.day+' ('+e.date+')\n'+e.text;}).join('\n\n') || 'No entries yet.';
         var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt],{type:'text/plain'})); a.download = 'spanish-journal.txt'; a.click(); };
-      host.querySelectorAll('[data-es-dialect]').forEach(function(b){ b.onclick = function(){ state.dialect = b.dataset.esDialect; save(state); render(); }; });
+      host.querySelectorAll('[data-es-dialect]').forEach(function(b){ b.onclick = function(){ state.dialect = b.dataset.esDialect; save(); render(); }; });
       var send = host.querySelector('[data-es-send]');
       function doSend() { var inp = host.querySelector('#es-chat-in'); var v = inp.value.trim(); if (!v) return;
         var c = correctMessage(v);
@@ -370,16 +485,16 @@
         state.chat.push({ from:'me', text:v, corrected:c.corrected, notes:c.notes, date:dateKey() });
         state.chat.push({ from:'pal', text:(c.clean ? '¡Perfecto, sin correcciones! ' : 'Casi — mira la corrección arriba. Di: «' + c.corrected + '» ') +
           penpalReply(v, state.dialect, state.chat.length, yesterday ? yesterday.text.slice(0,60) : null), date:dateKey() });
-        save(state); mark('talk'); render(); }
+        save(); mark('talk'); render(); }
       if (send) send.onclick = doSend;
       var ci = host.querySelector('#es-chat-in'); if (ci) ci.onkeydown = function(e){ if (e.key === 'Enter') doSend(); };
       var rec = host.querySelector('[data-es-recall]');
       if (rec) rec.onclick = function(){ var lastMe = state.chat.map(function(m,i){return [m,i];}).filter(function(p){return p[0].from==='me';}).pop();
-        if (lastMe) { state.chat = state.chat.slice(0, lastMe[1]); save(state); render();
+        if (lastMe) { state.chat = state.chat.slice(0, lastMe[1]); save(); render();
           var inp = host.querySelector('#es-chat-in'); if (inp) { inp.value = lastMe[0].text; inp.focus(); } } };
       var sp = host.querySelector('[data-es-save-phrase]');
       if (sp) sp.onclick = function(){ var lastMe = state.chat.filter(function(m){return m.from==='me';}).pop();
-        if (lastMe) { state.saved.push(lastMe.corrected || lastMe.text); save(state); render(); } };
+        if (lastMe) { state.saved.push(lastMe.corrected || lastMe.text); save(); render(); } };
       var cm = host.querySelector('[data-es-copy-moment]');
       if (cm) cm.onclick = function(){ var t = host.querySelector('#es-moment'); t.select();
         try { navigator.clipboard.writeText(t.value); cm.textContent = 'Copied ✓'; } catch(e){ document.execCommand('copy'); } };
@@ -387,7 +502,7 @@
       if (st) st.onclick = function(){ countdown(document.getElementById('es-split-out'), 15*60, 'Spanish half:'); };
       var cs = host.querySelector('#es-corr-search');
       if (cs) cs.oninput = function(){ document.getElementById('es-corr-list').innerHTML = corrList(cs.value); };
-      host.querySelectorAll('[data-es-swap]').forEach(function(b){ b.onchange = function(){ state.swaps[dateKey()+':'+b.dataset.esSwap] = b.checked; save(state); }; });
+      host.querySelectorAll('[data-es-swap]').forEach(function(b){ b.onchange = function(){ state.swaps[dateKey()+':'+b.dataset.esSwap] = b.checked; save(); }; });
       var rt = host.querySelector('[data-es-routine]');
       if (rt) rt.onclick = function(){ countdown(document.getElementById('es-routine-out'), 10*60, 'Routine:'); };
     }

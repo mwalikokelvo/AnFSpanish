@@ -38,4 +38,78 @@ assert.ok(m.roadmapStage(60 * 700).h >= 600, 'roadmap top stage');
 const r = m.weeklyReport(s);
 assert.strictEqual(r.journalDays, 0); assert.strictEqual(r.topError, null);
 assert.ok(m.COGNATES.length >= 6 && m.SWAPS.length >= 5 && m.CHUNKS.length >= 5, 'adjacent tools present');
+/* Private-session isolation: fail-closed, transient, fenced. */
+function fakeStorage() {
+  const data = {};
+  return { data, getItem: k => (k in data ? data[k] : null),
+    setItem: (k, v) => { data[k] = String(v); } };
+}
+function fakeSafe() {
+  let priv = false, gen = 0;
+  return { shouldPersist: () => !priv, privateSessionGeneration: () => gen,
+    enter() { priv = true; gen++; }, exit() { priv = false; } };
+}
+{
+  const storage = fakeStorage(), safe = fakeSafe();
+  const store = m.createStore(storage, () => safe);
+  let st = store.load();
+  st.journal.push({ date: '2026-12-26', day: 1, text: 'synthetic normal entry' });
+  assert.strictEqual(store.save(), true, 'normal save persists');
+  assert.ok(storage.data[m.KEY].includes('synthetic normal entry'));
+
+  safe.enter();
+  st = store.refresh();
+  assert.strictEqual(st.journal.length, 0, 'durable journal not read while private');
+  st.journal.push({ date: '2026-12-27', day: 1, text: 'synthetic private entry' });
+  st.chat.push({ from: 'me', text: 'synthetic private message' });
+  assert.strictEqual(store.save(), false, 'private save refused');
+  assert.ok(!storage.data[m.KEY].includes('synthetic private'), 'private text never persisted');
+
+  safe.exit();
+  assert.strictEqual(store.save(), false,
+    'private transient state cannot save after leaving private (missed-event fence)');
+  st = store.refresh();
+  assert.strictEqual(st.journal.length, 1, 'refresh after private restores durable only');
+  assert.strictEqual(st.chat.length, 0, 'private chat discarded');
+
+  /* Normal load, private interval, back to normal without refresh:
+     generation fence refuses the save. */
+  safe.enter(); safe.exit();
+  st.journal.push({ date: '2026-12-28', day: 2, text: 'synthetic fenced entry' });
+  assert.strictEqual(store.save(), false, 'generation fence after private interval');
+  assert.ok(!storage.data[m.KEY].includes('synthetic fenced'));
+
+  /* Missing guard fails closed. */
+  const noGuard = m.createStore(storage, () => null);
+  const ng = noGuard.load();
+  assert.strictEqual(ng.journal.length, 0, 'missing guard: durable state not read');
+  ng.journal.push({ date: '2026-12-28', day: 1, text: 'synthetic unguarded' });
+  assert.strictEqual(noGuard.save(), false, 'missing guard: save refused');
+  assert.ok(!storage.data[m.KEY].includes('synthetic unguarded'));
+}
+
+/* Voice: verified on-device Spanish only. */
+assert.strictEqual(m.pickLocalVoice([
+  { lang: 'es-ES', localService: false }, { lang: 'en-US', localService: true }]), null,
+  'network Spanish voice never picked');
+assert.strictEqual(m.pickLocalVoice([
+  { lang: 'es-MX', localService: true }, { lang: 'es-ES', localService: true }]).lang,
+  'es-ES', 'local es-ES preferred');
+assert.strictEqual(m.pickLocalVoice([{ lang: 'es', localService: true }]).lang, 'es');
+assert.strictEqual(m.pickLocalVoice(null), null);
+assert.strictEqual(m.pickLocalVoice([{ lang: 'es-ES' }]), null,
+  'unknown localService is not verified local');
+
+/* Credit: actual time, capped; a gist click alone earns ~nothing. */
+assert.strictEqual(m.creditedSeconds(5, 2000), 2, 'instant gist earns 2s, not 5 min');
+assert.strictEqual(m.creditedSeconds(5, 60 * 60 * 1000), 300, 'capped at story estimate');
+assert.strictEqual(m.creditedSeconds(5, -1000), 0);
+assert.strictEqual(m.totalInputMinutes({ inputMinutes: 10, inputSeconds: 125 }), 12);
+
+/* Certificate counts distinct days, not rows. */
+assert.strictEqual(m.distinctJournalDays([
+  { date: '2026-12-01' }, { date: '2026-12-01' }, { date: '2026-12-02' }, {}]), 2);
+assert.strictEqual(m.weeklyReport(Object.assign(m.emptyState(), {
+  journal: [{ date: '2026-12-01' }, { date: '2026-12-01' }] })).journalDays, 1);
+
 console.log('verify-exact-steps: ALL PASS');
