@@ -152,7 +152,7 @@
     function num(label, ph) {
       var i = document.createElement('input');
       i.type = 'number'; i.min = '0'; i.placeholder = ph;
-      i.style.cssText = 'min-height:44px;width:7em;max-width:100%;font:inherit;margin:4px 4px 0 0';
+      i.style.cssText = 'min-height:48px;width:7em;max-width:100%;font:inherit;margin:4px 4px 0 0';
       i.setAttribute('aria-label', label);
       return i;
     }

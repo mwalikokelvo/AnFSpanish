@@ -356,6 +356,52 @@
     }) || null;
   }
 
+  /* Communication chunks: original graded examples in the same pattern
+     picker. PCIC B1–B2 functions (requests, refusal, opinions); CEC
+     consumer guidance informs critical reading, not sales advice. */
+  var COMMUNICATION = [
+    {id:'clear-request', level:'A2', title:'A clear request',
+      lines:[
+        ['Observation · what happened','La música está muy alta.','The music is very loud.'],
+        ['Impact · how it affects me','Me cuesta oírte.','It is hard for me to hear you.'],
+        ['Request · one specific action','¿Puedes bajar el volumen, por favor?','Can you turn down the volume, please?']
+      ],
+      glossary:[['me cuesta','it is hard for me'],['oírte','to hear you'],['bajar el volumen','turn down the volume']],
+      prompt:'You need to hear a friend. Which request names a specific action?',
+      options:['Todo está mal.','¿Puedes bajar el volumen, por favor?','Nunca me escuchas.'], answer:1,
+      hint:'Which line asks for something the other person can actually do?',
+      why:'Bajar el volumen names a concrete action. Observation and impact explain why without guessing the other person’s motives.',
+      transfer:'Try a request for a quieter place. Say what you notice, how it affects you, then ask for one action.'},
+    {id:'kind-boundary',level:'B1',title:'A kind boundary',
+      lines:[
+        ['Observation · what happened','Cuando cambias la hora sin avisar,','When you change the time without letting me know,'],
+        ['Impact · how it affects me','me cuesta organizarme.','it is hard for me to organise myself.'],
+        ['Request · one specific action','¿Podrías avisarme con tiempo?','Could you let me know in advance?'],
+        ['Boundary · what I can do','Hoy no puedo cambiar la cita. Busquemos otra hora mañana.','I cannot change the appointment today. Let’s find another time tomorrow.']
+      ],
+      glossary:[['sin avisar','without letting someone know'],['organizarme','to organise myself'],['con tiempo','in advance'],['la cita','the appointment']],
+      prompt:'A change does not work for you. Which line states a boundary without blaming?',
+      options:['Siempre me haces perder el tiempo.','Tienes que hacer lo que digo.','Hoy no puedo cambiar la cita. Busquemos otra hora mañana.'],answer:2,
+      hint:'Which line states what you can or cannot do, rather than judging the other person?',
+      why:'No puedo states your own limit and Busquemos offers an alternative. A polite request does not guarantee agreement.',
+      transfer:'A classmate asks for a last-minute change. Try an observation, an impact and a request, then state your own limit.'},
+    {id:'read-advert',level:'B2',title:'Spot persuasion in an advert',
+      lines:[
+        ['Scarcity · a claim about availability','Quedan dos plazas.','There are two spaces left.'],
+        ['Social proof · what others reportedly do','Mucha gente lo recomienda.','Many people recommend it.'],
+        ['Urgency · a deadline claim','La oferta termina hoy a las seis: es un plazo anunciado.','The offer ends today at six: that is an announced deadline.'],
+        ['Critical question · check before deciding','¿Puedo comprobar las condiciones y decidir después?','Can I check the conditions and decide later?'],
+        ['Distinction · evidence or pressure','La escasez puede ser real; una cuenta atrás que vuelve a empezar puede indicar urgencia artificial.','Scarcity can be real; a countdown that starts again may indicate artificial urgency.'],
+        ['Distinction · popularity and quality','La prueba social indica lo que otros supuestamente prefieren, no demuestra la calidad.','Social proof indicates what others supposedly prefer; it does not prove quality.']
+      ],
+      glossary:[['quedan','are left / remain'],['la oferta','the offer'],['las condiciones','the conditions'],['la escasez','scarcity'],['una cuenta atrás','a countdown'],['el plazo','the deadline / time limit'],['urgencia artificial','artificial urgency'],['la prueba social','social proof'],['supuestamente','supposedly']],
+      prompt:'A page shows a timer and says many people recommend the product. What can you infer?',
+      options:['Son afirmaciones de urgencia y prueba social; todavía puedo comprobarlas.','El producto es necesariamente de buena calidad.','El plazo es necesariamente falso.'],answer:0,
+      hint:'Do the timer and the reported recommendations alone prove a real deadline or quality?',
+      why:'A real limit is possible, as is artificial pressure. The claims alone establish neither quality nor a false deadline; ask what can be checked.',
+      transfer:'Read an imaginary advert with a limited number of spaces. Name the claim (escasez, urgencia or prueba social), then ask a question to check it.'}
+  ];
+
   var RATES = { normal: 0.92, slow: 0.62 };
   var SAVED_KEY = 'anf-pattern-drills-saved-v1';
 
@@ -605,7 +651,7 @@
   }
 
 
-  var api = { CORE32: CORE32, speakCoreModel: speakCoreModel, COMMANDS: COMMANDS, COMMAND_RULE: COMMAND_RULE, BUILDERS: BUILDERS, PLURAL_CONTRAST: PLURAL_CONTRAST, pluralAnswer: pluralAnswer, VERBS: VERBS, STORY: STORY, RATES: RATES, choicesFor: choicesFor, TIMELINE_STOPS: TIMELINE_STOPS, timelineFor: timelineFor, chantText: chantText, timelineChoices: timelineChoices, HYPOTHETICALS: HYPOTHETICALS, checkHypothetical: checkHypothetical, QUANTIFIERS: QUANTIFIERS, quantifierMatches: quantifierMatches, quantifierRound: quantifierRound, cardinal: cardinal, numberPattern: numberPattern, checkNumberWords: checkNumberWords, numberDeck: numberDeck, exactLocalVoice: exactLocalVoice, voiceLang: voiceLang, playQueue: playQueue, stopAudio: stopAudio, LEAVE_ASK: LEAVE_ASK, LEAVE_ASK_RULE: LEAVE_ASK_RULE, TRIADS: TRIADS, triadNormalize: triadNormalize, checkTriad: checkTriad };
+  var api = { CORE32: CORE32, speakCoreModel: speakCoreModel, COMMANDS: COMMANDS, COMMAND_RULE: COMMAND_RULE, BUILDERS: BUILDERS, PLURAL_CONTRAST: PLURAL_CONTRAST, pluralAnswer: pluralAnswer, VERBS: VERBS, STORY: STORY, RATES: RATES, choicesFor: choicesFor, TIMELINE_STOPS: TIMELINE_STOPS, timelineFor: timelineFor, chantText: chantText, timelineChoices: timelineChoices, HYPOTHETICALS: HYPOTHETICALS, checkHypothetical: checkHypothetical, QUANTIFIERS: QUANTIFIERS, quantifierMatches: quantifierMatches, quantifierRound: quantifierRound, cardinal: cardinal, numberPattern: numberPattern, checkNumberWords: checkNumberWords, numberDeck: numberDeck, exactLocalVoice: exactLocalVoice, voiceLang: voiceLang, playQueue: playQueue, stopAudio: stopAudio, LEAVE_ASK: LEAVE_ASK, LEAVE_ASK_RULE: LEAVE_ASK_RULE, TRIADS: TRIADS, COMMUNICATION: COMMUNICATION, triadNormalize: triadNormalize, checkTriad: checkTriad };
   root.ANF_PATTERN_DRILLS = api;
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   if (typeof document === 'undefined') return;
@@ -621,19 +667,33 @@
     b.addEventListener('click', fn); return b;
   }
 
-  function savedWords() {
+  function savedWords(strict) {
     try {
-      var v = JSON.parse(root.localStorage.getItem(SAVED_KEY) || '[]');
+      var raw = root.localStorage.getItem(SAVED_KEY);
+      var v = JSON.parse(strict ? (raw === null ? '[]' : raw) : (raw || '[]'));
       /* Corrupt or hand-edited storage may hold an object/number/nulls;
-         callers use .some/.length and w[0], so only word pairs survive. */
+         callers use .some/.length and w[0], so only word pairs survive.
+         A guarded save must not overwrite a malformed/unreadable deck. */
+      var valid = Array.isArray(v) && v.every(function (w) { return Array.isArray(w) && typeof w[0] === 'string' && typeof w[1] === 'string'; });
+      if (strict && !valid) return null;
       return Array.isArray(v) ? v.filter(function (w) { return Array.isArray(w) && typeof w[0] === 'string'; }) : [];
-    } catch (e) { return []; }
+    } catch (e) { return strict ? null : []; }
   }
-  function saveWord(pair) {
-    var all = savedWords();
+  function saveWord(pair, allowed) {
+    if (allowed && !allowed()) return null;
+    var all = savedWords(!!allowed);
+    if (!all || (allowed && !allowed())) return null;
     if (!all.some(function (w) { return w[0] === pair[0]; })) {
       all.push(pair);
-      try { root.localStorage.setItem(SAVED_KEY, JSON.stringify(all)); } catch (e) { /* private mode */ }
+      if (allowed && !allowed()) return null;
+      try { root.localStorage.setItem(SAVED_KEY, JSON.stringify(all)); }
+      catch (e) { if (allowed) return null; }
+    }
+    if (allowed) {
+      if (!allowed()) return null;
+      var readback = savedWords(true);
+      if (!allowed() || !readback || !readback.some(function (w) { return w[0] === pair[0]; })) return null;
+      return readback.length;
     }
     return all.length;
   }
@@ -652,7 +712,7 @@
     var triadReset = null;
     var modes = [['commands', 'Commands'], ['builder', 'Sentence builder'], ['triads', 'Comparative triads'],
                  ['verb', 'One verb, seven times'], ['timeline', 'Verb timeline'],
-                 ['story', 'Slow story'], ['core32', '32 core verbs'], ['quantifiers', 'How much?'], ['numbers', 'Numbers 0–100'], ['plural', 'Ser/estar · plural'], ['leaveask', 'Leave, ask, describe']];
+                 ['story', 'Slow story'], ['core32', '32 core verbs'], ['quantifiers', 'How much?'], ['numbers', 'Numbers 0–100'], ['plural', 'Ser/estar · plural'], ['leaveask', 'Leave, ask, describe'], ['communication', 'Communication']];
     modes.forEach(function (m, i) {
       var t = el('button', 'tab' + (i ? '' : ' active'), m[1]); t.type = 'button'; if (t.style) if (t.style) if (t.style) if (t.style) t.style.flexBasis = 'auto';
       if (t.style) t.style.flex = '1 1 30%';
@@ -1343,6 +1403,74 @@
       show();
     }
 
+    function renderCommunication() {
+      var selection = 0, out;
+      function show(lesson) {
+        if (activeMode !== 'communication' || !body.contains(out) || document.hidden || !host.classList.contains('active')) return;
+        var mine = ++selection;
+        out.replaceChildren();
+        function current() { return activeMode === 'communication' && selection === mine && !document.hidden &&
+          host.classList.contains('active') && out.isConnected && body.contains(out) &&
+          !out.closest('[hidden],[inert],[aria-hidden="true"]') && out.getClientRects().length > 0; }
+        function generation() {
+          try {
+            var safe = root.AnFSpanishSafe, n = safe && safe.privateSessionGeneration();
+            return Number.isInteger(n) && n >= 0 ? n : null;
+          } catch (e) { return null; }
+        }
+        var stamp = generation();
+        function ordinary() {
+          try { return root.AnFSpanishSafe.shouldPersist() === true; }
+          catch (e) { return false; }
+        }
+        var startOrdinary = stamp !== null && ordinary() && generation() === stamp;
+        function canSave() { return current() && startOrdinary && generation() === stamp && ordinary() && generation() === stamp; }
+        out.appendChild(el('h4', null, lesson.level + ' · ' + lesson.title));
+        out.appendChild(el('p', 'muted small', 'Read each chunk and tap for its meaning. Say your own version away from the app. No recording or saved answers.'));
+        lesson.lines.forEach(function (line) {
+          var row=el('div','tense-row'), gloss=el('p','muted small',line[2]); gloss.hidden=true;
+          row.appendChild(el('p','kicker',line[0]));
+          var tap=btn(line[1],function(){if(current()){gloss.hidden=!gloss.hidden;tap.setAttribute('aria-expanded',String(!gloss.hidden));}});
+          tap.setAttribute('aria-expanded','false'); tap.lang='es'; row.appendChild(tap);row.appendChild(gloss);out.appendChild(row);
+        });
+        out.appendChild(el('p','kicker','Tap-gloss vocabulary'));
+        var status=el('p','muted small','Save a word or chunk explicitly to the existing pattern-drills list. Nothing is sent.');
+        status.setAttribute('role','status');
+        lesson.glossary.forEach(function(pair){
+          var row=el('div','drill-field'), gloss=el('span','muted small',pair[1]);gloss.hidden=true;
+          var tap=btn(pair[0],function(){if(current()){gloss.hidden=!gloss.hidden;tap.setAttribute('aria-expanded',String(!gloss.hidden));}});
+          tap.lang='es';tap.setAttribute('aria-expanded','false');
+          function controlCurrent() {
+            if (!current() || !save.isConnected || !out.contains(save) || save.disabled ||
+                save.closest('[hidden],[inert],[aria-hidden="true"]') || !save.getClientRects().length) return false;
+            try {
+              var visibility = typeof root.getComputedStyle === 'function' ? root.getComputedStyle(save).visibility : '';
+              return visibility !== 'hidden' && visibility !== 'collapse';
+            } catch (e) { return false; }
+          }
+          function allowed() { return controlCurrent() && canSave() && controlCurrent(); }
+          var save=btn('Save',function(){
+            if(!controlCurrent())return;
+            if(!allowed()){status.textContent='Saving unavailable. Reopen in an ordinary session to save.';return;}
+            var n=saveWord(pair,allowed);
+            if(controlCurrent())status.textContent=n===null?'Save not confirmed on this device. Try again in an ordinary session.':pair[0]+' is in your pattern-drills list ('+n+' saved).';
+          });
+          save.setAttribute('aria-label','Save '+pair[0]); row.appendChild(tap);row.appendChild(gloss);row.appendChild(save);out.appendChild(row);
+        });
+        out.appendChild(status);
+        out.appendChild(el('p','gloss',lesson.prompt));
+        var why=el('p','muted small');why.setAttribute('role','status');
+        lesson.options.forEach(function(option,i){
+          var choice=btn(option,function(){if(current())why.textContent=i===lesson.answer?lesson.why:lesson.hint;});
+          out.appendChild(choice);
+        });
+        out.appendChild(why);
+        out.appendChild(el('p','muted small',lesson.transfer));
+      }
+      out=picker(COMMUNICATION,function(it){return it.level+' · '+it.title;},show);
+      show(COMMUNICATION[0]);
+    }
+
     function render(mode) {
       activeMode=mode;
       triadReset = null;
@@ -1356,6 +1484,7 @@
       else if (mode === 'numbers') renderNumbers();
       else if (mode === 'plural') renderPlural();
       else if (mode === 'leaveask') renderLeaveAsk();
+      else if (mode === 'communication') renderCommunication();
       else renderStory();
     }
     render('commands');

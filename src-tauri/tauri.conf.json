@@ -23,7 +23,7 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis", "appimage"],
+    "targets": ["nsis", "appimage", "app", "dmg"],
     "category": "Education",
     "publisher": "Always&Forever",
     "shortDescription": "Ad-free Spanish-English dictionary & translator",
@@ -39,6 +39,9 @@
       "nsis": {
         "installMode": "currentUser"
       }
+    },
+    "macOS": {
+      "signingIdentity": "-"
     },
     "android": {
       "minSdkVersion": 24
