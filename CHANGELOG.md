@@ -7,6 +7,8 @@ so keep one `## [x.y.z]` section per release.
 
 ## [Unreleased]
 
+- Try, link, tell: seven stations (intentar/tratar de/probar, sinalefa, me gustó past contrasts, asking a price, resulta que, intelligibility triage, solo story-asking), original sentences, device voice labelled, progress saved only in an ordinary session. Covered by `verify-try-link-tell.js`. Device/ears UNVERIFIED.
+
 - Optional account sync (opt-in, end-to-end encrypted; server holds ciphertext only) hardened: unlock is verified by the server before any write, pocket journal and your own lines never sync (local-only promise kept), sync pauses and locks in a private session, remote records must decrypt and match their schema before anything changes (forged tombstones are refused), deletions propagate only from explicit delete intents and never regenerate, state/queues are partitioned per account, edits made during a sync are preserved, and sign-out fences late responses. Argentina voice setting syncs. Covered by `verify-account-sync.js` (87 checks, in-memory spec server). Real server/device/passkey UNVERIFIED.
 
 - Read Room (paste-text reader with tap-word/phrase gloss, placement, six deck games, sentences practice, free room) with fail-closed private-session isolation: the card rebuilds on any privacy transition, private paste/free-writing is transient and discarded, the saved deck is not read while private, and pasted text is spoken by a verified on-device voice only (refusal shown honestly). Saved free writing can be reopened/deleted, phrase glosses follow the tapped occurrence, TSV export preserves full card text, and reverse match never offers an equally correct translation. Covered by `verify-read-room.js`. Device UNVERIFIED.
