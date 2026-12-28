@@ -1976,7 +1976,7 @@ var ANF_DICTATION = [
   ] },
   { id: 'doctor-consult', title: 'At the doctor consult', sentences: [
     { r: 'all', es: 'Tengo cita a las cuatro de la tarde.', en: 'I have an appointment at four in the afternoon.' },
-    { r: 'all', es: 'Me duele la garganta desde ayer.', en: 'My throat has been hurting since yesterday.' },
+    { r: 'all', es: 'Me duele la espalda desde el lunes.', en: 'My back has been hurting since Monday.' },
     { r: 'all', es: '¿Cuánto tiempo debo esperar?', en: 'How long do I have to wait?' },
     { r: 'es', es: 'El médico me ha recetado unas pastillas.', en: 'The doctor has prescribed some pills for me.' },
     { r: 'la', es: 'El doctor me ha recetado unas pastillas.', en: 'The doctor has prescribed some pills for me.' },
