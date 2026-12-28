@@ -1424,6 +1424,12 @@
     var offlineBtn = btn('Show downloaded and imported books');
     offlineBtn.addEventListener('click', function () {
       offlineBox.innerHTML = '';
+      if (!shouldPersist()) {
+        offlineBox.appendChild(el('p', 'muted small',
+          'Private session — downloaded/imported books are not read ' +
+          'or deleted while private.'));
+        return;
+      }
       var bi = root && root.AnFBookImport;
       var lines = [];
       lines.push('Pasted texts: ' + state.texts.length + ' (above, deletable anytime).');
