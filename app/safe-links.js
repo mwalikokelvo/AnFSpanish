@@ -65,7 +65,11 @@
     if (storageFailed) memory = true;
     // Always clear transient editor state, even when storage rejected a toggle.
     announcePrivacyChange();
-    return isPrivateSession();
+    var active = isPrivateSession();
+    if (!on && !active && typeof root.dispatchEvent === 'function' && typeof root.Event === 'function') {
+      root.dispatchEvent(new root.Event('anf-spanish-private-exited'));
+    }
+    return active;
   }
   /* History/resume/progress keys must check this before writing. */
   function shouldPersist() { return !isPrivateSession(); }

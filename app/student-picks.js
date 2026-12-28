@@ -168,18 +168,21 @@
   if (typeof document === 'undefined') return;
 
   function shouldPersist() {
-    return !(root && root.AnFSpanishSafe &&
-      typeof root.AnFSpanishSafe.shouldPersist === 'function' &&
-      !root.AnFSpanishSafe.shouldPersist());
+    try { return !!(root && root.AnFSpanishSafe && typeof root.AnFSpanishSafe.shouldPersist === 'function' && root.AnFSpanishSafe.shouldPersist() === true); } catch (e) { return false; }
   }
   function load() {
-    if (!shouldPersist()) return emptyState();
-    try { return normalizeState(JSON.parse(localStorage.getItem(KEY) || 'null')); }
-    catch (e) { return emptyState(); }
+    if (!shouldPersist()) return null;
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw === null) return emptyState();
+      var value = JSON.parse(raw);
+      if (!value || !Array.isArray(value.saved) || !value.game || typeof value.game !== 'object' || Array.isArray(value.game) || value.saved.some(function(x) { return !x || typeof x.es !== 'string' || !x.es || typeof x.en !== 'string' || !x.en || typeof x.context !== 'string'; }) || Object.keys(value.game).some(function(id) { return !GAME.some(function(g) { return g.id === id; }) || typeof value.game[id] !== 'boolean'; })) return null;
+      return normalizeState(value);
+    } catch (e) { return null; }
   }
   function store(s) {
-    if (!shouldPersist()) return;
-    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+    if (!shouldPersist()) return false;
+    try { localStorage.setItem(KEY, JSON.stringify(s)); return true; } catch (e) { return false; }
   }
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -191,7 +194,9 @@
   function mount() {
     var host = document.getElementById('view-stories');
     if (!host || document.getElementById('student-picks-card')) return;
-    var state = load();
+    var privateEntered = !shouldPersist();
+    function normal() { return !privateEntered && shouldPersist(); }
+    var epoch = 0;
     var card = el('section', 'card');
     card.id = 'student-picks-card';
     card.setAttribute('aria-label', 'Student picks: read, tap, play');
@@ -229,7 +234,8 @@
         b.setAttribute('aria-label', 'Meaning of ' + normalizeWord(tok));
         b.addEventListener('click', function () {
           var g = glossFor(tok);
-          tapped = g ? { es: g.es, en: g.en, context: s.es } : null;
+          tapped = g ? { es: g.es, en: g.en, context: s.es, normal: normal(), epoch: epoch } : null;
+          renderSaved();
           status.textContent = g
             ? g.es + ' — ' + g.en + '  ·  “' + s.es + '” = “' + s.en + '”'
             : normalizeWord(tok) + ' is not glossed in this chapter. ' +
@@ -247,6 +253,10 @@
     var savedBox = el('div', '');
     function renderSaved() {
       savedBox.innerHTML = '';
+      if (!normal()) { savedBox.appendChild(el('p','muted small','Private or unavailable session — saved words hidden.')); return; }
+      var state = load();
+      if (!state) { savedBox.appendChild(el('p','muted small','Saved words unavailable; existing data was not changed.')); return; }
+      var rowEpoch = epoch;
       savedBox.appendChild(el('p', 'muted small', state.saved.length
         ? 'Your saved words (' + state.saved.length + '):'
         : 'No saved words yet — tap a glossed word and save it.'));
@@ -256,24 +266,31 @@
         rm.type = 'button'; rm.style.minHeight = '48px';
         rm.setAttribute('aria-label', 'Remove ' + x.es);
         rm.addEventListener('click', function () {
-          removeWord(state, x.es); store(state); renderSaved();
+          if (!normal() || rowEpoch !== epoch) return;
+          var current = load();
+          var saved = !!current && removeWord(current, x.es) && store(current);
+          renderSaved();
+          status.textContent = saved ? 'Removed: ' + x.es : 'Word not removed; existing data was not changed.';
         });
         row.appendChild(rm);
         savedBox.appendChild(row);
       });
     }
     saveBtn.addEventListener('click', function () {
-      if (!tapped) return;
-      saveWord(state, tapped.es, tapped.en, tapped.context);
-      store(state); renderSaved();
+      var picked = tapped;
+      if (!picked) return;
+      var current = normal() && picked.normal && picked.epoch === epoch ? load() : null;
+      var saved = !!current && !!saveWord(current, picked.es, picked.en, picked.context) && store(current);
+      renderSaved();
       /* Saved reading words enter the same FSRS Review deck as
-         story words, via the shared hook when app.js has loaded. */
-      if (shouldPersist() && root && root.AnFSpanishHook &&
+         story words, via the shared hook when app.js has loaded.
+         Gated on actually saved: never private or unsaved. */
+      if (saved && root && root.AnFSpanishHook &&
           typeof root.AnFSpanishHook.addToReview === 'function') {
-        root.AnFSpanishHook.addToReview(tapped.es, tapped.en);
+        root.AnFSpanishHook.addToReview(picked.es, picked.en);
       }
-      status.textContent = shouldPersist() ? 'Saved: ' + tapped.es + ' — ' + tapped.en
-            : 'Private session — not saved on this device: ' + tapped.es + ' — ' + tapped.en;
+      if (picked.epoch !== epoch) return;
+      status.textContent = saved ? 'Saved: ' + picked.es + ' — ' + picked.en : 'Not saved on this device: ' + picked.es + ' — ' + picked.en;
     });
     renderSaved();
     card.appendChild(savedBox);
@@ -304,19 +321,22 @@
     card.appendChild(enBtn);
     card.appendChild(enBox);
 
+    var gameVerdicts = [];
     card.appendChild(el('h4', '', 'Teacher game — spot the mistake'));
     GAME.forEach(function (g) {
       var box = el('div', '');
       box.appendChild(el('p', 'small', 'Fellow learner: “' + g.peer + '”'));
       var verdict = el('p', 'small', '');
+      gameVerdicts.push(verdict);
       verdict.setAttribute('aria-live', 'polite');
       g.options.forEach(function (opt, idx) {
         var b = el('button', 'btn small', opt);
         b.type = 'button'; b.style.minHeight = '48px'; b.style.margin = '.2em';
         b.addEventListener('click', function () {
-          var r = gradeGame(state, g.id, idx);
-          store(state);
-          verdict.textContent = (r.correct ? 'Correct. ' : 'Not quite. ') + r.why;
+          var current = normal() ? load() : null;
+          var r = gradeGame(current || emptyState(), g.id, idx);
+          var saved = !!current && store(current);
+          verdict.textContent = (r.correct ? 'Correct. ' : 'Not quite. ') + r.why + (saved ? ' Progress saved.' : ' Progress not saved.');
         });
         box.appendChild(b);
       });
@@ -334,6 +354,18 @@
       card.appendChild(p);
     });
 
+    function resetSession(on) {
+      privateEntered = on; epoch++; tapped = null; saveBtn.hidden = true; status.textContent = 'Tap a word in the chapter.';
+      gameVerdicts.forEach(function (v) { v.textContent = ''; });
+      renderSaved();
+    }
+    if (root && typeof root.addEventListener === 'function') {
+      root.addEventListener('anf-private-session-change', function () {
+        if (!privateEntered && !shouldPersist()) resetSession(true);
+      });
+      root.addEventListener('anf-spanish-private-entered', function () { resetSession(true); });
+      root.addEventListener('anf-spanish-private-exited', function () { resetSession(false); });
+    }
     var list = document.getElementById('story-list');
     if (list) host.insertBefore(card, list); else host.appendChild(card);
   }
