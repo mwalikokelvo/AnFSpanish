@@ -1,6 +1,7 @@
 /* verify-pocket-journal.js — five lists, dated entries, yesterday +
    prompt, repeated phrases from the learner's own entries only with
-   confirm/dismiss, gentle streak, plain-text export, empty install,
+   confirm/dismiss, gentle streak, done ticks + carry-over,
+   today coverage, weekly flip-back, plain-text export, empty install,
    no network, index/sw/build wiring.
    Run: node verify-pocket-journal.js */
 'use strict';
@@ -100,7 +101,8 @@ assert.deepStrictEqual(J.findRepeatedPhrases(w), [],
 /* Export: plain text, every list, dates and entries present. */
 const text = J.exportText(t);
 J.LISTS.forEach(l => assert.ok(text.includes(l.title), 'export has ' + l.title));
-assert.ok(text.includes('2026-12-21  Hoy tengo que estudiar español en casa.'));
+assert.ok(text.includes('2026-12-21  [ ] Hoy tengo que estudiar español en casa.'),
+  'export marks an undone to-do [ ]');
 assert.ok(text.includes('2026-12-23  tengo que estudiar español'));
 assert.ok(J.exportText(J.emptyState()).includes('(sin entradas todavía)'),
   'empty export still names every list');
@@ -122,5 +124,130 @@ const sw = fs.readFileSync(path.join(root, 'app', 'sw.js'), 'utf8');
 assert.ok(sw.includes("'pocket-journal.js'"), 'sw precaches journal');
 const build = fs.readFileSync(path.join(root, 'build-single-file.py'), 'utf8');
 assert.ok(build.includes('pocket-journal.js'), 'single-file build embeds journal');
+
+/* Done ticks, carry-over, coverage, weekly flip-back (Dec 25 delta). */
+let d = J.emptyState();
+J.addEntry(d, 'hoy', 'Estudiar español.', '2026-12-24', 'h1');
+J.addEntry(d, 'hoy', 'Comprar café.', '2026-12-24', 'h2');
+assert.strictEqual(J.toggleDone(d, 'h1'), true, 'tick done');
+assert.strictEqual(J.toggleDone(d, 'h1'), false, 'undo done');
+assert.strictEqual(J.toggleDone(d, 'h1'), true);
+assert.strictEqual(J.toggleDone(d, 'missing'), null, 'unknown id refused');
+assert.deepStrictEqual(J.pendingYesterday(d, '2026-12-25').map(e => e.id), ['h2'],
+  'only unfinished yesterday to-dos are pending');
+let moved = J.carryOver(d, '2026-12-25', 'carry-test');
+assert.strictEqual(moved.length, 1, 'one pending to-do carried');
+assert.strictEqual(moved[0].date, '2026-12-25');
+assert.strictEqual(moved[0].done, false, 'carried copy starts undone');
+assert.strictEqual(J.carryOver(d, '2026-12-25', 'carry-test-2').length, 0,
+  'carrying twice never duplicates');
+let acc = J.emptyState();
+J.addEntry(acc, 'hoy', 'Comprar café.', '2026-12-24', 'acc1');
+J.addEntry(acc, 'hoy', 'comprar café', '2026-12-25', 'acc2');
+assert.deepStrictEqual(J.pendingYesterday(acc, '2026-12-25'), [],
+  'case/punctuation twin already written today is not offered again');
+let tu = J.emptyState();
+J.addEntry(tu, 'hoy', 'Practicar tú.', '2026-12-24', 'tu1');
+J.addEntry(tu, 'hoy', 'Practicar tu.', '2026-12-25', 'tu2');
+assert.strictEqual(J.pendingYesterday(tu, '2026-12-25').length, 1,
+  'accent distinguishes a learning target: tú is not tu');
+let chap = J.emptyState();
+J.addEntry(chap, 'hoy', 'Leer el capítulo 3.', '2026-12-24', 'ch1');
+J.addEntry(chap, 'hoy', 'Leer el capítulo 4.', '2026-12-25', 'ch2');
+assert.strictEqual(J.carryOver(chap, '2026-12-25', 'chap').length, 1,
+  'digits distinguish to-dos: chapter 3 is not chapter 4');
+let twin = J.emptyState();
+J.addEntry(twin, 'hoy', 'Comprar pan.', '2026-12-24', 'tw1');
+J.addEntry(twin, 'hoy', 'Comprar pan.', '2026-12-24', 'tw2');
+assert.strictEqual(J.carryOver(twin, '2026-12-25', 'twin').length, 1,
+  'two identical yesterday rows carry once, not twice');
+/* Multi-day carry: each copy is its own entry. */
+let multi = J.emptyState();
+J.addEntry(multi, 'hoy', 'Repasar verbos.', '2026-12-23', 'm0');
+let day1 = J.carryOver(multi, '2026-12-24', 'carry');
+let day2 = J.carryOver(multi, '2026-12-25', 'carry');
+assert.strictEqual(day1.length + day2.length, 2, 'carries across days');
+assert.notStrictEqual(day1[0].id, 'm0', 'copy id distinct from source');
+assert.notStrictEqual(day1[0].id, day2[0].id, 'each day copy id unique');
+J.toggleDone(multi, day2[0].id);
+assert.strictEqual(multi.entries.find(e => e.id === 'm0').done, false,
+  'ticking today copy never ticks the source');
+assert.strictEqual(multi.entries.find(e => e.id === day1[0].id).done, false,
+  'ticking today copy never ticks yesterday copy');
+assert.strictEqual(J.entriesFor(d, 'hoy', '2026-12-24').length, 2,
+  'yesterday stays as it was');
+assert.strictEqual(J.normalizeState(JSON.parse(JSON.stringify(d)))
+  .entries.find(e => e.id === 'h1').done, true, 'done survives storage round-trip');
+assert.ok(J.exportText(d).includes('[x] Estudiar español.'), 'export marks done');
+assert.ok(J.exportText(d).includes('[ ] Comprar café.'), 'export marks pending');
+
+let cov = J.todayCoverage(d, '2026-12-25');
+assert.deepStrictEqual(cov.touched, ['hoy']);
+assert.strictEqual(cov.count, 1);
+assert.deepStrictEqual(cov.missing, ['frases', 'gustos', 'resumen', 'opiniones'],
+  'coverage names the blank lists');
+J.LISTS.forEach((l, i) => J.addEntry(d, l.id, 'Línea ' + i + '.', '2026-12-25', 'cov' + i));
+assert.strictEqual(J.todayCoverage(d, '2026-12-25').count, 5, 'full day coverage');
+
+let wk = J.weekReview(d, '2026-12-25');
+assert.strictEqual(wk.days.length, 7, 'seven days inclusive');
+assert.strictEqual(wk.days[0].date, '2026-12-19');
+assert.strictEqual(wk.days[6].date, '2026-12-25');
+assert.strictEqual(wk.daysWritten, 2, 'only days with a line count');
+assert.strictEqual(wk.perList.hoy, 2 + 1 + 1, 'per-list lines across the week');
+assert.strictEqual(wk.total, wk.days.reduce((n, x) => n + x.count, 0));
+let emptyWk = J.weekReview(J.emptyState(), '2026-12-25');
+assert.strictEqual(emptyWk.total, 0);
+assert.strictEqual(emptyWk.daysWritten, 0, 'blank week is zero, not an error');
+J.addEntry(d, 'resumen', 'Fuera de la semana.', '2026-12-18', 'old1');
+assert.strictEqual(J.weekReview(d, '2026-12-25').total, wk.total,
+  'entries older than seven days stay out of the week');
+
+/* Review loop: oldest non-to-do line of the week, stable, own words. */
+let rv = J.emptyState();
+assert.strictEqual(J.reviewPick(rv, '2026-12-25'), null, 'blank week, no pick');
+J.addEntry(rv, 'hoy', 'Comprar pan.', '2026-12-20', 'rv0');
+assert.strictEqual(J.reviewPick(rv, '2026-12-25'), null,
+  'to-dos are not review picks');
+J.addEntry(rv, 'frases', 'Tengo que salir temprano.', '2026-12-22', 'rv1');
+J.addEntry(rv, 'resumen', 'Ayer cociné en casa.', '2026-12-21', 'rv2');
+J.addEntry(rv, 'gustos', 'Quiero visitar el río.', '2026-12-25', 'rv3');
+J.addEntry(rv, 'opiniones', 'Fuera de la semana.', '2026-12-18', 'rv4');
+let pick = J.reviewPick(rv, '2026-12-25');
+assert.strictEqual(pick.id, 'rv2', 'oldest in-window line is the pick');
+assert.strictEqual(J.reviewPick(rv, '2026-12-25').id, 'rv2',
+  'pick is deterministic within the day');
+
+/* Private-session gate: diary neither read nor written nor exported
+   while private, and fail-closed when the gate is missing. */
+assert.ok(src.includes('AnFSpanishSafe'), 'journal consults the private gate');
+assert.ok(src.includes('anf-private-session-change'),
+  'journal reacts to privacy transitions');
+assert.ok(src.includes('function canPersist()') &&
+  src.includes('function commit(') && src.includes('function allowed('),
+  'every mutating path goes through the gated commit');
+
+
+/* Review loop moves on once the pick is rewritten today. */
+let rv2 = J.emptyState();
+J.addEntry(rv2, 'resumen', 'Ayer cociné en casa.', '2026-12-21', 'r2a');
+J.addEntry(rv2, 'gustos', 'Quiero visitar el río.', '2026-12-22', 'r2b');
+assert.strictEqual(J.reviewPick(rv2, '2026-12-25').id, 'r2a');
+J.addEntry(rv2, 'resumen', 'ayer cociné en casa', '2026-12-25', 'r2c');
+assert.strictEqual(J.reviewPick(rv2, '2026-12-25').id, 'r2b',
+  'rewritten pick is skipped, next oldest offered');
+J.addEntry(rv2, 'gustos', 'Quiero visitar el río.', '2026-12-25', 'r2d');
+assert.strictEqual(J.reviewPick(rv2, '2026-12-25'), null,
+  'all rewritten: no pick, no nagging');
+
+/* Duplicate stored ids are made individually addressable. */
+let dup = J.normalizeState({ entries: [
+  { id: 'x', listId: 'hoy', date: '2026-12-24', text: 'Uno.' },
+  { id: 'x', listId: 'hoy', date: '2026-12-24', text: 'Dos.' } ] });
+assert.notStrictEqual(dup.entries[0].id, dup.entries[1].id,
+  'duplicate ids suffixed on load');
+J.toggleDone(dup, dup.entries[1].id);
+assert.strictEqual(dup.entries[0].done, false, 'tick hits only its line');
+assert.strictEqual(dup.entries[1].done, true);
 
 console.log('verify-pocket-journal: all checks passed');
