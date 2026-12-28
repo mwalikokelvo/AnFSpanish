@@ -38,6 +38,7 @@ var PRECACHE = [
   'costa-rica.js',
   'pattern-drills.js',
   'diplomat-drill.js',
+  'top3-sites.js',
   'body-diagram.js',
   'graded-translation.js',
   'numbers-prices.js',
