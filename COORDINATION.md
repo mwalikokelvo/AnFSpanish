@@ -2346,3 +2346,12 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
 - Interview: none — standard A1/A2 phrases, no dialect conflict.
 - Real example/taste: "Tengo cita a las cuatro de la tarde." short clear replies.
 
+
+### Usage-doubts lesson quizá or quizás (self-proposed)
+- Status: Done on `integration/grok-kevo` (this commit, Grok (Builder), Dec 27). UNVERIFIED on a real browser.
+- Outcome: New lesson explaining both forms are accepted, with original examples and quiz.
+- Pass/fail: verify-round79b.js passes; 3 examples, 3 quiz questions; changelog updated.
+- Research: RAE DPD and DLE accept both quizá and quizás with the same meaning. Original wording.
+- Interview: none — standard, no dialect split.
+- Real example/taste: "Quizá llueva mañana." short clear.
+

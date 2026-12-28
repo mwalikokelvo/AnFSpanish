@@ -4814,4 +4814,15 @@ ANF_GRAMMAR_LESSONS['Por or para — quick reminder'] = [
       { q: '«Gracias ___ tu ayuda.» (reason)', options: ['por', 'para', 'con', 'a'], a: 0, why: 'Por gives the reason for thanks.' },
       { q: '«Lo necesito ___ el viernes.» (deadline)', options: ['para', 'por', 'desde', 'hasta que'], a: 0, why: 'Para marks a deadline.' }
     ] }
+,
+  { id: "usage-doubts-28", title: "«Quizá» or «quizás»?", body: "Both «quizá» and «quizás» are correct and mean the same: maybe or perhaps. The Academies accept both. «Quizá» is slightly more common in careful writing; «quizás» is frequent in speech. Either is fine in Spain, Mexico and Argentina. Do not add an accent on the a. A quick test: both work in the same sentence.", examples: [
+    { es: "Quizá llueva mañana.", en: "Maybe it will rain tomorrow." },
+    { es: "Quizás venga más tarde.", en: "Perhaps he will come later." },
+    { es: "No sé, quizá sea mejor esperar.", en: "I do not know, maybe it is better to wait." }
+  ], quiz: [
+    { q: "Which forms are accepted for \"maybe\" ?", o: ["only quizá", "only quizás", "both", "neither"], a: 2, w: "The Academies accept both quizá and quizás." },
+    { q: "Does «quizá» need an accent?", o: ["yes on the a", "no", "only in questions", "yes on the i"], a: 1, w: "No accent on the a." },
+    { q: "Is there a regional preference?", o: ["only Spain uses quizá", "both everywhere", "Mexico prefers quizás only", "Argentina uses neither"], a: 1, w: "Both are used in Spain, Mexico and Argentina." }
+  ] }
+
 ];
