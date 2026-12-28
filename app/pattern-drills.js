@@ -605,7 +605,27 @@
   }
 
 
-  var api = { CORE32: CORE32, speakCoreModel: speakCoreModel, COMMANDS: COMMANDS, COMMAND_RULE: COMMAND_RULE, BUILDERS: BUILDERS, PLURAL_CONTRAST: PLURAL_CONTRAST, pluralAnswer: pluralAnswer, VERBS: VERBS, STORY: STORY, RATES: RATES, choicesFor: choicesFor, TIMELINE_STOPS: TIMELINE_STOPS, timelineFor: timelineFor, chantText: chantText, timelineChoices: timelineChoices, HYPOTHETICALS: HYPOTHETICALS, checkHypothetical: checkHypothetical, QUANTIFIERS: QUANTIFIERS, quantifierMatches: quantifierMatches, quantifierRound: quantifierRound, cardinal: cardinal, numberPattern: numberPattern, checkNumberWords: checkNumberWords, numberDeck: numberDeck, exactLocalVoice: exactLocalVoice, voiceLang: voiceLang, playQueue: playQueue, stopAudio: stopAudio, LEAVE_ASK: LEAVE_ASK, LEAVE_ASK_RULE: LEAVE_ASK_RULE, TRIADS: TRIADS, triadNormalize: triadNormalize, checkTriad: checkTriad };
+  /* Que/qué: original A1–A2 contexts, RAE Ortografía and Instituto
+     Cervantes PCIC A1–A2 grammar inventory. The written accent follows
+     the word's interrogative or exclamative function, not punctuation. */
+  var QUE_RULE = 'Qué carries an accent when it asks about something or expresses an exclamation, even in an indirect question without question marks. Comparative que and the conjunction that introduces a clause have no accent.';
+  var QUE_CONTRAST = [
+    {kind:'interrogative', prompt:'¿En ___ caja están los vasos?', answer:'qué', why:'Qué asks which box holds the glasses.'},
+    {kind:'interrogative', prompt:'No sé ___ necesito para la clase.', answer:'qué', why:'Qué asks what is needed in an indirect question, without question marks.'},
+    {kind:'comparative', prompt:'Mi taza es más grande ___ la tuya.', answer:'que', why:'Que joins the two sides of a comparison with más.'},
+    {kind:'comparative', prompt:'Hoy hace menos frío ___ ayer.', answer:'que', why:'Que joins the two sides of a comparison with menos.'},
+    {kind:'conjunction', prompt:'¿Crees ___ el museo está abierto?', answer:'que', why:'Que introduces what you believe; the question asks yes or no, not qué.'},
+    {kind:'conjunction', prompt:'Dice ___ llega a las seis.', answer:'que', why:'Que introduces what someone says.'},
+    {kind:'exclamative', prompt:'Mira, ¡___ flores tan bonitas!', answer:'qué', why:'Qué before a noun expresses admiration.'},
+    {kind:'exclamative', prompt:'Escucha, ¡___ bien suena la guitarra!', answer:'qué', why:'Qué intensifies bien in an exclamation.'}
+  ];
+  function queAnswer(i, choice) {
+    var q = QUE_CONTRAST[i];
+    return Number.isInteger(i) && q && (choice === 'que' || choice === 'qué')
+      ? {matches:choice===q.answer, correct:q.answer, why:q.why, kind:q.kind} : null;
+  }
+
+  var api = { CORE32: CORE32, speakCoreModel: speakCoreModel, COMMANDS: COMMANDS, COMMAND_RULE: COMMAND_RULE, BUILDERS: BUILDERS, PLURAL_CONTRAST: PLURAL_CONTRAST, pluralAnswer: pluralAnswer, QUE_RULE: QUE_RULE, QUE_CONTRAST: QUE_CONTRAST, queAnswer: queAnswer, VERBS: VERBS, STORY: STORY, RATES: RATES, choicesFor: choicesFor, TIMELINE_STOPS: TIMELINE_STOPS, timelineFor: timelineFor, chantText: chantText, timelineChoices: timelineChoices, HYPOTHETICALS: HYPOTHETICALS, checkHypothetical: checkHypothetical, QUANTIFIERS: QUANTIFIERS, quantifierMatches: quantifierMatches, quantifierRound: quantifierRound, cardinal: cardinal, numberPattern: numberPattern, checkNumberWords: checkNumberWords, numberDeck: numberDeck, exactLocalVoice: exactLocalVoice, voiceLang: voiceLang, playQueue: playQueue, stopAudio: stopAudio, LEAVE_ASK: LEAVE_ASK, LEAVE_ASK_RULE: LEAVE_ASK_RULE, TRIADS: TRIADS, triadNormalize: triadNormalize, checkTriad: checkTriad };
   root.ANF_PATTERN_DRILLS = api;
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   if (typeof document === 'undefined') return;
@@ -652,7 +672,7 @@
     var triadReset = null;
     var modes = [['commands', 'Commands'], ['builder', 'Sentence builder'], ['triads', 'Comparative triads'],
                  ['verb', 'One verb, seven times'], ['timeline', 'Verb timeline'],
-                 ['story', 'Slow story'], ['core32', '32 core verbs'], ['quantifiers', 'How much?'], ['numbers', 'Numbers 0–100'], ['plural', 'Ser/estar · plural'], ['leaveask', 'Leave, ask, describe']];
+                 ['story', 'Slow story'], ['core32', '32 core verbs'], ['quantifiers', 'How much?'], ['numbers', 'Numbers 0–100'], ['plural', 'Ser/estar · plural'], ['leaveask', 'Leave, ask, describe'], ['quecontrast', 'Que or qué?']];
     modes.forEach(function (m, i) {
       var t = el('button', 'tab' + (i ? '' : ' active'), m[1]); t.type = 'button'; if (t.style) if (t.style) if (t.style) if (t.style) t.style.flexBasis = 'auto';
       if (t.style) t.style.flex = '1 1 30%';
@@ -1343,6 +1363,33 @@
       show();
     }
 
+    function renderQueContrast() {
+      body.replaceChildren();
+      body.appendChild(el('h4', null, 'Que or qué? Four everyday functions'));
+      body.appendChild(el('p', 'muted small', QUE_RULE + ' Optional text practice; no score or saved answers.'));
+      QUE_CONTRAST.forEach(function(q,i) {
+        var row = el('div'), choices = el('div', 'drill-field'), result = el('p', 'drill-hint');
+        result.setAttribute('role', 'status');
+        row.appendChild(el('p', 'gloss', q.prompt));
+        ['que','qué'].forEach(function(choice) {
+          var b = btn(choice, function() {
+            if (activeMode !== 'quecontrast' || !host.classList.contains('active') || document.hidden || !b.isConnected || !body.contains(b)) return;
+            var a = queAnswer(i, choice);
+            Array.prototype.forEach.call(choices.children, function(c) { c.setAttribute('aria-pressed', String(c === b)); });
+            result.textContent = (a.matches ? 'Fits this context. ' : 'This context uses ' + a.correct + '. ') + a.why + ' (' + a.kind + ')';
+          });
+          b.setAttribute('aria-pressed', 'false');
+          choices.appendChild(b);
+        });
+        row.appendChild(choices); row.appendChild(result); body.appendChild(row);
+      });
+      var reset = btn('Reset answers', function() {
+        if (activeMode === 'quecontrast' && host.classList.contains('active') && !document.hidden && reset.isConnected && body.contains(reset)) renderQueContrast();
+      });
+      body.appendChild(reset);
+      body.appendChild(el('p', 'muted small', 'Grammar: RAE Ortografía; Instituto Cervantes PCIC A1–A2 grammar inventory.'));
+    }
+
     function render(mode) {
       activeMode=mode;
       triadReset = null;
@@ -1356,6 +1403,7 @@
       else if (mode === 'numbers') renderNumbers();
       else if (mode === 'plural') renderPlural();
       else if (mode === 'leaveask') renderLeaveAsk();
+      else if (mode === 'quecontrast') renderQueContrast();
       else renderStory();
     }
     render('commands');

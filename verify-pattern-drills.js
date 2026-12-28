@@ -15,6 +15,28 @@ let fails = 0;
 function check(ok, msg) { if (!ok) { fails++; console.error('FAIL ' + msg); } }
 const lower = s => s.toLowerCase();
 
+// Que/qué: original examples cover all four functions; punctuation is not the rule.
+const queExpected = [
+  ['interrogative','qué'], ['interrogative','qué'],
+  ['comparative','que'], ['comparative','que'],
+  ['conjunction','que'], ['conjunction','que'],
+  ['exclamative','qué'], ['exclamative','qué']
+];
+check(d.QUE_CONTRAST.length === queExpected.length, 'eight que/qué contexts');
+check(new Set(d.QUE_CONTRAST.map(q => q.prompt)).size === queExpected.length, 'unique que/qué prompts');
+d.QUE_CONTRAST.forEach((q, i) => {
+  const [kind, answer] = queExpected[i];
+  check(q.kind === kind && q.answer === answer, 'que/qué function and accent ' + i);
+  check(q.prompt.split('___').length === 2 && q.why.length > 0, 'one blank and explanation ' + i);
+  const correct = d.queAnswer(i, answer), wrong = d.queAnswer(i, answer === 'qué' ? 'que' : 'qué');
+  check(correct.matches && !wrong.matches && wrong.correct === answer && correct.kind === kind, 'both choices return honest feedback ' + i);
+});
+check(!/[¿?]/.test(d.QUE_CONTRAST[1].prompt) && d.QUE_CONTRAST[1].answer === 'qué', 'indirect question needs accent without punctuation');
+check(/[¿?]/.test(d.QUE_CONTRAST[4].prompt) && d.QUE_CONTRAST[4].answer === 'que', 'conjunction has no accent inside a yes/no question');
+check(/flores/.test(d.QUE_CONTRAST[6].prompt) && d.QUE_CONTRAST[6].answer === 'qué', 'noun exclamation');
+check(d.queAnswer(-1,'que') === null && d.queAnswer(0,'other') === null, 'invalid choices rejected');
+check(d.QUE_RULE.includes('without question marks'), 'punctuation alone is not the accent rule');
+
 check(d.COMMANDS.length >= 12, 'at least 12 commands');
 const byFused = {};
 d.COMMANDS.forEach((c, i) => {
@@ -191,6 +213,11 @@ check(d.LEAVE_ASK.filter(x=>x.kind==='ask').every(x=>x.answer.startsWith('¿')&&
 check(!d.LEAVE_ASK.some(x=>/salgo las|salió su bolsa/i.test(x.answer)),'no salir-with-object answer');
 check(fs.readFileSync(path.join(root,'app','pattern-drills.js'),'utf8').includes("'leaveask', 'Leave, ask, describe'")&&fs.readFileSync(path.join(root,'app','pattern-drills.js'),'utf8').includes('renderLeaveAsk'),'leave-ask tab wired');
 const src = fs.readFileSync(path.join(root, 'app', 'pattern-drills.js'), 'utf8');
+const queRender = src.slice(src.indexOf('function renderQueContrast()'), src.indexOf('function render(mode)'));
+check(queRender.includes("var reset = btn('Reset answers', function()") &&
+  queRender.includes("if (activeMode === 'quecontrast' && host.classList.contains('active') && !document.hidden && reset.isConnected && body.contains(reset)) renderQueContrast();"),
+  'que/qué reset is limited to the current visible connected drill');
+
 check(!/https?:\/\//.test(src), 'no network calls or bundled URLs');
 check(src.includes("getElementById('view-grammar')"), 'mounts in Grammar, self-contained');
 check(/Array\.isArray\(v\)/.test(src), 'savedWords guards non-array storage');
