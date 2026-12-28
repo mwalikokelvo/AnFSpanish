@@ -39,4 +39,7 @@ for (const seed of [0, 1, 17, 47, 999]) {
   assert.strictEqual(m.gradeExam(qs, qs.map(q => q.answer)).pct, 100);
   assert.strictEqual(m.gradeExam(qs, qs.map(() => -1)).right, 0);
 }
+assert.strictEqual(m.repeatScore('El año','el an\u0303o').pct,100,'decomposed ñ');
+const posSeq=m.buildExam(3).map(q=>q.answer).join('');
+assert.ok(!/^(0123)+$/.test(posSeq),'exam positions not rotating pattern: '+posSeq);
 console.log('top3 verify: all assertions passed (6 scenes/48 words, 12-step path, repeat, exam x5 seeds)');
