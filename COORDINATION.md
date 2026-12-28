@@ -2337,3 +2337,12 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
 - Research: Standard grammar distinction. Write in own words.
 - Interview: none — mechanical distinction.
 - Real example/taste: clear examples matching the app's calm tone.
+
+### Dictation set At the doctor (self-proposed)
+- Status: Done on `integration/grok-kevo` (this commit, Grok (Builder), Dec 27). UNVERIFIED on a real browser.
+- Outcome: New real-life dictation set for doctor visit phrases, original sentences with regional tags.
+- Pass/fail: verify-round79a.js passes; set has 12 sentences; unique id; changelog updated.
+- Research: High-frequency everyday speech from common medical visits; RAE usage for receta, baja/justificante. Original words.
+- Interview: none — standard A1/A2 phrases, no dialect conflict.
+- Real example/taste: "Tengo cita a las cuatro de la tarde." short clear replies.
+

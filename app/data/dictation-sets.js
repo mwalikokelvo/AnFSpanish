@@ -1973,5 +1973,19 @@ var ANF_DICTATION = [
     { r: "es", es: "El grifo de la cocina gotea mucho.", en: "The kitchen tap drips a lot." },
     { r: "la", es: "La llave de la cocina gotea mucho.", en: "The kitchen tap drips a lot." },
     { r: "all", es: "Gracias, eso es todo por hoy.", en: "Thank you, that is all for today." }
+  ] },
+  { id: 'doctor-visit', title: 'At the doctor', sentences: [
+    { r: 'all', es: 'Tengo cita a las cuatro de la tarde.', en: 'I have an appointment at four in the afternoon.' },
+    { r: 'all', es: 'Me duele la garganta desde ayer.', en: 'My throat has been hurting since yesterday.' },
+    { r: 'all', es: '¿Cuánto tiempo debo esperar?', en: 'How long do I have to wait?' },
+    { r: 'es', es: 'El médico me ha recetado unas pastillas.', en: 'The doctor has prescribed some pills for me.' },
+    { r: 'la', es: 'El doctor me ha recetado unas pastillas.', en: 'The doctor has prescribed some pills for me.' },
+    { r: 'all', es: 'Necesito un certificado médico para el trabajo.', en: 'I need a medical certificate for work.' },
+    { r: 'all', es: '¿Es grave o solo es un resfriado?', en: 'Is it serious or just a cold?' },
+    { r: 'all', es: 'Tome esto tres veces al día después de comer.', en: 'Take this three times a day after meals.' },
+    { r: 'all', es: 'La enfermera me tomó la temperatura.', en: 'The nurse took my temperature.' },
+    { r: 'all', es: 'Me siento mejor después de la consulta.', en: 'I feel better after the consultation.' },
+    { r: 'es', es: '¿Me puede dar la baja por dos días?', en: 'Can you give me sick leave for two days?' },
+    { r: 'la', es: '¿Me puede dar un justificante por dos días?', en: 'Can you give me a note for two days?' }
   ] }
 ];
