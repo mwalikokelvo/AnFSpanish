@@ -22,3 +22,7 @@ require('./test-widget-snapshot.js');
 /* Auto-update rules ride this CI entry the same way (workflows are
    human-only). Manual: node tools/test-auto-update.js */
 require('./test-auto-update.js');
+
+/* In-app downloader rules ride this CI entry the same way.
+   Manual: node tools/test-inapp-download.js */
+require('./test-inapp-download.js');
