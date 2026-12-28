@@ -29,3 +29,5 @@ require('./test-inapp-download.js');
 
 /* Word-sheet owner regression: this is the existing CI test entry. */
 require('./test-word-sheet-owner.js');
+
+require('../verify-learner-proof.js');
