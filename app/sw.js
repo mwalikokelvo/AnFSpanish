@@ -88,7 +88,7 @@ var PRECACHE = [
   'data/dictation-sets.js',
   'data/irregular-tenses.js',
   'data/freq-rank.json',
-  'data/dict-meta.json'
+  'data/dict-meta.json',
   'learner-proof.js',
 ];
 
