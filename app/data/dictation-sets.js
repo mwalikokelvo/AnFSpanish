@@ -2080,4 +2080,20 @@ var ANF_DICTATION = [
     { r: "all", es: "Hasta la próxima parada.", en: "Until the next stop." }
   ]}
 
+  ,{ id: "airport-visit", title: "At the airport", sentences: [
+    { r: "all", es: "¿Dónde está el mostrador de facturación?", en: "Where is the check-in counter?" },
+    { r: "es", es: "Necesito facturar este equipaje.", en: "I need to check this luggage." },
+    { r: "la", es: "Necesito documentar este equipaje.", en: "I need to check this luggage." },
+    { r: "all", es: "¿A qué hora sale el vuelo a Madrid?", en: "What time does the flight to Madrid leave?" },
+    { r: "all", es: "¿Me puede indicar la puerta de embarque?", en: "Can you point me to the boarding gate?" },
+    { r: "es", es: "¿Dónde recojo el billete de embarque?", en: "Where do I collect the boarding pass?" },
+    { r: "la", es: "¿Dónde recojo el pase de abordar?", en: "Where do I collect the boarding pass?" },
+    { r: "all", es: "El vuelo tiene un retraso de media hora.", en: "The flight has a half-hour delay." },
+    { r: "all", es: "¿Hay control de seguridad por aquí?", en: "Is security control this way?" },
+    { r: "all", es: "¿Puedo llevar este líquido en el equipaje de mano?", en: "Can I carry this liquid in my hand luggage?" },
+    { r: "all", es: "¿Dónde está la zona de recogida de equipaje?", en: "Where is the baggage claim area?" },
+    { r: "all", es: "Perdí mi tarjeta de embarque, ¿qué hago?", en: "I lost my boarding pass, what do I do?" },
+    { r: "all", es: "Gracias por la información, hasta luego.", en: "Thanks for the information, see you later." }
+  ]}
+
 ];
