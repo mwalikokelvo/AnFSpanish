@@ -4835,4 +4835,13 @@ ANF_GRAMMAR_LESSONS['Por or para — quick reminder'] = [
     { q: "Is the accent required on «aún» for \"still\"?", o: ["yes", "no", "only in Spain", "only in questions"], a: 0, w: "Yes, the accent distinguishes it from «aun» (even)." }
   ] }
 
+
+  ,{ id: "usage-doubts-36", title: "Haiga is not a word: write haya", body: "You will hear «haiga» in some regions and in very informal speech, but it is not a standard form. The Academies and careful writers use «haya» for the present subjunctive of haber: «Espero que haya llegado», «No creo que haya problema». «Haiga» appears in popular speech in parts of Spain and Latin America as a slip or a regional variant, but it is marked as non-standard. Always write «haya», «hayas», «hayamos», «hayáis», «hayan». The same applies to the present perfect subjunctive: «haya comido», never «haiga comido». A quick rule: if the verb is haber in the subjunctive, the stem is hay-, not haig-.", examples: [
+    { es: "Espero que haya llegado a tiempo.", en: "I hope he has arrived on time.", note: "Standard haya." },
+    { es: "No creo que haya error.", en: "I do not think there is an error.", note: "Haya, not haiga." },
+    { es: "Ojalá haya buenas noticias.", en: "I hope there is good news.", note: "Subjunctive haya." }
+  ], quiz: [
+    { q: "The standard form is…", o: ["haya", "haiga", "haigan", "hayga"], a: 0, w: "Haya is the only standard form." },
+    { q: "«Haiga» is…", o: ["non-standard", "the formal form", "only for Argentina", "always correct"], a: 0, w: "Haiga is heard but not standard." }
+  ]}
 ];
