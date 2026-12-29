@@ -2048,4 +2048,20 @@ var ANF_DICTATION = [
     { r: "all", es: "La bollería sale caliente a las nueve.", en: "The pastries come out hot at nine." },
     { r: "all", es: "Hasta mañana, que tenga buen día.", en: "See you tomorrow, have a good day." }
   ]},
-  ];
+  
+  ,{ id: "gym-visit", title: "At the gym", sentences: [
+    { r: "all", es: "¿Puedo probar la clase de yoga esta semana?", en: "Can I try the yoga class this week?" },
+    { r: "all", es: "Necesito una toalla limpia, por favor.", en: "I need a clean towel, please." },
+    { r: "all", es: "¿Dónde están las pesas libres?", en: "Where are the free weights?" },
+    { r: "all", es: "La cinta de correr está ocupada.", en: "The treadmill is occupied." },
+    { r: "all", es: "¿Cuánto dura la sesión de spinning?", en: "How long is the spinning session?" },
+    { r: "all", es: "Me duele un poco la rodilla.", en: "My knee hurts a little." },
+    { r: "all", es: "¿Tienen vestuarios con ducha?", en: "Do you have changing rooms with showers?" },
+    { r: "all", es: "Quiero renovar mi membresía.", en: "I want to renew my membership." },
+    { r: "all", es: "¿A qué hora cierra el gimnasio?", en: "What time does the gym close?" },
+    { r: "all", es: "Hoy hice treinta minutos de cardio.", en: "Today I did thirty minutes of cardio." },
+    { r: "all", es: "Gracias por la ayuda con la máquina.", en: "Thanks for the help with the machine." },
+    { r: "all", es: "Nos vemos en la próxima clase.", en: "See you in the next class." }
+  ]}
+
+];
