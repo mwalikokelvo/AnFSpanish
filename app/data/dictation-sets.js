@@ -1987,5 +1987,50 @@ var ANF_DICTATION = [
     { r: 'all', es: 'Me siento mejor después de la consulta.', en: 'I feel better after the consultation.' },
     { r: 'es', es: '¿Me puede dar la baja por dos días?', en: 'Can you give me sick leave for two days?' },
     { r: 'la', es: '¿Me puede dar un justificante por dos días?', en: 'Can you give me a note for two days?' }
-  ] }
+  ] },
+
+  { id: "pharmacy-extra", title: "At the pharmacy — extra", sentences: [
+    {es: "Necesito un analgésico para el dolor de cabeza.", en: "I need a painkiller for the headache.", region: "all"},
+    {es: "¿Tiene este medicamento sin receta?", en: "Do you have this medicine without a prescription?", region: "all"},
+    {es: "Me duele la garganta desde ayer.", en: "My throat has been sore since yesterday.", region: "all"},
+    {es: "Quiero algo para la tos seca.", en: "I want something for a dry cough.", region: "all"},
+    {es: "¿Cuántas pastillas tomo al día?", en: "How many pills do I take a day?", region: "all"},
+    {es: "Este jarabe es para niños.", en: "This syrup is for children.", region: "all"},
+    {es: "No puedo dormir por la alergia.", en: "I cannot sleep because of the allergy.", region: "all"},
+    {es: "Busco protector solar de factor cincuenta.", en: "I am looking for sunscreen factor fifty.", region: "all"},
+    {es: "¿Dónde está el pasillo de vitaminas?", en: "Where is the vitamins aisle?", region: "all"},
+    {es: "Me recetaron este antibiótico.", en: "They prescribed me this antibiotic.", region: "all"},
+    {es: "El precio incluye el IVA.", en: "The price includes VAT.", region: "es"},
+    {es: "Aceptan tarjeta de crédito aquí.", en: "They accept credit cards here.", region: "all"}
+  ]},
+
+  { id: "park-dictation", title: "At the park", sentences: [
+    {es: "Los niños juegan en el columpio.", en: "The children play on the swing.", region: "all"},
+    {es: "Quiero sentarme a la sombra.", en: "I want to sit in the shade.", region: "all"},
+    {es: "El perro corre por el césped.", en: "The dog runs across the grass.", region: "all"},
+    {es: "Hay un lago en el centro del parque.", en: "There is a lake in the center of the park.", region: "all"},
+    {es: "Podemos alquilar una bicicleta aquí.", en: "We can rent a bicycle here.", region: "all"},
+    {es: "El sol está muy fuerte hoy.", en: "The sun is very strong today.", region: "all"},
+    {es: "Traje una manta para picnic.", en: "I brought a blanket for a picnic.", region: "all"},
+    {es: "Los patos nadan en el estanque.", en: "The ducks swim in the pond.", region: "all"},
+    {es: "Es un buen lugar para caminar.", en: "It is a good place to walk.", region: "all"},
+    {es: "Hay una fuente de agua potable.", en: "There is a drinking fountain.", region: "all"},
+    {es: "Los árboles dan buena sombra.", en: "The trees give good shade.", region: "all"},
+    {es: "Volveremos mañana por la tarde.", en: "We will come back tomorrow afternoon.", region: "all"}
+  ]},
+
+  { id: "market-dictation", title: "At the outdoor market", sentences: [
+    {es: "¿Cuánto cuestan estos tomates?", en: "How much do these tomatoes cost?", region: "all"},
+    {es: "Quiero medio kilo de manzanas.", en: "I want half a kilo of apples.", region: "all"},
+    {es: "Estas fresas están muy maduras.", en: "These strawberries are very ripe.", region: "all"},
+    {es: "¿Tienen pan recién horneado?", en: "Do you have freshly baked bread?", region: "all"},
+    {es: "El queso huele delicioso.", en: "The cheese smells delicious.", region: "all"},
+    {es: "Puedo probar un poco de esta mermelada.", en: "Can I try a little of this jam.", region: "all"},
+    {es: "Las verduras están muy frescas.", en: "The vegetables are very fresh.", region: "all"},
+    {es: "Pago con efectivo.", en: "I pay with cash.", region: "all"},
+    {es: "¿Me puede dar una bolsa?", en: "Can you give me a bag?", region: "all"},
+    {es: "Esto es para la cena de hoy.", en: "This is for today's dinner.", region: "all"},
+    {es: "El mercado cierra a las ocho.", en: "The market closes at eight.", region: "all"},
+    {es: "Volveré la próxima semana.", en: "I will come back next week.", region: "all"}
+  ]}
 ];
