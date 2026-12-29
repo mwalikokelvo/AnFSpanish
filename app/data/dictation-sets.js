@@ -2096,4 +2096,19 @@ var ANF_DICTATION = [
     { r: "all", es: "Gracias por la información, hasta luego.", en: "Thanks for the information, see you later." }
   ]}
 
+,
+  { id: "train-station", title: "At the train station", sentences: [
+    { r: "all", es: "¿A qué hora sale el próximo tren?", en: "What time does the next train leave?" },
+    { r: "es", es: "Quiero un billete de ida y vuelta, por favor.", en: "I would like a return ticket, please." },
+    { r: "la", es: "Necesito un boleto para el andén tres.", en: "I need a ticket for platform three." },
+    { r: "all", es: "¿Desde qué andén sale el tren a Madrid?", en: "Which platform does the train to Madrid leave from?" },
+    { r: "all", es: "El tren tiene un retraso de quince minutos.", en: "The train has a fifteen-minute delay." },
+    { r: "all", es: "¿Hay asientos libres?", en: "Are there free seats?" },
+    { r: "all", es: "Perdone, ¿este tren para en Zaragoza?", en: "Excuse me, does this train stop in Zaragoza?" },
+    { r: "es", es: "¿Dónde está la taquilla?", en: "Where is the ticket office?" },
+    { r: "la", es: "¿Dónde está la boletería?", en: "Where is the ticket office?" },
+    { r: "all", es: "Necesito validar el billete.", en: "I need to validate the ticket." },
+    { r: "all", es: "¿A qué hora llega?", en: "What time does it arrive?" },
+    { r: "all", es: "Gracias, buen viaje.", en: "Thanks, have a good trip." }
+  ]}
 ];
