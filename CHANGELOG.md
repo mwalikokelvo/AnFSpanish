@@ -7,6 +7,9 @@
 - Street pack "At the florist — Spain, Mexico, Argentina" (id florist, 10 items + 5-question quiz). Original content with regional notes (floristería / florería).
 
 ## Unreleased
+- Dictation set At the bakery (bakery-visit): 12 original sentences for bakery phrases. Covered by verify-dictation-bakery-visit.js. UNVERIFIED on a real browser.
+- Dictation set At the gym (gym-visit): 12 original sentences for gym phrases. Covered by verify-dictation-gym-visit.js. UNVERIFIED on a real browser.
+- Dictation set Waiting at the bus stop (bus-stop-wait): 12 original sentences for bus stop phrases. Covered by verify-dictation-bus-stop-wait.js. UNVERIFIED on a real browser.
 - Dictation set At the library (library-visit): 12 original sentences for library phrases. Covered by verify-round78c.js. UNVERIFIED on a real browser.
 - Street pack At the park (park): 10 original items and quiz for park phrases. Covered by verify-round78b.js. UNVERIFIED on a real browser.
 - Dictation set At the park (park-visit): 12 original sentences for park phrases. Covered by verify-round78a.js. UNVERIFIED on a real browser.

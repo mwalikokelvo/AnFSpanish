@@ -487,6 +487,30 @@ separate, later question and is untouched by this.
 
 ## Queued
 
+### Dictation set At the bakery (self-proposed)
+- Status: Done on \`integration/grok-kevo\` (this commit, Grok (Builder), Dec 28). UNVERIFIED on a real browser.
+- Outcome: New 12-sentence dictation set for bakery phrases, original, with es/la variants.
+- Pass/fail: verify-dictation-bakery-visit.js passes; unique id; sentences have r/es/en; option in HTML.
+- Research: Common everyday scenario; original sentences, no copied text.
+- Interview: none — clear everyday speech.
+- Real example/taste: short original phrases for ordering bread and pastries.
+
+### Dictation set At the gym (self-proposed)
+- Status: Done on \`integration/grok-kevo\` (this commit, Grok (Builder), Dec 28). UNVERIFIED on a real browser.
+- Outcome: New 12-sentence dictation set for gym phrases.
+- Pass/fail: verify-dictation-gym-visit.js passes; unique id; sentences have r/es/en; option in HTML.
+- Research: Common everyday scenario; original sentences.
+- Interview: none.
+- Real example/taste: short original phrases for gym membership and equipment.
+
+### Dictation set Waiting at the bus stop (self-proposed)
+- Status: Done on \`integration/grok-kevo\` (this commit, Grok (Builder), Dec 28). UNVERIFIED on a real browser.
+- Outcome: New 12-sentence dictation set for bus stop phrases with es/la variants.
+- Pass/fail: verify-dictation-bus-stop-wait.js passes; unique id; sentences have r/es/en; option in HTML.
+- Research: Common everyday scenario; original sentences.
+- Interview: none.
+- Real example/taste: short original phrases for waiting and asking about the bus.
+
 ### Dictation set At the flea market (self-proposed)
 - Status: Done on \`integration/grok-kevo\` (this commit, Grok (Builder), Dec 23). UNVERIFIED on a real browser.
 - Outcome: New 12-sentence dictation set for flea market phrases.
