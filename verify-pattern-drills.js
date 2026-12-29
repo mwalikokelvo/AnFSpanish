@@ -51,6 +51,25 @@ d.BUILDERS.forEach(b => {
   check(b.pair && b.pair !== b.full && b.pairEn, b.id + ' has a distinct minimal pair');
 });
 
+
+/* Existential haber in the same frame: original four time cues, no
+   plural agreement in the standard model and no new lesson engine. */
+{
+  const rows = ['hay-habia', 'habra-habria'].map(id => d.BUILDERS.find(b => b.id === id));
+  const expected = [
+    ['A2', 'Hoy hay cuatro mesas libres en el patio.', 'Ayer a esta hora había cuatro mesas libres en el patio.'],
+    ['B2', 'Mañana habrá cuatro mesas libres en el patio.', 'Habría cuatro mesas libres en el patio si no lloviera.']
+  ];
+  rows.forEach((b, i) => {
+    check(!!b, 'existential haber builder ' + i + ' exists');
+    if (!b) return;
+    check(b.level === expected[i][0], b.id + ' level');
+    check(b.full === expected[i][1] && b.pair === expected[i][2], b.id + ' exact singular time models');
+    check(b.chunks.map(c => c[0]).join(' ') + '.' === b.full, b.id + ' exact chunk reconstruction');
+    check(/singular/.test(b.pairEn), b.id + ' explains invariant singular');
+  });
+}
+
 /* Test each English-intent/agreement trap with a separate expectation;
    the shuffler must carry every prompt exactly once, preserving its answer. */
 const quantityCases = [
