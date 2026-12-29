@@ -2586,3 +2586,26 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
   - Research: RAE/FundéuRAE common doubt on non-standard forms. Original explanation.
   - Interview: none — standard grammar.
   - Real example/taste: short examples "Espero que haya llegado" vs heard "haiga".
+
+## Proposed by Grok (Builder) Dec 29 2026 (queue empty — waiting for claim)
+
+- Street pack 38: At the pharmacy — Spain, Mexico, Argentina (10 items + 5-question quiz). Original content.
+  - Outcome: New street pack with regional phrases for pharmacy speech, quiz, tags.
+  - Pass/fail: Pack loads; quiz scores correctly; unique title; verify-*.js pass; original words.
+  - Research: High-frequency everyday speech. Existing street-pack pattern. Original from public patterns. Sources: everyday vocabulary (RAE DLE).
+  - Interview: none — common scenario, Spain/Mexico/Argentina only.
+  - Real example/taste: short phrases like "Necesito algo para el dolor de cabeza" with notes.
+
+- Dictation set: At the pharmacy (12 sentences, all/es/la tags).
+  - Outcome: New dictation set with original sentences for pharmacy phrases.
+  - Pass/fail: Set appears in Listen & Write; unique id; sentences have r/es/en; verify passes; no story recycle.
+  - Research: Real-life practice; existing dictation pattern. Original sentences.
+  - Interview: none.
+  - Real example/taste: clear short "¿Tiene algo para la tos?"
+
+- Usage-doubts lesson: «Aún» or «aun»? in original words with short quiz.
+  - Outcome: Lesson explains the distinction with examples, quiz.
+  - Pass/fail: Lesson loads; quiz correct; unique id; original content; verify passes.
+  - Research: RAE/FundéuRAE common doubt on the accent. Original explanation.
+  - Interview: none — standard grammar.
+  - Real example/taste: short examples "Aún no llega" vs "Aun así".
