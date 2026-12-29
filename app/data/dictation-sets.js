@@ -2033,4 +2033,19 @@ var ANF_DICTATION = [
     {es: "El mercado cierra a las ocho.", en: "The market closes at eight.", region: "all"},
     {es: "Volveré la próxima semana.", en: "I will come back next week.", region: "all"}
   ]}
-];
+
+  ,{ id: "bakery-visit", title: "At the bakery", sentences: [
+    { r: "all", es: "Buenos días, ¿tiene pan integral?", en: "Good morning, do you have wholemeal bread?" },
+    { r: "all", es: "Quiero una baguette recién hecha.", en: "I want a freshly baked baguette." },
+    { r: "es", es: "Póngame dos cruasanes, por favor.", en: "Give me two croissants, please." },
+    { r: "la", es: "Deme dos cruasanes, por favor.", en: "Give me two croissants, please." },
+    { r: "all", es: "¿Cuánto cuesta la tarta de manzana?", en: "How much is the apple tart?" },
+    { r: "all", es: "Está un poco quemada por debajo.", en: "It is a bit burnt underneath." },
+    { r: "all", es: "¿Me puede cortar el pan en rebanadas?", en: "Can you slice the bread for me?" },
+    { r: "all", es: "Llevo también unas magdalenas.", en: "I am also taking some muffins." },
+    { r: "all", es: "¿Puedo pagar con tarjeta de débito?", en: "Can I pay with a debit card?" },
+    { r: "all", es: "Quédese con el cambio, gracias.", en: "Keep the change, thank you." },
+    { r: "all", es: "La bollería sale caliente a las nueve.", en: "The pastries come out hot at nine." },
+    { r: "all", es: "Hasta mañana, que tenga buen día.", en: "See you tomorrow, have a good day." }
+  ]},
+  ];
