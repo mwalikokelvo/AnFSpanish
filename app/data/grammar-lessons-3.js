@@ -4825,4 +4825,14 @@ ANF_GRAMMAR_LESSONS['Por or para — quick reminder'] = [
     { q: "Is there a regional preference?", o: ["only Spain uses quizá", "both everywhere", "Mexico prefers quizás only", "Argentina uses neither"], a: 1, w: "Both are used in Spain, Mexico and Argentina." }
   ] }
 
+  ,{ id: "usage-doubts-29", title: "«Aún» vs «aun»", body: "«Aún» (with accent) means still or yet: «Aún no llega» (He has not arrived yet). «Aun» (no accent) means even: «Aun así, voy» (Even so, I am going). The accent marks the difference in meaning. Both forms are the same in Spain, Mexico and Argentina. A quick test: if you can replace it with «todavía», use «aún»; if you can replace it with «incluso», use «aun».", examples: [
+    { es: "Aún no he desayunado.", en: "I have not had breakfast yet." },
+    { es: "Aun con frío, salimos.", en: "Even with the cold, we went out." },
+    { es: "¿Todavía está aquí? Aún sí.", en: "Is he still here? Yes, still." }
+  ], quiz: [
+    { q: "Which means \"still\" or \"yet\"?", o: ["aún", "aun", "aunque", "aún no is wrong"], a: 0, w: "Aún with accent means still or yet." },
+    { q: "«Aun así» means…", o: ["even so", "still so", "not yet", "because of that"], a: 0, w: "Aun without accent means even." },
+    { q: "Is the accent required on «aún» for \"still\"?", o: ["yes", "no", "only in Spain", "only in questions"], a: 0, w: "Yes, the accent distinguishes it from «aun» (even)." }
+  ] }
+
 ];
