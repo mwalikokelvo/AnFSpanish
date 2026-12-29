@@ -4059,5 +4059,70 @@ var ANF_V6 = {
         { q: "In Spain the boarding pass is often…", o: ["tarjeta de embarque", "pase de abordar", "billete de tren", "equipaje"], a: 0, w: "Spain prefers tarjeta de embarque; Latin America often uses pase de abordar." }
       ]
     },
+
+    ,{
+      "id": "train-station-phrases",
+      "title": "At the train station — Spain, Mexico, Argentina",
+      "intro": "Train Spanish is similar across Spain, Mexico and Argentina, but ticket words and platform names vary a little: «billete» or «boleto» for the ticket, and «andén» for the platform everywhere, with local habits for buying.",
+      "items": [
+        {
+          "es": "Buenos días, ¿a qué hora sale el próximo tren a Barcelona?",
+          "en": "Good morning, what time does the next train to Barcelona leave?",
+          "note": "Tren is train in all three countries."
+        },
+        {
+          "es": "¿Me puede vender un billete de ida y vuelta, por favor?",
+          "en": "Could you sell me a return ticket, please?",
+          "note": "Spain: billete. Mexico: boleto. Argentina: boleto or pasaje."
+        },
+        {
+          "es": "¿Desde qué andén sale?",
+          "en": "Which platform does it leave from?",
+          "note": "Andén is the platform in Spain, Mexico and Argentina."
+        },
+        {
+          "es": "El tren tiene un retraso de diez minutos.",
+          "en": "The train has a ten-minute delay.",
+          "note": "Retraso is delay everywhere."
+        },
+        {
+          "es": "¿Hay asientos libres en el vagón?",
+          "en": "Are there free seats in the carriage?",
+          "note": "Vagón is carriage; Spain also says coche."
+        },
+        {
+          "es": "Perdone, ¿este tren para en Zaragoza?",
+          "en": "Excuse me, does this train stop in Zaragoza?",
+          "note": "Parar is to stop."
+        },
+        {
+          "es": "¿Dónde está la taquilla?",
+          "en": "Where is the ticket office?",
+          "note": "Taquilla is ticket office in Spain and Argentina; Mexico often says boletería."
+        },
+        {
+          "es": "Necesito validar el billete.",
+          "en": "I need to validate the ticket.",
+          "note": "Validar is standard."
+        },
+        {
+          "es": "¿A qué hora llega a Madrid?",
+          "en": "What time does it arrive in Madrid?",
+          "note": "Llegar is to arrive."
+        },
+        {
+          "es": "Gracias, buen viaje.",
+          "en": "Thanks, have a good trip.",
+          "note": "Common closing."
+        }
+      ],
+      "quiz": [
+        { "q": "Ticket is…", "o": ["el billete", "el andén", "el retraso", "el vagón"], "a": 0, "w": "Billete (Spain) or boleto (Mexico/Argentina) is the ticket." },
+        { "q": "Platform is…", "o": ["el andén", "la taquilla", "el tren", "el billete"], "a": 0, "w": "Andén is the platform everywhere." },
+        { "q": "Ticket office is…", "o": ["la taquilla", "el andén", "el vagón", "el retraso"], "a": 0, "w": "Taquilla or boletería." },
+        { "q": "«El tren tiene retraso» means…", "o": ["the train is delayed", "the train is on time", "I need a ticket", "where is the platform"], "a": 0, "w": "Retraso means delay." },
+        { "q": "In Mexico the ticket is often…", "o": ["boleto", "billete", "pasaje", "andén"], "a": 0, "w": "Mexico prefers boleto; Spain uses billete." }
+      ]
+    }
 ]
 };
