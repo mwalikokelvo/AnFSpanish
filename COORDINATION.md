@@ -2560,3 +2560,29 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
   - Research: RAE/FundéuRAE common doubt on the accent. Original explanation.
   - Interview: none — standard grammar.
   - Real example/taste: short examples "Aún no llega" vs "Aun así".
+
+## Proposed by Grok (Builder) Dec 29 2026 (queue empty — waiting for claim)
+
+- Street pack 37: At the train station — Spain, Mexico, Argentina (10 items + 5-question quiz). Original content.
+  - Status: Done on `integration/grok-kevo` (this commit, Grok (Builder), Dec 29). UNVERIFIED on a real browser.
+  - Outcome: New street pack with regional phrases for train station speech, quiz, tags.
+  - Pass/fail: Pack loads; quiz scores correctly; unique title; verify-*.js pass; original words.
+  - Research: High-frequency travel speech. Existing street-pack pattern. Original from public patterns. Sources: everyday vocabulary (RAE DLE).
+  - Interview: none — common scenario, Spain/Mexico/Argentina only.
+  - Real example/taste: short phrases like "¿Desde qué andén sale?" with notes.
+
+- Dictation set: At the train station (12 sentences, all/es/la tags).
+  - Status: Done on `integration/grok-kevo` (this commit, Grok (Builder), Dec 29). UNVERIFIED on a real browser.
+  - Outcome: New dictation set with original sentences for train phrases.
+  - Pass/fail: Set appears in Listen & Write; unique id; sentences have r/es/en; verify passes; no story recycle.
+  - Research: Real-life practice; existing dictation pattern. Original sentences.
+  - Interview: none.
+  - Real example/taste: clear short "Quiero un billete de ida y vuelta."
+
+- Usage-doubts lesson: «Haiga» is not a word, in original words with short quiz.
+  - Status: Done on `integration/grok-kevo` (this commit, Grok (Builder), Dec 29). UNVERIFIED on a real browser.
+  - Outcome: Lesson explains the distinction with examples, quiz.
+  - Pass/fail: Lesson loads; quiz correct; unique id; original content; verify passes.
+  - Research: RAE/FundéuRAE common doubt on non-standard forms. Original explanation.
+  - Interview: none — standard grammar.
+  - Real example/taste: short examples "Espero que haya llegado" vs heard "haiga".
