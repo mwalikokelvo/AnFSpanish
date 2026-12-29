@@ -2064,4 +2064,20 @@ var ANF_DICTATION = [
     { r: "all", es: "Nos vemos en la próxima clase.", en: "See you in the next class." }
   ]}
 
+
+  ,{ id: "bus-stop-wait", title: "Waiting at the bus stop", sentences: [
+    { r: "all", es: "¿Este autobús va al centro?", en: "Does this bus go to the centre?" },
+    { r: "es", es: "Perdone, ¿hace cuánto que pasó el último?", en: "Excuse me, how long ago did the last one pass?" },
+    { r: "la", es: "Disculpe, ¿hace cuánto que pasó el último?", en: "Excuse me, how long ago did the last one pass?" },
+    { r: "all", es: "El horario dice que sale cada quince minutos.", en: "The timetable says it leaves every fifteen minutes." },
+    { r: "all", es: "Está lloviendo y no hay techo.", en: "It is raining and there is no shelter." },
+    { r: "all", es: "¿Puedo pagar con la tarjeta de transporte?", en: "Can I pay with the transport card?" },
+    { r: "all", es: "Creo que el siguiente es el mío.", en: "I think the next one is mine." },
+    { r: "all", es: "¿Me puede decir cuándo para en la plaza?", en: "Can you tell me when it stops at the square?" },
+    { r: "all", es: "Hay mucho tráfico hoy.", en: "There is a lot of traffic today." },
+    { r: "all", es: "Llego tarde a la cita.", en: "I am running late for the appointment." },
+    { r: "all", es: "Gracias por dejarme pasar.", en: "Thanks for letting me pass." },
+    { r: "all", es: "Hasta la próxima parada.", en: "Until the next stop." }
+  ]}
+
 ];
