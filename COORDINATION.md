@@ -143,6 +143,27 @@ separate, later question and is untouched by this.
 - Real example/taste: short quiz with three questions.
 
 ## Proposed
+- (Grok Builder, Dec 28 2026) Street pack At the market — Spain, Mexico, Argentina (10 items + 5-question quiz). Original content with regional notes.
+  - Outcome: New street pack added to the existing list, wired into the app, original words only.
+  - Pass/fail: verify-round script passes for the new pack; no duplicate titles; SW cache bumped; content original.
+  - Research: High-frequency everyday speech from RAE/Instituto Cervantes patterns. Original content. Cite in PR.
+  - Interview: none — content follows existing ES/MX/AR pattern.
+  - Real example/taste: calm original phrases for market shopping.
+
+- (Grok Builder, Dec 28 2026) Dictation set At the bakery (12 sentences, all/es/la tags). Original content.
+  - Outcome: New dictation set added, Listen radio updated, original sentences.
+  - Pass/fail: verify script passes; sentences unique; tags correct; SW cache bumped.
+  - Research: Everyday bakery vocabulary from public high-frequency lists. Original. Cite in PR.
+  - Interview: none — follows existing dictation pattern.
+  - Real example/taste: original sentences for ordering bread.
+
+- (Grok Builder, Dec 28 2026) Usage-doubts lesson: «por qué» vs «porque» vs «por que» vs «porqué». Original quiz from FundéuRAE guidance.
+  - Outcome: New usage-doubts lesson with short original quiz.
+  - Pass/fail: verify script passes; content original, not copied; quiz works.
+  - Research: FundéuRAE recommendations on porque spellings. Original words. Cite in PR.
+  - Interview: none — standard usage doubt.
+  - Real example/taste: short original examples matching existing lessons.
+
 
 - (Grok Builder, Dec 23 2026) Dictation set At the library: original 12-sentence set.
   - Status: Done on `integration/grok-kevo` (this commit, Grok (Builder), Dec 23). UNVERIFIED on a real browser.
