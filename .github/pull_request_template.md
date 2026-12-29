@@ -20,3 +20,13 @@ What changed, and why this is the smallest change that fully solves it:
 ## Checks
 
 Commands run and results (green CI required before merge):
+
+## Proof pack (review reads this, not only the diff)
+
+- [ ] Core journey run: what was actually run, with screenshot/video or
+      output attached — or UNVERIFIED with the reason (device, ears).
+- [ ] Test/verify output pasted or linked (commands + results).
+- [ ] Banned-pattern check (`node tools/check-banned-patterns.js`):
+      result, plus any `c2c-allow` escape with its reason for sign-off.
+- [ ] New correction in this PR? It landed as a lint rule, type, or test
+      (name it), not only as prose.
