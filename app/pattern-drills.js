@@ -510,8 +510,8 @@
         ],
         [
           "Different meaning · surprise",
-          "Me extraña que no haya nadie aquí.",
-          "I am surprised nobody is here."
+          "Me extraña este silencio.",
+          "This silence surprises me."
         ]
       ],
       "glossary": [
@@ -551,13 +551,13 @@
         ],
         [
           "Affirmative request · fused me",
-          "Abrázame, si te apetece.",
-          "Hug me, if you feel like it."
+          "Abrázame si quieres.",
+          "Hug me if you want to."
         ],
         [
           "Affirmative request · fused me",
-          "Bésame, si tú también quieres.",
-          "Kiss me, if you want to as well."
+          "Bésame si tú también quieres.",
+          "Kiss me if you want to as well."
         ],
         [
           "Negative request · separate me",
@@ -587,7 +587,7 @@
       ],
       "answer": 0,
       "hint": "The attached me forms one word, with a written accent to keep the original stress.",
-      "why": "Abrázame and bésame attach me to the affirmative tú command; the stress now falls on the third syllable from the end. In the negative, no me abraces, the pronoun is separate. Ask or accept no; a phrase is not permission.",
+      "why": "Abrázame and bésame attach me to the affirmative tú command; the stress now falls on the third syllable from the end. With vos, common in Argentina, abrazame and besame are also correct, with stress on the next-to-last syllable; this question asks for tú. In the negative, no me abraces, the pronoun is separate. Ask or accept no; a phrase is not permission.",
       "transfer": "Practise an invitation and a polite refusal aloud without assuming anyone has agreed."
     }
   ];

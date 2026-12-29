@@ -516,6 +516,9 @@ async function audioChecks() {
     assert.match(affection[1].why,/not gender labels/);
     assert.match(affection[2].why,/Latin America.*Spain.*Both are valid/);
     assert.match(affection[3].why,/pronoun is separate.*Ask or accept no/);
+    assert.deepEqual(affection[2].lines[2].slice(1),['Me extraña este silencio.','This silence surprises me.']);
+    assert.deepEqual(affection[3].lines[1].slice(1),['Abrázame si quieres.','Hug me if you want to.']);
+    assert.match(affection[3].why,/vos, common in Argentina, abrazame and besame are also correct.*question asks for tú/);
     assert.equal(new Set(d.COMMUNICATION.map(x=>x.id)).size,d.COMMUNICATION.length);
 
     assert.ok(Number(sw.match(/anf-spanish-v(\d+)/)?.[1])>=167);
