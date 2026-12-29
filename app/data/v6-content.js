@@ -4034,5 +4034,30 @@ var ANF_V6 = {
         { q: "«¿A qué hora cierra el parque?» asks…", o: ["closing time", "opening time", "the price", "the location"], a: 0, w: "Cierra is closes." }
       ]
     },
+
+    {
+      id: "airport-phrases",
+      title: "At the airport — Spain, Mexico, Argentina",
+      intro: "Airport phrases are mostly shared, with small differences in boarding pass and check-in wording between Spain and Latin America.",
+      items: [
+        { es: "¿Dónde está el mostrador de facturación?", en: "Where is the check-in counter?", note: "Facturación is check-in in Spain; documentar is also used in Latin America." },
+        { es: "Necesito facturar mi equipaje.", en: "I need to check my luggage.", note: "Equipaje is luggage everywhere." },
+        { es: "¿A qué hora sale el vuelo?", en: "What time does the flight leave?", note: "Vuelo is flight." },
+        { es: "¿Me indica la puerta de embarque?", en: "Can you point me to the boarding gate?", note: "Puerta de embarque is boarding gate." },
+        { es: "¿Dónde está el control de seguridad?", en: "Where is security control?", note: "Seguridad is security." },
+        { es: "¿Puedo llevar esto en el equipaje de mano?", en: "Can I carry this in hand luggage?", note: "Equipaje de mano is hand luggage." },
+        { es: "El vuelo tiene retraso.", en: "The flight is delayed.", note: "Retraso is delay." },
+        { es: "¿Dónde recojo el equipaje?", en: "Where do I collect the luggage?", note: "Recogida de equipaje is baggage claim." },
+        { es: "Perdí mi tarjeta de embarque.", en: "I lost my boarding pass.", note: "In Spain tarjeta de embarque; in Latin America often pase de abordar." },
+        { es: "Gracias, buen viaje.", en: "Thanks, have a good trip.", note: "Common closing." }
+      ],
+      quiz: [
+        { q: "Check-in counter is…", o: ["el mostrador de facturación", "la puerta", "el control", "el vuelo"], a: 0, w: "Mostrador de facturación is the check-in counter." },
+        { q: "Boarding gate is…", o: ["la puerta de embarque", "el equipaje", "el retraso", "la seguridad"], a: 0, w: "Puerta de embarque is the boarding gate." },
+        { q: "Hand luggage is…", o: ["equipaje de mano", "equipaje facturado", "tarjeta", "vuelo"], a: 0, w: "Equipaje de mano is hand luggage." },
+        { q: "«El vuelo tiene retraso» means…", o: ["the flight is delayed", "the flight is on time", "I lost the pass", "where is security"], a: 0, w: "Retraso means delay." },
+        { q: "In Spain the boarding pass is often…", o: ["tarjeta de embarque", "pase de abordar", "billete de tren", "equipaje"], a: 0, w: "Spain prefers tarjeta de embarque; Latin America often uses pase de abordar." }
+      ]
+    },
 ]
 };
