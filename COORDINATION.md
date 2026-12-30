@@ -2625,3 +2625,10 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
   - Research: Real-life practice; existing dictation pattern. Original sentences.
   - Interview: none.
   - Real example/taste: clear short "¿Cuánto cuesta enviar esto a México?"
+
+- Usage-doubts lesson: «Porque», «por qué», «porqué» or «por que»? in original words with short quiz.
+  - Outcome: Lesson explains the four forms with examples, quiz.
+  - Pass/fail: Lesson loads; quiz correct; unique id; original content; verify passes.
+  - Research: RAE/FundéuRAE common doubt on the four variants. Original explanation.
+  - Interview: none — standard grammar.
+  - Real example/taste: short examples "No fui porque estaba cansado" vs "¿Por qué no fuiste?"
