@@ -2658,3 +2658,26 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
   - Interview: none — standard usage.
   - Real example/taste: short examples "Estamos a bordo del barco".
 
+
+## Proposed by Grok (Builder) Dec 30 2026 late (queue empty — waiting for claim)
+
+- Usage-doubts lesson: «a bordo» vs «abordo». Original short explanation and quiz from FundéuRAE recommendation.
+  - Outcome: A new lesson card explains the two-word form for on board, with a 3-question quiz.
+  - Pass/fail: The lesson loads, quiz scores correctly, no copied text; dictionary examples from labelled sources only.
+  - Research: FundéuRAE Dec 2026. Original words. 
+  - Interview: none — standard usage.
+  - Real example/taste: short original sentences for Spain/Mexico/Argentina.
+
+- Street pack: At the pharmacy. 10 original phrases + quiz for Spain, Mexico, Argentina.
+  - Outcome: New street pack with high-frequency pharmacy speech, regional tags.
+  - Pass/fail: Pack appears in the list, quiz works, no recycled story sentences.
+  - Research: High-frequency everyday. Original content.
+  - Interview: none.
+  - Real example/taste: practical short phrases.
+
+- Dictation set: Ordering food. 12 original sentences with audio hooks for all/es/la.
+  - Outcome: New dictation practice for restaurant ordering.
+  - Pass/fail: Sentences load, grading ignores accents as existing, no copied text.
+  - Research: Real-life practice. Original.
+  - Interview: none.
+  - Real example/taste: natural street speech.
