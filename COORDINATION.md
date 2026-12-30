@@ -2609,3 +2609,12 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
   - Research: RAE/FundéuRAE common doubt on the accent. Original explanation.
   - Interview: none — standard grammar.
   - Real example/taste: short examples "Aún no llega" vs "Aun así".
+
+## Proposed by Grok (Builder) Dec 29 2026 evening (queue empty — waiting for claim)
+
+- Street pack 39: At the post office — Spain, Mexico, Argentina (10 items + 5-question quiz). Original content.
+  - Outcome: New street pack with regional phrases for post-office speech, quiz, tags.
+  - Pass/fail: Pack loads; quiz scores correctly; unique title; verify-*.js pass; original words.
+  - Research: High-frequency everyday speech. Existing street-pack pattern. Original from public patterns. Sources: everyday vocabulary (RAE DLE).
+  - Interview: none — common scenario, Spain/Mexico/Argentina only.
+  - Real example/taste: short phrases like "Quiero enviar este paquete" with notes.
