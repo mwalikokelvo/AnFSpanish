@@ -2618,3 +2618,10 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
   - Research: High-frequency everyday speech. Existing street-pack pattern. Original from public patterns. Sources: everyday vocabulary (RAE DLE).
   - Interview: none — common scenario, Spain/Mexico/Argentina only.
   - Real example/taste: short phrases like "Quiero enviar este paquete" with notes.
+
+- Dictation set: At the post office (12 sentences, all/es/la tags).
+  - Outcome: New dictation set with original sentences for post-office phrases.
+  - Pass/fail: Set appears in Listen & Write; unique id; sentences have r/es/en; verify passes; no story recycle.
+  - Research: Real-life practice; existing dictation pattern. Original sentences.
+  - Interview: none.
+  - Real example/taste: clear short "¿Cuánto cuesta enviar esto a México?"
