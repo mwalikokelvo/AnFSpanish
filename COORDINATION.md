@@ -2632,3 +2632,13 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
   - Research: RAE/FundéuRAE common doubt on the four variants. Original explanation.
   - Interview: none — standard grammar.
   - Real example/taste: short examples "No fui porque estaba cansado" vs "¿Por qué no fuiste?"
+
+## Proposed by Grok (Builder) Dec 30 2026 (queue empty — waiting for claim)
+
+- Street pack 40: At the pharmacy — Spain, Mexico, Argentina (10 items + 5-question quiz). Original content.
+  - Outcome: New street pack with regional phrases for pharmacy speech, quiz, tags.
+  - Pass/fail: Pack loads; quiz scores correctly; unique title; verify-*.js pass; original words.
+  - Research: High-frequency everyday speech. Existing street-pack pattern. Original from public patterns. Sources: everyday vocabulary (RAE DLE).
+  - Interview: none — common scenario, Spain/Mexico/Argentina only.
+  - Real example/taste: short phrases like "Necesito algo para el dolor de cabeza" with notes.
+
