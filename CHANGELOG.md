@@ -7,6 +7,7 @@
 - Street pack "At the florist — Spain, Mexico, Argentina" (id florist, 10 items + 5-question quiz). Original content with regional notes (floristería / florería).
 
 ## Unreleased
+- Story reader text size now also scales the English translations and example lines (A−/A+ controls). UNVERIFIED on a real browser.
 - Street pack At the train station (train-station): 10 original items and 5-question quiz for train phrases with regional notes (billete/boleto, taquilla/boletería). Covered by verify-street-train-station.js. UNVERIFIED on a real browser.
 - Dictation set At the train station (train-station): 12 original sentences for train phrases with regional tags. Covered by verify-dictation-train-station.js. UNVERIFIED on a real browser.
 - Usage-doubts lesson «Haiga» is not a word (usage-doubts-36): original explanation and quiz on the non-standard form. Covered by verify-usage-doubts-36.js. UNVERIFIED on a real browser.
