@@ -2650,3 +2650,11 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
   - Interview: none.
   - Real example/taste: clear short "¿Tiene algo para la tos?"
 
+
+- Usage-doubts lesson: «A bordo» or «abordo»? in original words with short quiz.
+  - Outcome: Lesson explains the correct form with examples, quiz.
+  - Pass/fail: Lesson loads; quiz correct; unique id; original content; verify passes.
+  - Research: FundéuRAE recommendation on «a bordo» vs «abordo». Original explanation.
+  - Interview: none — standard usage.
+  - Real example/taste: short examples "Estamos a bordo del barco".
+
