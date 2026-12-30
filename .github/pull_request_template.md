@@ -23,6 +23,9 @@ Commands run and results (green CI required before merge):
 
 ## Proof pack (review reads this, not only the diff)
 
+Token-lean: cheap lint first, proof pack on the core journey only —
+no screenshot/video farm for non-UI changes.
+
 - [ ] Core journey run: what was actually run, with screenshot/video or
       output attached — or UNVERIFIED with the reason (device, ears).
 - [ ] Test/verify output pasted or linked (commands + results).
