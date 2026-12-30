@@ -2642,3 +2642,11 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
   - Interview: none — common scenario, Spain/Mexico/Argentina only.
   - Real example/taste: short phrases like "Necesito algo para el dolor de cabeza" with notes.
 
+
+- Dictation set: At the pharmacy (12 sentences, all/es/la tags).
+  - Outcome: New dictation set with original sentences for pharmacy phrases.
+  - Pass/fail: Set appears in Listen & Write; unique id; sentences have r/es/en; verify passes; no story recycle.
+  - Research: Real-life practice; existing dictation pattern. Original sentences.
+  - Interview: none.
+  - Real example/taste: clear short "¿Tiene algo para la tos?"
+
