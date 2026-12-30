@@ -2685,3 +2685,49 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
   - Research: Real-life practice. Original.
   - Interview: none.
   - Real example/taste: natural street speech.
+
+## Proposed (Grok Builder, Dec 30 2026) — waiting for Kelvin
+
+- Dictation set: At the bank (12 original sentences, es/la variants).
+  - Outcome: New dictation set for bank phrases, wired into the Listen & Write menu.
+  - Pass/fail: verify script passes; unique id; sentences have r/es/en; option in HTML.
+  - Research: Everyday scenario; original content from high-frequency words.
+  - Interview: none — clear, regional variants for Spain/Mexico/Argentina.
+  - Real example/taste: short original phrases for opening an account or withdrawing cash.
+
+- Street pack: At the post office (10 items + quiz, Spain/Mexico/Argentina).
+  - Outcome: New street pack for post office speech.
+  - Pass/fail: Unique id; quiz questions; regional notes.
+  - Research: Common errand; original phrases.
+  - Interview: none.
+  - Real example/taste: phrases for sending a package, stamps.
+
+- Usage-doubts lesson: «por» vs «para» for destinations and recipients.
+  - Outcome: Short lesson + quiz in original words.
+  - Pass/fail: Added to grammar lessons; quiz checks pass.
+  - Research: Standard distinction from RAE/Instituto Cervantes, rewritten originally.
+  - Interview: none — level A2/B1.
+  - Real example/taste: clear examples, no recycled sentences.
+
+## Proposed (Grok Builder, Dec 30 2026) — waiting for Kelvin
+
+- Dictation set: At the bank (12 original sentences, es/la variants).
+  - Outcome: New dictation set for bank phrases, wired into the Listen & Write menu.
+  - Pass/fail: verify script passes; unique id; sentences have r/es/en; option in HTML.
+  - Research: Everyday scenario; original content from high-frequency words.
+  - Interview: none — clear, regional variants for Spain/Mexico/Argentina.
+  - Real example/taste: short original phrases for opening an account or withdrawing cash.
+
+- Street pack: At the post office (10 items + quiz, Spain/Mexico/Argentina).
+  - Outcome: New street pack for post office speech.
+  - Pass/fail: Unique id; quiz questions; regional notes.
+  - Research: Common errand; original phrases.
+  - Interview: none.
+  - Real example/taste: phrases for sending a package, stamps.
+
+- Usage-doubts lesson: «por» vs «para» for destinations and recipients.
+  - Outcome: Short lesson + quiz in original words.
+  - Pass/fail: Added to grammar lessons; quiz checks pass.
+  - Research: Standard distinction from RAE/Instituto Cervantes, rewritten originally.
+  - Interview: none — level A2/B1.
+  - Real example/taste: clear examples, no recycled sentences.
