@@ -7,6 +7,7 @@
 - Street pack "At the florist — Spain, Mexico, Argentina" (id florist, 10 items + 5-question quiz). Original content with regional notes (floristería / florería).
 
 ## Unreleased
+- Story progress label scales with the A−/A+ text size controls. UNVERIFIED on a real browser.
 - Story reader title also scales with the A−/A+ text size controls. UNVERIFIED on a real browser.
 - Story reader text size now also scales the English translations and example lines (A−/A+ controls). UNVERIFIED on a real browser.
 - Street pack At the train station (train-station): 10 original items and 5-question quiz for train phrases with regional notes (billete/boleto, taquilla/boletería). Covered by verify-street-train-station.js. UNVERIFIED on a real browser.

@@ -719,5 +719,6 @@ button[aria-pressed="true"] { outline: 2px solid var(--accent); }
 .sentence-block .w { font-size: calc(var(--reader-size, 20px) - 2px); line-height: 1.7; }
 .sentence-block .t { font-size: calc(var(--reader-size, 20px) - 2px); line-height: 1.7; color: var(--ink-2); }
 #story-en { font-size: var(--reader-size, 20px); line-height: 1.6; }
+#story-progress-label { font-size: calc(var(--reader-size, 20px) - 4px); }
 .bottomnav { padding-left: calc(2px + env(safe-area-inset-left)); padding-right: calc(2px + env(safe-area-inset-right)); }
 .accent-hint { color: var(--amber, #FF9500); }
