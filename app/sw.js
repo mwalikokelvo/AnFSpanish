@@ -23,6 +23,7 @@ var PRECACHE = [
   'android-tts.js',
   'eyes-free-review.js',
   'flow-listening.js',
+  'radar-slices.js',
   'ai-control.js',
   'app.js',
   'exposure.js',
