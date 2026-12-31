@@ -32,10 +32,10 @@ const ALLOWLIST = [
   [/\.replay-span/, 'speaking-replay timeline span: width encodes duration, 48px min-width would overlap neighbours; height is 48px'],
   [/\.navbtn/, 'bottom nav: 8 tabs cannot be 48px wide at 320px (8x48=384); height >=48px, width is the labelled floor there'],
   [/\.imported-file|\.bs-select-hidden/, 'visually-hidden input/select behind its real >=48px button'],
-  [/input\[type="checkbox"\]|input\[type="radio"\]|\.check input|loop-skip input|replay-filter input/, 'checkbox/radio glyph stays 24px; the wrapping label/pill is the >=48px target'],
+  [/input\[type="checkbox"\]|input\[type="radio"\]|\.check input|\.fs-check input|loop-skip input|replay-filter input/, 'checkbox/radio glyph stays 24px; the wrapping label/pill is the >=48px target'],
   [/\.topchip/, 'topbar status chip: not tappable (no handler, no button role)'],
   [/underline dotted|Meaning of/, 'tappable reading word: 48px height, 44px width floor — 48px per word tears the sentence apart'], 
-  [/\.brand-mark|svg|\.level \.num|\.progress|\.confetti|\.analytics-|\.win-banner|\.r2-sec|\.r2-hero-motif|\.r2-empty-mark|\.circles-said|\.graded-offline|\.imported-status|exposure-card progress/, 'non-tappable glyph/decoration/status, not a hit area'],
+  [/\.eyes-free-meaning|\.brand-mark|svg|\.level \.num|\.progress|\.confetti|\.analytics-|\.win-banner|\.r2-sec|\.r2-hero-motif|\.r2-empty-mark|\.circles-said|\.graded-offline|\.imported-status|exposure-card progress/, 'non-tappable glyph/decoration/status, not a hit area'],
 ];
 const allowReason = sel => {
   for (const [re, why] of ALLOWLIST) if (re.test(sel)) return why;

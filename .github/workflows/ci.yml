@@ -46,3 +46,5 @@ jobs:
         run: node --check app/ai-control.js && node verify-ai-control.js
       - name: Correction->check banned patterns (self-test + scan)
         run: node tools/check-banned-patterns.js
+      - name: Thumb test hit areas (48px layer, self-test + scan)
+        run: node tools/check-thumb-test.js --self-test && node tools/check-thumb-test.js
