@@ -36,5 +36,7 @@ jobs:
         run: node --check app/paved-paths.js && node verify-paved-paths.cjs
       - name: Android TTS shim (serialized utterances, cancel semantics)
         run: node --check app/android-tts.js && node verify-android-tts.js
+      - name: Eyes-free saved-words review
+        run: node --check app/eyes-free-review.js && node verify-eyes-free-review.js
       - name: Correction->check banned patterns (self-test + scan)
         run: node tools/check-banned-patterns.js
