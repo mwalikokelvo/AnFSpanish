@@ -27,8 +27,10 @@ if (D) {
 
 const U = ANF_USAGE_DOUBTS.filter(d => d.id === 'sino-si-no')[0];
 check(!!U, 'sino-si-no lesson exists');
-check(U && U.quiz && U.quiz.length === 3, 'sino-si-no has 3 quiz questions');
+check(U && U.quiz && U.quiz.length === 6, 'sino-si-no has 3 original and 3 context questions');
 if (U) {
+  check(U.quiz.slice(0, 3).map(q => q.o[q.a].toLowerCase()).join('|') === 'sino|si no|sino',
+    'original sino/si no answers preserved');
   U.quiz.forEach((q, i) => check(q.a >= 0 && q.a < q.o.length, 'sino quiz ' + i + ' answer in range'));
 }
 

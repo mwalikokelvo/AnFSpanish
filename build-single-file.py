@@ -65,6 +65,8 @@ def main():
     android_tts = (APP / "android-tts.js").read_text(encoding="utf-8")
     eyes_free = (APP / "eyes-free-review.js").read_text(encoding="utf-8")
     flow_listening = (APP / "flow-listening.js").read_text(encoding="utf-8")
+    radar_slices = (APP / "radar-slices.js").read_text(encoding="utf-8")
+    ai_control = (APP / "ai-control.js").read_text(encoding="utf-8")
     cloze_srs = (APP / "cloze-srs.js").read_text(encoding="utf-8")
     listening_loop = (APP / "listening-loop.js").read_text(encoding="utf-8")
     third_student = (APP / "third-student.js").read_text(encoding="utf-8")
@@ -173,6 +175,10 @@ def main():
     html = html.replace('<script src="eyes-free-review.js"></script>', "<script>\n" + eyes_free + "\n</script>")
     assert html.count('<script src="flow-listening.js"></script>') == 1, "flow-listening tag missing"
     html = html.replace('<script src="flow-listening.js"></script>', "<script>\n" + flow_listening + "\n</script>")
+    assert html.count('<script src="radar-slices.js"></script>') == 1, "radar-slices tag missing"
+    html = html.replace('<script src="radar-slices.js"></script>', "<script>\n" + radar_slices + "\n</script>")
+    assert html.count('<script src="ai-control.js"></script>') == 1, "ai-control tag missing"
+    html = html.replace('<script src="ai-control.js"></script>', "<script>\n" + ai_control + "\n</script>")
     assert '<script src="pattern-drills.js"></script>' in html, "pattern-drills tag not found in index.html"
     html = html.replace('<script src="pattern-drills.js"></script>', "<script>\n" + pattern_drills + "\n</script>")
     assert '<script src="body-diagram.js"></script>' in html
