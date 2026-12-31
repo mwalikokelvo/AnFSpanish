@@ -44,3 +44,7 @@ jobs:
         run: node --check app/radar-slices.js && node verify-radar-slices.js
       - name: Correction->check banned patterns (self-test + scan)
         run: node tools/check-banned-patterns.js
+      - name: Form UX (persistent labels, DOB mask, 16px, inline errors)
+        run: node verify-form-ux.js
+      - name: No trackers in shipped app (whole surface)
+        run: node tools/test-no-trackers.js
