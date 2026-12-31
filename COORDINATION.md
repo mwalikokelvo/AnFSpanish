@@ -2780,3 +2780,26 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
   - Interview: none — standard usage doubt.
   - Real example/taste: short original examples.
 
+
+## Proposed by Grok (Builder) Dec 30 2026 (queue empty — waiting for claim)
+
+- Street pack At the post office — Spain, Mexico, Argentina (10 items + 5-question quiz). Original content with regional notes.
+  - Outcome: New street pack added to the existing list, wired into the app, original words only.
+  - Pass/fail: verify-round script passes for the new pack; no duplicate titles; SW cache bumped; content original, no story sentence recycle.
+  - Research: High-frequency everyday speech from Instituto Cervantes and RAE patterns for mail and packages. Original content only. Cite in PR.
+  - Interview: none — content follows existing ES/MX/AR pattern.
+  - Real example/taste: calm original phrases for sending a letter or package.
+
+- Dictation set Asking for directions (12 sentences, all/es/la tags). Original content.
+  - Outcome: New dictation set added, Listen radio updated, original sentences for finding places.
+  - Pass/fail: verify script passes; sentences unique; tags correct; SW cache bumped; no recycled story text.
+  - Research: Common travel speech. Original from public high-frequency patterns adapted, never copied. RAE for register.
+  - Interview: none — follows existing dictation pattern.
+  - Real example/taste: original short sentences like "¿Dónde está la estación de tren?"
+
+- Usage-doubts lesson: «por» vs «para» for purpose and cause. Original explanation and short quiz from FundéuRAE guidance.
+  - Outcome: New usage-doubts lesson with original words and quiz.
+  - Pass/fail: verify script passes; content original, not copied; quiz works; no story recycle.
+  - Research: FundéuRAE and RAE common doubts on por/para. Original explanation only.
+  - Interview: none — standard grammar distinction, regions Spain/Mexico/Argentina.
+  - Real example/taste: short original examples "estudio para aprender" vs "por la mañana".
