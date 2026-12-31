@@ -48,6 +48,19 @@ check('story circling: 4 questions, answers valid',
 check('either/or offers a different thing',
   qs[1].opts.some(o => o !== 'una llave'));
 const st = T.STATIONS[0];
+// The two questions distinguish meanings in context, not universal grammar rules.
+const attempt = st.quiz[0];
+const taste = st.quiz[1];
+check('attempt has unambiguous alternatives and preserves the intended answer',
+  attempt.opts[attempt.a] === 'Intenté abrir la puerta.' &&
+  attempt.opts[0] === 'Probé la cerradura.' &&
+  attempt.opts[2] === 'Me probé los guantes.' &&
+  /testing the lock/.test(attempt.why) && /trying on gloves/.test(attempt.why));
+check('market taste feedback contrasts meanings without a false infinitive rule',
+  taste.opts[taste.a] === '¿Quiere probar esto?' &&
+  /tasting food/.test(taste.why) && /Intentar esto means attempting this/.test(taste.why) &&
+  !/needs an infinitive|requires an infinitive/i.test(taste.why));
+
 check('score empty', T.scoreStation(st, {}).answered === 0);
 check('score all right',
   T.scoreStation(st, Object.fromEntries(st.quiz.map((q, i) => [i, q.a]))).right === st.quiz.length);
