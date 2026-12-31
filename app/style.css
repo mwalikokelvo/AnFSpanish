@@ -1646,3 +1646,10 @@ body select.bs-select-hidden { min-height: 0 !important; min-width: 0 !important
 .fs-pager { justify-content: center; margin-top: 14px; }
 .fs-pager[hidden] { display: none; }
 .fs-es { font-weight: 600; }
+/* Eyes-free saved-words review: targets sized for a thumb that is not
+   looking, word large enough to glance at. */
+.eyes-free-word { font-size: 34px; font-weight: 700; margin: 8px 0 0; }
+.eyes-free-meaning { font-size: 20px; margin: 2px 0 8px; min-height: 26px; }
+.eyes-free-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.eyes-free-btn { min-height: 64px; font-size: 18px; width: 100%; }
+.eyes-free-grid .eyes-free-btn:first-child { grid-column: 1 / -1; min-height: 76px; font-size: 20px; }
