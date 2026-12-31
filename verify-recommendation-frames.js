@@ -58,6 +58,32 @@ check('conjugated verb after frame rejected', (() => {
   const r = R.checkSentence('Puedes sales ahora.');
   return !r.ok && r.error === 'not-infinitive';
 })());
+check('ir is an infinitive', R.isInfinitive('ir') && R.checkSentence('Puedes ir en tren.').ok &&
+  R.build('tienes-que', 'ir').es === 'Tienes que ir en tren hasta la ciudad.');
+check('pronoun infinitives: reflexive + object', R.isInfinitive('levantarte') &&
+  R.isInfinitive('ayudarme') && R.isInfinitive('irse') && R.isInfinitive('dárselo') &&
+  R.checkSentence('Deberías prepararte la noche anterior.').ok);
+check('false accepts rejected: lugar/mujer/ayer/taller', ['lugar', 'mujer', 'ayer', 'taller']
+  .every(w => !R.isInfinitive(w) && !R.checkSentence('Puedes ' + w + '.').ok));
+check('false accept rejected: tienes que que salir',
+  !R.checkSentence('Tienes que que salir.').ok);
+check('negation: No deberías… clean, trap fixed with No kept', (() => {
+  const clean = R.checkSentence('No deberías salir tan tarde.');
+  const trap = R.checkSentence('No deberías a salir tan tarde.');
+  return clean.ok && clean.sentence === 'No deberías salir tan tarde.' &&
+    !trap.ok && trap.fix === 'No deberías salir tan tarde.';
+})());
+check('inner negation: puedes no salir', R.checkSentence('Puedes no salir hoy.').ok);
+check('question: ¿Puedes ayudarme? clean, trap fixed with ¿? kept', (() => {
+  const clean = R.checkSentence('¿Puedes ayudarme?');
+  const trap = R.checkSentence('¿Podrías a ayudarme?');
+  return clean.ok && clean.sentence === '¿Puedes ayudarme?' &&
+    !trap.ok && trap.fix === '¿Podrías ayudarme?';
+})());
+check('negated question: ¿No tienes que irte?',
+  R.checkSentence('¿No tienes que irte?').ok);
+check('reservar wording: billete, not tren',
+  R.build('deberias', 'reservar').es === 'Deberías reservar el billete de tren temprano.');
 check('no frame rejected with the five named', (() => {
   const r = R.checkSentence('Sal temprano.');
   return !r.ok && r.error === 'no-frame' && r.note.includes('tienes que');
@@ -85,6 +111,7 @@ const ci = fs.readFileSync('.github/workflows/ci.yml', 'utf8');
 check('script tag after cognate-frames',
   html.indexOf('cognate-frames.js') < html.indexOf('recommendation-frames.js'));
 check('precached', sw.includes("'recommendation-frames.js'"));
+check('SW cache bumped past v215', /anf-spanish-v(21[6-9]|2[2-9][0-9]|[3-9][0-9][0-9])/.test(sw));
 check('single-file inlined', single.includes('recommendation_frames'));
 check('UI card wired into Frames view with scoring drill',
   app.includes('ANF_RECOMMENDATION_FRAMES') &&

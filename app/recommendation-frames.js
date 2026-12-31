@@ -33,7 +33,8 @@
      always a bare infinitive; contexts are travel, food, study
      and everyday community life. */
   var PHRASES = [
-    { id: 'reservar', es: 'reservar el tren temprano', en: 'book the train early', context: 'travel' },
+    { id: 'reservar', es: 'reservar el billete de tren temprano', en: 'book the train ticket early', context: 'travel' },
+    { id: 'ir', es: 'ir en tren hasta la ciudad', en: 'go by train to the city', context: 'travel' },
     { id: 'salir', es: 'salir con tiempo', en: 'leave with time to spare', context: 'travel' },
     { id: 'llevar', es: 'llevar agua en la mochila', en: 'carry water in your backpack', context: 'travel' },
     { id: 'probar', es: 'probar la sopa de la casa', en: 'try the house soup', context: 'food' },
@@ -42,6 +43,7 @@
     { id: 'repasar', es: 'repasar diez minutos cada mañana', en: 'review for ten minutes every morning', context: 'study' },
     { id: 'escribir', es: 'escribir las palabras nuevas en una libreta', en: 'write the new words in a notebook', context: 'study' },
     { id: 'escuchar', es: 'escuchar el audio dos veces', en: 'listen to the audio twice', context: 'study' },
+    { id: 'prepararte', es: 'prepararte la noche anterior', en: 'get ready the night before', context: 'study' },
     { id: 'llegar', es: 'llegar antes de que empiece la reunión', en: 'arrive before the meeting starts', context: 'community' },
     { id: 'visitar', es: 'visitar el mercado el sábado', en: 'visit the market on Saturday', context: 'community' },
     { id: 'ayudar', es: 'ayudar a preparar las sillas', en: 'help set out the chairs', context: 'community' }
@@ -81,8 +83,38 @@
     return null;
   }
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  /* Shape check with the known impostors named: ir is a real
+     two-letter infinitive, pronouns ride on the end (levantarte,
+     ayudarme, irse, dárselo), and common nouns/adverbs that merely
+     end in -ar/-er/-ir (lugar, mujer, ayer) are not verbs. */
+  var NOT_INFINITIVE = { lugar: 1, mujer: 1, ayer: 1, taller: 1,
+    primer: 1, cualquier: 1, cancer: 1, azucar: 1, caracter: 1,
+    alquiler: 1, hogar: 1, collar: 1, pulgar: 1, ejemplar: 1, mar: 1 };
+  function bareInfinitive(w) {
+    if (NOT_INFINITIVE[w]) return false;
+    return w === 'ir' || (w.length >= 3 && /^[a-zñ]+(ar|er|ir)$/.test(w));
+  }
   function isInfinitive(word) {
-    return /^[a-záéíóúñ]+(ar|er|ir)$/.test(String(word || '').toLowerCase());
+    var w = String(word || '').toLowerCase().trim()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-zñ]/g, '');
+    if (!w || NOT_INFINITIVE[w]) return false;
+    if (bareInfinitive(w)) return true;
+    /* Strip up to two attached pronouns, longest first. */
+    var pronouns = ['nos', 'los', 'las', 'les', 'me', 'te', 'se', 'os', 'lo', 'la', 'le'];
+    for (var round = 0; round < 2; round++) {
+      var stripped = false;
+      for (var i = 0; i < pronouns.length; i++) {
+        var p = pronouns[i];
+        if (w.length > p.length && w.slice(-p.length) === p) {
+          w = w.slice(0, -p.length); stripped = true;
+          if (bareInfinitive(w)) return true;
+          break;
+        }
+      }
+      if (!stripped) return false;
+    }
+    return false;
   }
 
   /* One frame + one infinitive phrase = one recommendation. */
@@ -135,8 +167,17 @@
      or a missing/extra "que")? Returns a corrected sentence. */
   function checkSentence(input) {
     var raw = String(input || '').trim();
-    var folded = fold(raw);
+    var question = /^¿/.test(raw) || /\?$/.test(raw);
+    var body = raw.replace(/^[¿¡]+/, '').replace(/[.!?]+$/, '').trim();
+    var folded = fold(body);
     if (!folded) return { ok: false, error: 'empty', fix: null };
+    /* Leading negation: No deberías… / ¿No puedes…? */
+    var negated = false;
+    if (folded.indexOf('no ') === 0) {
+      negated = true;
+      folded = folded.slice(3).trim();
+      body = body.replace(/^no\s+/i, '');
+    }
     for (var i = 0; i < FRAMES.length; i++) {
       var f = FRAMES[i], head = fold(f.es);
       /* [prefix, trap-or-null] — longest first so "tienes que"
@@ -151,22 +192,27 @@
       for (var v = 0; v < variants.length; v++) {
         if (folded.indexOf(variants[v][0]) !== 0) continue;
         var rest = folded.slice(variants[v][0].length).trim();
-        var first = rest.split(/\s+/)[0] || '';
+        /* Inner negation is real Spanish: puedes no salir. */
+        var innerNo = rest.indexOf('no ') === 0;
+        var verbPart = innerNo ? rest.slice(3).trim() : rest;
+        var first = verbPart.split(/\s+/)[0] || '';
         var trap = variants[v][1];
         if (!isInfinitive(first)) {
           return { ok: false, frame: f.id, error: 'not-infinitive',
             fix: null, note: 'After ' + f.es + ' the verb stays in the infinitive (-ar, -er, -ir) and never changes.' };
         }
-        var keep = raw.replace(/[.!?¡¿]+$/g, '').split(/\s+/)
+        var keep = body.split(/\s+/)
           .slice(variants[v][0].trim().split(/\s+/).length).join(' ');
-        var corrected = cap(f.es) + ' ' + (keep || rest) + '.';
+        var corrected = (question ? '¿' : '') + (negated ? 'No ' : '') +
+          (negated ? f.es : cap(f.es)) + ' ' + (keep || rest) +
+          (question ? '?' : '.');
         return { ok: !trap, frame: f.id, infinitive: first,
           error: trap ? 'trap' : null, note: trap, fix: trap ? corrected : null,
           sentence: corrected };
       }
     }
     return { ok: false, error: 'no-frame', fix: null,
-      note: 'Start with one of the five: tienes que, necesitas, deberías, podrías, puedes — then an infinitive.' };
+      note: 'Start with one of the five: tienes que, necesitas, deberías, podrías, puedes (No… and ¿…? are fine) — then an infinitive.' };
   }
 
   var api = { FRAMES: FRAMES, PHRASES: PHRASES, DRILL: DRILL,
