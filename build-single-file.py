@@ -38,6 +38,7 @@ def main():
     book_import = (APP / "book-import.js").read_text(encoding="utf-8")
     phrase_frames = (APP / "phrase-frames.js").read_text(encoding="utf-8")
     cognate_frames = (APP / "cognate-frames.js").read_text(encoding="utf-8")
+    recommendation_frames = (APP / "recommendation-frames.js").read_text(encoding="utf-8")
     free_reading = (APP / "free-reading.js").read_text(encoding="utf-8")
     free_shelf = (APP / "free-shelf.js").read_text(encoding="utf-8")
     # Catalogue data embeds as inert JSON (parsed only on first Free
@@ -150,6 +151,7 @@ def main():
         "<script>window.__ANF_SINGLE_FILE__ = true;</script>\n<script>\n" + book_import + "\n</script>")
     html = html.replace('<script src="phrase-frames.js"></script>', "<script>\n" + phrase_frames + "\n</script>")
     html = html.replace('<script src="cognate-frames.js"></script>', "<script>\n" + cognate_frames + "\n</script>")
+    html = html.replace('<script src="recommendation-frames.js"></script>', "<script>\n" + recommendation_frames + "\n</script>")
     html = html.replace('<script src="free-reading.js"></script>', "<script>\n" + free_reading + "\n</script>")
     assert '<script src="free-shelf.js"></script>' in html, "free-shelf tag missing"
     html = html.replace('<script src="free-shelf.js"></script>',
