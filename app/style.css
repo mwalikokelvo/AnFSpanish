@@ -1613,7 +1613,7 @@ body select.bs-select-hidden { min-height: 0 !important; min-width: 0 !important
 
 /* Free Shelf (legit free resources catalogue) */
 .fs-controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
-.fs-search { flex: 1 1 220px; min-height: 44px; padding: 8px 12px;
+.fs-search { flex: 1 1 100%; min-height: 44px; padding: 8px 12px;
   border: 1px solid var(--line); border-radius: var(--radius-btn);
   background: var(--card); color: var(--ink); font: inherit; }
 .fs-field { display: flex; flex-direction: column; gap: 2px; }
@@ -1643,3 +1643,6 @@ body select.bs-select-hidden { min-height: 0 !important; min-width: 0 !important
 @media (min-width: 760px) {
   .fs-list { grid-template-columns: 1fr 1fr; }
 }
+.fs-pager { justify-content: center; margin-top: 14px; }
+.fs-pager[hidden] { display: none; }
+.fs-es { font-weight: 600; }

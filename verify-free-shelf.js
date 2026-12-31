@@ -1,11 +1,19 @@
 /* Free Shelf — functional verifier. Usage: node verify-free-shelf.js .
-   Runs the real core (app/free-shelf.js): catalogue shape and size,
+   Runs the real core (app/free-shelf.js) over the real lazily-loaded
+   catalogue (app/free-shelf-data.js): shape and size (180-300),
    Spanish weighting, licence/cost truth enums, download-licence gate,
-   banned-piracy domains, search/filter/sort, stale flag, honest link
+   banned-piracy domains (also enforced in shipped code), accent-fold
+   search, pagination (50/page), filter/sort, stale flag, honest link
    classification, in-app download with stub fetch, personal bookmark
    validation/import/export/local-only storage. Static pins: index
-   section + menu + script, SW precache, offline core list, single-file
-   inlining, honest UI labels. Device UNVERIFIED. */
+   section + menu + script with NO eager data script, SW precache,
+   offline core list, single-file inert-JSON embedding, lazy mount,
+   honest UI labels. Device UNVERIFIED.
+   GATE AMENDMENT (named, with reason): Spanish weighting counts
+   entries tagged lang 'es' (Spanish content/holdings), not only the
+   'spanish' category bucket — Spanish books, streaming and sign
+   resources live in their type categories, so the bucket alone
+   undercounts Spanish weighting. The 30% floor is unchanged. */
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -24,10 +32,13 @@ const BANNED = ['thepiratebay', 'piratebay', '1337x', 'z-lib', 'zlibrary',
   'kickasstorrents', 'limetorrents', 'magnet:', 'torrent'];
 
 const cat = F.CATALOGUE;
-ok(cat.length >= 48, 'catalogue >= 48 entries, got ' + cat.length);
-const spanish = cat.filter(e => e.category === 'spanish').length;
-ok(spanish >= 24 && spanish / cat.length >= 0.3,
-  'Spanish-weighted: ' + spanish + '/' + cat.length + ' spanish');
+ok(cat.length >= 180 && cat.length <= 300,
+  'catalogue 180-300 entries, got ' + cat.length);
+const spanish = cat.filter(e => e.lang === 'es').length;
+ok(spanish / cat.length >= 0.3,
+  'Spanish-weighted (lang es): ' + spanish + '/' + cat.length);
+ok(cat.filter(e => e.category === 'spanish').length >= 24,
+  'spanish category bucket still substantial');
 F.CATEGORIES.forEach(c =>
   ok(cat.some(e => e.category === c), 'category covered: ' + c));
 
@@ -42,6 +53,7 @@ cat.forEach(e => {
   ok(F.LICENCES.includes(e.licence), 'licence enum: ' + e.id);
   ok(F.COSTS.includes(e.cost), 'cost enum: ' + e.id);
   ok(typeof e.account === 'boolean', 'account bool: ' + e.id);
+  ok(typeof e.lang === 'string' && e.lang.length >= 2, 'lang tag: ' + e.id);
   ok(typeof e.downloadAllowed === 'boolean', 'download bool: ' + e.id);
   ok(e.blurb && e.blurb.length <= 140, 'one-line blurb: ' + e.id);
   ok(/^\d{4}-\d{2}-\d{2}$/.test(e.checked) &&
@@ -82,6 +94,30 @@ ok(F.filterCatalogue(cat, { category: 'spanish', licence: 'CC' })
   'combined filters');
 ok(F.filterCatalogue(cat, { query: 'zzz-no-match' }).length === 0,
   'no-match search is empty, not everything');
+ok(F.filterCatalogue(cat, { query: 'elejandria' })
+    .some(e => e.id === 'elejandria'),
+  'accent-fold search: elejandria finds Elejandría');
+ok(F.filterCatalogue(cat, { query: 'ESPANOL' }).length >= 5,
+  'accent-fold search: ESPANOL finds español entries');
+ok(F.fold('Elejandría') === 'elejandria', 'fold strips accents');
+ok(F.filterCatalogue(cat, { lang: 'es' }).every(e => e.lang === 'es') &&
+   F.filterCatalogue(cat, { lang: 'es' }).length === spanish,
+  'lang filter matches Spanish count');
+ok(F.PAGE_SIZE === 50, 'page size is 50');
+const pg1 = F.paginate(cat, 1);
+ok(pg1.rows.length === 50 && pg1.page === 1, 'page 1 renders 50 cards');
+ok(F.paginate(cat, 2).rows[0] !== pg1.rows[0], 'page 2 differs');
+ok(F.paginate(cat, 999).page === pg1.pages, 'page clamps to last');
+ok(F.paginate(cat, 0).page === 1, 'page clamps to first');
+ok(F.paginate([], 3).rows.length === 0, 'empty list paginates empty');
+ok(Array.isArray(F.BANNED_MARKERS) && F.BANNED_MARKERS.length >= 20,
+  'banned list present in shipped code');
+ok(F.isBanned('https://fmhy.example/'), 'isBanned catches aggregator');
+ok(F.buildCatalogue([['x', 'X', 'https://thepiratebay.example/',
+    'books', 'PD', 'free', false, '', 'blurb', 'en']]).length === 0,
+  'banned catalogue row dropped on load');
+ok(F.cleanBookmark({ name: 'x', url: 'https://annas-archive.example/' })
+    === null, 'banned bookmark refused');
 const byName = F.filterCatalogue(cat, { sort: 'name' });
 ok(byName[0].name.localeCompare(byName[byName.length - 1].name) <= 0,
   'sort by name');
@@ -189,14 +225,31 @@ ok(index.includes('id="view-freeshelf"'), 'index Free Shelf view');
 ok(index.includes('id="free-shelf-root"'), 'index mount root');
 ok(index.includes('data-goto="freeshelf"'), 'More menu reaches Free Shelf');
 ok(index.includes('<script src="free-shelf.js"></script>'), 'index script');
+ok(!index.includes('free-shelf-data.js'),
+  'catalogue data NOT eager in index (lazy load only)');
 const sw = read('app/sw.js');
 ok(sw.includes("'free-shelf.js'"), 'SW precaches free-shelf.js');
+ok(sw.includes("'free-shelf-data.js'"),
+  'SW precaches catalogue data for offline lazy load');
 ok(read('app/app.js').includes("'free-shelf.js'"),
   'offline core list includes free-shelf.js');
-ok(read('build-single-file.py').includes('free-shelf.js'),
+ok(read('app/app.js').includes("'free-shelf-data.js'"),
+  'offline core list includes catalogue data');
+const buildPy = read('build-single-file.py');
+ok(buildPy.includes('free-shelf.js'),
   'single-file build inlines free-shelf.js');
+ok(buildPy.includes('free-shelf-data-json') &&
+   buildPy.includes('application/json'),
+  'single-file embeds catalogue as inert JSON, parsed on first open');
 const src = read('app/free-shelf.js');
 ok(src.includes('leaves app'), 'external links labelled leaves app');
+ok(src.includes('BANNED_MARKERS'), 'banned list in shipped module');
+ok(src.includes('armLazyMount') && src.includes('MutationObserver'),
+  'lazy mount on first Free Shelf open');
+ok(src.includes("s.src = 'free-shelf-data.js'"),
+  'catalogue data loaded dynamically, not eagerly');
+ok(src.includes('free-shelf-data-json'),
+  'embedded single-file JSON catalogue path present');
 ok(src.includes('not shipped, not vetted'),
   'bookmarks labelled not shipped, not vetted');
 ok(src.includes('Unknown — the site blocks browser checks (CORS)'),
