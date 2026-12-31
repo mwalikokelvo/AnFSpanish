@@ -38,5 +38,7 @@ jobs:
         run: node --check app/android-tts.js && node verify-android-tts.js
       - name: Eyes-free saved-words review
         run: node --check app/eyes-free-review.js && node verify-eyes-free-review.js
+      - name: Flow listening + quick notes
+        run: node --check app/flow-listening.js && node verify-flow-listening.js
       - name: Correction->check banned patterns (self-test + scan)
         run: node tools/check-banned-patterns.js

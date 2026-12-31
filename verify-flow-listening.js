@@ -72,5 +72,10 @@ check(sw.includes("'flow-listening.js'"), 'service worker precaches flow-listeni
 const build = fs.readFileSync(path.join(root, 'build-single-file.py'), 'utf8');
 check(build.includes('flow-listening.js'), 'single-file build embeds flow-listening');
 
+const mod = fs.readFileSync(path.join(root, 'app/flow-listening.js'), 'utf8');
+check(mod.includes('AnFSpanishSafe.shouldPersist'), 'private gate via shouldPersist (correction->check)');
+check(!mod.includes("getItem('anf-spanish-private')"), 'wrong private key never returns');
+check(!/speechSynthesis\.cancel/.test(mod.split('mountNotes')[1].split('mountFlow')[0]),
+  'quick-note handlers never touch speech');
 console.log(fails ? `FAIL ${fails}/${n}` : `OK ${n} checks`);
 process.exit(fails ? 1 : 0);

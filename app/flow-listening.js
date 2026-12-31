@@ -146,11 +146,13 @@
     catch (e) { return []; }
   }
   function saveNotes(notes) {
-    try { localStorage.setItem(NOTES_KEY, JSON.stringify(notes)); } catch (e) { /* full/blocked: note stays on screen */ }
-  }
-  function isPrivate() {
-    try { return sessionStorage.getItem('anf-spanish-private') === '1'; }
+    try { localStorage.setItem(NOTES_KEY, JSON.stringify(notes)); return true; }
     catch (e) { return false; }
+  }
+  /* Fail closed: only the app's own privacy gate may say yes. */
+  function canPersist() {
+    return !!(root.AnFSpanishSafe && root.AnFSpanishSafe.shouldPersist &&
+      root.AnFSpanishSafe.shouldPersist());
   }
 
   var currentContext = '';
@@ -160,11 +162,11 @@
     var fab = el('button', 'btn primary', '✎ Nota');
     fab.id = 'quick-note-fab'; fab.type = 'button';
     fab.setAttribute('aria-label', 'Quick note: capture a phrase without leaving this screen');
-    fab.style.cssText = 'position:fixed;right:16px;bottom:88px;z-index:1200;' +
+    fab.style.cssText = 'position:fixed;right:16px;bottom:152px;z-index:1200;' +
       'border-radius:999px;padding:12px 18px;box-shadow:0 4px 16px rgba(0,0,0,.35)';
     var panel = el('div', 'card');
     panel.id = 'quick-note-panel'; panel.hidden = true;
-    panel.style.cssText = 'position:fixed;right:16px;bottom:148px;z-index:1200;' +
+    panel.style.cssText = 'position:fixed;right:16px;bottom:212px;z-index:1200;' +
       'width:min(340px,calc(100vw - 32px));max-height:60vh;overflow:auto';
     var title = el('h3', null, 'Nota rápida');
     var hint = el('p', 'muted small',
@@ -177,6 +179,11 @@
     var list = el('div');
     function renderList() {
       list.textContent = '';
+      if (!canPersist()) {
+        list.appendChild(el('p', 'muted small',
+          'Private session: notes are not shown or saved.'));
+        return;
+      }
       var notes = loadNotes();
       if (!notes.length) {
         list.appendChild(el('p', 'muted small', 'No notes yet.'));
@@ -189,9 +196,14 @@
         del.type = 'button';
         del.setAttribute('aria-label', 'Delete note: ' + n.text);
         del.addEventListener('click', function () {
+          if (!canPersist()) {
+            status.textContent = 'Private session: notes are not changed.';
+            return;
+          }
           var all = loadNotes(); all.splice(idx, 1);
-          saveNotes(all); renderList();
-          status.textContent = 'Note deleted.';
+          status.textContent = saveNotes(all)
+            ? 'Note deleted.' : 'Could not delete: storage unavailable.';
+          renderList();
         });
         row.appendChild(document.createTextNode(' '));
         row.appendChild(del);
@@ -201,13 +213,17 @@
     var save = el('button', 'btn primary', 'Save note');
     save.type = 'button';
     save.addEventListener('click', function () {
-      if (isPrivate()) {
+      if (!canPersist()) {
         status.textContent = 'Private session: notes are not saved.';
         return;
       }
       var r = addNote(loadNotes(), input.value, currentContext);
       if (!r.added) { status.textContent = 'Nothing new to save.'; return; }
-      saveNotes(r.notes);
+      if (!saveNotes(r.notes)) {
+        status.textContent = 'Could not save: storage full or blocked. ' +
+          'Your note is still in the box.';
+        return;
+      }
       input.value = '';
       status.textContent = 'Saved. Keep listening.';
       renderList();
@@ -219,6 +235,9 @@
     fab.addEventListener('click', function () {
       panel.hidden = !panel.hidden;
       if (!panel.hidden) { renderList(); input.focus(); }
+    });
+    root.addEventListener('anf-private-session-change', function () {
+      input.value = ''; renderList();
     });
     panel.appendChild(title); panel.appendChild(hint);
     panel.appendChild(input); panel.appendChild(save);
@@ -325,18 +344,31 @@
     }
     picker.addEventListener('change', function () {
       if (flow) flow.stop();
+      currentContext = '';
+      play.textContent = '▶ Play whole passage';
+      reveal.textContent = 'Reveal transcript';
       build();
     });
     var play = el('button', 'btn primary', '▶ Play whole passage');
     play.type = 'button';
     play.addEventListener('click', function () {
+      if (!hasVoice) {
+        status.textContent = 'No device voice here. Reveal the transcript ' +
+          'to read the passage.';
+        return;
+      }
       if (!flow) build();
+      if (flow.state === 'done' || flow.state === 'idle') {
+        quiz.textContent = ''; transcript.hidden = true;
+        reveal.textContent = 'Reveal transcript';
+      }
       if (flow.state === 'playing') { flow.pause(); play.textContent = '▶ Resume'; }
       else { flow.play(); play.textContent = '⏸ Pause'; }
     });
     var stop = el('button', 'btn', 'Stop'); stop.type = 'button';
     stop.addEventListener('click', function () {
       if (flow) flow.stop();
+      currentContext = '';
       play.textContent = '▶ Play whole passage';
       status.textContent = 'Stopped.';
     });
