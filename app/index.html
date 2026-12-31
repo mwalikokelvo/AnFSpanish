@@ -54,6 +54,8 @@
       <div id="home-loop-body"><p class="muted small">Loading your loop…</p></div>
     </section>
 
+    <details class="card declutter-group">
+      <summary><span class="declutter-title">More for today</span><span class="muted small declutter-sub">Exact steps · review &amp; reading inbox · offline sharing · privacy defaults</span></summary>
     <section class="card exact-steps" id="exact-steps" aria-label="Exact steps daily loop"></section>
 
     <section class="card triage-inbox" id="triage-inbox" aria-label="Review and reading inbox"></section>
@@ -61,6 +63,7 @@
     <section class="card offline-share" id="offline-share" aria-label="Offline share packet and queue"></section>
 
     <section class="card privacy-defaults" id="privacy-defaults" aria-label="Privacy defaults audit"></section>
+    </details>
 
     <div class="search-wrap">
       <input id="search-input" type="search" placeholder="Search Spanish or English" autocomplete="off"
@@ -155,13 +158,14 @@
       </div>
     </div>
     <p class="muted">Start with the measured book or a graded story: the same plot at A1, A2 and B1. Read in Spanish first, answer the questions, then check the English. Tap any word to take it apart — its root, its tense, and one pattern note — without leaving the page.</p>
-    <section class="card" id="pack-voices" aria-label="Narration voice">
+    <details class="card declutter-group" id="pack-voices" aria-label="Narration voice">
+      <summary><span class="declutter-title">Narration voice</span><span class="muted small declutter-sub">Español voice pack — preview the original samples</span></summary>
       <p class="kicker">Narration voice</p>
       <h3>Español voice pack</h3>
       <p class="muted small">Five original samples from the user's voice pack. Preview plays the original recording itself. A pack voice reading new text needs a clone engine — native app, downloaded on tap — which is not in this build, and the web never fakes one. Until then, picking a pack voice makes Listen use your device Spanish voice, labelled as such.</p>
       <div id="pack-voice-list"></div>
       <p id="pack-voice-status" class="small" role="status" aria-live="polite"></p>
-    </section>
+    </details>
     <div id="story-list"></div>
     <div id="story-reader" class="card" hidden>
       <button class="btn small back" type="button" id="story-back">← All stories</button>
@@ -279,6 +283,8 @@
       <p id="selftalk-mic-note" class="muted small"></p>
       <p id="selftalk-saved-note" class="gloss" hidden>Saved — well done.</p>
     </div>
+    <details class="card declutter-group">
+      <summary><span class="declutter-title">More speaking practice</span><span class="muted small declutter-sub">Conversation rescue · hook &amp; planned answer · record yourself · gap log · your entries</span></summary>
     <div class="card" id="say-next-rescue">
       <h3>Conversation rescue — what can I say next?</h3>
       <p class="muted small">Stuck mid-conversation? Turn rescue on, pick the situation, and get three lines you could say next: simple, natural, or a stretch. Off by default. While it is on, a badge stays visible so you always know. Nothing is recorded, sent, or spoken for you — suggestions are offline templates on this device (no AI, no network), and a line is only heard when you tap Hear using a matching on-device voice for your selected country; otherwise it stays text-only. Lines use tú where a person is addressed; swap to usted with elders or officials.</p>
@@ -319,6 +325,7 @@
       <h3>Your entries</h3>
       <div id="selftalk-entries"></div>
     </div>
+    </details>
   </section>
 
   <!-- ============ LEARN ============ -->
@@ -389,6 +396,8 @@
       </div>
       <div id="conj-out"></div>
     </div>
+    <details class="card declutter-group">
+      <summary><span class="declutter-title">Reference lessons</span><span class="muted small declutter-sub">Usage doubts · street fillers · step-by-step conjugations</span></summary>
     <div class="card">
       <h3>Usage doubts</h3>
       <p class="muted small">Short lessons on the questions learners ask most: por/para, leísmo, deber de and more. All original.</p>
@@ -404,6 +413,7 @@
       <p class="muted small">See the working for irregular preterites, not just the final form. All original.</p>
       <div id="conjugation-steps-list"></div>
     </div>
+    </details>
     <div id="grammar-groups"></div>
   </section>
 
@@ -434,6 +444,14 @@
       <button class="menu-item" type="button" data-goto="games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/></svg><span class="menu-text"><strong>Games</strong><br><span class="muted small">Crossword and the daily puzzle</span></span><span class="chev" aria-hidden="true">›</span></button>
       <button class="menu-item" type="button" data-goto="freeshelf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span class="menu-text"><strong>Free Shelf — legit free resources</strong><br><span class="muted small">RAE, Cervantes, SpanishDict, FSI, Gutenberg and more: honest licence &amp; cost labels, no piracy</span></span><span class="chev" aria-hidden="true">›</span></button>
     </div>
+    <div class="card">
+      <h3>App updates</h3>
+      <p class="muted small" id="update-check-version">Checking your version…</p>
+      <button id="update-check-btn" class="btn" type="button">Check for updates</button>
+      <p id="update-check-status" role="status" class="muted small"></p>
+    </div>
+    <details class="card declutter-group">
+      <summary><span class="declutter-title">Your progress &amp; data</span><span class="muted small declutter-sub">Analytics · learning proof · backup &amp; move devices · account sync</span></summary>
     <div class="card">
       <h3>Analytics</h3>
       <p class="muted small">Your real activity on this device only — nothing leaves it, and no number here is invented.</p>
@@ -509,12 +527,12 @@
       <p id="account-sync-recovery" class="small" style="overflow-wrap:anywhere" hidden></p>
       <p id="account-sync-status" role="status" class="muted small" style="overflow-wrap:anywhere"></p>
     </div>
+    </details>
+    <details class="card declutter-group">
+      <summary><span class="declutter-title">About &amp; help</span><span class="muted small declutter-sub">About · where the words come from · what’s missing · report or suggest · tip</span></summary>
     <div class="card">
       <h3>About AnF Spanish</h3>
       <p>A small, ad-free Spanish–English dictionary and translator. It works offline for dictionary words, using data stored on this device. No account needed, no tracking, no ads, no premium tier. Optional account sync above is end-to-end encrypted. Search any Spanish word — including conjugated forms like <em>hablo</em> or <em>fuimos</em> — and it finds the base word.</p>
-      <p class="muted small" id="update-check-version">Checking your version…</p>
-      <button id="update-check-btn" class="btn" type="button">Check for updates</button>
-      <p id="update-check-status" role="status" class="muted small"></p>
       <p class="muted small">— AnF</p>
     </div>
     <div class="card">
@@ -540,7 +558,10 @@
       <p>AnF Spanish is free and ad-free. If it helps you learn, a voluntary tip is welcome — nothing is locked behind it.</p>
       <p><a class="btn small" id="tip-jar" target="_blank" rel="noopener" href="https://ko-fi.com/alwaysnforever1">Tip on Ko-fi</a></p>
     </div>
+    </details>
 
+    <details class="card declutter-group">
+      <summary><span class="declutter-title">Your words &amp; quick notes</span><span class="muted small declutter-sub">Words you struggled with · add your own words · street fillers · por vs para</span></summary>
     <div class="card" id="struggled-card">
       <h3>Words you struggled with</h3>
       <p>Sentences and words you missed in dictation or quizzes appear here for extra review. Local only.</p>
@@ -570,6 +591,7 @@
       <h3>Quick note: por vs para</h3>
       <p>Original reminder: use <em>por</em> for reason or duration (gracias por tu ayuda, estudié por dos horas). Use <em>para</em> for purpose or destination (estudio para aprender, salgo para la escuela). When unsure, ask “why?” for por, “for what purpose / where to?” for para.</p>
     </div>
+    </details>
   </section>
 
   <!-- ============ CONJUGATION DRILL ============ -->
