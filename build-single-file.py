@@ -316,6 +316,7 @@ def main():
         "same-story.js",
         "privacy-defaults.js",
         "inapp-download.js",
+        "local-asr.js",
         "street-families.js",
         "wrong-answer-review.js",
         "street-srs.js",

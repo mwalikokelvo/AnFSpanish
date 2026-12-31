@@ -1653,3 +1653,32 @@ body select.bs-select-hidden { min-height: 0 !important; min-width: 0 !important
 .eyes-free-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
 .eyes-free-btn { min-height: 64px; font-size: 18px; width: 100%; }
 .eyes-free-grid .eyes-free-btn:first-child { grid-column: 1 / -1; min-height: 76px; font-size: 20px; }
+
+/* Local dictation: engine picker, in-app model download, transcript
+   surface. Rows and buttons are full thumb targets; the SHA line
+   wraps instead of overflowing a phone. */
+.local-asr-banner { background: var(--amber-tint); color: var(--amber-ink);
+  border-radius: var(--radius-btn); padding: 10px 12px; font-weight: 600; }
+.local-asr-picker { display: grid; gap: 8px; margin: 10px 0; }
+@media (min-width: 760px) {
+  .local-asr-picker { grid-template-columns: 1fr 1fr; }
+}
+.local-asr-engine { display: flex; gap: 10px; align-items: flex-start;
+  min-height: 48px; padding: 10px 12px; border: 1px solid var(--line);
+  border-radius: var(--radius-btn); cursor: pointer; }
+.local-asr-engine.active { border-color: var(--accent);
+  background: var(--accent-tint); }
+.local-asr-engine input { width: 22px; height: 22px; margin-top: 2px; flex: none; }
+.local-asr-engine-body { display: flex; flex-direction: column; gap: 2px; }
+.local-asr-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.local-asr-btn { min-height: 48px; }
+.local-asr-progress { width: 100%; height: 14px; }
+.local-asr-sha { overflow-wrap: anywhere; }
+.local-asr-target { width: 100%; min-height: 48px; font: inherit;
+  color: var(--ink); background: var(--card);
+  border: 1px solid var(--line); border-radius: var(--radius-btn);
+  padding: 8px 12px; }
+.local-asr-transcript { width: 100%; font: inherit; color: var(--ink);
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--radius-btn); padding: 10px 12px; margin-top: 8px; }
+.local-asr-result { font-weight: 600; }
