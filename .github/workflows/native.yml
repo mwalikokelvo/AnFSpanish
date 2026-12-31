@@ -16,6 +16,8 @@ on:
     paths: &native-paths
       - 'src-tauri/**'
       - 'scripts/patch-android.py'
+      - 'android-tts/**'
+      - 'app/android-tts.js'
       - 'package.json'
       - 'package-lock.json'
       - 'app/app.js'
