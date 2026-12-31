@@ -45,7 +45,7 @@
     speak: function (u) {
       var id = 'u' + (++seq);
       live[id] = u; queue.push(id);
-      synth.speaking = true; synth.pending = queue.length > 1;
+      synth.speaking = true; synth.pending = !!active || queue.length > 1;
       pump();
     },
     cancel: function () {
