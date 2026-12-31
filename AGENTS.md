@@ -32,3 +32,23 @@ in them), signing, and package names are not renamed. Generic
 dictionary/example content (e.g. the temperature unit) stays as is.
 
 CLAIM = PROOF (user, Dec 22, 2026): no 'built/queued/merged/released/done' claim without checking the canonical source (this repo / canonical spine / filesystem) in the same breath. Never declare work missing from one unchecked location. One canonical folder per system; diverged duplicates are detected and unified, never written to in parallel. The user never follows up agent claims; agents audit their own and report false ones plainly.
+
+CORRECTION -> CHECK (user, Dec 29, 2026): corrections become mechanical
+checks, not more prose. (1) Misused patterns are banned in
+`tools/banned-patterns.json`, enforced by `tools/check-banned-patterns.js`
+in CI; every ban traces to the correction that spawned it and names its
+replacement, so a failure says what to do instead. (2) Review reads the
+proof pack in the PR (core-journey run/screenshot or UNVERIFIED, test
+output, banned-pattern result), not only the diff; token-lean: cheap
+lint first, proof pack on the core journey only. (3) Every new correction
+lands as a lint rule, type, or test in the same round — including
+explaining-away comments, which fail CI (C2C-ES-003); licence/why-comments
+naming a real constraint stay. Ban-config changes
+(`tools/banned-patterns.json`, `tools/check-banned-patterns.js`,
+`.github/workflows/ci.yml`) need independent review: a check the violating
+PR can quietly edit is not a check. `.github/CODEOWNERS` names the owner,
+but main has no branch protection today, so that review is convention
+until protection is enabled — say so honestly, never claim enforcement
+that is not there. Escape hatch: `c2c-allow <RULE-ID>: <reason>` on the
+line or the line above; escapes print in CI and need reviewer sign-off
+in the PR. Baselines only ratchet down.

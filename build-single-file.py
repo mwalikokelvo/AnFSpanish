@@ -39,6 +39,18 @@ def main():
     phrase_frames = (APP / "phrase-frames.js").read_text(encoding="utf-8")
     cognate_frames = (APP / "cognate-frames.js").read_text(encoding="utf-8")
     free_reading = (APP / "free-reading.js").read_text(encoding="utf-8")
+    free_shelf = (APP / "free-shelf.js").read_text(encoding="utf-8")
+    # Catalogue data embeds as inert JSON (parsed only on first Free
+    # Shelf open), never as an executable eager script.
+    _shelf_data_src = (APP / "free-shelf-data.js").read_text(encoding="utf-8")
+    _shelf_json = _shelf_data_src[
+        _shelf_data_src.index("= [") + 2:_shelf_data_src.rindex("];") + 1]
+    _shelf_json = "\n".join(
+        line.split(" // c2c-allow")[0] for line in _shelf_json.splitlines())
+    _shelf_rows = json.loads(_shelf_json)
+    assert len(_shelf_rows) >= 180, "free-shelf catalogue shrank"
+    free_shelf_json = json.dumps(_shelf_rows, ensure_ascii=False).replace(
+        "</", "<\\/")
     keep_talking = (APP / "keep-talking.js").read_text(encoding="utf-8")
     verb_senses = (APP / "verb-senses.js").read_text(encoding="utf-8")
     story_circles = (APP / "story-circles.js").read_text(encoding="utf-8")
@@ -134,6 +146,10 @@ def main():
     html = html.replace('<script src="phrase-frames.js"></script>', "<script>\n" + phrase_frames + "\n</script>")
     html = html.replace('<script src="cognate-frames.js"></script>', "<script>\n" + cognate_frames + "\n</script>")
     html = html.replace('<script src="free-reading.js"></script>', "<script>\n" + free_reading + "\n</script>")
+    assert '<script src="free-shelf.js"></script>' in html, "free-shelf tag missing"
+    html = html.replace('<script src="free-shelf.js"></script>',
+        '<script type="application/json" id="free-shelf-data-json">'
+        + free_shelf_json + "</script>\n<script>\n" + free_shelf + "\n</script>")
     html = html.replace('<script src="keep-talking.js"></script>', "<script>\n" + keep_talking + "\n</script>")
     assert '<script src="verb-senses.js"></script>' in html, "verb-senses tag missing"
     html = html.replace('<script src="verb-senses.js"></script>', "<script>\n" + verb_senses + "\n</script>")
