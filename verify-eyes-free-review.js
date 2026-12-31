@@ -135,5 +135,14 @@ check(src.includes('No device voice here'), 'honest no-voice state');
 check(src.includes('No saved words yet'), 'honest empty state');
 check(src.includes('Private session'), 'private session fail-closed');
 
+/* wrapped shard shape + prototype-named word (review blockers) */
+const wrapped = api.attachExamples(
+  [{ es: 'abril', en: 'April', exampleEs: '', exampleEn: '' }],
+  { examples: { abril: [['En abril llueve.', 'In April it rains.']] } });
+check(wrapped[0].exampleEs === 'En abril llueve.', 'wrapped dict-examples shard unwraps');
+const ctor = api.cleanDeck({ a: { lemma: 'constructor', en: 'builder' } }, Date.now());
+check(ctor.length === 1, 'word named constructor is not dropped');
+check(src.includes('startToken'), 'async start token guards enrich window');
+
 console.log((fails ? 'FAIL ' : 'PASS ') + (n - fails) + '/' + n + ' eyes-free-review checks');
 process.exit(fails ? 1 : 0);
