@@ -338,6 +338,7 @@
         onDone: function () {
           currentContext = passage.title;
           status.textContent = 'Passage finished. Now the questions.';
+          play.textContent = '▶ Play whole passage';
           renderQuiz();
         }
       });
@@ -347,6 +348,7 @@
       currentContext = '';
       play.textContent = '▶ Play whole passage';
       reveal.textContent = 'Reveal transcript';
+      status.textContent = '';
       build();
     });
     var play = el('button', 'btn primary', '▶ Play whole passage');
