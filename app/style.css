@@ -310,7 +310,16 @@ input[type="text"] { padding-left: 14px; background-image: none; }
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
   display: flex; background: var(--card); border-top: 1px solid var(--line);
   padding: 6px 2px calc(6px + env(safe-area-inset-bottom));
+  transition: transform .22s ease;
 }
+/* Hide on fast scroll down only (app/nav-hide-scroll.js decides);
+   up / slow / stop / top / focus / sheet all bring it back. */
+.bottomnav.nav-hidden {
+  transform: translateY(calc(100% + env(safe-area-inset-bottom)));
+  pointer-events: none;
+}
+.bottomnav.nav-hidden:focus-within { transform: none; pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) { .bottomnav.nav-hidden { transform: none; pointer-events: auto; } }
 .navbtn {
   flex: 1; min-width: 0; background: none; border: none; cursor: pointer;
   display: flex; flex-direction: column; align-items: center; gap: 2px;
