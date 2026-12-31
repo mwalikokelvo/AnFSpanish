@@ -333,6 +333,7 @@ def main():
         "learner-wiki.js",
         "account-sync.js",
         "bottom-sheet.js",
+        "nav-hide-scroll.js",
     ):
         tag = '<script src="' + name + '"></script>'
         assert html.count(tag) == 1, "expected one " + name + " tag in index.html"
