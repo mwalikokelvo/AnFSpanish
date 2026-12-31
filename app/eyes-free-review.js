@@ -21,7 +21,7 @@
      word saved twice speaks once. */
   function cleanDeck(raw, now, limit) {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return [];
-    var seen = {}, out = [];
+    var seen = Object.create(null), out = [];
     Object.keys(raw).forEach(function (k) {
       var n = raw[k];
       if (!n || typeof n !== 'object') return;
@@ -76,6 +76,7 @@
   /* Attach the first dictionary example to cards that have none.
      Pure: returns new items, never mutates the deck rows. */
   function attachExamples(items, examples) {
+    if (examples && examples.examples) examples = examples.examples;
     if (!examples || typeof examples !== 'object') return items;
     return items.map(function (item) {
       if (item.exampleEs) return item;
@@ -99,10 +100,11 @@
   function createSession(opts) {
     var items = opts.items || [];
     var i = Math.min(Math.max(0, opts.startIndex || 0), Math.max(0, items.length - 1));
-    var gen = 0, state = items.length ? 'idle' : 'empty';
+    var gen = 0, state = items.length ? 'idle' : 'empty', lastPhase = null;
     var cancelTimer = null, pausedFrom = null, resumeFn = null;
 
     function emit(phase) {
+      if (phase) lastPhase = phase;
       if (opts.onState) opts.onState({
         state: state, index: i, total: items.length,
         item: items[i] || null, phase: phase || null
@@ -162,7 +164,9 @@
       play: function () {
         if (!items.length) { state = 'empty'; emit(); return; }
         if (state === 'done') i = 0;
-        gen++; clearTimer(); playCard();
+        gen++; clearTimer();
+        if (opts.cancelSpeech) opts.cancelSpeech();
+        playCard();
       },
       pause: function () {
         if (state !== 'speaking' && state !== 'gap') return;
@@ -178,7 +182,7 @@
         /* Timers restart their wait; a spoken line is re-spoken from
            its start by resumeFn (pause cancelled the utterance). */
         if (resumeFn) { var f = resumeFn; resumeFn = null; f(); }
-        emit('resumed');
+        emit(lastPhase || 'resumed');
       },
       repeat: function () {
         if (!items.length) return;
@@ -246,6 +250,7 @@
 
     var session = null, items = [], status = '', phase = null, index = 0;
     var deckCount = 0, examplesPromise = null, refs = null, structureKey = '';
+    var startToken = 0, loading = false;
 
     function readDeck() {
       if (!canPersist()) return null;
@@ -303,15 +308,25 @@
        Fetch once, never block Play on it: a slow or missing shard
        (single-file build) just means this sitting has no examples. */
     function enrichThenPlay() {
-      if (!examplesPromise && typeof root.fetch === 'function') {
+      if (loading) return;
+      loading = true;
+      var token = ++startToken;
+      var embedded = root.__CLARO_DICT__ && root.__CLARO_DICT__.examples
+        ? Promise.resolve(root.__CLARO_DICT__) : null;
+      if (!examplesPromise && !embedded && typeof root.fetch === 'function') {
         examplesPromise = root.fetch('data/dict-examples.json')
           .then(function (r) { return r.ok ? r.json() : null; })
-          .catch(function () { return null; });
+          .catch(function () { return null; })
+          .then(function (v) { if (!v) examplesPromise = null; return v; });
       }
-      if (!examplesPromise) { session.play(); return; }
+      var promise = embedded || examplesPromise;
+      if (!promise) { loading = false; session.play(); return; }
       var started = false;
       function go(examples) {
-        if (started) return; started = true;
+        if (started) return; started = true; loading = false;
+        if (token !== startToken) return;
+        var view = document.getElementById('view-review');
+        if (view && !view.classList.contains('active')) return;
         if (examples) {
           items = attachExamples(items, examples);
           build();
@@ -319,9 +334,17 @@
         session.play();
       }
       setTimeout(function () { go(null); }, 1500);
-      examplesPromise.then(go);
+      promise.then(go);
     }
+    function startPlay() {
+      if (loading) return;
+      if (session && session.state === 'done') { index = 0; refresh(false); }
+      else refresh(true);
+      enrichThenPlay();
+    }
+    function haltAll() { startToken++; loading = false; if (session) session.stop(); }
     function refresh(keepIndex) {
+      startToken++; loading = false;
       if (session) session.stop();
       var deck = readDeck();
       items = deck || [];
@@ -390,12 +413,12 @@
           if (!session) return;
           if (session.state === 'paused') session.resume();
           else if (session.state === 'speaking' || session.state === 'gap') session.pause();
-          else { refresh(true); enrichThenPlay(); }
+          else startPlay();
         }, true);
-        btn('Repeat', function () { if (session) session.repeat(); });
-        btn('Previous', function () { if (session) session.prev(); });
-        btn('Next', function () { if (session) session.next(); });
-        btn('Stop', function () { if (session) session.stop(); });
+        btn('Repeat', function () { startToken++; loading = false; if (session) session.repeat(); });
+        btn('Previous', function () { startToken++; loading = false; if (session) session.prev(); });
+        btn('Next', function () { startToken++; loading = false; if (session) session.next(); });
+        btn('Stop', function () { haltAll(); });
         card.appendChild(grid);
         card.appendChild(el('p', 'muted small',
           'Keys while Review is open: Space play/pause · \u2190 \u2192 previous/next · R repeat · S stop.'));
@@ -422,16 +445,18 @@
       var t = ev.target;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' ||
           t.tagName === 'SELECT' || t.isContentEditable)) return;
+      if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
       var k = ev.key;
       if (k === ' ' && t && t.tagName !== 'BUTTON') {
+        if (ev.repeat) return;
         ev.preventDefault();
         if (session.state === 'paused') session.resume();
         else if (session.state === 'speaking' || session.state === 'gap') session.pause();
-        else { refresh(true); enrichThenPlay(); }
-      } else if (k === 'ArrowRight') { ev.preventDefault(); session.next(); }
-      else if (k === 'ArrowLeft') { ev.preventDefault(); session.prev(); }
-      else if (k === 'r' || k === 'R') session.repeat();
-      else if (k === 's' || k === 'S' || k === 'Escape') session.stop();
+        else startPlay();
+      } else if (k === 'ArrowRight') { ev.preventDefault(); startToken++; loading = false; session.next(); }
+      else if (k === 'ArrowLeft') { ev.preventDefault(); startToken++; loading = false; session.prev(); }
+      else if ((k === 'r' || k === 'R') && !ev.repeat) { startToken++; loading = false; session.repeat(); }
+      else if (k === 's' || k === 'S' || k === 'Escape') haltAll();
     });
     document.addEventListener('click', function (ev) {
       var nav = ev.target && ev.target.closest
@@ -439,9 +464,19 @@
       if (nav) setTimeout(function () { refresh(true); }, 0);
       else if (ev.target && ev.target.closest &&
           !card.contains(ev.target) &&
-          ev.target.closest('[data-view]') && session) session.stop();
+          ev.target.closest('[data-view]') && session) haltAll();
     });
     root.addEventListener('anf-private-session-change', function () { refresh(false); });
+    var reviewView = document.getElementById('view-review');
+    if (reviewView && typeof MutationObserver !== 'undefined') {
+      var wasActive = reviewView.classList.contains('active');
+      new MutationObserver(function () {
+        var active = reviewView.classList.contains('active');
+        if (active === wasActive) return;
+        wasActive = active;
+        if (active) refresh(true); else haltAll();
+      }).observe(reviewView, { attributes: true, attributeFilter: ['class'] });
+    }
     refresh(false);
   }
 
