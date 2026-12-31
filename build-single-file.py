@@ -162,6 +162,8 @@ def main():
     # Pattern drills are device-voice only, so they work whole offline.
     # Asserted: a renamed tag must fail the build, not silently ship a
     # single file whose Grammar drills point at a missing file.
+    # Android-app shim only; browsers already speak.
+    html = html.replace('<script src="android-tts.js"></script>\n', "")
     assert '<script src="pattern-drills.js"></script>' in html, "pattern-drills tag not found in index.html"
     html = html.replace('<script src="pattern-drills.js"></script>', "<script>\n" + pattern_drills + "\n</script>")
     assert '<script src="body-diagram.js"></script>' in html
