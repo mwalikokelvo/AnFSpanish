@@ -44,6 +44,25 @@ synth.addEventListener('voiceschanged', () => changed++);
 win.__anfTts.voices();
 assert.strictEqual(changed, 1);
 
+/* Two queued utterances: second must not dispatch (or start) until
+   the first finishes, so native global settings stay per-utterance. */
+calls.length = 0; got.length = 0;
+const c = new U('uno'); c.lang = 'es-MX'; c.rate = 0.8;
+c.onstart = () => got.push('start c'); c.onend = () => got.push('end c');
+const d = new U('one'); d.lang = 'en-US'; d.rate = 1.2;
+d.onstart = () => got.push('start d'); d.onend = () => got.push('end d');
+synth.speak(c); synth.speak(d);
+assert.strictEqual(calls.length, 1, 'second utterance held back');
+assert.deepStrictEqual(got, ['start c']);
+assert(synth.pending);
+win.__anfTts.done(calls[0][0]);
+assert.strictEqual(calls.length, 2, 'second dispatched after first done');
+assert.deepStrictEqual(calls[1].slice(1), ['one', 'en-US', '', 1.2, 1]);
+assert.deepStrictEqual(got, ['start c', 'end c', 'start d']);
+win.__anfTts.done(calls[1][0]);
+assert.deepStrictEqual(got, ['start c', 'end c', 'start d', 'end d']);
+assert(!synth.speaking && !synth.pending);
+
 const browser = { speechSynthesis: 'real', AnFTts: {} };
 browser.window = browser;
 vm.runInNewContext(src, browser);
