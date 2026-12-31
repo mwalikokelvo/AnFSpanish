@@ -12084,7 +12084,7 @@
   });
 
 
-  /* ---------- Struggled words (Kevo remembers) ---------- */
+  /* ---------- Struggled words (AnF remembers) ---------- */
   function struggledGet() { return storeGet("anf-spanish-struggled", []); }
   function struggledSet(list) { dictationWrite("anf-spanish-struggled", list); }
   function recordStruggle(text, type) {

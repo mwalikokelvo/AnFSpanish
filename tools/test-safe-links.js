@@ -39,3 +39,7 @@ require('./test-word-sheet-owner.js');
 require('./test-nav-hide-scroll.js');
 
 require('../verify-learner-proof.js');
+
+/* Naming + update-surface gate rides this CI entry the same way.
+   Manual: node tools/test-name-scrub.js */
+require('./test-name-scrub.js');

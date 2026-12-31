@@ -1,7 +1,7 @@
 # AGENTS.md — AnF Spanish
 
 Read `COORDINATION.md` first: it holds the roles (the user decides, the dot
-owns the queue, Codex builds, Kevo reviews and merges, Grok keeps its lane),
+owns the queue, Codex builds, AnF reviews and merges, Grok keeps its lane),
 the locked-main branch + PR rule, and the queue.
 
 Before any task, study, build or PR, apply the Prompt Pyramid gate in
@@ -20,16 +20,34 @@ Before any task, study, build or PR, apply the Prompt Pyramid gate in
 
 Massive detailed prompts, all-caps emphasis, "think hard" and "keep going,
 don't be lazy" are not substitutes for the four checks; a brief or PR
-missing one is returned, not merged. Ponytail still applies: smallest
-change that fully solves it, one feature family per PR, tests, green
-checks, never secrets, never workflow files, ad-free, no paywall, no
-public stores, no spending.
+missing one is returned, not merged. Ponytail still applies: full scope,
+no excess code or writing where less does the same job, and it never
+limits scope or contribution. One feature family per PR, tests, green
+checks, never secrets, never workflow files, ad-free, no paywall,
+no public stores, no spending.
 
-Personal-name rule: never write the user's personal name in repo text,
-commit messages, or PR text — say "the user" or Always&Forever. Display
-text and docs only: identifiers, keys, URLs (including the owner username
-in them), signing, and package names are not renamed. Generic
-dictionary/example content (e.g. the temperature unit) stays as is.
+Naming rule (user, Dec 31, 2026): no owner or assistant name traces or
+allusions in repo text, code, docs, commit messages, PR text or artifacts
+— say "the user" or AnF. The signature is AnF only. This rule and its
+checks state the ban generically; banned variants are never spelled in
+the repo (the gate in `tools/test-name-scrub.js` builds them from
+character codes). Named exceptions, retained because renaming breaks
+function: the account username inside repo URLs, API paths and
+CODEOWNERS; signing identity and secrets; git history (never rewritten);
+functional identifiers (sync namespaces, application/package ids,
+crypto domain strings, relay and tip/email URLs, migration dual-read
+keys). Generic dictionary/example content (e.g. the temperature unit)
+stays as is.
+
+Update rule (user, Dec 31, 2026): the app checks for a newer release
+automatically on start and on close, and from a manual check button the
+user physically clicks. A newer release shows one popup — Download now /
+Remind me later / Skip version — with the reminder/skip choice persisted.
+Download now starts the download inside the app with progress (never a
+reroute to a website) and installs over the existing app, preserving
+data. Covered by `tools/test-auto-update.js` and
+`tools/test-name-scrub.js`; device/installer behaviour is UNVERIFIED
+until a device run proves it.
 
 CLAIM = PROOF (user, Dec 22, 2026): no 'built/queued/merged/released/done' claim without checking the canonical source (this repo / canonical spine / filesystem) in the same breath. Never declare work missing from one unchecked location. One canonical folder per system; diverged duplicates are detected and unified, never written to in parallel. The user never follows up agent claims; agents audit their own and report false ones plainly.
 
@@ -46,9 +64,8 @@ explaining-away comments, which fail CI (C2C-ES-003); licence/why-comments
 naming a real constraint stay. Ban-config changes
 (`tools/banned-patterns.json`, `tools/check-banned-patterns.js`,
 `.github/workflows/ci.yml`) need independent review: a check the violating
-PR can quietly edit is not a check. `.github/CODEOWNERS` names the owner,
-but main has no branch protection today, so that review is convention
-until protection is enabled — say so honestly, never claim enforcement
-that is not there. Escape hatch: `c2c-allow <RULE-ID>: <reason>` on the
+PR can quietly edit is not a check. `.github/CODEOWNERS` names the owner
+and main is branch-protected with the CI `checks` job required; merges
+still wait for independent review, one at a time, green only. Escape hatch: `c2c-allow <RULE-ID>: <reason>` on the
 line or the line above; escapes print in CI and need reviewer sign-off
 in the PR. Baselines only ratchet down.

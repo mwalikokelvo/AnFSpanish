@@ -6,6 +6,7 @@ generated from the matching section below by `scripts/release-notes.py`,
 so keep one `## [x.y.z]` section per release.
 
 ## [Unreleased]
+- Naming scrub + AnF signature + update check on close (Dec 31): owner/assistant name traces removed from code, docs and tests (counts in the PR; functional identifiers, account username in URLs/API/CODEOWNERS, signing and git history retained as named exceptions; generic temperature-unit dictionary content stays), signature is AnF only, and a char-code gate (`tools/test-name-scrub.js`, wired through the CI-reached safe-links test) keeps it at zero. Updates now check automatically on start and on close (native close-request intercept; web/PWA backgrounding with the popup on return) as well as from the manual Check for updates button, with one popup — Download now / Remind me later / Skip version — reminder/skip persisted, one-click in-app download with progress, install over the existing app preserving data. Device/installer/ears UNVERIFIED.
 - AI — your switch (Dec 31): More now opens with a master AI switch, a cloud-explain switch that refuses Ask cloud before any request is built, and a default that new AI features start off until allowed. Local explanations, lessons and saved words are not AI and stay open free; private sessions apply the choice without saving it. Covered by `verify-ai-control.js`. Device UNVERIFIED.
 - Eyes-free review of saved words (Dec 30): in Review, hear each saved word, say the meaning in the recall pause, then hear the meaning (and a saved example when the card has one), auto-advancing due-first. Large Play/Pause, Repeat, Previous, Next and Stop targets plus Space/arrow/R/S keys; nothing is graded or rescheduled, private sessions never read the deck, and no-voice/no-saved-words states are named plainly. Covered by `verify-eyes-free-review.js`. Device/ears UNVERIFIED.
 - Android voice: the app's web view has no speech engine, so device-voice features were silent in the APK. A small native TextToSpeech bridge now provides it. Covered by `verify-android-tts.js`. APK build and phone audio UNVERIFIED.
@@ -56,7 +57,7 @@ sideload, no app stores, no ads, no spending.
 - **Logo matches the apps family**: the red tile is replaced by a deep
   green glass tile (#0B3D2E family green) with cream "AnF", a gold arch
   and rule, and gold "E S" — the same deep-green / cream / gold trend
-  as AnF, AnF Books and KevoRoom. Every size regenerated: Android
+  as AnF, AnF Books and AnFRoom. Every size regenerated: Android
   adaptive foreground/background/monochrome and round/legacy launchers,
   Windows ICO and tile logos, Linux/macOS icon set, iOS icons, PWA
   192/512/maskable, apple-touch, favicon and SVG, the in-app header

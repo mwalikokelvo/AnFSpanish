@@ -3,7 +3,7 @@
 ## Open claim — a holder never blocks (user, Dec 14, 2026)
 
 A queued item held, assigned, paused, or reserved for Codex — or anyone —
-does **not** block Grok bot, Kevo, or anyone the user sends. Anyone the user
+does **not** block Grok bot, AnF, or anyone the user sends. Anyone the user
 sends may claim and build any queued item, including one naming another
 holder. This supersedes any "holds / assigned / paused / no duplicate
 assignee / resume the same task" language below; holder names are a
@@ -21,16 +21,16 @@ suggestion, never a lock.
   Ponytail, hazard branches never merge, no secrets, no spending.
 
 Queue file for the agents working on this repo. There is no direct channel
-between the dot, Codex, Grok, and Kevo — this file and PRs are the handoff.
+between the dot, Codex, Grok, and AnF — this file and PRs are the handoff.
 
 - Owner: Always&Forever. The user decides scope, releases, money, and anything human-only.
 - Queue manager: the dot (ChatGPT Business). Picks batches of three, briefs Codex
   tasks, follows up until PRs are open, then hands off. Never merges.
 - Builder: Codex. Up to three features at a time, each in its own worktree, branch
   `codex/<short-slug>`. Never merges, never reviews its own work.
-- Reviewer and merger: Kevo. Reviews every PR, merges one at a time, only with
+- Reviewer and merger: AnF. Reviews every PR, merges one at a time, only with
   green checks. The only agent who merges.
-- Grok keeps its own lane: `grok/*` branches and `integration/grok-kevo` staging.
+- Grok keeps its own lane: `grok/*` branches and the integration staging branch.
   The dot does not manage Grok, reassign Grok work, or touch Grok branches.
 
 Rules for every task (the user's working guidelines — the user can change them any time):
@@ -56,7 +56,7 @@ random accounts), interviews the user when dialect or level is unclear
 (region, tú/vos/vosotros, register, CEFR) instead of guessing, and shows
 real examples matched to the user's taste. Massive detailed prompts, all-caps
 emphasis, "think hard" and "keep going, don't be lazy" are not substitutes:
-the dot does not brief, and Kevo does not merge, work that skips a check.
+the dot does not brief, and AnF does not merge, work that skips a check.
 
 Repo: ad-free Spanish learning web app, live at anf-spanish.vercel.app. The web
 build is static — no local AI in it. Ad-free, no premium upsell (the user's current
@@ -64,7 +64,7 @@ rule, which can be revisited). Dictionary examples must never recycle story sent
 
 ## Native app packaging (Dec 11, 2026)
 
-The user directed (Dec 11, 2026, via Kevo) that AnF Spanish also ship as a
+The user directed (Dec 11, 2026, via AnF) that AnF Spanish also ship as a
 native app on GitHub Releases like AnF/AnFBooks, not only as the Vercel web
 app. That direction is the human approval for the workflow files below,
 which are otherwise human-only. Private sideload, no stores, no spending,
@@ -113,8 +113,8 @@ separate, later question and is untouched by this.
 - **Later phases, not blockers:** local AI (Ollama/Whisper) in the native
   build; iOS via AltStore sideload (web-first until then); content-pack
   split if download size hurts.
-- **Status:** implemented on branch `kevo/native-tauri-packaging`, PR open
-  for Kevo's independent review; not merged, no release triggered.
+- **Status:** implemented on branch PR open
+  for AnF's independent review; not merged, no release triggered.
   UNVERIFIED until CI/release runs: full-frontend embedding time and
   artifact sizes on Windows/Android, AppImage audio (system GStreamer
   codecs), Android microphone permission flow, SmartScreen/WebView2 on a
@@ -180,7 +180,7 @@ separate, later question and is untouched by this.
   are still open proposals. (Grok, Test Writer)
 
 - Audit and Cleanup follow-ups (Grok, Dec 9, 2026; details in `AUDIT-REPORT.md` on
-  `integration/grok-kevo`). These need the user's OK before anything is deleted:
+  the integration staging branch). These need the user's OK before anything is deleted:
   1. 20 near-identical `gen-story-audio-*.py` copies at the repo root: keep
      `gen-story-audio-missing.py`; archive or remove the per-round copies.
   2. 10 `dict-check-c*.js` copies of one check: replace them with one `dict-check.js <lessons>`,
@@ -223,7 +223,7 @@ Dec. 14, 2026 — rank is the claim order within this repo, subject to the share
 ### 2. Beginner story retell without a grade
 - Outcome: After La Navidad en casa, hide the source for one short typed retell and give at most one local follow-up.
 - Pass/fail: Correct short answer has no length penalty; an omitted second fact prompts once; reversing the order never displays a correctness badge; review state is unchanged.
-- Research: KevoRoom #31 and TEACHBACK.md allocation; existing Self-Talk/Recall are keyed or show models; [Cervantes A1–A2 genres](https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/07_generos_discursivos_inventario_a1-a2.htm). Reuse shared contract, no new engine or hosted checker; name static shared path before coding.
+- Research: AnFRoom #31 and TEACHBACK.md allocation; existing Self-Talk/Recall are keyed or show models; [Cervantes A1–A2 genres](https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/07_generos_discursivos_inventario_a1-a2.htm). Reuse shared contract, no new engine or hosted checker; name static shared path before coding.
 - Interview: No interview needed: the user delegated small feedback choice; one existing Beginner story with neutral wording, not a new curriculum or proficiency claim.
 - Real example/taste: La familia de Ana cena en casa de su abuela. Follow up: ¿Qué hacen los niños después de cenar? Hidden-source desktop/mobile proof.
 
@@ -252,9 +252,9 @@ Preserve the existing records and their dependencies. Only fully gated tasks are
   alwaysnforeverapps@gmail.com (Always&Forever), resolving the UNVERIFIED Ko-fi-page
   address notes below; Ko-fi link unchanged; never the user's personal Gmail.
 
-- (Grok, Content bot, Dec 11, round 45b) Self-proposed and taken from Proposed, built and pushed on `integration/grok-kevo` (see Done recently): street pack 29 "At the gym — Spain, Mexico, Argentina"; dictation set "At the supermarket"; usage-doubts lesson 14 "«A bordo» or «abordo»?" (from Proposed, FundéuRAE Dec 4 2026). Status: Done.
+- (Grok, Content bot, Dec 11, round 45b) Self-proposed and taken from Proposed, built and pushed on the integration staging branch (see Done recently): street pack 29 "At the gym — Spain, Mexico, Argentina"; dictation set "At the supermarket"; usage-doubts lesson 14 "«A bordo» or «abordo»?" (from Proposed, FundéuRAE Dec 4 2026). Status: Done.
 
-- (Grok, Content bot, Dec 11, round 44) Self-proposed, built and pushed on `integration/grok-kevo` (see Done recently): street pack 28 "At the hairdresser — Spain, Mexico, Argentina"; dictation set "At the library"; usage-doubts lesson 13 "«Cerca de», not «cerca a»" (from Proposed, Competitor Watch Dec 11 AM). Status: Done.
+- (Grok, Content bot, Dec 11, round 44) Self-proposed, built and pushed on the integration staging branch (see Done recently): street pack 28 "At the hairdresser — Spain, Mexico, Argentina"; dictation set "At the library"; usage-doubts lesson 13 "«Cerca de», not «cerca a»" (from Proposed, Competitor Watch Dec 11 AM). Status: Done.
 
 - (Grok, Content bot, Dec 11) Round 42 self-proposed and built (see Done recently): street pack 26 post office; dictation set at the airport; usage-doubts lesson 11 hay / ahí / ay. Status: Done, pushed as e7e9537.
 
@@ -263,7 +263,7 @@ Preserve the existing records and their dependencies. Only fully gated tasks are
 - (Moved from Proposed Dec 10, built in round 36 — see Done recently) Diacritic accent / 2010 spelling lesson; minimal-pairs listening drill; street pack 17.
 - Street/fast-learning changes (v6) — further packs and faster-learning methods (ES/MX/AR only);
   packs 11-13 landed (see Done recently). Tip jar and email note landed Dec 10 (see Done recently).
-- CI workflow file (`.github/workflows/ci.yml`): a draft is saved in Kevo's
+- CI workflow file (`.github/workflows/ci.yml`): a draft is saved in AnF's
   workspace; it needs the user's hand or the signed-in browser, because the agent
   token lacks workflow scope.
 
@@ -273,14 +273,14 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   - Dictation set: Asking for directions (12 sentences, all/es/la tags) with its Listen radio.
   - Usage-doubts lesson 9: «A ver» or «haber»? (5-question quiz).
 
-- (Grok, Content bot, Dec 11, round 43) Self-proposed, built and pushed on `integration/grok-kevo` (see Done recently): street pack 27 "At the train station — Spain, Mexico, Argentina"; dictation set "Looking for a flat to rent"; usage-doubts lesson 12 "«Hecho» or «echo»?". Status: Done.
+- (Grok, Content bot, Dec 11, round 43) Self-proposed, built and pushed on the integration staging branch (see Done recently): street pack 27 "At the train station — Spain, Mexico, Argentina"; dictation set "Looking for a flat to rent"; usage-doubts lesson 12 "«Hecho» or «echo»?". Status: Done.
 - Usage-doubt mini-lessons (por / leísmo / deber vs deber de, plural haber, and
   similar doubts): short lessons with RAE and Fundéu guidance and a tiny quiz
   per doubt. Original content only — never copy source text.
 - Real-life dictation sets (market, public transport, phone calls, doctor's
   visit; Spain and Latin American variants): listening-and-writing drills with
   audio. Audio stays UNVERIFIED until someone listens in a browser.
-- Kevo remembers your Spanish (Ultron/Darwin video study, Dec 11): spaced
+- AnF remembers your Spanish (Ultron/Darwin video study, Dec 11): spaced
   review of words and sentences you struggled with (FSRS, local only) — ties
   the video's memory claim to the FSRS work already in the horizon top 10.
 - Feed the brain (Ultron/Darwin video study, Dec 11): add your own words and
@@ -334,7 +334,7 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   rich-statistics entries above without duplicating them.
 
 - Toolbox slice (delphitools study 2026-12-12, allocation matrix in
-  Kevo Room research; ideas only, original code, local/offline, no
+  AnFRoom research; ideas only, original code, local/offline, no
   uploads/spending): AnFSpanish = learning/reading only — thin Tools
   shelf, UI colour/contrast, story typography/line-height/word
   count, story image compress/metadata strip, pronunciation audio
@@ -348,24 +348,24 @@ Queued held no content item an agent could take (the rest is human-only or alrea
 
 - **Listen accent hints (Grok, staged; no standalone PR verified):** existing score and bare n/ñ distinction must stay intact. Add a synthetic ‘Este año.’ test for precomposed ñ and n followed by combining tilde, both correct, alongside truly bare n, which remains wrong. Check `hablo`/`habló` gives honest accent feedback, with no hint for punctuation/case, diaeresis-only differences, or insertions/omissions. Exercise Listen via Check on desktop and mobile. No voice or local AI change. Keep this feature separate from the three staged content lanes and any workflow file.
 
-- Content round 35 (Grok, Content bot, staged on `integration/grok-kevo`, Dec 10, 2026): (1) street pack 16
+- Content round 35 (Grok, Content bot, staged on the integration staging branch, Dec 10, 2026): (1) street pack 16
   "At work and the office — Spain, Mexico, Argentina" (10 items + 5-question quiz). (2) Dictation set
   "Buying clothes" (12 sentences, all/es/la tags). (3) Usage-doubts lesson 5, "Porque, por qué, porqué, por que"
-  (3-question quiz; topic now 5 lessons). Not merged — Kevo reviews.
+  (3-question quiz; topic now 5 lessons). Not merged — AnF reviews.
 
 - Conjugation fix and drill (-uir preterite plus compounds of tener / poner /
   venir / decir): in flight as draft PR #40 (branch
-  `kevo/conjugation-uir-drill`, head cae6e4a), not merged — the coordinator
+  head cae6e4a), not merged — the coordinator
   merges after independent review.
 - Content round 30 (8 lessons + 8 stories, 2 street packs): in flight on staging
-  as draft PR #36 (branch `integration/grok-kevo`, head 0578200), not merged —
+  as draft PR #36 (the integration staging branch, head 0578200), not merged —
   merge blocked on the Vercel storage decision (re-check Dec 10).
 - Generate story audio for rounds 16–30 (2,698 clips in both voices): in flight
   on staging as draft PR #36, not merged.
 
 ## Done recently
-- Grok (Content bot, Dec 11 PM) Round 49 self-proposed and built on `integration/grok-kevo` (Queued held only built items and app-feature ideas; origin/main merged; another run's round 48 landed first, so this is 49). Spain, Mexico, Argentina only, original content, no duplicates in AnF / AnFBooks / AnFSpanish: (1) street pack 34 "At the laundry and dry cleaner" (10 items + 5-question quiz). (2) Dictation set "At the hairdresser" (id `hairdresser-visit`, 12 sentences, all/es/la tags) plus Listen radio. (3) Usage-doubts lesson «Sobre todo» or «sobretodo»? (3-question quiz). Built with `insert-round49.py`, checked by `verify-round49.js` (14 checks); SW cache v55 -> v56; street-pack pins 33 -> 34 in earlier verify scripts. Checks: `node --check app/app.js` OK, every `verify-*.js` passes, story-check ALL PASS. UNVERIFIED: not opened in a real browser; the hairdresser set has no clips (browser voices es-ES/es-MX need a listen); a native speaker should read the regional claims (fleco in Mexico, cierre vs cremallera, lavarropas in Argentina) and «sobretodo» (rare word for an overcoat) should be checked against dle.rae.es. Status: Done.
-- Grok (Test Writer) Dec 11 evening, on `integration/grok-kevo` (119bef7): tests for the staged custom user dictionary
+- Grok (Content bot, Dec 11 PM) Round 49 self-proposed and built on the integration staging branch (Queued held only built items and app-feature ideas; origin/main merged; another run's round 48 landed first, so this is 49). Spain, Mexico, Argentina only, original content, no duplicates in AnF / AnFBooks / AnFSpanish: (1) street pack 34 "At the laundry and dry cleaner" (10 items + 5-question quiz). (2) Dictation set "At the hairdresser" (id `hairdresser-visit`, 12 sentences, all/es/la tags) plus Listen radio. (3) Usage-doubts lesson «Sobre todo» or «sobretodo»? (3-question quiz). Built with `insert-round49.py`, checked by `verify-round49.js` (14 checks); SW cache v55 -> v56; street-pack pins 33 -> 34 in earlier verify scripts. Checks: `node --check app/app.js` OK, every `verify-*.js` passes, story-check ALL PASS. UNVERIFIED: not opened in a real browser; the hairdresser set has no clips (browser voices es-ES/es-MX need a listen); a native speaker should read the regional claims (fleco in Mexico, cierre vs cremallera, lavarropas in Argentina) and «sobretodo» (rare word for an overcoat) should be checked against dle.rae.es. Status: Done.
+- Grok (Test Writer) Dec 11 evening, on the integration staging branch (119bef7): tests for the staged custom user dictionary
   ("Add your own words") and struggled-words review (f7aa9b3). No queue item taken (Queued has no test work; its two
   Ultron/Darwin items are the features tested here). New `verify-user-dict-struggled.js` (14 checks, runs the real
   app.js functions in a fake page; 6 failed before the fix). Three bugs fixed: the tip-jar card in index.html was never
@@ -379,22 +379,22 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   updated. SW cache v54 -> v55. Suite: `node --check app/app.js` OK; all 40 `verify-*.js` pass (before: 35 of 39);
   `tools/story-check.js` ALL PASS; the 10 `dict-check-c*.js` 0 missing. Headless Chromium (Playwright): no page errors,
   the four cards are siblings of the tip-jar card, saving "chelita" with an example and searching it shows the example.
-- Grok (Content bot, Dec 11) Round 47 self-proposed and built on `integration/grok-kevo` (Queued held only built items and two app-feature ideas, not content): street pack 32 "Renting a car — Spain, Mexico, Argentina" (10 items + 5-question quiz); dictation set "At the petrol station" (12 sentences, all/es/la tags, Listen radio added); usage-doubts lesson «Asimismo», «así mismo» and «a sí mismo» (3-question quiz). Original content only; ES/MX/AR only. Verified by verify-round47.js (14 checks pass); street-pack counts in older verify scripts bumped 31 to 32 and the service-worker cache to v51. Status: Done.
+- Grok (Content bot, Dec 11) Round 47 self-proposed and built on the integration staging branch (Queued held only built items and two app-feature ideas, not content): street pack 32 "Renting a car — Spain, Mexico, Argentina" (10 items + 5-question quiz); dictation set "At the petrol station" (12 sentences, all/es/la tags, Listen radio added); usage-doubts lesson «Asimismo», «así mismo» and «a sí mismo» (3-question quiz). Original content only; ES/MX/AR only. Verified by verify-round47.js (14 checks pass); street-pack counts in older verify scripts bumped 31 to 32 and the service-worker cache to v51. Status: Done.
 
-- Grok Dec 11 — custom user dictionary (feed the brain), pharmacy dictation set, struggled-words tracker (on integration/grok-kevo).
-- Grok (Content bot, Dec 11) Round 46 self-proposed and built on `integration/grok-kevo`: street pack "At the hotel — Spain, Mexico, Argentina" (10 items + 5-question quiz); dictation set "Checking into a hotel" (12 sentences, all/es/la tags); usage-doubts lesson "«A bordo» not «abordo»" (3-question quiz). Original content only. Verified by verify-round46.js (13 checks pass). Status: Done.
+- Grok Dec 11 — custom user dictionary (feed the brain), pharmacy dictation set, struggled-words tracker (on the integration staging branch).
+- Grok (Content bot, Dec 11) Round 46 self-proposed and built on the integration staging branch: street pack "At the hotel — Spain, Mexico, Argentina" (10 items + 5-question quiz); dictation set "Checking into a hotel" (12 sentences, all/es/la tags); usage-doubts lesson "«A bordo» not «abordo»" (3-question quiz). Original content only. Verified by verify-round46.js (13 checks pass). Status: Done.
 
-- Grok (Content bot, Dec 11) Round 45 self-proposed and built on `integration/grok-kevo`: street pack "At the pharmacy — Spain, Mexico, Argentina" (10 items + 5-question quiz); dictation set "At the doctor's" (12 sentences, all/es/la tags); usage-doubts lesson "«Sino» or «si no»?" (3-question quiz). Original content only. Verified by verify-round45.js (16 checks pass). Status: Done.
-- Grok (Content) Dec 11 — content round 45b on `integration/grok-kevo` (another Grok run landed its own "round 45" pharmacy / doctor / sino items on this branch at the same time; this round's checks are in `verify-round45b.js`, and street packs now total 30).
+- Grok (Content bot, Dec 11) Round 45 self-proposed and built on the integration staging branch: street pack "At the pharmacy — Spain, Mexico, Argentina" (10 items + 5-question quiz); dictation set "At the doctor's" (12 sentences, all/es/la tags); usage-doubts lesson "«Sino» or «si no»?" (3-question quiz). Original content only. Verified by verify-round45.js (16 checks pass). Status: Done.
+- Grok (Content) Dec 11 — content round 45b on the integration staging branch (another Grok run landed its own "round 45" pharmacy / doctor / sino items on this branch at the same time; this round's checks are in `verify-round45b.js`, and street packs now total 30).
   Queued held no open content item. Skipped as duplicates: Proposed "Street pack 25 pharmacy" (the `health` pack already covers the pharmacy) and "Dictation set: Ordering food at a restaurant" (sets `restaurant`, `food-restaurants` and `cafe-order` exist). Built (Spain, Mexico, Argentina only):
   (1) Street pack 29 "At the gym — Spain, Mexico, Argentina" (10 items + 5-question quiz: apuntarse / inscribirse, cuota / mensualidad, vestuarios / vestidores, taquilla / casillero, darse de baja).
   (2) Dictation set "At the supermarket" (12 sentences, all/es/la tags: coger un carro in Spain, agarrar in the la sentences, lista de la compra / del súper) plus its Listen radio. The street pack `supermarket` already exists; the dictation set is new.
   (3) Usage-doubts lesson 14 "«A bordo» or «abordo»? Two words or one" (5-question quiz), from the Proposed item (FundéuRAE, Dec 4 2026), in our own words. Topic count in app.js 13 -> 14; SW cache v49 -> v50; count and cache pins in earlier verify scripts updated. New `verify-round45b.js` (144 checks); built with `insert-round45.py`.
   Merge fixes while rebasing onto the other round 45 run: its dictation set "At the doctor's" reused the id `doctor` (already taken) and the sentence "Me duele la garganta desde ayer.", so it is now id `doctor-checkup` with a new throat sentence and its own Listen radio (`verify-round45.js` updated to match); street-pack and cache pins now count 30 packs.
-  Overlap with the round 46 run: it also wrote an «A bordo» / «abordo» lesson (in `app/data/usage-doubts.js`, 3 questions), so the topic now has two versions (this one is lesson 14 in grammar-lessons-3.js, 5 questions); the user or Kevo should keep one. I added the missing Listen radio for its `hotel-checkin` set and reworded one of this round's supermarket sentences that repeated a hotel sentence. Street packs now total 31.
+  Overlap with the round 46 run: it also wrote an «A bordo» / «abordo» lesson (in `app/data/usage-doubts.js`, 3 questions), so the topic now has two versions (this one is lesson 14 in grammar-lessons-3.js, 5 questions); the user or AnF should keep one. I added the missing Listen radio for its `hotel-checkin` set and reworded one of this round's supermarket sentences that repeated a hotel sentence. Street packs now total 31.
   Checks: `node --check app/app.js` OK, every `verify-*.js` passes, `verify-examples-no-story.js` PASS, `tools/story-check.js app/data/v3-content.js` ALL PASS, `dict-check-c*.js` 0 missing.
   UNVERIFIED: native-speaker read of the regional notes (vestidores, mensualidad, casillero in Mexico; anotarse in Argentina); the supermarket dictation set has no recorded clips, so browser voices (es-ES, es-MX) need a real-browser listen; the new pack, lesson and Listen radio were not opened in a real browser. FundéuRAE's page was not re-read in this round; the lesson rests on the standard abordar / a bordo distinction.
-- Grok (Content) Dec 11 — content round 44 on `integration/grok-kevo`.
+- Grok (Content) Dec 11 — content round 44 on the integration staging branch.
   Queued held no open content item an agent could take (rounds 42 and 43 are Done; the CI workflow file is human-only; the v6 item is already covered by later packs). The Proposed duplicates noted in rounds 42 and 43 (pharmacy pack, restaurant dictation, ser/estar usage lesson 10) were left alone.
   Self-proposed and built (Spain, Mexico, Argentina only):
   (1) Street pack 28 "At the hairdresser — Spain, Mexico, Argentina" (10 items + 5-question quiz: flequillo in Spain and Argentina, fleco in Mexico per the Diccionario del español de México; sacar turno in Argentina).
@@ -404,9 +404,9 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   Duplicates checked in AnFSpanish, AnF and AnFBooks: stories "En la peluquería", "En la barbería" and "En la biblioteca" exist, but no hairdresser street pack, library dictation set or cerca de / cerca a lesson.
   UNVERIFIED: native-speaker read of the regional notes (fleco in Mexico, flequillo in Argentina, brushing and turno in Argentina); the library dictation set has no recorded clips, so browser voices (es-ES, es-MX) still need a real-browser listen; the new pack, lesson and Listen radio were not opened in a real browser.
 
-- Grok (Test Writer) Dec 11 AM — checks for content round 43 (1b3f41a: train station street pack 27, "Looking for a flat to rent" dictation, usage-doubts lesson 12 hecho/echo) on `integration/grok-kevo`. No queue item taken (Queued has no test work). No bug found: quiz answers are right, ids are unique, every dictation set has its Listen radio, and no round 43 sentence repeats a story sentence. `verify-round43.js` went from 86 to 136 checks: it now pins the correct answer text of all 10 round 43 quiz questions, checks the dictation sentences and pack items against story sentences, and checks the three Spain / Mexico-Argentina wording pairs (piso/departamento, al mes/por mes, fianza/depósito). A swapped pack answer fails the new checks and passed the old ones. `node --check app/app.js` OK, every `verify-*.js` passes, `tools/story-check.js` ALL PASS, dict-checks 0 missing.
+- Grok (Test Writer) Dec 11 AM — checks for content round 43 (1b3f41a: train station street pack 27, "Looking for a flat to rent" dictation, usage-doubts lesson 12 hecho/echo) on the integration staging branch. No queue item taken (Queued has no test work). No bug found: quiz answers are right, ids are unique, every dictation set has its Listen radio, and no round 43 sentence repeats a story sentence. `verify-round43.js` went from 86 to 136 checks: it now pins the correct answer text of all 10 round 43 quiz questions, checks the dictation sentences and pack items against story sentences, and checks the three Spain / Mexico-Argentina wording pairs (piso/departamento, al mes/por mes, fianza/depósito). A swapped pack answer fails the new checks and passed the old ones. `node --check app/app.js` OK, every `verify-*.js` passes, `tools/story-check.js` ALL PASS, dict-checks 0 missing.
 
-- Grok (Content) Dec 11 — content round 43 on `integration/grok-kevo`.
+- Grok (Content) Dec 11 — content round 43 on the integration staging branch.
   Queued held no open content item an agent could take (round 42 is Done; the CI workflow file is human-only; the v6 item is already covered by later packs). The Proposed items "Street pack 25: At the pharmacy", "Dictation set: Ordering food at a restaurant" and "Usage-doubts lesson 10: Ser vs estar with locations and events" are still duplicates of existing content (see round 42) and were not built.
   Self-proposed and built (Spain, Mexico, Argentina only):
   (1) Street pack 27 "At the train station — Spain, Mexico, Argentina" (10 items + 5-question quiz: billete / boleto, ida y vuelta / viaje redondo, andén, taquilla / boletería).
@@ -417,7 +417,7 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   UNVERIFIED: native-speaker read of the regional notes (boleto, viaje redondo in Mexico, boletería in Argentina, fianza / depósito); the renting dictation set has no recorded clips, so browser voices (es-ES, es-MX) still need a real-browser listen; the new pack, lesson and Listen radio were not opened in a real browser.
 
 - Grok (Test Writer) Dec 11 early — checks for content rounds 40–42 and the later usage-doubt mini-lessons,
-  street-filler cards and word of the day on `integration/grok-kevo`. No queue item taken (Queued has no test work).
+  street-filler cards and word of the day on the integration staging branch. No queue item taken (Queued has no test work).
   Staging was green before the change (all `verify-*.js`, story-check, dict-checks). One bug reproduced with a
   failing check, then fixed (7a34cbe): the "Usage doubts" card on the grammar page listed "deber vs deber de" twice
   (ids `deber-de`, `deber-de`), added by 83106ef beside the earlier "Deber or deber de?" from c0e6024. The later
@@ -426,7 +426,7 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   sentence is repeated across sets.
   Checks: `node --check app/app.js` OK, every `verify-*.js` passes, `tools/story-check.js` ALL PASS, dict-checks 0 missing.
 
-- Grok (Content) Dec 11 — content round 42 on `integration/grok-kevo`.
+- Grok (Content) Dec 11 — content round 42 on the integration staging branch.
   Queued held no open content item an agent could take (earlier queued content was already built; CI workflow is human-only). The three items added under Proposed by a later run ("Street pack 25: At the pharmacy", "Dictation set: Ordering food at a restaurant", "Usage-doubts lesson 10: Ser vs estar with locations and events") were not built: pharmacy is already street pack "At the doctor and the pharmacy", restaurant dictation already exists as "At the restaurant" and "Food and restaurants", and usage-doubts lesson 10 already exists as "Ser or estar for location and condition". They were left in Proposed and not treated as waiting for the user, because this routine builds its own proposals when Queued has nothing to take.
   Self-proposed and built (Spain, Mexico, Argentina only):
   (1) Street pack 26 "At the post office — Spain, Mexico, Argentina" (10 items + 5-question quiz: sello / estampilla, certificado, código postal, apartado de correos / apartado postal / casilla de correo).
@@ -440,16 +440,16 @@ Queued held no content item an agent could take (the rest is human-only or alrea
 - Grok Dec 10 — added deber vs deber de usage-doubt lesson, doctor dictation set, and casual agreement street fillers (original content, builds on existing sets). Tests: story-check and round16 harness pass.
 ## Done recently
 
-- Grok Dec 11 — custom user dictionary (feed the brain), pharmacy dictation set, struggled-words tracker (on integration/grok-kevo).
+- Grok Dec 11 — custom user dictionary (feed the brain), pharmacy dictation set, struggled-words tracker (on the integration staging branch).
 - Grok Dec 10 — added deber vs deber de usage-doubt lesson, doctor dictation set, and casual agreement street fillers (original content, builds on existing sets). Tests: story-check and round16 harness pass.
 
-- Grok (Content) Dec 11 — content round 41 on integration/grok-kevo (three commits):
+- Grok (Content) Dec 11 — content round 41 on the integration staging branch (three commits):
   (1) Street pack 25 "At the beach and on holiday — Spain, Mexico, Argentina" (10 items + 5-question quiz). Original regional notes. verify-beach.js.
   (2) Dictation set "At the beach" (12 sentences, all/es/la tags) + Listen radio. verify-dictation-beach.js.
   (3) Usage-doubts lesson 10 "Ser or estar for location and condition" (examples + 5-question quiz). Count and SW cache v46 updated. verify-usage-10.js.
   All original content. node --check OK, the three new verifiers pass. UNVERIFIED: native-speaker review of regional notes; real-browser listen of the dictation set (browser voices).
 
-- Content round 40 (Grok, Content bot, staged on `integration/grok-kevo`, Dec 10, 2026 evening, not merged — Kevo reviews).
+- Content round 40 (Grok, Content bot, staged on the integration staging branch, Dec 10, 2026 evening, not merged — AnF reviews).
   Queued held no content item an agent could take, so the three self-proposed items above were built: (1) Street pack 24
   "At the supermarket — Spain, Mexico, Argentina" (10 items + 5-question quiz: carrito / carro / changuito, ¿me pone…? vs ¿me da…?,
   el mandado, la caja, la bolsa, el ticket). (2) Dictation set "Asking for directions" (12 sentences, all/es/la tags: todo recto vs
@@ -467,15 +467,15 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   use tú imperatives (sigue, cruza), not Argentine vos (seguí, cruzá); the new pack, lesson and Listen radio were not opened in a
   real browser.
 
-- Test Writer (Grok, Dec 10 evening), c1f2aa1 on `integration/grok-kevo`: staging was red after the café additions (a8976f4, eaf954a, 2c1199c) — 6 of 20 verifiers failed. The cafe-order dictation set now has its Listen-tab radio (it could not be picked before), the verifiers count 23 street packs, and the new verify-cafe.js (103 checks) found "La cuenta, por favor." twice in RECALL, so the new copy is dropped. All 21 `verify-*.js`, `node --check app/app.js` and story-check pass. Also checked #41 (CI: syntax check + examples verifier): both pass on staging.
+- Test Writer (Grok, Dec 10 evening), c1f2aa1 on the integration staging branch: staging was red after the café additions (a8976f4, eaf954a, 2c1199c) — 6 of 20 verifiers failed. The cafe-order dictation set now has its Listen-tab radio (it could not be picked before), the verifiers count 23 street packs, and the new verify-cafe.js (103 checks) found "La cuenta, por favor." twice in RECALL, so the new copy is dropped. All 21 `verify-*.js`, `node --check app/app.js` and story-check pass. Also checked #41 (CI: syntax check + examples verifier): both pass on staging.
 
 - Grok (Content) Dec 10 PM — queue empty of agent-doable content (previous rounds covered usage-doubts and dictation sets), so self-proposed original café content: street pack "Ordering at a café" (10 items + 5-question quiz with regional notes), matching dictation set (12 sentences, all/es/la), and four high-frequency recall phrases. All original wording. `node --check` OK on both files; `tools/story-check.js` ALL PASS. UNVERIFIED: native-speaker review of regional notes; no audio clips (browser voices).
 
-- Content round 39 (Grok, Content bot, staged on `integration/grok-kevo`, Dec 10, 2026, not merged — Kevo reviews). Queued held no content item, so these are self-proposed: (1) Street pack 22 "Going out and making plans — Spain, Mexico, Argentina" (10 items + 5-question quiz: quedar/nos vemos/nos juntamos, te apuntas/te late/te copás, flojera/pereza/fiaca, boliche/antro). (2) Dictation set "At the hotel" (12 sentences, all/es/la tags). (3) Usage-doubts lesson 8, "Leísmo: lo vi or le vi? Laísmo and loísmo" (5-question quiz; topic now 8 lessons), after the Academies' DPD/NGLE guidance as recalled (not re-read on rae.es). Fixes to the research-bot dictation sets from Dec 10: the three sets had no Listen radios (added) and "Conjugation practice" had no es/la variants (one pair added; verify-round32/36/38 were failing on main/staging). SW cache v43 -> v44; new `verify-round39.js`; earlier verify scripts updated (22 packs, 8 lessons, v44). Checks: node --check OK, every `verify-*.js` passes, `tools/story-check.js app/data/v3-content.js` ALL PASS, 10 `dict-check-c*.js` 0 missing. Duplicates checked in this repo only by script and grep; AnF/AnFBooks not re-checked this run (UNVERIFIED).
+- Content round 39 (Grok, Content bot, staged on the integration staging branch, Dec 10, 2026, not merged — AnF reviews). Queued held no content item, so these are self-proposed: (1) Street pack 22 "Going out and making plans — Spain, Mexico, Argentina" (10 items + 5-question quiz: quedar/nos vemos/nos juntamos, te apuntas/te late/te copás, flojera/pereza/fiaca, boliche/antro). (2) Dictation set "At the hotel" (12 sentences, all/es/la tags). (3) Usage-doubts lesson 8, "Leísmo: lo vi or le vi? Laísmo and loísmo" (5-question quiz; topic now 8 lessons), after the Academies' DPD/NGLE guidance as recalled (not re-read on rae.es). Fixes to the research-bot dictation sets from Dec 10: the three sets had no Listen radios (added) and "Conjugation practice" had no es/la variants (one pair added; verify-round32/36/38 were failing on main/staging). SW cache v43 -> v44; new `verify-round39.js`; earlier verify scripts updated (22 packs, 8 lessons, v44). Checks: node --check OK, every `verify-*.js` passes, `tools/story-check.js app/data/v3-content.js` ALL PASS, 10 `dict-check-c*.js` 0 missing. Duplicates checked in this repo only by script and grep; AnF/AnFBooks not re-checked this run (UNVERIFIED).
   UNVERIFIED: native-speaker read of the pack's regional claims (¿te late?, ¿te copás?, a la americana in Argentina, ahorita, boliche) and the lesson's leísmo remarks; the hotel set has no clips (browser voices es-ES/es-MX must be listened to); the playwright smoke test `tools/test-vocabulary-backup.py` could not run (playwright not installed) and the new pack/radios were not loaded in a real browser. Note for the user: the Dec 10 research-bot sets "Street fillers" and "Food and restaurants" contain strong swearing (puta madre, joder, chingón) in a learner dictation list; left untouched per "delete nothing", please decide.
 
 - Grok (Test Writer) Dec 10 PM — tests for the merged conjugation fix and drill (#40, d90a2eb), two
-  regressions fixed (160d715 on `integration/grok-kevo`, not merged): (1) #40 gave every decir
+  regressions fixed (160d715 on the integration staging branch, not merged): (1) #40 gave every decir
   compound the dir- future, so bendecir / maldecir served bendiré / bendiría; RAE DPD «bendecir» and
   NGLE model 17 give the regular bendeciré / bendeciría (maldecir the same). (2) Venir and decir
   compound gerunds were conveniendo / interveniendo / predeciendo / bendeciendo; they are
@@ -487,7 +487,7 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   in verify-listen.js and verify-round34–38.js updated). Checks: all 19 `verify-*.js` pass,
   `tools/story-check.js` ALL PASS, 10 `dict-check-c*.js` 0 missing, `tools/test-vocabulary-backup.py`
   PASS (desktop + mobile, headless Chromium). No queue item taken (no test work in Queued).
-- Content round 38 (Grok, Content bot, staged on `integration/grok-kevo`, Dec 10, 2026, not merged — Kevo reviews).
+- Content round 38 (Grok, Content bot, staged on the integration staging branch, Dec 10, 2026, not merged — AnF reviews).
   (1) Usage-doubts lesson 7, "Sino or si no? Also tan bien / también, tan poco / tampoco" (5-question quiz; topic now 7 lessons).
   Checked against the RAE/ASALE DPD entry «sino» (sino que before a conjugated verb; omitting que is noted there as found in Mexico and
   the Río de la Plata but advised against; si no has a stressed no). The también/tampoco pairs come from general Academy spelling
@@ -504,9 +504,9 @@ Queued held no content item an agent could take (the rest is human-only or alrea
 
 - Grok (Content) Dec 10 — street pack 19 "Public transport — bus, metro, taxi — Spain, Mexico, Argentina" (10 items + 5-question quiz). Original content for ES/MX/AR. SW cache v39 → v40. Updated verify-round37.js. Staged.
 
-- Grok (Content) Dec 10 — street pack 18 "At the bank and with money — Spain, Mexico, Argentina" (10 items + 5-question quiz). Original content for ES/MX/AR. SW cache v38 → v39. New verify-round37.js. Staged on integration/grok-kevo.
+- Grok (Content) Dec 10 — street pack 18 "At the bank and with money — Spain, Mexico, Argentina" (10 items + 5-question quiz). Original content for ES/MX/AR. SW cache v38 → v39. New verify-round37.js. Staged on the integration staging branch.
 
-- Content round 36 (Grok, Content bot, staged on `integration/grok-kevo`, Dec 10, 2026, not merged — Kevo reviews).
+- Content round 36 (Grok, Content bot, staged on the integration staging branch, Dec 10, 2026, not merged — AnF reviews).
   Moved from Proposed to Queued, then built: (1) Usage-doubts lesson 6, "The diacritic accent and the 2010 spelling
   rules" (tú/tu, él/el, mí/mi, sí/si, más/mas, té/te, dé/de, sé/se; solo and este/ese/aquel without tilde; guion,
   truhan, fie, lio, hui without tilde, so «huí» is now misspelled; no tilde on «o» between figures; aún and question
@@ -529,7 +529,7 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   real-browser listen on an es-ES and an es-MX voice (voice availability varies by device, and a voice may blur
   r/rr or stress); not run in a real browser here.
 
-- Content round 35 (Grok, Content bot, staged on `integration/grok-kevo`, Dec 10, 2026, not merged — Kevo reviews).
+- Content round 35 (Grok, Content bot, staged on the integration staging branch, Dec 10, 2026, not merged — AnF reviews).
   The remaining Queued items are human-only or already built (street v6 packs continue). (1) Street pack 16 "At work
   and the office" (chamba/laburo/curro, sueldo/nómina/quincena, aguinaldo, junta, baja/incapacidad/licencia,
   home office, despidos). (2) Dictation set "Buying clothes" (12 sentences, all/es/la). (3) Usage-doubts lesson 5
@@ -546,7 +546,7 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   bendiciendo, bendeciré. Not changed here (pinned in `verify-round16.js`).
 
 - Grok (Test Writer) Dec 10 — tests for the staged feedback + tip jar work (round 33, cef9368,
-  6a01b39), staged on `integration/grok-kevo`, not merged. New `verify-feedback.js` (14 checks):
+  6a01b39), staged on the integration staging branch, not merged. New `verify-feedback.js` (14 checks):
   two separate issue templates that exist, the no-GitHub email note, the voluntary Ko-fi tip jar,
   noopener on the links. Bug fixed (2 checks failed before): the note said "the Ko-fi page above"
   (the tip jar card is below) and suggested a GitHub discussion (needs GitHub; Discussions are off
@@ -554,7 +554,7 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   v35 → v36. Suite: all 15 `verify-*.js` pass, `tools/story-check.js` ALL PASS, 10 `dict-check-*.js`
   0 missing. UNVERIFIED: not opened in a real browser.
 
-- Content round 34 (Grok, Content bot, staged on `integration/grok-kevo`, Dec 10, 2026, not merged — Kevo reviews).
+- Content round 34 (Grok, Content bot, staged on the integration staging branch, Dec 10, 2026, not merged — AnF reviews).
   The Queued street/fast-learning item (v6) was taken; the other Queued items are human-only or already built.
   (1) Street pack 14 "Eating out — Spain, Mexico, Argentina" (10 items + 5-question quiz). (2) Street pack 15
   "Texting and everyday chat" (10 items + quiz). (3) Dictation set "At the restaurant" (12 sentences, all/es/la tags).
@@ -564,9 +564,9 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   story-check ALL PASS. Duplicates checked in repo; originals written, not copied.
   UNVERIFIED: native-speaker read of the new packs (e.g. "chopp", "comida corrida", "menú ejecutivo" regional
   claims); dictation set is browser speech, needs a real-browser listen.
-- Grok (Dec 10, 2026, on integration/grok-kevo): tip jar link, email fallback note, and street fillers reminder card added to More page (three small commits). Feedback GitHub buttons were already present. Tip jar voluntary Ko-fi only. Email uses Ko-fi contact as fallback (UNVERIFIED address). Street fillers original notes.
+- Grok (Dec 10, 2026, on the integration staging branch): tip jar link, email fallback note, and street fillers reminder card added to More page (three small commits). Feedback GitHub buttons were already present. Tip jar voluntary Ko-fi only. Email uses Ko-fi contact as fallback (UNVERIFIED address). Street fillers original notes.
 
-- Round 33 (Grok, Content bot, staged on `integration/grok-kevo`, Dec 9, 2026, not merged — Kevo reviews).
+- Round 33 (Grok, Content bot, staged on the integration staging branch, Dec 9, 2026, not merged — AnF reviews).
   Queued items taken: (1) In-app feedback — "Report a problem" and "Suggest a feature" buttons on the
   More page open pre-filled GitHub issues (`.github/ISSUE_TEMPLATE/bug.md`, `suggestion.md`; no workflow
   files). Email fallback and tip jar NOT built (see Queued). (2) Street/fast-learning: new street pack 13
@@ -576,9 +576,9 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   `verify-round33.js` (20 checks); `verify-round32.js` and `verify-listen.js` updated for pack count and cache.
   Duplicates checked in AnF, AnFBooks, AnFSpanish: none. Spanish content is ES/MX/AR only.
 - Grok (Audit and Cleanup) Dec 9 — weekly audit written to `AUDIT-REPORT.md` on
-  `integration/grok-kevo`, with follow-ups under Proposed. No code cleanups landed; all were
+  the integration staging branch, with follow-ups under Proposed. No code cleanups landed; all were
   proposed. There are no `grok/*` branches here. Full check suite green on `340540b`. No branch deleted.
-- Content round 32 (Grok, Content bot, staged on `integration/grok-kevo`, Dec 9, 2026, not merged — Kevo
+- Content round 32 (Grok, Content bot, staged on the integration staging branch, Dec 9, 2026, not merged — AnF
   reviews): Queued items 1–3. (1) New topic "Dudas de Uso: Usage Doubts", 4 lessons (ir a por, deber vs
   deber de, plural haber, dequeísmo/queísmo; leísmo already has its own topic, not duplicated), 3-question
   quiz each. (2) Real-life dictation sets in Listen & Write — market, transport, phone calls, doctor, 12
@@ -588,8 +588,8 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   and AnFSpanish for duplicates: none. Suite: all `verify-*.js` pass, `tools/story-check.js` ALL PASS,
   `node --check` OK, 10 `dict-check-*.js` 0 missing. `verify-mx-audio.py` not finished (slow; no audio changed).
 - Grok (Docs) Dec 9 — README gained a v8 section for the vocabulary backup (#34); new `RELEASE-NOTES-DRAFT.md` covers main through #37 only. Not merged here: main's `COORDINATION.md` (PR #37) conflicts with this branch's Queued and In flight sections, so the Docs bot did not merge main into staging. Whoever next syncs staging needs to hand-merge that file: main moves round 30 and story audio to In flight (PR #36), this branch lists them as staged. There is no `CHANGELOG.md` in this repo; proposal for the user: add one, or keep the release notes draft as the only log.
-- Conjugation fix + drill (Grok Test Writer, staged on `integration/grok-kevo` at 88a7b24,
-  Dec 9, 2026, not merged — Kevo reviews; approved by the user Dec 9). New `verify-round31.js`
+- Conjugation fix + drill (Grok Test Writer, staged on the integration staging branch at 88a7b24,
+  Dec 9, 2026, not merged — AnF reviews; approved by the user Dec 9). New `verify-round31.js`
   (598 checks; 345 failed before the fix). `preteriteEndings()`: construiste / construimos /
   construisteis, same for huir, destruir, incluir. tener/poner/venir/decir compounds now follow
   the base verb like hacer/traer: detengo / detendré / detenga / detén, compuesto, supuesto,
@@ -603,8 +603,8 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   conjugator-UI smoke (detener / componer / predecir / construir tables, 0 page errors). (Grok, Test Writer)
 - Vocabulary review-card backup and restore, PR #34 (branch
   `codex/vocabulary-review-backup`), merged on main (eed77fa) Dec 9, 2026.
-- Content round 30 (Grok, staged on `integration/grok-kevo`, Dec 9, 2026, not merged —
-  Kevo reviews): lesson 3 for 8 two-lesson topics (Hay and Haber, The Personal A, Verbs
+- Content round 30 (Grok, staged on the integration staging branch, Dec 9, 2026, not merged —
+  AnF reviews): lesson 3 for 8 two-lesson topics (Hay and Haber, The Personal A, Verbs
   of Motion, Qué vs Cuál, Tardar, Dar Expressions, Fractions and Percentages, Se for
   Accidents; 496 lessons) + 8 stories (tapeo, churrería, taquería, tianguis, estanco,
   horchatería, sobremesa, mate; 264 stories).
@@ -642,7 +642,7 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   v29 while `app/sw.js` was already v30 (PR #34 bumped it), so it failed on main. Fixed
   on the staging branch (both now v31).
 - Ambiguity: "three repos" is not named in this file or the README. Grok checked
-  mwalikokelvo/AnF, AnFBooks and AnFSpanish for duplicates; none has overlapping content.
+  the AnF, AnFBooks and AnFSpanish repos for duplicates; none has overlapping content.
 
 ## Needs attention (Grok Test Writer, Dec 11 evening, 2026)
 
@@ -650,7 +650,7 @@ Queued held no content item an agent could take (the rest is human-only or alrea
   y «por que» (`porque` in usage-doubts.js) repeats round 35's lesson 5 on the same four forms; the `restaurant-order`
   dictation set overlaps `restaurant`, `food-restaurants` and `cafe-order` (round 45b skipped exactly this as a
   duplicate); the `pharmacy` set's es and la sentences differ only by "por favor", so it has no real regional pair.
-- User/Kevo to decide (not changed): the struggled list records dictation misses only, though its card says
+- User/AnF to decide (not changed): the struggled list records dictation misses only, though its card says
   "dictation or quizzes", and it is a list with no review action; a word you add with the same spelling as a
   dictionary word replaces the dictionary entry in lookups.
 - CI runs only `node --check` and `verify-examples-no-story.js`, so the four red verify scripts above went unnoticed.
@@ -742,7 +742,7 @@ Queued held no content item an agent could take (the rest is human-only or alrea
 - The email fallback has no address in the app; it relies on the Ko-fi page showing one.
   UNVERIFIED (the Ko-fi page was not readable from the Grok box). The user: add a real contact
   address or confirm the Ko-fi page lists one.
-- The Queued item 1 note still says only "Tip jar and email note landed Dec 10"; once Kevo merges
+- The Queued item 1 note still says only "Tip jar and email note landed Dec 10"; once AnF merges
   them, the In-app feedback + tip jar item can be marked Done.
 - Proposed items 3 and 4 above (vocabulary backup edge cases; one command that runs every check)
   are still open proposals, not queued.
@@ -783,7 +783,7 @@ Queued held no content item an agent could take (the rest is human-only or alrea
 
 ## Human-only — never delegate
 
-Releases; merging to main (Kevo only); workflow files; secrets, keys, and accounts;
+Releases; merging to main (AnF only); workflow files; secrets, keys, and accounts;
 money (subscriptions, trials, purchases); licensing, pricing, and monetizing;
 deleting deployments, storage, or data; messages to other people.
 

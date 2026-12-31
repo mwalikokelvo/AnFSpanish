@@ -2,7 +2,7 @@
 
 The user's standing rule (Dec 12–13, 2026): every task, study, build, queue item
 and PR in this repo passes through the Prompt Pyramid, forever, until the user
-changes it. It applies to every agent here — the dot, Codex, Grok and Kevo.
+changes it. It applies to every agent here — the dot, Codex, Grok and AnF.
 A brief or PR that skips a step is not ready: the reviewer returns it instead
 of merging, and the queue manager does not brief it until it passes.
 
@@ -45,5 +45,5 @@ a long one that skips them does not.
 - `COORDINATION.md` queue items carry the four checks, or the open question
   for the user.
 - The PR template asks for outcome + pass/fail, sources, dialect/level, and
-  examples; Kevo checks them in review before merging, one PR at a time,
+  examples; AnF checks them in review before merging, one PR at a time,
   only with green checks.

@@ -1,12 +1,18 @@
 /* Auto-update popup — checks GitHub Releases for a newer AnF Spanish.
-   One unauthenticated GET of the public latest-release endpoint at launch
-   and every 6 hours while the app stays open. No telemetry, no account,
-   nothing about the user or device is sent. Offline, rate-limited or
-   malformed answers are silent and never block the app. A newer version
-   shows one glass popup (Update now / Later / Skip this version); the
-   choice persists in localStorage. More > About also has a manual
-   "Check for updates" that always answers honestly (up to date /
-   newer / offline / rate-limited) and ignores skip/snooze.
+   One unauthenticated GET of the public latest-release endpoint at launch,
+   every 6 hours while the app stays open, and on close: the native shell
+   intercepts the window close request and asks this module first (the
+   popup's Remind me later / Skip version then completes the close;
+   Download now stays open and downloads), and the web/PWA build checks
+   when the app is backgrounded, presenting the popup on return. No
+   telemetry, no account, nothing about the user or device is sent.
+   Offline, rate-limited or malformed answers are silent and never block
+   the app or trap the user in a close they asked for. A newer version
+   shows one glass popup (Download now / Remind me later / Skip version);
+   the reminder/skip choice persists in localStorage. More > About also
+   has a manual "Check for updates" button the user physically clicks;
+   it always answers honestly (up to date / newer / offline /
+   rate-limited) and ignores skip/snooze.
 
    Download rule (user, Dec 28, 2026): one click and the download
    starts INSIDE the app — never rerouted to GitHub, HuggingFace, or
@@ -262,6 +268,7 @@
       ? setTimeout(function () { controller.abort(); }, 10000) : null;
     return fetch(url, {
       headers: { 'Accept': 'application/vnd.github+json' },
+      keepalive: true,
       signal: controller ? controller.signal : undefined
     }).then(function (res) {
       if (timer) clearTimeout(timer);
@@ -283,8 +290,14 @@
     });
   }
 
-  function check(manual) {
+  var pendingPopup = null; /* found while hidden; shown on return */
+  var lastCheckAt = 0;
+  var attachCloseIntent = null; /* open popup: adopt a close request */
+
+  function check(manual, opts) {
+    opts = opts || {};
     if (popupOpen) return Promise.resolve({ status: 'busy' });
+    lastCheckAt = Date.now();
     return currentVersion().then(function (current) {
       return fetchJson(RELEASES_URL).then(function (release) {
         var verdict = decide({
@@ -292,7 +305,14 @@
           state: loadState(), now: Date.now(), manual: !!manual
         });
         if (verdict.show) {
-          showPopup(release, verdict.version, current);
+          if (document.hidden && !opts.closeIntent) {
+            /* Backgrounded/closing web build: hold the popup for the
+               return instead of rendering into a hidden page. */
+            pendingPopup = { release: release, version: verdict.version,
+                             current: current };
+          } else {
+            showPopup(release, verdict.version, current, opts);
+          }
           return { status: 'newer', version: verdict.version, current: current };
         }
         if (verdict.reason === 'current' || verdict.reason === 'older') {
@@ -315,9 +335,12 @@
     return node;
   }
 
-  function showPopup(release, version, current) {
+  function showPopup(release, version, current, opts) {
+    opts = opts || {};
     if (popupOpen || !document.body) return;
     popupOpen = true;
+    pendingPopup = null; /* a shown popup supersedes a held one */
+    attachCloseIntent = function () { opts.closeIntent = true; };
     var state = loadState();
     state.shownVersion = version;
     state.shownUntil = Date.now() + SNOOZE_MS;
@@ -360,6 +383,10 @@
         meta += ' Large download — Wi-Fi recommended.';
       }
     }
+    if (platform === 'web') {
+      meta += ' Download now reloads the app in place with the new ' +
+        'build — no other site, and your progress stays on this device.';
+    }
     meta += ' Free and ad-free, nothing locked; bundled data ' +
       'licences are listed in More > About.';
     card.appendChild(el('p', 'au-meta', meta));
@@ -372,6 +399,11 @@
       'or your progress on this device is deleted.'));
 
     var barWrap = el('div', 'au-progress');
+    barWrap.setAttribute('role', 'progressbar');
+    barWrap.setAttribute('aria-label', 'Update download progress');
+    barWrap.setAttribute('aria-valuemin', '0');
+    barWrap.setAttribute('aria-valuemax', '100');
+    barWrap.setAttribute('aria-valuenow', '0');
     barWrap.hidden = true;
     var bar = el('div', 'au-progress-bar');
     barWrap.appendChild(bar);
@@ -382,12 +414,11 @@
     card.appendChild(status);
 
     var actions = el('div', 'au-actions');
-    var updateBtn = el('button', 'au-btn au-btn-primary',
-      platform === 'web' ? 'Reload app now' : 'Download update in app');
+    var updateBtn = el('button', 'au-btn au-btn-primary', 'Download now');
     var pauseBtn = el('button', 'au-btn', 'Pause');
     var cancelBtn = el('button', 'au-btn', 'Cancel download');
-    var laterBtn = el('button', 'au-btn', 'Later');
-    var skipBtn = el('button', 'au-btn au-btn-quiet', 'Skip this version');
+    var laterBtn = el('button', 'au-btn', 'Remind me later');
+    var skipBtn = el('button', 'au-btn au-btn-quiet', 'Skip version');
     pauseBtn.hidden = true; cancelBtn.hidden = true;
     [updateBtn, pauseBtn, cancelBtn, laterBtn, skipBtn].forEach(function (b) {
       b.type = 'button';
@@ -409,9 +440,15 @@
 
     function close() {
       popupOpen = false;
+      attachCloseIntent = null;
       document.removeEventListener('keydown', onKey);
       if (nativeUnlisten) { nativeUnlisten(); nativeUnlisten = null; }
       if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+    }
+    function finishCloseIntent() {
+      if (!opts.closeIntent) return;
+      opts.closeIntent = false;
+      confirmNativeClose();
     }
     function later() {
       if (downloading) {
@@ -419,7 +456,7 @@
            for resume, and close. */
         pauseBtn.click();
         status.textContent = 'Pausing — reopen the update to resume.';
-        setTimeout(close, 350);
+        setTimeout(function () { close(); finishCloseIntent(); }, 350);
         return;
       }
       var s = loadState();
@@ -427,6 +464,7 @@
       s.snoozeUntil = Date.now() + SNOOZE_MS;
       saveState(s);
       close();
+      finishCloseIntent();
     }
     function onKey(e) { if (e.key === 'Escape') later(); }
     document.addEventListener('keydown', onKey);
@@ -440,6 +478,7 @@
       s.skippedVersion = version;
       saveState(s);
       close();
+      finishCloseIntent();
     });
 
     function setDownloading(on) {
@@ -455,6 +494,7 @@
       barWrap.hidden = false;
       var pct = total ? Math.min(100, Math.floor(received * 100 / total)) : 0;
       bar.style.width = pct + '%';
+      barWrap.setAttribute('aria-valuenow', String(pct));
       status.textContent = label + ': ' + formatSize(received) +
         (total ? ' of ' + formatSize(total) + ' (' + pct + '%)' : '') + '…';
     }
@@ -462,6 +502,7 @@
     function offerInstall(verified) {
       setDownloading(false);
       bar.style.width = '100%';
+      barWrap.setAttribute('aria-valuenow', '100');
       status.textContent = (verified
         ? 'Downloaded in-app and checksum verified against SHA256SUMS. '
         : 'Downloaded in-app. This release published no checksum for ' +
@@ -473,6 +514,11 @@
       updateBtn.onclick = install;
     }
     function install() {
+      if (opts.closeIntent) {
+        /* Installing means stay open for the OS installer step. */
+        opts.closeIntent = false;
+        cancelNativeClose();
+      }
       var core = root.__TAURI__ && root.__TAURI__.core;
       if (downloadedPath && core && core.invoke) {
         status.textContent = 'Opening the device installer…';
@@ -555,7 +601,7 @@
         if (r.state === 'cancelled') {
           setDownloading(false);
           updateBtn.disabled = false;
-          updateBtn.textContent = 'Download update in app';
+          updateBtn.textContent = 'Download now';
           updateBtn.onclick = startDownload;
           barWrap.hidden = true;
           status.textContent = 'Download cancelled; the partial file ' +
@@ -608,7 +654,7 @@
         if (webDownload && webDownload.state === 'cancelled') {
           setDownloading(false);
           updateBtn.disabled = false;
-          updateBtn.textContent = 'Download update in app';
+          updateBtn.textContent = 'Download now';
           updateBtn.onclick = startDownload;
           barWrap.hidden = true;
           status.textContent = 'Download cancelled; the partial file ' +
@@ -620,6 +666,12 @@
     }
 
     function startDownload() {
+      if (opts.closeIntent) {
+        /* Download now means stay open; the close is cancelled and
+           the next close request checks again. */
+        opts.closeIntent = false;
+        cancelNativeClose();
+      }
       if (platform === 'web') {
         /* Web/PWA: the new build arrives through the service worker;
            reload inside the app — never a release page. */
@@ -711,7 +763,7 @@
           webDownload.cancel().then(function () {
             cancelBtn.hidden = true;
             barWrap.hidden = true;
-            updateBtn.textContent = 'Download update in app';
+            updateBtn.textContent = 'Download now';
             updateBtn.onclick = startDownload;
             status.textContent = 'Download cancelled; the partial ' +
               'file was deleted. Nothing was installed.';
@@ -721,7 +773,7 @@
             .then(function () {
               cancelBtn.hidden = true;
               barWrap.hidden = true;
-              updateBtn.textContent = 'Download update in app';
+              updateBtn.textContent = 'Download now';
               updateBtn.onclick = startDownload;
               status.textContent = 'Download cancelled; the partial ' +
                 'file was deleted. Nothing was installed.';
@@ -741,6 +793,74 @@
         webDownload.cancel();
       }
       status.textContent = 'Cancelling…';
+    });
+  }
+
+  function nativeInvoke(cmd) {
+    var core = root.__TAURI__ && root.__TAURI__.core;
+    if (core && core.invoke) return core.invoke(cmd).catch(function () {});
+    return Promise.resolve();
+  }
+  function confirmNativeClose() { return nativeInvoke('confirm_close'); }
+  function cancelNativeClose() { return nativeInvoke('cancel_close'); }
+
+  /* Close check. Native: the shell intercepts CloseRequested, emits
+     'update-close-check' and waits; this module acks at once (so the
+     shell's no-answer timeout never yanks a popup the user is reading),
+     then either shows the popup (Remind/Skip completes the close,
+     Download now cancels it) or confirms the close immediately when
+     there is nothing newer, the version is skipped/snoozed, or the
+     check fails — a failed check never traps the user. A second close
+     request while the popup is up is honoured by the shell directly.
+     Web/PWA: no close can be intercepted honestly, so the check runs
+     when the app is backgrounded (visibility hidden / pagehide,
+     throttled against tab-switch spam) and the popup is presented on
+     return if a newer release was found. */
+  function wireCloseCheck() {
+    var eventApi = root.__TAURI__ && root.__TAURI__.event;
+    if (eventApi && eventApi.listen) {
+      eventApi.listen('update-close-check', function () {
+        nativeInvoke('close_check_ack');
+        check(false, { closeIntent: true }).then(function (r) {
+          if (r.status === 'busy') {
+            /* Popup already open (e.g. from the start check): it
+               adopts this close, so Remind/Skip completes it and
+               Download now cancels it, exactly as a fresh popup. */
+            if (attachCloseIntent) attachCloseIntent();
+            else confirmNativeClose();
+          } else if (r.status !== 'newer') {
+            confirmNativeClose();
+          }
+        });
+      }).catch(function () {});
+    }
+    function presentPending() {
+      if (!pendingPopup || popupOpen || document.hidden) return;
+      var p = pendingPopup; pendingPopup = null;
+      /* Re-decide against the persisted choice: a version skipped or
+         snoozed since the held check must not pop on return. */
+      var verdict = decide({
+        current: p.current, release: p.release,
+        state: loadState(), now: Date.now(), manual: false
+      });
+      if (verdict.show) showPopup(p.release, verdict.version, p.current, {});
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) {
+        if (Date.now() - lastCheckAt > 60000) check(false, { source: 'hide' });
+      } else {
+        presentPending();
+      }
+    });
+    root.addEventListener('pageshow', presentPending);
+    root.addEventListener('pagehide', function () {
+      /* Closing/backgrounding web build, throttled like the hide path
+         so reloads cannot burn the unauthenticated rate limit;
+         keepalive lets the request finish as the page goes away. A
+         held popup presents on a bfcache return (pageshow above);
+         after a real close the next launch's start check presents
+         it — nothing is rendered into a page that is going away. */
+      if (Date.now() - lastCheckAt > 60000) check(false, { source: 'close' });
     });
   }
 
@@ -786,6 +906,7 @@
 
   function start() {
     wireManualCheck();
+    wireCloseCheck();
     setTimeout(function () { check(false); }, 2500);
     setInterval(function () { check(false); }, CHECK_EVERY_MS);
   }

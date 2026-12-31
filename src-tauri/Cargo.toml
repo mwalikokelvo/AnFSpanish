@@ -2,7 +2,7 @@
 name = "anf-spanish"
 version = "1.3.0"
 description = "AnF Spanish — ad-free Spanish-English dictionary & translator"
-authors = ["Always&Forever"]
+authors = ["AnF"]
 edition = "2021"
 
 # The lib target is what Android/iOS link against; the bin is the desktop app.

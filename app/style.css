@@ -1024,7 +1024,9 @@ summary { min-height: 44px; padding: 10px 0; cursor: pointer; }
    platform asks for reduced transparency or backdrop-filter is
    missing. White/gold on deep green clears AA at every size here. */
 .au-overlay {
-  position: fixed; inset: 0; z-index: 90;
+  /* Above every floating button (Nota FAB is 1200): a modal update
+     choice must never be overlapped on a phone. */
+  position: fixed; inset: 0; z-index: 1300;
   display: flex; align-items: center; justify-content: center;
   padding: 16px;
   background: rgba(6, 18, 12, .45);

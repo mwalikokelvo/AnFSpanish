@@ -10,9 +10,9 @@ const { chromium } = require('playwright');
     const c = await b.newContext({viewport:{width,height:844}});
     await c.route(/^https?:\/\//, r=>r.abort());
     await c.addInitScript(() => {
-      window.fakeVoices = ['es-MX','es-ES','es-AR'].flatMap(lang=>[{lang,localService:false},{lang,localService:true}]);
+      window.stubVoices = ['es-MX','es-ES','es-AR'].flatMap(lang=>[{lang,localService:false},{lang,localService:true}]);
       window.spoken = [];
-      Object.defineProperty(window,'speechSynthesis',{value:{getVoices:()=>fakeVoices,cancel(){},speak(u){spoken.push({lang:u.lang,local:u.voice.localService});}}});
+      Object.defineProperty(window,'speechSynthesis',{value:{getVoices:()=>stubVoices,cancel(){},speak(u){spoken.push({lang:u.lang,local:u.voice.localService});}}});
       window.SpeechSynthesisUtterance = class {};
     });
     const p = await c.newPage();
@@ -57,7 +57,7 @@ const { chromium } = require('playwright');
       await card.getByRole('button',{name:'▶ Listen',exact:true}).click();
       assert.deepEqual(await p.evaluate(()=>spoken.at(-1)),{lang,local:true});
     }
-    await p.evaluate(()=>{fakeVoices=[{lang:'es-AR',localService:false}];});
+    await p.evaluate(()=>{stubVoices=[{lang:'es-AR',localService:false}];});
     await card.getByRole('button',{name:'▶ Listen',exact:true}).click();
     assert.equal(await p.evaluate(()=>spoken.length),3);
     assert.match(await card.locator('#explain-save-note').innerText(),/text only/);

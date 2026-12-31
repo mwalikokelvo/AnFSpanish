@@ -25,7 +25,7 @@
     "active": true,
     "targets": ["nsis", "appimage", "app", "dmg"],
     "category": "Education",
-    "publisher": "Always&Forever",
+    "publisher": "AnF",
     "shortDescription": "Ad-free Spanish-English dictionary & translator",
     "longDescription": "AnF Spanish is an ad-free, no-paywall Spanish-English dictionary and learning app: 100k+ dictionary entries, grammar lessons, stories, listening and review drills, with recorded audio. Everything is bundled in the app, so it works fully offline. No account, no tracking.",
     "icon": [
