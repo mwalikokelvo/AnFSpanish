@@ -100,6 +100,8 @@ assert.match(updater, /confirm_close/, 'remind/skip/nothing-newer completes the 
 assert.match(updater, /cancel_close/, 'Download now cancels the pending close');
 assert.match(updater, /visibilitychange/, 'web/PWA backgrounding check');
 assert.match(updater, /pendingPopup/, 'popup presented on return');
+assert.match(updater, /attachCloseIntent/, 'close adopts an already-open popup');
+assert.match(updater, /presentPending/, 'held popup re-decided on return');
 assert.match(updater, /localStorage\.setItem\(STATE_KEY/,
   'reminder/skip persisted');
 assert.match(updater, /snoozeUntil/, 'reminder snooze persisted');

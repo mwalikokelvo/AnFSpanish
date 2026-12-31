@@ -24,6 +24,11 @@ popup and Remind me later invoked the shell confirm-close command.
 CI step list run locally: 16/17 pass; the recorded-clips step needs
 the audio tree a sparse checkout omits and is unchanged from main.
 Screenshot proof gate: pass, 24 screenshots, desktop + mobile.
+Independent review fix: a close request while the popup is already
+open now adopts that popup (Remind/Skip completes the close,
+Download now cancels it); a held background popup is re-decided
+against the persisted skip/snooze on return; the web pagehide
+check is throttled and its presentation path stated honestly.
 Device/installer/ears: UNVERIFIED. Native close intercept and Android
 backgrounding need a device run; no release was triggered.
 — AnF

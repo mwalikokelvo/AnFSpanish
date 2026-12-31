@@ -23,8 +23,8 @@ don't be lazy" are not substitutes for the four checks; a brief or PR
 missing one is returned, not merged. Ponytail still applies: full scope,
 no excess code or writing where less does the same job, and it never
 limits scope or contribution. One feature family per PR, tests, green
-checks, never secrets, ad-free, no paywall, no public stores, no
-spending.
+checks, never secrets, never workflow files, ad-free, no paywall,
+no public stores, no spending.
 
 Naming rule (user, Dec 31, 2026): no owner or assistant name traces or
 allusions in repo text, code, docs, commit messages, PR text or artifacts

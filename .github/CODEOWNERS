@@ -1,6 +1,6 @@
 # Correction->check machinery: changes need independent review.
-# Honest limit: main has no branch protection today, so this is
-# convention until protection + required review are enabled.
+# Main is branch-protected with the CI `checks` job required;
+# merges still wait for independent review, one at a time.
 # Owner username appears as in repo URLs (not a personal-name use).
 /tools/banned-patterns.json @mwalikokelvo
 /tools/check-banned-patterns.js @mwalikokelvo

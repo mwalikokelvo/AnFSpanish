@@ -292,6 +292,7 @@
 
   var pendingPopup = null; /* found while hidden; shown on return */
   var lastCheckAt = 0;
+  var attachCloseIntent = null; /* open popup: adopt a close request */
 
   function check(manual, opts) {
     opts = opts || {};
@@ -338,6 +339,8 @@
     opts = opts || {};
     if (popupOpen || !document.body) return;
     popupOpen = true;
+    pendingPopup = null; /* a shown popup supersedes a held one */
+    attachCloseIntent = function () { opts.closeIntent = true; };
     var state = loadState();
     state.shownVersion = version;
     state.shownUntil = Date.now() + SNOOZE_MS;
@@ -437,6 +440,7 @@
 
     function close() {
       popupOpen = false;
+      attachCloseIntent = null;
       document.removeEventListener('keydown', onKey);
       if (nativeUnlisten) { nativeUnlisten(); nativeUnlisten = null; }
       if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
@@ -452,7 +456,7 @@
            for resume, and close. */
         pauseBtn.click();
         status.textContent = 'Pausing — reopen the update to resume.';
-        setTimeout(close, 350);
+        setTimeout(function () { close(); finishCloseIntent(); }, 350);
         return;
       }
       var s = loadState();
@@ -510,6 +514,11 @@
       updateBtn.onclick = install;
     }
     function install() {
+      if (opts.closeIntent) {
+        /* Installing means stay open for the OS installer step. */
+        opts.closeIntent = false;
+        cancelNativeClose();
+      }
       var core = root.__TAURI__ && root.__TAURI__.core;
       if (downloadedPath && core && core.invoke) {
         status.textContent = 'Opening the device installer…';
@@ -813,26 +822,45 @@
       eventApi.listen('update-close-check', function () {
         nativeInvoke('close_check_ack');
         check(false, { closeIntent: true }).then(function (r) {
-          if (r.status !== 'newer' && r.status !== 'busy') {
+          if (r.status === 'busy') {
+            /* Popup already open (e.g. from the start check): it
+               adopts this close, so Remind/Skip completes it and
+               Download now cancels it, exactly as a fresh popup. */
+            if (attachCloseIntent) attachCloseIntent();
+            else confirmNativeClose();
+          } else if (r.status !== 'newer') {
             confirmNativeClose();
           }
         });
       }).catch(function () {});
     }
+    function presentPending() {
+      if (!pendingPopup || popupOpen || document.hidden) return;
+      var p = pendingPopup; pendingPopup = null;
+      /* Re-decide against the persisted choice: a version skipped or
+         snoozed since the held check must not pop on return. */
+      var verdict = decide({
+        current: p.current, release: p.release,
+        state: loadState(), now: Date.now(), manual: false
+      });
+      if (verdict.show) showPopup(p.release, verdict.version, p.current, {});
+    }
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) {
         if (Date.now() - lastCheckAt > 60000) check(false, { source: 'hide' });
-      } else if (pendingPopup && !popupOpen) {
-        var p = pendingPopup; pendingPopup = null;
-        showPopup(p.release, p.version, p.current, {});
+      } else {
+        presentPending();
       }
     });
+    root.addEventListener('pageshow', presentPending);
     root.addEventListener('pagehide', function () {
-      /* An actual close always checks (backgrounding above is the
-         throttled path); keepalive lets the request finish even as
-         the page goes away, and a found update is presented on the
-         next launch/return through the persisted shown state. */
-      check(false, { source: 'close' });
+      /* Closing/backgrounding web build, throttled like the hide path
+         so reloads cannot burn the unauthenticated rate limit;
+         keepalive lets the request finish as the page goes away. A
+         held popup presents on a bfcache return (pageshow above);
+         after a real close the next launch's start check presents
+         it — nothing is rendered into a page that is going away. */
+      if (Date.now() - lastCheckAt > 60000) check(false, { source: 'close' });
     });
   }
 
