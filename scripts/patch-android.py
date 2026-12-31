@@ -27,6 +27,10 @@ Idempotent: running it twice changes nothing the second time.
 Fails loudly if the generated template no longer matches the anchors,
 so a Tauri template change breaks CI visibly instead of silently
 shipping an unsigned or mic-less APK.
+
+4. Speech (android-tts/): Android WebView has no speechSynthesis, so a
+   TextToSpeech bridge is copied in, attached in MainActivity, and the
+   TTS engine query is declared (required to see it on Android 11+).
 """
 
 import re
@@ -192,6 +196,46 @@ def patch_widget() -> None:
     print(f"widget: {copied} files copied, receiver added")
 
 
+TTS_QUERIES = """    <!-- AnF Spanish: see the speech engine on Android 11+ -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+"""
+
+TTS_HOOK = """
+  override fun onWebViewCreate(webView: android.webkit.WebView) {
+    webView.addJavascriptInterface(TtsBridge(this, webView), "AnFTts")
+  }
+"""
+
+
+def patch_tts() -> None:
+    main_dir = ANDROID / "app" / "src" / "main"
+    relative = Path("java/com/alwaysnforever/anfspanish")
+    bridge = ROOT / "android-tts" / relative / "TtsBridge.java"
+    activity = main_dir / relative / "MainActivity.kt"
+    if not bridge.is_file() or not activity.is_file():
+        sys.exit("patch-android: TtsBridge.java or generated MainActivity.kt not found")
+    shutil.copyfile(bridge, main_dir / relative / "TtsBridge.java")
+
+    code = activity.read_text()
+    if "TtsBridge" not in code:
+        anchor = re.search(r"class MainActivity\s*:\s*TauriActivity\(\)\s*\{\n", code)
+        if not anchor:
+            sys.exit("patch-android: no MainActivity class body to hook")
+        activity.write_text(code[: anchor.end()] + TTS_HOOK.lstrip("\n") + code[anchor.end() :])
+
+    text = MANIFEST.read_text()
+    if "android.intent.action.TTS_SERVICE" not in text:
+        app_tag = re.search(r"^[ \t]*<application\b", text, re.MULTILINE)
+        if not app_tag:
+            sys.exit("patch-android: no <application> in AndroidManifest.xml")
+        MANIFEST.write_text(text[: app_tag.start()] + TTS_QUERIES + text[app_tag.start() :])
+    print("speech: bridge copied, MainActivity hooked, TTS query declared")
+
+
 def main() -> None:
     if not GRADLE.exists() or not MANIFEST.exists():
         sys.exit(
@@ -201,6 +245,7 @@ def main() -> None:
     patch_gradle()
     patch_manifest()
     patch_widget()
+    patch_tts()
 
 
 if __name__ == "__main__":
