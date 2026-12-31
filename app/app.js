@@ -4546,6 +4546,9 @@
     };
   }
   function fetchExplainCloud(provider, key, sentenceEs, isPrivate, fetchFn, optOutConfirmed) {
+    if (window.ANF_AI_CONTROL && !window.ANF_AI_CONTROL.isAllowed('cloudExplain')) {
+      return Promise.reject(new Error('AI is switched off in More → AI — your switch. No request was sent; the local explanation above still stands.'));
+    }
     if (!explainCloudAllowed(provider, isPrivate, optOutConfirmed)) {
       return Promise.reject(new Error('Private text goes to Tier A providers only. Pick Groq or Cerebras, confirm OpenRouter training opt-out is ON, or untick private for public text.'));
     }
