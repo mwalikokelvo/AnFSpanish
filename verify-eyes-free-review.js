@@ -73,15 +73,15 @@ const deck = EF.cleanDeck({
 let s = harness(deck);
 check(s.state === 'idle', 'starts idle');
 s.play();
-eq(s._spoken, ['casa'], 'play speaks first word');
+eq(s._spoken, ['[cancel]', 'casa'], 'play cancels then speaks first word');
 s._done(); /* word finished -> recall gap */
 check(s.state === 'gap' && s._timers().length === 1 && s._timers()[0].ms === EF.GAP_MS,
   'recall gap scheduled');
 s._fireTimer();
-eq(s._spoken, ['casa', 'house'], 'meaning after the pause');
+eq(s._spoken, ['[cancel]', 'casa', 'house'], 'meaning after the pause');
 s._done(); /* card done -> between gap -> next card */
 s._fireTimer();
-eq(s._spoken, ['casa', 'house', 'mesa'], 'auto-advances to next word');
+eq(s._spoken, ['[cancel]', 'casa', 'house', 'mesa'], 'auto-advances to next word');
 /* pause mid-line cancels; resume re-speaks the same line once */
 s.pause();
 check(s.state === 'paused' && s._spoken[s._spoken.length - 1] === '[cancel]', 'pause cancels voice');
@@ -136,11 +136,11 @@ check(src.includes('No saved words yet'), 'honest empty state');
 check(src.includes('Private session'), 'private session fail-closed');
 
 /* wrapped shard shape + prototype-named word (review blockers) */
-const wrapped = api.attachExamples(
+const wrapped = EF.attachExamples(
   [{ es: 'abril', en: 'April', exampleEs: '', exampleEn: '' }],
   { examples: { abril: [['En abril llueve.', 'In April it rains.']] } });
 check(wrapped[0].exampleEs === 'En abril llueve.', 'wrapped dict-examples shard unwraps');
-const ctor = api.cleanDeck({ a: { lemma: 'constructor', en: 'builder' } }, Date.now());
+const ctor = EF.cleanDeck({ a: { lemma: 'constructor', en: 'builder' } }, Date.now());
 check(ctor.length === 1, 'word named constructor is not dropped');
 check(src.includes('startToken'), 'async start token guards enrich window');
 
