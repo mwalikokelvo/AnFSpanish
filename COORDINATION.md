@@ -2731,3 +2731,28 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
   - Research: Standard distinction from RAE/Instituto Cervantes, rewritten originally.
   - Interview: none — level A2/B1.
   - Real example/taste: clear examples, no recycled sentences.
+
+
+## Proposed by Grok (Builder) Dec 30 2026 (queue empty — waiting for claim)
+
+- Street pack: At the supermarket (Spain, Mexico, Argentina) — 10 original items + quiz.
+  - Outcome: New street pack with original phrases for shopping, regional notes.
+  - Pass/fail: verify script passes; unique id; items have es/en/note; no recycled sentences.
+  - Research: Existing street pack pattern; high-frequency everyday speech from RAE/Instituto Cervantes patterns, original words.
+  - Interview: none — mechanical addition of original content.
+  - Real example/taste: short original phrases like "¿Dónde está el pan?" with regional variants.
+
+- Dictation set: Asking for directions — 12 original sentences with es/la variants.
+  - Outcome: New dictation set for directions, original.
+  - Pass/fail: verify script passes; unique id; sentences have r/es/en.
+  - Research: Existing dictation pattern; common real-life practice.
+  - Interview: none.
+  - Real example/taste: original everyday sentences.
+
+- Usage-doubts lesson: cerca de vs cerca a — original explanation and quiz from FundéuRAE recommendation.
+  - Outcome: Short lesson in original words with quiz.
+  - Pass/fail: verify script passes; no copied text; examples from labelled sources if any.
+  - Research: FundéuRAE Dec 2026 recommendation; original wording.
+  - Interview: none — original content.
+  - Real example/taste: short original explanation.
+
