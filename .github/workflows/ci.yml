@@ -34,5 +34,13 @@ jobs:
         run: node --check app/dual-captions.js && node --check app/free-learning.js && node verify-dual-captions.cjs && node verify-free-learning.cjs
       - name: Paved Paths (dirt paths, unsafe fence, tracker-free)
         run: node --check app/paved-paths.js && node verify-paved-paths.cjs
+      - name: Android TTS shim (serialized utterances, cancel semantics)
+        run: node --check app/android-tts.js && node verify-android-tts.js
+      - name: Eyes-free saved-words review
+        run: node --check app/eyes-free-review.js && node verify-eyes-free-review.js
+      - name: Flow listening + quick notes
+        run: node --check app/flow-listening.js && node verify-flow-listening.js
+      - name: Try, Link, Tell attempt vs tasting
+        run: node --check app/try-link-tell.js && node verify-try-link-tell.js
       - name: Correction->check banned patterns (self-test + scan)
         run: node tools/check-banned-patterns.js
