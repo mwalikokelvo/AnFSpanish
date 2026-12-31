@@ -310,6 +310,7 @@ def main():
         "inapp-download.js",
         "street-families.js",
         "wrong-answer-review.js",
+        "eyes-free-review.js",
         "street-srs.js",
         "top3-sites.js",
         "try-link-tell.js",
