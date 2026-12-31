@@ -1610,3 +1610,39 @@ body .linklike.standalone { min-width: 48px; }
 /* Bottom-sheet enhanced select: the native select leaves the visual
    order (its 48px button is the target); keep it truly 1px. */
 body select.bs-select-hidden { min-height: 0 !important; min-width: 0 !important; }
+
+/* Free Shelf (legit free resources catalogue) */
+.fs-controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+.fs-search { flex: 1 1 100%; min-height: 44px; padding: 8px 12px;
+  border: 1px solid var(--line); border-radius: var(--radius-btn);
+  background: var(--card); color: var(--ink); font: inherit; }
+.fs-field { display: flex; flex-direction: column; gap: 2px; }
+.fs-field select { min-height: 44px; padding: 6px 8px;
+  border: 1px solid var(--line); border-radius: var(--radius-btn);
+  background: var(--card); color: var(--ink); font: inherit; }
+.fs-check { flex-direction: row; align-items: center; gap: 8px;
+  min-height: 44px; }
+.fs-check input { width: 22px; height: 22px; }
+.fs-list { display: grid; gap: 12px; }
+.fs-card { margin: 0; }
+.fs-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+.fs-name { margin: 0; font-size: 1.05rem; overflow-wrap: anywhere; }
+.fs-badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.fs-badge { background: var(--fill); color: var(--ink-2);
+  border-radius: 999px; padding: 2px 10px; font-size: .82rem; }
+.fs-stale { background: var(--bad-tint); color: var(--bad-ink);
+  font-weight: 600; }
+.fs-actions { display: flex; flex-wrap: wrap; gap: 8px;
+  align-items: center; margin-top: 10px; }
+.fs-actions input { min-height: 44px; padding: 8px 12px;
+  border: 1px solid var(--line); border-radius: var(--radius-btn);
+  background: var(--card); color: var(--ink); font: inherit; }
+.fs-bm-row { display: flex; flex-wrap: wrap; gap: 8px;
+  align-items: center; padding: 6px 0;
+  border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+@media (min-width: 760px) {
+  .fs-list { grid-template-columns: 1fr 1fr; }
+}
+.fs-pager { justify-content: center; margin-top: 14px; }
+.fs-pager[hidden] { display: none; }
+.fs-es { font-weight: 600; }
