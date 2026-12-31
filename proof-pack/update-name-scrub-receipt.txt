@@ -1,0 +1,29 @@
+Update popup + name scrub receipt (Dec 31)
+Audit of main before change: 17 files / 91 lines / 114 occurrences
+matched owner/assistant name variants outside the account handle and
+the stable sync namespace id (including temperature-unit dictionary
+content and substring false positives); 0 filenames matched. After
+change, tools/test-name-scrub.js asserts zero hits outside the named
+exceptions: account username bound to this repo's path in URLs/API
+paths/URL regexes and in CODEOWNERS (32 occurrences), stable sync
+namespace id in the account-sync module and its verifier (8),
+temperature-unit dictionary/example content (15). Historical branch
+names in dated docs were generalized; PR numbers and commit heads
+were retained. Signature is AnF only (About, package author, Cargo
+authors, bundle publisher).
+Update journey, rendered in headless Chromium against the real app
+with a mocked newer-release endpoint: automatic check on start showed
+the popup on desktop (1280) and mobile (390); Remind me later and
+Skip version persisted in local storage; the manual Check for updates
+button was physically clicked and re-showed the popup despite the
+reminder; a close/background check ran and the popup was presented on
+return. With a simulated native shell: Download now showed in-app
+progress (50%, progressbar value announced), then the checksum-
+verified install offer; a simulated shell close-check showed the
+popup and Remind me later invoked the shell confirm-close command.
+CI step list run locally: 16/17 pass; the recorded-clips step needs
+the audio tree a sparse checkout omits and is unchanged from main.
+Screenshot proof gate: pass, 24 screenshots, desktop + mobile.
+Device/installer/ears: UNVERIFIED. Native close intercept and Android
+backgrounding need a device run; no release was triggered.
+— AnF

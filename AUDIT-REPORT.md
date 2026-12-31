@@ -1,7 +1,7 @@
 # AUDIT-REPORT.md — AnF Spanish (weekly audit and cleanup)
 
-Run: Grok (Audit and Cleanup), Dec 9, 2026 (America/Los_Angeles). Branch: `integration/grok-kevo`.
-Audited: `main` at `b231c16` and staging `integration/grok-kevo` up to `340540b`. No branch was deleted. Workflows,
+Run: Grok (Audit and Cleanup), Dec 9, 2026 (America/Los_Angeles). Branch: the integration staging branch.
+Audited: `main` at `b231c16` and the integration staging branch up to `340540b`. No branch was deleted. Workflows,
 licences, prices, paywalls and secrets were not touched.
 
 ## Test suite used
@@ -38,7 +38,7 @@ proposed rather than done.
 - In `app/app.js`, `tryLemma()` is defined twice with the same body, once inside `lemmatizeForm()`
   (around line 997) and once inside `pluralLemmas()` (around line 1038). The duplication is harmless.
   Hoisting it would touch the live app and need a service-worker bump, so this is **proposed** only.
-- **Cross-repo:** no overlap with AnF or AnFBooks. AnF's Kevo has a free English dictionary and
+- **Cross-repo:** no overlap with AnF or AnFBooks. AnF has a free English dictionary and
   translate voice actions, which are a different product from this Spanish dictionary.
 
 ### 2. Dead code
@@ -53,9 +53,9 @@ proposed rather than done.
 
 ### 4. `grok/*` branches
 
-- None exist in this repo. Grok works only on `integration/grok-kevo`.
-- Outside `grok/*`: of the other 37 remote branches (`kevo/*`, `codex/*`, `integration/grok-kevo`),
-  the only one with commits not in main is `integration/grok-kevo` itself.
+- None exist in this repo. Grok works only on the integration staging branch.
+- Outside `grok/*`: of the other 37 remote branches (the AnF-lane branches, `codex/*`, the integration staging branch),
+  the only one with commits not in main is the integration staging branch itself.
 
 ## Needs the user's decision before anything is deleted
 

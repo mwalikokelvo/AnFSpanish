@@ -51,6 +51,13 @@ the deferred alternative (see `COORDINATION.md`). Local AI
 (Ollama/Whisper) is a later phase and does not block the native app; the
 web build stays AI-free.
 
+Updates: the app checks for a newer release automatically on start and
+on close, and from More > About > Check for updates. A newer release
+shows one popup — Download now / Remind me later / Skip version — with
+the reminder/skip choice remembered. Download now downloads inside the
+app with progress (never a reroute to a website); install it over the
+existing app to keep your progress — never uninstall first.
+
 Build it yourself (needs Rust, Node 20+, and the
 [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your
 platform):

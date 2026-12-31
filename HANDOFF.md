@@ -1,6 +1,6 @@
 # HANDOFF — AnF Spanish content rounds
 
-## Round 31 (Dec 9, 2026) — conjugation fix + drill (Grok Test Writer, staged on `integration/grok-kevo`, not merged — Kevo reviews)
+## Round 31 (Dec 9, 2026) — conjugation fix + drill (Grok Test Writer, staged on the integration staging branch, not merged — AnF reviews)
 
 Queued item approved by the user Dec 9, 2026. Failing checks first (`verify-round31.js`: 598 checks, 345 failing before the fix), then the smallest fix in `app/app.js`:
 
@@ -10,7 +10,7 @@ Queued item approved by the user Dec 9, 2026. Failing checks first (`verify-roun
 3. **Pinned wrong forms corrected** in `verify-round15.js` (construisteis, huisteis, detendréis, detendríais, detengáis, habéis compuesto / supuesto / predicho). SW cache v31 → v32 (`verify-listen.js` assertion moved with it).
 
 Verified: before/after sweep of conjugate() + drillForm() over 109 verbs (all drill and stem-change verbs plus the compounds) — only the 21 intended verbs changed (construir, huir, destruir, incluir; detener, mantener, obtener, contener, entretener; componer, suponer, proponer, oponer; convenir, prevenir, intervenir; predecir, contradecir, desdecir, bendecir, maldecir); bare verbs, drill verbs and hacer/traer compounds unchanged. All verify-*.js scripts and `tools/story-check.js` pass (see COORDINATION.md for the counts). Still pre-existing and not touched: -uir/-eír present and subjunctive y-insertion (construo, construa, oigáis).
-## Content round 16 (Dec 10, 2026) — branch kevo/conjugation-uir-drill, draft PR #40
+## Content round 16 (Dec 10, 2026) — draft PR #40
 
 Queue item C: conjugation fix and drill (-uir preterite plus compounds of tener / poner / venir / decir). One commit (do not merge here — a separate reviewer checks first):
 
@@ -31,7 +31,7 @@ Known limits / follow-ups for the next round:
 - The drillForm imperative garbage ("retranull") is still there — unreachable and pre-existing, left for a later round.
 - The Present Perfect lesson 1 body + GRAMMAR intro still list only the 5 haber forms (He, has, ha, hemos, han) with no habéis — now stale since the drill teaches habéis (round-15 follow-up, still open).
 
-## Content round 15 (Dec 8, 2026) — branch kevo/content-round-15, PR #18
+## Content round 15 (Dec 8, 2026) — PR #18
 
 Three additions, one commit each (do not merge here — a separate reviewer checks first):
 
@@ -62,7 +62,7 @@ Known limits / follow-ups for the next round:
 - The drillForm imperative garbage ("retranull") is still there — unreachable and pre-existing, left for a later round.
 - Next-thinnest grammar topics are now the 28 remaining 5-lesson topics; in GRAMMAR array order the next 8 are Tener Expressions, Saber vs. Conocer, Verbs Like Gustar, Tricky Verbs, Time Expressions with Hacer, Past Perfect, Present Participles, Past Participles (Comparatives and Superlatives, More Ser vs. Estar, Possessive Adjectives and Pronouns, Demonstrative Adjectives & Pronouns, Ordinal Numbers, Prepositional Pronouns, Reflexive Verbs and Pronouns, Reciprocal Pronouns just went 5 → 6).
 
-## Content round 14 (Dec 8, 2026) — branch kevo/content-round-14, PR #15
+## Content round 14 (Dec 8, 2026) — PR #15
 
 Three additions, one commit each (do not merge here — the coordinator merges):
 
@@ -89,7 +89,7 @@ Known limits / follow-ups for the next round:
 - The drill still has no vosotros person (by design — 5 persons, documented in code); the Present Perfect lesson and GRAMMAR intro list only the 5 drilled haber forms. If vosotros drilling is ever wanted, it needs new drill frames and a UI checkbox — a feature, not a fix.
 - Next-thinnest grammar topics are now the 36 remaining 5-lesson topics; in GRAMMAR array order the next 8 are Comparatives and Superlatives, More Ser vs. Estar, Possessive Adjectives and Pronouns, Demonstrative Adjectives & Pronouns, Ordinal Numbers, Prepositional Pronouns, Reflexive Verbs and Pronouns, Reciprocal Pronouns (Telling Time, Adverbs, False Cognates, Verbal Periphrasis, Gender: Nouns and Pronouns, Gender: Adjectives, Simple and Informal Future, Conditional just went 5 → 6).
 
-## Content round 13 (Dec 8, 2026) — branch kevo/content-round-13, PR #14
+## Content round 13 (Dec 8, 2026) — PR #14
 
 Three additions, one commit each (do not merge here — the coordinator merges):
 
@@ -115,7 +115,7 @@ Known limits / follow-ups for the next round:
 - The drillForm imperative garbage ("retranull") is still there — unreachable and pre-existing, left for a later round.
 - Next-thinnest grammar topics are now the 44 remaining 5-lesson topics (the round-12 follow-up said 47 — a miscount: it forgot the 5 Regional topics that moved 4 → 5 in round 12 and so joined the 5-lesson set; the base distribution was 52 at 5, and this round moved 8 of them to 6); in GRAMMAR array order the next 8 are Telling Time, Adverbs, False Cognates, Verbal Periphrasis, Gender: Nouns and Pronouns, Gender: Adjectives, Simple and Informal Future, Conditional (Articles, Subject Pronouns, Alphabet and Syllables went 5 → 6 in round 12; Present Progressive, Direct Object Pronouns, Indirect Object Pronouns, Asking Questions, Conjunctions and Contractions, Negation, Infinitives, Cardinal Numbers just went 5 → 6).
 
-## Content round 12 (Dec 8, 2026) — branch kevo/content-round-12, PR #13
+## Content round 12 (Dec 8, 2026) — PR #13
 
 Three additions, one commit each (do not merge here — the coordinator merges):
 
@@ -139,7 +139,7 @@ Known limits / follow-ups for the next round:
 - Satisfacer's imperfect subjunctive is still nulled (by design — its -ra forms derive from the preterite stem; only lift the null if every derived -ra form is verified correct).
 - Next-thinnest grammar topics are now the 47 remaining 5-lesson topics; in GRAMMAR array order the next 8 are Present Progressive, Direct Object Pronouns, Indirect Object Pronouns, Asking Questions, Conjunctions and Contractions, Negation, Infinitives, Cardinal Numbers (Articles, Subject Pronouns, Alphabet and Syllables just went 5 → 6).
 
-## Content round 11 (Dec 8, 2026) — branch kevo/content-round-11, PR #12
+## Content round 11 (Dec 8, 2026) — PR #12
 
 Three additions, one commit each (do not merge here — the coordinator merges):
 
@@ -163,7 +163,7 @@ Known limits / follow-ups for the next round:
 - Satisfacer's imperfect subjunctive is still nulled (by design — its -ra forms derive from the preterite stem; only lift the null if every derived -ra form is verified correct).
 - Next-thinnest grammar topics are now the 5 remaining 4-lesson topics, all Regional: spain, argentine, caribbean, colombian, panamanian — then the next round moves to 5-lesson topics in GRAMMAR array order.
 
-## Content round 10 (Dec 8, 2026) — branch kevo/content-round-10, PR #11
+## Content round 10 (Dec 8, 2026) — PR #11
 
 Three additions, one commit each (do not merge here — the coordinator merges):
 

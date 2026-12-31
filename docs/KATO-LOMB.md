@@ -54,7 +54,7 @@ motivation / inhibition = result.
 ## Have already (AnFSpanish #58 + prior)
 12h/week honest meter, A1/A2/B1 graded path, known-word resurfacing in new
 sentences, emotion hook, tap-word dictionary, sentence audio, stories,
-dictation, teach-back core (KevoRoom #31).
+dictation, teach-back core (AnFRoom #31).
 
 ## Gaps → Ponytail slices in order
 1. Coverage meter per story: % known words from learner set; label

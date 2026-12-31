@@ -417,6 +417,57 @@ fn install_downloaded_update(app: tauri::AppHandle, path: String) -> Result<(), 
         .map_err(|e| e.to_string())
 }
 
+/// Update check on close (user rule, Dec 31, 2026: auto-check on start
+/// AND close, manual click check, popup Download now / Remind me later
+/// / Skip version persisted, one-click in-app download). The shell
+/// intercepts the desktop window close request once, emits
+/// `update-close-check`, and lets app/auto-update.js decide: nothing
+/// newer (or skipped/snoozed, or the check failed) confirms the close
+/// at once; a newer release shows the popup, where Remind me later /
+/// Skip version completes the close and Download now cancels it and
+/// stays open. The user is never trapped: a second close request
+/// while one is pending closes immediately, and if the frontend never
+/// acks within 15 seconds the window closes anyway. On mobile there
+/// is no window close to intercept; the web layer checks when the app
+/// is backgrounded instead. Device behaviour is UNVERIFIED until a
+/// device run proves it.
+mod close_check {
+    use std::sync::atomic::{AtomicBool, Ordering};
+
+    pub static CONFIRMED: AtomicBool = AtomicBool::new(false);
+    pub static PENDING: AtomicBool = AtomicBool::new(false);
+    pub static ACKED: AtomicBool = AtomicBool::new(false);
+
+    pub fn reset() {
+        PENDING.store(false, Ordering::SeqCst);
+        ACKED.store(false, Ordering::SeqCst);
+    }
+}
+
+/// Frontend received the close-check request and is checking/showing
+/// the popup, so the shell's no-answer timeout must not fire.
+#[tauri::command]
+fn close_check_ack() {
+    close_check::ACKED.store(true, std::sync::atomic::Ordering::SeqCst);
+}
+
+/// Nothing newer (or Remind/Skip chosen): complete the close the user
+/// asked for. Install-over/data preservation is the installer's job;
+/// closing never touches app data.
+#[tauri::command]
+fn confirm_close(window: tauri::WebviewWindow) -> Result<(), String> {
+    close_check::CONFIRMED.store(true, std::sync::atomic::Ordering::SeqCst);
+    close_check::reset();
+    window.close().map_err(|e| e.to_string())
+}
+
+/// Download now chosen from a close-check popup: stay open, and the
+/// next close request checks again from scratch.
+#[tauri::command]
+fn cancel_close() {
+    close_check::reset();
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -424,7 +475,40 @@ pub fn run() {
         // browser. The capability allowlist restricts this to ko-fi.com and
         // this repo's GitHub pages; see capabilities/default.json.
         .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![write_widget_snapshot, download_update, download_update_control, download_update_delete, install_downloaded_update])
+        .on_window_event(|window, event| {
+            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                use std::sync::atomic::Ordering;
+                if close_check::CONFIRMED.load(Ordering::SeqCst) {
+                    return; // frontend confirmed: let it close
+                }
+                if close_check::PENDING.swap(true, Ordering::SeqCst) {
+                    // Second close request while the popup/check is
+                    // pending: the user insists — never trap them.
+                    close_check::CONFIRMED.store(true, Ordering::SeqCst);
+                    close_check::reset();
+                    return;
+                }
+                api.prevent_close();
+                close_check::ACKED.store(false, Ordering::SeqCst);
+                use tauri::Emitter;
+                let _ = window.emit("update-close-check", ());
+                // No-answer timeout: a wedged frontend must not make
+                // the app unclosable. An acked check/popup is exempt.
+                let win = window.clone();
+                std::thread::spawn(move || {
+                    std::thread::sleep(std::time::Duration::from_secs(15));
+                    if close_check::PENDING.load(Ordering::SeqCst)
+                        && !close_check::ACKED.load(Ordering::SeqCst)
+                        && !close_check::CONFIRMED.load(Ordering::SeqCst)
+                    {
+                        close_check::CONFIRMED.store(true, Ordering::SeqCst);
+                        close_check::reset();
+                        let _ = win.close();
+                    }
+                });
+            }
+        })
+        .invoke_handler(tauri::generate_handler![write_widget_snapshot, download_update, download_update_control, download_update_delete, install_downloaded_update, close_check_ack, confirm_close, cancel_close])
         .run(tauri::generate_context!())
         .expect("error while running AnF Spanish");
 }
