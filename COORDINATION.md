@@ -2756,3 +2756,27 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
   - Interview: none — original content.
   - Real example/taste: short original explanation.
 
+
+## Proposed by Grok (Builder) Dec 30 2026 (queue empty — waiting for claim)
+
+- Street pack At the market — Spain, Mexico, Argentina (10 items + 5-question quiz). Original content with regional notes.
+  - Outcome: New street pack added, wired into the app, original words only.
+  - Pass/fail: verify script passes; unique id; no duplicate titles; SW cache bumped.
+  - Research: High-frequency everyday speech. Original content. RAE/Instituto Cervantes patterns.
+  - Interview: none — follows existing ES/MX/AR pattern.
+  - Real example/taste: calm original phrases for market shopping.
+
+- Dictation set At the bakery (12 sentences, all/es/la tags). Original content.
+  - Outcome: New dictation set added, Listen radio updated, original sentences.
+  - Pass/fail: verify script passes; sentences unique; tags correct.
+  - Research: Everyday bakery vocabulary. Original.
+  - Interview: none.
+  - Real example/taste: original sentences for ordering bread.
+
+- Usage-doubts lesson: «por qué» vs «porque» vs «por que» vs «porqué». Original quiz from FundéuRAE guidance.
+  - Outcome: New usage-doubts lesson with short original quiz.
+  - Pass/fail: verify script passes; content original, not copied.
+  - Research: FundéuRAE recommendations. Original words.
+  - Interview: none — standard usage doubt.
+  - Real example/taste: short original examples.
+
