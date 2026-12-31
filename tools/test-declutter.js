@@ -52,10 +52,15 @@ const exploreGroupEnd = html.indexOf('</details>', html.indexOf('More for today'
 assert(searchAt > exploreGroupEnd, 'search follows the collapsed Explore group, not inside it');
 assert(html.indexOf('data-goto="freeshelf"') < html.indexOf('declutter-title">Your progress'),
   'More menu leads, groups follow');
+/* Manual update check stays discoverable: visible above the collapsed
+   More groups, with its version line and status feedback alongside. */
+for (const id of ['update-check-version', 'update-check-btn', 'update-check-status'])
+  assert(html.indexOf('id="' + id + '"') < html.indexOf('declutter-title">Your progress'),
+    'update check visible above collapsed groups: ' + id);
 
-/* The summary is a real 44px target with a visible focus ring. */
-assert(/\.declutter-group > summary \{[^}]*min-height: 44px/.test(css),
-  'summary target is at least 44px');
+/* The summary is a real 48px target with a visible focus ring. */
+assert(/\.declutter-group > summary \{[^}]*min-height: 48px/.test(css),
+  'summary target is 48px (thumb standard)');
 assert(/\.declutter-group > summary:focus-visible/.test(css), 'summary focus is visible');
 
 console.log('declutter check passed: 7 collapsed labelled groups, all feature ids intact');
