@@ -47,17 +47,22 @@ var ANF_USAGE_DOUBTS = [
   },
   {
     id: 'sino-si-no',
-    title: '«Sino» or «si no»?',
-    body: 'Sino (one word) means “but rather” or “except” after a negative: No quiero café, sino té (I do not want coffee, but rather tea). Si no (two words) means “if not”: Si no llueve, salimos (If it does not rain, we go out). The single word sino never starts a sentence that means “if not”; that is always si no. A quick check: if you can replace the phrase with “but rather”, write sino; if you can replace it with “if not”, write si no.',
+    title: '«Sino», «sino que» or «si no»?',
+    body: 'Sino (one word) means “but rather” or “except” after a negative: No quiero café, sino té (I do not want coffee, but rather tea). When correcting one statement with another that has its own finite verb, use sino que: No guardé la llave, sino que la dejé en la mesa. Si no (two words) means “if not”: Si no llueve, salimos (If it does not rain, we go out). The condition can be left understood: Anota el número; si no, se te olvidará (otherwise you will forget it). Ask yourself: am I correcting a negative statement, or describing what happens if a condition is not met? The same spelling distinction applies in Spain, Mexico and Argentina.',
     examples: [
       { es: 'No es grande, sino pequeño.', en: 'It is not big, but rather small.' },
       { es: 'Si no vienes, te llamo.', en: 'If you do not come, I will call you.' },
-      { es: 'No lo hizo él, sino ella.', en: 'He did not do it, but rather she did.' }
+      { es: 'No lo hizo él, sino ella.', en: 'He did not do it, but rather she did.' },
+      { es: 'No guardé la llave, sino que la dejé en la mesa.', en: 'I did not put the key away; I left it on the table instead.' },
+      { es: 'Anota el número; si no, se te olvidará.', en: 'Write down the number; otherwise you will forget it.' }
     ],
     quiz: [
       { q: 'Which fits: “No quiero agua, ___ zumo”?', o: ['sino', 'si no', 'both', 'neither'], a: 0, w: 'Sino means “but rather” after a negative.' },
       { q: 'Which fits: “___ estudias, no apruebas”?', o: ['Sino', 'Si no', 'both', 'neither'], a: 1, w: 'Si no means “if not”.' },
-      { q: '“No es rojo, ___ azul” — which?', o: ['sino', 'si no', 'both', 'neither'], a: 0, w: 'But rather = sino.' }
+      { q: '“No es rojo, ___ azul” — which?', o: ['sino', 'si no', 'both', 'neither'], a: 0, w: 'But rather = sino.' },
+      { q: '“No compré el mapa, ___ lo dibujé.” (I drew it instead.)', o: ['sino', 'sino que', 'si no', 'neither'], a: 1, w: 'Sino que introduces the corrective statement with its own finite verb, dibujé.' },
+      { q: '“Anota el número; ___, se te olvidará.” (Otherwise, you will forget it.)', o: ['sino', 'sino que', 'si no', 'neither'], a: 2, w: 'Si no means otherwise here: if you do not write it down.' },
+      { q: '“No fue un error, ___ una decisión.” (It was a decision instead.)', o: ['sino', 'sino que', 'si no', 'neither'], a: 0, w: 'Sino introduces the contrasting noun phrase una decisión, not a new finite clause.' }
     ]
   }
 
@@ -65,15 +70,16 @@ var ANF_USAGE_DOUBTS = [
   ,{
     id: "a-bordo",
     title: "«A bordo» not «abordo»",
-    body: "A bordo (two words) means “on board” a ship, plane or train: subimos a bordo (we go on board). Abordo is a form of the verb abordar (to board, to approach): abordo el tema (I approach the subject) or el barco aborda (the ship boards). Never write abordo when you mean “on board”; that is always a bordo. FundéuRAE has recommended the two-word form for the location sense.",
+    body: "A bordo (two words) means on board a vehicle. Use a bordo on its own when the vehicle is understood, or a bordo de before naming the vehicle: viajamos a bordo de un avión pequeño. Abordo is the yo form of abordar (to board a vehicle or to tackle a subject): el lunes abordo esta duda en clase. Abordo is also a rare noun for the act of boarding another vessel, not the expression for being on board. FundéuRAE recommends the two-word form for the location sense.",
     examples: [
       { es: "Los pasajeros subieron a bordo.", en: "The passengers went on board." },
-      { es: "Abordo el problema mañana.", en: "I will approach the problem tomorrow." }
+      { es: "Viajamos a bordo de un avión pequeño.", en: "We travel on board a small plane." },
+      { es: "El lunes abordo esta duda en clase.", en: "On Monday I will tackle this question in class." }
     ],
     quiz: [
-      { q: "On board a plane is…", o: ["a bordo", "abordo", "a bordo de", "abordar"], a: 0, w: "A bordo is two words for the location." },
-      { q: "«Abordo el tema» means…", o: ["I approach the subject", "I go on board the subject", "the subject is on board", "I board the topic"], a: 0, w: "Abordo is the yo form of abordar." },
-      { q: "Which is correct for “we are on board”?", o: ["Estamos a bordo", "Estamos abordo", "Estamos a bordo de", "Estamos abordamos"], a: 0, w: "Always a bordo for the place." }
+      { q: "«Estamos ___ un avión pequeño.» (We are on board a small plane.)", o: ["a bordo", "abordo", "a bordo de", "abordar"], a: 2, w: "Use a bordo de when the vehicle is named after the expression." },
+      { q: "«Yo ___ este problema mañana.» (I'll tackle this problem tomorrow.)", o: ["a bordo", "abordo", "a bordo de", "abordar"], a: 1, w: "Abordo is the yo form of abordar, here meaning to tackle a problem." },
+      { q: "«Ya estamos ___.» (We're already on board.)", o: ["a bordo", "abordo", "a bordo de", "abordar"], a: 0, w: "A bordo works on its own when the vehicle is understood; de would need a complement." }
     ]
   }
   ,{
@@ -97,7 +103,7 @@ var ANF_USAGE_DOUBTS = [
   ,{
     id: "porque",
     title: "«Por qué», «porque», «porqué» and «por que»",
-    body: "These four forms look almost the same but do different jobs. «Por qué» (two words, with accent) is the question form: why. Use it in direct and indirect questions: ¿Por qué llegaste tarde? No sé por qué llegaste tarde. «Porque» (one word, no accent) is the answer: because. Llegué tarde porque perdí el autobús. «Porqué» (one word, with accent) is a noun meaning the reason: el porqué de tu retraso. It is less common in speech. «Por que» (two words, no accent) is rarer; it appears when «por» belongs to a verb that takes por and «que» starts a relative clause: el motivo por que (or por el que) te llamé. A quick test: if you can replace the words with «why», write «por qué»; if you can replace them with «because», write «porque». The same advice holds in Spain, Mexico and Argentina. This lesson is written in our own words from the standard guidance.",
+    body: "These four forms look almost the same but do different jobs. «Por qué» (two words, with accent) is the question form: why. Use it in direct and indirect questions: ¿Por qué llegaste tarde? No sé por qué llegaste tarde. «Porque» (one word, no accent) is the answer: because. Llegué tarde porque perdí el autobús. «Porqué» (one word, with accent) is a noun meaning the reason: el porqué de tu retraso. It is less common in speech. «Por que» (two words, no accent) is rarer. It can be por followed by a relative que: el motivo por que (or por el que) te llamé. It can also be por required by a verb, noun or adjective, followed by the conjunction que: La biblioteca se caracteriza por que abre todos los días. If that second construction has a subjunctive expressing purpose, both por que and porque are accepted. A quick test: if you can replace the words with «why», write «por qué»; if you can replace them with «because», write «porque». The same advice holds in Spain, Mexico and Argentina. This lesson is written in our own words from the standard guidance.",
     examples: [
       { es: "¿Por qué no viniste ayer?", en: "Why did you not come yesterday?" },
       { es: "No vine porque estaba enfermo.", en: "I did not come because I was ill." },
@@ -107,7 +113,8 @@ var ANF_USAGE_DOUBTS = [
     quiz: [
       { q: "Which form asks «why»?", o: ["por qué", "porque", "porqué", "por que"], a: 0, w: "Por qué is the interrogative why." },
       { q: "Which form means «because»?", o: ["porque", "por qué", "porqué", "por que"], a: 0, w: "Porque answers with because." },
-      { q: "«El ___ de su enojo» meaning the reason for his anger.", o: ["porqué", "por qué", "porque", "por que"], a: 0, w: "Porqué is the noun the reason." }
+      { q: "«El ___ de su enojo» meaning the reason for his anger.", o: ["porqué", "por qué", "porque", "por que"], a: 0, w: "Porqué is the noun the reason." },
+      { q: "«El curso se caracteriza ___ todas las clases son prácticas.» (What distinguishes the course.)", o: ["porque", "por qué", "porqué", "por que"], a: 3, w: "Caracterizarse por requires por; que introduces what distinguishes the course. This is not a question, a noun or a cause, so write por que." }
     ]
   }
   ,{
@@ -294,7 +301,7 @@ var ANF_USAGE_DOUBTS = [
 {
   "id": "conque",
   "title": "«Conque», «con que» or «con qué»?",
-  "body": "Three spellings, three jobs. «Conque» (one word) is a conjunction meaning so, then: «¿Conque te vas ya?» (So you're leaving already?). «Con que» (two words, no accent) joins a condition or a relative: «Basta con que me llames» (it is enough that you call me) or «El bolígrafo con que escribo» (the pen I write with). «Con qué» (two words, accent) is the question or exclamation «with what?»: «¿Con qué lo cortas?», «No sé con qué lo hizo». A quick test: if you can answer or ask «with what?», it carries the accent; if «así que» fits, it is conque. The same holds in Spain, Mexico and Argentina; in speech «conque» is a little formal or literary.",
+  "body": "Three spellings, three jobs. «Conque» (one word) is a conjunction meaning so, then: «¿Conque te vas ya?» (So you're leaving already?). «Con que» (two words, no accent) joins a condition or a relative: «Basta con que me llames» (it is enough that you call me) or «El bolígrafo con que escribo» (the pen I write with). With a relative, an article can fit: «el bolígrafo con el que escribo». «Con qué» (two words, accent) is the question or exclamation «with what?»: «¿Con qué lo cortas?», «No sé con qué lo hizo». An indirect question keeps the accent even without question marks. A quick test: if you are asking or wondering about the instrument, use the accent; if you are referring back to a known instrument, use the relative; if «así que» fits, it is conque. The same holds in Spain, Mexico and Argentina; in speech «conque» is a little formal or literary.",
   "examples": [
     {
       "es": "¿Con qué ingredientes has hecho esta salsa?",
@@ -346,6 +353,24 @@ var ANF_USAGE_DOUBTS = [
       ],
       "a": 0,
       "w": "One word: conque means so, then."
+    },
+    {
+      "q": "«Esta es la cuerda ___ até la caja.» (This is the rope I tied the box with.)",
+      "o": ["conque", "con que", "con qué", "neither"],
+      "a": 1,
+      "w": "The relative refers back to la cuerda: you could also say con la que. There is no question or accent."
+    },
+    {
+      "q": "«No recuerdo ___ tinta firmé.» (I cannot remember which ink I signed with.)",
+      "o": ["conque", "con que", "con qué", "neither"],
+      "a": 2,
+      "w": "This is an indirect question; keep the accent on qué even without question marks."
+    },
+    {
+      "q": "«Se acabó el papel, ___ tendremos que esperar.» (We ran out of paper, so we will have to wait.)",
+      "o": ["conque", "con qué", "con que", "neither"],
+      "a": 0,
+      "w": "Conque introduces a consequence here. Así que would convey the same relation."
     }
   ]
 },

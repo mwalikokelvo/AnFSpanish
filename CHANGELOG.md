@@ -6,6 +6,7 @@ generated from the matching section below by `scripts/release-notes.py`,
 so keep one `## [x.y.z]` section per release.
 
 ## [Unreleased]
+- AI — your switch (Dec 31): More now opens with a master AI switch, a cloud-explain switch that refuses Ask cloud before any request is built, and a default that new AI features start off until allowed. Local explanations, lessons and saved words are not AI and stay open free; private sessions apply the choice without saving it. Covered by `verify-ai-control.js`. Device UNVERIFIED.
 - Eyes-free review of saved words (Dec 30): in Review, hear each saved word, say the meaning in the recall pause, then hear the meaning (and a saved example when the card has one), auto-advancing due-first. Large Play/Pause, Repeat, Previous, Next and Stop targets plus Space/arrow/R/S keys; nothing is graded or rescheduled, private sessions never read the deck, and no-voice/no-saved-words states are named plainly. Covered by `verify-eyes-free-review.js`. Device/ears UNVERIFIED.
 - Android voice: the app's web view has no speech engine, so device-voice features were silent in the APK. A small native TextToSpeech bridge now provides it. Covered by `verify-android-tts.js`. APK build and phone audio UNVERIFIED.
 - Fresh-Context Probe (Dec 28): Spanish statement plain vs told-test vs persona vs reverse-coded, each prompt fresh with no history; manual answers labelled, shift/effect-size on-device, one-click JSON/CSV. Device UNVERIFIED.
