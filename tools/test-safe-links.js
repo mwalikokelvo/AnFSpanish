@@ -34,4 +34,8 @@ require('./test-inapp-download.js');
 /* Word-sheet owner regression: this is the existing CI test entry. */
 require('./test-word-sheet-owner.js');
 
+/* Bottom-nav hide-on-fast-scroll rules ride this CI entry the same
+   way (workflows are human-only). Manual: node tools/test-nav-hide-scroll.js */
+require('./test-nav-hide-scroll.js');
+
 require('../verify-learner-proof.js');
