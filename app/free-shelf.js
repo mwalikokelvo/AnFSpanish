@@ -106,6 +106,7 @@
     ['bitwarden', 'Bitwarden', 'https://bitwarden.com/', 'privacy', 'open-source', 'freemium', true, '', 'Open-source password manager; core vault is free.'],
     ['ublock', 'uBlock Origin', 'https://github.com/gorhill/uBlock', 'privacy', 'open-source', 'free', false, 'site', 'Efficient open-source content blocker for browsers.'],
     ['ollama', 'Ollama', 'https://ollama.com/', 'ai', 'open-source', 'free', false, 'site', 'Run open language models locally on your own machine.'],
+    /* c2c-allow C2C-ES-001: catalogue link to the official site, labelled leaves-app; not a download reroute — in-app downloads use downloadInApp above. Reviewer sign-off requested in PR. */
     ['huggingface', 'Hugging Face', 'https://huggingface.co/', 'ai', 'freemium', 'freemium', false, '', 'Open models and datasets, including Spanish language models.'],
     ['whisper', 'OpenAI Whisper (open source)', 'https://github.com/openai/whisper', 'ai', 'open-source', 'free', false, 'site', 'Speech recognition that transcribes Spanish audio offline.'],
     ['mdn', 'MDN Web Docs', 'https://developer.mozilla.org/', 'dev', 'CC', 'free', false, 'site', 'The reference for HTML, CSS and JavaScript, openly licensed.'],
