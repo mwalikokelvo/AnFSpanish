@@ -2600,17 +2600,16 @@
     satisfacer: { preterite: ['satisfice', 'satisficiste', 'satisfizo', 'satisficimos', 'satisficisteis', 'satisficieron'], imperfect: ['satisfacía', 'satisfacías', 'satisfacía', 'satisfacíamos', 'satisfacíais', 'satisfacían'], future: ['satisfaré', 'satisfarás', 'satisfará', 'satisfaremos', 'satisfaréis', 'satisfarán'], conditional: ['satisfaría', 'satisfarías', 'satisfaría', 'satisfaríamos', 'satisfaríais', 'satisfarían'] } /* no impSubjunctive on purpose — see data/irregular-tenses.js */
   };
   var IRREG_TENSES = (typeof ANF_IRREGULAR_TENSES !== 'undefined') ? ANF_IRREGULAR_TENSES : IRREG_TENSES_FALLBACK;
-  function renderConjugation() {
-    var q = $('conj-input').value.trim();
-    var out = $('conj-out');
-    out.innerHTML = '';
-    if (!q) return;
+  function conjugationTables(q) {
+    q = String(q || '').trim();
+    if (!q) return null;
+    var notes = [];
     /* v3: the 19 most common irregular verbs — present tense + gerund/participle.
        v6: preterite, imperfect, future and conditional tables come from IRREG_TENSES. */
     var ir = (typeof ANF_V3 !== 'undefined') ? ANF_V3.IRREGULAR[norm(q)] : null;
     if (ir) {
-      out.appendChild(el('p', null, 'Irregular verb · gerund: ' + ir.gerund + ' · past participle: ' + ir.participle));
-      out.appendChild(el('p', null, ir.note));
+      var heading = 'Irregular verb · gerund: ' + ir.gerund + ' · past participle: ' + ir.participle;
+      notes.push(ir.note);
       var irTables = [['Present', ir.present]];
       var irT = IRREG_TENSES[norm(q)];
       if (irT) {
@@ -2621,7 +2620,7 @@
       /* Content round 11: satisfacer has no impSubjunctive on purpose,
          so say so — the same note the regular path shows — instead of
          silently omitting the table. Only satisfacer lacks it today. */
-      if (irT && !irT.impSubjunctive) out.appendChild(el('p', 'muted small', 'Imperfect subjunctive (–ra forms) not shown: this verb has an irregular preterite stem.'));
+      if (irT && !irT.impSubjunctive) notes.push('Imperfect subjunctive (–ra forms) not shown: this verb has an irregular preterite stem.');
       /* Cycle 19: the subjunctive comes from conjugate() when its yo
          form agrees with the irregular table's yo form. The subjunctive
          is built from that stem, so agreement means the stem is right
@@ -2654,31 +2653,19 @@
         irTables.push(['Present subjunctive', ['a', 'as', 'a', 'amos', 'áis', 'an'].map(function (e) { return subjStem + e; })]);
         hasSubj = true;
       }
-      irTables.forEach(function (t) {
-        out.appendChild(el('h4', null, t[0]));
-        var tbl = el('table', 'conj-table');
-        t[1].forEach(function (form, i) {
-          var tr = el('tr');
-          tr.appendChild(el('td', null, PRONOUNS[i]));
-          tr.appendChild(el('td', null, form));
-          tbl.appendChild(tr);
-        });
-        out.appendChild(tbl);
-      });
-      if (!hasSubj) out.appendChild(el('p', 'muted small', 'Subjunctive forms for this verb are not in the app yet.'));
-      return;
+      if (!hasSubj) notes.push('Subjunctive forms for this verb are not in the app yet.');
+      return { heading: heading, notes: notes, tables: irTables };
     }
     var c = conjugate(q);
-    if (!c) {
-      out.appendChild(el('div', 'notice', '“' + q + '” doesn’t look like a regular -ar, -er or -ir verb. Try hablar, comer or vivir — or an irregular like tener, ser or ir.'));
-      return;
-    }
-    out.appendChild(el('p', null, (c.stemChange ? 'Stem-changing -' + c.type + ' verb (' + c.stemChange + ')' : 'Regular -' + c.type + ' verb') + ' · gerund: ' + c.gerund + ' · past participle: ' + c.participle));
-    if (!c.impSubjunctive) out.appendChild(el('p', 'muted small', 'Imperfect subjunctive (–ra forms) not shown: this verb has an irregular preterite stem.'));
+    if (!c) return null;
+    var heading2 = (c.stemChange ? 'Stem-changing -' + c.type + ' verb (' + c.stemChange + ')' : 'Regular -' + c.type + ' verb') + ' · gerund: ' + c.gerund + ' · past participle: ' + c.participle;
+    if (!c.impSubjunctive) notes.push('Imperfect subjunctive (–ra forms) not shown: this verb has an irregular preterite stem.');
     var tables = [['Present', c.present], ['Preterite', c.preterite], ['Imperfect', c.imperfect], ['Future', c.future], ['Conditional', c.conditional], ['Present subjunctive', c.subjunctive], ['Imperfect subjunctive (–ra forms)', c.impSubjunctive], ['Imperative (affirmative)', c.imperative]].filter(function (t) { return t[1]; });
+    return { heading: heading2, notes: notes, tables: tables };
+  }
+  function appendConjTables(out, tables) {
     tables.forEach(function (t) {
-      var h = el('h4', null, t[0]);
-      out.appendChild(h);
+      out.appendChild(el('h4', null, t[0]));
       var tbl = el('table', 'conj-table');
       t[1].forEach(function (form, i) {
         var tr = el('tr');
@@ -2688,6 +2675,62 @@
       });
       out.appendChild(tbl);
     });
+  }
+  /* Same tables as the Grammar conjugator, on the flashcard back:
+     present up front, the rest one tap away. Verb detection lives in
+     radar-slices.js so a noun like lugar never gets a table. */
+  function appendCardConjugation(ans, node) {
+    var R = window.ANF_RADAR;
+    if (!R || !node) return;
+    var known = (typeof ANF_V3 !== 'undefined') ? ANF_V3.IRREGULAR : null;
+    var vb = R.verbBase(node.lemma, node.en, known);
+    if (!vb) return;
+    var data = conjugationTables(vb.base);
+    if (!data || !data.tables.length) return;
+    var wrap = el('div', 'card-conj');
+    wrap.appendChild(el('p', 'kicker', 'Conjugation · ' + vb.base + (vb.reflexive ? ' (reflexive: me, te, se…)' : '')));
+    wrap.appendChild(el('p', 'muted small', data.heading));
+    appendConjTables(wrap, data.tables.slice(0, 1));
+    if (data.tables.length > 1) {
+      var more = el('details');
+      more.appendChild(el('summary', 'muted small', 'More tenses (' + (data.tables.length - 1) + ')'));
+      appendConjTables(more, data.tables.slice(1));
+      data.notes.forEach(function (n) { more.appendChild(el('p', 'muted small', n)); });
+      wrap.appendChild(more);
+    }
+    ans.appendChild(wrap);
+  }
+  /* Explain My Answer button: free, on-device, never gated. */
+  function appendExplainAnswer(box, input) {
+    var R = window.ANF_RADAR;
+    if (!R) return;
+    var btn = el('button', 'btn small', 'Explain my answer — free');
+    btn.type = 'button';
+    var out = el('div', 'explain-answer');
+    btn.addEventListener('click', function () {
+      out.innerHTML = '';
+      out.appendChild(el('p', 'kicker', 'Explain my answer · free, on this device, no key'));
+      R.explainAnswer(input).lines.forEach(function (line) {
+        out.appendChild(el('p', 'muted small', line));
+      });
+      btn.hidden = true;
+    });
+    box.appendChild(btn);
+    box.appendChild(out);
+  }
+  function renderConjugation() {
+    var q = $('conj-input').value.trim();
+    var out = $('conj-out');
+    out.innerHTML = '';
+    if (!q) return;
+    var data = conjugationTables(q);
+    if (!data) {
+      out.appendChild(el('div', 'notice', '“' + q + '” doesn’t look like a regular -ar, -er or -ir verb. Try hablar, comer or vivir — or an irregular like tener, ser or ir.'));
+      return;
+    }
+    out.appendChild(el('p', null, data.heading));
+    data.notes.forEach(function (n) { out.appendChild(el('p', 'muted small', n)); });
+    appendConjTables(out, data.tables);
   }
 
   /* ---------- v2: grammar curriculum ---------- */
@@ -3569,6 +3612,9 @@
         input.classList.add('wrong');
         feedback.textContent = 'Not quite — the answer is “' + correct + '”.';
       }
+      appendExplainAnswer(box, { typed: input.value, expected: correct,
+        context: q.s.replace('___', correct),
+        note: (DRILL_TENSES[q.tense] || 'present tense') + ', ' + DRILL_PRONOUNS[q.p] + ' form of ' + q.verb + '.' });
       var next = el('button', 'btn', st.i + 1 >= st.qs.length ? 'See score' : 'Next');
       next.type = 'button';
       next.addEventListener('click', function () { st.i++; renderDrillQuestion(); });
@@ -4546,6 +4592,9 @@
     };
   }
   function fetchExplainCloud(provider, key, sentenceEs, isPrivate, fetchFn, optOutConfirmed) {
+    if (window.ANF_AI_CONTROL && !window.ANF_AI_CONTROL.isAllowed('cloudExplain')) {
+      return Promise.reject(new Error('AI is switched off in More → AI — your switch. No request was sent; the local explanation above still stands.'));
+    }
     if (!explainCloudAllowed(provider, isPrivate, optOutConfirmed)) {
       return Promise.reject(new Error('Private text goes to Tier A providers only. Pick Groq or Cerebras, confirm OpenRouter training opt-out is ON, or untick private for public text.'));
     }
@@ -9184,6 +9233,7 @@
       }
       var hooks = hooksGet();
       if (hooks[key]) ans.appendChild(el('p', 'muted small', 'Your hook: ' + hooks[key]));
+      appendCardConjugation(ans, node);
       var grades = [[1, 'Again'], [2, 'Hard'], [3, 'Good'], [4, 'Easy']];
       var grid = el('div', 'quiz-opts');
       grades.forEach(function (g) {
@@ -9354,6 +9404,8 @@
         storeSet('anf-spanish-cloze-srs',
           CLOZE_SRS.grade(clozeState(), item.id, ok, Date.now(), content));
       }
+      appendExplainAnswer(body, { typed: input.value, expected: item.a,
+        context: item.s.replace('___', item.a), note: item.note });
       var next = el('button', 'btn', clozeSession.i + 1 >= clozeSession.items.length ? 'See summary' : 'Next');
       next.type = 'button';
       next.addEventListener('click', function () { clozeSession.i++; renderReview(); });
