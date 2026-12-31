@@ -1,11 +1,22 @@
 # Staging checks for integration/grok-kevo: every content check plus a guard
 # against wipe commits (marker word, files losing over half their lines).
 # The slow python audio check is not run here.
+#
+# Held-branch state (2026-12-31): this branch is a review queue, never to be
+# merged as-is (see PR #71). Its held content currently fails the content
+# checks below (duplicate/malformed dictation sets among the held families),
+# so any content push is honestly red until those families are sliced and
+# fixed against current main. Queue-proposal pushes that touch only
+# COORDINATION.md do not change content, so they no longer retrigger the
+# full content verify and re-report that same held failure as if it were
+# new. Any other path still runs every check.
 name: Staging verify
 
 on:
   push:
     branches: [integration/grok-kevo]
+    paths-ignore:
+      - 'COORDINATION.md'
   pull_request:
     branches: [integration/grok-kevo]
 
