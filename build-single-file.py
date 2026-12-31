@@ -63,6 +63,7 @@ def main():
     costa_rica = (APP / "costa-rica.js").read_text(encoding="utf-8")
     pattern_drills = (APP / "pattern-drills.js").read_text(encoding="utf-8")
     android_tts = (APP / "android-tts.js").read_text(encoding="utf-8")
+    eyes_free = (APP / "eyes-free-review.js").read_text(encoding="utf-8")
     cloze_srs = (APP / "cloze-srs.js").read_text(encoding="utf-8")
     listening_loop = (APP / "listening-loop.js").read_text(encoding="utf-8")
     third_student = (APP / "third-student.js").read_text(encoding="utf-8")
@@ -167,6 +168,8 @@ def main():
     # bridge exists, so embed it like every other script.
     assert html.count('<script src="android-tts.js"></script>') == 1, "android-tts tag missing"
     html = html.replace('<script src="android-tts.js"></script>', "<script>\n" + android_tts + "\n</script>")
+    assert html.count('<script src="eyes-free-review.js"></script>') == 1, "eyes-free tag missing"
+    html = html.replace('<script src="eyes-free-review.js"></script>', "<script>\n" + eyes_free + "\n</script>")
     assert '<script src="pattern-drills.js"></script>' in html, "pattern-drills tag not found in index.html"
     html = html.replace('<script src="pattern-drills.js"></script>', "<script>\n" + pattern_drills + "\n</script>")
     assert '<script src="body-diagram.js"></script>' in html
