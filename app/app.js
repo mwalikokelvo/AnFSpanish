@@ -10338,10 +10338,13 @@
      safely known, and English is never invented for own words. */
   var PF = (typeof ANF_PHRASE_FRAMES !== 'undefined') ? ANF_PHRASE_FRAMES : null;
   var CG = (typeof ANF_COGNATE_FRAMES !== 'undefined') ? ANF_COGNATE_FRAMES : null;
+  var RF = (typeof ANF_RECOMMENDATION_FRAMES !== 'undefined') ? ANF_RECOMMENDATION_FRAMES : null;
   var framesState = { person: 'yo', gender: 'm', level: 'all', frame: 'acabo-de',
     verb: 'trabajar', adj: 'cansado', chain: ['trabajar', 'correr', 'descansar'],
     chainAdj: 'cansado', mid: 'pero', end: 'así que',
-    cogPattern: 'cion', cogWord: 'información', cogFrame: 'es' };
+    cogPattern: 'cion', cogWord: 'información', cogFrame: 'es',
+    recFrame: 'deberias', recPhrase: 'probar', recDrill: 0,
+    recAnswers: {}, recFeedback: '' };
   var framesTimer = null;
   function framesOwnVerbs() {
     if (!PF) return [];
@@ -10746,6 +10749,100 @@
       var trap = CG.TRAPS[new Date().getDate() % CG.TRAPS.length];
       cog.appendChild(el('p', 'muted small frames-note', 'False friend of the day: ' + trap.es + ' looks like ' + trap.looks + ' but means ' + trap.means + ' — say ' + trap.say + ' instead.'));
       body.appendChild(cog);
+    }
+
+    /* ---- Recommendation Frames: five strengths, one infinitive ---- */
+    if (RF) {
+      var rec = el('div', 'card');
+      rec.appendChild(el('h3', null, 'Recommendation Frames — five strengths'));
+      rec.appendChild(el('p', 'muted small', 'One action, five pressures: tienes que (no choice) > necesitas (the plan needs it) > deberías (good advice) > podrías (a gentle idea) > puedes (an open option). The verb after the frame is always the infinitive and never changes — swap it and the sentence is yours. No "a" ever goes between frame and verb, and "que" belongs only to tienes que.'));
+      var recRow = el('div', 'frames-row');
+      recRow.appendChild(framesSelect('Strength', RF.FRAMES.map(function (f) {
+        return { value: f.id, label: f.strength + ' · ' + f.es + ' — ' + f.en + ' (' + f.kind + ')' };
+      }), S.recFrame, function (v) { S.recFrame = v; renderFrames(); }).wrap);
+      recRow.appendChild(framesSelect('Infinitive — swap it freely', RF.PHRASES.map(function (p) {
+        return { value: p.id, label: p.es + ' (' + p.context + ')' };
+      }), S.recPhrase, function (v) { S.recPhrase = v; renderFrames(); }).wrap);
+      rec.appendChild(recRow);
+      rec.appendChild(el('p', 'muted small frames-note', RF.frame(S.recFrame).note));
+      var recResult = RF.build(S.recFrame, S.recPhrase);
+      if (recResult) {
+        var recBox = framesSentenceBox(recResult, null);
+        rec.appendChild(recBox);
+        framesActions(recBox, recResult, 'Recommendation Frames: ' + recResult.frame.es);
+      }
+      rec.appendChild(el('p', 'kicker', 'The ladder on your phrase — strongest first, say all five'));
+      RF.buildLadder(S.recPhrase).forEach(function (r) {
+        rec.appendChild(el('p', 'muted small', r.frame.strength + ' · ' + r.es + ' — ' + r.en));
+      });
+
+      /* Contrast drill: pick the strength the situation calls for. */
+      rec.appendChild(el('p', 'kicker', 'Drill — pick the strength'));
+      var recScore = RF.scoreDrill(S.recAnswers);
+      var recAnswered = Object.keys(S.recAnswers).length;
+      rec.appendChild(el('p', 'muted small', 'Score ' + recScore.score + '/' + recScore.total +
+        ' · answered ' + recAnswered + '/' + recScore.total +
+        (recAnswered === recScore.total
+          ? (recScore.score === recScore.total ? ' — full ladder, clean.' : ' — run it again and watch the rungs you missed.')
+          : '')));
+      var recItem = RF.DRILL[S.recDrill % RF.DRILL.length];
+      rec.appendChild(el('p', null, (S.recDrill % RF.DRILL.length + 1) + '. ' + recItem.situation));
+      if (S.recAnswers[recItem.id]) {
+        rec.appendChild(el('p', 'muted small frames-note', S.recFeedback));
+        var recNext = el('button', 'btn small primary',
+          recAnswered >= RF.DRILL.length ? 'Restart drill' : 'Next situation');
+        recNext.type = 'button';
+        recNext.addEventListener('click', function () {
+          if (Object.keys(S.recAnswers).length >= RF.DRILL.length) {
+            S.recAnswers = {}; S.recDrill = 0; S.recFeedback = '';
+          } else {
+            S.recDrill = (S.recDrill + 1) % RF.DRILL.length;
+            while (S.recAnswers[RF.DRILL[S.recDrill].id] &&
+                   Object.keys(S.recAnswers).length < RF.DRILL.length) {
+              S.recDrill = (S.recDrill + 1) % RF.DRILL.length;
+            }
+          }
+          renderFrames();
+        });
+        rec.appendChild(recNext);
+      } else {
+        var recChoices = el('div', 'timer-row');
+        RF.FRAMES.forEach(function (f) {
+          var b = el('button', 'btn', f.es);
+          b.type = 'button';
+          b.setAttribute('aria-label', f.es + ' — ' + f.en + ', ' + f.kind);
+          b.addEventListener('click', function () {
+            var r = RF.checkAnswer(recItem.id, f.id);
+            S.recAnswers[recItem.id] = f.id;
+            S.recFeedback = (r.ok ? 'Right — ' : (r.near ? 'Close, one rung off — ' : 'Not that strength — ')) + r.why;
+            renderFrames();
+          });
+          recChoices.appendChild(b);
+        });
+        rec.appendChild(recChoices);
+      }
+
+      /* Typed check: your own sentence, frame + infinitive, traps named. */
+      rec.appendChild(el('p', 'kicker', 'Your turn — type your own'));
+      var recField = el('label', 'frames-field');
+      recField.appendChild(el('span', 'kicker', 'Frame + infinitive, e.g. Deberías repasar hoy'));
+      var recInput = document.createElement('input');
+      recInput.type = 'text';
+      recInput.autocomplete = 'off';
+      recField.appendChild(recInput);
+      rec.appendChild(recField);
+      var recOut = el('p', 'muted small frames-note', 'Listen, shadow and record above work eyes-free; this box checks the written frame — the a/que traps included.');
+      var recCheck = el('button', 'btn small primary', 'Check my sentence');
+      recCheck.type = 'button';
+      recCheck.addEventListener('click', function () {
+        var r = RF.checkSentence(recInput.value);
+        recOut.textContent = r.ok
+          ? 'Clean: ' + r.sentence + ' Frame + infinitive, no trap.'
+          : (r.note || 'Not yet.') + (r.fix ? ' Say: ' + r.fix : '');
+      });
+      rec.appendChild(recCheck);
+      rec.appendChild(recOut);
+      body.appendChild(rec);
     }
   }
 

@@ -42,7 +42,7 @@ var PRECACHE = [
   'auto-update.js',
   'widget-snapshot.js',
   'book-import.js',
-  'phrase-frames.js', 'cognate-frames.js',
+  'phrase-frames.js', 'cognate-frames.js', 'recommendation-frames.js',
   'free-reading.js',
   'free-shelf.js',
   'free-shelf-data.js',
