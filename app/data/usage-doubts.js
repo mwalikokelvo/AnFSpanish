@@ -98,7 +98,7 @@ var ANF_USAGE_DOUBTS = [
   ,{
     id: "porque",
     title: "«Por qué», «porque», «porqué» and «por que»",
-    body: "These four forms look almost the same but do different jobs. «Por qué» (two words, with accent) is the question form: why. Use it in direct and indirect questions: ¿Por qué llegaste tarde? No sé por qué llegaste tarde. «Porque» (one word, no accent) is the answer: because. Llegué tarde porque perdí el autobús. «Porqué» (one word, with accent) is a noun meaning the reason: el porqué de tu retraso. It is less common in speech. «Por que» (two words, no accent) is rarer; it appears when «por» belongs to a verb that takes por and «que» starts a relative clause: el motivo por que (or por el que) te llamé. A quick test: if you can replace the words with «why», write «por qué»; if you can replace them with «because», write «porque». The same advice holds in Spain, Mexico and Argentina. This lesson is written in our own words from the standard guidance.",
+    body: "These four forms look almost the same but do different jobs. «Por qué» (two words, with accent) is the question form: why. Use it in direct and indirect questions: ¿Por qué llegaste tarde? No sé por qué llegaste tarde. «Porque» (one word, no accent) is the answer: because. Llegué tarde porque perdí el autobús. «Porqué» (one word, with accent) is a noun meaning the reason: el porqué de tu retraso. It is less common in speech. «Por que» (two words, no accent) is rarer. It can be por followed by a relative que: el motivo por que (or por el que) te llamé. It can also be por required by a verb, noun or adjective, followed by the conjunction que: La biblioteca se caracteriza por que abre todos los días. If that second construction has a subjunctive expressing purpose, both por que and porque are accepted. A quick test: if you can replace the words with «why», write «por qué»; if you can replace them with «because», write «porque». The same advice holds in Spain, Mexico and Argentina. This lesson is written in our own words from the standard guidance.",
     examples: [
       { es: "¿Por qué no viniste ayer?", en: "Why did you not come yesterday?" },
       { es: "No vine porque estaba enfermo.", en: "I did not come because I was ill." },
@@ -108,7 +108,8 @@ var ANF_USAGE_DOUBTS = [
     quiz: [
       { q: "Which form asks «why»?", o: ["por qué", "porque", "porqué", "por que"], a: 0, w: "Por qué is the interrogative why." },
       { q: "Which form means «because»?", o: ["porque", "por qué", "porqué", "por que"], a: 0, w: "Porque answers with because." },
-      { q: "«El ___ de su enojo» meaning the reason for his anger.", o: ["porqué", "por qué", "porque", "por que"], a: 0, w: "Porqué is the noun the reason." }
+      { q: "«El ___ de su enojo» meaning the reason for his anger.", o: ["porqué", "por qué", "porque", "por que"], a: 0, w: "Porqué is the noun the reason." },
+      { q: "«El curso se caracteriza ___ todas las clases son prácticas.» (What distinguishes the course.)", o: ["porque", "por qué", "porqué", "por que"], a: 3, w: "Caracterizarse por requires por; que introduces what distinguishes the course. This is not a question, a noun or a cause, so write por que." }
     ]
   }
   ,{
