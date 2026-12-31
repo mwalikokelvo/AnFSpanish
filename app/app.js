@@ -4787,7 +4787,7 @@
      single-file builds carry the stories inside the app/file itself. */
   var GRADED_OFFLINE_CACHE = 'anf-spanish-offline';
   var GRADED_OFFLINE_CORE = [
-    './', 'index.html', 'style.css', 'app.js', 'exposure.js', 'companion.js', 'progress-backup.js', 'free-reading.js', 'free-shelf.js', 'story-circles.js', 'retell.js', 'reading-path.js', 'safe-links.js', 'book-import.js',
+    './', 'index.html', 'style.css', 'app.js', 'exposure.js', 'companion.js', 'progress-backup.js', 'free-reading.js', 'free-shelf.js', 'free-shelf-data.js', 'story-circles.js', 'retell.js', 'reading-path.js', 'safe-links.js', 'book-import.js',
     'manifest.webmanifest',
     'data/v3-content.js', 'data/irregular-tenses.js',
     'data/grammar-lessons-1.js', 'data/grammar-lessons-2.js',

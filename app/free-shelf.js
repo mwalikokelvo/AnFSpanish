@@ -6,7 +6,11 @@
    external fallback) when the browser blocks the fetch. Personal
    bookmarks live in localStorage on this device only: they are the
    user's own links, not shipped with the app and not vetted.
-   Core logic is DOM-free and unit-tested by verify-free-shelf.js. */
+   The catalogue itself lives in free-shelf-data.js and is loaded
+   lazily on first open of the Free Shelf, so it never bloats app
+   start; the single-file build embeds it as inert JSON parsed only
+   on first open. Core logic is DOM-free and unit-tested by
+   verify-free-shelf.js. */
 (function (root) {
   'use strict';
 
@@ -23,109 +27,114 @@
   /* In-app download only where the licence allows redistribution. */
   var DOWNLOAD_LICENCES = { 'PD': 1, 'CC': 1, 'open-source': 1 };
 
-  /* id, name, url, category, licence, cost, account, download, blurb
-     download: '' = none, 'site' = licence allows it but the file lives
-     on the official site (labelled external), otherwise a stable
-     direct file URL fetched in-app on one click. */
-  var RAW = [
-    /* ---- Spanish: reference (RAE / Cervantes / academies) ---- */
-    ['rae-dle', 'RAE — Diccionario de la lengua española', 'https://dle.rae.es/', 'spanish', 'free-tier', 'free', false, '', 'The academy dictionary: definitions, etymology and full conjugation tables.'],
-    ['rae-dpd', 'RAE — Diccionario panhispánico de dudas', 'https://www.rae.es/dpd/', 'spanish', 'free-tier', 'free', false, '', 'Settles usage doubts: leísmo, dequeísmo, accents, punctuation and more.'],
-    ['fundeu', 'FundéuRAE', 'https://www.fundeu.es/', 'spanish', 'free-tier', 'free', false, '', 'Daily notes on correct modern Spanish, aimed at writers and journalists.'],
-    ['asale', 'ASALE — Asociación de Academias', 'https://www.asale.org/', 'spanish', 'free-tier', 'free', false, '', 'The 23 Spanish-language academies and their shared reference works.'],
-    ['cervantes', 'Instituto Cervantes', 'https://www.cervantes.es/', 'spanish', 'free-tier', 'free', false, '', 'Spain’s language institute: DELE exams, courses and cultural programme.'],
-    ['cvc', 'Centro Virtual Cervantes', 'https://cvc.cervantes.es/', 'spanish', 'free-tier', 'free', false, '', 'Free Cervantes teaching materials, forums, games and reference pages.'],
-    ['cervantes-virtual', 'Biblioteca Virtual Miguel de Cervantes', 'https://www.cervantesvirtual.com/', 'books', 'free-tier', 'free', false, '', 'Huge free library of Spanish and Latin American classics in full text.'],
-    ['bne', 'Biblioteca Nacional de España — Biblioteca Digital', 'https://bdh.bne.es/', 'books', 'free-tier', 'free', false, '', 'Digitised manuscripts, books and press from Spain’s national library.'],
-    /* ---- Spanish: dictionaries & translation ---- */
-    ['spanishdict', 'SpanishDict', 'https://www.spanishdict.com/', 'spanish', 'freemium', 'freemium', false, '', 'Dictionary, conjugator, translator and lessons with audio; free tier has ads.'],
-    ['wordreference', 'WordReference', 'https://www.wordreference.com/', 'spanish', 'ad-supported', 'ads', false, '', 'Dictionary plus forums where natives untangle tricky phrases.'],
-    ['linguee', 'Linguee', 'https://www.linguee.com/', 'spanish', 'ad-supported', 'ads', false, '', 'Real translated sentences showing words in context, both directions.'],
-    ['reverso-context', 'Reverso Context', 'https://context.reverso.net/', 'spanish', 'freemium', 'freemium', false, '', 'Context examples and conjugation from aligned real-world texts.'],
-    ['deepl', 'DeepL Translator', 'https://www.deepl.com/translator', 'spanish', 'freemium', 'freemium', false, '', 'Machine translation that handles nuance well; free tier has limits.'],
-    ['wiktionary-es', 'Wikcionario (Spanish Wiktionary)', 'https://es.wiktionary.org/', 'spanish', 'CC', 'free', false, 'site', 'Open dictionary with conjugations, etymologies and regional senses.'],
-    ['forvo', 'Forvo', 'https://forvo.com/', 'spanish', 'freemium', 'freemium', false, '', 'Words pronounced by native speakers from many countries.'],
-    ['tatoeba', 'Tatoeba', 'https://tatoeba.org/', 'spanish', 'CC', 'free', false, 'site', 'Open sentence bank with translations and audio; CC downloads on site (large files).'],
-    ['kaikki', 'Kaikki.org', 'https://kaikki.org/', 'spanish', 'CC', 'free', false, 'site', 'Machine-readable Wiktionary extracts, including full Spanish data.'],
-    ['freedict', 'FreeDict Spanish–English', 'https://freedict.org/', 'spanish', 'open-source', 'free', false, 'site', 'Free bilingual dictionary data you can download and reuse.'],
-    /* ---- Spanish: courses & practice ---- */
-    ['language-transfer', 'Language Transfer — Complete Spanish', 'https://www.languagetransfer.org/complete-spanish', 'spanish', 'free-tier', 'free', false, '', 'Free audio course that builds Spanish from thinking, not memorising.'],
-    ['fsi-spanish', 'FSI Spanish (public domain)', 'https://www.livelingua.com/fsi-spanish-course.php', 'spanish', 'PD', 'free', false, 'site', 'US Foreign Service Institute course: audio drills, free to reuse.'],
-    ['dreaming-spanish', 'Dreaming Spanish', 'https://www.dreamingspanish.com/', 'spanish', 'freemium', 'freemium', true, '', 'Comprehensible-input videos graded by level; a free tier is included.'],
-    ['conjuguemos', 'Conjuguemos', 'https://conjuguemos.com/', 'spanish', 'freemium', 'freemium', false, '', 'Conjugation and vocabulary drills with printable worksheets.'],
-    ['studyspanish', 'StudySpanish', 'https://studyspanish.com/', 'spanish', 'ad-supported', 'ads', false, '', 'Grammar tutorials, verb drills and pronunciation practice.'],
-    ['lawless-spanish', 'Lawless Spanish', 'https://www.lawlessspanish.com/', 'spanish', 'freemium', 'freemium', false, '', 'Clear grammar explanations with quizzes and listening practice.'],
-    ['duolingo', 'Duolingo', 'https://www.duolingo.com/', 'spanish', 'freemium', 'freemium', true, '', 'Gamified daily lessons; free tier carries ads and limits.'],
-    ['memrise', 'Memrise', 'https://www.memrise.com/', 'spanish', 'freemium', 'freemium', true, '', 'Vocabulary with native-speaker video clips and spaced repetition.'],
-    ['clozemaster', 'Clozemaster', 'https://www.clozemaster.com/', 'spanish', 'freemium', 'freemium', true, '', 'Fill-the-gap sentences ranked by word frequency.'],
-    ['readlang', 'Readlang', 'https://readlang.com/', 'spanish', 'freemium', 'freemium', true, '', 'Read real texts with tap-to-translate and flashcard export.'],
-    ['lute', 'Lute (reading software)', 'https://luteorg.github.io/lute-manual/', 'tools', 'open-source', 'free', false, 'site', 'Open-source read-and-learn tool you run on your own computer.'],
-    ['anki', 'Anki', 'https://apps.ankiweb.net/', 'tools', 'open-source', 'free', false, 'site', 'Spaced-repetition flashcards; desktop and Android are free.'],
-    /* ---- Spanish: reading, news, listening ---- */
-    ['gutenberg-es', 'Project Gutenberg — Spanish', 'https://www.gutenberg.org/browse/languages/es', 'books', 'PD', 'free', false, 'https://www.gutenberg.org/cache/epub/2000/pg2000.txt', 'Public-domain Spanish ebooks; one click fetches Don Quijote (2.2 MB txt).'],
-    ['wikisource-es', 'Wikisource en español', 'https://es.wikisource.org/', 'books', 'CC', 'free', false, 'site', 'Free source texts: classics, documents and poetry, proofread openly.'],
-    ['wikilibros', 'Wikilibros', 'https://es.wikibooks.org/', 'books', 'CC', 'free', false, 'site', 'Open textbooks in Spanish, including language courses.'],
-    ['wikipedia-es', 'Wikipedia en español', 'https://es.wikipedia.org/', 'learning', 'CC', 'free', false, 'site', 'Read any topic in Spanish; full database dumps are downloadable.'],
-    ['bbc-mundo', 'BBC News Mundo', 'https://www.bbc.com/mundo', 'spanish', 'free-tier', 'free', false, '', 'World news written in clear, standard Spanish.'],
-    ['dw-espanol', 'DW en español', 'https://www.dw.com/es/', 'spanish', 'free-tier', 'free', false, '', 'German international broadcaster’s Spanish news and learning pages.'],
-    ['france24-es', 'France 24 en español', 'https://www.france24.com/es/', 'spanish', 'free-tier', 'free', false, '', 'Live news channel and articles in Spanish, free to watch.'],
-    ['euronews-es', 'Euronews en español', 'https://es.euronews.com/', 'spanish', 'ad-supported', 'ads', false, '', 'European news in Spanish with short video reports.'],
-    ['voa-espanol', 'Voz de América', 'https://www.vozdeamerica.com/', 'spanish', 'free-tier', 'free', false, '', 'US-funded Spanish news service; material is broadly reusable.'],
-    ['coffee-break', 'Coffee Break Spanish', 'https://coffeebreaklanguages.com/coffeebreakspanish/', 'spanish', 'freemium', 'freemium', false, '', 'Friendly podcast lessons from beginner to advanced.'],
-    ['notes-in-spanish', 'Notes in Spanish', 'https://www.notesinspanish.com/', 'spanish', 'freemium', 'freemium', false, '', 'Conversational podcasts at every level, Madrid-based.'],
-    /* ---- Books & audiobooks (legit) ---- */
-    ['standard-ebooks', 'Standard Ebooks', 'https://standardebooks.org/', 'books', 'PD', 'free', false, 'site', 'Carefully typeset public-domain ebooks, free in every format.'],
-    ['open-library', 'Open Library', 'https://openlibrary.org/', 'books', 'library-card', 'free', true, '', 'Borrow scanned books with a free account, library-style.'],
-    ['internet-archive', 'Internet Archive', 'https://archive.org/', 'books', 'free-tier', 'free', false, '', 'Books, audio and film; check each item’s own licence before reuse.'],
-    ['europeana', 'Europeana', 'https://www.europeana.eu/', 'books', 'free-tier', 'free', false, '', 'Europe’s digital heritage: books, art and recordings; rights vary per item.'],
-    ['wikimedia-commons', 'Wikimedia Commons', 'https://commons.wikimedia.org/', 'learning', 'CC', 'free', false, 'site', 'Free images, audio and video with clear per-file licences.'],
-    ['librivox', 'LibriVox', 'https://librivox.org/', 'audiobooks', 'PD', 'free', false, 'site', 'Volunteer-read public-domain audiobooks, including Spanish titles.'],
-    ['libby', 'Libby (library ebooks & audio)', 'https://libbyapp.com/', 'audiobooks', 'library-card', 'free', true, '', 'Borrow ebooks and audiobooks free with a public library card.'],
-    ['hoopla', 'Hoopla Digital', 'https://www.hoopladigital.com/', 'audiobooks', 'library-card', 'free', true, '', 'Library-card streaming of books, audio, film and music.'],
-    ['kanopy', 'Kanopy', 'https://www.kanopy.com/', 'movies-tv-legit', 'library-card', 'free', true, '', 'Library-card film streaming, strong in world cinema.'],
-    /* ---- Learning (general) ---- */
-    ['khan-es', 'Khan Academy en español', 'https://es.khanacademy.org/', 'learning', 'free-tier', 'free', false, '', 'Free courses in Spanish: maths, science, history and more.'],
-    ['mit-ocw', 'MIT OpenCourseWare', 'https://ocw.mit.edu/', 'learning', 'CC', 'free', false, 'site', 'Full MIT course materials under Creative Commons licences.'],
-    ['openstax', 'OpenStax', 'https://openstax.org/', 'learning', 'CC', 'free', false, 'site', 'Peer-reviewed open textbooks, downloadable as PDF.'],
-    ['coursera', 'Coursera', 'https://www.coursera.org/', 'learning', 'freemium', 'freemium', true, '', 'University courses; auditing many of them is free.'],
-    ['edx', 'edX', 'https://www.edx.org/', 'learning', 'freemium', 'freemium', true, '', 'University courses with a free audit track on most.'],
-    /* ---- Movies / TV / music (legit) ---- */
-    ['rtve-play', 'RTVE Play', 'https://www.rtve.es/play/', 'movies-tv-legit', 'free-tier', 'free', false, '', 'Spain’s public broadcaster: series, film and live TV in Spanish.'],
-    ['pluto-tv', 'Pluto TV', 'https://pluto.tv/', 'movies-tv-legit', 'ad-supported', 'ads', false, '', 'Free ad-supported channels and on-demand film.'],
-    ['tubi', 'Tubi', 'https://tubitv.com/', 'movies-tv-legit', 'ad-supported', 'ads', false, '', 'Free ad-supported films and shows, no account required.'],
-    ['radio-garden', 'Radio Garden', 'https://radio.garden/', 'music', 'free-tier', 'free', false, '', 'Spin the globe and hear live radio, including Spanish stations.'],
-    ['spotify', 'Spotify', 'https://open.spotify.com/', 'music', 'freemium', 'freemium', true, '', 'Music and Spanish podcasts; free tier has ads and shuffle limits.'],
-    ['soundcloud', 'SoundCloud', 'https://soundcloud.com/', 'music', 'freemium', 'freemium', false, '', 'Independent music and spoken audio, much of it free to hear.'],
-    /* ---- Tools, privacy, AI, dev, games ---- */
-    ['fdroid', 'F-Droid', 'https://f-droid.org/', 'tools', 'open-source', 'free', false, 'https://f-droid.org/F-Droid.apk', 'Catalogue of free/open-source Android apps; one click fetches the APK (12.8 MB).'],
-    ['vlc', 'VLC media player', 'https://www.videolan.org/vlc/', 'tools', 'open-source', 'free', false, 'site', 'Plays nearly any audio/video file, including downloaded lessons.'],
-    ['libreoffice', 'LibreOffice', 'https://www.libreoffice.org/', 'tools', 'open-source', 'free', false, 'site', 'Free office suite with strong Spanish dictionaries built in.'],
-    ['firefox', 'Firefox', 'https://www.mozilla.org/firefox/', 'privacy', 'open-source', 'free', false, 'site', 'Open-source browser with tracking protection on by default.'],
-    ['signal', 'Signal', 'https://signal.org/', 'privacy', 'open-source', 'free', false, 'site', 'End-to-end encrypted messaging and calls, open source.'],
-    ['proton-mail', 'Proton Mail', 'https://proton.me/mail', 'privacy', 'freemium', 'freemium', true, '', 'Encrypted email with a usable free tier.'],
-    ['bitwarden', 'Bitwarden', 'https://bitwarden.com/', 'privacy', 'open-source', 'freemium', true, '', 'Open-source password manager; core vault is free.'],
-    ['ublock', 'uBlock Origin', 'https://github.com/gorhill/uBlock', 'privacy', 'open-source', 'free', false, 'site', 'Efficient open-source content blocker for browsers.'],
-    ['ollama', 'Ollama', 'https://ollama.com/', 'ai', 'open-source', 'free', false, 'site', 'Run open language models locally on your own machine.'],
-    /* c2c-allow C2C-ES-001: catalogue link to the official site, labelled leaves-app; not a download reroute — in-app downloads use downloadInApp above. Reviewer sign-off requested in PR. */
-    ['huggingface', 'Hugging Face', 'https://huggingface.co/', 'ai', 'freemium', 'freemium', false, '', 'Open models and datasets, including Spanish language models.'],
-    ['whisper', 'OpenAI Whisper (open source)', 'https://github.com/openai/whisper', 'ai', 'open-source', 'free', false, 'site', 'Speech recognition that transcribes Spanish audio offline.'],
-    ['mdn', 'MDN Web Docs', 'https://developer.mozilla.org/', 'dev', 'CC', 'free', false, 'site', 'The reference for HTML, CSS and JavaScript, openly licensed.'],
-    ['freecodecamp', 'freeCodeCamp', 'https://www.freecodecamp.org/', 'dev', 'CC', 'free', true, '', 'Free coding curriculum with certificates, in Spanish too.'],
-    ['github', 'GitHub', 'https://github.com/', 'dev', 'freemium', 'freemium', true, '', 'Host code and collaborate; public repositories are free.'],
-    ['itch', 'itch.io', 'https://itch.io/', 'games', 'freemium', 'freemium', false, '', 'Indie games, many free or pay-what-you-want, some in Spanish.'],
-    ['epic-games', 'Epic Games Store — free games', 'https://store.epicgames.com/en-US/free-games', 'games', 'free-tier', 'account', true, '', 'Rotating free games claimed with a free account.']
-  ];
+  var PAGE_SIZE = 50;
 
-  var CATALOGUE = RAW.map(function (r) {
-    var download = r[7] || '';
-    return {
-      id: r[0], name: r[1], url: r[2], category: r[3], licence: r[4],
-      cost: r[5], account: !!r[6],
-      downloadAllowed: download !== '',
-      downloadUrl: (download && download !== 'site') ? download : '',
-      blurb: r[8], checked: CHECKED
-    };
-  });
+  /* Banned piracy / shadow-library / cracked-software markers. This
+     list ships in the app and is enforced at runtime: catalogue
+     entries matching it are dropped on load, and personal bookmarks
+     matching it are refused. Legit-only is a runtime rule here, not
+     only a test. */
+  var BANNED_MARKERS = ['thepiratebay', 'piratebay', '1337x', 'z-lib',
+    'zlibrary', 'annas-archive', 'annasarchive', 'sci-hub', 'scihub',
+    'libgen', 'fmhy', 'fitgirl', 'skidrow', 'oceanofgames', 'putlocker',
+    'flixtor', 'soap2day', 'torrentgalaxy', 'rarbg', 'yts.', 'eztv',
+    '123movies', 'fmovies', 'hdtoday', 'vumoo', 'keygen', 'warez',
+    'nyaa', 'kickasstorrents', 'limetorrents', 'magnet:', 'torrent'];
+
+  function isBanned(text) {
+    var hay = String(text || '').toLowerCase();
+    return BANNED_MARKERS.some(function (b) { return hay.indexOf(b) !== -1; });
+  }
+
+  /* Accent-fold: 'elejandria' finds 'Elejandría', 'diccionario' finds
+     'Diccionario', 'espanol' finds 'español'. */
+  function fold(text) {
+    return String(text || '').toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+
+  /* Raw rows: [id, name, url, category, licence, cost, account,
+     download, blurb, lang]. Banned rows are dropped, never shown. */
+  function buildCatalogue(raw) {
+    var dropped = 0;
+    var list = (raw || []).filter(function (r) {
+      var banned = isBanned(r[1] + ' ' + r[2] + ' ' + (r[7] || ''));
+      if (banned) dropped++;
+      return !banned;
+    }).map(function (r) {
+      var download = r[7] || '';
+      return {
+        id: r[0], name: r[1], url: r[2], category: r[3], licence: r[4],
+        cost: r[5], account: !!r[6],
+        downloadAllowed: download !== '',
+        downloadUrl: (download && download !== 'site') ? download : '',
+        blurb: r[8], lang: r[9] || 'multi', checked: CHECKED
+      };
+    });
+    list.droppedBanned = dropped;
+    return list;
+  }
+
+  var CATALOGUE = [];
+  var cataloguePromise = null;
+
+  function setCatalogue(raw) {
+    CATALOGUE = buildCatalogue(raw);
+    if (typeof api !== 'undefined' && api) api.CATALOGUE = CATALOGUE;
+    return CATALOGUE;
+  }
+
+  /* Lazy catalogue load. Order: already-loaded global (Node tests /
+     harness), inert JSON embedded by the single-file build, then a
+     dynamic script load of free-shelf-data.js (precached by the
+     service worker, so this also works offline after first visit).
+     Resolves the catalogue; rejects honestly if none of that works. */
+  function loadCatalogue() {
+    if (CATALOGUE.length) return Promise.resolve(CATALOGUE);
+    if (cataloguePromise) return cataloguePromise;
+    cataloguePromise = new Promise(function (resolve, reject) {
+      if (root.AnFFreeShelfData) {
+        resolve(setCatalogue(root.AnFFreeShelfData)); return;
+      }
+      if (typeof document !== 'undefined') {
+        var embedded = document.getElementById('free-shelf-data-json');
+        if (embedded) {
+          try {
+            resolve(setCatalogue(JSON.parse(embedded.textContent)));
+            return;
+          } catch (e) { /* fall through to script load */ }
+        }
+        var s = document.createElement('script');
+        s.src = 'free-shelf-data.js';
+        s.onload = function () {
+          if (root.AnFFreeShelfData) {
+            resolve(setCatalogue(root.AnFFreeShelfData));
+          } else {
+            cataloguePromise = null;
+            reject(new Error('catalogue data missing'));
+          }
+        };
+        s.onerror = function () {
+          cataloguePromise = null;
+          reject(new Error('catalogue data failed to load'));
+        };
+        document.head.appendChild(s);
+        return;
+      }
+      reject(new Error('no catalogue source'));
+    });
+    return cataloguePromise;
+  }
+
+  /* Node (verifier): load the data file synchronously. Browsers skip
+     this branch entirely — data stays unloaded until first open. */
+  if (typeof module !== 'undefined' && typeof require === 'function' &&
+      typeof document === 'undefined') {
+    try {
+      require('./free-shelf-data.js');
+      if (root.AnFFreeShelfData) setCatalogue(root.AnFFreeShelfData);
+    } catch (e) { /* verifier asserts a non-empty catalogue */ }
+  }
 
   function isStale(entry, now) {
     var t = Date.parse(entry.checked + 'T00:00:00Z');
@@ -136,15 +145,16 @@
 
   function filterCatalogue(list, opts) {
     opts = opts || {};
-    var q = String(opts.query || '').trim().toLowerCase();
+    var q = fold(String(opts.query || '').trim());
     var out = list.filter(function (e) {
       if (opts.category && e.category !== opts.category) return false;
       if (opts.licence && e.licence !== opts.licence) return false;
       if (opts.cost && e.cost !== opts.cost) return false;
       if (opts.downloadOnly && !e.downloadAllowed) return false;
+      if (opts.lang && e.lang !== opts.lang) return false;
       if (q) {
-        var hay = (e.name + ' ' + e.blurb + ' ' + e.category + ' ' +
-          e.licence).toLowerCase();
+        var hay = fold(e.name + ' ' + e.blurb + ' ' + e.category + ' ' +
+          e.licence + ' ' + (e.lang || '') + ' ' + e.url);
         if (hay.indexOf(q) === -1) return false;
       }
       return true;
@@ -160,6 +170,18 @@
       return a.name.localeCompare(b.name);
     });
     return out;
+  }
+
+  /* Pagination: page is 1-based and clamped; the UI renders at most
+     PAGE_SIZE cards however large the catalogue grows. */
+  function paginate(list, page, pageSize) {
+    var size = pageSize || PAGE_SIZE;
+    var pages = Math.max(1, Math.ceil(list.length / size));
+    var p = Math.min(Math.max(1, page || 1), pages);
+    return {
+      page: p, pages: pages, total: list.length, pageSize: size,
+      rows: list.slice((p - 1) * size, p * size)
+    };
   }
 
   /* Honest link status. A CORS-readable response gives a real status.
@@ -248,6 +270,7 @@
     var u;
     try { u = new URL(url); } catch (e) { return null; }
     if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+    if (isBanned(name + ' ' + url)) return null;
     if (!name) name = u.hostname;
     return { name: name, url: u.toString() };
   }
@@ -293,7 +316,10 @@
     CATALOGUE: CATALOGUE, CATEGORIES: CATEGORIES, LICENCES: LICENCES,
     COSTS: COSTS, DOWNLOAD_LICENCES: DOWNLOAD_LICENCES,
     STALE_DAYS: STALE_DAYS, BOOKMARK_KEY: BOOKMARK_KEY,
-    MAX_BOOKMARKS: MAX_BOOKMARKS, isStale: isStale,
+    MAX_BOOKMARKS: MAX_BOOKMARKS, PAGE_SIZE: PAGE_SIZE,
+    BANNED_MARKERS: BANNED_MARKERS, isBanned: isBanned, fold: fold,
+    buildCatalogue: buildCatalogue, setCatalogue: setCatalogue,
+    loadCatalogue: loadCatalogue, paginate: paginate, isStale: isStale,
     filterCatalogue: filterCatalogue, classifyProbe: classifyProbe,
     probeLink: probeLink, downloadInApp: downloadInApp,
     cleanBookmark: cleanBookmark, parseBookmarks: parseBookmarks,
@@ -324,12 +350,14 @@
     host.setAttribute('data-mounted', '1');
     var bookmarks = loadBookmarks(storage());
     var state = { query: '', category: '', licence: '', cost: '',
-      sort: 'name', downloadOnly: false };
+      sort: 'name', downloadOnly: false, page: 1 };
+    var loadState = CATALOGUE.length ? 'ready' : 'loading';
 
     host.appendChild(el('p', 'muted small',
       'Legit free resources only — official sites, honest licence and ' +
       'cost labels, checked ' + CHECKED + '. External links leave the app. ' +
-      'In-app download appears only where the licence allows it.'));
+      'In-app download appears only where the licence allows it. ' +
+      'Search ignores accents: elejandria finds Elejandría.'));
 
     var controls = el('div', 'fs-controls');
     var search = el('input', 'fs-search');
@@ -347,7 +375,7 @@
         var o = el('option', '', v); o.value = v; s.appendChild(o);
       });
       s.addEventListener('change', function () {
-        state[key] = s.value; render();
+        state[key] = s.value; state.page = 1; render();
       });
       wrap.appendChild(s);
       return wrap;
@@ -363,36 +391,82 @@
         var o = el('option', '', p[1]); o.value = p[0]; sortSel.appendChild(o);
       });
     sortSel.addEventListener('change', function () {
-      state.sort = sortSel.value; render();
+      state.sort = sortSel.value; state.page = 1; render();
     });
     sortWrap.appendChild(sortSel);
     controls.appendChild(sortWrap);
     var dlWrap = el('label', 'fs-field fs-check');
     var dlBox = el('input'); dlBox.type = 'checkbox';
     dlBox.addEventListener('change', function () {
-      state.downloadOnly = dlBox.checked; render();
+      state.downloadOnly = dlBox.checked; state.page = 1; render();
     });
     dlWrap.appendChild(dlBox);
     dlWrap.appendChild(el('span', 'small', 'Download allowed only'));
     controls.appendChild(dlWrap);
     host.appendChild(controls);
     search.addEventListener('input', function () {
-      state.query = search.value; render();
+      state.query = search.value; state.page = 1; render();
     });
 
     var count = el('p', 'muted small'); count.setAttribute('role', 'status');
     host.appendChild(count);
     var list = el('div', 'fs-list');
     host.appendChild(list);
+    var pager = el('div', 'fs-actions fs-pager');
+    var prevBtn = el('button', 'btn small', '← Previous');
+    prevBtn.type = 'button';
+    var pageInfo = el('span', 'muted small');
+    pageInfo.setAttribute('role', 'status');
+    var nextBtn = el('button', 'btn small', 'Next →');
+    nextBtn.type = 'button';
+    prevBtn.addEventListener('click', function () {
+      state.page -= 1; render();
+    });
+    nextBtn.addEventListener('click', function () {
+      state.page += 1; render();
+    });
+    pager.appendChild(prevBtn);
+    pager.appendChild(pageInfo);
+    pager.appendChild(nextBtn);
+    host.appendChild(pager);
 
     function badge(text, cls) { return el('span', 'fs-badge ' + (cls || ''), text); }
 
     function render() {
-      var rows = filterCatalogue(CATALOGUE, state);
-      count.textContent = rows.length + ' of ' + CATALOGUE.length +
+      if (loadState === 'loading') {
+        count.textContent = 'Loading the catalogue…';
+        list.textContent = '';
+        pager.hidden = true;
+        return;
+      }
+      if (loadState === 'error') {
+        count.textContent = 'The catalogue could not be loaded. ' +
+          'Check your connection and try again.';
+        list.textContent = '';
+        var retry = el('button', 'btn small primary', 'Retry loading');
+        retry.type = 'button';
+        retry.addEventListener('click', function () {
+          loadState = 'loading'; render();
+          loadCatalogue().then(function () {
+            loadState = 'ready'; render();
+          }, function () { loadState = 'error'; render(); });
+        });
+        list.appendChild(retry);
+        pager.hidden = true;
+        return;
+      }
+      var filtered = filterCatalogue(CATALOGUE, state);
+      var page = paginate(filtered, state.page, PAGE_SIZE);
+      state.page = page.page;
+      count.textContent = filtered.length + ' of ' + CATALOGUE.length +
         ' resources shown.';
+      pageInfo.textContent = 'Page ' + page.page + ' of ' + page.pages +
+        ' (' + page.rows.length + ' cards)';
+      prevBtn.disabled = page.page <= 1;
+      nextBtn.disabled = page.page >= page.pages;
+      pager.hidden = page.pages <= 1;
       list.textContent = '';
-      rows.forEach(function (e) {
+      page.rows.forEach(function (e) {
         var card = el('article', 'card fs-card');
         var head = el('div', 'fs-head');
         head.appendChild(el('h3', 'fs-name', e.name));
@@ -401,6 +475,7 @@
         card.appendChild(el('p', 'small', e.blurb));
         var badges = el('p', 'fs-badges');
         badges.appendChild(badge(e.category));
+        if (e.lang === 'es') badges.appendChild(badge('Spanish', 'fs-es'));
         badges.appendChild(badge(e.licence));
         badges.appendChild(badge(COST_LABEL[e.cost] || e.cost));
         badges.appendChild(badge(e.account ? 'Account needed' : 'No account'));
@@ -482,12 +557,19 @@
         card.appendChild(actions);
         list.appendChild(card);
       });
-      if (!rows.length) {
+      if (!filtered.length) {
         list.appendChild(el('p', 'muted',
           'Nothing matches those filters. Loosen one and try again.'));
       }
     }
     render();
+    if (loadState === 'loading') {
+      loadCatalogue().then(function () {
+        loadState = 'ready'; render();
+      }, function () {
+        loadState = 'error'; render();
+      });
+    }
 
     /* ---- personal bookmarks ---- */
     var bmCard = el('div', 'card fs-bookmarks');
@@ -534,7 +616,9 @@
     addBtn.addEventListener('click', function () {
       var b = cleanBookmark({ name: nameIn.value, url: urlIn.value });
       if (!b) {
-        bmStatus.textContent = 'That URL is not a valid http(s) link.';
+        bmStatus.textContent = isBanned(nameIn.value + ' ' + urlIn.value)
+          ? 'That link matches the banned piracy list and was refused.'
+          : 'That URL is not a valid http(s) link.';
         return;
       }
       if (bookmarks.some(function (x) { return x.url === b.url; })) {
@@ -606,8 +690,20 @@
     host.appendChild(bmCard);
   }
 
+  /* Lazy mount: build the shelf (and load its catalogue data) only
+     when the Free Shelf view first opens, never at app start. A page
+     without the app view shell (test harness) mounts immediately. */
+  function armLazyMount() {
+    var view = document.getElementById('view-freeshelf');
+    if (!view) { mount(); return; }
+    if (view.classList.contains('active')) { mount(); return; }
+    var obs = new MutationObserver(function () {
+      if (view.classList.contains('active')) { obs.disconnect(); mount(); }
+    });
+    obs.observe(view, { attributes: true, attributeFilter: ['class'] });
+  }
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', mount);
-  } else { mount(); }
+    document.addEventListener('DOMContentLoaded', armLazyMount);
+  } else { armLazyMount(); }
   api.mount = mount;
 })(typeof window !== 'undefined' ? window : globalThis);

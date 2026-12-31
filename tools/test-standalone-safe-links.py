@@ -29,6 +29,14 @@ def check(builder_source, index_source):
                     return "    return loadDictionaryShards().then(function (d) {"
                 if self.name.endswith(".json"):
                     return "{}"
+                if self.name == "free-shelf-data.js":
+                    # Builder parses the catalogue rows to embed them as
+                    # inert JSON; the fixture supplies parseable rows.
+                    rows = ",".join(
+                        '["fixture-%d","Fixture","https://example.org/",'
+                        '"books","PD","free",false,"","blurb","es"]' % i
+                        for i in range(180))
+                    return "root.AnFFreeShelfData = [" + rows + "];"
                 return "/* fixture:" + self.name + " */"
 
             def read_bytes(self):
