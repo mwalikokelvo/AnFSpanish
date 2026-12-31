@@ -328,5 +328,6 @@ async function rejects(promiseOrFn, pattern, label) {
   assert.ok(Date.now() - t6 < 5000, 'markup budget check too slow');
   console.log('ok - markup volume budget');
 
+  await require('./verify-import-cancel-receipt.js')();
   console.log('\nAll book-import checks passed.');
 })().catch(e => { console.error(e); process.exit(1); });

@@ -417,7 +417,197 @@
       options:['Son afirmaciones de urgencia y prueba social; todavía puedo comprobarlas.','El producto es necesariamente de buena calidad.','El plazo es necesariamente falso.'],answer:0,
       hint:'Do the timer and the reported recommendations alone prove a real deadline or quality?',
       why:'A real limit is possible, as is artificial pressure. The claims alone establish neither quality nor a false deadline; ask what can be checked.',
-      transfer:'Read an imaginary advert with a limited number of spaces. Name the claim (escasez, urgencia or prueba social), then ask a question to check it.'}
+      transfer:'Read an imaginary advert with a limited number of spaces. Name the claim (escasez, urgencia or prueba social), then ask a question to check it.'},
+    // Affection: original scenarios; DLE querer/amar/adorar/extrañar, PCIC A1–B2 functions, AML extrañar.
+    {
+      "id": "affection-context",
+      "level": "A1",
+      "title": "Affection in context",
+      "lines": [
+        [
+          "Family · everyday warmth",
+          "Te quiero mucho, tía. Gracias por venir.",
+          "I love you very much, Auntie. Thanks for coming."
+        ],
+        [
+          "Partner · openly affectionate",
+          "Te amo. Qué bien estar juntos otra vez.",
+          "I love you. It is so good to be together again."
+        ],
+        [
+          "Strong warmth · not a fixed rank",
+          "Te adoro, hermana. Me alegra verte.",
+          "I adore you, sister. I am happy to see you."
+        ]
+      ],
+      "glossary": [
+        [
+          "te quiero",
+          "I love you / I care about you"
+        ],
+        [
+          "te amo",
+          "I love you"
+        ],
+        [
+          "te adoro",
+          "I adore you"
+        ]
+      ],
+      "prompt": "You are thanking your aunt warmly. Which line fits the occasion?",
+      "options": [
+        "¿Dónde está el andén?",
+        "Te quiero mucho, tía. Gracias por venir.",
+        "No encuentro mi mochila."
+      ],
+      "answer": 1,
+      "hint": "Look for an affectionate greeting addressed to a family member.",
+      "why": "Querer, amar and adorar overlap. Te quiero often fits everyday warmth; te amo can sound more solemn or intense, and te adoro can be emphatic. None is reserved for romantic partners; family, person and region matter.",
+      "transfer": "Imagine greeting someone close to you. Choose a phrase that fits the relationship, without ranking the three as a rule."
+    },
+    {
+      "id": "affection-endearments",
+      "level": "A2",
+      "title": "Words for someone close",
+      "lines": [
+        [
+          "Familiar · term of endearment",
+          "Mi amor, ¿te guardo un poco de sopa?",
+          "My love, shall I save you some soup?"
+        ],
+        [
+          "Familiar · term of endearment",
+          "Mi vida, lleva el paraguas.",
+          "Darling, take the umbrella."
+        ],
+        [
+          "Neutral alternative · if unsure",
+          "¿Te guardo un poco de sopa?",
+          "Shall I save you some soup?"
+        ]
+      ],
+      "glossary": [
+        [
+          "mi amor",
+          "my love"
+        ],
+        [
+          "mi vida",
+          "darling / my life"
+        ],
+        [
+          "te guardo",
+          "I save for you"
+        ]
+      ],
+      "prompt": "You do not know someone well. Which version avoids assuming an intimate relationship?",
+      "options": [
+        "¿Te guardo un poco de sopa?",
+        "Mi amor, ¿te guardo un poco de sopa?",
+        "Mi vida, lleva el paraguas."
+      ],
+      "answer": 0,
+      "hint": "Choose the offer that does not use an endearment.",
+      "why": "Mi amor and mi vida are affectionate address chunks, not gender labels for the listener. The nouns have their own grammatical gender. Use them only when the relationship and local custom make them welcome.",
+      "transfer": "Say a simple offer first without an endearment, then imagine saying it to someone who welcomes one."
+    },
+    {
+      "id": "affection-missing",
+      "level": "A2",
+      "title": "Missing someone",
+      "lines": [
+        [
+          "Common in Latin America",
+          "Te extraño. La casa está muy tranquila sin ti.",
+          "I miss you. The house is very quiet without you."
+        ],
+        [
+          "Common in Spain",
+          "Te echo de menos. El paseo no es igual sin ti.",
+          "I miss you. The walk is not the same without you."
+        ],
+        [
+          "Different meaning · surprise",
+          "Me extraña este silencio.",
+          "This silence surprises me."
+        ]
+      ],
+      "glossary": [
+        [
+          "te extraño",
+          "I miss you"
+        ],
+        [
+          "te echo de menos",
+          "I miss you"
+        ],
+        [
+          "me extraña",
+          "it surprises me"
+        ]
+      ],
+      "prompt": "Which pair can both mean that you miss a person?",
+      "options": [
+        "Te extraño / Me extraña",
+        "Me extraña / No te conozco",
+        "Te extraño / Te echo de menos"
+      ],
+      "answer": 2,
+      "hint": "Distinguish missing someone from finding something surprising.",
+      "why": "Extrañar for missing someone is especially common in Latin America; echar de menos is frequent in Spain. Both are valid, not exclusive national rules. Me extraña is a different construction expressing surprise.",
+      "transfer": "Imagine calling a friend far away. Say one original sentence with te extraño, then another with te echo de menos."
+    },
+    {
+      "id": "affection-requests",
+      "level": "A2",
+      "title": "A welcome hug or kiss",
+      "lines": [
+        [
+          "Ask first",
+          "¿Te puedo abrazar?",
+          "May I hug you?"
+        ],
+        [
+          "Affirmative request · fused me",
+          "Abrázame si quieres.",
+          "Hug me if you want to."
+        ],
+        [
+          "Affirmative request · fused me",
+          "Bésame si tú también quieres.",
+          "Kiss me if you want to as well."
+        ],
+        [
+          "Negative request · separate me",
+          "No me abraces ahora, por favor.",
+          "Please do not hug me now."
+        ]
+      ],
+      "glossary": [
+        [
+          "abrázame",
+          "hug me"
+        ],
+        [
+          "bésame",
+          "kiss me"
+        ],
+        [
+          "no me abraces",
+          "do not hug me"
+        ]
+      ],
+      "prompt": "Which pair keeps the stress marks in the affirmative tú requests?",
+      "options": [
+        "Abrázame / Bésame",
+        "Abrazame / Besame",
+        "Abraza me / Besa me"
+      ],
+      "answer": 0,
+      "hint": "The attached me forms one word, with a written accent to keep the original stress.",
+      "why": "Abrázame and bésame attach me to the affirmative tú command; the stress now falls on the third syllable from the end. With vos, common in Argentina, abrazame and besame are also correct, with stress on the next-to-last syllable; this question asks for tú. In the negative, no me abraces, the pronoun is separate. Ask or accept no; a phrase is not permission.",
+      "transfer": "Practise an invitation and a polite refusal aloud without assuming anyone has agreed."
+    }
   ];
 
   var RATES = { normal: 0.92, slow: 0.62 };
@@ -669,7 +859,27 @@
   }
 
 
-  var api = { CORE32: CORE32, speakCoreModel: speakCoreModel, COMMANDS: COMMANDS, COMMAND_RULE: COMMAND_RULE, BUILDERS: BUILDERS, PLURAL_CONTRAST: PLURAL_CONTRAST, pluralAnswer: pluralAnswer, VERBS: VERBS, STORY: STORY, RATES: RATES, choicesFor: choicesFor, TIMELINE_STOPS: TIMELINE_STOPS, timelineFor: timelineFor, chantText: chantText, timelineChoices: timelineChoices, HYPOTHETICALS: HYPOTHETICALS, checkHypothetical: checkHypothetical, QUANTIFIERS: QUANTIFIERS, quantifierMatches: quantifierMatches, quantifierRound: quantifierRound, cardinal: cardinal, numberPattern: numberPattern, checkNumberWords: checkNumberWords, numberDeck: numberDeck, exactLocalVoice: exactLocalVoice, voiceLang: voiceLang, playQueue: playQueue, stopAudio: stopAudio, LEAVE_ASK: LEAVE_ASK, LEAVE_ASK_RULE: LEAVE_ASK_RULE, TRIADS: TRIADS, COMMUNICATION: COMMUNICATION, triadNormalize: triadNormalize, checkTriad: checkTriad };
+  /* Que/qué: original A1–A2 contexts, RAE Ortografía and Instituto
+     Cervantes PCIC A1–A2 grammar inventory. The written accent follows
+     the word's interrogative or exclamative function, not punctuation. */
+  var QUE_RULE = 'Qué carries an accent when it asks about something or expresses an exclamation, even in an indirect question without question marks. Comparative que and the conjunction that introduces a clause have no accent.';
+  var QUE_CONTRAST = [
+    {kind:'interrogative', prompt:'¿En ___ caja están los vasos?', answer:'qué', why:'Qué asks which box holds the glasses.'},
+    {kind:'interrogative', prompt:'No sé ___ necesito para la clase.', answer:'qué', why:'Qué asks what is needed in an indirect question, without question marks.'},
+    {kind:'comparative', prompt:'Mi taza es más grande ___ la tuya.', answer:'que', why:'Que joins the two sides of a comparison with más.'},
+    {kind:'comparative', prompt:'Hoy hace menos frío ___ ayer.', answer:'que', why:'Que joins the two sides of a comparison with menos.'},
+    {kind:'conjunction', prompt:'¿Crees ___ el museo está abierto?', answer:'que', why:'Que introduces what you believe; the question asks yes or no, not qué.'},
+    {kind:'conjunction', prompt:'Dice ___ llega a las seis.', answer:'que', why:'Que introduces what someone says.'},
+    {kind:'exclamative', prompt:'Mira, ¡___ flores tan bonitas!', answer:'qué', why:'Qué before a noun expresses admiration.'},
+    {kind:'exclamative', prompt:'Escucha, ¡___ bien suena la guitarra!', answer:'qué', why:'Qué intensifies bien in an exclamation.'}
+  ];
+  function queAnswer(i, choice) {
+    var q = QUE_CONTRAST[i];
+    return Number.isInteger(i) && q && (choice === 'que' || choice === 'qué')
+      ? {matches:choice===q.answer, correct:q.answer, why:q.why, kind:q.kind} : null;
+  }
+
+  var api = { CORE32: CORE32, speakCoreModel: speakCoreModel, COMMANDS: COMMANDS, COMMAND_RULE: COMMAND_RULE, BUILDERS: BUILDERS, PLURAL_CONTRAST: PLURAL_CONTRAST, pluralAnswer: pluralAnswer, QUE_RULE: QUE_RULE, QUE_CONTRAST: QUE_CONTRAST, queAnswer: queAnswer, VERBS: VERBS, STORY: STORY, RATES: RATES, choicesFor: choicesFor, TIMELINE_STOPS: TIMELINE_STOPS, timelineFor: timelineFor, chantText: chantText, timelineChoices: timelineChoices, HYPOTHETICALS: HYPOTHETICALS, checkHypothetical: checkHypothetical, QUANTIFIERS: QUANTIFIERS, quantifierMatches: quantifierMatches, quantifierRound: quantifierRound, cardinal: cardinal, numberPattern: numberPattern, checkNumberWords: checkNumberWords, numberDeck: numberDeck, exactLocalVoice: exactLocalVoice, voiceLang: voiceLang, playQueue: playQueue, stopAudio: stopAudio, LEAVE_ASK: LEAVE_ASK, LEAVE_ASK_RULE: LEAVE_ASK_RULE, TRIADS: TRIADS, COMMUNICATION: COMMUNICATION, triadNormalize: triadNormalize, checkTriad: checkTriad };
   root.ANF_PATTERN_DRILLS = api;
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   if (typeof document === 'undefined') return;
@@ -730,7 +940,7 @@
     var triadReset = null;
     var modes = [['commands', 'Commands'], ['builder', 'Sentence builder'], ['triads', 'Comparative triads'],
                  ['verb', 'One verb, seven times'], ['timeline', 'Verb timeline'],
-                 ['story', 'Slow story'], ['core32', '32 core verbs'], ['quantifiers', 'How much?'], ['numbers', 'Numbers 0–100'], ['plural', 'Ser/estar · plural'], ['leaveask', 'Leave, ask, describe'], ['communication', 'Communication']];
+                 ['story', 'Slow story'], ['core32', '32 core verbs'], ['quantifiers', 'How much?'], ['numbers', 'Numbers 0–100'], ['plural', 'Ser/estar · plural'], ['leaveask', 'Leave, ask, describe'], ['communication', 'Communication'], ['quecontrast', 'Que or qué?']];
     modes.forEach(function (m, i) {
       var t = el('button', 'tab' + (i ? '' : ' active'), m[1]); t.type = 'button'; if (t.style) if (t.style) if (t.style) if (t.style) t.style.flexBasis = 'auto';
       if (t.style) t.style.flex = '1 1 30%';
@@ -1489,6 +1699,33 @@
       show(COMMUNICATION[0]);
     }
 
+    function renderQueContrast() {
+      body.replaceChildren();
+      body.appendChild(el('h4', null, 'Que or qué? Four everyday functions'));
+      body.appendChild(el('p', 'muted small', QUE_RULE + ' Optional text practice; no score or saved answers.'));
+      QUE_CONTRAST.forEach(function(q,i) {
+        var row = el('div'), choices = el('div', 'drill-field'), result = el('p', 'drill-hint');
+        result.setAttribute('role', 'status');
+        row.appendChild(el('p', 'gloss', q.prompt));
+        ['que','qué'].forEach(function(choice) {
+          var b = btn(choice, function() {
+            if (activeMode !== 'quecontrast' || !host.classList.contains('active') || document.hidden || !b.isConnected || !body.contains(b)) return;
+            var a = queAnswer(i, choice);
+            Array.prototype.forEach.call(choices.children, function(c) { c.setAttribute('aria-pressed', String(c === b)); });
+            result.textContent = (a.matches ? 'Fits this context. ' : 'This context uses ' + a.correct + '. ') + a.why + ' (' + a.kind + ')';
+          });
+          b.setAttribute('aria-pressed', 'false');
+          choices.appendChild(b);
+        });
+        row.appendChild(choices); row.appendChild(result); body.appendChild(row);
+      });
+      var reset = btn('Reset answers', function() {
+        if (activeMode === 'quecontrast' && host.classList.contains('active') && !document.hidden && reset.isConnected && body.contains(reset)) renderQueContrast();
+      });
+      body.appendChild(reset);
+      body.appendChild(el('p', 'muted small', 'Grammar: RAE Ortografía; Instituto Cervantes PCIC A1–A2 grammar inventory.'));
+    }
+
     function render(mode) {
       activeMode=mode;
       triadReset = null;
@@ -1503,6 +1740,7 @@
       else if (mode === 'plural') renderPlural();
       else if (mode === 'leaveask') renderLeaveAsk();
       else if (mode === 'communication') renderCommunication();
+      else if (mode === 'quecontrast') renderQueContrast();
       else renderStory();
     }
     render('commands');

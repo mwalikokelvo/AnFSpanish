@@ -15,6 +15,28 @@ let fails = 0;
 function check(ok, msg) { if (!ok) { fails++; console.error('FAIL ' + msg); } }
 const lower = s => s.toLowerCase();
 
+// Que/qué: original examples cover all four functions; punctuation is not the rule.
+const queExpected = [
+  ['interrogative','qué'], ['interrogative','qué'],
+  ['comparative','que'], ['comparative','que'],
+  ['conjunction','que'], ['conjunction','que'],
+  ['exclamative','qué'], ['exclamative','qué']
+];
+check(d.QUE_CONTRAST.length === queExpected.length, 'eight que/qué contexts');
+check(new Set(d.QUE_CONTRAST.map(q => q.prompt)).size === queExpected.length, 'unique que/qué prompts');
+d.QUE_CONTRAST.forEach((q, i) => {
+  const [kind, answer] = queExpected[i];
+  check(q.kind === kind && q.answer === answer, 'que/qué function and accent ' + i);
+  check(q.prompt.split('___').length === 2 && q.why.length > 0, 'one blank and explanation ' + i);
+  const correct = d.queAnswer(i, answer), wrong = d.queAnswer(i, answer === 'qué' ? 'que' : 'qué');
+  check(correct.matches && !wrong.matches && wrong.correct === answer && correct.kind === kind, 'both choices return honest feedback ' + i);
+});
+check(!/[¿?]/.test(d.QUE_CONTRAST[1].prompt) && d.QUE_CONTRAST[1].answer === 'qué', 'indirect question needs accent without punctuation');
+check(/[¿?]/.test(d.QUE_CONTRAST[4].prompt) && d.QUE_CONTRAST[4].answer === 'que', 'conjunction has no accent inside a yes/no question');
+check(/flores/.test(d.QUE_CONTRAST[6].prompt) && d.QUE_CONTRAST[6].answer === 'qué', 'noun exclamation');
+check(d.queAnswer(-1,'que') === null && d.queAnswer(0,'other') === null, 'invalid choices rejected');
+check(d.QUE_RULE.includes('without question marks'), 'punctuation alone is not the accent rule');
+
 check(d.COMMANDS.length >= 12, 'at least 12 commands');
 const byFused = {};
 d.COMMANDS.forEach((c, i) => {
@@ -210,6 +232,11 @@ check(d.LEAVE_ASK.filter(x=>x.kind==='ask').every(x=>x.answer.startsWith('¿')&&
 check(!d.LEAVE_ASK.some(x=>/salgo las|salió su bolsa/i.test(x.answer)),'no salir-with-object answer');
 check(fs.readFileSync(path.join(root,'app','pattern-drills.js'),'utf8').includes("'leaveask', 'Leave, ask, describe'")&&fs.readFileSync(path.join(root,'app','pattern-drills.js'),'utf8').includes('renderLeaveAsk'),'leave-ask tab wired');
 const src = fs.readFileSync(path.join(root, 'app', 'pattern-drills.js'), 'utf8');
+const queRender = src.slice(src.indexOf('function renderQueContrast()'), src.indexOf('function render(mode)'));
+check(queRender.includes("var reset = btn('Reset answers', function()") &&
+  queRender.includes("if (activeMode === 'quecontrast' && host.classList.contains('active') && !document.hidden && reset.isConnected && body.contains(reset)) renderQueContrast();"),
+  'que/qué reset is limited to the current visible connected drill');
+
 check(!/https?:\/\//.test(src), 'no network calls or bundled URLs');
 check(src.includes("getElementById('view-grammar')"), 'mounts in Grammar, self-contained');
 check(/Array\.isArray\(v\)/.test(src), 'savedWords guards non-array storage');
@@ -511,8 +538,8 @@ async function audioChecks() {
 {
   const assert = require('node:assert/strict'), vm = require('node:vm');
   try {
-    assert.deepEqual(d.COMMUNICATION.map(x=>x.level),['A2','B1','B2']);
-    assert.deepEqual(d.COMMUNICATION.map(x=>x.id),['clear-request','kind-boundary','read-advert']);
+    assert.deepEqual(d.COMMUNICATION.map(x=>x.level),['A2','B1','B2','A1','A2','A2','A2']);
+    assert.deepEqual(d.COMMUNICATION.map(x=>x.id),['clear-request','kind-boundary','read-advert','affection-context','affection-endearments','affection-missing','affection-requests']);
     d.COMMUNICATION.forEach(lesson=>{
       const spanish=lesson.lines.map(l=>l[1]).join(' ').toLowerCase();
       assert.ok(lesson.lines.every(l=>l.length===3&&l.every(Boolean)));
@@ -523,6 +550,23 @@ async function audioChecks() {
     assert.equal(d.COMMUNICATION[1].lines.slice(0,3).map(x=>x[1]).join(' '),
       'Cuando cambias la hora sin avisar, me cuesta organizarme. ¿Podrías avisarme con tiempo?');
     assert.match(d.COMMUNICATION[2].why,/real limit.*artificial pressure/);
+    // Affection context, not a rigid emotion ranking or exclusive dialect rule.
+    const affection = d.COMMUNICATION.slice(3);
+    assert.deepEqual(affection.map(x=>x.options[x.answer]),[
+      'Te quiero mucho, tía. Gracias por venir.',
+      '¿Te guardo un poco de sopa?',
+      'Te extraño / Te echo de menos',
+      'Abrázame / Bésame'
+    ]);
+    assert.match(affection[0].why,/overlap.*None is reserved for romantic partners/);
+    assert.match(affection[1].why,/not gender labels/);
+    assert.match(affection[2].why,/Latin America.*Spain.*Both are valid/);
+    assert.match(affection[3].why,/pronoun is separate.*Ask or accept no/);
+    assert.deepEqual(affection[2].lines[2].slice(1),['Me extraña este silencio.','This silence surprises me.']);
+    assert.deepEqual(affection[3].lines[1].slice(1),['Abrázame si quieres.','Hug me if you want to.']);
+    assert.match(affection[3].why,/vos, common in Argentina, abrazame and besame are also correct.*question asks for tú/);
+    assert.equal(new Set(d.COMMUNICATION.map(x=>x.id)).size,d.COMMUNICATION.length);
+
     assert.ok(Number(sw.match(/anf-spanish-v(\d+)/)?.[1])>=167);
     class Node {
       constructor(tag,text=''){this.tag=tag;this.textContent=text;this.children=[];this.parent=null;this.attrs={};this.listeners={};this.style={};this.className='';this.value='';
