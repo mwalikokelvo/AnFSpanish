@@ -20,6 +20,7 @@ var PRECACHE = [
   'fonts/AlwaysForeverSans-BoldItalic.woff2',
   'fonts/AlwaysForeverSans-Display.woff2',
   'fonts/AlwaysForeverSerif-Bold.woff2',
+  'android-tts.js',
   'app.js',
   'exposure.js',
   'companion.js',
