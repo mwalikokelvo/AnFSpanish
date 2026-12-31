@@ -23,6 +23,7 @@ app); TXT/EPUB import still works. Output is a single
 self-contained file that runs offline except for the optional MyMemory
 online fallback.
 """
+import base64
 import json
 from pathlib import Path
 
@@ -38,6 +39,18 @@ def main():
     phrase_frames = (APP / "phrase-frames.js").read_text(encoding="utf-8")
     cognate_frames = (APP / "cognate-frames.js").read_text(encoding="utf-8")
     free_reading = (APP / "free-reading.js").read_text(encoding="utf-8")
+    free_shelf = (APP / "free-shelf.js").read_text(encoding="utf-8")
+    # Catalogue data embeds as inert JSON (parsed only on first Free
+    # Shelf open), never as an executable eager script.
+    _shelf_data_src = (APP / "free-shelf-data.js").read_text(encoding="utf-8")
+    _shelf_json = _shelf_data_src[
+        _shelf_data_src.index("= [") + 2:_shelf_data_src.rindex("];") + 1]
+    _shelf_json = "\n".join(
+        line.split(" // c2c-allow")[0] for line in _shelf_json.splitlines())
+    _shelf_rows = json.loads(_shelf_json)
+    assert len(_shelf_rows) >= 180, "free-shelf catalogue shrank"
+    free_shelf_json = json.dumps(_shelf_rows, ensure_ascii=False).replace(
+        "</", "<\\/")
     keep_talking = (APP / "keep-talking.js").read_text(encoding="utf-8")
     verb_senses = (APP / "verb-senses.js").read_text(encoding="utf-8")
     story_circles = (APP / "story-circles.js").read_text(encoding="utf-8")
@@ -49,6 +62,8 @@ def main():
     graded_translation = (APP / "graded-translation.js").read_text(encoding="utf-8")
     costa_rica = (APP / "costa-rica.js").read_text(encoding="utf-8")
     pattern_drills = (APP / "pattern-drills.js").read_text(encoding="utf-8")
+    android_tts = (APP / "android-tts.js").read_text(encoding="utf-8")
+    eyes_free = (APP / "eyes-free-review.js").read_text(encoding="utf-8")
     cloze_srs = (APP / "cloze-srs.js").read_text(encoding="utf-8")
     listening_loop = (APP / "listening-loop.js").read_text(encoding="utf-8")
     third_student = (APP / "third-student.js").read_text(encoding="utf-8")
@@ -57,9 +72,10 @@ def main():
     realuse = (APP / "realuse-core.js").read_text(encoding="utf-8")
     voice_pack = (APP / "voice-pack-core.js").read_text(encoding="utf-8")
     analytics_growth = (APP / "analytics-growth.js").read_text(encoding="utf-8")
+    diplomat_drill = (APP / "diplomat-drill.js").read_text(encoding="utf-8")
+    graded_library = (APP / "graded-library.js").read_text(encoding="utf-8")
     exposure = (APP / "exposure.js").read_text(encoding="utf-8")
     companion = (APP / "companion.js").read_text(encoding="utf-8")
-    safe_links = (APP / "safe-links.js").read_text(encoding="utf-8")
     speaking_replay = (APP / "speaking-replay.js").read_text(encoding="utf-8")
     screen_ask = (APP / "screen-ask.js").read_text(encoding="utf-8")
     say_next = (APP / "say-next.js").read_text(encoding="utf-8")
@@ -71,16 +87,18 @@ def main():
     form_ux = (APP / "form-ux.js").read_text(encoding="utf-8")
     exact_steps = (APP / "exact-steps.js").read_text(encoding="utf-8")
     dual_captions = (APP / "dual-captions.js").read_text(encoding="utf-8")
+    free_learning = (APP / "free-learning.js").read_text(encoding="utf-8")
+    paved_paths = (APP / "paved-paths.js").read_text(encoding="utf-8")
+    fresh_probe = (APP / "fresh-probe.js").read_text(encoding="utf-8")
     podcast_ladder = (APP / "podcast-ladder.js").read_text(encoding="utf-8")
     student_picks = (APP / "student-picks.js").read_text(encoding="utf-8")
     read_room = (APP / "read-room.js").read_text(encoding="utf-8")
     experiment_loop = (APP / "experiment-loop.js").read_text(encoding="utf-8")
     triage_inbox = (APP / "triage-inbox.js").read_text(encoding="utf-8")
     offline_share = (APP / "offline-share.js").read_text(encoding="utf-8")
-    safe_links = (APP / "safe-links.js").read_text(encoding="utf-8")
     query_fanout = (APP / "query-fanout.js").read_text(encoding="utf-8")
     progress_backup = (APP / "progress-backup.js").read_text(encoding="utf-8")
-    safe_links = (APP / "safe-links.js").read_text(encoding="utf-8")
+    learner_proof = (APP / "learner-proof.js").read_text(encoding="utf-8")
     v3 = (APP / "data" / "v3-content.js").read_text(encoding="utf-8")
     gl1 = (APP / "data" / "grammar-lessons-1.js").read_text(encoding="utf-8")
     gl2 = (APP / "data" / "grammar-lessons-2.js").read_text(encoding="utf-8")
@@ -109,12 +127,31 @@ def main():
         '<link rel="stylesheet" href="style.css">',
         "<style>\n" + css + "\n</style>",
     )
+    # A standalone file has no sibling asset directory. Embed the existing
+    # app-owned brand mark and icon links, not a second set of artwork.
+    for name, mime in (
+        ("icons/icon.svg", "image/svg+xml"),
+        ("favicon.ico", "image/x-icon"),
+        ("icons/icon-192.png", "image/png"),
+        ("icons/apple-touch-icon.png", "image/png"),
+    ):
+        href = 'href="' + name + '"'
+        src = 'src="' + name + '"'
+        assert href in html or src in html, "missing standalone icon " + name
+        uri = "data:" + mime + ";base64," + base64.b64encode((APP / name).read_bytes()).decode("ascii")
+        html = html.replace(href, 'href="' + uri + '"').replace(src, 'src="' + uri + '"')
+    # The downloadable standalone file is not an installable PWA.
+    html = html.replace('<link rel="manifest" href="manifest.webmanifest">', '')
     assert "vendor/pdfjs" not in book_import
     html = html.replace('<script src="book-import.js"></script>',
         "<script>window.__ANF_SINGLE_FILE__ = true;</script>\n<script>\n" + book_import + "\n</script>")
     html = html.replace('<script src="phrase-frames.js"></script>', "<script>\n" + phrase_frames + "\n</script>")
     html = html.replace('<script src="cognate-frames.js"></script>', "<script>\n" + cognate_frames + "\n</script>")
     html = html.replace('<script src="free-reading.js"></script>', "<script>\n" + free_reading + "\n</script>")
+    assert '<script src="free-shelf.js"></script>' in html, "free-shelf tag missing"
+    html = html.replace('<script src="free-shelf.js"></script>',
+        '<script type="application/json" id="free-shelf-data-json">'
+        + free_shelf_json + "</script>\n<script>\n" + free_shelf + "\n</script>")
     html = html.replace('<script src="keep-talking.js"></script>', "<script>\n" + keep_talking + "\n</script>")
     assert '<script src="verb-senses.js"></script>' in html, "verb-senses tag missing"
     html = html.replace('<script src="verb-senses.js"></script>', "<script>\n" + verb_senses + "\n</script>")
@@ -127,24 +164,29 @@ def main():
     # Pattern drills are device-voice only, so they work whole offline.
     # Asserted: a renamed tag must fail the build, not silently ship a
     # single file whose Grammar drills point at a missing file.
+    # Android-app shim; inert where a browser already speaks or no native
+    # bridge exists, so embed it like every other script.
+    assert html.count('<script src="android-tts.js"></script>') == 1, "android-tts tag missing"
+    html = html.replace('<script src="android-tts.js"></script>', "<script>\n" + android_tts + "\n</script>")
+    assert html.count('<script src="eyes-free-review.js"></script>') == 1, "eyes-free tag missing"
+    html = html.replace('<script src="eyes-free-review.js"></script>', "<script>\n" + eyes_free + "\n</script>")
     assert '<script src="pattern-drills.js"></script>' in html, "pattern-drills tag not found in index.html"
     html = html.replace('<script src="pattern-drills.js"></script>', "<script>\n" + pattern_drills + "\n</script>")
     assert '<script src="body-diagram.js"></script>' in html
     html = html.replace('<script src="body-diagram.js"></script>', "<script>\n" + body_diagram + "\n</script>")
     assert '<script src="graded-translation.js"></script>' in html, "graded-translation tag not found in index.html"
     html = html.replace('<script src="graded-translation.js"></script>', "<script>\n" + graded_translation + "\n</script>")
-    assert '<script src="safe-links.js"></script>' in html
+    # Keep one privacy gate in the standalone file, before its consumers.
+    assert html.count('<script src="safe-links.js"></script>') == 1, "expected one safe-links tag in index.html"
     html = html.replace('<script src="safe-links.js"></script>', "<script>\n" + safe_links + "\n</script>")
     # Asserted like pattern-drills: without this the standalone file
     # silently loses graded cloze + scheduling while promising both.
     assert '<script src="cloze-srs.js"></script>' in html, "cloze-srs tag not found in index.html"
     html = html.replace('<script src="cloze-srs.js"></script>', "<script>\n" + cloze_srs + "\n</script>")
-    assert '<script src="listening-loop.js"></script>' in html, "listening-loop tag not found in index.html"
+    assert html.count('<script src="listening-loop.js"></script>') == 1, "expected one listening-loop tag in index.html"
     html = html.replace('<script src="listening-loop.js"></script>', "<script>\n" + listening_loop + "\n</script>")
     assert '<script src="third-student.js"></script>' in html, "third-student tag not found in index.html"
     html = html.replace('<script src="third-student.js"></script>', "<script>\n" + third_student + "\n</script>")
-    assert '<script src="safe-links.js"></script>' in html
-    html = html.replace('<script src="safe-links.js"></script>', "<script>\n" + safe_links + "\n</script>")
     # Asserted like pattern-drills: a renamed tag must fail the build,
     # not silently ship a single file that never checks for updates.
     assert '<script src="auto-update.js"></script>' in html, "auto-update tag not found in index.html"
@@ -155,15 +197,12 @@ def main():
     html = html.replace('<script src="voice-pack-core.js"></script>', "<script>\n" + voice_pack + "\n</script>")
     assert html.count('<script src="analytics-growth.js"></script>') == 1, "expected one analytics-growth tag in index.html"
     html = html.replace('<script src="analytics-growth.js"></script>', "<script>\n" + analytics_growth + "\n</script>")
+    assert html.count('<script src="diplomat-drill.js"></script>') == 1, "expected one diplomat-drill tag in index.html"
+    html = html.replace('<script src="diplomat-drill.js"></script>', "<script>\n" + diplomat_drill + "\n</script>")
+    assert '<script src="graded-library.js"></script>' in html, "graded-library tag missing"
+    html = html.replace('<script src="graded-library.js"></script>', "<script>\n" + graded_library + "\n</script>")
     html = html.replace('<script src="exposure.js"></script>', "<script>\n" + exposure + "\n</script>")
     html = html.replace('<script src="companion.js"></script>', "<script>\n" + companion + "\n</script>")
-    # The standalone journal requires the same private-session gate.
-    # The standalone inbox uses the same private-session gate.
-    assert '<script src="safe-links.js"></script>' in html
-    html = html.replace('<script src="safe-links.js"></script>', "<script>\n" + safe_links + "\n</script>")
-    # Asserted like pattern-drills: the single file must keep the
-    assert '<script src="safe-links.js"></script>' in html
-    html = html.replace('<script src="safe-links.js"></script>', "<script>\n" + safe_links + "\n</script>")
     assert '<script src="speaking-replay.js"></script>' in html
     html = html.replace('<script src="speaking-replay.js"></script>', "<script>\n" + speaking_replay + "\n</script>")
     # screen-ask tutor, not silently lose its point/guide panel.
@@ -197,6 +236,12 @@ def main():
     html = html.replace('<script src="exact-steps.js"></script>', "<script>\n" + exact_steps + "\n</script>")
     assert '<script src="dual-captions.js"></script>' in html, "dual-captions tag not found in index.html"
     html = html.replace('<script src="dual-captions.js"></script>', "<script>\n" + dual_captions + "\n</script>")
+    assert '<script src="free-learning.js"></script>' in html, "free-learning tag not found in index.html"
+    html = html.replace('<script src="free-learning.js"></script>', "<script>\n" + free_learning + "\n</script>")
+    assert '<script src="paved-paths.js"></script>' in html, "paved-paths tag not found in index.html"
+    html = html.replace('<script src="paved-paths.js"></script>', "<script>\n" + paved_paths + "\n</script>")
+    assert '<script src="fresh-probe.js"></script>' in html, "fresh-probe tag not found in index.html"
+    html = html.replace('<script src="fresh-probe.js"></script>', "<script>\n" + fresh_probe + "\n</script>")
     assert '<script src="podcast-ladder.js"></script>' in html, "podcast-ladder tag not found in index.html"
     html = html.replace('<script src="podcast-ladder.js"></script>', "<script>\n" + podcast_ladder + "\n</script>")
     assert '<script src="student-picks.js"></script>' in html, "student-picks tag not found in index.html"
@@ -211,16 +256,11 @@ def main():
     # offline share packet/queue, not point at a missing module.
     assert '<script src="offline-share.js"></script>' in html, "offline-share tag not found in index.html"
     html = html.replace('<script src="offline-share.js"></script>', "<script>\n" + offline_share + "\n</script>")
-    # Asserted: without the privacy helper the standalone panel must
-    # fail closed, so embed safe-links rather than lose Private mode.
-    assert '<script src="safe-links.js"></script>' in html, "safe-links tag not found in index.html"
-    html = html.replace('<script src="safe-links.js"></script>', "<script>\n" + safe_links + "\n</script>")
     assert '<script src="query-fanout.js"></script>' in html, "query-fanout tag not found in index.html"
     html = html.replace('<script src="query-fanout.js"></script>', "<script>\n" + query_fanout + "\n</script>")
     html = html.replace('<script src="progress-backup.js"></script>', "<script>\n" + progress_backup + "\n</script>")
-    # Cloze requires the private-session gate in standalone files too.
-    assert '<script src="safe-links.js"></script>' in html, "safe-links tag not found in index.html"
-    html = html.replace('<script src="safe-links.js"></script>', "<script>\n" + safe_links + "\n</script>")
+    assert html.count('<script src="learner-proof.js"></script>') == 1
+    html = html.replace('<script src="learner-proof.js"></script>', "<script>\n" + learner_proof + "\n</script>")
     assert '<script src="data/usage-doubts.js"></script>' in html, "usage-doubts tag not found in index.html"
     html = html.replace('<script src="data/usage-doubts.js"></script>', "<script>\n" + usage_doubts + "\n</script>")
     html = html.replace(
@@ -263,6 +303,31 @@ def main():
         '<script src="data/irregular-tenses.js"></script>',
         "<script>\n" + irreg + "\n</script>",
     )
+    # Inline current local lesson and privacy modules omitted by earlier merges.
+    for name in (
+        "data/conjugation-steps.js",
+        "data/filler-cloze.js",
+        "data/street-fillers.js",
+        "data/daily-words.js",
+        "listening-ladder.js",
+        "widget-snapshot.js",
+        "numbers-prices.js",
+        "tense-map.js",
+        "same-story.js",
+        "privacy-defaults.js",
+        "inapp-download.js",
+        "street-families.js",
+        "wrong-answer-review.js",
+        "street-srs.js",
+        "top3-sites.js",
+        "try-link-tell.js",
+        "learner-wiki.js",
+        "account-sync.js",
+        "bottom-sheet.js",
+    ):
+        tag = '<script src="' + name + '"></script>'
+        assert html.count(tag) == 1, "expected one " + name + " tag in index.html"
+        html = html.replace(tag, "<script>\n" + (APP / name).read_text(encoding="utf-8") + "\n</script>")
     # No audio in the single file: drop all three manifest tags so the
     # manifest globals stay undefined and speak() falls back to speech
     # synthesis with the voice switch's language hint (es-MX / es-ES).

@@ -708,7 +708,7 @@
           if (!tok || /^\s+$/.test(tok)) { row.appendChild(document.createTextNode(tok)); return; }
           var w = normWord(tok);
           if (!w) { row.appendChild(document.createTextNode(tok)); return; }
-          var b = el('button', '', tok);
+          var b = el('button', 'story-word', tok);
           b.type = 'button';
           b.style.cssText = 'background:none;border:none;padding:.15em 0;text-align:left;' +
             'font:inherit;color:inherit;cursor:pointer;min-height:48px;min-width:44px;' +

@@ -154,7 +154,7 @@
     open.id = 'screen-ask-open'; open.type = 'button'; open.className = 'btn small';
     open.textContent = 'Ask about this screen';
     open.setAttribute('aria-expanded', 'false');
-    open.style.cssText = 'position:fixed;right:12px;bottom:84px;z-index:70;min-height:44px';
+    open.style.cssText = 'position:fixed;right:12px;bottom:84px;z-index:70;min-height:48px';
     var panel = document.createElement('section');
     panel.id = 'screen-ask-panel'; panel.hidden = true;
     panel.setAttribute('aria-label', 'Ask about this screen');
