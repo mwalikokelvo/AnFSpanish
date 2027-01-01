@@ -58,6 +58,7 @@ var PRECACHE = [
   'top3-sites.js',
   'try-link-tell.js',
   'graded-library.js',
+  'study-table.js',
   'body-diagram.js',
   'graded-translation.js',
   'numbers-prices.js',
