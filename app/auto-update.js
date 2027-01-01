@@ -8,8 +8,12 @@
    telemetry, no account, nothing about the user or device is sent.
    Offline, rate-limited or malformed answers are silent and never block
    the app or trap the user in a close they asked for. A newer version
-   shows one glass popup (Download now / Remind me later / Skip version);
-   the reminder/skip choice persists in localStorage. More > About also
+   shows one glass popup (Download now / Remind me later / Skip version).
+   Attention-seeking, not nagging (owner, Dec 31, 2026): the popup
+   appears automatically ONCE per version; Later and Skip both silence
+   that version, and only a manual check (or a still-newer release)
+   brings it back. Download now starts the in-app download directly.
+   The choice persists in localStorage. More > About also
    has a manual "Check for updates" button the user physically clicks;
    it always answers honestly (up to date / newer / offline /
    rate-limited) and ignores skip/snooze.
@@ -39,7 +43,6 @@
   var RELEASES_URL =
     'https://api.github.com/repos/mwalikokelvo/AnFSpanish/releases/latest';
   var CHECK_EVERY_MS = 6 * 60 * 60 * 1000;
-  var SNOOZE_MS = 24 * 60 * 60 * 1000;
   var STATE_KEY = 'anf-spanish-auto-update';
 
   /* ---------- pure logic (node-tested in tools/test-auto-update.js) ---------- */
@@ -146,10 +149,11 @@
   }
 
   /* Should the popup show? Pure decision over the fetched release and
-     the persisted state. Anything malformed is a silent no. Once a
-     version has been shown it does not pop again unless the user chose
-     Later and the 24-hour snooze has run out; Skip silences that
-     version only, so a still-newer release pops. */
+     the persisted state. Anything malformed is a silent no.
+     Attention-seeking, not nagging (owner, Dec 31, 2026): automatic
+     popup ONCE per version. Shown, Later, or Skip each silence that
+     version for automatic checks; a still-newer release pops once,
+     and a manual check always answers. */
   function decide(input) {
     var no = function (reason) { return { show: false, reason: reason }; };
     if (!input || typeof input !== 'object') return no('malformed');
@@ -167,18 +171,11 @@
       ? input.state : {};
     var now = typeof input.now === 'number' ? input.now : Date.now();
     if (state.skippedVersion === latest.text) return no('skipped');
-    var snoozed = state.snoozeVersion === latest.text &&
-      typeof state.snoozeUntil === 'number' && state.snoozeUntil > now;
-    if (snoozed) return no('snoozed');
-    var snoozeExpired = state.snoozeVersion === latest.text &&
-      typeof state.snoozeUntil === 'number' && state.snoozeUntil <= now;
-    /* Shown-once suppresses for 24h only, never forever: if the app
-       was killed with the popup up, the user never chose anything and
-       must not lose the update notice permanently. Legacy state with
-       no shownUntil counts as expired and re-shows once. */
-    var shownFresh = state.shownVersion === latest.text &&
-      typeof state.shownUntil === 'number' && state.shownUntil > now;
-    if (shownFresh && !snoozeExpired) return no('already-shown');
+    /* Later = not now, and not nagged again for this version. */
+    if (state.snoozeVersion === latest.text) return no('snoozed');
+    /* Once per version: already shown automatically, never again
+       automatically. Manual check and newer versions still pop. */
+    if (state.shownVersion === latest.text) return no('already-shown');
     return { show: true, reason: 'newer', version: latest.text };
   }
 
@@ -196,6 +193,92 @@
     var max = typeof limit === 'number' && limit > 0 ? limit : 600;
     if (text.length <= max) return text;
     return text.slice(0, max).replace(/\s+\S*$/, '') + '…';
+  }
+
+  /* Popup summary (owner screenshot Dec 31, 2026): the 1.3.0 popup
+     showed raw markdown, Windows/Linux install instructions on an
+     Android phone, and a wall of text. The popup now shows at most
+     3 plain bullets for THIS platform only; size and install-over
+     guidance are added by the card itself. Markdown is stripped,
+     never rendered as markup and never shown raw. */
+  var PLATFORM_WORDS = {
+    android: /\b(android|apk)\b/i,
+    windows: /\b(windows|setup\.exe|portable\.zip|smartscreen)\b/i,
+    linux: /\b(linux|appimage|chmod)\b/i,
+    macos: /\b(macos|mac os|iphone|ipad|ios|dmg)\b/i,
+    web: /\b(web app|browser)\b/i
+  };
+  function stripMarkdown(text) {
+    return String(text || '')
+      .replace(/<!--[^]*?-->/g, ' ')
+      .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+      .replace(/https?:\/\/\S+/g, ' ')
+      .replace(/`([^`]*)`/g, '$1')
+      .replace(/\*\*([^*]+)\*\*/g, '$1')
+      .replace(/__([^_]+)__/g, '$1')
+      .replace(/\*([^*]+)\*/g, '$1')
+      .replace(/^\s{0,3}#{1,6}\s+/gm, '')
+      .replace(/^\s*>\s?/gm, '')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+  function cleanBullet(raw, platform) {
+    var text = stripMarkdown(raw);
+    /* Cut verifier/internal tails: "Covered by verify-x.js in CI.
+       Device UNVERIFIED." and friends never reach the user. */
+    text = text.replace(/\s*Covered by\b[^]*$/i, '');
+    text = text.replace(/\s*\b(?:verify|test)-[\w-]+\.(?:js|cjs|py)\b[^]*$/i, '');
+    text = text.replace(/\s*\([^)]*\bchecks?\b[^)]*\)/gi, '');
+    text = text.replace(/\s*[^.]*\bUNVERIFIED\b[^.]*\.?\s*$/i, '');
+    text = text.replace(/\s+/g, ' ').trim();
+    if (!text) return '';
+    /* Platform-only: a bullet naming another platform (and not this
+       one) is dropped, so Android never sees Windows/Linux steps. */
+    var mine = PLATFORM_WORDS[platform];
+    for (var name in PLATFORM_WORDS) {
+      if (name !== platform && PLATFORM_WORDS[name].test(text) &&
+          !(mine && mine.test(text))) return '';
+    }
+    /* Install/download instruction lines belong to the card's own
+       size + install-over lines, not the bullets. */
+    if (/^(android|windows|linux|iphone|ipad|macos)\s*:/i.test(text)) return '';
+    if (/\b(install over|never uninstall|make it executable|run anyway|allow installs)\b/i.test(text) &&
+        text.length < 160) return '';
+    if (/^full changelog\b/i.test(text)) return '';
+    return truncateNotes(text, 140);
+  }
+  function popupSummary(body, platform) {
+    if (typeof body !== 'string' || !body.trim()) return [];
+    var lines = body.replace(/\r\n/g, '\n').split('\n');
+    /* Prefer the What's new section; otherwise every bullet outside
+       Download/Install/Known-limits sections. */
+    var section = '', inWhatsNew = false, sawWhatsNew = false;
+    var whatsNew = [], other = [];
+    lines.forEach(function (line) {
+      var heading = /^#{1,3}\s+(.*)$/.exec(line);
+      if (heading) {
+        section = stripMarkdown(heading[1]).toLowerCase();
+        inWhatsNew = /what'?s new/.test(section);
+        if (inWhatsNew) sawWhatsNew = true;
+        return;
+      }
+      var bullet = /^\s*[-*]\s+(.*)$/.exec(line);
+      if (!bullet) return;
+      if (inWhatsNew) whatsNew.push(bullet[1]);
+      /* Old wall bodies put changelog bullets after the Install
+         section with no new heading, so collect every other bullet
+         and let cleanBullet drop platform/install/jargon lines. */
+      else other.push(bullet[1]);
+    });
+    var source = sawWhatsNew ? whatsNew : other;
+    var out = [];
+    for (var i = 0; i < source.length && out.length < 3; i++) {
+      var clean = cleanBullet(source[i], platform || 'web');
+      if (clean && out.indexOf(clean) < 0) out.push(clean);
+    }
+    return out;
   }
 
   /* Honest failure verdict for a manual check. Only a network-level
@@ -216,7 +299,6 @@
     CURRENT_VERSION: CURRENT_VERSION,
     RELEASES_URL: RELEASES_URL,
     CHECK_EVERY_MS: CHECK_EVERY_MS,
-    SNOOZE_MS: SNOOZE_MS,
     parseVersion: parseVersion,
     compareVersions: compareVersions,
     pickAsset: pickAsset,
@@ -226,7 +308,9 @@
     decide: decide,
     failureStatus: failureStatus,
     formatSize: formatSize,
-    truncateNotes: truncateNotes
+    truncateNotes: truncateNotes,
+    stripMarkdown: stripMarkdown,
+    popupSummary: popupSummary
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.AnFSpanishAutoUpdate = api;
@@ -343,7 +427,6 @@
     attachCloseIntent = function () { opts.closeIntent = true; };
     var state = loadState();
     state.shownVersion = version;
-    state.shownUntil = Date.now() + SNOOZE_MS;
     saveState(state);
 
     var isNative = !!root.__TAURI__;
@@ -384,15 +467,19 @@
       }
     }
     if (platform === 'web') {
-      meta += ' Download now reloads the app in place with the new ' +
-        'build — no other site, and your progress stays on this device.';
+      meta += ' Download now reloads the app in place — no other ' +
+        'site, and your progress stays on this device.';
     }
-    meta += ' Free and ad-free, nothing locked; bundled data ' +
-      'licences are listed in More > About.';
     card.appendChild(el('p', 'au-meta', meta));
 
-    var notes = truncateNotes(release.body, 600);
-    if (notes) card.appendChild(el('p', 'au-notes', notes));
+    /* At most 3 plain bullets for this platform; never raw markdown,
+       never another platform's install steps, never a wall. */
+    var bullets = popupSummary(release.body, platform);
+    if (bullets.length) {
+      var list = el('ul', 'au-notes');
+      bullets.forEach(function (b) { list.appendChild(el('li', '', b)); });
+      card.appendChild(list);
+    }
 
     card.appendChild(el('p', 'au-meta',
       'Install it over the app you have — never uninstall first, ' +
@@ -461,7 +548,6 @@
       }
       var s = loadState();
       s.snoozeVersion = version;
-      s.snoozeUntil = Date.now() + SNOOZE_MS;
       saveState(s);
       close();
       finishCloseIntent();

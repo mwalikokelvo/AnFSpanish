@@ -6,3 +6,6 @@
 /tools/check-banned-patterns.js @mwalikokelvo
 /.github/workflows/ci.yml @mwalikokelvo
 /.github/CODEOWNERS @mwalikokelvo
+/tools/check-release-notes.js @mwalikokelvo
+/scripts/release-notes.py @mwalikokelvo
+/.github/workflows/release.yml @mwalikokelvo

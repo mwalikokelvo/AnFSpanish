@@ -104,7 +104,12 @@ assert.match(updater, /attachCloseIntent/, 'close adopts an already-open popup')
 assert.match(updater, /presentPending/, 'held popup re-decided on return');
 assert.match(updater, /localStorage\.setItem\(STATE_KEY/,
   'reminder/skip persisted');
-assert.match(updater, /snoozeUntil/, 'reminder snooze persisted');
+assert.match(updater, /snoozeVersion/, 'Later silences that version, persisted');
+assert.match(updater, /shownVersion/, 'shown-once persisted');
+/* Once per version, not nagging (owner Dec 31): no timed re-pop fields
+   may come back; Later/shown silence the version for automatic checks. */
+assert.doesNotMatch(updater, /snoozeUntil|shownUntil|SNOOZE_MS/,
+  'no timed re-nag fields in the updater');
 assert.match(updater, /skippedVersion/, 'skip persisted');
 assert.match(updater, /role', 'progressbar'/, 'download progress bar');
 assert.match(updater, /aria-valuenow/, 'progress value announced');

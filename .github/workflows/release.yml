@@ -66,6 +66,15 @@ jobs:
             exit 1
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Release notes must be short before anything builds
+        run: |
+          set -euo pipefail
+          node tools/check-release-notes.js --self-test
+          python3 scripts/release-notes.py "$VERSION" > notes.md
+          node tools/check-release-notes.js notes.md
 
   build-windows:
     needs: prepare
@@ -320,6 +329,9 @@ jobs:
         with:
           name: release-files
           path: dist
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
       - name: Publish the GitHub release
         run: |
           set -euo pipefail
@@ -330,6 +342,10 @@ jobs:
             python3 scripts/release-notes.py "$VERSION" \
               --debug-signed-android > notes.md
           fi
+          # Fail before publish if the body is a wall / carries jargon.
+          node tools/check-release-notes.js notes.md
+          python3 scripts/release-notes.py "$VERSION" --full \
+            > "dist/FULL-CHANGELOG-v$VERSION.md"
           gh release create "v$VERSION" dist/* \
             --title "AnF Spanish $VERSION" \
             --notes-file notes.md \

@@ -58,3 +58,12 @@ jobs:
         run: node --check app/recommendation-frames.js && node verify-recommendation-frames.js
       - name: Correction->check banned patterns (self-test + scan)
         run: node tools/check-banned-patterns.js
+      - name: Release notes short template (self-test + current version)
+        run: |
+          node tools/check-release-notes.js --self-test
+          VERSION=$(node -p "require('./package.json').version")
+          python3 scripts/release-notes.py "$VERSION" > /tmp/release-notes.md
+          node tools/check-release-notes.js /tmp/release-notes.md
+          python3 scripts/release-notes.py "$VERSION" --debug-signed-android > /tmp/release-notes-debug.md
+          node tools/check-release-notes.js /tmp/release-notes-debug.md
+          grep -q "AnF-Spanish-$VERSION-android-debug-signed.apk" /tmp/release-notes-debug.md
