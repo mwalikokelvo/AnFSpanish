@@ -28,6 +28,24 @@ if (porPara && porPara.quiz.length === 3) {
     'both valid readings explained');
   check(route.q.includes('through Barcelona') && /route/.test(route.w), 'route meaning explicit');
 }
+// Test all four porque spellings in context, not just option counts.
+const porque = ANF_USAGE_DOUBTS.find(d => d.id === 'porque');
+check(!!porque && porque.quiz.length === 4, 'four porque spellings practiced');
+if (porque && porque.quiz.length === 4) {
+  const expected = ['por qué', 'porque', 'porqué', 'por que'];
+  porque.quiz.forEach((q, i) => {
+    check(q.o.slice().sort().join('|') === expected.slice().sort().join('|'),
+      'four distinct spellings for item ' + i);
+    q.o.forEach((choice, j) => check((j === q.a) === (choice === expected[i]),
+      'porque item ' + i + ': ' + choice + ' scored correctly'));
+  });
+  check(/se caracteriza ___ todas las clases son prácticas/.test(porque.quiz[3].q) &&
+    /Caracterizarse por requires por; que introduces what distinguishes the course/.test(porque.quiz[3].w),
+    'fourth item tests the governed preposition, not a causal or optional spelling');
+  check(/relative que/.test(porque.body) && /conjunction que/.test(porque.body) &&
+    /subjunctive expressing purpose, both por que and porque are accepted/.test(porque.body),
+    'relative and conjunction distinguished; purpose exception explained');
+}
 // Each mini-lesson appears once: a repeated id shows the same topic as two cards.
 const ids = ANF_USAGE_DOUBTS.map(d => d.id);
 check(new Set(ids).size === ids.length, 'usage-doubt ids are unique: ' + ids.join(', '));
