@@ -6,6 +6,18 @@ generated from the matching section below by `scripts/release-notes.py`,
 so keep one `## [x.y.z]` section per release.
 
 ## [Unreleased]
+
+## [1.4.0] — 2026-12-31
+
+> **Android: install the APK over the existing app. Never uninstall
+> first** — uninstalling deletes on-device progress. The APK is signed
+> with the same release key as 1.0.0, 1.1.0, 1.2.0 and 1.3.0, so it
+> updates in place.
+
+Everything merged since 1.3.0, bundled whole for Windows, Linux and
+Android as before: private sideload, no app stores, no ads, no
+spending. Device/ears UNVERIFIED unless an entry below says otherwise.
+
 - Recommendation Frames (Dec 31): in Phrase Frames, five recommendation strengths on one infinitive — tienes que > necesitas > deberías > podrías > puedes — with a swap-the-infinitive builder (travel, food, study, community), the full ladder on your phrase, a 10-situation contrast drill that scores each pick and names near misses, and a typed-sentence check that flags the a/que traps and shows the fix. Listen/Slow/Shadow/Record/Save reuse the Frames actions for eyes-free practice. Original examples throughout. Covered by `verify-recommendation-frames.js` in CI. Device/ears UNVERIFIED.
 - Naming scrub + AnF signature + update check on close (Dec 31): owner/assistant name traces removed from code, docs and tests (counts in the PR; functional identifiers, account username in URLs/API/CODEOWNERS, signing and git history retained as named exceptions; generic temperature-unit dictionary content stays), signature is AnF only, and a char-code gate (`tools/test-name-scrub.js`, wired through the CI-reached safe-links test) keeps it at zero. Updates now check automatically on start and on close (native close-request intercept; web/PWA backgrounding with the popup on return) as well as from the manual Check for updates button, with one popup — Download now / Remind me later / Skip version — reminder/skip persisted, one-click in-app download with progress, install over the existing app preserving data. Device/installer/ears UNVERIFIED.
 - AI — your switch (Dec 31): More now opens with a master AI switch, a cloud-explain switch that refuses Ask cloud before any request is built, and a default that new AI features start off until allowed. Local explanations, lessons and saved words are not AI and stay open free; private sessions apply the choice without saving it. Covered by `verify-ai-control.js`. Device UNVERIFIED.
