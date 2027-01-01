@@ -7,6 +7,7 @@ so keep one `## [x.y.z]` section per release.
 
 ## [Unreleased]
 
+- Thumb gate in CI (Dec 31): Free Shelf search, selects, check row and action inputs raised from 44px to the 48px thumb floor, and the thumb checker allowlist gained two bounded entries (Free Shelf checkbox glyph inside its 48px row; eyes-free meaning as non-tappable status). Covered by `tools/check-thumb-test.js` self-test + scan; wiring that checker into CI needs a workflows-permission push, so on this branch it is run manually and labelled not-wired. Device UNVERIFIED.
 - Frequency 20 (Dec 31): in the Frequency deck, twenty new words a day from the app's own graded set of 120 words (A1–B1, ranked by usefulness for daily life, original sentences throughout — no published frequency list copied), each recalled inside its sentence before reveal, with Listen in the chosen voice region. The twenty is date-allocated (finishing never unlocks another twenty the same day), due returns lead uncapped, and a missed word returns after 1 day, then 3 days, then 7 days. No coverage claim is made — what share of everyday speech the set covers is labelled UNVERIFIED, and the previous unverified coverage claims in the frequency view were removed. Private sessions neither read nor write progress, and toggling private reloads state so nothing crosses modes. Progress store is in the backup and account-sync allowlists. Covered by `verify-frequency-20.js` (run manually — not wired into CI; wiring needs a workflows-permission push). Device/ears UNVERIFIED.
 
 ## [1.4.0] — 2026-12-31
