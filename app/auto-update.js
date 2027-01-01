@@ -198,6 +198,92 @@
     return text.slice(0, max).replace(/\s+\S*$/, '') + '…';
   }
 
+  /* Popup summary (owner screenshot Dec 31, 2026): the 1.3.0 popup
+     showed raw markdown, Windows/Linux install instructions on an
+     Android phone, and a wall of text. The popup now shows at most
+     3 plain bullets for THIS platform only; size and install-over
+     guidance are added by the card itself. Markdown is stripped,
+     never rendered as markup and never shown raw. */
+  var PLATFORM_WORDS = {
+    android: /\b(android|apk)\b/i,
+    windows: /\b(windows|setup\.exe|portable\.zip|smartscreen)\b/i,
+    linux: /\b(linux|appimage|chmod)\b/i,
+    macos: /\b(macos|mac os|iphone|ipad|ios|dmg)\b/i,
+    web: /\b(web app|browser)\b/i
+  };
+  function stripMarkdown(text) {
+    return String(text || '')
+      .replace(/<!--[^]*?-->/g, ' ')
+      .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+      .replace(/https?:\/\/\S+/g, ' ')
+      .replace(/`([^`]*)`/g, '$1')
+      .replace(/\*\*([^*]+)\*\*/g, '$1')
+      .replace(/__([^_]+)__/g, '$1')
+      .replace(/\*([^*]+)\*/g, '$1')
+      .replace(/^\s{0,3}#{1,6}\s+/gm, '')
+      .replace(/^\s*>\s?/gm, '')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+  function cleanBullet(raw, platform) {
+    var text = stripMarkdown(raw);
+    /* Cut verifier/internal tails: "Covered by verify-x.js in CI.
+       Device UNVERIFIED." and friends never reach the user. */
+    text = text.replace(/\s*Covered by\b[^]*$/i, '');
+    text = text.replace(/\s*\b(?:verify|test)-[\w-]+\.(?:js|cjs|py)\b[^]*$/i, '');
+    text = text.replace(/\s*\([^)]*\bchecks?\b[^)]*\)/gi, '');
+    text = text.replace(/\s*[^.]*\bUNVERIFIED\b[^.]*\.?\s*$/i, '');
+    text = text.replace(/\s+/g, ' ').trim();
+    if (!text) return '';
+    /* Platform-only: a bullet naming another platform (and not this
+       one) is dropped, so Android never sees Windows/Linux steps. */
+    var mine = PLATFORM_WORDS[platform];
+    for (var name in PLATFORM_WORDS) {
+      if (name !== platform && PLATFORM_WORDS[name].test(text) &&
+          !(mine && mine.test(text))) return '';
+    }
+    /* Install/download instruction lines belong to the card's own
+       size + install-over lines, not the bullets. */
+    if (/^(android|windows|linux|iphone|ipad|macos)\s*:/i.test(text)) return '';
+    if (/\b(install over|never uninstall|make it executable|run anyway|allow installs)\b/i.test(text) &&
+        text.length < 160) return '';
+    if (/^full changelog\b/i.test(text)) return '';
+    return truncateNotes(text, 140);
+  }
+  function popupSummary(body, platform) {
+    if (typeof body !== 'string' || !body.trim()) return [];
+    var lines = body.replace(/\r\n/g, '\n').split('\n');
+    /* Prefer the What's new section; otherwise every bullet outside
+       Download/Install/Known-limits sections. */
+    var section = '', inWhatsNew = false, sawWhatsNew = false;
+    var whatsNew = [], other = [];
+    lines.forEach(function (line) {
+      var heading = /^#{1,3}\s+(.*)$/.exec(line);
+      if (heading) {
+        section = stripMarkdown(heading[1]).toLowerCase();
+        inWhatsNew = /what'?s new/.test(section);
+        if (inWhatsNew) sawWhatsNew = true;
+        return;
+      }
+      var bullet = /^\s*[-*]\s+(.*)$/.exec(line);
+      if (!bullet) return;
+      if (inWhatsNew) whatsNew.push(bullet[1]);
+      /* Old wall bodies put changelog bullets after the Install
+         section with no new heading, so collect every other bullet
+         and let cleanBullet drop platform/install/jargon lines. */
+      else other.push(bullet[1]);
+    });
+    var source = sawWhatsNew ? whatsNew : other;
+    var out = [];
+    for (var i = 0; i < source.length && out.length < 3; i++) {
+      var clean = cleanBullet(source[i], platform || 'web');
+      if (clean && out.indexOf(clean) < 0) out.push(clean);
+    }
+    return out;
+  }
+
   /* Honest failure verdict for a manual check. Only a network-level
      failure (fetch itself rejecting, e.g. TypeError) may be called
      'offline'. An HTTP answer (500 etc.) or an unreadable body is the
@@ -226,7 +312,9 @@
     decide: decide,
     failureStatus: failureStatus,
     formatSize: formatSize,
-    truncateNotes: truncateNotes
+    truncateNotes: truncateNotes,
+    stripMarkdown: stripMarkdown,
+    popupSummary: popupSummary
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.AnFSpanishAutoUpdate = api;
@@ -384,15 +472,19 @@
       }
     }
     if (platform === 'web') {
-      meta += ' Download now reloads the app in place with the new ' +
-        'build — no other site, and your progress stays on this device.';
+      meta += ' Download now reloads the app in place — no other ' +
+        'site, and your progress stays on this device.';
     }
-    meta += ' Free and ad-free, nothing locked; bundled data ' +
-      'licences are listed in More > About.';
     card.appendChild(el('p', 'au-meta', meta));
 
-    var notes = truncateNotes(release.body, 600);
-    if (notes) card.appendChild(el('p', 'au-notes', notes));
+    /* At most 3 plain bullets for this platform; never raw markdown,
+       never another platform's install steps, never a wall. */
+    var bullets = popupSummary(release.body, platform);
+    if (bullets.length) {
+      var list = el('ul', 'au-notes');
+      bullets.forEach(function (b) { list.appendChild(el('li', '', b)); });
+      card.appendChild(list);
+    }
 
     card.appendChild(el('p', 'au-meta',
       'Install it over the app you have — never uninstall first, ' +

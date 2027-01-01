@@ -1,11 +1,18 @@
 # Changelog
 
 All notable changes to AnF Spanish. The web app has no version numbers;
-versions here are for the native app releases on GitHub. Release notes are
-generated from the matching section below by `scripts/release-notes.py`,
-so keep one `## [x.y.z]` section per release.
+versions here are for the native app releases on GitHub. Keep one
+`## [x.y.z]` section per release with the full detail. The release BODY
+is short only (Download first, max 8 plain bullets, max 2 limit lines,
+full changelog linked as an asset): `scripts/release-notes.py` builds it
+from the `<!-- user-notes ... -->` and `<!-- user-limits ... -->` blocks
+inside the section, and `tools/check-release-notes.js` fails CI and the
+release before publish if the body is a wall or carries verifier jargon.
+Never dump this section into the body.
 
 ## [Unreleased]
+
+- Short release notes + update popup (Dec 31): release body is Download first, max 8 plain bullets, max 2 limit lines, full changelog as a linked asset; a length/template/no-jargon check fails CI and the release before publish. Update popup shows only your platform, plain text (no raw markdown), at most 3 bullets plus size and install-over guidance, and downloads in-app with no browser reroute. Device UNVERIFIED.
 
 - Local dictation (Dec 31): engine registry/picker with real licences, one pinned TinyASR Spanish pack (32,201,841 bytes, SHA-256 pinned) downloaded one-click inside the app with progress/pause/resume/cancel and SHA verification before install, transcript word-check surface (accent-aware, ñ never folded). Dictate stays disabled with the reason named until a native/WASM bridge and a verified model are both present — no engine binary is bundled in this build. Covered by `verify-local-asr.js` (run manually — not wired into CI; wiring needs a workflows-permission push, exact owed step named in the PR). Device/ears UNVERIFIED.
 - No-tracker + form-UX gates (Dec 31): `tools/test-no-trackers.js` scans every shipped top-level app js/html/css/webmanifest for tracker/analytics domains and SDK calls plus remote loads in HTML/CSS, with hostile planted-tracker fixtures that must fail; form-UX rules (persistent labels, DOB number-pad mask + age echo, 16px floor, inline errors) are covered by `verify-form-ux.js`. Known limits, labelled: top-level scan only (vendor/assets not scanned), protocol-relative or unquoted remote loads can escape the HTML pattern, and JS fetch to a tracker domain without a named SDK/domain match is uncovered. Wiring both gates into CI needs a workflows-permission push, so on this branch they are run manually and labelled not-wired; the exact owed CI steps are named in the PR. Device UNVERIFIED.
@@ -13,6 +20,21 @@ so keep one `## [x.y.z]` section per release.
 - Frequency 20 (Dec 31): in the Frequency deck, twenty new words a day from the app's own graded set of 120 words (A1–B1, ranked by usefulness for daily life, original sentences throughout — no published frequency list copied), each recalled inside its sentence before reveal, with Listen in the chosen voice region. The twenty is date-allocated (finishing never unlocks another twenty the same day), due returns lead uncapped, and a missed word returns after 1 day, then 3 days, then 7 days. No coverage claim is made — what share of everyday speech the set covers is labelled UNVERIFIED, and the previous unverified coverage claims in the frequency view were removed. Private sessions neither read nor write progress, and toggling private reloads state so nothing crosses modes. Progress store is in the backup and account-sync allowlists. Covered by `verify-frequency-20.js` (run manually — not wired into CI; wiring needs a workflows-permission push). Device/ears UNVERIFIED.
 
 ## [1.4.0] — 2026-12-31
+
+<!-- user-notes
+- Recommendation Frames: five strengths from *tienes que* to *puedes*, builder, scored drill, typed check.
+- Updates check on start and close: Download now / Remind me later / Skip version, one-click in-app download.
+- Master AI switch in More; new AI features start off until you allow them.
+- Eyes-free review: hear a saved word, recall it, then hear the meaning.
+- Android voice fixed, so spoken features are no longer silent in the APK.
+- Biblioteca graduada: 32 original graded stories (A1–B2) with key words, listening and questions.
+- Escenas: visual scenes, guided path, repeat-out-loud practice, 20-question exam.
+- More practice: street Spanish, dictation, Read Room, daily loop, safer optional sync.
+-->
+<!-- user-limits
+Device and listening checks are still UNVERIFIED on real phones for this build.
+Windows may warn it is not code-signed: "More info", then "Run anyway".
+-->
 
 > **Android: install the APK over the existing app. Never uninstall
 > first** — uninstalling deletes on-device progress. The APK is signed

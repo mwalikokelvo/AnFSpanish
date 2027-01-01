@@ -154,4 +154,63 @@ assert.equal(A.failureStatus(new TypeError('Failed to fetch')), 'offline',
 assert.equal(A.failureStatus(null), 'error');
 assert.equal(A.failureStatus(undefined), 'error');
 
+/* Popup summary: platform-only, plain text, max 3 bullets.
+   Regression for the owner screenshot (Dec 31, 2026): raw markdown,
+   Windows/Linux instructions on Android, wall of text. */
+const shortBody = [
+  '## Download',
+  '- **Android:** [APK](https://example.invalid/a.apk) — install over existing, keep data.',
+  '- **Windows:** [setup.exe](https://example.invalid/s.exe) or [portable.zip](https://example.invalid/p.zip)',
+  '- **Linux:** [AppImage](https://example.invalid/a.AppImage)',
+  '',
+  "## What's new",
+  '- Recommendation Frames: five strengths, builder, scored drill.',
+  '- Updates check on start and close, one-click in-app download.',
+  '- Master AI switch in More; new AI features start off.',
+  '- Eyes-free review of saved words.',
+  '- Android voice fixed in the APK.',
+  '',
+  '## Known limits',
+  'Device checks are still UNVERIFIED on real phones.',
+  '',
+  'Full changelog: [FULL-CHANGELOG-v1.4.0.md](https://example.invalid/FULL-CHANGELOG-v1.4.0.md)',
+].join('\n');
+const androidBullets = A.popupSummary(shortBody, 'android');
+assert.equal(androidBullets.length, 3, 'popup shows at most 3 bullets');
+assert.ok(androidBullets[0].startsWith('Recommendation Frames'));
+for (const b of androidBullets) {
+  assert.ok(!/[#*`]|\]\(|https?:/.test(b), 'no raw markdown in popup: ' + b);
+  assert.ok(!/windows|linux|appimage|setup\.exe/i.test(b),
+    'no other-platform instructions on Android: ' + b);
+}
+assert.deepEqual(A.popupSummary(shortBody, 'windows'), androidBullets,
+  'same plain bullets on Windows, no Android/APK line');
+assert.deepEqual(A.popupSummary('', 'android'), []);
+assert.deepEqual(A.popupSummary(null, 'android'), []);
+
+/* Old wall body: install section and verifier tails never surface. */
+const wallBody = [
+  '# AnF Spanish 1.3.0',
+  '',
+  '## Install',
+  '- **Windows:** run `AnF-Spanish-1.3.0-windows-setup.exe`, SmartScreen: More info, Run anyway.',
+  '- **Linux:** download the AppImage, chmod +x, run it.',
+  '- **Android:** download the APK and open it to install.',
+  '',
+  '- Eyes-free review: hear a saved word, recall it, then hear the meaning. Covered by `verify-eyes-free-review.js`. Device/ears UNVERIFIED.',
+  '- Biblioteca graduada: 32 original graded stories. Covered by `scripts/verify-graded-library.js` (909 checks). Device UNVERIFIED.',
+  '- Windows-only installer polish. Covered by `verify-thing.js` in CI.',
+  '- Escenas: visual scenes and a guided path.',
+].join('\n');
+const wallBullets = A.popupSummary(wallBody, 'android');
+assert.equal(wallBullets.length, 3);
+assert.ok(wallBullets[0].startsWith('Eyes-free review'));
+for (const b of wallBullets) {
+  assert.ok(!/verify-|Covered by|UNVERIFIED|909|windows|linux|smartscreen|chmod/i.test(b),
+    'no jargon or other-platform text from wall body: ' + b);
+  assert.ok(b.length <= 141, 'bullet bounded: ' + b);
+}
+assert.equal(A.stripMarkdown('**Bold** [link](https://example.invalid) `code`'),
+  'Bold link code');
+
 console.log('auto-update ok');
