@@ -47,17 +47,22 @@ var ANF_USAGE_DOUBTS = [
   },
   {
     id: 'sino-si-no',
-    title: '«Sino» or «si no»?',
-    body: 'Sino (one word) means “but rather” or “except” after a negative: No quiero café, sino té (I do not want coffee, but rather tea). Si no (two words) means “if not”: Si no llueve, salimos (If it does not rain, we go out). The single word sino never starts a sentence that means “if not”; that is always si no. A quick check: if you can replace the phrase with “but rather”, write sino; if you can replace it with “if not”, write si no.',
+    title: '«Sino», «sino que» or «si no»?',
+    body: 'Sino (one word) means “but rather” or “except” after a negative: No quiero café, sino té (I do not want coffee, but rather tea). When correcting one statement with another that has its own finite verb, use sino que: No guardé la llave, sino que la dejé en la mesa. Si no (two words) means “if not”: Si no llueve, salimos (If it does not rain, we go out). The condition can be left understood: Anota el número; si no, se te olvidará (otherwise you will forget it). Ask yourself: am I correcting a negative statement, or describing what happens if a condition is not met? The same spelling distinction applies in Spain, Mexico and Argentina.',
     examples: [
       { es: 'No es grande, sino pequeño.', en: 'It is not big, but rather small.' },
       { es: 'Si no vienes, te llamo.', en: 'If you do not come, I will call you.' },
-      { es: 'No lo hizo él, sino ella.', en: 'He did not do it, but rather she did.' }
+      { es: 'No lo hizo él, sino ella.', en: 'He did not do it, but rather she did.' },
+      { es: 'No guardé la llave, sino que la dejé en la mesa.', en: 'I did not put the key away; I left it on the table instead.' },
+      { es: 'Anota el número; si no, se te olvidará.', en: 'Write down the number; otherwise you will forget it.' }
     ],
     quiz: [
       { q: 'Which fits: “No quiero agua, ___ zumo”?', o: ['sino', 'si no', 'both', 'neither'], a: 0, w: 'Sino means “but rather” after a negative.' },
       { q: 'Which fits: “___ estudias, no apruebas”?', o: ['Sino', 'Si no', 'both', 'neither'], a: 1, w: 'Si no means “if not”.' },
-      { q: '“No es rojo, ___ azul” — which?', o: ['sino', 'si no', 'both', 'neither'], a: 0, w: 'But rather = sino.' }
+      { q: '“No es rojo, ___ azul” — which?', o: ['sino', 'si no', 'both', 'neither'], a: 0, w: 'But rather = sino.' },
+      { q: '“No compré el mapa, ___ lo dibujé.” (I drew it instead.)', o: ['sino', 'sino que', 'si no', 'neither'], a: 1, w: 'Sino que introduces the corrective statement with its own finite verb, dibujé.' },
+      { q: '“Anota el número; ___, se te olvidará.” (Otherwise, you will forget it.)', o: ['sino', 'sino que', 'si no', 'neither'], a: 2, w: 'Si no means otherwise here: if you do not write it down.' },
+      { q: '“No fue un error, ___ una decisión.” (It was a decision instead.)', o: ['sino', 'sino que', 'si no', 'neither'], a: 0, w: 'Sino introduces the contrasting noun phrase una decisión, not a new finite clause.' }
     ]
   }
 
