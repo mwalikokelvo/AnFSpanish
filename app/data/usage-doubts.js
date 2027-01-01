@@ -65,15 +65,16 @@ var ANF_USAGE_DOUBTS = [
   ,{
     id: "a-bordo",
     title: "«A bordo» not «abordo»",
-    body: "A bordo (two words) means “on board” a ship, plane or train: subimos a bordo (we go on board). Abordo is a form of the verb abordar (to board, to approach): abordo el tema (I approach the subject) or el barco aborda (the ship boards). Never write abordo when you mean “on board”; that is always a bordo. FundéuRAE has recommended the two-word form for the location sense.",
+    body: "A bordo (two words) means on board a vehicle. Use a bordo on its own when the vehicle is understood, or a bordo de before naming the vehicle: viajamos a bordo de un avión pequeño. Abordo is the yo form of abordar (to board a vehicle or to tackle a subject): el lunes abordo esta duda en clase. Abordo is also a rare noun for the act of boarding another vessel, not the expression for being on board. FundéuRAE recommends the two-word form for the location sense.",
     examples: [
       { es: "Los pasajeros subieron a bordo.", en: "The passengers went on board." },
-      { es: "Abordo el problema mañana.", en: "I will approach the problem tomorrow." }
+      { es: "Viajamos a bordo de un avión pequeño.", en: "We travel on board a small plane." },
+      { es: "El lunes abordo esta duda en clase.", en: "On Monday I will tackle this question in class." }
     ],
     quiz: [
-      { q: "On board a plane is…", o: ["a bordo", "abordo", "a bordo de", "abordar"], a: 0, w: "A bordo is two words for the location." },
-      { q: "«Abordo el tema» means…", o: ["I approach the subject", "I go on board the subject", "the subject is on board", "I board the topic"], a: 0, w: "Abordo is the yo form of abordar." },
-      { q: "Which is correct for “we are on board”?", o: ["Estamos a bordo", "Estamos abordo", "Estamos a bordo de", "Estamos abordamos"], a: 0, w: "Always a bordo for the place." }
+      { q: "«Estamos ___ un avión pequeño.» (We are on board a small plane.)", o: ["a bordo", "abordo", "a bordo de", "abordar"], a: 2, w: "Use a bordo de when the vehicle is named after the expression." },
+      { q: "«Yo ___ este problema mañana.» (I'll tackle this problem tomorrow.)", o: ["a bordo", "abordo", "a bordo de", "abordar"], a: 1, w: "Abordo is the yo form of abordar, here meaning to tackle a problem." },
+      { q: "«Ya estamos ___.» (We're already on board.)", o: ["a bordo", "abordo", "a bordo de", "abordar"], a: 0, w: "A bordo works on its own when the vehicle is understood; de would need a complement." }
     ]
   }
   ,{
