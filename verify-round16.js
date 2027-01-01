@@ -176,8 +176,8 @@ for (const v of Object.keys(NEW)) {
     check(vb.frames.every(f => f.s.indexOf('___') !== -1 && f.s.indexOf('(' + v + ')') !== -1), v + ' has a malformed frame');
   }
 }
-check(DRILL_VERBS.length === 49, 'DRILL_VERBS count: ' + DRILL_VERBS.length + ' (want 49)');
-check(DRILL_VERBS.reduce((a, vb) => a + vb.frames.length, 0) === 314, 'total drill frames is not 314');
+check(DRILL_VERBS.length === 51, 'DRILL_VERBS count: ' + DRILL_VERBS.length + ' (want 51)');
+check(DRILL_VERBS.reduce((a, vb) => a + vb.frames.length, 0) === 320, 'total drill frames is not 320');
 // -uir present/subjunctive now carry the y in every person and are
 // drilled as such (construyo/construya, never construo/construá).
 check(drillForm('construir', 0, 'present') === 'construyo', 'construir yo present is not construyo');

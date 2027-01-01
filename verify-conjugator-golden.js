@@ -8,6 +8,11 @@
 // riais without accent, monosyllabic since the 2010 orthography;
 // sonrió/sonriáis keep it — and the standard pronominal pattern
 // (me/te/se/nos/os/se, levántate, levantémonos, levantaos).
+// Imperfect subjunctive is checked in BOTH series (-ra and -se:
+// hablara/hablase, fuera/fuese, riera/riese — same meaning, built on
+// the ellos preterite minus -ron). vestirse/morirse stem changes
+// (me visto/se vistió/vistiéndose; me muero/se murió/muriéndose,
+// participle muerto) are golden too.
 // Every form is checked three ways where applicable: conjugate(),
 // the displayed conjugationTables(), and drillForm() — display and
 // drill must never disagree. Person order in tables: yo, tú, él,
@@ -41,6 +46,7 @@ const GOLDEN = {
     subjunctive: ['construya', 'construyas', 'construya', 'construyamos', 'construyáis', 'construyan'],
     preterite: ['construí', 'construiste', 'construyó', 'construimos', 'construisteis', 'construyeron'],
     impSubjunctive: ['construyera', 'construyeras', 'construyera', 'construyéramos', 'construyerais', 'construyeran'],
+    impSubjunctiveSe: ['construyese', 'construyeses', 'construyese', 'construyésemos', 'construyeseis', 'construyesen'],
     imperative: ['—', 'construye', 'construya', 'construyamos', 'construid', 'construyan'],
     gerund: 'construyendo', participle: 'construido'
   },
@@ -49,6 +55,7 @@ const GOLDEN = {
     subjunctive: ['huya', 'huyas', 'huya', 'huyamos', 'huyáis', 'huyan'],
     preterite: ['huí', 'huiste', 'huyó', 'huimos', 'huisteis', 'huyeron'],
     imperative: ['—', 'huye', 'huya', 'huyamos', 'huid', 'huyan'],
+    impSubjunctiveSe: ['huyese', 'huyeses', 'huyese', 'huyésemos', 'huyeseis', 'huyesen'],
     gerund: 'huyendo', participle: 'huido'
   },
   incluir: {
@@ -62,6 +69,7 @@ const GOLDEN = {
     subjunctive: ['siga', 'sigas', 'siga', 'sigamos', 'sigáis', 'sigan'],
     preterite: ['seguí', 'seguiste', 'siguió', 'seguimos', 'seguisteis', 'siguieron'],
     imperative: ['—', 'sigue', 'siga', 'sigamos', 'seguid', 'sigan'],
+    impSubjunctiveSe: ['siguiese', 'siguieses', 'siguiese', 'siguiésemos', 'siguieseis', 'siguiesen'],
     gerund: 'siguiendo'
   },
   'oír': {
@@ -69,6 +77,7 @@ const GOLDEN = {
     subjunctive: ['oiga', 'oigas', 'oiga', 'oigamos', 'oigáis', 'oigan'],
     preterite: ['oí', 'oíste', 'oyó', 'oímos', 'oísteis', 'oyeron'],
     impSubjunctive: ['oyera', 'oyeras', 'oyera', 'oyéramos', 'oyerais', 'oyeran'],
+    impSubjunctiveSe: ['oyese', 'oyeses', 'oyese', 'oyésemos', 'oyeseis', 'oyesen'],
     imperative: ['—', 'oye', 'oiga', 'oigamos', 'oíd', 'oigan'],
     gerund: 'oyendo', participle: 'oído'
   },
@@ -82,6 +91,7 @@ const GOLDEN = {
     subjunctive: ['ría', 'rías', 'ría', 'riamos', 'riais', 'rían'],
     preterite: ['reí', 'reíste', 'rio', 'reímos', 'reísteis', 'rieron'],
     impSubjunctive: ['riera', 'rieras', 'riera', 'riéramos', 'rierais', 'rieran'],
+    impSubjunctiveSe: ['riese', 'rieses', 'riese', 'riésemos', 'rieseis', 'riesen'],
     imperative: ['—', 'ríe', 'ría', 'riamos', 'reíd', 'rían'],
     gerund: 'riendo', participle: 'reído'
   },
@@ -90,6 +100,7 @@ const GOLDEN = {
     subjunctive: ['sonría', 'sonrías', 'sonría', 'sonriamos', 'sonriáis', 'sonrían'],
     preterite: ['sonreí', 'sonreíste', 'sonrió', 'sonreímos', 'sonreísteis', 'sonrieron'],
     impSubjunctive: ['sonriera', 'sonrieras', 'sonriera', 'sonriéramos', 'sonrierais', 'sonrieran'],
+    impSubjunctiveSe: ['sonriese', 'sonrieses', 'sonriese', 'sonriésemos', 'sonrieseis', 'sonriesen'],
     imperative: ['—', 'sonríe', 'sonría', 'sonriamos', 'sonreíd', 'sonrían'],
     gerund: 'sonriendo', participle: 'sonreído'
   },
@@ -106,6 +117,7 @@ const GOLDEN = {
     subjunctive: ['lea', 'leas', 'lea', 'leamos', 'leáis', 'lean'],
     preterite: ['leí', 'leíste', 'leyó', 'leímos', 'leísteis', 'leyeron'],
     imperative: ['—', 'lee', 'lea', 'leamos', 'leed', 'lean'],
+    impSubjunctiveSe: ['leyese', 'leyeses', 'leyese', 'leyésemos', 'leyeseis', 'leyesen'],
     gerund: 'leyendo', participle: 'leído'
   },
   caer: {
@@ -113,13 +125,15 @@ const GOLDEN = {
     subjunctive: ['caiga', 'caigas', 'caiga', 'caigamos', 'caigáis', 'caigan'],
     preterite: ['caí', 'caíste', 'cayó', 'caímos', 'caísteis', 'cayeron'],
     imperative: ['—', 'cae', 'caiga', 'caigamos', 'caed', 'caigan'],
+    impSubjunctiveSe: ['cayese', 'cayeses', 'cayese', 'cayésemos', 'cayeseis', 'cayesen'],
     gerund: 'cayendo', participle: 'caído'
   }
 };
 
 const TENSE_TABLE = {
   present: 'Present', preterite: 'Preterite', subjunctive: 'Present subjunctive',
-  impSubjunctive: 'Imperfect subjunctive (–ra forms)', imperative: 'Imperative (affirmative)'
+  impSubjunctive: 'Imperfect subjunctive (–ra forms)',
+  impSubjunctiveSe: 'Imperfect subjunctive (–se forms)', imperative: 'Imperative (affirmative)'
 };
 for (const verb of Object.keys(GOLDEN)) {
   const want = GOLDEN[verb];
@@ -149,6 +163,7 @@ const PRONOMINAL = {
     preterite: ['me levanté', 'te levantaste', 'se levantó', 'nos levantamos', 'os levantasteis', 'se levantaron'],
     subjunctive: ['me levante', 'te levantes', 'se levante', 'nos levantemos', 'os levantéis', 'se levanten'],
     imperative: ['—', 'levántate', 'levántese', 'levantémonos', 'levantaos', 'levántense'],
+    impSubjunctiveSe: ['me levantase', 'te levantases', 'se levantase', 'nos levantásemos', 'os levantaseis', 'se levantasen'],
     perfect: ['me he levantado', 'te has levantado', 'se ha levantado', 'nos hemos levantado', 'se han levantado', 'os habéis levantado']
   },
   dormirse: {
@@ -163,7 +178,8 @@ const PRONOMINAL = {
     present: ['me voy', 'te vas', 'se va', 'nos vamos', 'os vais', 'se van'],
     preterite: ['me fui', 'te fuiste', 'se fue', 'nos fuimos', 'os fuisteis', 'se fueron'],
     subjunctive: ['me vaya', 'te vayas', 'se vaya', 'nos vayamos', 'os vayáis', 'se vayan'],
-    imperative: ['—', 'vete', 'váyase', 'vámonos', 'idos', 'váyanse']
+    imperative: ['—', 'vete', 'váyase', 'vámonos', 'idos', 'váyanse'],
+    impSubjunctiveSe: ['me fuese', 'te fueses', 'se fuese', 'nos fuésemos', 'os fueseis', 'se fuesen']
   },
   'reírse': {
     gerund: 'riéndose',
@@ -181,6 +197,23 @@ const PRONOMINAL = {
     present: ['me caigo', 'te caes', 'se cae', 'nos caemos', 'os caéis', 'se caen'],
     preterite: ['me caí', 'te caíste', 'se cayó', 'nos caímos', 'os caísteis', 'se cayeron'],
     imperative: ['—', 'cáete', 'cáigase', 'caigámonos', 'caeos', 'cáiganse']
+  },
+  vestirse: {
+    gerund: 'vistiéndose', participle: 'vestido',
+    present: ['me visto', 'te vistes', 'se viste', 'nos vestimos', 'os vestís', 'se visten'],
+    preterite: ['me vestí', 'te vestiste', 'se vistió', 'nos vestimos', 'os vestisteis', 'se vistieron'],
+    subjunctive: ['me vista', 'te vistas', 'se vista', 'nos vistamos', 'os vistáis', 'se vistan'],
+    impSubjunctive: ['me vistiera', 'te vistieras', 'se vistiera', 'nos vistiéramos', 'os vistierais', 'se vistieran'],
+    impSubjunctiveSe: ['me vistiese', 'te vistieses', 'se vistiese', 'nos vistiésemos', 'os vistieseis', 'se vistiesen'],
+    imperative: ['—', 'vístete', 'vístase', 'vistámonos', 'vestíos', 'vístanse']
+  },
+  morirse: {
+    gerund: 'muriéndose', participle: 'muerto',
+    present: ['me muero', 'te mueres', 'se muere', 'nos morimos', 'os morís', 'se mueren'],
+    preterite: ['me morí', 'te moriste', 'se murió', 'nos morimos', 'os moristeis', 'se murieron'],
+    subjunctive: ['me muera', 'te mueras', 'se muera', 'nos muramos', 'os muráis', 'se mueran'],
+    impSubjunctiveSe: ['me muriese', 'te murieses', 'se muriese', 'nos muriésemos', 'os murieseis', 'se muriesen'],
+    imperative: ['—', 'muérete', 'muérase', 'murámonos', 'moríos', 'muéranse']
   },
   llamarse: {
     present: ['me llamo', 'te llamas', 'se llama', 'nos llamamos', 'os llamáis', 'se llaman'],
@@ -230,6 +263,24 @@ for (const [verb, subj, imp] of [
   if (subjTable) eq(subjTable[1], subj, verb + ' displayed subjunctive');
   if (impTable) eq(impTable[1], imp, verb + ' displayed imperative');
 }
+// Irregular -se series displayed and drilled (fuese, tuviese, hiciese).
+for (const [verb, seForms] of [
+  ['ser', ['fuese', 'fueses', 'fuese', 'fuésemos', 'fueseis', 'fuesen']],
+  ['tener', ['tuviese', 'tuvieses', 'tuviese', 'tuviésemos', 'tuvieseis', 'tuviesen']],
+  ['hacer', ['hiciese', 'hicieses', 'hiciese', 'hiciésemos', 'hicieseis', 'hiciesen']],
+  ['hablar', ['hablase', 'hablases', 'hablase', 'hablásemos', 'hablaseis', 'hablasen']]
+]) {
+  const displayed = conjugationTables(verb);
+  const seTable = displayed.tables.filter(t => t[0] === 'Imperfect subjunctive (–se forms)')[0];
+  check(!!seTable, verb + ' -se table missing');
+  if (seTable) eq(seTable[1], seForms, verb + ' displayed -se');
+  eq([0, 1, 2, 3, 4, 5].map(pi => drillForm(verb, pi, 'impSubjunctiveSe')),
+    drillOrder(seForms), verb + ' drill -se');
+}
+// Satisfacer stays not-shown in both series, display and drill alike.
+check(!conjugationTables('satisfacer').tables.some(t => t[0].indexOf('Imperfect subjunctive') === 0),
+  'satisfacer imperfect subjunctive shown');
+check(drillForm('satisfacer', 0, 'impSubjunctiveSe') === null, 'satisfacer drill -se not null');
 
 // Drill coverage: the corrected classes and pronominal verbs are
 // actually drilled, in the persons that used to be wrong, and every
@@ -241,16 +292,17 @@ const WRONG = ['construo', 'construes', 'construe', 'construa', 'huo', 'hue',
 const drillVerbs = {};
 DRILL_VERBS.forEach(vb => { drillVerbs[vb.v] = vb; });
 for (const v of ['construir', 'huir', 'oír', 'reír', 'sonreír', 'caer',
-  'levantarse', 'llamarse', 'dormirse', 'irse', 'caerse']) {
+  'levantarse', 'llamarse', 'dormirse', 'irse', 'caerse', 'vestirse', 'morirse']) {
   check(!!drillVerbs[v], 'drill verb missing: ' + v);
 }
 const TENSES = ['present', 'preterite', 'imperfect', 'future',
-  'conditional', 'perfect', 'subjunctive', 'impSubjunctive'];
+  'conditional', 'perfect', 'subjunctive', 'impSubjunctive', 'impSubjunctiveSe'];
 for (const vb of DRILL_VERBS) {
   for (const f of vb.frames) {
     for (const t of TENSES) {
-      if (!f.t && ['conditional', 'perfect', 'subjunctive', 'impSubjunctive'].indexOf(t) !== -1) continue;
-      if (f.t && f.t.indexOf(t) === -1) continue;
+      if (!f.t && ['conditional', 'perfect', 'subjunctive', 'impSubjunctive', 'impSubjunctiveSe'].indexOf(t) !== -1) continue;
+      if (f.t && f.t.indexOf(t) === -1 &&
+          !(t === 'impSubjunctiveSe' && f.t.indexOf('impSubjunctive') !== -1)) continue;
       const form = drillForm(vb.v, f.p, t);
       check(form !== null && form !== undefined && String(form).indexOf('null') === -1,
         'drill null/garbage: ' + vb.v + ' pi ' + f.p + ' ' + t + ' -> ' + form);
@@ -262,13 +314,17 @@ for (const vb of DRILL_VERBS) {
 // The specific persons the old drill avoided now have frames.
 function hasFrame(verb, p, tense) {
   const vb = drillVerbs[verb];
-  return !!vb && vb.frames.some(f => f.p === p && (!f.t || f.t.indexOf(tense) !== -1) &&
+  return !!vb && vb.frames.some(f => f.p === p &&
+    (!f.t || f.t.indexOf(tense) !== -1 ||
+      (tense === 'impSubjunctiveSe' && f.t.indexOf('impSubjunctive') !== -1)) &&
     (f.t || ['present', 'preterite', 'imperfect', 'future'].indexOf(tense) !== -1));
 }
 for (const [v, p, t] of [['construir', 0, 'present'], ['construir', 1, 'subjunctive'],
   ['huir', 0, 'present'], ['oír', 0, 'present'], ['reír', 2, 'preterite'],
   ['levantarse', 0, 'present'], ['levantarse', 5, 'present'],
-  ['dormirse', 2, 'preterite'], ['irse', 3, 'present']]) {
+  ['dormirse', 2, 'preterite'], ['irse', 3, 'present'],
+  ['vestirse', 0, 'present'], ['morirse', 2, 'preterite'],
+  ['construir', 0, 'impSubjunctiveSe'], ['morirse', 4, 'impSubjunctiveSe']]) {
   check(hasFrame(v, p, t), 'drill frame missing: ' + v + ' pi ' + p + ' ' + t);
 }
 

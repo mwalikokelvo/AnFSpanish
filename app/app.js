@@ -2341,6 +2341,30 @@
     }
     return attached;
   }
+  /* Imperfect subjunctive, both series: -ra (hablara, comiera,
+     fuera) and -se (hablase, comiese, fuese) mean the same and are
+     built on the 3rd-person plural preterite minus -ron, so every
+     preterite irregularity carries over (pidieron -> pidiera /
+     pidiese, condujeron -> condujera / condujese, rieron -> riera /
+     riese, fueron -> fuera / fuese). Nosotros/vosotros stress the
+     stem vowel itself (habl-Á-ramos / habl-Á-semos, habl-A-rais /
+     habl-A-seis), so the stem's final vowel drops before those two
+     endings. The ending vowel is the stem's final vowel, not the
+     verb class: an irregular -ar preterite stem can end in e
+     (anduvie- -> anduvi-É-ramos / anduvi-É-semos). Person order is
+     the 6-person table order. */
+  function impSubjForms(preterite3pl, series) {
+    var base = preterite3pl.slice(0, -3);
+    var aStem = base.slice(-1) === 'a';
+    var ends = series === 'se'
+      ? (aStem ? ['se', 'ses', 'se', 'ásemos', 'aseis', 'sen']
+               : ['se', 'ses', 'se', 'ésemos', 'eseis', 'sen'])
+      : (aStem ? ['ra', 'ras', 'ra', 'áramos', 'arais', 'ran']
+               : ['ra', 'ras', 'ra', 'éramos', 'erais', 'ran']);
+    return ends.map(function (e, i) {
+      return (i === 3 || i === 4 ? base.slice(0, -1) : base) + e;
+    });
+  }
   /* Stem-change helpers — shared with the drill (STEM_CHANGE and
      DRILL_PRET_OVERRIDES below). The present-tense changed stem applies
      to every person except nosotros/vosotros; -ir verbs raise the vowel
@@ -2602,44 +2626,18 @@
       if (COMP_FUT_STEMS[compBase] && v !== 'bendecir' && v !== 'maldecir') { futureBase = compPrefix + COMP_FUT_STEMS[compBase]; condBase = compPrefix + COMP_FUT_STEMS[compBase]; }
       if (ANF_V3.IRREGULAR[compBase].gerund) gerund = compPrefix + ANF_V3.IRREGULAR[compBase].gerund;
     }
-    /* Imperfect subjunctive (-ra forms only; the -se forms are not
-       shown): built on the 3rd-person plural preterite minus -ron — the
-       same stem that carries every preterite irregularity (pidieron ->
-       pidiera, condujeron -> condujera, leyeron -> leyera). The
-       nosotros and vosotros forms stress the stem vowel itself
-       (habl-Á-ramos, habl-A-rais), so the stem's final vowel drops
-       before those two endings: habla- -> habl- + áramos / arais,
-       comie- -> comi- + éramos / ierais. The ending's vowel is the
-       stem's final vowel, not the verb class: an irregular -ar
-       preterite stem can end in e (anduvie- -> anduvi-É-ramos), so
-       keying off the class derived desanduviáramos before this fix
-       (content round 10). */
-    var impSubjBase = preterite[5].slice(0, -3);
-    var impSubjEnds = impSubjBase.slice(-1) === 'a' ? ['ra', 'ras', 'ra', 'áramos', 'arais', 'ran'] : ['ra', 'ras', 'ra', 'éramos', 'erais', 'ran'];
-    var impSubjunctive = impSubjEnds.map(function (e, i) {
-      /* Nosotros and vosotros stress the stem vowel itself
-         (habl-Á-ramos, habl-A-rais), so the stem's final vowel drops
-         before those two endings: habla- -> habl-, comie- -> comi-. */
-      return (i === 3 || i === 4 ? impSubjBase.slice(0, -1) : impSubjBase) + e;
-    });
-    /* The 16 irregulars carry their imperfect subjunctive verbatim in
-       IRREG_TENSES (their preterite is irregular, so the derivation
-       above would be wrong: ser -> siera). -eír verbs now derive
-       correctly from the corrected preterite (rieron → riera,
-       riéramos), so they are shown like every other verb. */
+    /* Imperfect subjunctive, -ra and -se series side by side
+       (impSubjForms above). The 16 irregulars carry their -ra forms
+       verbatim in IRREG_TENSES; their -se forms derive from the same
+       corrected preterite (fueron -> fuese, tuvieron -> tuviese).
+       -eír verbs derive from the corrected preterite too (rieron ->
+       riera / riese). Satisfacer stays nulled in both series, as
+       before: null means "not shown", never a wrong form. */
+    var impSubjunctive = impSubjForms(preterite[5], 'ra');
+    var impSubjunctiveSe = impSubjForms(preterite[5], 'se');
     var irTImp = (typeof IRREG_TENSES !== 'undefined') ? IRREG_TENSES[v] : null;
     if (irTImp && irTImp.impSubjunctive) impSubjunctive = irTImp.impSubjunctive;
-    /* andar / traer / caber and their compounds used to be nulled
-       here (content round 9): their preterite stem was wrong, so the
-       derivation above gave andara, trayera, cabiera. Content round
-       10 corrected the preterite (verbatim tables for the bare verbs,
-       prefix + base table for the compounds), so the derivation is
-       now right and the guard lifts — except satisfacer, whose
-       preterite is satisfice, not satisf- + hice, so its stem is
-       still wrong and it stays nulled: null means "not shown", never
-       a wrong form. The 16 IRREG_TENSES verbs are already handled
-       above, so this guard only fires for satisfacer. */
-    else if (v === 'satisfacer') impSubjunctive = null;
+    else if (v === 'satisfacer') { impSubjunctive = null; impSubjunctiveSe = null; }
     var imperative = E.imperative.map(function (e, i) {
       if (e === null) return '—';
       /* Content round 12: hacer/traer compounds take their imperative
@@ -2700,6 +2698,7 @@
     if ((compBase === 'hacer' || compBase === 'traer' || compBase === 'poner' || (compBase === 'decir' && v !== 'bendecir' && v !== 'maldecir')) && typeof ANF_V3 !== 'undefined' && ANF_V3.IRREGULAR[compBase] && ANF_V3.IRREGULAR[compBase].participle) {
       participle = v.slice(0, -compBase.length) + ANF_V3.IRREGULAR[compBase].participle;
     }
+    if (v === 'morir') participle = 'muerto'; /* irregular participle, like abrir/escribir in the drill map */
     return {
       verb: v, type: type, stem: stem,
       stemChange: scLabel,
@@ -2711,6 +2710,7 @@
       conditional: table(['ía', 'ías', 'ía', 'íamos', 'íais', 'ían'], condBase),
       subjunctive: subjunctive,
       impSubjunctive: impSubjunctive,
+      impSubjunctiveSe: impSubjunctiveSe,
       imperative: imperative,
       gerund: gerund,
       participle: participle
@@ -2792,12 +2792,13 @@
       if (irT) {
         irTables.push(['Preterite', irT.preterite], ['Imperfect', irT.imperfect], ['Future', irT.future]);
         if (irT.conditional) irTables.push(['Conditional', irT.conditional]);
-        if (irT.impSubjunctive) irTables.push(['Imperfect subjunctive (–ra forms)', irT.impSubjunctive]);
+        if (irT.impSubjunctive) irTables.push(['Imperfect subjunctive (–ra forms)', irT.impSubjunctive],
+          ['Imperfect subjunctive (–se forms)', impSubjForms(irT.preterite[5], 'se')]);
       }
       /* Content round 11: satisfacer has no impSubjunctive on purpose,
          so say so — the same note the regular path shows — instead of
          silently omitting the table. Only satisfacer lacks it today. */
-      if (irT && !irT.impSubjunctive) notes.push('Imperfect subjunctive (–ra forms) not shown: this verb has an irregular preterite stem.');
+      if (irT && !irT.impSubjunctive) notes.push('Imperfect subjunctive (–ra and –se forms) not shown: this verb has an irregular preterite stem.');
       /* Cycle 19: the subjunctive comes from conjugate() when its yo
          form agrees with the irregular table's yo form. The subjunctive
          is built from that stem, so agreement means the stem is right
@@ -2868,8 +2869,8 @@
       caer: 'Verb like caer (caigo; subjunctive caiga)'
     }[c.special];
     var heading2 = (specialLabel || (c.stemChange ? 'Stem-changing -' + c.type + ' verb (' + c.stemChange + ')' : 'Regular -' + c.type + ' verb')) + ' · gerund: ' + c.gerund + ' · past participle: ' + c.participle;
-    if (!c.impSubjunctive) notes.push('Imperfect subjunctive (–ra forms) not shown: this verb has an irregular preterite stem.');
-    var tables = [['Present', c.present], ['Preterite', c.preterite], ['Imperfect', c.imperfect], ['Future', c.future], ['Conditional', c.conditional], ['Present subjunctive', c.subjunctive], ['Imperfect subjunctive (–ra forms)', c.impSubjunctive], ['Imperative (affirmative)', c.imperative]].filter(function (t) { return t[1]; });
+    if (!c.impSubjunctive) notes.push('Imperfect subjunctive (–ra and –se forms) not shown: this verb has an irregular preterite stem.');
+    var tables = [['Present', c.present], ['Preterite', c.preterite], ['Imperfect', c.imperfect], ['Future', c.future], ['Conditional', c.conditional], ['Present subjunctive', c.subjunctive], ['Imperfect subjunctive (–ra forms)', c.impSubjunctive], ['Imperfect subjunctive (–se forms)', c.impSubjunctiveSe], ['Imperative (affirmative)', c.imperative]].filter(function (t) { return t[1]; });
     return { heading: heading2, notes: notes, tables: tables, gerund: c.gerund, participle: c.participle };
   }
   function appendConjTables(out, tables) {
@@ -3355,6 +3356,9 @@
        -eír verbs (reír, freír, sonreír) stay out — specialClassForms
        serves their paradigm instead. */
     servir: { type: 'ir', changed: 'sirv' }, seguir: { type: 'ir', changed: 'sigu' },
+    /* vestir / morir: the pronominal pair vestirse / morirse was
+       served regular (me vesto, me moro) before these entries. */
+    vestir: { type: 'ir', changed: 'vist' }, morir: { type: 'ir', changed: 'muer' },
     sentir: { type: 'ir', changed: 'sient' }, sentar: { type: 'ar', changed: 'sient' },
     volver: { type: 'er', changed: 'vuelv' }, costar: { type: 'ar', changed: 'cuest' },
     colgar: { type: 'ar', changed: 'cuelg' }, encontrar: { type: 'ar', changed: 'encuentr' },
@@ -3405,7 +3409,7 @@
      maps pi to the table index, so the two orders must not be
      confused. */
   var DRILL_PRONOUNS = ['yo', 'tú', 'él / ella / usted', 'nosotros', 'ellos / ellas / ustedes', 'vosotros'];
-  var DRILL_TENSES = { present: 'present tense', preterite: 'preterite', imperfect: 'imperfect', future: 'future', conditional: 'conditional', perfect: 'present perfect', subjunctive: 'present subjunctive', impSubjunctive: 'imperfect subjunctive (–ra forms)' };
+  var DRILL_TENSES = { present: 'present tense', preterite: 'preterite', imperfect: 'imperfect', future: 'future', conditional: 'conditional', perfect: 'present perfect', subjunctive: 'present subjunctive', impSubjunctive: 'imperfect subjunctive (–ra forms)', impSubjunctiveSe: 'imperfect subjunctive (–se forms)' };
   /* v6: preterite forms the regular endings do NOT produce, for verbs in
      the drill. -ir stem-changers change only in the 3rd person preterite
      (pedir → pidió/pidieron, dormir → durmió/durmieron,
@@ -3421,6 +3425,8 @@
   var DRILL_PRET_OVERRIDES = {
     'empezar|0': 'empecé', 'jugar|0': 'jugué',
     'pedir|2': 'pidió', 'pedir|4': 'pidieron',
+    'vestir|2': 'vistió', 'vestir|4': 'vistieron',
+    'morir|2': 'murió', 'morir|4': 'murieron',
     'dormir|2': 'durmió', 'dormir|4': 'durmieron',
     'preferir|2': 'prefirió', 'preferir|4': 'prefirieron',
     /* Added for the conjugator (cycle 3): the same -ir 3rd-person rule
@@ -3469,7 +3475,7 @@
     tener: 'tenido', saber: 'sabido', poder: 'podido', querer: 'querido',
     hacer: 'hecho', decir: 'dicho', venir: 'venido', poner: 'puesto',
     salir: 'salido', dar: 'dado', ver: 'visto', conocer: 'conocido',
-    escribir: 'escrito', abrir: 'abierto'
+    escribir: 'escrito', abrir: 'abierto', morir: 'muerto'
   };
   var HABER_PRESENT = ['he', 'has', 'ha', 'hemos', 'habéis', 'han'];
   function drillParticiple(verb) {
@@ -3572,6 +3578,9 @@
          table the conjugator displays (venga, ponga, salga, vaya)
          so drill and display agree, pronominal verbs included via
          the base-verb recursion above. */
+      if (tense === 'impSubjunctiveSe' && it.preterite && verb !== 'satisfacer') {
+        return impSubjForms(it.preterite[5], 'se')[idx];
+      }
       if (tense === 'subjunctive') {
         var ctSubj = conjugationTables(verb);
         if (ctSubj) {
@@ -3639,8 +3648,8 @@
       var endS = ENDINGS[type].subjunctive[idx];
       return adjStem(baseS, endS, v) + endS;
     }
-    if (tense === 'impSubjunctive') {
-      /* Imperfect subjunctive, -ra forms only: built on the 3rd-person
+    if (tense === 'impSubjunctive' || tense === 'impSubjunctiveSe') {
+      /* Imperfect subjunctive, -ra and -se series: built on the 3rd-person
          plural preterite minus -ron, so the stem carries every preterite
          irregularity (pidieron -> pidiera, condujeron -> condujera,
          leyeron -> leyera, jugaron -> jugara). The nosotros and
@@ -3648,7 +3657,7 @@
          vowel drops (habla- -> habl- + áramos / arais). Irregular verbs never reach here —
          the IRREG_TENSES check above returns their table, so they are
          drilled from the verified forms, never derived. -eír verbs
-         derive from the corrected preterite (rieron → riera). */
+         derive from the corrected preterite (rieron → riera / riese). */
       /* Same guard as conjugate(): only satisfacer still has a wrong
          preterite stem (satisfhice for satisfice), so only it stays
          nulled — null means "skipped", never drilled wrong. The bare
@@ -3659,12 +3668,7 @@
       if (v === 'satisfacer') return null;
       var p3 = drillForm(verb, 4, 'preterite');
       if (!p3) return null;
-      var baseI = p3.slice(0, -3);
-      /* Same stem-vowel rule as conjugate(): the nosotros/vosotros
-         ending's vowel is the stem's final vowel (anduvie- ->
-         anduvi-É-ramos), not the verb class — content round 10. */
-      var endI = (baseI.slice(-1) === 'a' ? ['ra', 'ras', 'ra', 'áramos', 'arais', 'ran'] : ['ra', 'ras', 'ra', 'éramos', 'erais', 'ran'])[idx];
-      return (idx === 3 || idx === 4 ? baseI.slice(0, -1) : baseI) + endI;
+      return impSubjForms(p3, tense === 'impSubjunctiveSe' ? 'se' : 'ra')[idx];
     }
     if (tense === 'preterite') {
       var over = DRILL_PRET_OVERRIDES[verb + '|' + pi];
@@ -3738,6 +3742,8 @@
     { v: 'dormirse', cat: 'se', frames: [{ p: 0, s: 'Yo ___ (dormirse) tarde los viernes.', t: ['present'] }, { p: 2, s: 'El bebé ___ (dormirse) en el coche anoche.', t: ['preterite'] }, { p: 3, s: 'Espero que nosotros ___ (dormirse) pronto esta noche.', t: ['subjunctive'] } ] },
     { v: 'irse', cat: 'se', frames: [{ p: 0, s: 'Yo ___ (irse) a casa ahora.', t: ['present'] }, { p: 3, s: 'Nosotros ___ (irse) mañana por la mañana.', t: ['present'] }, { p: 4, s: 'Ellos ___ (irse) de la fiesta anoche.', t: ['preterite'] } ] },
     { v: 'caerse', cat: 'se', frames: [{ p: 0, s: 'Yo ___ (caerse) de la bicicleta a veces.', t: ['present'] }, { p: 2, s: 'Él ___ (caerse) de la escalera ayer.', t: ['preterite'] } ] },
+    { v: 'vestirse', cat: 'se', frames: [{ p: 0, s: 'Yo ___ (vestirse) rápido por la mañana.', t: ['present'] }, { p: 2, s: 'Ella ___ (vestirse) de rojo para la fiesta ayer.', t: ['preterite'] }, { p: 3, s: 'Espero que nosotros ___ (vestirse) a tiempo.', t: ['subjunctive'] } ] },
+    { v: 'morirse', cat: 'se', frames: [{ p: 0, s: 'Yo ___ (morirse) de risa con tus chistes.', t: ['present'] }, { p: 2, s: 'El personaje ___ (morirse) al final de la película.', t: ['preterite'] }, { p: 4, s: 'Si ellos ___ (morirse) de hambre, pedirían comida.', t: ['impSubjunctive'] } ] },
     /* Content round 16: tener/poner/venir/decir compound drill — the
        verbs whose present/future/conditional/subjunctive/participle
        the round-16 compound rule fixes. */
@@ -3777,8 +3783,11 @@
              a la playa mañana" never drills "iríamos", "vayamos" or
              "fuéramos". A verb with no table for the tense is skipped,
              never drilled wrong. */
-          if (!f.t && (t === 'conditional' || t === 'perfect' || t === 'subjunctive' || t === 'impSubjunctive')) return;
-          if (f.t && f.t.indexOf(t) === -1) return;
+          if (!f.t && (t === 'conditional' || t === 'perfect' || t === 'subjunctive' || t === 'impSubjunctive' || t === 'impSubjunctiveSe')) return;
+          /* -se frames are the impSubjunctive frames: the two series
+             mean the same, so a si-clause frame drills either. */
+          if (f.t && f.t.indexOf(t) === -1 &&
+              !(t === 'impSubjunctiveSe' && f.t.indexOf('impSubjunctive') !== -1)) return;
           if (drillForm(vb.v, f.p, t) === null) return;
           pool.push({ verb: vb.v, p: f.p, s: f.s, tense: t });
         });
