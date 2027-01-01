@@ -2111,4 +2111,46 @@ var ANF_DICTATION = [
     { r: "all", es: "¿A qué hora llega?", en: "What time does it arrive?" },
     { r: "all", es: "Gracias, buen viaje.", en: "Thanks, have a good trip." }
   ]}
+  ,{ id: "post-office", title: "At the post office", sentences: [
+    { r: "all", es: "Necesito enviar este paquete a México.", en: "I need to send this package to Mexico." },
+    { r: "all", es: "¿Cuánto cuesta un sello para una carta?", en: "How much is a stamp for a letter?" },
+    { r: "all", es: "¿Tienen cajas de cartón para embalar?", en: "Do you have cardboard boxes for packing?" },
+    { r: "all", es: "Quiero un envío certificado, por favor.", en: "I want a certified delivery, please." },
+    { r: "all", es: "¿Hasta qué hora están abiertos los sábados?", en: "Until what time are you open on Saturdays?" },
+    { r: "all", es: "El paquete no puede pesar más de dos kilos.", en: "The package cannot weigh more than two kilos." },
+    { r: "all", es: "¿Me puede dar el número de seguimiento?", en: "Can you give me the tracking number?" },
+    { r: "all", es: "Hoy hay mucha cola en la ventanilla.", en: "There is a long queue at the counter today." },
+    { r: "all", es: "Gracias, eso es todo.", en: "Thank you, that is all." },
+    { r: "all", es: "¿Aceptan pagos con tarjeta?", en: "Do you accept card payments?" },
+    { r: "all", es: "Vuelvo mañana a recoger el certificado.", en: "I will come back tomorrow to pick up the certificate." },
+    { r: "all", es: "El servicio de correo express es más caro.", en: "The express mail service is more expensive." }
+  ]},
+  { id: "bank-visit", title: "At the bank", sentences: [
+    { r: "all", es: "Quiero abrir una cuenta de ahorros.", en: "I want to open a savings account." },
+    { r: "all", es: "¿Cuál es el saldo de mi cuenta?", en: "What is the balance of my account?" },
+    { r: "all", es: "Necesito cambiar estos dólares a euros.", en: "I need to change these dollars to euros." },
+    { r: "all", es: "¿Puedo retirar dinero sin tarjeta?", en: "Can I withdraw money without a card?" },
+    { r: "all", es: "El cajero automático está fuera de servicio.", en: "The ATM is out of service." },
+    { r: "all", es: "¿Cuánto cobra la comisión por transferencia?", en: "How much is the fee for a transfer?" },
+    { r: "all", es: "Quiero solicitar una tarjeta de crédito.", en: "I want to apply for a credit card." },
+    { r: "all", es: "¿A qué hora cierra la sucursal?", en: "What time does the branch close?" },
+    { r: "all", es: "Me gustaría hablar con un asesor.", en: "I would like to speak with an advisor." },
+    { r: "all", es: "Hoy no traigo mi identificación.", en: "I do not have my ID with me today." },
+    { r: "all", es: "¿Pueden imprimir el extracto mensual?", en: "Can you print the monthly statement?" },
+    { r: "all", es: "Gracias por la información.", en: "Thank you for the information." }
+  ]},
+  { id: "cafe-visit", title: "At the cafe", sentences: [
+    { r: "all", es: "Un café con leche y un croissant, por favor.", en: "A coffee with milk and a croissant, please." },
+    { r: "es", es: "¿Tienen zumo de naranja natural?", en: "Do you have natural orange juice?" },
+    { r: "la", es: "¿Tienen jugo de naranja natural?", en: "Do you have natural orange juice?" },
+    { r: "all", es: "¿Puedo sentarme en la terraza?", en: "Can I sit on the terrace?" },
+    { r: "all", es: "El wifi no funciona bien.", en: "The wifi is not working well." },
+    { r: "all", es: "¿Me trae la cuenta cuando pueda?", en: "Can you bring me the bill when you can?" },
+    { r: "all", es: "Hoy el desayuno está incluido.", en: "Breakfast is included today." },
+    { r: "all", es: "¿Tienen opciones sin gluten?", en: "Do you have gluten-free options?" },
+    { r: "all", es: "Me encanta el aroma del café recién hecho.", en: "I love the smell of freshly made coffee." },
+    { r: "all", es: "¿Aceptan propina con tarjeta?", en: "Do you accept tips by card?" },
+    { r: "all", es: "Volveré mañana a la misma hora.", en: "I will come back tomorrow at the same time." },
+    { r: "all", es: "Gracias, estaba delicioso.", en: "Thank you, it was delicious." }
+  ]}
 ];

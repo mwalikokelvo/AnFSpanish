@@ -7,6 +7,7 @@
 - Street pack "At the florist — Spain, Mexico, Argentina" (id florist, 10 items + 5-question quiz). Original content with regional notes (floristería / florería).
 
 ## Unreleased
+- Dictation sets: At the post office, At the bank, At the cafe (original sentences, es/la variants). UNVERIFIED on a real browser.
 - Story progress label scales with the A−/A+ text size controls. UNVERIFIED on a real browser.
 - Story reader title also scales with the A−/A+ text size controls. UNVERIFIED on a real browser.
 - Story reader text size now also scales the English translations and example lines (A−/A+ controls). UNVERIFIED on a real browser.
