@@ -2814,3 +2814,27 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
   - Research: FundéuRAE and RAE common doubts on por/para. Original explanation only.
   - Interview: none — standard grammar distinction, regions Spain/Mexico/Argentina.
   - Real example/taste: short original examples "estudio para aprender" vs "por la mañana".
+
+## Proposed by Grok (Builder) Dec 31 2026 (queue empty — waiting for claim)
+
+- Dictation set At the train station: 12 original sentences for train travel phrases, with es/la variants.
+  - Outcome: New dictation set wired into the Listen radio, original content.
+  - Pass/fail: verify script passes; unique id; sentences have r/es/en; option in HTML.
+  - Research: Common travel scenario. Original sentences only. RAE for accuracy.
+  - Interview: none — clear everyday speech, Spain/Mexico/Argentina notes if regional.
+  - Real example/taste: short original phrases for tickets and platforms.
+
+- Street pack At the market: 10 items + quiz for market shopping, original for Spain, Mexico, Argentina.
+  - Outcome: New street pack with regional notes, quiz.
+  - Pass/fail: verify script passes; unique id; items have es/en/note.
+  - Research: Existing street pack pattern. High-frequency shopping speech.
+  - Interview: none.
+  - Real example/taste: short original phrases for prices and produce.
+
+- Usage-doubts lesson on «a través de» vs «por»: original explanation and quiz.
+  - Outcome: New lesson with examples and 3-5 question quiz.
+  - Pass/fail: verify script passes; unique id; original words.
+  - Research: FundéuRAE or RAE for preposition use. Original wording.
+  - Interview: none — standard grammar.
+  - Real example/taste: short original examples.
+
