@@ -44,6 +44,8 @@ jobs:
         run: node --check app/radar-slices.js && node verify-radar-slices.js
       - name: AI user control (master + cloud switches gate the call)
         run: node --check app/ai-control.js && node verify-ai-control.js
+      - name: Try, Link, Tell attempt vs tasting
+        run: node --check app/try-link-tell.js && node verify-try-link-tell.js
       - name: Recommendation frames (ladder, a/que traps, drill scoring)
         run: node --check app/recommendation-frames.js && node verify-recommendation-frames.js
       - name: Correction->check banned patterns (self-test + scan)
