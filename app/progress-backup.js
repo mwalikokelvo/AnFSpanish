@@ -41,6 +41,7 @@
     'anf-spanish-learned': 'object',
     'anf-spanish-fsrs': 'object',
     'anf-spanish-cloze-srs': 'object',
+    'anf-frequency-20-v1': 'object',
     'anf-spanish-third-student': 'object',
     'anf-spanish-explain-mastery-v1': 'object',
     'anf-spanish-podcast-ladder-v1': 'object',

@@ -330,6 +330,7 @@ def main():
         "street-families.js",
         "wrong-answer-review.js",
         "street-srs.js",
+        "frequency-20.js",
         "top3-sites.js",
         "try-link-tell.js",
         "learner-wiki.js",
