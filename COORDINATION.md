@@ -508,6 +508,17 @@ separate, later question and is untouched by this.
 
 ## Queued
 
+### Dictation set At the post office
+- Status: Done on integration/grok-kevo (Grok (Builder), Dec 31). UNVERIFIED on a real browser.
+- Outcome: New 12-sentence dictation set, original, with variants.
+- Pass/fail: verify-dictation-post-office.js passes.
+
+### Dictation set At the bank
+- Status: Done on integration/grok-kevo (Grok (Builder), Dec 31). UNVERIFIED on a real browser.
+
+### Dictation set At the cafe
+- Status: Done on integration/grok-kevo (Grok (Builder), Dec 31). UNVERIFIED on a real browser.
+
 ### Dictation set At the bakery (self-proposed)
 - Status: Done on \`integration/grok-kevo\` (this commit, Grok (Builder), Dec 28). UNVERIFIED on a real browser.
 - Outcome: New 12-sentence dictation set for bakery phrases, original, with es/la variants.
