@@ -1,4 +1,4 @@
-// Cycle 25: verify the imperfect subjunctive (-ra forms) by hand-written
+// Cycle 25: verify the imperfect subjunctive (-ra and -se forms) by hand-written
 // expected tables. Checks conjugate().impSubjunctive (all 6 persons) and
 // drillForm(verb, pi, 'impSubjunctive') (the 5 drill persons) for all 16
 // irregulars plus a spread of regulars and stem-changers. The expected
@@ -74,13 +74,35 @@ for (const [v, exp] of Object.entries(EXP)) {
   check(JSON.stringify(c.impSubjunctive) === JSON.stringify(exp),
     v + ' conjugate impSubj: got ' + JSON.stringify(c.impSubjunctive) + ' want ' + JSON.stringify(exp));
 }
-// 1b. -eír verbs are EXCLUDED from this tense (irregular preterite stem):
-// conjugate() returns null for the tense, drillForm() returns null.
-for (const v of ['reír', 'freír']) {
+// 1b. -eír verbs derive from their corrected preterite (rieron -> riera);
+// -se forms derive from -ra (hablase, comiese, fuese).
+const EXP_EIR = {
+  'reír': ['riera', 'rieras', 'riera', 'riéramos', 'rierais', 'rieran'],
+  'freír': ['friera', 'frieras', 'friera', 'friéramos', 'frierais', 'frieran']
+};
+for (const [v, exp] of Object.entries(EXP_EIR)) {
   const c = conjugate(v);
-  check(!!c && c.impSubjunctive === null, v + ' conjugate impSubj should be null (excluded)');
-  check([0, 1, 2, 3, 4].every(pi => drillForm(v, pi, 'impSubjunctive') === null),
-    v + ' drill impSubj should be null for all persons (excluded)');
+  check(!!c && JSON.stringify(c.impSubjunctive) === JSON.stringify(exp),
+    v + ' conjugate impSubj: got ' + JSON.stringify(c && c.impSubjunctive) + ' want ' + JSON.stringify(exp));
+  const want = [exp[0], exp[1], exp[2], exp[3], exp[5]];
+  const got = [0, 1, 2, 3, 4].map(pi => drillForm(v, pi, 'impSubjunctive'));
+  check(JSON.stringify(got) === JSON.stringify(want),
+    v + ' drill impSubj: got ' + JSON.stringify(got) + ' want ' + JSON.stringify(want));
+}
+const EXP_SE = {
+  hablar: ['hablase', 'hablases', 'hablase', 'hablásemos', 'hablaseis', 'hablasen'],
+  comer: ['comiese', 'comieses', 'comiese', 'comiésemos', 'comieseis', 'comiesen'],
+  ser: ['fuese', 'fueses', 'fuese', 'fuésemos', 'fueseis', 'fuesen'],
+  'reír': ['riese', 'rieses', 'riese', 'riésemos', 'rieseis', 'riesen']
+};
+for (const [v, exp] of Object.entries(EXP_SE)) {
+  const c = conjugate(v);
+  check(!!c && JSON.stringify(c.impSubjunctiveSe) === JSON.stringify(exp),
+    v + ' conjugate impSubjSe: got ' + JSON.stringify(c && c.impSubjunctiveSe) + ' want ' + JSON.stringify(exp));
+  const want = [exp[0], exp[1], exp[2], exp[3], exp[5]];
+  const got = [0, 1, 2, 3, 4].map(pi => drillForm(v, pi, 'impSubjunctiveSe'));
+  check(JSON.stringify(got) === JSON.stringify(want),
+    v + ' drill impSubjSe: got ' + JSON.stringify(got) + ' want ' + JSON.stringify(want));
 }
 // 2. drillForm() 5 drill persons (yo, tú, él, nosotros, ellos -> idx 0,1,2,3,5)
 for (const [v, exp] of Object.entries(EXP)) {
