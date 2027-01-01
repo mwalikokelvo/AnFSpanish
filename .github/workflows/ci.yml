@@ -50,6 +50,8 @@ jobs:
         run: node verify-usage-doubts.js .
       - name: Round 45 street/dictation/sino
         run: node verify-round45.js .
+      - name: Hay / ahi / ay pronunciation contrast
+        run: node verify-hay-ahi-ay.js .
       - name: Recommendation frames (ladder, a/que traps, drill scoring)
         run: node --check app/recommendation-frames.js && node verify-recommendation-frames.js
       - name: Correction->check banned patterns (self-test + scan)
