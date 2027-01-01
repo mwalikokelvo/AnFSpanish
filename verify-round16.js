@@ -19,11 +19,9 @@
 // except decir compounds, whose tú imperative is the él present form
 // (predice, bendice).
 // Drill: construir/huir (cat 'ir') and detener/componer/supponer/
-// predecir (cat 'irreg') become drill verbs. construir/huir frames
-// never drill the present for p != 3/5 (their present yo/tú/él is
-// still wrong pre-existing: construo, not construyo) and never drill
-// the subjunctive (the -uir y-insertion gap is still out of scope:
-// construáis, not construya).
+// predecir (cat 'irreg') become drill verbs. (Superseded: the -uir
+// y-insertion gap this round avoided is fixed — construyo/construya
+// are drilled in every person; see verify-conjugator-golden.js.)
 // Usage: node verify-round16.js <repo-root>
 const fs = require('fs');
 const ROOT = process.argv[2];
@@ -172,24 +170,20 @@ for (const v of Object.keys(NEW)) {
   check(!!vb, v + ' is not a drill verb');
   if (vb) {
     check(vb.cat === NEW[v], v + ' drill cat is ' + vb.cat + ' want ' + NEW[v]);
-    check(vb.frames.length === 7, v + ' has ' + vb.frames.length + ' frames, want 7');
+    check(vb.frames.length === ({ construir: 11, huir: 10 }[v] || 7), v + ' has ' + vb.frames.length + ' frames');
     check(vb.frames.some(f => f.p === 5), v + ' has no vosotros frame');
     check(vb.frames.filter(f => f.p === 5).every(f => f.s.indexOf('Vosotros') === 0), v + ' vosotros frame lacks the Vosotros subject');
     check(vb.frames.every(f => f.s.indexOf('___') !== -1 && f.s.indexOf('(' + v + ')') !== -1), v + ' has a malformed frame');
   }
 }
-check(DRILL_VERBS.length === 40, 'DRILL_VERBS count: ' + DRILL_VERBS.length + ' (want 40)');
-check(DRILL_VERBS.reduce((a, vb) => a + vb.frames.length, 0) === 272, 'total drill frames is not 272');
-// -uir verbs must never drill the wrong present (construo) or the
-// out-of-scope subjunctive (construáis): plain frames only for p 3/5,
-// every other frame carries a t list without 'present'/'subjunctive'.
-for (const v of ['construir', 'huir']) {
-  const vb = DRILL_VERBS.find(x => x.v === v);
-  if (vb) for (const f of vb.frames) {
-    check(f.p === 3 || f.p === 5 || (f.t && f.t.indexOf('present') === -1 && f.t.indexOf('subjunctive') === -1),
-      v + ' frame drills present/subjunctive for p ' + f.p + ': ' + f.s);
-  }
-}
+check(DRILL_VERBS.length === 51, 'DRILL_VERBS count: ' + DRILL_VERBS.length + ' (want 51)');
+check(DRILL_VERBS.reduce((a, vb) => a + vb.frames.length, 0) === 320, 'total drill frames is not 320');
+// -uir present/subjunctive now carry the y in every person and are
+// drilled as such (construyo/construya, never construo/construá).
+check(drillForm('construir', 0, 'present') === 'construyo', 'construir yo present is not construyo');
+check(drillForm('construir', 0, 'subjunctive') === 'construya', 'construir yo subjunctive is not construya');
+check(drillForm('huir', 0, 'present') === 'huyo', 'huir yo present is not huyo');
+check(drillForm('huir', 1, 'subjunctive') === 'huyas', 'huir tú subjunctive is not huyas');
 // Every new frame yields a real answer in every tense it can be asked in.
 const BASE_TENSES = ['present', 'preterite', 'imperfect', 'future'];
 for (const v of Object.keys(NEW)) {

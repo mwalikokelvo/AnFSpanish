@@ -389,9 +389,9 @@
     </div>
     <div class="card">
       <h3>Verb conjugator</h3>
-      <p class="muted small">Regular -ar, -er and -ir verbs, plus the present tense of the 19 most common irregular verbs.</p>
+      <p class="muted small">Regular -ar, -er and -ir verbs, pronominal verbs like levantarse, and the 19 most common irregular verbs.</p>
       <div class="conj-row">
-        <input id="conj-input" type="text" placeholder="e.g. hablar, comer, vivir" aria-label="Verb to conjugate">
+        <input id="conj-input" type="text" placeholder="e.g. hablar, construir, levantarse" aria-label="Verb to conjugate">
         <button id="conj-go" class="btn primary" type="button">Conjugate</button>
       </div>
       <div id="conj-out"></div>
@@ -610,6 +610,7 @@
         <label class="check"><input type="checkbox" class="drill-tense" value="perfect"> Present perfect</label>
         <label class="check"><input type="checkbox" class="drill-tense" value="subjunctive"> Present subjunctive</label>
         <label class="check"><input type="checkbox" class="drill-tense" value="impSubjunctive"> Imperfect subjunctive (–ra forms)</label>
+        <label class="check"><input type="checkbox" class="drill-tense" value="impSubjunctiveSe"> Imperfect subjunctive (–se forms)</label>
       </div>
       <div class="drill-field">
         <p class="drill-label">Categories</p>
@@ -618,6 +619,7 @@
         <label class="check"><input type="checkbox" class="drill-cat" value="ir" checked> Regular IR</label>
         <label class="check"><input type="checkbox" class="drill-cat" value="stem" checked> Stem-changing</label>
         <label class="check"><input type="checkbox" class="drill-cat" value="irreg" checked> Irregular</label>
+        <label class="check"><input type="checkbox" class="drill-cat" value="se" checked> Pronominal (se)</label>
       </div>
       <div class="drill-field">
         <p class="drill-label">Pronouns</p>

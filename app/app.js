@@ -2185,8 +2185,9 @@
      syllable from the stem vowel) and the 3rd person -ió → -yó,
      -ieron → -yeron, gerund -iendo → -yendo (leer → leyó, leyeron,
      leyendo; creer → creyó; oír → oyó; construir → construyó).
-     Verbs in -eír (reír, freír) change the stem itself instead and are
-     irregular — not covered here. Verbs in -guir are excluded too: the
+     Verbs in -eír (reír, freír) change the stem itself instead
+     (specialClassForms below: rio / rieron / riendo, never reyó /
+     reyendo). Verbs in -guir are excluded too: the
      u is silent (seguir → seguí, seguiste), not a stem vowel.
      Content round 16: -uir verbs are excluded from the accent as well
      — the stem-final u + i is a diphthong, not a hiatus, so tú /
@@ -2198,15 +2199,171 @@
     if (type === 'ir' && /u$/.test(stem) && verb.slice(-4) !== 'guir') {
       return ['í', 'iste', 'yó', 'imos', 'isteis', 'yeron'];
     }
-    if ((type === 'er' || type === 'ir') && /[aeiouáéíóú]$/.test(stem) && verb.slice(-3) !== 'eír' && verb.slice(-4) !== 'guir') {
+    /* verb arrives norm()ed, so -eír is 'eir' here; its preterite is
+       served verbatim by specialClassForms (rio, not reyó). */
+    if ((type === 'er' || type === 'ir') && /[aeiouáéíóú]$/.test(stem) && verb.slice(-3) !== 'eir' && verb.slice(-4) !== 'guir') {
       if (verb.slice(-3) === 'uir') return ['í', 'iste', 'yó', 'imos', 'isteis', 'yeron'];
       return ['í', 'íste', 'yó', 'ímos', 'ísteis', 'yeron'];
     }
     return ENDINGS[type].preterite;
   }
   function gerundForm(type, stem, verb) {
-    if ((type === 'er' || type === 'ir') && /[aeiouáéíóú]$/.test(stem) && verb.slice(-3) !== 'eír' && verb.slice(-4) !== 'guir') return stem + 'yendo';
+    if (verb.slice(-3) === 'eir') return stem.slice(0, -1) + 'iendo'; /* riendo, sonriendo */
+    if ((type === 'er' || type === 'ir') && /[aeiouáéíóú]$/.test(stem) && verb.slice(-4) !== 'guir') return stem + 'yendo';
     return stem + ENDINGS[type].gerund;
+  }
+  /* Special vowel-stem classes the regular derivation gets wrong in the
+     present / subjunctive / imperative (verified against the RAE
+     conjugation models for construir, oír and sonreír, and the DPD
+     entry for reír(se); golden paradigms in
+     verify-conjugator-golden.js):
+     - -uir (not -guir, whose u is silent: seguir → sigo): y before
+       a/e/o — construyo, construyes, construye, construimos,
+       construís, construyen; subjunctive construya … construyamos;
+       imperative construye / construya / construyamos / construid /
+       construyan. Preterite/gerund already carry the y (construyó,
+       construyendo). -güir keeps its pronounced ü, so argüir → arguyo
+       (the raw spelling is checked because norm() strips the ü).
+     - oír and compounds: oigo, oyes, oye, oímos, oís, oyen;
+       subjunctive oiga …; imperative oye / oiga / oigamos / oíd /
+       oigan. Preterite/gerund already right (oyó, oyendo).
+     - -eír (reír, sonreír, freír, desleír …): the stem e drops before
+       i — río, ríes, ríe, reímos, reís, ríen; subjunctive ría, rías,
+       ría, riamos, riais, rían (vosotros keeps the accent only when
+       the form has another syllable: sonriáis); preterite reí, reíste,
+       rio, reímos, reísteis, rieron (rio/frio are monosyllabic, no
+       accent since the 2010 orthography; sonrió/deslió keep it);
+       gerund riendo; imperative ríe / ría / riamos / reíd / rían.
+     - caer and compounds: caigo in the yo form and the whole
+       subjunctive (caiga …), the rest regular (caes, cae, caemos);
+       imperative cae / caiga / caigamos / caed / caigan.
+     Returns null for every other verb. Person order is the 6-person
+     table order: yo, tú, él, nosotros, vosotros, ellos. */
+  function specialClassForms(v, raw) {
+    var stem = v.slice(0, -2);
+    if ((v.slice(-3) === 'uir' && v.slice(-4) !== 'guir') || /üir$/.test(raw || '')) {
+      return { kind: 'uir',
+        present: [stem + 'yo', stem + 'yes', stem + 'ye', stem + 'imos', stem + 'ís', stem + 'yen'],
+        subjunctive: [stem + 'ya', stem + 'yas', stem + 'ya', stem + 'yamos', stem + 'yáis', stem + 'yan'],
+        imperative: [null, stem + 'ye', stem + 'ya', stem + 'yamos', stem + 'id', stem + 'yan'],
+        preterite: [stem + 'í', stem + 'iste', stem + 'yó', stem + 'imos', stem + 'isteis', stem + 'yeron'],
+        gerund: stem + 'yendo' };
+    }
+    if (v.slice(-3) === 'oir') {
+      var p = v.slice(0, -3);
+      return { kind: 'oir',
+        present: [p + 'oigo', p + 'oyes', p + 'oye', p + 'oímos', p + 'oís', p + 'oyen'],
+        subjunctive: [p + 'oiga', p + 'oigas', p + 'oiga', p + 'oigamos', p + 'oigáis', p + 'oigan'],
+        imperative: [null, p + 'oye', p + 'oiga', p + 'oigamos', p + 'oíd', p + 'oigan'] };
+    }
+    if (v.slice(-3) === 'eir') {
+      var root = stem.slice(0, -1);
+      var poly = /[aeiou]/.test(root); /* sonr-/desl- vs r-/fr- */
+      return { kind: 'eir',
+        present: [root + 'ío', root + 'íes', root + 'íe', stem + 'ímos', stem + 'ís', root + 'íen'],
+        subjunctive: [root + 'ía', root + 'ías', root + 'ía', root + 'iamos', root + (poly ? 'iáis' : 'iais'), root + 'ían'],
+        imperative: [null, root + 'íe', root + 'ía', root + 'iamos', stem + 'íd', root + 'ían'],
+        preterite: [stem + 'í', stem + 'íste', root + (poly ? 'ió' : 'io'), stem + 'ímos', stem + 'ísteis', root + 'ieron'],
+        gerund: root + 'iendo' };
+    }
+    if (v.slice(-4) === 'caer') {
+      var cp = v.slice(0, -4);
+      return { kind: 'caer',
+        present: [cp + 'caigo', stem + 'es', stem + 'e', stem + 'emos', stem + 'éis', stem + 'en'],
+        subjunctive: [cp + 'caiga', cp + 'caigas', cp + 'caiga', cp + 'caigamos', cp + 'caigáis', cp + 'caigan'],
+        imperative: [null, stem + 'e', cp + 'caiga', cp + 'caigamos', stem + 'ed', cp + 'caigan'] };
+    }
+    return null;
+  }
+  /* Pronominal (se) verbs: levantarse, dormirse, irse … The pronoun
+     matches the person (me, te, se, nos, os, se), stands before the
+     conjugated verb, and attaches to the affirmative imperative and
+     the gerund (levántate, levantándose). Nosotros drops its final
+     -s before nos (levantémonos; irse: vámonos) and vosotros drops
+     its -d before os (levantaos; irse keeps it: idos). */
+  var REFLEXIVE_PRONOUNS = ['me', 'te', 'se', 'nos', 'os', 'se'];
+  function pronominalBase(v) {
+    if (!v || v.slice(-2) !== 'se') return null;
+    var base = v.slice(0, -2);
+    return (base.length >= 2 && /(ar|er|ir)$/.test(base)) ? base : null;
+  }
+  function vowelGroups(word) {
+    var groups = [], cur = null;
+    for (var i = 0; i < word.length; i++) {
+      var ch = word.charAt(i);
+      if ('aeiouáéíóúü'.indexOf(ch) === -1) { cur = null; continue; }
+      var prev = cur ? word.charAt(cur.end - 1) : '';
+      var split = cur && (('aeoáéó'.indexOf(prev) !== -1 && 'aeoáéó'.indexOf(ch) !== -1) ||
+        'íú'.indexOf(prev) !== -1 || 'íú'.indexOf(ch) !== -1);
+      if (!cur || split) { cur = { start: i, end: i + 1 }; groups.push(cur); }
+      else cur.end = i + 1;
+    }
+    return groups;
+  }
+  /* Attach a reflexive pronoun to an imperative/gerund form, keeping
+     the stress on the same vowel: a written accent appears when the
+     stressed syllable becomes antepenultimate or earlier
+     (levanta + te → levántate, levantando + se → levantándose), and
+     a stressed i/u next to another vowel keeps its accent
+     (dormid → dormíos). Person index is the 6-person table order. */
+  function attachReflexive(form, pronoun, personIdx) {
+    if (!form || form === '—') return form;
+    var groups = vowelGroups(form);
+    if (!groups.length) return form + pronoun;
+    var stressed = -1, gi;
+    for (gi = 0; gi < form.length; gi++) {
+      if ('áéíóú'.indexOf(form.charAt(gi)) !== -1) { stressed = gi; break; }
+    }
+    if (stressed === -1) {
+      var last = form.charAt(form.length - 1);
+      var group = ('aeiouáéíóúns'.indexOf(last) !== -1 && groups.length > 1)
+        ? groups[groups.length - 2] : groups[groups.length - 1];
+      stressed = group.end - 1;
+      for (gi = group.start; gi < group.end; gi++) {
+        if ('aeo'.indexOf(form.charAt(gi)) !== -1) stressed = gi;
+      }
+    }
+    var base = form;
+    if (personIdx === 3 && base.slice(-1) === 's') base = base.slice(0, -1);
+    if (personIdx === 4 && base.slice(-1) === 'd' && base !== 'id') base = base.slice(0, -1);
+    var attached = base + pronoun;
+    var aGroups = vowelGroups(attached), sGroup = -1;
+    for (gi = 0; gi < aGroups.length; gi++) {
+      if (stressed >= aGroups[gi].start && stressed < aGroups[gi].end) sGroup = gi;
+    }
+    var ch = attached.charAt(stressed);
+    var neighbourVowel = (stressed > 0 && 'aeiouáéíóú'.indexOf(attached.charAt(stressed - 1)) !== -1) ||
+      (stressed + 1 < attached.length && 'aeiouáéíóú'.indexOf(attached.charAt(stressed + 1)) !== -1);
+    var needsAccent = (sGroup !== -1 && aGroups.length - 1 - sGroup >= 2) ||
+      ((ch === 'i' || ch === 'u') && neighbourVowel);
+    if (needsAccent && 'aeiou'.indexOf(ch) !== -1) {
+      attached = attached.slice(0, stressed) + 'áéíóú'.charAt('aeiou'.indexOf(ch)) + attached.slice(stressed + 1);
+    }
+    return attached;
+  }
+  /* Imperfect subjunctive, both series: -ra (hablara, comiera,
+     fuera) and -se (hablase, comiese, fuese) mean the same and are
+     built on the 3rd-person plural preterite minus -ron, so every
+     preterite irregularity carries over (pidieron -> pidiera /
+     pidiese, condujeron -> condujera / condujese, rieron -> riera /
+     riese, fueron -> fuera / fuese). Nosotros/vosotros stress the
+     stem vowel itself (habl-Á-ramos / habl-Á-semos, habl-A-rais /
+     habl-A-seis), so the stem's final vowel drops before those two
+     endings. The ending vowel is the stem's final vowel, not the
+     verb class: an irregular -ar preterite stem can end in e
+     (anduvie- -> anduvi-É-ramos / anduvi-É-semos). Person order is
+     the 6-person table order. */
+  function impSubjForms(preterite3pl, series) {
+    var base = preterite3pl.slice(0, -3);
+    var aStem = base.slice(-1) === 'a';
+    var ends = series === 'se'
+      ? (aStem ? ['se', 'ses', 'se', 'ásemos', 'aseis', 'sen']
+               : ['se', 'ses', 'se', 'ésemos', 'eseis', 'sen'])
+      : (aStem ? ['ra', 'ras', 'ra', 'áramos', 'arais', 'ran']
+               : ['ra', 'ras', 'ra', 'éramos', 'erais', 'ran']);
+    return ends.map(function (e, i) {
+      return (i === 3 || i === 4 ? base.slice(0, -1) : base) + e;
+    });
   }
   /* Stem-change helpers — shared with the drill (STEM_CHANGE and
      DRILL_PRET_OVERRIDES below). The present-tense changed stem applies
@@ -2414,6 +2571,20 @@
       var base = (i === 3 || i === 4) ? (type === 'ir' ? scRaised : stem) : scChanged;
       return adjStem(base, e, v) + e;
     });
+    /* Special vowel-stem classes (-uir, oír, -eír, caer): the regular
+       derivation above gives construo / construá, oo / oa, reo / rea
+       and cao / caa, and the imperative below would inherit the
+       error. The verified paradigms replace present, subjunctive,
+       imperative and (for -eír) preterite/gerund; the imperfect
+       subjunctive then derives from the corrected preterite
+       (rieron → riera). No compound base below overlaps these. */
+    var special = specialClassForms(v, String(verb || '').toLowerCase());
+    if (special) {
+      present = special.present;
+      subjunctive = special.subjunctive;
+      if (special.preterite) preterite = special.preterite;
+      if (special.gerund) gerund = special.gerund;
+    }
     /* Content round 12: compounds of hacer / traer take prefix +
        base present/subjunctive/future/conditional — the regular
        derivation gets them wrong (deshazco, deshazca, deshaceré;
@@ -2455,45 +2626,18 @@
       if (COMP_FUT_STEMS[compBase] && v !== 'bendecir' && v !== 'maldecir') { futureBase = compPrefix + COMP_FUT_STEMS[compBase]; condBase = compPrefix + COMP_FUT_STEMS[compBase]; }
       if (ANF_V3.IRREGULAR[compBase].gerund) gerund = compPrefix + ANF_V3.IRREGULAR[compBase].gerund;
     }
-    /* Imperfect subjunctive (-ra forms only; the -se forms are not
-       shown): built on the 3rd-person plural preterite minus -ron — the
-       same stem that carries every preterite irregularity (pidieron ->
-       pidiera, condujeron -> condujera, leyeron -> leyera). The
-       nosotros and vosotros forms stress the stem vowel itself
-       (habl-Á-ramos, habl-A-rais), so the stem's final vowel drops
-       before those two endings: habla- -> habl- + áramos / arais,
-       comie- -> comi- + éramos / ierais. The ending's vowel is the
-       stem's final vowel, not the verb class: an irregular -ar
-       preterite stem can end in e (anduvie- -> anduvi-É-ramos), so
-       keying off the class derived desanduviáramos before this fix
-       (content round 10). */
-    var impSubjBase = preterite[5].slice(0, -3);
-    var impSubjEnds = impSubjBase.slice(-1) === 'a' ? ['ra', 'ras', 'ra', 'áramos', 'arais', 'ran'] : ['ra', 'ras', 'ra', 'éramos', 'erais', 'ran'];
-    var impSubjunctive = impSubjEnds.map(function (e, i) {
-      /* Nosotros and vosotros stress the stem vowel itself
-         (habl-Á-ramos, habl-A-rais), so the stem's final vowel drops
-         before those two endings: habla- -> habl-, comie- -> comi-. */
-      return (i === 3 || i === 4 ? impSubjBase.slice(0, -1) : impSubjBase) + e;
-    });
-    /* The 16 irregulars carry their imperfect subjunctive verbatim in
-       IRREG_TENSES (their preterite is irregular, so the derivation
-       above would be wrong: ser -> siera). -eír verbs (reír, freír)
-       are genuinely irregular in the preterite and are excluded: null
-       means "not shown", never a wrong form. */
+    /* Imperfect subjunctive, -ra and -se series side by side
+       (impSubjForms above). The 16 irregulars carry their -ra forms
+       verbatim in IRREG_TENSES; their -se forms derive from the same
+       corrected preterite (fueron -> fuese, tuvieron -> tuviese).
+       -eír verbs derive from the corrected preterite too (rieron ->
+       riera / riese). Satisfacer stays nulled in both series, as
+       before: null means "not shown", never a wrong form. */
+    var impSubjunctive = impSubjForms(preterite[5], 'ra');
+    var impSubjunctiveSe = impSubjForms(preterite[5], 'se');
     var irTImp = (typeof IRREG_TENSES !== 'undefined') ? IRREG_TENSES[v] : null;
     if (irTImp && irTImp.impSubjunctive) impSubjunctive = irTImp.impSubjunctive;
-    else if (v.slice(-3) === 'eir') impSubjunctive = null; /* v is norm()ed, so -eír is -eir here */
-    /* andar / traer / caber and their compounds used to be nulled
-       here (content round 9): their preterite stem was wrong, so the
-       derivation above gave andara, trayera, cabiera. Content round
-       10 corrected the preterite (verbatim tables for the bare verbs,
-       prefix + base table for the compounds), so the derivation is
-       now right and the guard lifts — except satisfacer, whose
-       preterite is satisfice, not satisf- + hice, so its stem is
-       still wrong and it stays nulled: null means "not shown", never
-       a wrong form. The 16 IRREG_TENSES verbs are already handled
-       above, so this guard only fires for satisfacer. */
-    else if (v === 'satisfacer') impSubjunctive = null;
+    else if (v === 'satisfacer') { impSubjunctive = null; impSubjunctiveSe = null; }
     var imperative = E.imperative.map(function (e, i) {
       if (e === null) return '—';
       /* Content round 12: hacer/traer compounds take their imperative
@@ -2524,6 +2668,9 @@
       if (i === 2 || i === 3 || i === 5) return subjunctive[i];
       return adjStem(stem, e, v) + e; /* vosotros: regular even for stem-changers */
     });
+    if (special) {
+      imperative = special.imperative.map(function (f) { return f === null ? '—' : f; });
+    }
     /* Content round 13: hacer/traer compounds take prefix + base
        participle (deshecho, atraído) — the regular derivation gives
        deshacido / atraido (no accent). The base participle comes from
@@ -2551,9 +2698,11 @@
     if ((compBase === 'hacer' || compBase === 'traer' || compBase === 'poner' || (compBase === 'decir' && v !== 'bendecir' && v !== 'maldecir')) && typeof ANF_V3 !== 'undefined' && ANF_V3.IRREGULAR[compBase] && ANF_V3.IRREGULAR[compBase].participle) {
       participle = v.slice(0, -compBase.length) + ANF_V3.IRREGULAR[compBase].participle;
     }
+    if (v === 'morir') participle = 'muerto'; /* irregular participle, like abrir/escribir in the drill map */
     return {
       verb: v, type: type, stem: stem,
       stemChange: scLabel,
+      special: special ? special.kind : null,
       present: present,
       preterite: preterite,
       imperfect: table(E.imperfect),
@@ -2561,6 +2710,7 @@
       conditional: table(['ía', 'ías', 'ía', 'íamos', 'íais', 'ían'], condBase),
       subjunctive: subjunctive,
       impSubjunctive: impSubjunctive,
+      impSubjunctiveSe: impSubjunctiveSe,
       imperative: imperative,
       gerund: gerund,
       participle: participle
@@ -2603,6 +2753,33 @@
   function conjugationTables(q) {
     q = String(q || '').trim();
     if (!q) return null;
+    /* Pronominal verbs (levantarse, dormirse, irse, reírse): conjugate
+       the base verb, then put the matching pronoun before every
+       conjugated form and attach it to the affirmative imperative
+       and gerund. The participle takes no pronoun (me he levantado). */
+    var pronBase = pronominalBase(norm(q));
+    if (pronBase) {
+      var baseData = conjugationTables(pronBase);
+      if (!baseData) return null;
+      var pronGerund = attachReflexive(baseData.gerund, 'se', 2);
+      var pronTables = baseData.tables.map(function (t) {
+        var isImperative = t[0].indexOf('Imperative') === 0;
+        return [t[0], t[1].map(function (form, i) {
+          if (form === '—') return form;
+          return isImperative
+            ? attachReflexive(form, REFLEXIVE_PRONOUNS[i], i)
+            : REFLEXIVE_PRONOUNS[i] + ' ' + form;
+        })];
+      });
+      return {
+        heading: 'Pronominal verb · gerund: ' + pronGerund + ' · past participle: ' + baseData.participle,
+        notes: ['The pronoun matches the person — me, te, se, nos, os, se — before the conjugated verb, attached to the affirmative imperative and the gerund.'].concat(baseData.notes),
+        tables: pronTables,
+        gerund: pronGerund,
+        participle: baseData.participle,
+        pronominal: true
+      };
+    }
     var notes = [];
     /* v3: the 19 most common irregular verbs — present tense + gerund/participle.
        v6: preterite, imperfect, future and conditional tables come from IRREG_TENSES. */
@@ -2615,12 +2792,13 @@
       if (irT) {
         irTables.push(['Preterite', irT.preterite], ['Imperfect', irT.imperfect], ['Future', irT.future]);
         if (irT.conditional) irTables.push(['Conditional', irT.conditional]);
-        if (irT.impSubjunctive) irTables.push(['Imperfect subjunctive (–ra forms)', irT.impSubjunctive]);
+        if (irT.impSubjunctive) irTables.push(['Imperfect subjunctive (–ra forms)', irT.impSubjunctive],
+          ['Imperfect subjunctive (–se forms)', impSubjForms(irT.preterite[5], 'se')]);
       }
       /* Content round 11: satisfacer has no impSubjunctive on purpose,
          so say so — the same note the regular path shows — instead of
          silently omitting the table. Only satisfacer lacks it today. */
-      if (irT && !irT.impSubjunctive) notes.push('Imperfect subjunctive (–ra forms) not shown: this verb has an irregular preterite stem.');
+      if (irT && !irT.impSubjunctive) notes.push('Imperfect subjunctive (–ra and –se forms) not shown: this verb has an irregular preterite stem.');
       /* Cycle 19: the subjunctive comes from conjugate() when its yo
          form agrees with the irregular table's yo form. The subjunctive
          is built from that stem, so agreement means the stem is right
@@ -2644,24 +2822,56 @@
          so the agreement check above never fires, but the irregular
          table's yo form gives the right subjunctive stem (hago → hag-,
          digo → dig-): both are -er/-ir verbs, so the subjunctive is
-         stem + -a endings (haga, diga). Scoped to these two verbs
-         only — the other irregulars whose yo disagrees (ser, estar,
-         ir, haber, saber, dar, tener, ver) carry their subjunctive
-         in the table itself since cycle 23 (sea, esté, vaya…). */
-      if (!hasSubj && (norm(q) === 'hacer' || norm(q) === 'decir')) {
+         stem + -a endings (haga, diga). The same yo-stem rule covers
+         the other -go irregulars whose subjunctive was missing
+         (venir → venga, poner → ponga, salir → salga); the verbs
+         whose subjunctive is not built from the yo stem (ser, estar,
+         ir, haber, saber, dar, tener, ver) carry it in the table
+         itself since cycle 23 (sea, esté, vaya…). */
+      var subjForms = null;
+      if (hasSubj) {
+        subjForms = irTables[irTables.length - 1][1];
+      } else if (/(go|zco)$/.test(ir.present[0])) {
         var subjStem = ir.present[0].slice(0, -1);
-        irTables.push(['Present subjunctive', ['a', 'as', 'a', 'amos', 'áis', 'an'].map(function (e) { return subjStem + e; })]);
+        subjForms = ['a', 'as', 'a', 'amos', 'áis', 'an'].map(function (e) { return subjStem + e; });
+        irTables.push(['Present subjunctive', subjForms]);
         hasSubj = true;
       }
       if (!hasSubj) notes.push('Subjunctive forms for this verb are not in the app yet.');
-      return { heading: heading, notes: notes, tables: irTables };
+      /* Imperative (affirmative) for the irregulars, previously not
+         shown at all: tú is the short form where one exists (ten,
+         pon, sal, ven, di, haz, ve, sé), otherwise the él present
+         form; usted / nosotros / ustedes take the subjunctive
+         (ir keeps vamos for nosotros); vosotros is the infinitive
+         stem + -ad / -ed / -id (sed, id, dad, ved). Pronominal
+         display (irse, ponerse) attaches the pronoun to these. */
+      if (subjForms) {
+        var shortTu = { tener: 'ten', poner: 'pon', salir: 'sal', venir: 'ven', decir: 'di', hacer: 'haz', ir: 've', ser: 'sé' };
+        var baseV = norm(q);
+        var vosEnding = baseV.slice(-2) === 'ar' ? 'ad' : (baseV.slice(-2) === 'er' ? 'ed' : 'id');
+        irTables.push(['Imperative (affirmative)', [
+          '—',
+          shortTu[baseV] || ir.present[2],
+          subjForms[2],
+          baseV === 'ir' ? 'vamos' : subjForms[3],
+          baseV.slice(0, -2) + vosEnding,
+          subjForms[5]
+        ]]);
+      }
+      return { heading: heading, notes: notes, tables: irTables, gerund: ir.gerund, participle: ir.participle };
     }
     var c = conjugate(q);
     if (!c) return null;
-    var heading2 = (c.stemChange ? 'Stem-changing -' + c.type + ' verb (' + c.stemChange + ')' : 'Regular -' + c.type + ' verb') + ' · gerund: ' + c.gerund + ' · past participle: ' + c.participle;
-    if (!c.impSubjunctive) notes.push('Imperfect subjunctive (–ra forms) not shown: this verb has an irregular preterite stem.');
-    var tables = [['Present', c.present], ['Preterite', c.preterite], ['Imperfect', c.imperfect], ['Future', c.future], ['Conditional', c.conditional], ['Present subjunctive', c.subjunctive], ['Imperfect subjunctive (–ra forms)', c.impSubjunctive], ['Imperative (affirmative)', c.imperative]].filter(function (t) { return t[1]; });
-    return { heading: heading2, notes: notes, tables: tables };
+    var specialLabel = {
+      uir: 'Verb in -uir (y-insertion: construyo, construya)',
+      oir: 'Verb like oír (oigo, oyes; subjunctive oiga)',
+      eir: 'Verb in -eír (e → i: río, rio, riendo)',
+      caer: 'Verb like caer (caigo; subjunctive caiga)'
+    }[c.special];
+    var heading2 = (specialLabel || (c.stemChange ? 'Stem-changing -' + c.type + ' verb (' + c.stemChange + ')' : 'Regular -' + c.type + ' verb')) + ' · gerund: ' + c.gerund + ' · past participle: ' + c.participle;
+    if (!c.impSubjunctive) notes.push('Imperfect subjunctive (–ra and –se forms) not shown: this verb has an irregular preterite stem.');
+    var tables = [['Present', c.present], ['Preterite', c.preterite], ['Imperfect', c.imperfect], ['Future', c.future], ['Conditional', c.conditional], ['Present subjunctive', c.subjunctive], ['Imperfect subjunctive (–ra forms)', c.impSubjunctive], ['Imperfect subjunctive (–se forms)', c.impSubjunctiveSe], ['Imperative (affirmative)', c.imperative]].filter(function (t) { return t[1]; });
+    return { heading: heading2, notes: notes, tables: tables, gerund: c.gerund, participle: c.participle };
   }
   function appendConjTables(out, tables) {
     tables.forEach(function (t) {
@@ -2685,7 +2895,7 @@
     var known = (typeof ANF_V3 !== 'undefined') ? ANF_V3.IRREGULAR : null;
     var vb = R.verbBase(node.lemma, node.en, known);
     if (!vb) return;
-    var data = conjugationTables(vb.base);
+    var data = conjugationTables(vb.base + (vb.reflexive ? 'se' : ''));
     if (!data || !data.tables.length) return;
     var wrap = el('div', 'card-conj');
     wrap.appendChild(el('p', 'kicker', 'Conjugation · ' + vb.base + (vb.reflexive ? ' (reflexive: me, te, se…)' : '')));
@@ -2725,7 +2935,7 @@
     if (!q) return;
     var data = conjugationTables(q);
     if (!data) {
-      out.appendChild(el('div', 'notice', '“' + q + '” doesn’t look like a regular -ar, -er or -ir verb. Try hablar, comer or vivir — or an irregular like tener, ser or ir.'));
+      out.appendChild(el('div', 'notice', '“' + q + '” doesn’t look like a regular -ar, -er or -ir verb. Try hablar, comer or vivir — a pronominal verb like levantarse — or an irregular like tener, ser or ir.'));
       return;
     }
     out.appendChild(el('p', null, data.heading));
@@ -3143,9 +3353,12 @@
     pedir: { type: 'ir', changed: 'pid' }, jugar: { type: 'ar', changed: 'jueg' },
     /* Added for the conjugator (cycle 3): stem-changing verbs the app's
        own story verb notes already document (same 'changed' pattern).
-       -eír verbs (reír, freír, sonreír) stay out — genuinely irregular,
-       per the note on preteriteEndings(). */
+       -eír verbs (reír, freír, sonreír) stay out — specialClassForms
+       serves their paradigm instead. */
     servir: { type: 'ir', changed: 'sirv' }, seguir: { type: 'ir', changed: 'sigu' },
+    /* vestir / morir: the pronominal pair vestirse / morirse was
+       served regular (me vesto, me moro) before these entries. */
+    vestir: { type: 'ir', changed: 'vist' }, morir: { type: 'ir', changed: 'muer' },
     sentir: { type: 'ir', changed: 'sient' }, sentar: { type: 'ar', changed: 'sient' },
     volver: { type: 'er', changed: 'vuelv' }, costar: { type: 'ar', changed: 'cuest' },
     colgar: { type: 'ar', changed: 'cuelg' }, encontrar: { type: 'ar', changed: 'encuentr' },
@@ -3196,7 +3409,7 @@
      maps pi to the table index, so the two orders must not be
      confused. */
   var DRILL_PRONOUNS = ['yo', 'tú', 'él / ella / usted', 'nosotros', 'ellos / ellas / ustedes', 'vosotros'];
-  var DRILL_TENSES = { present: 'present tense', preterite: 'preterite', imperfect: 'imperfect', future: 'future', conditional: 'conditional', perfect: 'present perfect', subjunctive: 'present subjunctive', impSubjunctive: 'imperfect subjunctive (–ra forms)' };
+  var DRILL_TENSES = { present: 'present tense', preterite: 'preterite', imperfect: 'imperfect', future: 'future', conditional: 'conditional', perfect: 'present perfect', subjunctive: 'present subjunctive', impSubjunctive: 'imperfect subjunctive (–ra forms)', impSubjunctiveSe: 'imperfect subjunctive (–se forms)' };
   /* v6: preterite forms the regular endings do NOT produce, for verbs in
      the drill. -ir stem-changers change only in the 3rd person preterite
      (pedir → pidió/pidieron, dormir → durmió/durmieron,
@@ -3212,6 +3425,8 @@
   var DRILL_PRET_OVERRIDES = {
     'empezar|0': 'empecé', 'jugar|0': 'jugué',
     'pedir|2': 'pidió', 'pedir|4': 'pidieron',
+    'vestir|2': 'vistió', 'vestir|4': 'vistieron',
+    'morir|2': 'murió', 'morir|4': 'murieron',
     'dormir|2': 'durmió', 'dormir|4': 'durmieron',
     'preferir|2': 'prefirió', 'preferir|4': 'prefirieron',
     /* Added for the conjugator (cycle 3): the same -ir 3rd-person rule
@@ -3260,10 +3475,12 @@
     tener: 'tenido', saber: 'sabido', poder: 'podido', querer: 'querido',
     hacer: 'hecho', decir: 'dicho', venir: 'venido', poner: 'puesto',
     salir: 'salido', dar: 'dado', ver: 'visto', conocer: 'conocido',
-    escribir: 'escrito', abrir: 'abierto'
+    escribir: 'escrito', abrir: 'abierto', morir: 'muerto'
   };
   var HABER_PRESENT = ['he', 'has', 'ha', 'hemos', 'habéis', 'han'];
   function drillParticiple(verb) {
+    var pronP = pronominalBase(norm(verb));
+    if (pronP) verb = pronP; /* levantarse -> levantado, irse -> ido */
     if (DRILL_PARTICIPLES[verb]) return DRILL_PARTICIPLES[verb];
     if (typeof ANF_V3 !== 'undefined' && ANF_V3.IRREGULAR[verb]) return ANF_V3.IRREGULAR[verb].participle;
     var v = norm(verb);
@@ -3300,33 +3517,37 @@
        él/ella/Ud., nosotros, vosotros, ellos/Uds. — so pi 4 (ellos)
        reads table index 5 and pi 5 (vosotros) reads index 4. */
     var idx = pi === 4 ? 5 : (pi === 5 ? 4 : pi);
+    /* Imperative (affirmative), every person: served from the same
+       tables the conjugator displays, so -uir / oír / -eír / caer,
+       the irregulars (ten, ve, sed, id) and pronominal attachment
+       (levántate, levantaos, vámonos) can never disagree between
+       display and drill. Yo has no imperative: null, never drilled. */
+    if (tense === 'imperative') {
+      var ctImp = conjugationTables(verb);
+      if (!ctImp) return null;
+      for (var ti = 0; ti < ctImp.tables.length; ti++) {
+        if (ctImp.tables[ti][0].indexOf('Imperative') === 0) {
+          var impForm = ctImp.tables[ti][1][idx];
+          return impForm === '—' ? null : impForm;
+        }
+      }
+      return null;
+    }
+    /* Pronominal verbs: conjugate the base, pronoun before the form
+       (me levanto, se durmió, me he levantado). */
+    var pronB = pronominalBase(norm(verb));
+    if (pronB) {
+      var baseForm = drillForm(pronB, pi, tense);
+      return baseForm ? REFLEXIVE_PRONOUNS[idx] + ' ' + baseForm : null;
+    }
     /* Present perfect: haber in the present + past participle. Handled
        before the irregular-tenses lookup, which has no 'perfect' table. */
     if (tense === 'perfect') return HABER_PRESENT[idx] + ' ' + drillParticiple(verb);
-    /* Vosotros imperative (content round 15): the regular -ad / -ed /
-       -id on the plain stem — no stem change, no subjunctive stem
-       (pensad, pedid, hablad). IRREG_TENSES has no imperative table,
-       so without this branch irregular verbs would return null below;
-       only ser (sed) and ir (id) differ from the regular derivation
-       (estad, habed, tened, sabed, poded, quered, haced, decid, venid,
-       poned, salid, dad, ved, conoced, andad, traed, cabed all take the
-       regular ending). -eír verbs carry the accent: oíd, reíd, freíd.
-       Only pi 5 is handled here — the other persons keep their existing
-       (unreachable) fallback behaviour, including the yo-slot garbage
-       ('retranull': stem + null, never shown). */
-    if (tense === 'imperative' && pi === 5) {
-      var v5 = norm(verb);
-      if (v5 === 'ser') return 'sed';
-      if (v5 === 'ir') return 'id';
-      var type5 = v5.slice(-2) === 'ar' ? 'ar' : (v5.slice(-2) === 'er' ? 'er' : 'ir');
-      /* -eír verbs end in 'eir' once normalised — except oír itself,
-         which normalises to 'oir', not 'eir'. Both take -íd. */
-      if (v5.slice(-3) === 'eir' || v5.slice(-3) === 'oir') return v5.slice(0, -2) + 'íd';
-      return v5.slice(0, -2) + ENDINGS[type5].imperative[4];
-    }
     if (tense === 'present') {
       if (IRREG_PRESENT[verb]) return IRREG_PRESENT[verb][idx];
       var v0 = norm(verb);
+      var specialP = specialClassForms(v0, String(verb || '').toLowerCase());
+      if (specialP) return specialP.present[idx];
       /* Content round 12: hacer/traer compounds take prefix + base
          present (deshago, atraigo) — the regular derivation below
          gives deshazco / atrao. Content round 16 extends the same
@@ -3352,8 +3573,23 @@
     var it = IRREG_TENSES[verb];
     if (it) {
       var tbl = it[tense];
-      if (!tbl) return null;
-      return tbl[idx];
+      if (tbl) return tbl[idx];
+      /* Present subjunctive is not in IRREG_TENSES; serve the same
+         table the conjugator displays (venga, ponga, salga, vaya)
+         so drill and display agree, pronominal verbs included via
+         the base-verb recursion above. */
+      if (tense === 'impSubjunctiveSe' && it.preterite && verb !== 'satisfacer') {
+        return impSubjForms(it.preterite[5], 'se')[idx];
+      }
+      if (tense === 'subjunctive') {
+        var ctSubj = conjugationTables(verb);
+        if (ctSubj) {
+          for (var si = 0; si < ctSubj.tables.length; si++) {
+            if (ctSubj.tables[si][0] === 'Present subjunctive') return ctSubj.tables[si][1][idx];
+          }
+        }
+      }
+      return null;
     }
     var v = norm(verb);
     var type = v.slice(-2) === 'ar' ? 'ar' : (v.slice(-2) === 'er' ? 'er' : 'ir');
@@ -3377,6 +3613,8 @@
       return v + ['ía', 'ías', 'ía', 'íamos', 'íais', 'ían'][idx];
     }
     if (tense === 'subjunctive') {
+      var specialS = specialClassForms(v, String(verb || '').toLowerCase());
+      if (specialS) return specialS.subjunctive[idx];
       /* Content round 12: hacer/traer compounds take prefix + base
          subjunctive, built from the base yo form (hago -> hag-,
          traigo -> traig-) + -a endings — the derivation below gives
@@ -3410,8 +3648,8 @@
       var endS = ENDINGS[type].subjunctive[idx];
       return adjStem(baseS, endS, v) + endS;
     }
-    if (tense === 'impSubjunctive') {
-      /* Imperfect subjunctive, -ra forms only: built on the 3rd-person
+    if (tense === 'impSubjunctive' || tense === 'impSubjunctiveSe') {
+      /* Imperfect subjunctive, -ra and -se series: built on the 3rd-person
          plural preterite minus -ron, so the stem carries every preterite
          irregularity (pidieron -> pidiera, condujeron -> condujera,
          leyeron -> leyera, jugaron -> jugara). The nosotros and
@@ -3419,9 +3657,7 @@
          vowel drops (habla- -> habl- + áramos / arais). Irregular verbs never reach here —
          the IRREG_TENSES check above returns their table, so they are
          drilled from the verified forms, never derived. -eír verbs
-         (reír, freír) are genuinely irregular in the preterite and are
-         excluded: null means "skipped", never drilled wrong. */
-      if (norm(verb).slice(-3) === 'eir') return null;
+         derive from the corrected preterite (rieron → riera / riese). */
       /* Same guard as conjugate(): only satisfacer still has a wrong
          preterite stem (satisfhice for satisfice), so only it stays
          nulled — null means "skipped", never drilled wrong. The bare
@@ -3432,12 +3668,7 @@
       if (v === 'satisfacer') return null;
       var p3 = drillForm(verb, 4, 'preterite');
       if (!p3) return null;
-      var baseI = p3.slice(0, -3);
-      /* Same stem-vowel rule as conjugate(): the nosotros/vosotros
-         ending's vowel is the stem's final vowel (anduvie- ->
-         anduvi-É-ramos), not the verb class — content round 10. */
-      var endI = (baseI.slice(-1) === 'a' ? ['ra', 'ras', 'ra', 'áramos', 'arais', 'ran'] : ['ra', 'ras', 'ra', 'éramos', 'erais', 'ran'])[idx];
-      return (idx === 3 || idx === 4 ? baseI.slice(0, -1) : baseI) + endI;
+      return impSubjForms(p3, tense === 'impSubjunctiveSe' ? 'se' : 'ra')[idx];
     }
     if (tense === 'preterite') {
       var over = DRILL_PRET_OVERRIDES[verb + '|' + pi];
@@ -3450,6 +3681,8 @@
          above, so they never reach here. */
       var cs = compoundIrregStem(v);
       if (cs) return v.slice(0, -cs.length) + IRREG_TENSES[cs].preterite[idx];
+      var specialT = specialClassForms(v, String(verb || '').toLowerCase());
+      if (specialT && specialT.preterite) return specialT.preterite[idx];
       return stem + preteriteEndings(type, stem, v)[idx];
     }
     return stem + ENDINGS[type][tense][idx];
@@ -3489,13 +3722,28 @@
     { v: 'haber', cat: 'irreg', frames: [{ p: 0, s: 'Yo ya ___ (haber) terminado.', t: ['present', 'imperfect', 'future'] }, { p: 4, s: 'Ellos ___ (haber) visto la película.', t: ['present', 'imperfect', 'future'] }, { p: 0, s: 'Yo ___ (haber) terminado antes si no fuera tan tarde.', t: ['conditional'] }, { p: 2, s: 'Este año ___ (haber) muchos cambios en la empresa.', t: ['perfect'] }, { p: 2, s: 'Si ___ (haber) más tiempo, estudiaría más.', t: ['impSubjunctive'] }, { p: 5, s: 'Vosotros ya ___ (haber) terminado el trabajo.', t: ['present', 'imperfect', 'future'] } ] },
     { v: 'saber', cat: 'irreg', frames: [{ p: 2, s: 'Adriana ___ (saber) cómo cocinar paella.' }, { p: 0, s: 'Yo no ___ (saber) la respuesta.' }, { p: 2, s: 'Adriana ___ (saber) la respuesta si estudiara más.', t: ['conditional'] }, { p: 0, s: 'Yo ___ (saber) la verdad desde el lunes.', t: ['perfect'] }, { p: 2, s: 'Si Adriana ___ (saber) la respuesta, la diría.', t: ['impSubjunctive'] }, { p: 5, s: 'Vosotros ___ (saber) cómo cocinar paella.' } ] },
     { v: 'tener', cat: 'irreg', frames: [{ p: 2, s: 'Ella ___ (tener) dos hermanos.' }, { p: 3, s: 'Nosotros ___ (tener) una casa grande.' }, { p: 2, s: 'Ella ___ (tener) más tiempo si no trabajara tanto.', t: ['conditional'] }, { p: 3, s: 'Nosotros ___ (tener) una casa grande desde 2020.', t: ['perfect'] }, { p: 2, s: 'Si ella ___ (tener) más tiempo, viajaría.', t: ['impSubjunctive'] }, { p: 5, s: 'Vosotros ___ (tener) dos hermanos.' } ] },
-    /* Content round 16: -uir preterite drill. Plain frames only for
-       nosotros/vosotros — their present is right (construimos,
-       construís); the present yo/tú/él is still wrong pre-existing
-       (construo, not construyo) and the subjunctive is out of scope
-       (construáis, not construya), so no frame drills those. */
-    { v: 'construir', cat: 'ir', frames: [{ p: 3, s: 'Nosotros ___ (construir) una casa nueva en el pueblo.' }, { p: 5, s: 'Vosotros ___ (construir) un puente sobre el río.' }, { p: 1, s: '¿___ (construir) tú la casa el año pasado?', t: ['preterite'] }, { p: 2, s: 'El albañil ___ (construir) la casa en 2020.', t: ['preterite'] }, { p: 0, s: 'Yo ___ (construir) una casa si tuviera dinero.', t: ['conditional'] }, { p: 4, s: 'Ellos ya ___ (construir) el puente.', t: ['perfect'] }, { p: 0, s: 'Si yo ___ (construir) una casa, viviría en el campo.', t: ['impSubjunctive'] } ] },
-    { v: 'huir', cat: 'ir', frames: [{ p: 3, s: 'Nosotros ___ (huir) de la tormenta.' }, { p: 5, s: 'Vosotros ___ (huir) del peligro.' }, { p: 1, s: '¿___ (huir) tú de casa cuando eras joven?', t: ['preterite'] }, { p: 2, s: 'El ladrón ___ (huir) de la policía anoche.', t: ['preterite'] }, { p: 0, s: 'Yo ___ (huir) si pudiera.', t: ['conditional'] }, { p: 4, s: 'Ellos ya ___ (huir) del pueblo.', t: ['perfect'] }, { p: 0, s: 'Si yo ___ (huir) de aquí, iría a México.', t: ['impSubjunctive'] } ] },
+    /* -uir drill, full paradigm: present and subjunctive now carry
+       the y (construyo, construya) in every person, so frames drill
+       yo/tú/él/ellos present and the subjunctive too — the round-16
+       frames avoided those persons because the forms were wrong. */
+    { v: 'construir', cat: 'ir', frames: [{ p: 0, s: 'Yo ___ (construir) casas de madera en el pueblo.', t: ['present'] }, { p: 2, s: 'El albañil ___ (construir) una casa nueva.', t: ['present'] }, { p: 3, s: 'Nosotros ___ (construir) una casa nueva en el pueblo.' }, { p: 5, s: 'Vosotros ___ (construir) un puente sobre el río.' }, { p: 1, s: '¿___ (construir) tú la casa el año pasado?', t: ['preterite'] }, { p: 2, s: 'El albañil ___ (construir) la casa en 2020.', t: ['preterite'] }, { p: 0, s: 'Yo ___ (construir) una casa si tuviera dinero.', t: ['conditional'] }, { p: 4, s: 'Ellos ya ___ (construir) el puente.', t: ['perfect'] }, { p: 1, s: 'Quiero que tú ___ (construir) la casa conmigo.', t: ['subjunctive'] }, { p: 4, s: 'Espero que ellos ___ (construir) el puente este año.', t: ['subjunctive'] }, { p: 0, s: 'Si yo ___ (construir) una casa, viviría en el campo.', t: ['impSubjunctive'] } ] },
+    { v: 'huir', cat: 'ir', frames: [{ p: 0, s: 'Yo ___ (huir) del ruido de la ciudad.', t: ['present'] }, { p: 4, s: 'Ellos ___ (huir) de la tormenta.', t: ['present'] }, { p: 3, s: 'Nosotros ___ (huir) de la tormenta.' }, { p: 5, s: 'Vosotros ___ (huir) del peligro.' }, { p: 1, s: '¿___ (huir) tú de casa cuando eras joven?', t: ['preterite'] }, { p: 2, s: 'El ladrón ___ (huir) de la policía anoche.', t: ['preterite'] }, { p: 0, s: 'Yo ___ (huir) si pudiera.', t: ['conditional'] }, { p: 4, s: 'Ellos ya ___ (huir) del pueblo.', t: ['perfect'] }, { p: 1, s: 'No quiero que tú ___ (huir) de los problemas.', t: ['subjunctive'] }, { p: 0, s: 'Si yo ___ (huir) de aquí, iría a México.', t: ['impSubjunctive'] } ] },
+    /* oír / reír / sonreír / caer: the special vowel-stem classes,
+       drilled in the persons the regular derivation used to get
+       wrong (oigo, río, rio, caigo). */
+    { v: 'oír', cat: 'irreg', frames: [{ p: 0, s: 'Yo ___ (oír) un ruido en la calle.', t: ['present'] }, { p: 1, s: '¿___ (oír) tú la música desde aquí?', t: ['present'] }, { p: 5, s: 'Vosotros ___ (oír) las noticias cada mañana.', t: ['present'] }, { p: 2, s: 'Él ___ (oír) el trueno anoche.', t: ['preterite'] }, { p: 3, s: 'Espero que nosotros ___ (oír) la noticia pronto.', t: ['subjunctive'] }, { p: 4, s: 'Si ellos ___ (oír) la alarma, saldrían de casa.', t: ['impSubjunctive'] } ] },
+    { v: 'reír', cat: 'irreg', frames: [{ p: 0, s: 'Yo ___ (reír) mucho con tus chistes.', t: ['present'] }, { p: 1, s: 'Tú ___ (reír) con cada historia de la abuela.', t: ['present'] }, { p: 2, s: 'Ayer él ___ (reír) mucho con el chiste.', t: ['preterite'] }, { p: 4, s: 'Ellos ___ (reír) durante toda la película anoche.', t: ['preterite'] }, { p: 3, s: 'Espero que nosotros ___ (reír) más este año.', t: ['subjunctive'] } ] },
+    { v: 'sonreír', cat: 'irreg', frames: [{ p: 2, s: 'Ella ___ (sonreír) cuando ve a su familia.', t: ['present'] }, { p: 0, s: 'Yo ___ (sonreír) al ver la foto.', t: ['present'] }, { p: 2, s: 'Ella ___ (sonreír) al recibir la carta ayer.', t: ['preterite'] } ] },
+    { v: 'caer', cat: 'irreg', frames: [{ p: 0, s: 'Yo ___ (caer) en la trampa cada vez.', t: ['present'] }, { p: 2, s: 'El vaso ___ (caer) de la mesa ayer.', t: ['preterite'] }, { p: 3, s: 'Espero que nosotros no ___ (caer) en el mismo error.', t: ['subjunctive'] } ] },
+    /* Pronominal (se) verbs: the answer carries its pronoun
+       (me levanto, te llamas, se durmió, nos vamos). */
+    { v: 'levantarse', cat: 'se', frames: [{ p: 0, s: 'Yo ___ (levantarse) a las seis cada día.', t: ['present'] }, { p: 1, s: '¿A qué hora ___ (levantarse) tú los domingos?', t: ['present'] }, { p: 3, s: 'Nosotros ___ (levantarse) temprano para la clase.', t: ['present'] }, { p: 5, s: 'Vosotros ___ (levantarse) tarde los sábados.', t: ['present'] }, { p: 2, s: 'Ayer ella ___ (levantarse) antes del amanecer.', t: ['preterite'] }, { p: 4, s: 'Espero que ellos ___ (levantarse) temprano mañana.', t: ['subjunctive'] }, { p: 0, s: 'Yo ya ___ (levantarse), gracias.', t: ['perfect'] } ] },
+    { v: 'llamarse', cat: 'se', frames: [{ p: 0, s: 'Yo ___ (llamarse) Ana.', t: ['present'] }, { p: 1, s: '¿Cómo ___ (llamarse) tú?', t: ['present'] }, { p: 2, s: 'Ella ___ (llamarse) María.', t: ['present'] } ] },
+    { v: 'dormirse', cat: 'se', frames: [{ p: 0, s: 'Yo ___ (dormirse) tarde los viernes.', t: ['present'] }, { p: 2, s: 'El bebé ___ (dormirse) en el coche anoche.', t: ['preterite'] }, { p: 3, s: 'Espero que nosotros ___ (dormirse) pronto esta noche.', t: ['subjunctive'] } ] },
+    { v: 'irse', cat: 'se', frames: [{ p: 0, s: 'Yo ___ (irse) a casa ahora.', t: ['present'] }, { p: 3, s: 'Nosotros ___ (irse) mañana por la mañana.', t: ['present'] }, { p: 4, s: 'Ellos ___ (irse) de la fiesta anoche.', t: ['preterite'] } ] },
+    { v: 'caerse', cat: 'se', frames: [{ p: 0, s: 'Yo ___ (caerse) de la bicicleta a veces.', t: ['present'] }, { p: 2, s: 'Él ___ (caerse) de la escalera ayer.', t: ['preterite'] } ] },
+    { v: 'vestirse', cat: 'se', frames: [{ p: 0, s: 'Yo ___ (vestirse) rápido por la mañana.', t: ['present'] }, { p: 2, s: 'Ella ___ (vestirse) de rojo para la fiesta ayer.', t: ['preterite'] }, { p: 3, s: 'Espero que nosotros ___ (vestirse) a tiempo.', t: ['subjunctive'] } ] },
+    { v: 'morirse', cat: 'se', frames: [{ p: 0, s: 'Yo ___ (morirse) de risa con tus chistes.', t: ['present'] }, { p: 2, s: 'El personaje ___ (morirse) al final de la película.', t: ['preterite'] }, { p: 4, s: 'Si ellos ___ (morirse) de hambre, pedirían comida.', t: ['impSubjunctive'] } ] },
     /* Content round 16: tener/poner/venir/decir compound drill — the
        verbs whose present/future/conditional/subjunctive/participle
        the round-16 compound rule fixes. */
@@ -3535,8 +3783,11 @@
              a la playa mañana" never drills "iríamos", "vayamos" or
              "fuéramos". A verb with no table for the tense is skipped,
              never drilled wrong. */
-          if (!f.t && (t === 'conditional' || t === 'perfect' || t === 'subjunctive' || t === 'impSubjunctive')) return;
-          if (f.t && f.t.indexOf(t) === -1) return;
+          if (!f.t && (t === 'conditional' || t === 'perfect' || t === 'subjunctive' || t === 'impSubjunctive' || t === 'impSubjunctiveSe')) return;
+          /* -se frames are the impSubjunctive frames: the two series
+             mean the same, so a si-clause frame drills either. */
+          if (f.t && f.t.indexOf(t) === -1 &&
+              !(t === 'impSubjunctiveSe' && f.t.indexOf('impSubjunctive') !== -1)) return;
           if (drillForm(vb.v, f.p, t) === null) return;
           pool.push({ verb: vb.v, p: f.p, s: f.s, tense: t });
         });
