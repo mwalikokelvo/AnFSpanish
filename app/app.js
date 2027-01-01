@@ -11627,7 +11627,7 @@
       body.appendChild(el('p', null, 'Loading the top 1,000 words…'));
       return;
     }
-    if (prog) prog.textContent = 'You have saved ' + freqSavedCount() + ' of the top 1,000 words to Review. The first 100 cover about half of everyday speech.';
+    if (prog) prog.textContent = 'You have saved ' + freqSavedCount() + ' of the top 1,000 words to Review. Coverage of everyday speech is UNVERIFIED — no share is claimed.';
     var pageSize = 25;
     var page = deck.slice(freqPage * pageSize, (freqPage + 1) * pageSize);
     page.forEach(function (word) {
