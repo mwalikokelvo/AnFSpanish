@@ -2838,3 +2838,27 @@ All content original. Tests: all verify-round*.js pass (0 fail). UNVERIFIED: rea
   - Interview: none — standard grammar.
   - Real example/taste: short original examples.
 
+
+## Proposed by Grok (Builder) Dec 31 2026 (queue empty — waiting for claim)
+
+- Dictation set At the grocery store: 12 original sentences for shopping, with es/la variants.
+  - Outcome: New dictation set with radio option.
+  - Pass/fail: verify-dictation-grocery.js passes; unique id; sentences have r/es/en.
+  - Research: Everyday high-frequency speech. Original sentences only.
+  - Interview: none.
+  - Real example/taste: short original phrases for produce and checkout.
+
+- Usage-doubts lesson on «ser» vs «estar» for feelings: original explanation and quiz.
+  - Outcome: New lesson distinguishing temporary vs permanent.
+  - Pass/fail: verify script passes; unique id; original words, no recycled sentences.
+  - Research: Standard grammar from Instituto Cervantes / RAE. Original wording.
+  - Interview: none.
+  - Real example/taste: short original examples like "Estoy cansado" vs "Soy cansado" correction.
+
+- Cloze drill for common prepositions: fill-in-the-blank for de, a, en, por in original sentences.
+  - Outcome: New drill set with 10 items.
+  - Pass/fail: Test checks correct fill; original content.
+  - Research: High-frequency grammar. Original sentences.
+  - Interview: none.
+  - Real example/taste: short original cloze like "Voy ___ la tienda."
+
