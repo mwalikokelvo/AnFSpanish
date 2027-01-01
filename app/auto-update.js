@@ -8,8 +8,12 @@
    telemetry, no account, nothing about the user or device is sent.
    Offline, rate-limited or malformed answers are silent and never block
    the app or trap the user in a close they asked for. A newer version
-   shows one glass popup (Download now / Remind me later / Skip version);
-   the reminder/skip choice persists in localStorage. More > About also
+   shows one glass popup (Download now / Remind me later / Skip version).
+   Attention-seeking, not nagging (owner, Dec 31, 2026): the popup
+   appears automatically ONCE per version; Later and Skip both silence
+   that version, and only a manual check (or a still-newer release)
+   brings it back. Download now starts the in-app download directly.
+   The choice persists in localStorage. More > About also
    has a manual "Check for updates" button the user physically clicks;
    it always answers honestly (up to date / newer / offline /
    rate-limited) and ignores skip/snooze.
@@ -146,10 +150,11 @@
   }
 
   /* Should the popup show? Pure decision over the fetched release and
-     the persisted state. Anything malformed is a silent no. Once a
-     version has been shown it does not pop again unless the user chose
-     Later and the 24-hour snooze has run out; Skip silences that
-     version only, so a still-newer release pops. */
+     the persisted state. Anything malformed is a silent no.
+     Attention-seeking, not nagging (owner, Dec 31, 2026): automatic
+     popup ONCE per version. Shown, Later, or Skip each silence that
+     version for automatic checks; a still-newer release pops once,
+     and a manual check always answers. */
   function decide(input) {
     var no = function (reason) { return { show: false, reason: reason }; };
     if (!input || typeof input !== 'object') return no('malformed');
@@ -167,18 +172,11 @@
       ? input.state : {};
     var now = typeof input.now === 'number' ? input.now : Date.now();
     if (state.skippedVersion === latest.text) return no('skipped');
-    var snoozed = state.snoozeVersion === latest.text &&
-      typeof state.snoozeUntil === 'number' && state.snoozeUntil > now;
-    if (snoozed) return no('snoozed');
-    var snoozeExpired = state.snoozeVersion === latest.text &&
-      typeof state.snoozeUntil === 'number' && state.snoozeUntil <= now;
-    /* Shown-once suppresses for 24h only, never forever: if the app
-       was killed with the popup up, the user never chose anything and
-       must not lose the update notice permanently. Legacy state with
-       no shownUntil counts as expired and re-shows once. */
-    var shownFresh = state.shownVersion === latest.text &&
-      typeof state.shownUntil === 'number' && state.shownUntil > now;
-    if (shownFresh && !snoozeExpired) return no('already-shown');
+    /* Later = not now, and not nagged again for this version. */
+    if (state.snoozeVersion === latest.text) return no('snoozed');
+    /* Once per version: already shown automatically, never again
+       automatically. Manual check and newer versions still pop. */
+    if (state.shownVersion === latest.text) return no('already-shown');
     return { show: true, reason: 'newer', version: latest.text };
   }
 
@@ -431,7 +429,6 @@
     attachCloseIntent = function () { opts.closeIntent = true; };
     var state = loadState();
     state.shownVersion = version;
-    state.shownUntil = Date.now() + SNOOZE_MS;
     saveState(state);
 
     var isNative = !!root.__TAURI__;
@@ -553,7 +550,6 @@
       }
       var s = loadState();
       s.snoozeVersion = version;
-      s.snoozeUntil = Date.now() + SNOOZE_MS;
       saveState(s);
       close();
       finishCloseIntent();

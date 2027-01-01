@@ -53,19 +53,20 @@ assert.equal(A.decide({ current: 'junk', release: rel('v9.9.9'), now: NOW }).sho
 assert.equal(decide(rel('v1.2.0'), { skippedVersion: '1.2.0' }).reason, 'skipped');
 assert.equal(decide(rel('v1.3.0'), { skippedVersion: '1.2.0' }).show, true);
 
-/* Later snoozes 24 hours, then the same version may pop again. */
-const snoozed = { snoozeVersion: '1.2.0', snoozeUntil: NOW + A.SNOOZE_MS,
-                  shownVersion: '1.2.0' };
+/* Attention-seeking, not nagging (owner Dec 31): Later silences that
+   version for automatic checks — no timed re-pop, ever. */
+const snoozed = { snoozeVersion: '1.2.0', shownVersion: '1.2.0' };
 assert.equal(decide(rel('v1.2.0'), snoozed).reason, 'snoozed');
 assert.equal(decide(rel('v1.2.0'),
-  { snoozeVersion: '1.2.0', snoozeUntil: NOW - 1, shownVersion: '1.2.0' }).show,
-  true, 'expired snooze pops again');
-assert.equal(A.SNOOZE_MS, 24 * 60 * 60 * 1000);
+  { snoozeVersion: '1.2.0', snoozeUntil: NOW - 1 }).show, false,
+  'Later never re-pops automatically, even after old snooze expiry');
+assert.equal(decide(rel('v1.3.0'), snoozed).show, true,
+  'a still-newer version pops once');
 assert.equal(A.CHECK_EVERY_MS, 6 * 60 * 60 * 1000);
 
-/* Once per version within the shown window; next version still pops. */
+/* Once per version, period; next version still pops. */
 assert.equal(decide(rel('v1.2.0'),
-  { shownVersion: '1.2.0', shownUntil: NOW + A.SNOOZE_MS }).reason, 'already-shown');
+  { shownVersion: '1.2.0' }).reason, 'already-shown');
 assert.equal(decide(rel('v1.3.0'), { shownVersion: '1.2.0' }).show, true);
 
 /* Asset pick per platform; only this repo's download URLs count. */
@@ -128,15 +129,12 @@ assert.equal(manual(rel('v1.2.0'), snoozed).show, true,
 assert.equal(manual(rel('v1.1.0')).reason, 'current',
   'manual check on latest is honestly current, no popup');
 
-/* Shown-once suppresses 24h, never forever (app killed with popup up). */
+/* Shown once = never again automatically for that version. */
 assert.equal(decide(rel('v1.2.0'),
-  { shownVersion: '1.2.0', shownUntil: NOW + A.SNOOZE_MS }).reason,
-  'already-shown');
-assert.equal(decide(rel('v1.2.0'),
-  { shownVersion: '1.2.0', shownUntil: NOW - 1 }).show, true,
-  'expired shown window re-pops');
-assert.equal(decide(rel('v1.2.0'), { shownVersion: '1.2.0' }).show, true,
-  'legacy shown state without shownUntil re-pops once');
+  { shownVersion: '1.2.0', shownUntil: NOW - 1 }).show, false,
+  'no re-pop after any old shown window');
+assert.equal(manual(rel('v1.2.0'), { shownVersion: '1.2.0' }).show, true,
+  'manual check still shows a once-shown version');
 
 /* Failure verdicts: server/parse/timeout failures are never 'offline'. */
 assert.equal(A.failureStatus({ status: 500, kind: 'http' }), 'error',
