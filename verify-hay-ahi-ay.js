@@ -1,0 +1,27 @@
+// Verify the existing standard pronunciation and meaning contrast.
+const fs = require('node:fs');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+const root = process.argv[2] || '.';
+const source = fs.readFileSync(root + '/app/data/grammar-lessons-3.js', 'utf8');
+const start = source.indexOf('{ id: "usage-doubts-11"');
+const end = source.indexOf(',{"id":"usage-doubts-12"', start);
+assert(start >= 0 && end > start, 'existing lesson is present');
+assert.equal(source.indexOf('usage-doubts-11', start + 25), -1, 'no duplicate ID');
+const lesson = vm.runInNewContext('(' + source.slice(start, end).trim() + ')', Object.create(null), { timeout: 100 });
+let checks = 0;
+const check = (ok, label) => { assert(ok, label); checks++; };
+check(lesson.id === 'usage-doubts-11', 'stable ID');
+check(!/sound alike/i.test(lesson.title), 'title does not conflate all three');
+check(/Hay.*ay!.*sound alike: one syllable/.test(lesson.body), 'one-syllable homophones');
+check(/ahí.*normally two syllables, a-í, with the stress on í/.test(lesson.body), 'careful speech hiatus');
+check(!/sound the same in most Spanish/.test(lesson.body), 'no false regional generalization');
+check(lesson.examples.length === 4 && lesson.quiz.length === 5, 'existing exercise counts');
+check(lesson.examples.map(x => x.es).join('|') === 'Hay una cola larga en correos.|El buzón está ahí, junto a la puerta.|¡Ay! Me olvidé las estampillas.|Ahí hay tres cartas para ti.', 'all original examples');
+check(lesson.quiz.slice(0, 4).map(q => q.options[q.a]).join('|') === 'hay|ahí|Ay|Ahí lo dejo.', 'original scored answers');
+const q = lesson.quiz[4];
+check(q.options.length === 4 && q.a === 2, 'varied and unique scored choice');
+check(q.options[q.a] === 'Hay and ay sound alike; ahí is stressed on í', 'correct pronunciation scored');
+check(/one syllable.*two, a-í.*stress on the second/.test(q.why), 'clear explanation');
+check(q.options.filter(x => x === q.options[q.a]).length === 1, 'no duplicate correct option');
+console.log('PASS ' + checks);
