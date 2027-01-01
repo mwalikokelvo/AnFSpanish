@@ -146,8 +146,10 @@ function selfTest() {
 }
 
 if (process.argv[2] === '--self-test') selfTest();
-else if (process.argv[2]) {
-  const text = fs.readFileSync(process.argv[2], 'utf8');
+else if (process.argv[2] || !process.stdin.isTTY) {
+  const text = process.argv[2] && process.argv[2] !== '-'
+    ? fs.readFileSync(process.argv[2], 'utf8')
+    : fs.readFileSync(0, 'utf8');
   const errors = validate(text);
   if (errors.length) {
     console.error('release notes check FAILED (' + text.length + ' chars):');
@@ -158,6 +160,6 @@ else if (process.argv[2]) {
   console.log('release notes check passed: ' + text.length + ' chars, ' +
     'Download first, short template');
 } else {
-  console.error('usage: check-release-notes.js <notes.md> | --self-test');
+  console.error('usage: check-release-notes.js <notes.md> | - | --self-test');
   process.exit(2);
 }

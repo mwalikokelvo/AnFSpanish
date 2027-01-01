@@ -62,3 +62,6 @@ jobs:
           VERSION=$(node -p "require('./package.json').version")
           python3 scripts/release-notes.py "$VERSION" > /tmp/release-notes.md
           node tools/check-release-notes.js /tmp/release-notes.md
+          python3 scripts/release-notes.py "$VERSION" --debug-signed-android > /tmp/release-notes-debug.md
+          node tools/check-release-notes.js /tmp/release-notes-debug.md
+          grep -q "AnF-Spanish-$VERSION-android-debug-signed.apk" /tmp/release-notes-debug.md

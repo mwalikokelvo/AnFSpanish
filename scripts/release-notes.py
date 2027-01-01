@@ -81,8 +81,12 @@ def main() -> None:
 
     bullets = marked(section, "user-notes", version)
     limits = marked(section, "user-limits", version)
-    debug = " (debug-signed build)" if "--debug-signed-android" in sys.argv else ""
-    apk = asset(version, f"AnF-Spanish-{version}-android.apk")
+    debug_signed = "--debug-signed-android" in sys.argv
+    debug = " (debug-signed build)" if debug_signed else ""
+    # Asset name must match release.yml exactly, or the Download link 404s.
+    apk_name = (f"AnF-Spanish-{version}-android-debug-signed.apk" if debug_signed
+                else f"AnF-Spanish-{version}-android.apk")
+    apk = asset(version, apk_name)
     setup = asset(version, f"AnF-Spanish-{version}-windows-setup.exe")
     portable = asset(version, f"AnF-Spanish-{version}-windows-portable.zip")
     appimage = asset(version, f"AnF-Spanish-{version}-linux-x86_64.AppImage")

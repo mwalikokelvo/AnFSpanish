@@ -43,7 +43,6 @@
   var RELEASES_URL =
     'https://api.github.com/repos/mwalikokelvo/AnFSpanish/releases/latest';
   var CHECK_EVERY_MS = 6 * 60 * 60 * 1000;
-  var SNOOZE_MS = 24 * 60 * 60 * 1000;
   var STATE_KEY = 'anf-spanish-auto-update';
 
   /* ---------- pure logic (node-tested in tools/test-auto-update.js) ---------- */
@@ -300,7 +299,6 @@
     CURRENT_VERSION: CURRENT_VERSION,
     RELEASES_URL: RELEASES_URL,
     CHECK_EVERY_MS: CHECK_EVERY_MS,
-    SNOOZE_MS: SNOOZE_MS,
     parseVersion: parseVersion,
     compareVersions: compareVersions,
     pickAsset: pickAsset,
