@@ -47,6 +47,7 @@ function createSession(items) {
     attempt(given) {
       const item = queue[index];
       if (!item) return null;
+      if (!String(given || '').trim()) return null; // empty attempt reveals nothing
       attempted = true;
       const correct = String(given || '').trim().toLowerCase() === item.answer.toLowerCase();
       return { correct, answer: item.answer, why: item.why };

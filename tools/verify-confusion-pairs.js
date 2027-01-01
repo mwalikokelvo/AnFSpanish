@@ -26,4 +26,9 @@ const se = createSession(ITEMS.filter((i) => i.id === 'se2'));
 assert.strictEqual(se.attempt('esta').correct, false);
 assert.strictEqual(se.attempt('está').correct, true);
 
+const empty = createSession();
+assert.strictEqual(empty.attempt(''), null);
+assert.strictEqual(empty.attempt('   '), null);
+assert.strictEqual(empty.reveal(), null, 'empty attempt must not unlock reveal');
+
 console.log('verify-confusion-pairs: all checks passed (24 items)');
