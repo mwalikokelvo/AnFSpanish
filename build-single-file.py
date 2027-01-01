@@ -335,6 +335,7 @@ def main():
         "try-link-tell.js",
         "learner-wiki.js",
         "account-sync.js",
+        "study-table.js",
         "bottom-sheet.js",
         "nav-hide-scroll.js",
     ):

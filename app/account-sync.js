@@ -54,6 +54,18 @@
   var QUEUE_KEY = 'anf-account-sync-queue-v1';
   var STATE_KEY = 'anf-account-sync-state-v1';
   var MAX_RECORD_BYTES = 2 * 1024 * 1024;
+  /* Session expiry: a device token is honoured locally for at most
+     30 days from sign-in / password reset, then cleared here even
+     if the server would still accept it. The server expiry, when
+     sent, wins if sooner. Legacy sessions with no expiry stamp are
+     stamped once, never honoured forever. */
+  var SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+  function sessionExpired(session, nowMs) {
+    if (!session || !session.token) return true;
+    var exp = Number(session.expiresAt);
+    if (!Number.isFinite(exp) || exp <= 0) return true;
+    return (nowMs || Date.now()) >= exp;
+  }
 
   /* store key -> type ('raw' plain string, else JSON). Mirrors the
      progress-backup allowlist; journal + saved words added. */
@@ -104,7 +116,8 @@
     'anf-spanish-user-dict': 'array',
     'anf-pattern-drills-saved-v1': 'array',
     'anf-hook-planned-v2': 'object',
-    'anf-micro-saved-v1': 'array'
+    'anf-micro-saved-v1': 'array',
+    'anf-study-table-v1': 'object'
   };
   var NEVER_SYNC = ['anf-spanish-explain', 'anf-spanish-books',
     'anf-spanish-retell-texts-v1', 'anf-spanish-private-session',
@@ -428,6 +441,13 @@
     var master = null; /* {raw,key,authProof,salt} memory only */
     var session = null;
     try { session = JSON.parse(storage.getItem(SESSION_KEY) || 'null'); } catch (e) {}
+    if (session && session.token && !Number.isFinite(Number(session.expiresAt))) {
+      session.expiresAt = now() + SESSION_TTL_MS;
+      try { storage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (e) {}
+    } else if (session && sessionExpired(session, now())) {
+      session = null;
+      try { storage.removeItem(SESSION_KEY); } catch (e) {}
+    }
     /* Generation fences every async operation: sign-out, a new
        sign-in, locking, or entering a private session invalidates
        work started before it, so a late response can never apply
@@ -512,6 +532,10 @@
       var headers = { 'Content-Type': 'application/json' };
       if (auth) {
         if (!session || !session.token) fail('Sign in first.');
+        if (sessionExpired(session, now())) {
+          session = null; master = null; generation++; saveSession();
+          fail('Session expired (30 days) — sign in again. Nothing was sent.');
+        }
         headers.Authorization = 'Bearer ' + session.token;
       }
       var requestBase = baseUrl();
@@ -533,7 +557,11 @@
     }
     function adoptSession(email, data, deviceName) {
       var previous = session;
+      var serverExp = Number(data.expiresAt);
       session = { email: email, token: data.token, deviceId: data.deviceId,
+        expiresAt: Number.isFinite(serverExp) && serverExp > 0
+          ? Math.min(serverExp, now() + SESSION_TTL_MS)
+          : now() + SESSION_TTL_MS,
         deviceName: deviceName || (previous && previous.deviceName) ||
           'This device',
         baseUrl: baseUrl() };
@@ -1143,7 +1171,8 @@
     vvEqual: vvEqual, mergePair: mergePair, mergeLists: mergeLists,
     collectLocal: collectLocal, applyPlain: applyPlain,
     noteDeleteIntent: noteDeleteIntent,
-    createClient: createClient
+    createClient: createClient,
+    SESSION_TTL_MS: SESSION_TTL_MS, sessionExpired: sessionExpired
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.AnFAccountSync = api;

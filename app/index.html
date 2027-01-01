@@ -486,7 +486,7 @@
     </div>
     <div class="card" id="account-sync-card">
       <h3>Account sync — same progress on every device</h3>
-      <p class="muted small">Optional. Without an account everything stays on this device, exactly as before. With one, your progress, saved words and settings sync end-to-end encrypted: the server only ever holds ciphertext it cannot read, and your password and key never leave this device. Your pocket journal, your own lines, cloud API keys and imported book text never sync — they stay on this device only. Sync pauses during a private session.</p>
+      <p class="muted small">Optional. Without an account everything stays on this device, exactly as before. With one, your progress, saved words and settings sync end-to-end encrypted: the server only ever holds ciphertext it cannot read, and your password and key never leave this device. Your pocket journal, your own lines, cloud API keys and imported book text never sync — they stay on this device only. Sync pauses during a private session. A signed-in device session expires after 30 days (and a password reset starts a fresh 30-day session, superseding the old token on this device); after expiry you sign in again and nothing is sent with the old token. Only allowlisted progress stores upload — study-table progress included, journal, own lines, keys and book text never.</p>
       <div id="account-sync-signed-out">
         <p><label>Sync server address<br><input id="account-sync-server" type="url" placeholder="https://your-sync-server.example" autocomplete="off" style="width:100%"></label></p>
         <p><label>Email<br><input id="account-sync-email" type="email" autocomplete="username" style="width:100%"></label></p>
@@ -951,6 +951,7 @@
 <script src="top3-sites.js"></script>
 <script src="try-link-tell.js"></script>
 <script src="graded-library.js"></script>
+<script src="study-table.js"></script>
 <script src="radar-slices.js"></script>
 <script src="app.js"></script>
 <script src="exposure.js"></script>
