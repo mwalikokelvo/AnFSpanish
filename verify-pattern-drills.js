@@ -519,8 +519,8 @@ async function audioChecks() {
 {
   const assert = require('node:assert/strict'), vm = require('node:vm');
   try {
-    assert.deepEqual(d.COMMUNICATION.map(x=>x.level),['A2','B1','B2']);
-    assert.deepEqual(d.COMMUNICATION.map(x=>x.id),['clear-request','kind-boundary','read-advert']);
+    assert.deepEqual(d.COMMUNICATION.map(x=>x.level),['A2','B1','B2','A1','A2','A2','A2']);
+    assert.deepEqual(d.COMMUNICATION.map(x=>x.id),['clear-request','kind-boundary','read-advert','affection-context','affection-endearments','affection-missing','affection-requests']);
     d.COMMUNICATION.forEach(lesson=>{
       const spanish=lesson.lines.map(l=>l[1]).join(' ').toLowerCase();
       assert.ok(lesson.lines.every(l=>l.length===3&&l.every(Boolean)));
@@ -531,6 +531,23 @@ async function audioChecks() {
     assert.equal(d.COMMUNICATION[1].lines.slice(0,3).map(x=>x[1]).join(' '),
       'Cuando cambias la hora sin avisar, me cuesta organizarme. ¿Podrías avisarme con tiempo?');
     assert.match(d.COMMUNICATION[2].why,/real limit.*artificial pressure/);
+    // Affection context, not a rigid emotion ranking or exclusive dialect rule.
+    const affection = d.COMMUNICATION.slice(3);
+    assert.deepEqual(affection.map(x=>x.options[x.answer]),[
+      'Te quiero mucho, tía. Gracias por venir.',
+      '¿Te guardo un poco de sopa?',
+      'Te extraño / Te echo de menos',
+      'Abrázame / Bésame'
+    ]);
+    assert.match(affection[0].why,/overlap.*None is reserved for romantic partners/);
+    assert.match(affection[1].why,/not gender labels/);
+    assert.match(affection[2].why,/Latin America.*Spain.*Both are valid/);
+    assert.match(affection[3].why,/pronoun is separate.*Ask or accept no/);
+    assert.deepEqual(affection[2].lines[2].slice(1),['Me extraña este silencio.','This silence surprises me.']);
+    assert.deepEqual(affection[3].lines[1].slice(1),['Abrázame si quieres.','Hug me if you want to.']);
+    assert.match(affection[3].why,/vos, common in Argentina, abrazame and besame are also correct.*question asks for tú/);
+    assert.equal(new Set(d.COMMUNICATION.map(x=>x.id)).size,d.COMMUNICATION.length);
+
     assert.ok(Number(sw.match(/anf-spanish-v(\d+)/)?.[1])>=167);
     class Node {
       constructor(tag,text=''){this.tag=tag;this.textContent=text;this.children=[];this.parent=null;this.attrs={};this.listeners={};this.style={};this.className='';this.value='';
