@@ -81,6 +81,21 @@ check(/renderUsageDoubts/.test(js), 'renderer present');
 for (const id of ['aun-aun','demas','conque','verter-not-vertir','modus-operandi','la-aguanieve','mas-mas','haber-a-ver','haya-halla','sendos','omoplato','suite-suit','en-vez-de','quepo-caber','alrededor-de','quiza-quizas','a-pesar-de','cerca-de','a-traves-de','enfrente-de'])
   check(ids.includes(id), 'slice lesson present: ' + id);
 check(!ids.includes('sino-or-si-no'), 'duplicate sino lesson not re-added');
+const sino = ANF_USAGE_DOUBTS.find(d => d.id === 'sino-si-no');
+check(!!sino && sino.quiz.length === 6, 'sino existing lesson plus three context questions');
+if (sino && sino.quiz.length === 6) {
+  check(/sino que/.test(sino.body) && /otherwise/.test(sino.body), 'finite clause and omitted condition explained');
+  const added = sino.quiz.slice(3);
+  const expected = ['sino que', 'si no', 'sino'];
+  added.forEach((q, i) => {
+    check(q.o.join('|') === 'sino|sino que|si no|neither', 'sino context choices ' + i);
+    q.o.forEach((choice, j) => check((j === q.a) === (choice === expected[i]),
+      'sino context ' + i + ': ' + choice + ' scored correctly'));
+  });
+  check(/dibujé/.test(added[0].q) && /finite verb/.test(added[0].w), 'finite clause context');
+  check(/olvidará/.test(added[1].q) && /otherwise/.test(added[1].w), 'conditional otherwise context');
+  check(/decisión/.test(added[2].q) && /noun/.test(added[2].w), 'noun correction context');
+}
 const byId = Object.fromEntries(ANF_USAGE_DOUBTS.map(d => [d.id, d]));
 check(!byId['a-traves-de'].quiz.some(q => q.o.includes('por') && q.o[q.a] !== 'por'),
   'a-traves quiz never marks valid por wrong');
