@@ -301,7 +301,7 @@ var ANF_USAGE_DOUBTS = [
 {
   "id": "conque",
   "title": "«Conque», «con que» or «con qué»?",
-  "body": "Three spellings, three jobs. «Conque» (one word) is a conjunction meaning so, then: «¿Conque te vas ya?» (So you're leaving already?). «Con que» (two words, no accent) joins a condition or a relative: «Basta con que me llames» (it is enough that you call me) or «El bolígrafo con que escribo» (the pen I write with). «Con qué» (two words, accent) is the question or exclamation «with what?»: «¿Con qué lo cortas?», «No sé con qué lo hizo». A quick test: if you can answer or ask «with what?», it carries the accent; if «así que» fits, it is conque. The same holds in Spain, Mexico and Argentina; in speech «conque» is a little formal or literary.",
+  "body": "Three spellings, three jobs. «Conque» (one word) is a conjunction meaning so, then: «¿Conque te vas ya?» (So you're leaving already?). «Con que» (two words, no accent) joins a condition or a relative: «Basta con que me llames» (it is enough that you call me) or «El bolígrafo con que escribo» (the pen I write with). With a relative, an article can fit: «el bolígrafo con el que escribo». «Con qué» (two words, accent) is the question or exclamation «with what?»: «¿Con qué lo cortas?», «No sé con qué lo hizo». An indirect question keeps the accent even without question marks. A quick test: if you are asking or wondering about the instrument, use the accent; if you are referring back to a known instrument, use the relative; if «así que» fits, it is conque. The same holds in Spain, Mexico and Argentina; in speech «conque» is a little formal or literary.",
   "examples": [
     {
       "es": "¿Con qué ingredientes has hecho esta salsa?",
@@ -353,6 +353,24 @@ var ANF_USAGE_DOUBTS = [
       ],
       "a": 0,
       "w": "One word: conque means so, then."
+    },
+    {
+      "q": "«Esta es la cuerda ___ até la caja.» (This is the rope I tied the box with.)",
+      "o": ["conque", "con que", "con qué", "neither"],
+      "a": 1,
+      "w": "The relative refers back to la cuerda: you could also say con la que. There is no question or accent."
+    },
+    {
+      "q": "«No recuerdo ___ tinta firmé.» (I cannot remember which ink I signed with.)",
+      "o": ["conque", "con que", "con qué", "neither"],
+      "a": 2,
+      "w": "This is an indirect question; keep the accent on qué even without question marks."
+    },
+    {
+      "q": "«Se acabó el papel, ___ tendremos que esperar.» (We ran out of paper, so we will have to wait.)",
+      "o": ["conque", "con qué", "con que", "neither"],
+      "a": 0,
+      "w": "Conque introduces a consequence here. Así que would convey the same relation."
     }
   ]
 },

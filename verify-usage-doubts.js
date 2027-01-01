@@ -97,6 +97,23 @@ if (sino && sino.quiz.length === 6) {
   check(/decisión/.test(added[2].q) && /noun/.test(added[2].w), 'noun correction context');
 }
 const byId = Object.fromEntries(ANF_USAGE_DOUBTS.map(d => [d.id, d]));
+const conque = byId.conque;
+check(!!conque && conque.quiz.length === 6, 'existing conque quiz and three extended contexts');
+if (conque && conque.quiz.length === 6) {
+  check(conque.quiz.slice(0, 3).map(q => q.o[q.a].toLowerCase()).join('|') === 'con qué|con que|conque',
+    'original conque answers retained');
+  const expected = ['con que', 'con qué', 'conque'];
+  const additions = conque.quiz.slice(3);
+  additions.forEach((q, i) => {
+    check(q.o.length === 4 && new Set(q.o).size === 4, 'distinct conque choices ' + i);
+    q.o.forEach((choice, j) => check((j === q.a) === (choice === expected[i]),
+      'conque context ' + i + ': ' + choice + ' scored correctly'));
+  });
+  check(new Set(additions.map(q => q.a)).size === 3, 'extended answers have varied positions');
+  check(/con la que/.test(additions[0].w) && /relative/.test(additions[0].w), 'relative substitution explained');
+  check(/indirect/.test(additions[1].w) && /question marks/.test(additions[1].w), 'indirect question accent explained');
+  check(/así que/i.test(additions[2].w) && /consequence/.test(additions[2].w), 'consequential conjunction explained');
+}
 check(!byId['a-traves-de'].quiz.some(q => q.o.includes('por') && q.o[q.a] !== 'por'),
   'a-traves quiz never marks valid por wrong');
 check(/also accepted/.test(byId['enfrente-de'].body) && /prefer/.test(byId['enfrente-de'].quiz[0].q),
