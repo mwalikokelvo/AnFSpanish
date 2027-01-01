@@ -95,10 +95,12 @@ assert.ok(!app.includes('cover about half'), 'app.js coverage claim removed');
 assert.ok(rd('app/sw.js').includes("'frequency-20.js'"), 'precached for offline');
 assert.ok(rd('build-single-file.py').includes('"frequency-20.js"'),
   'inlined in the single-file build');
-/* CI wiring: this verify script runs in CI so the ladder/coverage
-   assertions cannot rot. */
-assert.ok(rd('.github/workflows/ci.yml').includes('node verify-frequency-20.js'),
-  'verify-frequency-20 is wired into CI');
+/* Honest CI label: the workflow file is deliberately unchanged, so
+   this verify script is NOT run by CI — it is run manually. Wiring it
+   needs a workflows-permission push (one step in ci.yml:
+   node --check app/frequency-20.js && node verify-frequency-20.js). */
+assert.ok(!rd('.github/workflows/ci.yml').includes('verify-frequency-20'),
+  'workflow unchanged: verify is not CI-wired, and must not claim to be');
 assert.ok(rd('app/progress-backup.js').includes("'anf-frequency-20-v1': 'object'"),
   'progress store in backup allowlist');
 assert.ok(rd('app/account-sync.js').includes("'anf-frequency-20-v1': 'object'"),
