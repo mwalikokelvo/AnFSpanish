@@ -1,6 +1,6 @@
 [package]
 name = "anf-spanish"
-version = "1.3.0"
+version = "1.4.0"
 description = "AnF Spanish — ad-free Spanish-English dictionary & translator"
 authors = ["AnF"]
 edition = "2021"
