@@ -7,7 +7,7 @@
    the shell stays small. Audio is NEVER cached (110 MB) — it always
    goes to the network. No telemetry, no backend. Bump CACHE when
    the shell changes. */
-var CACHE = 'anf-spanish-v228';
+var CACHE = 'anf-spanish-v229';
 var PDF_CACHE = 'anf-spanish-pdf';
 
 var PRECACHE = [
@@ -74,6 +74,7 @@ var PRECACHE = [
   'same-story.js',
   'describe-it.js',
   'speaking-replay.js',
+  'local-asr.js',
   'explain-mastery.js',
   'writing-feedback.js',
   'pocket-journal.js',
