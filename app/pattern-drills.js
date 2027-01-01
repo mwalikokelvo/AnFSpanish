@@ -139,7 +139,25 @@
         ['y después', 'Después sequences two finished actions.'],
         ['le pedí un favor', 'Pedir asks for a thing or an action. English "ask" hides the split; Spanish does not.'] ],
       pair: 'Pregunté si había pan y pedí dos barras.',
-      pairEn: 'I asked whether there was bread and I asked for two loaves.' }
+      pairEn: 'I asked whether there was bread and I asked for two loaves.' },
+    { id: 'hay-habia', title: 'hay / había · there is / was', level: 'A2',
+      full: 'Hoy hay cuatro mesas libres en el patio.',
+      en: 'Today there are four free tables in the courtyard.',
+      chunks: [
+        ['Hoy', 'Today: the existence is in the present. Start with the time cue.'],
+        ['hay', 'Existential haber has no subject: use hay for one or many things.'],
+        ['cuatro mesas libres en el patio', 'Keep the noun phrase and place unchanged when switching time.'] ],
+      pair: 'Ayer a esta hora había cuatro mesas libres en el patio.',
+      pairEn: 'Yesterday at this time there were four free tables in the courtyard. Había describes what was there at that moment; use the singular form even with several tables.' },
+    { id: 'habra-habria', title: 'habrá / habría · there will / would be', level: 'B2',
+      full: 'Mañana habrá cuatro mesas libres en el patio.',
+      en: 'Tomorrow there will be four free tables in the courtyard.',
+      chunks: [
+        ['Mañana', 'Tomorrow: predict what will be there, rather than describe now.'],
+        ['habrá', 'Future of existential haber: use singular habrá, regardless of how many tables.'],
+        ['cuatro mesas libres en el patio', 'The same noun phrase and location stay unchanged in all four time frames.'] ],
+      pair: 'Habría cuatro mesas libres en el patio si no lloviera.',
+      pairEn: 'There would be four free tables in the courtyard if it were not raining. Habría (singular) goes with this imagined condition, si no lloviera.' }
   ];
 
   /* 3. One verb, seven times. Yo forms only, one complement per verb so
