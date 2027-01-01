@@ -49,7 +49,7 @@
     var easy = card.querySelector('[data-ladder-easy]');
     function render() {
       var episode = episodes[rung(level)];
-      guide.textContent = level + ' · Suggested level';
+      guide.textContent = level + ' · Editorial suggestion, not a placement';
       title.textContent = episode.title + ' · ' + episode.maker;
       region.textContent = episode.region;
       why.textContent = episode.why;
