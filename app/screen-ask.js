@@ -175,7 +175,7 @@
       '<p><button type="button" class="btn small" id="screen-ask-go">Show me</button> ' +
       '<button type="button" class="btn small" id="screen-ask-mic">Voice</button> ' +
       '<button type="button" class="btn small" id="screen-ask-hear">Listen</button></p>' +
-      '<details class="small"><summary>Voice note</summary><p class="muted small" id="screen-ask-voice-note"></p></details>' +
+      '<details class="small"><summary>Voice may send audio to browser provider</summary><p class="muted small" id="screen-ask-voice-note"></p></details>' +
       '<p id="screen-ask-answer" aria-live="polite"></p>';
     document.body.append(open, panel);
     var q = panel.querySelector('#screen-ask-q');

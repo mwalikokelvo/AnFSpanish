@@ -1737,7 +1737,9 @@ body select.bs-select-hidden { min-height: 0 !important; min-width: 0 !important
    Android WebView. Solid translucent fill keeps the look; only
    fixed chrome (topbar/nav/sheets) keeps frost. */
 html[data-theme="dark"] :is(#view-explore, #view-learn, #view-grammar, #view-drill) .card,
-html:not([data-theme="light"]) :is(#view-explore, #view-learn, #view-grammar, #view-drill) .card {
+html:not([data-theme="light"]) :is(#view-explore, #view-learn, #view-grammar, #view-drill) .card,
+html[data-theme="dark"] #view-learn .roadmap,
+html:not([data-theme="light"]) #view-learn .roadmap {
   -webkit-backdrop-filter: none; backdrop-filter: none;
 }
 .view.active { animation: none; }

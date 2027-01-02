@@ -947,7 +947,7 @@
       bar.appendChild(sc);
     }
     var c = $('points-chip');
-    if (c) c.textContent = '★ ' + pointsGet().total;
+    if (c) { var t0 = pointsGet().total; c.textContent = '★ ' + t0; c.hidden = !t0; }
     renderStreakChip();
     renderLevelChip();
   }
@@ -8467,7 +8467,7 @@
     if (p.today) stats.push(p.today + ' points today');
     if (stats.length) wrap.appendChild(el('p', 'home-loop-today', stats.join(' · ')));
     var more = el('details', 'home-more');
-    more.appendChild(el('summary', null, 'More ways to learn'));
+    more.appendChild(el('summary', null, 'More ways to learn' + (c.practice ? ' · ' + c.practice + ' due' : '')));
     var primaryDone = false;
     function place(node) { if (!primaryDone) { wrap.appendChild(node); primaryDone = true; } else { if (node.classList) node.classList.remove('primary'); more.appendChild(node); } }
     if (pick.cont) {
