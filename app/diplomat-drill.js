@@ -8,8 +8,7 @@
    out loud in the gap, grammar after, one lesson tonight — and
    (b) links out to the free public copies and plays audio files the
    user downloaded themselves, locally, never uploaded.
-   Self-mounting into Explore, right after the home loop: this is a
-   first-screen journey, not a buried panel. No app.js dependency;
+   Mounts in More → Tools & settings (owner Jan 1: home is one next step). No app.js dependency;
    it only reads the voice-choice key app.js writes. Device voice is
    a bonus — every step also works silently with the repeat timer. */
 (function (root) {
@@ -150,7 +149,7 @@
   }
   function mount(forcePrivate) {
     if (document.getElementById('diplomat-drill')) return;
-    var host = document.getElementById('view-explore') || document.body;
+    var host = document.getElementById('diplomat-host') || document.getElementById('view-more') || document.body;
     var mode = privacy();
     var persist = mode.persist && forcePrivate !== true;
     var disposed = false;
@@ -376,8 +375,10 @@
     /* --- 55-unit tracker --- */
     var tracker = section(card, 'Basic Course tracker — 55 units');
     VOLUMES.forEach(function (vol, vi) {
-      var row = el('div');
-      row.appendChild(el('span', 'muted small', 'Vol ' + (vi + 1) + ' (' + vol[0] + '–' + vol[1] + '): '));
+      var row = el('details', 'fsi-volume');
+      var vsum = el('summary', null, 'Volume ' + (vi + 1) + ' · Units ' + vol[0] + '–' + vol[1]);
+      vsum.style.minHeight = '48px'; vsum.style.cursor = 'pointer';
+      row.appendChild(vsum);
       for (var u = vol[0]; u <= vol[1]; u++) (function (unit) {
         var b = button(String(unit), function () {
           state.units[unit] = !state.units[unit];

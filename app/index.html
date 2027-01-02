@@ -452,6 +452,13 @@
       <button id="update-check-btn" class="btn" type="button">Check for updates</button>
       <p id="update-check-status" role="status" class="muted small"></p>
     </div>
+    <details class="card declutter-group" id="tools-settings">
+      <summary><span class="declutter-title">Tools &amp; settings</span><span class="muted small declutter-sub">Paved paths · fresh-context probe · AI switches · diplomat drill</span></summary>
+      <div id="paved-paths-app"></div>
+      <section aria-label="Fresh-context persona probe"><h3>Fresh-context probe</h3><div id="fresh-probe-app"></div></section>
+      <div id="ai-control-host"></div>
+      <div id="diplomat-host"></div>
+    </details>
     <details class="card declutter-group">
       <summary><span class="declutter-title">Your progress &amp; data</span><span class="muted small declutter-sub">Analytics · learning proof · backup &amp; move devices · account sync</span></summary>
     <div class="card">
@@ -669,9 +676,9 @@
       <p id="wotd2-date" class="muted small"></p>
       <button id="wotd2-listen" class="btn small" type="button">Listen</button>
     </div>
-    <h3 class="section-label">Archive</h3>
+    <details class="card declutter-group"><summary><span class="declutter-title">Archive — past words</span></summary>
     <p class="muted small">Past words, picked from the same dictionary — one per day.</p>
-    <ul id="wotd-archive" class="word-list"></ul>
+    <ul id="wotd-archive" class="word-list"></ul></details>
   </section>
 
   <!-- ============ GAMES ============ -->
@@ -856,7 +863,6 @@
     <h2 class="section-title">Free Shelf</h2>
     <div id="free-shelf-root"></div>
   </section>
-<section aria-label="Fresh-context persona probe"><h2>Fresh-context probe — plain vs told-test vs persona</h2><div id="fresh-probe-app"></div></section>
 </main>
 
 <nav class="bottomnav" aria-label="Sections">
