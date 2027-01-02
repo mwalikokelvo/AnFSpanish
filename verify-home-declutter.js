@@ -55,3 +55,7 @@ console.log('diplomat declutter OK');
 need(flow.includes('quick-note-close') && flow.includes('max-height:min(60vh,520px)'), 'Nota close + panel cap');
 need(flow.includes("aria-expanded"), 'Nota aria-expanded');
 console.log('honest checks OK');
+need(app.includes('function speakWordClear(word)'), 'WOTD clear listen helper');
+need(app.includes('speakSeq([word, ex ? ex.es : word], voiceLang(), 0.9)'), 'WOTD speaks Spanish word + example, selected locale');
+need(app.includes("speakWordClear(w.es)"), 'WOTD buttons use clear listen, not gloss');
+console.log('wotd listen OK');

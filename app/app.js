@@ -1867,6 +1867,14 @@
   function wordOfTheDay() {
     return wordOfTheDayFor(todayKey());
   }
+  /* Word-of-day Listen: a lone short recorded clip (otro = 0.27s) is
+     unclear on phone speakers / WebView start latency. Speak the
+     Spanish word, then its example sentence (or the word again),
+     slower — never the English gloss. */
+  function speakWordClear(word) {
+    var ex = examplesFor(word)[0];
+    speakSeq([word, ex ? ex.es : word], voiceLang(), 0.9);
+  }
   function renderWotd() {
     var w = wordOfTheDay();
     $('wotd-word').textContent = w.es;
@@ -1876,7 +1884,7 @@
     if (exEs) exEs.textContent = ex ? '“' + ex.es + '”' : '';
     if (exEn) exEn.textContent = ex ? ex.en : '';
     $('wotd-date').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-    $('wotd-listen').onclick = function () { speak(w.es, 'es-ES'); };
+    $('wotd-listen').onclick = function () { speakWordClear(w.es); };
   }
   function randomWord() {
     /* Useful words only: beginner pool first, never obscure headwords. */
@@ -4112,7 +4120,7 @@
     $('wotd2-word').textContent = w.es;
     $('wotd2-gloss').textContent = w.en;
     $('wotd2-date').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-    $('wotd2-listen').onclick = function () { speak(w.es, 'es-ES'); };
+    $('wotd2-listen').onclick = function () { speakWordClear(w.es); };
     var ul = $('wotd-archive');
     ul.innerHTML = '';
     for (var d = 1; d <= 30; d++) {
@@ -4130,7 +4138,7 @@
       (function (word) {
         var listen = el('button', 'listen', 'Listen');
         listen.type = 'button';
-        listen.addEventListener('click', function () { speak(word, 'es-ES'); });
+        listen.addEventListener('click', function () { speakWordClear(word); });
         li.appendChild(listen);
       })(e.es);
       ul.appendChild(li);
