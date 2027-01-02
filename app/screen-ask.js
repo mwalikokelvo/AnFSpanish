@@ -152,28 +152,30 @@
     if (document.getElementById('screen-ask-open')) return;
     var open = document.createElement('button');
     open.id = 'screen-ask-open'; open.type = 'button'; open.className = 'btn small';
-    open.textContent = 'Ask about this screen';
+    open.textContent = '?';
+    open.title = 'Ask about this screen';
+    open.setAttribute('aria-label', 'Ask about this screen');
     open.setAttribute('aria-expanded', 'false');
-    open.style.cssText = 'position:fixed;right:12px;bottom:84px;z-index:70;min-height:48px';
+    open.style.cssText = 'position:fixed;right:12px;bottom:84px;z-index:70;width:48px;height:48px;min-height:48px;border-radius:999px;padding:0;font-weight:700';
     var panel = document.createElement('section');
     panel.id = 'screen-ask-panel'; panel.hidden = true;
     panel.setAttribute('aria-label', 'Ask about this screen');
-    panel.style.cssText = 'position:fixed;right:12px;bottom:136px;z-index:70;width:min(340px,92vw);' +
+    panel.style.cssText = 'position:fixed;right:12px;bottom:140px;z-index:70;width:min(320px,92vw);max-height:min(70vh,520px);overflow:auto;' +
       'background:var(--card,#fffdf7);color:inherit;border:1px solid var(--line,#ddd);border-radius:14px;padding:14px;box-shadow:0 8px 30px #0003';
     var state = voiceState({
       hasSpeechRecognition: !!(window.SpeechRecognition || window.webkitSpeechRecognition),
       hasSpeechSynthesis: 'speechSynthesis' in window,
     });
     panel.innerHTML =
-      '<h3 style="margin:0 0 6px">Ask about this screen</h3>' +
-      '<p class="muted small">One next step, circled on the real button or heading. ' +
-      'If it is not on screen, I say so and point at nothing. I point; you tap.</p>' +
+      '<h3 style="margin:0 24px 6px 0">Ask about this screen</h3>' +
+      '<button type="button" id="screen-ask-close" aria-label="Close" style="position:absolute;top:8px;right:8px;width:48px;height:48px">×</button>' +
+      '<p class="muted small">I circle it. You tap it.</p>' +
       '<label class="small">Your question <input id="screen-ask-q" type="text" maxlength="200" ' +
-      'placeholder="Where is Stories?" style="width:100%"></label>' +
+      'placeholder="e.g. Stories" style="width:100%"></label>' +
       '<p><button type="button" class="btn small" id="screen-ask-go">Show me</button> ' +
-      '<button type="button" class="btn small" id="screen-ask-mic">Ask by voice</button> ' +
-      '<button type="button" class="btn small" id="screen-ask-hear">Hear answer</button></p>' +
-      '<p class="muted small" id="screen-ask-voice-note"></p>' +
+      '<button type="button" class="btn small" id="screen-ask-mic">Voice</button> ' +
+      '<button type="button" class="btn small" id="screen-ask-hear">Listen</button></p>' +
+      '<details class="small"><summary>Voice note</summary><p class="muted small" id="screen-ask-voice-note"></p></details>' +
       '<p id="screen-ask-answer" aria-live="polite"></p>';
     document.body.append(open, panel);
     var q = panel.querySelector('#screen-ask-q');
@@ -213,6 +215,12 @@
       var u = new SpeechSynthesisUtterance(answer.textContent);
       u.lang = 'en-US'; u.rate = 0.95;
       speechSynthesis.speak(u);
+    });
+    panel.querySelector('#screen-ask-close').addEventListener('click', function () {
+      panel.hidden = true; open.setAttribute('aria-expanded', 'false'); clearMark(); open.focus();
+    });
+    panel.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape') { panel.hidden = true; open.setAttribute('aria-expanded', 'false'); clearMark(); open.focus(); }
     });
     open.addEventListener('click', function () {
       panel.hidden = !panel.hidden;

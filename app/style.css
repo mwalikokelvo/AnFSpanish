@@ -1731,3 +1731,16 @@ body select.bs-select-hidden { min-height: 0 !important; min-width: 0 !important
   background: var(--card); border: 1px solid var(--line);
   border-radius: var(--radius-btn); padding: 10px 12px; margin-top: 8px; }
 .local-asr-result { font-weight: 600; }
+
+/* Home declutter Jan 1: in-flow cards must not use backdrop-filter.
+   Blurring every card while scrolling ghosts/duplicates text in
+   Android WebView. Solid translucent fill keeps the look; only
+   fixed chrome (topbar/nav/sheets) keeps frost. */
+html[data-theme="dark"] :is(#view-explore, #view-learn, #view-grammar, #view-drill) .card,
+html:not([data-theme="light"]) :is(#view-explore, #view-learn, #view-grammar, #view-drill) .card {
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+.view.active { animation: none; }
+.home-more { margin-top: 10px; }
+.home-more > summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+#screen-ask-open { opacity: .92; }

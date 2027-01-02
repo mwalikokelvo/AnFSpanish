@@ -902,7 +902,7 @@
   function renderPointsChip() {
     var c = $('points-chip');
     if (!c) { ensureChips(); return; }
-    c.textContent = '★ ' + pointsGet().total;
+    var total = pointsGet().total; c.textContent = '★ ' + total; c.hidden = !total;
     renderLevelChip();
   }
   /* Level chip — "Lv 3 · Conversador". Lives in the same topbar chip row
@@ -927,7 +927,7 @@
     var c = $('streak-chip');
     if (!c) return;
     s = s || streaksGet();
-    c.textContent = '🔥 ' + s.attend + ' · 🎯 ' + s.retrieval;
+    c.textContent = '🔥 ' + s.attend + ' · 🎯 ' + s.retrieval; c.hidden = !(s.attend || s.retrieval);
   }
   /* Build the topbar chips dynamically if the HTML does not have them yet
      (the design worker adds them to index.html; either way this is safe). */
@@ -8391,21 +8391,25 @@
     b.addEventListener('click', onTap);
     return b;
   }
-  function cardsTiles() {
+  function cardsTiles(showEmpty) {
     var c = reviewCounts();
     var row = el('div', 'loop-tiles');
-    row.appendChild(loopTile('Ready to learn', c.fresh, 'new words from stories', function () { startCardQueue('learn'); }));
-    row.appendChild(loopTile('Ready to practice', c.practice, 'due for review now', function () { startCardQueue('practice'); }));
-    row.appendChild(loopTile('Games from your words', c.gameWords, 'play with your own deck', function () {
+    if (c.fresh) row.appendChild(loopTile('New words', c.fresh, 'from stories', function () { startCardQueue('learn'); }));
+    if (c.practice) row.appendChild(loopTile('Practice', c.practice, 'due now', function () { startCardQueue('practice'); }));
+    if (c.gameWords) row.appendChild(loopTile('Games', c.gameWords, 'your words', function () {
       reviewMode = 'game'; ownGame = null; showView('review');
     }));
+    if (!row.children.length) {
+      if (!showEmpty) return null;
+      row.appendChild(el('p', 'muted small', 'No cards yet — read a story and tap a word to save it.'));
+    }
     return row;
   }
   function renderCardsSplit() {
     var wrap = $('cards-split');
     if (!wrap) return;
     wrap.innerHTML = '';
-    wrap.appendChild(cardsTiles());
+    var tiles = cardsTiles(true); if (tiles) wrap.appendChild(tiles);
   }
   function gradedPick() {
     /* Continue = most recently opened graded story with progress
@@ -8456,10 +8460,16 @@
     var p = pointsGet();
     var pick = gradedPick();
     wrap.innerHTML = '';
-    var today = el('p', 'home-loop-today',
-      '🔥 ' + s.attend + '-day streak · 🎯 ' + s.retrieval + ' retrieval · ' +
-      c.total + ' words in your deck · ' + p.today + ' points today');
-    wrap.appendChild(today);
+    var stats = [];
+    if (s.attend) stats.push('🔥 ' + s.attend + '-day streak');
+    if (s.retrieval) stats.push('🎯 ' + s.retrieval + ' retrieval');
+    if (c.total) stats.push(c.total + ' words');
+    if (p.today) stats.push(p.today + ' points today');
+    if (stats.length) wrap.appendChild(el('p', 'home-loop-today', stats.join(' · ')));
+    var more = el('details', 'home-more');
+    more.appendChild(el('summary', null, 'More ways to learn'));
+    var primaryDone = false;
+    function place(node) { if (!primaryDone) { wrap.appendChild(node); primaryDone = true; } else { if (node.classList) node.classList.remove('primary'); more.appendChild(node); } }
     if (pick.cont) {
       var contBtn = el('button', 'btn primary home-loop-continue',
         'Continue reading — ' + pick.cont.st.title + ' · ' + pick.cont.level + ' · ' + pick.cont.pct + '%');
@@ -8467,12 +8477,12 @@
       (function (item) {
         contBtn.addEventListener('click', function () { showView('stories'); openGraded(item.st, item.level); });
       })(pick.cont);
-      wrap.appendChild(contBtn);
+      place(contBtn);
       var bar = el('div', 'progress');
       var fill = el('div', 'progress-fill');
       fill.style.width = pick.cont.pct + '%';
       bar.appendChild(fill);
-      wrap.appendChild(bar);
+      (primaryDone && contBtn.parentNode === wrap ? wrap : more).appendChild(bar);
     }
     if (SERIES && SERIES.books.length && (SERIES.books[0].chapters || []).length) {
       var book0 = SERIES.books[0], next0 = null;
@@ -8482,11 +8492,11 @@
       var bookDone = !next0;
       next0 = next0 || book0.chapters[0];
       var seriesBtn = el('button', 'btn primary home-loop-series',
-        (bookDone ? 'Measured book finished ✓ · Reread — ' : 'Measured book · ') +
+        (bookDone ? 'Book finished ✓ · Reread — ' : 'Book · ') +
         'Level ' + book0.level + ' — ' + book0.title + ': ' + next0.title);
       seriesBtn.type = 'button';
       seriesBtn.addEventListener('click', function () { showView('stories'); openSeriesChapter(book0, next0); });
-      wrap.appendChild(seriesBtn);
+      place(seriesBtn);
     }
     if (pick.suggestion) {
       var sug = el('p', 'muted small home-loop-next');
@@ -8498,19 +8508,20 @@
         sugBtn.addEventListener('click', function () { showView('stories'); openGraded(item.st, item.level); });
       })(pick.suggestion);
       sug.appendChild(sugBtn);
-      wrap.appendChild(sug);
+      place(sug);
     }
-    wrap.appendChild(cardsTiles());
+    var tiles = cardsTiles(false); if (tiles) more.appendChild(tiles);
     var foot = el('p', 'muted small');
     var starter = storeGet('anf-spanish-starter', null);
     foot.appendChild(document.createTextNode(
-      (starter && c.fresh ? 'Starter words from “' + starter.story + '” are in Ready to learn. ' : '') +
-      'Words you save while reading land in Ready to learn. '));
+      (starter && c.fresh ? 'Starter words from “' + starter.story + '” are in New words. ' : '') +
+      'Saved words land in New words. '));
     var anBtn = el('button', 'linklike standalone', 'See your analytics');
     anBtn.type = 'button';
     anBtn.addEventListener('click', function () { showView('more'); });
     foot.appendChild(anBtn);
-    wrap.appendChild(foot);
+    more.appendChild(foot);
+    if (more.children.length > 1) wrap.appendChild(more);
     renderTriageInbox();
     renderOfflineShare();
   }

@@ -16,6 +16,8 @@ jobs:
         run: node --check app/top3-sites.js && node scripts/verify-top3.js
       - name: Privacy defaults, honest labels, no trackers
         run: node tools/test-privacy-defaults.js
+      - name: Home declutter (one next step, no zero tiles, no scroll ghosting)
+        run: node --check app/screen-ask.js && node verify-home-declutter.js
       - name: Syntax check app.js
         run: node --check app/app.js && node --check app/safe-links.js && node tools/test-safe-links.js
       - name: Conjugator golden paradigms (-uir/oír/-eír/caer/pronominal, display = drill)
