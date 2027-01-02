@@ -28,9 +28,9 @@
     </div>
   </div>
   <div class="topbar-chips">
-    <span id="streak-chip" class="topchip">🔥 –</span>
+    <span id="streak-chip" class="topchip" hidden>🔥 –</span>
     <span id="level-chip" class="topchip" aria-label="Level">Lv 1 · Principiante</span>
-    <span id="points-chip" class="topchip">★ 0</span>
+    <span id="points-chip" class="topchip" hidden>★ 0</span>
   </div>
   <div class="voice-switch" role="group" aria-label="Voice">
     <span class="voice-label">Voice · <span id="voice-current">Mexico</span></span>
@@ -80,6 +80,7 @@
       <p class="r2-empty-tries">Try <button class="linklike" data-try="hola">hola</button>, <button class="linklike" data-try="gracias">gracias</button>, <button class="linklike" data-try="house">house</button> or <button class="linklike" data-try="hablar">hablar</button>.</p>
     </div>
 
+    <details class="card declutter-group home-extra"><summary><span class="declutter-title">Word of the day, today, challenge &amp; more</span></summary>
     <!-- R2 hero: Word of the Day is the destination. #r2-wotd-example* are
          filled by JS at merge (see report) — they hide while empty. -->
     <section class="card wotd r2-hero" aria-label="Word of the day">
@@ -141,6 +142,7 @@
       <button class="menu-item" type="button" data-goto="vocab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="9" y1="6" x2="21" y2="6"/><line x1="9" y1="12" x2="21" y2="12"/><line x1="9" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"/></svg><span class="menu-text"><strong>Beginner vocabulary</strong><br><span class="muted small"><span id="vocab-count">… words</span></span></span><span class="chev" aria-hidden="true">›</span></button>
     </div>
 
+    </details>
     <div id="puzzle" class="card" hidden>
       <p class="kicker">Puzzle of the day</p>
       <h3>Translate to solve</h3>
