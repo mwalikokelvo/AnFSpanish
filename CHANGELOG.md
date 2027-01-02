@@ -7,6 +7,9 @@
 - Street pack "At the florist — Spain, Mexico, Argentina" (id florist, 10 items + 5-question quiz). Original content with regional notes (floristería / florería).
 
 ## Unreleased
+- Daily routines dictation (Jan 1): 12 original sentences for morning and daily life, Spain/Latin variants, wired into Listen. Device UNVERIFIED.
+- Street filler cloze (Jan 1): three new original items for vale, bueno, o sea with regional notes. Device UNVERIFIED.
+- High-frequency verb SRS cards (Jan 1): five original example sentences for common verbs, loaded for review. Device UNVERIFIED.
 - Dictation sets: At the post office, At the bank, At the cafe (original sentences, es/la variants). UNVERIFIED on a real browser.
 - Story progress label scales with the A−/A+ text size controls. UNVERIFIED on a real browser.
 - Story reader title also scales with the A−/A+ text size controls. UNVERIFIED on a real browser.
