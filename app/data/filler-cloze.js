@@ -74,5 +74,23 @@ ANF_FILLER_CLOZE.push(
     prompt: '_____ , nos vemos mañana.',
     answer: 'Adiós',
     note: 'Adiós is a standard farewell. Same form everywhere.'
+  },
+  {
+    id: 'vale',
+    prompt: '___ , lo hago ahora mismo.',
+    answer: 'Vale',
+    note: 'Vale = okay, very common in Spain; Mexico and Argentina prefer “ok” or “está bien”.'
+  },
+  {
+    id: 'bueno',
+    prompt: '___ , entonces quedamos a las cinco.',
+    answer: 'Bueno',
+    note: 'Bueno often signals agreement or a transition in speech.'
+  },
+  {
+    id: 'o-sea-2',
+    prompt: 'Está lejos, ___ tienes que tomar el metro.',
+    answer: 'o sea',
+    note: 'o sea rephrases or explains; common filler across regions.'
   }
 );
