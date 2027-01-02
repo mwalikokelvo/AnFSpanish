@@ -4123,6 +4123,30 @@ var ANF_V6 = {
         { "q": "«El tren tiene retraso» means…", "o": ["the train is delayed", "the train is on time", "I need a ticket", "where is the platform"], "a": 0, "w": "Retraso means delay." },
         { "q": "In Mexico the ticket is often…", "o": ["boleto", "billete", "pasaje", "andén"], "a": 0, "w": "Mexico prefers boleto; Spain uses billete." }
       ]
+    },
+    {
+      id: "supermarket", title: "At the supermarket — Spain, Mexico, Argentina",
+      intro: "Everyday phrases for shopping for food. Regional notes for vocabulary differences.",
+      items: [
+        { es: "¿Dónde está el pasillo de lácteos?", en: "Where is the dairy aisle?", note: "Pasillo is aisle everywhere. Lácteos is dairy." },
+        { es: "¿Tiene leche desnatada?", en: "Do you have skimmed milk?", note: "Desnatada in Spain; Mexico and Argentina often say descremada." },
+        { es: "Me lleva dos kilos de manzanas, por favor.", en: "Give me two kilos of apples, please.", note: "Llevar is common for 'give me' at the counter." },
+        { es: "¿Están de oferta los yogures?", en: "Are the yogurts on offer?", note: "Oferta is sale everywhere." },
+        { es: "¿Aceptan tarjeta?", en: "Do you take cards?", note: "Standard." },
+        { es: "¿Me puede poner esto en una bolsa?", en: "Can you put this in a bag for me?", note: "Spain: bolsa; some places use bolsita." },
+        { es: "Este pan está un poco duro.", en: "This bread is a bit hard.", note: "Duro is hard/stale." },
+        { es: "¿Cuánto es todo?", en: "How much is everything?", note: "Common at checkout." },
+        { es: "Quédese con el cambio.", en: "Keep the change.", note: "Standard." },
+        { es: "Gracias, hasta luego.", en: "Thanks, see you later.", note: "Common closing." }
+      ],
+      quiz: [
+        { q: "Dairy aisle is…", o: ["el pasillo de lácteos", "la caja", "el pan", "la leche"], a: 0, w: "Pasillo de lácteos." },
+        { q: "Skimmed milk in Spain is…", o: ["leche desnatada", "leche entera", "leche descremada", "leche fresca"], a: 0, w: "Desnatada in Spain; descremada in much of Latin America." },
+        { q: "On offer means…", o: ["de oferta", "de temporada", "fresco", "caro"], a: 0, w: "De oferta is on sale." },
+        { q: "Keep the change is…", o: ["quédese con el cambio", "gracias", "cuánto es", "hasta luego"], a: 0, w: "Quédese con el cambio." },
+        { q: "In Mexico skimmed milk is often…", o: ["descremada", "desnatada", "entera", "fresca"], a: 0, w: "Mexico prefers descremada." }
+      ]
     }
 ]
+
 };

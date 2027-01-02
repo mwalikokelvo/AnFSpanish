@@ -7,6 +7,9 @@
 - Street pack "At the florist — Spain, Mexico, Argentina" (id florist, 10 items + 5-question quiz). Original content with regional notes (floristería / florería).
 
 ## Unreleased
+- Street pack "At the supermarket — Spain, Mexico, Argentina" (Jan 1): 10 original items + 5-question quiz with regional notes (desnatada/descremada). Covered by verify-street-supermarket.js. UNVERIFIED on a real browser.
+- Dictation set "Asking for directions" (Jan 1): 12 original sentences with all/es/la variants, Listen radio added. Covered by verify-dictation-directions.js. UNVERIFIED on a real browser.
+- Usage-doubts lesson "Cerca de or cerca a?" (Jan 1): original explanation and 3-question quiz on the preferred form. Covered by verify-usage-cerca-de.js. UNVERIFIED on a real browser.
 - Daily routines dictation (Jan 1): 12 original sentences for morning and daily life, Spain/Latin variants, wired into Listen. Device UNVERIFIED.
 - Street filler cloze (Jan 1): three new original items for vale, bueno, o sea with regional notes. Device UNVERIFIED.
 - High-frequency verb SRS cards (Jan 1): five original example sentences for common verbs, loaded for review. Device UNVERIFIED.
