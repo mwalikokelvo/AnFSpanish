@@ -162,6 +162,7 @@
     var fab = el('button', 'btn primary', '✎');
     fab.id = 'quick-note-fab'; fab.type = 'button';
     fab.setAttribute('aria-label', 'Quick note: capture a phrase without leaving this screen');
+    fab.setAttribute('aria-expanded', 'false');
     fab.style.cssText = 'position:fixed;left:12px;bottom:84px;z-index:70;width:48px;height:48px;min-height:48px;' +
       'border-radius:999px;padding:0;opacity:.92;box-shadow:0 4px 16px rgba(0,0,0,.35)';
     var panel = el('div', 'card');
@@ -231,13 +232,13 @@
     });
     var close = el('button', 'btn', 'Close ✕'); close.id='quick-note-close';
     close.type = 'button';
-    close.addEventListener('click', function () { panel.hidden = true; fab.focus(); });
+    close.addEventListener('click', function () { panel.hidden = true; fab.setAttribute('aria-expanded','false'); fab.focus(); });
     fab.addEventListener('click', function () {
-      panel.hidden = !panel.hidden;
+      panel.hidden = !panel.hidden; fab.setAttribute('aria-expanded', panel.hidden ? 'false' : 'true');
       if (!panel.hidden) { renderList(); input.focus(); }
     });
     document.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Escape' && !panel.hidden) { panel.hidden = true; fab.focus(); }
+      if (ev.key === 'Escape' && !panel.hidden) { panel.hidden = true; fab.setAttribute('aria-expanded','false'); fab.focus(); }
     });
     root.addEventListener('anf-private-session-change', function () {
       input.value = ''; renderList();
