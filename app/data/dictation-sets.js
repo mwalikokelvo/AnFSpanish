@@ -2167,4 +2167,19 @@ var ANF_DICTATION = [
     { r: "all", es: "Hago la compra los sábados.", en: "I do the shopping on Saturdays." },
     { r: "all", es: "Por la noche leo un libro antes de dormir.", en: "At night I read a book before sleeping." }
   ]}
+,
+  { id: 'directions', title: 'Asking for directions', sentences: [
+    { r: 'all', es: 'Disculpe, ¿cómo llego a la estación?', en: 'Excuse me, how do I get to the station?' },
+    { r: 'es', es: 'Perdone, ¿está lejos el centro?', en: 'Excuse me, is the centre far?' },
+    { r: 'la', es: 'Disculpe, ¿queda lejos el centro?', en: 'Excuse me, is the centre far?' },
+    { r: 'all', es: 'Siga todo recto y luego gire a la derecha.', en: 'Go straight ahead and then turn right.' },
+    { r: 'all', es: 'Está a dos cuadras de aquí.', en: 'It is two blocks from here.' },
+    { r: 'es', es: '¿Me puede indicar el camino?', en: 'Can you show me the way?' },
+    { r: 'la', es: '¿Me puede decir cómo llegar?', en: 'Can you tell me how to get there?' },
+    { r: 'all', es: 'Tome el autobús número cinco.', en: 'Take the number five bus.' },
+    { r: 'all', es: 'La parada está enfrente del banco.', en: 'The stop is opposite the bank.' },
+    { r: 'all', es: '¿Hay un atajo?', en: 'Is there a shortcut?' },
+    { r: 'all', es: 'Gracias, muy amable.', en: 'Thank you, very kind.' },
+    { r: 'all', es: 'No está lejos, puede ir andando.', en: 'It is not far, you can walk.' }
+  ] },
 ];
