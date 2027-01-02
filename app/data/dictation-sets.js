@@ -2152,5 +2152,19 @@ var ANF_DICTATION = [
     { r: "all", es: "¿Aceptan propina con tarjeta?", en: "Do you accept tips by card?" },
     { r: "all", es: "Volveré mañana a la misma hora.", en: "I will come back tomorrow at the same time." },
     { r: "all", es: "Gracias, estaba delicioso.", en: "Thank you, it was delicious." }
+  ]},
+  { id: "daily-routines", title: "Daily routines", sentences: [
+    { r: "all", es: "Me levanto a las siete de la mañana.", en: "I get up at seven in the morning." },
+    { r: "all", es: "Desayuno un café y una tostada.", en: "I have a coffee and a toast for breakfast." },
+    { r: "es", es: "Me ducho antes de salir de casa.", en: "I shower before leaving the house." },
+    { r: "la", es: "Me baño antes de salir de casa.", en: "I shower before leaving the house." },
+    { r: "all", es: "Voy al trabajo en autobús.", en: "I go to work by bus." },
+    { r: "all", es: "Almuerzo a la una del mediodía.", en: "I have lunch at one in the afternoon." },
+    { r: "all", es: "Por la tarde estudio un poco de español.", en: "In the afternoon I study a bit of Spanish." },
+    { r: "all", es: "Ceno con mi familia a las ocho.", en: "I have dinner with my family at eight." },
+    { r: "all", es: "Me acuesto temprano entre semana.", en: "I go to bed early during the week." },
+    { r: "all", es: "Los fines de semana duermo más.", en: "I sleep more on weekends." },
+    { r: "all", es: "Hago la compra los sábados.", en: "I do the shopping on Saturdays." },
+    { r: "all", es: "Por la noche leo un libro antes de dormir.", en: "At night I read a book before sleeping." }
   ]}
 ];
