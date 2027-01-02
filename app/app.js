@@ -3252,7 +3252,15 @@
     var done = lessonProgress();
     var wrap = $('levels');
     wrap.innerHTML = '';
+    var volBox = null;
     LEVELS.forEach(function (name, i) {
+      if (i % 12 === 0) {
+        volBox = el('details', 'card declutter-group roadmap-volume');
+        if (i === 0) volBox.open = true;
+        var vs = el('summary', null, 'Volume ' + (i / 12 + 1) + ' · Levels ' + (i + 1) + '–' + Math.min(i + 12, LEVELS.length));
+        vs.style.minHeight = '48px';
+        volBox.appendChild(vs); wrap.appendChild(volBox);
+      }
       var n = i + 1;
       var lessons = levelLessons(n);
       var open = !!lessons;
@@ -3271,7 +3279,7 @@
           scrollToEl(card, 'start');
         });
       }
-      wrap.appendChild(row);
+      volBox.appendChild(row);
     });
   }
 

@@ -159,15 +159,15 @@
 
   function mountNotes() {
     if (document.getElementById('quick-note-fab')) return;
-    var fab = el('button', 'btn primary', '✎ Nota');
+    var fab = el('button', 'btn primary', '✎');
     fab.id = 'quick-note-fab'; fab.type = 'button';
     fab.setAttribute('aria-label', 'Quick note: capture a phrase without leaving this screen');
-    fab.style.cssText = 'position:fixed;right:16px;bottom:152px;z-index:1200;' +
-      'border-radius:999px;padding:12px 18px;box-shadow:0 4px 16px rgba(0,0,0,.35)';
+    fab.style.cssText = 'position:fixed;left:12px;bottom:84px;z-index:70;width:48px;height:48px;min-height:48px;' +
+      'border-radius:999px;padding:0;opacity:.92;box-shadow:0 4px 16px rgba(0,0,0,.35)';
     var panel = el('div', 'card');
     panel.id = 'quick-note-panel'; panel.hidden = true;
-    panel.style.cssText = 'position:fixed;right:16px;bottom:212px;z-index:1200;' +
-      'width:min(340px,calc(100vw - 32px));max-height:60vh;overflow:auto';
+    panel.style.cssText = 'position:fixed;left:12px;bottom:140px;z-index:70;' +
+      'width:min(320px,92vw);max-height:min(60vh,520px);overflow:auto';
     var title = el('h3', null, 'Nota rápida');
     var hint = el('p', 'muted small',
       'Catch the phrase now, keep listening. Notes stay on this device.');
@@ -229,12 +229,15 @@
       renderList();
       input.focus();
     });
-    var close = el('button', 'btn', 'Close');
+    var close = el('button', 'btn', 'Close ✕'); close.id='quick-note-close';
     close.type = 'button';
     close.addEventListener('click', function () { panel.hidden = true; fab.focus(); });
     fab.addEventListener('click', function () {
       panel.hidden = !panel.hidden;
       if (!panel.hidden) { renderList(); input.focus(); }
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && !panel.hidden) { panel.hidden = true; fab.focus(); }
     });
     root.addEventListener('anf-private-session-change', function () {
       input.value = ''; renderList();

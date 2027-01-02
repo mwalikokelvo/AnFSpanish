@@ -143,9 +143,8 @@
       card.appendChild(el('p', 'muted small', row.hint));
     });
     card.appendChild(status);
-    var head = view.querySelector('.r2-sec-head');
-    if (head && head.nextSibling) view.insertBefore(card, head.nextSibling);
-    else view.appendChild(card);
+    var host = document.getElementById('ai-control-host');
+    if (host) host.appendChild(card); else view.appendChild(card); /* Tools & settings, not top of More */
     paint();
   }
 

@@ -28,3 +28,22 @@ need(ask.includes('Voice may send audio to browser provider'), 'voice disclosure
 need(css.includes('#view-learn .roadmap'), 'roadmap no backdrop-filter');
 need(app.includes("node.classList.remove('primary')"), 'one primary only');
 console.log('home declutter OK');
+// Round 2: tools off main flow, small Nota, roadmap volumes, ghost all views
+const paved = fs.readFileSync('app/paved-paths.js', 'utf8');
+const flow = fs.readFileSync('app/flow-listening.js', 'utf8');
+const ai = fs.readFileSync('app/ai-control.js', 'utf8');
+need(html.includes('id="tools-settings"'), 'Tools & settings collapsed');
+need(html.includes('id="paved-paths-app"'), 'paved host in Tools');
+need(html.indexOf('id="fresh-probe-app"') < html.indexOf('id="view-drill"'), 'fresh probe inside More, not main end');
+need(!paved.includes('insertBefore(box, doc.body.firstChild)'), 'paved never dominates body top');
+need(ai.includes("getElementById('ai-control-host')"), 'AI switches in Tools');
+need(flow.includes("left:12px;bottom:84px") && flow.includes('width:48px;height:48px'), 'small Nota FAB opposite Ask');
+need(flow.includes("ev.key === 'Escape'"), 'Escape closes Nota');
+need(app.includes('roadmap-volume') && app.includes("'Volume '"), 'roadmap collapsed by volume');
+need(css.includes('ghost fix covers every view'), 'ghost fix all views/landscape');
+need(html.includes('Archive — past words'), 'WOTD archive collapsed');
+console.log('declutter round2 OK');
+const diplomat = fs.readFileSync('app/diplomat-drill.js', 'utf8');
+need(diplomat.includes("getElementById('diplomat-host')"), 'diplomat/FSI off home into Tools');
+need(diplomat.includes("'fsi-volume'"), 'FSI tracker collapsed by volume');
+console.log('diplomat declutter OK');

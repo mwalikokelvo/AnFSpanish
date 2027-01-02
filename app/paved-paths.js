@@ -340,7 +340,7 @@
     box.appendChild(pavedBox); box.appendChild(sugBox); box.appendChild(ctrlBox);
     var host = doc.getElementById('paved-paths-app');
     if (host) host.appendChild(box);
-    else if (doc.body) doc.body.insertBefore(box, doc.body.firstChild);
+    else { var more = doc.getElementById('view-more'); if (more) more.appendChild(box); } /* never dominate home/main flow */
     doc.addEventListener('click', function (ev) {
       if (!state.recording || box.contains(ev.target)) return;
       var t = ev.target.closest ? ev.target.closest('button,a,[data-path]') : null;

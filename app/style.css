@@ -1746,3 +1746,16 @@ html:not([data-theme="light"]) #view-learn .roadmap {
 .home-more { margin-top: 10px; }
 .home-more > summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
 #screen-ask-open { opacity: .92; }
+
+/* Declutter round 2 Jan 1: ghost fix covers every view + landscape.
+   No in-flow card/roadmap/details blurs while scrolling; only fixed
+   chrome keeps frost. */
+.card, .roadmap, details.card, .level, .lesson {
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+#tools-settings > summary { min-height: 48px; cursor: pointer; }
+.roadmap-volume > summary { min-height: 48px; cursor: pointer; font-weight: 600; }
+@media (orientation: landscape) and (max-height: 500px) {
+  #screen-ask-panel, #quick-note-panel { max-height: calc(100dvh - 160px) !important; }
+  .view { padding-bottom: 76px; }
+}
