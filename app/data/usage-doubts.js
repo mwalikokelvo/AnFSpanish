@@ -479,10 +479,23 @@ var ANF_USAGE_DOUBTS = [
       { q: '“Me gusta ___” — which?', o: ['muy', 'mucho', 'both', 'neither'], a: 1, w: 'Alone after the verb, mucho.' }
     ]
   }
+,
+{
+    id: 'cerca-de',
+    title: 'Cerca de or cerca a?',
+    body: 'The standard way to say “near” or “close to” is cerca de. The Academies and FundéuRAE recommend cerca de, not cerca a. You will sometimes hear cerca a in speech, but in careful writing use cerca de. The same pattern holds for lejos de (far from), not lejos a. Examples: El parque está cerca de mi casa. Vivo cerca del centro.',
+    examples: [
+      { es: 'La estación está cerca de la plaza.', en: 'The station is near the square.' },
+      { es: 'Viven cerca del río.', en: 'They live near the river.' },
+      { es: 'No está lejos de aquí.', en: 'It is not far from here.' }
+    ],
+    quiz: [
+      { q: 'Which is preferred in careful writing: “cerca ___ la estación”?', o: ['de', 'a', 'both', 'neither'], a: 0, w: 'Cerca de is the recommended form.' },
+      { q: '“El banco está cerca a la iglesia” — is this standard?', o: ['yes', 'no, prefer cerca de', 'only in Spain', 'only in Mexico'], a: 1, w: 'Prefer cerca de; cerca a is not recommended.' },
+      { q: 'Far from is…', o: ['lejos de', 'lejos a', 'cerca de', 'cerca a'], a: 0, w: 'Lejos de is the standard counterpart.' }
+    ]
+  },
 ];
-
-/* Merged lessons (Dec 13, 2026): old id -> the lesson that now holds all of its examples and quiz items.
-   app.js resolveLessonId() follows these so saved progress and links keep working. */
 var ANF_LESSON_ALIASES = {
   "usage-doubts-19": "sobre-todo",
   "usage-doubts-22": "asimismo",
