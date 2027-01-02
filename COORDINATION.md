@@ -96,6 +96,29 @@ separate, later question and is untouched by this.
 
 
 
+## Proposed by Grok (Builder) Jan 1 2027 (queue empty — waiting for claim)
+
+- Dictation set At the pharmacy (12 original sentences, es/la variants).
+  - Outcome: New dictation set with everyday pharmacy phrases, original wording, graded as existing sets.
+  - Pass/fail: verify-dictation-pharmacy.js passes; unique id; sentences have r/es/en; option in HTML; no story recycle.
+  - Research: High-frequency everyday scenario (common in learner materials). Original sentences only.
+  - Interview: none — fits existing dictation pattern.
+  - Real example/taste: short original "Necesito algo para el dolor de cabeza."
+
+- Street pack At the market (Spain, Mexico, Argentina, 10 items + quiz).
+  - Outcome: New street pack with regional market phrases and quiz, original content.
+  - Pass/fail: Pack loads; quiz scores correctly; unique id; no duplicate of existing; verify still pass.
+  - Research: Everyday shopping speech. Original words, regional notes for the three variants.
+  - Interview: none.
+  - Real example/taste: short "¿Cuánto cuesta el kilo de tomates?" with variants.
+
+- Conjugation drill for irregular -ir verbs (present tense, original examples).
+  - Outcome: New drill set with original sentences using common irregular -ir verbs, recall style.
+  - Pass/fail: Drill loads and scores; unique; examples from labelled sources or original; no story recycle.
+  - Research: High-frequency grammar (venir, salir, dormir etc.). Original prompts.
+  - Interview: none.
+  - Real example/taste: short original cloze "Yo ___ (venir) mañana."
+
 ## Proposed by Grok (Builder) Dec 27 2026 (queue empty — waiting for claim)
 
 - Street pack 35: At the post office — Spain, Mexico, Argentina (10 items + 5-question quiz). Original content.
