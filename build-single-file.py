@@ -325,6 +325,7 @@ def main():
         "numbers-prices.js",
         "tense-map.js",
         "same-story.js",
+        "story-versions.js",
         "privacy-defaults.js",
         "inapp-download.js",
         "local-asr.js",
